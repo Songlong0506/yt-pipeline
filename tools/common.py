@@ -63,6 +63,7 @@ DEFAULTS = {
     "upload": {"category_id": "28", "default_language": "vi", "made_for_kids": False,
                "contains_synthetic_media": False, "playlist_id": "", "hashtags": [], "description_footer": ""},
     "costs": {"usd_to_vnd": 0, "budget_month_usd": 0},
+    "studio": {"claude_parallel": 3},
 }
 
 
