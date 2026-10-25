@@ -103,6 +103,9 @@ h1 { font-size: 22px; margin: 0 0 4px; line-height: 1.3; }
 .next .txt { flex: 1; }
 .next .txt b { display: block; margin-bottom: 2px; }
 .next .acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.next.resume { border-left-color: var(--warn); margin-bottom: 12px; }
+.next.resume .err { display: block; margin-top: 4px; font-size: 12.5px; color: var(--dim); }
+.next.resume label { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--dim); cursor: pointer; }
 
 .ask { display: flex; gap: 8px; margin-top: 12px; }
 .ask textarea { flex: 1; min-height: 40px; height: 40px; resize: vertical; }
@@ -256,6 +259,7 @@ main, aside { min-width: 0; }
   <div class="bar" onclick="toggleLog()">
     <span id="logIcon">▸</span><b id="logTitle">Nhật ký</b><span id="logState" style="color:#9a958c"></span>
     <span class="grow"></span>
+    <button class="btn sm claude" id="resumeBtn" style="display:none" onclick="event.stopPropagation(); resumeJob(job.resume_key)">↻ Tiếp tục phiên</button>
     <button class="btn sm" id="stopBtn" style="display:none" onclick="event.stopPropagation(); stopJob()">■ Dừng</button>
   </div>
   <pre id="logBody">Chưa chạy việc nào.</pre>
@@ -268,6 +272,7 @@ const STATUSES = ["draft", "approved", "rendered", "scheduled", "published"];
 const ST_VI = { draft: "Nháp", approved: "Đã duyệt", rendered: "Đã render", scheduled: "Đã hẹn đăng", published: "Đã đăng" };
 const ICONS = "doc docs cut dots db search chat sparkle user check x arrow cpu bolt clock warning book layers target rocket".split(" ");
 let VIEW = "episode", IDEAS = null, EPS_BEFORE = null;
+let RESUME = { auto: true, entries: {} };
 let EPS = [], CUR = null, D = null, S = null, dirty = false, tab = "script", job = null, logOpen = false, viewerScene = null, viewerPortrait = false;
 
 // ------------------------------------------------------------------ tiện ích
@@ -329,8 +334,16 @@ async function loadEpisodes() {
   vc.textContent = "Giọng: " + d.voice_backend;
   vc.className = "badge " + (d.voice_backend === "estimate" ? "b-warn" : "st-approved");
   vc.title = d.voice_backend === "estimate" ? "Giọng ước lượng = KHÔNG có tiếng. Đổi voice.backend trong channel.yaml khi làm bản thật." : "Đổi trong channel.yaml → voice.backend";
-  if (d.job && !job) { job = d.job; if (d.job.running) { openLog(true); pollJob(0, true); } }
+  const resumeWas = JSON.stringify(RESUME);
+  RESUME = d.resume || RESUME;
+  let adopted = false;
+  if (d.job && (!job || (d.job.running && d.job.id !== job.id))) {   // kể cả việc máy chủ tự chạy (tự tiếp tục phiên)
+    adopted = !!job; job = d.job;
+    if (d.job.running) { openLog(true); if (adopted) $("#logBody").replaceChildren(); pollJob(0, true); }
+  }
+  showJobState();
   renderSide();
+  return adopted || resumeWas !== JSON.stringify(RESUME);
 }
 function renderSide() {
   $("#ideasEntry").classList.toggle("sel", VIEW === "ideas");
@@ -339,7 +352,8 @@ function renderSide() {
     h("div", { class: "t" }, e.title || e.dir),
     h("div", { class: "m" }, badge(e.status), fmt(e.est),
       e.todo ? h("span", { class: "badge b-warn" }, e.todo + " TODO") : null,
-      e.voice === "stale" ? h("span", { class: "badge b-warn" }, "giọng cũ") : null)))
+      e.voice === "stale" ? h("span", { class: "badge b-warn" }, "giọng cũ") : null,
+      resumeOf(e.dir).length ? h("span", { class: "badge b-warn", title: "Claude bị ngắt giữa chừng — mở tập để tiếp tục" }, "↻ dở dang") : null)))
     : [h("div", { class: "empty" }, "Chưa có tập nào. Bấm “Claude viết nháp kịch bản” hoặc “+ Tập mới”.")]));
 }
 async function select(dir, keepTab) {
@@ -385,8 +399,56 @@ function renderMain() {
     h("h1", {}, S.title || sm.dir),
     h("div", { class: "sub" }, sm.dir, " · ", sm.scenes, " cảnh · ", sm.shorts, " Shorts · lời đọc ≈ ", fmt(sm.est),
       D.script.note ? h("span", {}, " · ", h("i", {}, D.script.note)) : null),
-    steps, nextCard(sm), askBox(), tabs, toolBar(), body);
+    steps, ...resumeCards(CUR), nextCard(sm), askBox(), tabs, toolBar(), body);
 }
+
+// ------------------------------------------------------------------ tiếp tục phiên Claude bị ngắt
+const hhmm = (sec) => new Date(sec * 1000).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+const resumeOf = (ep) => Object.entries(RESUME.entries || {}).filter(([, e]) => (e.episode || null) === (ep || null));
+function resumeCards(ep) {
+  const busy = !!(job && job.running);
+  return resumeOf(ep).map(([key, e]) => {
+    let when;
+    if (e.resume_at && RESUME.auto) when = "Sẽ tự tiếp tục lúc " + hhmm(e.resume_at) + " (hạn mức reset lúc " + hhmm(e.reset_at) + ").";
+    else if (e.reset_at && e.reset_at * 1000 > Date.now()) when = "Hạn mức Claude reset lúc " + hhmm(e.reset_at) + " — bấm Tiếp tục sau giờ đó.";
+    else if (e.limit && !e.reset_at) when = "Hết hạn mức Claude — bấm Tiếp tục khi đã reset.";
+    else when = "Bấm Tiếp tục để Claude làm tiếp từ chỗ dừng (nhớ đủ những gì đã làm).";
+    if (e.limit && e.tries >= 3 && !e.resume_at) when += " Đã tự tiếp tục " + e.tries + " lần vẫn hết hạn mức nên tạm dừng tự động.";
+    const auto = h("input", { type: "checkbox", checked: !!RESUME.auto, onchange: (ev) => setAutoResume(ev.target.checked) });
+    return h("div", { class: "card next resume" },
+      h("div", { class: "txt" }, h("b", {}, "↻ Claude dừng giữa chừng: " + e.label),
+        h("span", { class: "sub" }, when), h("span", { class: "err" }, "Lý do: " + e.error + " · lúc " + hhmm(e.ended))),
+      h("div", { class: "acts" },
+        h("label", { title: "Áp dụng cho mọi việc của Claude bị ngắt vì hết hạn mức (biết giờ reset)" }, auto, "Tự tiếp tục sau khi reset"),
+        h("button", { class: "btn claude", disabled: busy || dirty, title: dirty ? "Lưu thay đổi trước" : "", onclick: () => resumeJob(key) }, "↻ Tiếp tục phiên"),
+        h("button", { class: "btn ghost sm", onclick: () => discardResume(key) }, "Bỏ qua")));
+  });
+}
+async function resumeJob(key) {
+  if (!key) return;
+  const e = (RESUME.entries || {})[key];
+  if (e && e.reset_at && e.reset_at * 1000 > Date.now()
+      && !confirm("Hạn mức Claude chưa reset (reset lúc " + hhmm(e.reset_at) + "). Vẫn thử tiếp tục ngay?")) return;
+  try {
+    job = await api("/api/resume/start", { key });
+    openLog(true); $("#logBody").replaceChildren(); pollJob(0);
+    await loadEpisodes(); refreshButtons();
+  } catch (err) { toast(err.message, true); }
+}
+async function discardResume(key) {
+  if (!confirm("Bỏ điểm tiếp tục này? Các file Claude đã làm vẫn giữ nguyên, chỉ là không nối lại được phiên cũ.")) return;
+  try { await api("/api/resume/discard", { key }); await loadEpisodes(); refreshButtons(); } catch (err) { toast(err.message, true); }
+}
+async function setAutoResume(on) {
+  try { await api("/api/resume/auto", { on }); toast(on ? "Sẽ tự tiếp tục vài phút sau khi hạn mức reset" : "Đã tắt tự tiếp tục"); await loadEpisodes(); refreshButtons(); }
+  catch (err) { toast(err.message, true); }
+}
+// máy chủ tự tiếp tục phiên theo giờ hẹn → hỏi lại định kỳ để thấy việc mới và cập nhật thẻ
+setInterval(async () => {
+  if (job && job.running) return;
+  if (!Object.values(RESUME.entries || {}).some((e) => e.resume_at)) return;
+  try { if (await loadEpisodes()) refreshButtons(); } catch (e) { /* máy chủ tạm không trả lời */ }
+}, 30000);
 
 function nextCard(sm) {
   const busy = !!(job && job.running);
@@ -704,6 +766,7 @@ function renderIdeas() {
   $("#main").replaceChildren(
     h("h1", {}, "💡 Ý tưởng chủ đề"),
     h("div", { class: "sub" }, sug.generated ? "Đề xuất lúc " + when(sug.generated) + (sug.note ? " · " + sug.note : "") : "Chưa có đề xuất nào."),
+    ...resumeCards(null),
     h("div", { style: "margin:16px 0" }, gen),
     ...(topics.length ? [h("div", { class: "sec-h" }, h("h3", {}, "Xếp hạng (", topics.filter((t) => t.state === "new").length, " chưa chọn)"),
       h("span", { class: "sub" }, "Điểm /100 = " + weights)), ...topics.map(card)]
@@ -789,7 +852,7 @@ function jobDone(j) {
   refreshButtons();
   const msg = j.code === 0 ? "✓ Xong: " + j.label : j.code === 2 ? "⚠ " + j.label + ": có cảnh báo — xem nhật ký" : "✗ " + j.label + " lỗi (mã " + j.code + ") — xem nhật ký";
   toast(msg, j.code !== 0 && j.code !== 2);
-  if (j.action === "claude_ideas") { loadIdeas(); if (j.code === 0 || j.code === 2) showIdeas(); return; }
+  if (j.action === "claude_ideas") { loadEpisodes().then(() => VIEW === "ideas" && IDEAS && renderIdeas()); loadIdeas(); if (j.code === 0 || j.code === 2) showIdeas(); return; }
   if (j.action === "claude_pick") {
     loadIdeas();
     return loadEpisodes().then(() => {
@@ -820,6 +883,8 @@ function showJobState() {
   st.replaceChildren(job && job.running ? h("span", { style: "display:inline-flex;gap:6px;align-items:center" }, h("span", { class: "spin" }), " đang chạy · " + fmt(job.elapsed))
     : job ? (job.code === 0 ? " · xong" : job.code === 2 ? " · có cảnh báo" : " · lỗi (mã " + job.code + ")") : "");
   $("#stopBtn").style.display = job && job.running ? "" : "none";
+  if (job) job.resume_key = (job.episode || "") + "|" + job.action;   // khớp resume_key() trong studio.py
+  $("#resumeBtn").style.display = job && !job.running && job.code !== 0 && (RESUME.entries || {})[job.resume_key] ? "" : "none";
 }
 function refreshButtons() { if (VIEW === "ideas") { if (IDEAS) renderIdeas(); } else if (D && CUR) renderMain(); }
 async function stopJob() {

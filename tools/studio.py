@@ -6,6 +6,8 @@
 Làm được: xem danh sách tập, sửa kịch bản, duyệt, chạy check/voice/render/thumb/snap, xem video + ảnh,
 xem thử cảnh (như serve.py), nhờ Claude đề xuất chủ đề có chấm điểm rồi chọn một chủ đề để viết nháp,
 nhờ Claude Code viết nháp / dựng video / sửa theo yêu cầu.
+Việc của Claude bị ngắt (hết giới hạn phiên, lỗi, bấm Dừng) được ghi vào state/claude_resume.json để bấm
+"Tiếp tục phiên" (claude --resume) — hoặc tự tiếp tục vài phút sau giờ reset hạn mức.
 KHÔNG đăng YouTube từ đây — đăng bằng /publish trong khung chat Claude (có bước xác nhận).
 Chỉ nghe trên 127.0.0.1; mọi lệnh POST cần mã phiên nhúng trong trang.
 """
@@ -16,6 +18,7 @@ import http.server
 import json
 import mimetypes
 import os
+import re
 import secrets
 import shutil
 import socketserver
@@ -25,10 +28,11 @@ import threading
 import time
 import webbrowser
 from pathlib import Path
+from datetime import datetime, timedelta
 from urllib.parse import parse_qs, unquote, urlparse
 
 import ideas
-from common import EPISODES, ROOT, estimate_seconds, load_channel, read_json, sha1, strip_marks, write_json
+from common import EPISODES, ROOT, STATE, estimate_seconds, load_channel, read_json, sha1, strip_marks, write_json
 
 TOKEN = secrets.token_hex(16)
 PAGE = Path(__file__).with_name("studio.html")
@@ -140,6 +144,11 @@ class Job:
         self.code: int | None = None
         self.proc: subprocess.Popen | None = None
         self.started = time.time()
+        self.session_id: str | None = None      # phiên Claude (từ stream-json) để --resume
+        self.error: str | None = None           # lời báo lỗi trong sự kiện result
+        self.stopped = False
+        self.tries = 0                          # số lần đã tự tiếp tục liên tiếp vì hết hạn mức
+        self.base_label, self.action_resumed = label, False
 
     def add(self, line: str) -> None:
         self.lines.append(line.rstrip("\r\n"))
@@ -233,7 +242,136 @@ def claude_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str],
         prompt = (f"{where}Yêu cầu của chủ kênh (gửi từ giao diện Xưởng video, không có người trả lời câu hỏi — "
                   f"tự chọn phương án hợp lý và nói rõ ở cuối):\n\n{msg}")
         return "Claude: " + msg[:60], base, prompt          # lời nhắn qua stdin để tránh lỗi trích dẫn của cmd.exe
+    if action == "claude_resume":
+        e = resume_entry(str(opts.get("key", "")))
+        why = "hết giới hạn phiên Claude" if e.get("limit") else "bị dừng giữa chừng"
+        prompt = (f"Phiên làm việc này đã {why} trước khi xong việc. Làm tiếp đúng việc đang dở, không làm lại phần đã xong. "
+                  "Trước khi đi tiếp, kiểm tra lại bước cuối cùng có thể chưa hoàn tất (vd file vừa viết nhưng chưa soát, "
+                  "lệnh chưa chạy xong). Vẫn không có người trả lời câu hỏi — tự chọn phương án hợp lý và nói rõ ở cuối.")
+        return "↻ Tiếp tục: " + e["label"], base + ["--resume", e["session_id"]], prompt
     raise ValueError(f"Lệnh không hỗ trợ: {action}")
+
+
+# ------------------------------------------------------------------ tiếp tục phiên Claude bị ngắt
+RESUME_FILE = STATE / "claude_resume.json"
+RESUME_LOCK = threading.Lock()
+RESUME_DELAY = 180      # giây chờ thêm sau giờ reset hạn mức rồi mới tự tiếp tục
+MAX_AUTO_TRIES = 3      # tự tiếp tục tối đa bấy nhiêu lần liên tiếp vẫn hết hạn mức thì dừng, chờ bạn bấm
+LIMIT_RE = re.compile(r"\blimit\b.*?\bresets?\s+(?:(?P<mon>[A-Za-z]{3})[a-z]*\.?\s+(?P<day>\d{1,2}),?\s+(?:at\s+)?)?"
+                      r"(?P<h>\d{1,2})(?::(?P<m>\d{2}))?\s*(?P<ap>am|pm)?(?:\s*\((?P<tz>[^)]+)\))?", re.I | re.S)
+MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+
+
+def is_limit_error(text: str) -> bool:
+    t = text.lower()
+    return "limit" in t and ("hit your" in t or "reached" in t or "resets" in t)
+
+
+def limit_reset_at(text: str, now: datetime | None = None) -> float | None:
+    """'You've hit your session limit · resets 6:20pm (Asia/Saigon)' → epoch giây của lần reset kế tiếp."""
+    m = LIMIT_RE.search(text or "")
+    if not m:
+        return None
+    tz = None
+    if m["tz"]:
+        try:
+            from zoneinfo import ZoneInfo
+            tz = ZoneInfo(m["tz"].strip())
+        except Exception:  # noqa: BLE001 — múi giờ lạ / thiếu tzdata → dùng giờ máy
+            tz = None
+    if now is None:
+        now = datetime.now(tz) if tz else datetime.now().astimezone()
+    hour, minute = int(m["h"]), int(m["m"] or 0)
+    if m["ap"]:
+        hour = hour % 12 + (12 if m["ap"].lower() == "pm" else 0)
+    if hour > 23 or minute > 59:
+        return None
+    if m["mon"] and m["mon"][:3].lower() in MONTHS:
+        try:
+            at = now.replace(month=MONTHS.index(m["mon"][:3].lower()) + 1, day=int(m["day"]), hour=hour, minute=minute,
+                             second=0, microsecond=0)
+        except ValueError:
+            return None
+        if at < now - timedelta(days=1):
+            at = at.replace(year=at.year + 1)
+    else:
+        at = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+        if at <= now - timedelta(minutes=1):
+            at += timedelta(days=1)
+    return at.timestamp()
+
+
+def resume_state() -> dict:
+    s = read_json(RESUME_FILE, None) or {}
+    return {"auto": s.get("auto", True), "entries": s.get("entries", {})}
+
+
+def resume_entry(key: str) -> dict:
+    e = resume_state()["entries"].get(key)
+    if not e or not e.get("session_id"):
+        raise ValueError("Không còn phiên nào để tiếp tục")
+    return e
+
+
+def update_resume(fn) -> dict:
+    with RESUME_LOCK:
+        s = resume_state()
+        fn(s)
+        write_json(RESUME_FILE, s)
+        return s
+
+
+def resume_key(episode: str | None, action: str) -> str:
+    return f"{episode or ''}|{action}"      # mỗi tập × mỗi loại việc một điểm tiếp tục
+
+
+def record_claude_end(job: Job, code: int) -> None:
+    """Xong trọn vẹn → xoá điểm tiếp tục của việc này; bị ngắt mà có mã phiên → lưu để tiếp tục."""
+    key = resume_key(job.episode, job.action)
+    ok = code == 0 and not job.error and not job.stopped
+    if ok or not job.session_id:
+        if ok:
+            update_resume(lambda s: s["entries"].pop(key, None))
+        return
+    err = job.error or ("Bạn đã bấm Dừng" if job.stopped else f"Claude thoát với mã {code}")
+    limit = is_limit_error(err)
+    reset = limit_reset_at(err) if limit else None
+    tries = job.tries + 1 if job.action_resumed else 0
+    entry = {"session_id": job.session_id, "label": job.base_label, "action": job.action, "episode": job.episode,
+             "ended": time.time(), "error": err[:400], "limit": limit, "reset_at": reset,
+             # chỉ tự tiếp tục khi biết chắc giờ reset hạn mức; lỗi khác hoặc tự bấm Dừng → chờ bạn bấm
+             "resume_at": reset + RESUME_DELAY if reset and tries < MAX_AUTO_TRIES and not job.stopped else None,
+             "tries": tries}
+    update_resume(lambda s: s["entries"].__setitem__(key, entry))
+    if entry["resume_at"]:
+        job.add("↻ Sẽ tự tiếp tục phiên lúc " + datetime.fromtimestamp(entry["resume_at"]).strftime("%H:%M")
+                + " (tắt được trên giao diện)")
+    else:
+        job.add("↻ Bấm “Tiếp tục phiên” để Claude làm tiếp từ chỗ dừng")
+
+
+def start_resume(key: str, auto: bool = False) -> Job:
+    e = resume_entry(key)
+    job = start_job("claude_resume", e.get("episode"), {"key": key})
+    # chỉ xoá giờ hẹn sau khi đã chạy được (đang bận thì start_job báo lỗi, giữ nguyên hẹn)
+    update_resume(lambda s: s["entries"].get(key, {}).update(resume_at=None))
+    if auto:
+        job.add("▸ Tự tiếp tục sau khi hạn mức Claude đã reset")
+    return job
+
+
+def auto_resume_loop() -> None:
+    while True:
+        time.sleep(20)
+        try:
+            s = resume_state()
+            if not s["auto"] or running_job():
+                continue
+            due = [(e["resume_at"], k) for k, e in s["entries"].items() if e.get("resume_at") and e["resume_at"] <= time.time()]
+            if due:
+                start_resume(min(due)[1], auto=True)
+        except Exception as e:  # noqa: BLE001 — luồng nền không được chết
+            print("auto-resume:", e, flush=True)
 
 
 def describe_event(ev: dict) -> list[str]:
@@ -274,6 +412,10 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
             raise ValueError("Đang có việc chạy — đợi xong hoặc bấm Dừng")
         job = Job(max(JOBS, default=0) + 1, label, ep, action)
         JOBS[job.id] = job
+    job.action_resumed = action == "claude_resume"
+    if job.action_resumed:      # giữ action gốc để giao diện xử lý kết quả như lần chạy đầu
+        e = resume_entry(str(opts.get("key", "")))
+        job.action, job.base_label, job.tries = e["action"], e["label"], e.get("tries", 0)
     job.add("$ " + " ".join(Path(c).name if i < 2 else c for i, c in enumerate(cmd)))
 
     def work() -> None:
@@ -289,17 +431,27 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
             for line in job.proc.stdout:
                 if is_claude and line.lstrip().startswith("{"):
                     try:
-                        for l in describe_event(json.loads(line)):
+                        ev = json.loads(line)
+                        job.session_id = ev.get("session_id") or job.session_id
+                        if ev.get("type") == "result" and ev.get("is_error"):
+                            job.error = str(ev.get("result") or ev.get("subtype"))
+                        for l in describe_event(ev):
                             job.add(l)
                         continue
-                    except json.JSONDecodeError:
+                    except (json.JSONDecodeError, AttributeError):
                         pass
                 job.add(line)
-            job.code = job.proc.wait()
+            code = job.proc.wait()
         except Exception as e:  # noqa: BLE001
             job.add(f"✗ {e}")
-            job.code = -1
-        job.add(f"— kết thúc (mã {job.code}) sau {round(time.time() - job.started)}s")
+            code = -1
+        if is_claude:
+            try:
+                record_claude_end(job, code)
+            except Exception as e:  # noqa: BLE001
+                job.add(f"⚠ Không lưu được điểm tiếp tục: {e}")
+        job.add(f"— kết thúc (mã {code}) sau {round(time.time() - job.started)}s")
+        job.code = code     # đặt sau cùng: giao diện coi job xong khi code khác None
 
     threading.Thread(target=work, daemon=True).start()
     return job
@@ -307,6 +459,7 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
 
 def stop_job(job: Job) -> None:
     if job.proc and job.code is None:
+        job.stopped = True      # đặt trước khi giết tiến trình: luồng đọc log dựa vào cờ này khi ghi điểm tiếp tục
         if os.name == "nt":
             subprocess.run(["taskkill", "/PID", str(job.proc.pid), "/T", "/F"], capture_output=True)
         else:
@@ -392,6 +545,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 ch = load_channel()
                 return self.send_json({"episodes": sorted(eps, key=lambda e: e["dir"], reverse=True),
                                        "channel": ch["channel"].get("name", ""), "voice_backend": ch["voice"]["backend"],
+                                       "resume": resume_state(),
                                        "job": (running_job() or max(JOBS.values(), key=lambda j: j.id, default=None)).info()
                                        if JOBS else None})
             if path == "/api/ideas":
@@ -460,6 +614,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if parts == ["api", "run"]:
                 job = start_job(str(data.get("action")), data.get("episode") or None, data.get("opts") or {})
                 return self.send_json(job.info())
+            if parts[:2] == ["api", "resume"] and len(parts) == 3:
+                key = str(data.get("key") or "")
+                if parts[2] == "start":
+                    return self.send_json(start_resume(key).info())
+                if parts[2] == "discard":
+                    update_resume(lambda s: s["entries"].pop(key, None))
+                    return self.send_json({"ok": True})
+                if parts[2] == "auto":
+                    update_resume(lambda s: s.__setitem__("auto", bool(data.get("on"))))
+                    return self.send_json({"ok": True})
             if parts[:2] == ["api", "job"] and len(parts) == 4 and parts[3] == "stop":
                 job = JOBS.get(int(parts[2]))
                 if job:
@@ -481,6 +645,7 @@ def main() -> None:
     ap.add_argument("--no-open", action="store_true")
     a = ap.parse_args()
     url = f"http://127.0.0.1:{a.port}/"
+    threading.Thread(target=auto_resume_loop, daemon=True).start()
     with Server(("127.0.0.1", a.port), Handler) as httpd:
         print(f"Xưởng video đang chạy tại {url}  (Ctrl+C để dừng)", flush=True)
         if not a.no_open:
