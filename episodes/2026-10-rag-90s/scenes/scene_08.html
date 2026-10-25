@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .list { display: flex; flex-direction: column; gap: 2.8vmin; width: 120vmin; }
+  .item { display: flex; align-items: center; gap: 3vmin; padding: 2.8vmin 3.4vmin; position: relative; }
+  .item .badge { flex: none; width: 10.5vmin; height: 10.5vmin; border-radius: 50%; display: grid; place-items: center; font-size: 6vmin; }
+  .item.good .badge { background: color-mix(in srgb, var(--ok) 18%, var(--surface2)); color: var(--ok); }
+  .item.bad .badge { background: color-mix(in srgb, var(--warn) 18%, var(--surface2)); color: var(--warn); }
+  .item .h3 { font-size: 5vmin; }
+  .item .small { font-size: 3.2vmin; margin-top: .6vmin; }
+  .strike { position: absolute; left: 17vmin; right: 4vmin; top: 50%; height: .5vmin; background: var(--warn); transform-origin: left center; border-radius: .5vmin; }
+  @media (orientation: portrait) {
+    .list { width: 86vw; gap: 2vmin; }
+    .item { padding: 2.4vmin 3vmin; gap: 2.6vmin; }
+    .item .badge { width: 9vmin; height: 9vmin; font-size: 5vmin; }
+    .item .h3 { font-size: 4.6vmin; text-wrap: balance; }
+    .item .small { display: none; }
+    .strike { left: 14vmin; }
+    .h2 { font-size: 6.2vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="col center" id="head" style="align-items:center; gap:1.4vmin">
+      <div class="kicker" id="k">Kinh nghiệm thực tế</div>
+      <div class="h2" id="title">Chất lượng RAG đến từ đâu?</div>
+    </div>
+    <div class="list">
+      <div class="card item good" id="i1"><div class="badge"><i data-icon="check"></i></div>
+        <div><div class="h3">Cắt đoạn theo ý, có chồng lấn</div><div class="small">mỗi đoạn trọn một ý, không cắt ngang câu</div></div></div>
+      <div class="card item good" id="i2"><div class="badge"><i data-icon="check"></i></div>
+        <div><div class="h3">Xếp hạng lại kết quả (rerank)</div><div class="small">lấy nhiều ứng viên, rồi chọn lại những đoạn liên quan nhất</div></div></div>
+      <div class="card item bad" id="i3"><div class="badge"><i data-icon="x"></i></div>
+        <div><div class="h3">Chỉ đổi sang model đắt hơn</div><div class="small">tốn tiền hơn, nhưng dữ liệu vào sai thì vẫn sai</div></div>
+        <div class="strike" id="strike" data-lint-ignore></div></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const c1 = V.cue('chunking', 3.5), c2 = V.cue('rerank', 4.4), c3 = V.cue('model', 6.3);
+  V.settle('#head', c1 - 0.7, 0.7);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#title', 0.3, { from: 'up' });
+  V.show('#i1', c1, { from: 'left', dist: 5 });
+  V.show('#i2', c2, { from: 'left', dist: 5 });
+  V.show('#i3', c3, { from: 'left', dist: 5 });
+  const sp = V.ease.inOut(V.p(c3 + 0.7, c3 + 1.2));
+  V.$('#strike').style.transform = `scaleX(${sp})`;
+  V.$('#i3').style.filter = `saturate(${1 - 0.7 * sp})`;
+  V.$('#i3').querySelector('.h3').style.color = sp > 0.5 ? 'var(--dim)' : '';
+});
+</script>
+</body>
+</html>

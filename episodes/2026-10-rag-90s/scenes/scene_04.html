@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; align-items: center; gap: 7vmin; }
+  #doc { width: 52vmin; height: 68vmin; padding: 3.4vmin; display: flex; flex-direction: column; gap: 1.5vmin; position: relative; overflow: hidden; }
+  #doc .name { display: flex; align-items: center; gap: 1.2vmin; font-size: 3.1vmin; font-weight: 700; margin-bottom: 1vmin; }
+  #doc .name .icon { color: var(--acc); font-size: 3.6vmin; }
+  .line { height: 1.5vmin; border-radius: 1vmin; background: #2a3142; flex: none; }
+  #cut { position: absolute; left: 0; right: 0; height: 0; border-top: .45vmin dashed var(--acc); }
+  #scissors { position: absolute; left: -1vmin; font-size: 6.4vmin; color: var(--acc); transform: translateY(-50%) rotate(-90deg); }
+  .step { display: flex; flex-direction: column; gap: 2.4vmin; align-items: flex-start; }
+  .chunks { display: grid; grid-template-columns: repeat(2, 38vmin); gap: 2.4vmin; }
+  .chunk { padding: 2.4vmin 2.8vmin; display: flex; flex-direction: column; gap: 1.3vmin; }
+  .chunk .lbl { font-size: 3.2vmin; font-weight: 700; color: var(--acc2); }
+  .chunk .line { height: 1.4vmin; }
+  #size { font-size: 3.6vmin; }
+  #size b { color: var(--acc); }
+  @media (orientation: portrait) {
+    .layout { flex-direction: column; gap: 3vmin; }
+    #doc { width: 70vw; height: 19vh; padding: 2.4vmin 3vmin; }
+    #doc .name { font-size: 3.4vmin; margin-bottom: .4vmin; }
+    .chunks { grid-template-columns: repeat(3, 27vw); gap: 2vmin; }
+    .step { align-items: center; }
+    #size { font-size: 4vmin; }
+    .chunk .lbl { font-size: 3.4vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="layout">
+      <div class="card" id="doc">
+        <div class="name"><i data-icon="doc"></i>So_tay_nhan_vien.pdf</div>
+        <div id="lines"></div>
+        <div id="cut"><span id="scissors"></span></div>
+      </div>
+      <div class="step">
+        <div class="kicker" id="k">Bước 1 · Chia nhỏ (chunking)</div>
+        <div class="chunks" id="chunks"></div>
+        <div class="pill" id="size"><b>vài trăm từ</b>&nbsp;mỗi đoạn · trọn một ý</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+// dựng các dòng chữ giả của tài liệu (độ dài cố định để tất định)
+const widths = [92, 80, 96, 60, 88, 94, 72, 85, 97, 66, 90, 78, 95, 58, 84, 91, 70, 87];
+V.$('#lines').innerHTML = widths.map(w => `<div class="line" style="width:${w}%;margin-bottom:1.5vmin"></div>`).join('');
+const N = 5;
+V.$('#chunks').innerHTML = Array.from({ length: N }, (_, i) =>
+  `<div class="card chunk"><div class="lbl">Đoạn ${i + 1}</div><div class="line" style="width:92%"></div><div class="line" style="width:${60 + (i * 7) % 30}%"></div></div>`
+).join('');
+V.$('#scissors').innerHTML = V.icon('cut');
+
+V.scene((t) => {
+  const split = V.cue('split', 1.1), size = V.cue('size', 4.2);
+  V.show('#doc', 0.1, { from: 'up' });
+  V.show('#k', 0.4, { from: 'fade' });
+  // kéo cắt chạy dọc tài liệu
+  const doc = V.$('#doc'), cut = V.$('#cut');
+  const p = V.ease.inOut(V.p(split, split + 1.6));
+  cut.style.top = `${10 + 82 * p}%`;
+  cut.style.opacity = p > 0 && p < 1 ? 1 : 0;
+  // các đoạn bay ra lần lượt khi kéo cắt đi qua
+  V.$$('.chunk').forEach((c, i) => V.show(c, split + 0.25 + i * 0.3, { from: V.portrait ? 'up' : 'right', dist: 6 }));
+  // tài liệu mờ dần sau khi cắt xong
+  doc.style.filter = `saturate(${1 - 0.6 * V.p(split + 1.6, split + 2.2)})`;
+  doc.querySelector('#lines').style.opacity = 1 - 0.55 * V.p(split + 1.6, split + 2.2);
+  V.show('#size', size, { from: 'pop' });
+});
+</script>
+</body>
+</html>

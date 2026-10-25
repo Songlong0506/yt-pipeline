@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--
+  MẪU CẢNH. Copy file này vào episodes/<tập>/scenes/scene_XX.html rồi sửa.
+  - Đường dẫn ../../../templates/ đúng khi file nằm trong episodes/<tập>/scenes/
+  - Mọi kích thước dùng vmin. Bố cục dọc (Shorts) chỉnh trong @media (orientation: portrait).
+  - Thời lượng cảnh do giọng đọc quyết định (V.D). Dùng V.cue('tên', dựphòng) để khớp lời.
+  - Mở file này trực tiếp bằng trình duyệt để tua xem thử (thanh tua ở đáy).
+-->
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .cards { display: flex; gap: 3vmin; }
+  .cards .card { width: 34vmin; display: flex; flex-direction: column; gap: 1.6vmin; }
+  .cards .icon { font-size: 6vmin; color: var(--acc2); }
+  @media (orientation: portrait) {
+    .cards { flex-direction: column; }
+    .cards .card { width: 72vw; flex-direction: row; align-items: center; }
+  }
+</style>
+</head>
+<body data-duration="8">
+  <div class="frame">
+    <div class="kicker" id="k">Tiêu đề phụ</div>
+    <div class="h2 center" id="title">Một câu tiêu đề <span class="acc">ngắn gọn</span></div>
+    <div class="cards">
+      <div class="card"><i data-icon="doc"></i><div class="h3">Ý thứ nhất</div></div>
+      <div class="card"><i data-icon="search"></i><div class="h3">Ý thứ hai</div></div>
+      <div class="card"><i data-icon="chat"></i><div class="h3">Ý thứ ba</div></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  V.show('#k', 0.2, { from: 'fade' });
+  V.show('#title', 0.35);
+  // Mỗi thẻ hiện đúng lúc giọng đọc nhắc tới (cue trong lời đọc: [[a]], [[b]], [[c]])
+  const cards = V.$$('.cards .card');
+  V.show(cards[0], V.cue('a', 1.5), { from: 'pop' });
+  V.show(cards[1], V.cue('b', 2.5), { from: 'pop' });
+  V.show(cards[2], V.cue('c', 3.5), { from: 'pop' });
+});
+</script>
+</body>
+</html>

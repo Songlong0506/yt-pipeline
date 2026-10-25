@@ -1,0 +1,66 @@
+---
+name: make-video
+description: Dựng video hoàn chỉnh từ một kịch bản ĐÃ DUYỆT trong episodes/ — tạo giọng đọc, viết các cảnh hoạt hình HTML, tự soát từng khung hình, render video dài 16:9 + Shorts 9:16, làm thumbnail. Dùng khi chủ kênh nói "làm video", "dựng tập…", "/make-video <tập>".
+argument-hint: "<tập> [preview]"
+---
+
+# Dựng video
+
+Tập cần làm: `$0` (đường dẫn hoặc một phần tên thư mục trong `episodes/`). Có chữ `preview` trong `$ARGUMENTS`
+→ chỉ render bản xem nhanh (`--preview`) và dừng trước bước thumbnail.
+
+Đọc `CLAUDE.md` mục 3–4 trước khi bắt đầu. Tạo task list cho các bước dưới đây và cập nhật khi xong từng bước.
+
+## Bước 0 — Điều kiện
+1. Mở `episodes/<tập>/script.json`.
+   - `status` phải là `approved` (hoặc `rendered` nếu đang làm lại). Nếu là `draft` → **dừng**, nhắc chủ kênh duyệt
+     (đổi status thành `approved`) — đây là bước kiểm duyệt bắt buộc của con người.
+   - Cảnh `author_insight` không được còn `TODO`. Nếu còn → dừng, nhờ chủ kênh viết đoạn đó.
+2. `python tools/check.py <tập>` → nếu có lỗi kịch bản thì báo chủ kênh, không tự ý đổi nội dung đã duyệt
+   (được sửa lỗi chính tả hiển nhiên và cú pháp cue).
+
+## Bước 1 — Giọng đọc
+`python tools/voice.py <tập>` (backend theo `channel.yaml`). Nếu backend là `recorded` mà thiếu file thu âm,
+tool sẽ tạo `voice/KICH_BAN_THU_AM.md` → báo chủ kênh danh sách cần thu, rồi làm tiếp với
+`--backend estimate` để dựng hình trước (nói rõ điều này trong báo cáo).
+Đọc bảng thời lượng in ra: đó là độ dài thật của từng cảnh và mốc của từng cue.
+
+## Bước 2 — Viết cảnh
+Với mỗi cảnh chưa có file (hoặc cảnh cần làm lại):
+1. Đọc `narration` + `visual` của cảnh, và thời lượng/cue trong `build/timing.json`.
+2. Viết `scenes/scene_<id>.html` từ `templates/scene.html`, theo quy tắc `CLAUDE.md` mục 3.
+   Giữ một ngôn ngữ hình ảnh thống nhất cả tập (cùng cách bố trí kicker/tiêu đề, cùng màu cho cùng khái niệm).
+   Dữ liệu/hàm dùng ở nhiều cảnh → `scenes/shared.js`.
+3. Cảnh nằm trong `shorts[].scenes` phải có bố cục dọc tốt trong `@media (orientation: portrait)`.
+
+Làm tuần tự từng cảnh và soát ngay (bước 3) thay vì viết hết rồi mới soát.
+
+## Bước 3 — Soát từng cảnh (bắt buộc)
+Cho mỗi cảnh:
+1. `python tools/snap.py <tập> --scene <id>` (+ lần nữa với `--portrait` nếu cảnh nằm trong Short).
+2. **Mở ảnh lưới bằng Read và nhìn kỹ từng khung.** Đối chiếu với lời đọc: phần tử có xuất hiện đúng lúc cue không,
+   bố cục có cân không, chữ có đọc được khi xem trên điện thoại không, dấu tiếng Việt có bị cắt không.
+3. Xử lý mọi cảnh báo của snap (TRÀN KHUNG, CHỒNG CHỮ, NGOÀI VÙNG AN TOÀN, LỖI JAVASCRIPT, cue thiếu).
+4. Lặp tối đa 3 vòng; nếu vẫn chưa ổn, ghi lại vấn đề để báo cáo.
+
+Sau khi xong tất cả: `python tools/snap.py <tập> --overview` và `--overview --portrait` → xem tổng thể có nhất quán không.
+Rồi `python tools/snap.py <tập> --hook <id>` cho từng Short.
+
+## Bước 4 — Render
+1. `python tools/check.py <tập>` → hết lỗi.
+2. `python tools/render.py <tập>` (thêm `--preview` nếu được yêu cầu). Cảnh không đổi sẽ dùng lại cache.
+   Lỗi JavaScript/thiếu file sẽ dừng render kèm tên cảnh và thời điểm → sửa rồi chạy lại.
+3. `python tools/snap.py <tập> --video output/<slug>.mp4` và với từng `output/<slug>-short-<id>.mp4`
+   → mở ảnh kiểm tra bản cuối (có hình ở mọi đoạn, không khung đen, phụ đề Shorts đúng chỗ).
+4. Đọc các cảnh báo về độ dài (Shorts > mục tiêu, chương < 10s) và xử lý nếu hợp lý.
+
+## Bước 5 — Thumbnail và hoàn tất
+1. `python tools/thumb.py <tập>` → mở ảnh kiểm tra (đọc được khi thu nhỏ? tương phản đủ?).
+   Cần thiết kế riêng thì tạo `episodes/<tập>/thumb.html` (dựa trên `templates/thumb.html`).
+2. Viết `output/REVIEW.md`: các file đã tạo + thời lượng, chương, những điểm chủ kênh nên xem kỹ,
+   vấn đề còn tồn đọng (nếu có), backend giọng đã dùng.
+3. Nếu dùng giọng thật (không phải `estimate`): đổi `status` thành `"rendered"`.
+   Nếu là `estimate`: giữ `approved`, nói rõ cần giọng thật rồi render lại trước khi đăng.
+4. `python tools/notify.py "Video <tiêu đề> đã render xong, chờ bạn xem" --file build/snaps/video_<slug>.png`
+5. Báo cáo ngắn: đường dẫn video + Shorts + thumbnail, 1–3 điểm cần chủ kênh xem kỹ.
+   **Không upload.** Nhắc: xem video, nếu ổn thì chạy `/publish <tập>`.

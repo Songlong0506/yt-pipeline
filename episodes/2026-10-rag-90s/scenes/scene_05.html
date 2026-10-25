@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: grid; grid-template-columns: 70vmin 1fr; gap: 5vmin; align-items: center; width: 100%; }
+  .left { display: flex; flex-direction: column; gap: 2.4vmin; }
+  #chunk { padding: 2.4vmin 3vmin; display: flex; flex-direction: column; gap: 1.2vmin; }
+  #chunk .lbl { font-size: 3vmin; font-weight: 700; color: var(--acc2); }
+  #chunk .txt { font-size: 3.8vmin; line-height: 1.45; font-weight: 500; }
+  #arrow { font-size: 6vmin; color: var(--dim); align-self: center; transform: rotate(90deg); }
+  #vec { padding: 2.4vmin 2.8vmin; min-height: 12vmin; font-size: 3.3vmin; white-space: normal; word-break: break-word; }
+  #vlabel { font-size: 3vmin; color: var(--dim); font-weight: 600; }
+  svg#plot { width: 100%; height: 72vmin; overflow: visible; }
+  @media (orientation: portrait) {
+    .layout { grid-template-columns: 1fr; gap: 2.6vmin; }
+    .left { gap: 1.6vmin; }
+    #chunk .txt { font-size: 4.2vmin; }
+    #vec { font-size: 3.4vmin; min-height: 0; }
+    svg#plot { height: 24vh; }
+    #arrow { font-size: 4.4vmin; }
+    #vlabel { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Bước 2 · Nhúng vector (embedding)</div>
+    <div class="layout">
+      <div class="left">
+        <div class="card" id="chunk">
+          <div class="lbl">Đoạn 3</div>
+          <div class="txt">“Nhân viên chính thức được nghỉ phép 14 ngày mỗi năm…”</div>
+        </div>
+        <div id="arrow"></div>
+        <div class="card code" id="vec"></div>
+        <div id="vlabel">vector — vài trăm tới vài nghìn con số</div>
+      </div>
+      <svg id="plot" viewBox="0 0 130 100" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.$('#arrow').innerHTML = V.icon('arrow');
+const plot = buildScatter(V.$('#plot'));
+const VEC = '[<span class="n">0.12</span>, <span class="n">-0.83</span>, <span class="n">0.45</span>, <span class="n">0.07</span>, <span class="n">-0.31</span>, <span class="n">0.66</span>, <span class="c">… 1.536 số</span>]';
+V.scene((t) => {
+  const embed = V.cue('embed', 1.1), space = V.cue('space', 4.7);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#chunk', 0.25, { from: 'up' });
+  V.show('#arrow', embed, { from: 'fade' });
+  V.show('#vec', embed + 0.15, { from: 'up', dist: 2 });
+  V.typeHTML('#vec', VEC, embed + 0.4, 36);
+  V.show('#vlabel', embed + 1.6, { from: 'fade' });
+  // các cụm điểm hiện ra theo chủ đề
+  plot.halos.forEach((h, i) => V.show(h, space + i * 0.45, { from: 'scale' }));
+  plot.dots.forEach((d, i) => {
+    const c = SCATTER.pts[i].c;
+    V.show(d, space + c * 0.45 + (i % 9) * 0.05, { from: 'pop', dur: 0.4 });
+  });
+  plot.labels.forEach((l, i) => V.show(l, space + i * 0.45 + 0.3, { from: 'fade' }));
+});
+</script>
+</body>
+</html>

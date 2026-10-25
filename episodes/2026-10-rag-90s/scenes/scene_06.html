@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: grid; grid-template-columns: 66vmin 1fr; gap: 5vmin; align-items: center; width: 100%; }
+  .left { display: flex; flex-direction: column; gap: 2.6vmin; }
+  #q { display: flex; gap: 2vmin; align-items: center; padding: 2.6vmin 3vmin; }
+  #q .icon { font-size: 5.6vmin; color: var(--acc); flex: none; }
+  #q .txt { font-size: 4.2vmin; font-weight: 600; line-height: 1.35; }
+  #qvec { font-size: 3.3vmin; padding: 2vmin 2.6vmin; white-space: normal; }
+  #topk { display: flex; flex-direction: column; gap: 1.4vmin; }
+  .hit { display: flex; align-items: center; gap: 1.6vmin; padding: 1.5vmin 2.4vmin; font-size: 3.2vmin; font-weight: 600; }
+  .hit .n { color: var(--acc2); font-weight: 800; }
+  #klabel { font-size: 3.4vmin; align-self: flex-start; }
+  svg#plot { width: 100%; height: 72vmin; overflow: visible; }
+  @media (orientation: portrait) {
+    .layout { grid-template-columns: 1fr; gap: 2.4vmin; }
+    .left { gap: 1.8vmin; }
+    #q .txt { font-size: 4.2vmin; }
+    svg#plot { height: 27vh; }
+    #topk { display: none; }
+    #qvec { font-size: 3.4vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Bước 3 · Truy xuất (retrieval)</div>
+    <div class="layout">
+      <div class="left">
+        <div class="card" id="q"><i data-icon="search"></i><div class="txt">“Nhân viên được nghỉ phép mấy ngày?”</div></div>
+        <div class="card code" id="qvec"></div>
+        <div id="topk">
+          <div class="pill" id="klabel">top-k = 3 đoạn gần nhất</div>
+          <div class="card hit"><span class="n">Đoạn 3</span> nghỉ phép 14 ngày/năm</div>
+          <div class="card hit"><span class="n">Đoạn 7</span> phép không cộng dồn</div>
+          <div class="card hit"><span class="n">Đoạn 12</span> báo trước 3 ngày</div>
+        </div>
+      </div>
+      <svg id="plot" viewBox="0 0 130 100" preserveAspectRatio="xMidYMid meet">
+        <g id="links"></g>
+      </svg>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const svg = V.$('#plot');
+const plot = buildScatter(svg);
+// điểm câu hỏi + vòng tìm kiếm
+const Q = { x: 39, y: 44 };
+const dist = (p) => Math.hypot(p.x - Q.x, p.y - Q.y);
+const nearest = [...SCATTER.pts].sort((a, b) => dist(a) - dist(b)).slice(0, 3);
+const R = dist(nearest[2]) + 2.4;
+const ring = document.createElementNS(NS, 'circle');
+Object.entries({ cx: Q.x, cy: Q.y, r: R, fill: 'none', stroke: 'var(--acc)', 'stroke-width': 0.5, 'stroke-dasharray': '1.8 1.2' })
+  .forEach(([k, v]) => ring.setAttribute(k, v));
+svg.appendChild(ring);
+const links = nearest.map((p) => {
+  const l = document.createElementNS(NS, 'line');
+  Object.entries({ x1: Q.x, y1: Q.y, x2: p.x, y2: p.y, stroke: 'var(--acc)', 'stroke-width': 0.6, 'stroke-linecap': 'round' })
+    .forEach(([k, v]) => l.setAttribute(k, v));
+  V.$('#links').appendChild(l);
+  return l;
+});
+const qdot = document.createElementNS(NS, 'circle');
+Object.entries({ cx: Q.x, cy: Q.y, r: 3, fill: 'var(--acc)', stroke: 'var(--bg)', 'stroke-width': 0.8 }).forEach(([k, v]) => qdot.setAttribute(k, v));
+qdot.style.transformBox = 'fill-box'; qdot.style.transformOrigin = 'center';
+svg.appendChild(qdot);
+const QVEC = '[<span class="n">0.09</span>, <span class="n">-0.79</span>, <span class="n">0.51</span>, <span class="n">0.02</span>, <span class="c">…</span>]';
+
+V.scene((t) => {
+  const query = V.cue('query', 2.3), near = V.cue('nearest', 4.4);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#q', 0.25, { from: 'up' });
+  // biểu đồ đã giới thiệu ở cảnh trước: hiện sẵn, hơi mờ
+  plot.halos.forEach((h) => V.show(h, 0.1, { from: 'fade' }));
+  plot.labels.forEach((l) => V.show(l, 0.2, { from: 'fade' }));
+  const hl = V.p(near + 0.4, near + 0.9);
+  plot.dots.forEach((d, i) => {
+    const sp = V.show(d, 0.1, { from: 'fade' });
+    const isNear = nearest.some((n) => n.id === i);
+    d.setAttribute('r', isNear ? 2.1 + 1.2 * hl : 2.1);
+    d.style.opacity = sp * (isNear ? 1 : 1 - 0.55 * hl);
+  });
+  V.show('#qvec', query, { from: 'up', dist: 2 });
+  V.typeHTML('#qvec', QVEC, query + 0.2, 40);
+  V.show(qdot, query + 0.6, { from: 'pop', dur: 0.5 });
+  // vòng tìm kiếm lan ra rồi nối tới 3 điểm gần nhất
+  const rp = V.ease.out(V.p(near, near + 0.7));
+  ring.setAttribute('r', Math.max(0.01, R * rp));
+  ring.style.opacity = rp > 0 ? 1 : 0;
+  links.forEach((l, i) => V.draw(l, near + 0.5 + i * 0.15, 0.4));
+  V.show('#klabel', near + 0.6, { from: 'pop' });
+  V.stagger(V.$$('.hit'), near + 0.9, 0.2, { from: 'left', dist: 3 });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--
+  Thumbnail mặc định 1280×720. Nội dung lấy từ script.json → thumbnail:
+    { "title": "RAG", "highlight": "trong 90 giây", "kicker": "AI giải thích nhanh", "icon": "search" }
+  Muốn thiết kế riêng cho một tập: tạo episodes/<tập>/thumb.html (cùng cấu trúc).
+  Nguyên tắc: ≤ 5 chữ to, tương phản mạnh, đọc được khi thu nhỏ còn 160px.
+-->
+<link rel="stylesheet" href="../templates/base.css">
+<style>
+  #bg .grid { background-size: 64px 64px; }
+  .thumb { position: absolute; inset: 0; display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; padding: 0 70px; gap: 40px; }
+  .left { display: flex; flex-direction: column; gap: 30px; }
+  #kicker { font-size: 30px; letter-spacing: .12em; }
+  #title { font-size: 168px; font-weight: 900; line-height: 1; letter-spacing: -.03em; }
+  #hl { font-size: 72px; font-weight: 800; line-height: 1.05; color: var(--bg); background: var(--acc); padding: 6px 22px 12px; border-radius: 18px; align-self: flex-start; }
+  .art { display: flex; align-items: center; justify-content: center; }
+  .badge { width: 380px; height: 380px; border-radius: 48px; display: flex; align-items: center; justify-content: center;
+    background: var(--surface); border: 4px solid color-mix(in srgb, var(--acc2) 70%, transparent);
+    box-shadow: 0 0 120px color-mix(in srgb, var(--acc2) 30%, transparent); color: var(--acc2); font-size: 230px; }
+</style>
+</head>
+<body data-fade-in="0" data-fade-out="0">
+  <div class="thumb">
+    <div class="left">
+      <div class="kicker" id="kicker"></div>
+      <div id="title"></div>
+      <div id="hl"></div>
+    </div>
+    <div class="art"><div class="badge" id="badge"></div></div>
+  </div>
+<script src="../templates/lib.js"></script>
+<script>
+  const T = V.data.thumb || { title: "RAG", highlight: "trong 90 giây", kicker: "AI giải thích nhanh", icon: "search" };
+  V.$('#title').textContent = T.title || '';
+  V.$('#hl').textContent = T.highlight || '';
+  V.$('#kicker').textContent = T.kicker || '';
+  if (!T.highlight) V.$('#hl').style.display = 'none';
+  V.$('#badge').innerHTML = V.icon(T.icon || 'sparkle');
+  // co chữ tiêu đề nếu dài
+  const title = V.$('#title');
+  const len = (T.title || '').length;
+  if (len > 6) title.style.fontSize = Math.max(84, 168 - (len - 6) * 12) + 'px';
+  V.scene(() => {});
+</script>
+</body>
+</html>

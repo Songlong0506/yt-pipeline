@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #chat { width: 128vmin; display: flex; flex-direction: column; gap: 2.8vmin; padding: 4vmin; position: relative; }
+  .msg { display: flex; gap: 2.2vmin; align-items: flex-start; }
+  .who { flex: none; width: 8vmin; height: 8vmin; border-radius: 50%; display: grid; place-items: center;
+         font-size: 2.6vmin; font-weight: 800; }
+  .user .who { background: var(--surface2); color: var(--ink); }
+  .ai .who { background: color-mix(in srgb, var(--acc3) 30%, var(--surface2)); color: var(--acc3); }
+  .bubble { font-size: 4vmin; font-weight: 500; line-height: 1.45; padding: 2.2vmin 3vmin; border-radius: 2vmin;
+            background: var(--surface2); max-width: 108vmin; min-height: 8vmin; }
+  .ai .bubble { background: #1b2140; }
+  #stamp { position: absolute; right: 4vmin; bottom: 2vmin; font-size: 9vmin; font-weight: 900; color: var(--warn);
+           border: 1vmin solid var(--warn); border-radius: 2vmin; padding: 0 3vmin; letter-spacing: .06em;
+           background: color-mix(in srgb, var(--bg) 70%, transparent); }
+  #big { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vmin; }
+  #ragword { font-size: 26vmin; font-weight: 900; letter-spacing: -.02em; color: var(--acc); line-height: 1; }
+  #ragsub { font-size: 4vmin; font-weight: 600; color: var(--dim); }
+  @media (orientation: portrait) {
+    #chat { width: 86vw; }
+    .bubble { font-size: 4.2vmin; max-width: 66vw; }
+    #stamp { right: 3vmin; bottom: -6vmin; }
+    #ragword { font-size: 34vmin; }
+    #ragsub { font-size: 4.6vmin; text-align: center; max-width: 80vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="card" id="chat">
+      <div class="msg user" id="q">
+        <div class="who">Bạn</div>
+        <div class="bubble">Theo quy định mới của công ty, nhân viên được nghỉ phép bao nhiêu ngày?</div>
+      </div>
+      <div class="msg ai" id="a">
+        <div class="who">AI</div>
+        <div class="bubble" id="ans"></div>
+      </div>
+      <div id="stamp" data-lint-ignore>SAI</div>
+    </div>
+  </div>
+  <div id="big">
+    <div id="ragword">RAG</div>
+    <div id="ragsub">Retrieval-Augmented Generation</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const ANSWER = "Theo quy định, nhân viên được nghỉ 12 ngày phép mỗi năm và được chuyển phép chưa dùng sang năm sau.";
+V.scene((t) => {
+  const wrong = V.cue('wrong', 6.6), rag = V.cue('rag', 10.6);
+  V.show('#q', 0.15, { from: 'right' });
+  V.show('#a', 0.9, { from: 'right' });
+  V.type('#ans', ANSWER, 1.2, 42, { cursorHold: 0.6 });
+  // con dấu "SAI" đóng xuống
+  const st = V.$('#stamp');
+  const p = V.ease.outBack(V.p(wrong, wrong + 0.35));
+  st.style.opacity = V.p(wrong, wrong + 0.12);
+  st.style.transform = `rotate(-12deg) scale(${2.2 - 1.2 * p})`;
+  // khung chat trượt đi, chữ RAG xuất hiện
+  V.hide('#chat', rag - 0.45, { to: 'up', dist: 8, dur: 0.45 });
+  V.show('#ragword', rag, { from: 'pop', dur: 0.5 });
+  V.show('#ragsub', rag + 0.35, { from: 'up' });
+});
+</script>
+</body>
+</html>

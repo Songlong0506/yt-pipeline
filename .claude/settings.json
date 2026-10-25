@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Bash(python tools/*)",
+      "Bash(python3 tools/*)",
+      "Bash(py tools/*)",
+      "Bash(ffmpeg *)",
+      "Bash(ffprobe *)",
+      "WebSearch",
+      "WebFetch"
+    ],
+    "ask": [
+      "Bash(python tools/upload.py *)",
+      "Bash(python3 tools/upload.py *)",
+      "Bash(py tools/upload.py *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.secrets/**)"
+    ]
+  }
+}

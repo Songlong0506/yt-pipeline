@@ -1,0 +1,148 @@
+# Xưởng video YouTube bằng Claude Code
+
+Pipeline làm video giải thích bằng **hoạt hình viết bằng code**, chạy bằng Claude Code trong VS Code:
+
+```
+ /draft-scripts            ✋ BẠN DUYỆT             /make-video                    ✋ BẠN XEM          /publish
+ ───────────────►  script.json (draft)  ───►  approved ───────────────►  video + 2 Shorts  ───►  rendered ─────────►  hẹn giờ đăng
+ nghiên cứu, viết   + viết phần trải          giọng đọc → cảnh HTML →        + thumbnail             YouTube (riêng tư
+ nháp 3 kịch bản    nghiệm của bạn            tự soát → render 16:9/9:16                             đến giờ đăng)
+```
+
+Bạn chỉ làm hai việc: **duyệt kịch bản** (thêm góc nhìn của bạn) và **xem video trước khi đăng**.
+Đó cũng là thứ giúp kênh không bị YouTube coi là "nội dung sản xuất hàng loạt".
+
+---
+
+## 1. Cài đặt (Windows)
+
+```powershell
+# 1. Python 3.10+ (tick "Add to PATH" khi cài) và ffmpeg
+winget install Python.Python.3.12
+winget install Gyan.FFmpeg
+# mở lại terminal để nhận PATH mới
+
+# 2. Thư viện + trình duyệt dùng để render
+cd yt-pipeline
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python -m playwright install chromium
+
+# 3. Kiểm tra
+python tools/doctor.py
+```
+
+macOS/Linux tương tự (`brew install ffmpeg` / `apt install ffmpeg`).
+
+Mở thư mục bằng VS Code, cài extension **Claude Code**, đăng nhập. Các skill `/draft-scripts`, `/make-video`,
+`/publish` tự có trong khung chat vì nằm trong `.claude/skills/`.
+
+## 2. Thử ngay với tập mẫu
+
+```powershell
+python tools/voice.py rag-90s            # giọng "ước lượng" (không tiếng) để thử
+python tools/render.py rag-90s           # → episodes/2026-10-rag-90s/output/
+python tools/thumb.py rag-90s
+```
+
+Xem thử từng cảnh trong trình duyệt, có thanh tua, phụ đề và giọng đọc thật (nếu đã tạo):
+
+```powershell
+python tools/serve.py        # mở http://127.0.0.1:8765/... — phím cách: chạy/dừng, ← →: từng khung
+```
+
+Thu nhỏ cửa sổ trình duyệt thành khung dọc để xem bố cục Shorts. Sửa file HTML rồi F5 là thấy ngay.
+
+## 3. Quy trình hằng tuần
+
+| Khi nào | Bạn làm | Claude làm |
+|---|---|---|
+| Chủ nhật | (tự động, xem mục 6) hoặc gõ `/draft-scripts` | đề xuất 6 chủ đề, viết nháp 3 kịch bản có nguồn |
+| Thứ 2 | đọc `episodes/*/script.json`, sửa, **viết cảnh `author_insight`**, đổi `status` → `"approved"` | — |
+| Thứ 2–3 | gõ `/make-video <tập>` cho từng tập | giọng đọc, viết cảnh, soát từng khung, render video + Shorts + thumbnail |
+| Thứ 3 | xem `output/`, góp ý trong chat nếu cần sửa | sửa cảnh, render lại (chỉ cảnh đổi) |
+| Thứ 3 | gõ `/publish <tập>` → xác nhận | hẹn giờ đăng T2/T4/T6 19:00 và Shorts xen kẽ |
+
+Khoảng 30–45 phút công của bạn cho 3 video dài + 6 Shorts mỗi tuần.
+
+## 4. Giọng đọc
+
+Đổi `voice.backend` trong `channel.yaml`:
+
+| Backend | Khi nào dùng | Ghi chú giấy phép |
+|---|---|---|
+| `recorded` | **Khuyên dùng** — giọng thật của bạn | Không vướng gì. Chạy `python tools/voice.py <tập> --record-sheet` để có kịch bản thu từng đoạn |
+| `vieneu` | TTS tiếng Việt chạy CPU, nhân bản **giọng của chính bạn** từ 3–5 giây mẫu | Model card ghi Apache-2.0, cho phép dùng trong nội dung kiếm tiền; chỉ nhân bản giọng bạn có quyền dùng. `pip install vieneu` |
+| `edge` | Làm bản nháp nhanh | Dịch vụ của Microsoft qua thư viện không chính thức — không nên dùng cho video kiếm tiền |
+| `command` | Cắm TTS khác (API thương mại, model tự host…) | Tự kiểm tra giấy phép. Lưu ý: nhiều model F5-TTS tiếng Việt là **CC-BY-NC** (cấm thương mại) |
+| `estimate` | Dựng/duyệt hình trước khi có giọng | Không có tiếng; `upload.py` sẽ từ chối đăng |
+
+Cài thêm `whisperx` (cần GPU NVIDIA) để căn thời gian từng từ chính xác hơn; không có thì pipeline ước lượng theo số âm tiết.
+
+## 5. Kết nối YouTube (một lần)
+
+1. Vào [Google Cloud Console](https://console.cloud.google.com/) → tạo project → **APIs & Services → Library** → bật **YouTube Data API v3**.
+2. **OAuth consent screen**: loại *External*, điền tên app, thêm email của bạn vào *Test users*.
+3. **Credentials → Create credentials → OAuth client ID → Desktop app** → tải JSON về, đổi tên thành
+   `.secrets/client_secret.json`.
+4. Chạy thử `python tools/upload.py rag-90s --dry-run`. Lần upload thật đầu tiên sẽ mở trình duyệt để bạn đăng nhập
+   tài khoản có kênh YouTube.
+
+Lưu ý:
+- Khi app OAuth ở chế độ *Testing*, Google cấp refresh token **hết hạn sau 7 ngày** → mỗi tuần phải đăng nhập lại
+  (xoá `.secrets/token.json` nếu báo lỗi token). Chuyển app sang *In production* để tránh việc này
+  (sẽ có màn hình cảnh báo "app chưa xác minh" — bạn là chủ app nên vẫn tiếp tục được).
+- Đặt thumbnail tuỳ chỉnh cần kênh đã **xác minh số điện thoại**; nếu chưa, upload vẫn chạy và chỉ cảnh báo.
+- Theo tài liệu hiện tại của YouTube Data API, `videos.insert` tính vào hạn mức riêng "Video Uploads"
+  (giới hạn 100 lần/ngày); `captions.insert` tốn 400 đơn vị hạn mức thường. Dư cho 3 video/tuần.
+- `contains_synthetic_media` (khai báo nội dung AI) mặc định tắt: hoạt hình không giống thật và giọng nhân bản
+  của chính bạn không cần khai báo theo hướng dẫn của YouTube. Bật lên nếu video có cảnh AI trông như thật
+  hoặc giọng của người khác.
+
+## 6. Tự động viết nháp mỗi tuần
+
+**Cách 1 — Claude Desktop (dễ nhất):** mở Claude Desktop → tab **Code** → **Routines → New routine → Local**:
+- Folder: thư mục repo này · Lịch: *Weekly*, Chủ nhật 20:00 · Permission mode: *Accept edits*
+- Instructions: `/draft-scripts 3 unattended`
+- Bấm **Run now** một lần, chọn "always allow" cho các quyền được hỏi để các lần sau chạy không bị dừng.
+- Máy phải bật và app phải mở lúc đến giờ (bật *Keep computer awake* trong Settings nếu cần).
+
+**Cách 2 — Task Scheduler / cron:** dùng `scripts/weekly-draft.ps1` (Windows) hoặc `scripts/weekly-draft.sh`,
+hướng dẫn đặt lịch có trong đầu mỗi file. Cần Claude Code CLI đã đăng nhập.
+
+**Thông báo Telegram (tuỳ chọn):** copy `.env.example` → `.env`, điền token bot và chat id.
+Claude sẽ nhắn khi có kịch bản mới hoặc video render xong.
+
+## 7. Tuỳ biến
+
+- **Thương hiệu**: `channel.yaml → brand.colors` (ghi đè biến màu), font trong `assets/fonts` + `templates/base.css`.
+- **Thẻ hook Shorts / thumbnail**: `templates/hook.html`, `templates/thumb.html`; làm riêng cho một tập bằng
+  `episodes/<tập>/scenes/hook_<id>.html` hoặc `episodes/<tập>/thumb.html`.
+- **Nhạc nền**: mặc định tự tổng hợp (không lo bản quyền). Muốn dùng nhạc riêng (vd từ YouTube Audio Library):
+  đặt file vào `assets/music/` và khai báo `music.file`.
+- **Tốc độ render**: `video.workers` (số cảnh render song song), `video.screenshot_format: jpeg` nhanh hơn ~25%.
+  Nền đứng yên mặc định; thêm `data-bg-motion="on"` vào `<body>` của cảnh nếu muốn nền trôi nhẹ (render chậm hơn).
+
+## 8. Lỗi thường gặp
+
+| Lỗi | Cách xử lý |
+|---|---|
+| `Không thấy ffmpeg` | cài ffmpeg, mở lại terminal, `ffmpeg -version` phải chạy được |
+| `Executable doesn't exist … chromium` | `python -m playwright install chromium` |
+| `Lời đọc trong script.json đã đổi…` | chạy lại `python tools/voice.py <tập>` |
+| `lib.js không khởi động` | sai đường dẫn `../../../templates/lib.js` trong cảnh |
+| Lỗi múi giờ trên Windows | `pip install tzdata` |
+| `invalid_grant` khi upload | token hết hạn → xoá `.secrets/token.json` rồi chạy lại |
+
+## Cấu trúc
+
+```
+channel.yaml          cấu hình kênh             CLAUDE.md        "luật" cho Claude
+templates/            base.css · lib.js · scene.html · hook.html · thumb.html
+tools/                voice · render · snap · serve · thumb · check · upload · notify · new_episode · doctor · music
+.claude/              settings.json (quyền) · skills/{draft-scripts, make-video, publish}
+ideas/                backlog.md · proposals-*.md
+episodes/<tập>/       script.json · notes.md · scenes/ · voice/ · build/ · output/ · published.json
+assets/fonts/         Be Vietnam Pro, JetBrains Mono (giấy phép SIL OFL)
+```

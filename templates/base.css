@@ -1,0 +1,177 @@
+/* =====================================================================
+   base.css — hệ thiết kế dùng chung cho mọi cảnh (scene) của kênh.
+   Màu thương hiệu có thể ghi đè trong channel.yaml (brand.colors);
+   renderer sẽ tự chèn các biến CSS đó lên :root.
+   Mọi kích thước dùng vmin để cảnh hiển thị đúng ở cả 16:9 và 9:16.
+   ===================================================================== */
+
+@font-face { font-family: "Be Vietnam Pro"; src: url("../assets/fonts/BeVietnamPro-Regular.ttf") format("truetype");   font-weight: 400; font-display: block; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("../assets/fonts/BeVietnamPro-Medium.ttf") format("truetype");    font-weight: 500; font-display: block; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("../assets/fonts/BeVietnamPro-SemiBold.ttf") format("truetype");  font-weight: 600; font-display: block; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("../assets/fonts/BeVietnamPro-Bold.ttf") format("truetype");      font-weight: 700; font-display: block; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("../assets/fonts/BeVietnamPro-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("../assets/fonts/BeVietnamPro-Black.ttf") format("truetype");     font-weight: 900; font-display: block; }
+@font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/JetBrainsMono.ttf") format("truetype");          font-weight: 100 800; font-display: block; }
+
+:root {
+  /* màu */
+  --bg: #0d0f14;
+  --bg2: #121620;
+  --surface: #161b25;
+  --surface2: #1e2431;
+  --line: rgba(255, 255, 255, .12);
+  --ink: #f3efe6;
+  --dim: #8a90a2;
+  --mute: #5b6274;
+  --acc: #ff8a3d;   /* cam: điểm nhấn chính */
+  --acc2: #5ad1c4;  /* ngọc: dữ liệu, kết quả */
+  --acc3: #8b9cff;  /* tím xanh: khái niệm phụ */
+  --warn: #ff5c7a;
+  --ok: #7bdc7b;
+
+  /* chữ */
+  --font: "Be Vietnam Pro", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, monospace;
+
+  /* vùng an toàn: 16:9 */
+  --safe-t: 7vmin;
+  --safe-b: 9vmin;
+  --safe-x: 7vmin;
+}
+
+/* vùng an toàn: 9:16 (Shorts) — chừa chỗ cho tiêu đề/nút bấm của YouTube */
+@media (orientation: portrait) {
+  :root { --safe-t: 12vh; --safe-b: 30vh; --safe-x: 7vw; }
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* Bắt buộc: không dùng CSS animation/transition — mọi chuyển động phải
+   là hàm thuần của t trong V.scene(), để render từng khung cho chính xác. */
+*, *::before, *::after { animation: none !important; transition: none !important; }
+
+html, body {
+  width: 100vw; height: 100vh; overflow: hidden;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+/* ---------- lớp nền (lib.js tự tạo) ---------- */
+#bg { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
+#bg .grid {
+  position: absolute; inset: -10%;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 8vmin 8vmin;
+}
+#bg .glow {
+  position: absolute; width: 90vmin; height: 90vmin; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--acc) 16%, transparent) 0%, transparent 65%);
+  filter: blur(2vmin);
+}
+#bg .glow.b { background: radial-gradient(circle, color-mix(in srgb, var(--acc2) 12%, transparent) 0%, transparent 65%); }
+#bg .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%); }
+
+#stage { position: absolute; inset: 0; z-index: 1; }
+
+/* ---------- bố cục ---------- */
+.frame {
+  position: absolute;
+  inset: var(--safe-t) var(--safe-x) var(--safe-b);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 4vmin;
+}
+.row  { display: flex; gap: 4vmin; align-items: center; justify-content: center; }
+.col  { display: flex; flex-direction: column; gap: 2.4vmin; }
+.center { text-align: center; }
+@media (orientation: portrait) {
+  .row.stack { flex-direction: column; }
+  .hide-portrait { display: none !important; }
+}
+@media (orientation: landscape) {
+  .hide-landscape { display: none !important; }
+}
+
+/* ---------- chữ ---------- */
+.h1 { font-size: 10vmin; font-weight: 800; letter-spacing: -.02em; line-height: 1.12; text-align: center; text-wrap: balance; }
+.h2 { font-size: 6.6vmin; font-weight: 700; letter-spacing: -.01em; line-height: 1.18; text-wrap: balance; }
+.h3 { font-size: 4.8vmin; font-weight: 700; line-height: 1.25; }
+.body  { font-size: 3.9vmin; font-weight: 500; line-height: 1.5; }
+.small { font-size: 3vmin; font-weight: 500; color: var(--dim); line-height: 1.45; }
+.kicker { font-size: 2.9vmin; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
+.acc  { color: var(--acc); }
+.acc2 { color: var(--acc2); }
+.acc3 { color: var(--acc3); }
+.dim  { color: var(--dim); }
+.warn { color: var(--warn); }
+.ok   { color: var(--ok); }
+.mark { background: linear-gradient(transparent 60%, color-mix(in srgb, var(--acc) 40%, transparent) 60%); padding: 0 .1em; }
+
+/* ---------- thành phần ---------- */
+.card {
+  background: var(--surface);
+  border: .25vmin solid var(--line);
+  border-radius: 2.4vmin;
+  padding: 3vmin;
+}
+.card.glow-acc { border-color: color-mix(in srgb, var(--acc) 75%, transparent); box-shadow: 0 0 6vmin color-mix(in srgb, var(--acc) 18%, transparent); }
+.pill {
+  display: inline-flex; align-items: center; gap: 1vmin;
+  padding: 1vmin 2.2vmin; border-radius: 99vmin;
+  background: var(--surface2); border: .2vmin solid var(--line);
+  font-size: 3.1vmin; font-weight: 600;
+}
+.chip { display: inline-block; padding: .5vmin 1.4vmin; border-radius: 1vmin; background: var(--surface2); font-size: 2.5vmin; font-weight: 600; }
+.code {
+  font-family: var(--mono); font-size: 3vmin; line-height: 1.6;
+  white-space: pre; color: #c9d1e3;
+}
+.code .k { color: var(--acc); }
+.code .s { color: var(--acc2); }
+.code .n { color: var(--acc3); }
+.code .c { color: var(--mute); }
+.icon { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em; flex: none; }
+.arrow-line { stroke: var(--dim); stroke-width: .35vmin; fill: none; stroke-linecap: round; }
+
+/* ---------- phụ đề (lib.js điều khiển) ---------- */
+#cap {
+  position: absolute; left: 50%; bottom: 5vmin; transform: translateX(-50%);
+  z-index: 5; max-width: 76vw; text-align: center;
+  font-size: 3.2vmin; font-weight: 600; line-height: 1.35;
+  padding: 1vmin 2.2vmin; border-radius: 1.2vmin;
+  background: rgba(8, 10, 14, .72); color: var(--ink);
+  pointer-events: none;
+}
+#cap:empty { display: none; }
+#cap .w.on { color: var(--acc); }
+@media (orientation: portrait) {
+  #cap {
+    bottom: 24vh; max-width: 86vw;
+    font-size: 6vmin; font-weight: 800; line-height: 1.2;
+    background: none; padding: 0;
+    text-shadow: 0 .5vmin 0 rgba(0,0,0,.9), 0 0 2vmin rgba(0,0,0,.8);
+    -webkit-text-stroke: .25vmin rgba(0,0,0,.85); paint-order: stroke fill;
+  }
+}
+
+/* ---------- watermark ---------- */
+#wm {
+  position: absolute; left: 3vmin; bottom: 2.6vmin; z-index: 4;
+  font-size: 1.9vmin; font-weight: 700; letter-spacing: .08em; color: rgba(243,239,230,.38);
+  text-transform: uppercase; pointer-events: none;
+}
+@media (orientation: portrait) { #wm { display: none; } }
+
+/* ---------- thanh xem thử khi mở file trực tiếp (không ảnh hưởng render) ---------- */
+#devbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 99;
+  display: flex; gap: 12px; align-items: center; padding: 8px 14px;
+  background: rgba(0,0,0,.78); color: #ddd; font: 13px/1.2 var(--mono);
+}
+#devbar input[type=range] { flex: 1; }
+#devbar button { background: #333; color: #eee; border: 1px solid #555; border-radius: 6px; padding: 4px 10px; cursor: pointer; font: inherit; }
+#safeprobe { position: absolute; inset: var(--safe-t) var(--safe-x) var(--safe-b); visibility: hidden; pointer-events: none; }

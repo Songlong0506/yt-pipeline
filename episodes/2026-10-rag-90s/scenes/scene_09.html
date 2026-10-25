@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .steps { display: flex; align-items: center; gap: 2vmin; }
+  .node { display: flex; flex-direction: column; align-items: center; gap: 1.8vmin; width: 32vmin; }
+  .node .ic { width: 17vmin; height: 17vmin; border-radius: 4.4vmin; display: grid; place-items: center; font-size: 8.5vmin;
+              background: var(--surface); border: .3vmin solid var(--line); color: var(--acc2); }
+  .node .lb { font-size: 3.8vmin; font-weight: 700; text-align: center; line-height: 1.25; text-wrap: balance; }
+  .node .n { font-size: 2.6vmin; font-weight: 800; color: var(--acc); letter-spacing: .1em; }
+  .sep { font-size: 4.6vmin; color: var(--mute); }
+  #cta { font-size: 4.4vmin; padding: 2vmin 4vmin; gap: 2vmin; border-color: color-mix(in srgb, var(--acc) 70%, transparent);
+         background: color-mix(in srgb, var(--acc) 14%, var(--surface2)); }
+  #cta .icon { color: var(--acc); font-size: 5vmin; }
+  @media (orientation: portrait) {
+    .steps { flex-direction: column; gap: 1vmin; }
+    .node { flex-direction: row; width: 74vw; gap: 3vmin; }
+    .node .ic { width: 11vmin; height: 11vmin; font-size: 5.6vmin; flex: none; }
+    .node .lb { text-align: left; font-size: 4.4vmin; }
+    .node .n { display: none; }
+    .sep { transform: rotate(90deg); font-size: 3.6vmin; }
+    #cta { font-size: 4.2vmin; text-align: center; text-wrap: balance; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="h2" id="title">Tóm lại</div>
+    <div class="steps">
+      <div class="node" id="n1"><div class="ic"><i data-icon="cut"></i></div><div class="n">BƯỚC 1</div><div class="lb">Cắt đoạn</div></div>
+      <div class="sep" id="s1"></div>
+      <div class="node" id="n2"><div class="ic"><i data-icon="dots"></i></div><div class="n">BƯỚC 2</div><div class="lb">Nhúng vector</div></div>
+      <div class="sep" id="s2"></div>
+      <div class="node" id="n3"><div class="ic"><i data-icon="search"></i></div><div class="n">BƯỚC 3</div><div class="lb">Tìm đoạn gần nhất</div></div>
+      <div class="sep" id="s3"></div>
+      <div class="node" id="n4"><div class="ic"><i data-icon="chat"></i></div><div class="n">BƯỚC 4</div><div class="lb">Trả lời kèm nguồn</div></div>
+    </div>
+    <div class="pill" id="cta"><i data-icon="chat"></i>Muốn xem dựng RAG thật? Bình luận nhé!</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.$$('.sep').forEach((s) => (s.innerHTML = V.icon('arrow')));
+V.scene((t) => {
+  const r = ['r1', 'r2', 'r3', 'r4'].map((k, i) => V.cue(k, 1.1 + i * 0.8));
+  V.show('#title', 0.1, { from: 'up' });
+  r.forEach((at, i) => {
+    V.show('#n' + (i + 1), at, { from: 'pop' });
+    if (i > 0) V.show('#s' + i, at - 0.15, { from: 'fade' });
+    // ô đang được nhắc tới sáng lên
+    const on = V.t >= at && V.t < (r[i + 1] ?? at + 1.6);
+    V.$('#n' + (i + 1) + ' .ic').style.borderColor = on ? 'var(--acc)' : 'var(--line)';
+  });
+  V.show('#cta', V.cue('cta', 9.2) - 0.3, { from: 'pop' });
+});
+</script>
+</body>
+</html>

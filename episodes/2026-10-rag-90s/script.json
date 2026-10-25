@@ -1,0 +1,125 @@
+{
+  "slug": "2026-10-rag-90s",
+  "status": "approved",
+  "note": "TẬP MẪU để thử pipeline. Cảnh 08 là ví dụ — hãy thay bằng trải nghiệm thật của bạn trước khi đăng.",
+  "title": "RAG là gì? Vì sao AI bịa về tài liệu của bạn",
+  "title_alternatives": [
+    "RAG giải thích trong 90 giây — cho AI đọc tài liệu của bạn",
+    "AI trả lời sai về tài liệu công ty? Sửa bằng RAG"
+  ],
+  "description": "Chatbot AI trả lời rất tự tin về tài liệu nội bộ của bạn — nhưng sai. Video này giải thích RAG (Retrieval-Augmented Generation) trong 90 giây: cắt đoạn, nhúng vector, truy xuất top-k và trả lời kèm nguồn.",
+  "tags": [
+    "RAG",
+    "Retrieval-Augmented Generation",
+    "AI",
+    "LLM",
+    "vector embedding",
+    "chatbot",
+    "lập trình AI"
+  ],
+  "audience_question": "Làm sao để AI trả lời đúng dựa trên tài liệu riêng của công ty mình?",
+  "thumbnail": {
+    "title": "RAG",
+    "highlight": "trong 90 giây",
+    "kicker": "AI giải thích nhanh",
+    "icon": "search"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "AI bịa?",
+      "highlight": "Sửa bằng RAG",
+      "kicker": "Tài liệu nội bộ",
+      "icon": "doc"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Lewis et al. (2020) — Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "url": "https://arxiv.org/abs/2005.11401"
+    },
+    {
+      "title": "Anthropic — Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/news/contextual-retrieval"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn hỏi một chatbot AI về tài liệu nội bộ của công ty, và nó trả lời rất tự tin… nhưng [[wrong]]sai bét. Lỗi không nằm ở model. Cách khắc phục có tên là [[rag]]RAG.",
+      "visual": "Khung chat: câu hỏi về số ngày phép → AI gõ câu trả lời tự tin → con dấu SAI đỏ đóng xuống → khung chat trượt đi, chữ RAG thật to xuất hiện."
+    },
+    {
+      "id": "02",
+      "narration": "Mô hình ngôn ngữ chỉ biết những gì nó đã học lúc huấn luyện. [[cutoff]]Kiến thức có hạn chót, và [[private]]nó chưa từng đọc tài liệu riêng của bạn. Không biết, [[guess]]nó vẫn đoán — và đoán rất trôi chảy.",
+      "visual": "Khối 'Mô hình ngôn ngữ' + chồng 'dữ liệu huấn luyện'. Lần lượt hiện: đồng hồ 'có hạn chót', tài liệu có khoá 'chưa từng thấy'. Cuối cùng bong bóng cảnh báo 'đoán'."
+    },
+    {
+      "id": "03",
+      "chapter": "RAG là gì",
+      "narration": "RAG là viết tắt của [[expand]]Retrieval-Augmented Generation: [[openbook]]tra cứu trước, trả lời sau. [[exam]]Giống thi được mở tài liệu — thay vì học thuộc, ta đưa đúng trang sách cho model ngay lúc nó trả lời.",
+      "visual": "Ba chữ R-A-G tách ra thành Retrieval / Augmented / Generation kèm nghĩa tiếng Việt. Khẩu hiệu 'Tra cứu trước, trả lời sau'. So sánh 'học thuộc ✗' và 'mở sách ✓'."
+    },
+    {
+      "id": "04",
+      "chapter": "4 bước của RAG",
+      "narration": "Bước một: [[split]]cắt tài liệu thành nhiều đoạn nhỏ, gọi là chunk. [[size]]Mỗi đoạn chỉ vài trăm từ — đủ trọn một ý, nhưng không quá dài.",
+      "visual": "Một tài liệu dài bị cắt thành 5 thẻ 'Đoạn 1…5' bay ra. Nhãn 'vài trăm từ · trọn một ý'."
+    },
+    {
+      "id": "05",
+      "narration": "Bước hai: [[embed]]biến mỗi đoạn thành một dãy số, gọi là vector embedding. [[space]]Những đoạn có nghĩa gần nhau sẽ nằm gần nhau trong không gian vector.",
+      "visual": "Thẻ 'Đoạn 3' → mũi tên → dãy số được gõ ra. Rồi biểu đồ điểm: ba cụm chủ đề (Nghỉ phép, Lương thưởng, IT) tụ lại."
+    },
+    {
+      "id": "06",
+      "narration": "Bước ba: khi có câu hỏi, [[query]]ta cũng biến câu hỏi thành vector, rồi [[nearest]]tìm những đoạn gần nó nhất trong kho — gọi là top-k.",
+      "visual": "Câu hỏi xuất hiện → một điểm cam rơi vào cụm Nghỉ phép → vòng tròn lan ra, 3 điểm gần nhất sáng lên, nối dây. Nhãn 'top-k'."
+    },
+    {
+      "id": "07",
+      "narration": "Bước bốn: [[prompt]]ghép câu hỏi và các đoạn vừa tìm được vào prompt, rồi [[answer]]để model trả lời dựa trên đúng những đoạn đó — kèm trích dẫn nguồn.",
+      "visual": "Khung prompt lắp dần: câu hỏi + [1][2][3] ngữ cảnh → mô hình → câu trả lời đúng (14 ngày) kèm chip trích dẫn."
+    },
+    {
+      "id": "08",
+      "chapter": "Kinh nghiệm thực tế",
+      "author_insight": true,
+      "narration": "Kinh nghiệm thực tế của mình: phần lớn chất lượng nằm ở [[chunking]]cách cắt đoạn và [[rerank]]bước xếp hạng lại kết quả, chứ [[model]]không phải ở việc đổi sang model đắt hơn.",
+      "visual": "Danh sách 3 dòng: ✓ cắt đoạn theo ý, ✓ rerank, ✗ chỉ đổi model đắt hơn (mờ, gạch)."
+    },
+    {
+      "id": "09",
+      "narration": "Tóm lại: [[r1]]cắt đoạn, [[r2]]nhúng vector, [[r3]]tìm đoạn gần nhất, rồi [[r4]]trả lời kèm nguồn. Bạn muốn xem mình dựng một hệ RAG thật từ đầu không? [[cta]]Để lại bình luận nhé.",
+      "visual": "4 biểu tượng nối bằng mũi tên hiện lần lượt theo lời. Cuối: nút 'Để lại bình luận'."
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "RAG hoạt động thế nào? 4 bước trong 45 giây",
+      "hook": "RAG trong *45 giây*",
+      "hook_kicker": "AI giải thích nhanh",
+      "hook_narration": "RAG hoạt động thế nào? Bốn bước, bốn mươi lăm giây.",
+      "scenes": [
+        "04",
+        "05",
+        "06",
+        "07"
+      ],
+      "description": "4 bước của RAG: cắt đoạn, nhúng vector, truy xuất top-k, trả lời kèm nguồn."
+    },
+    {
+      "id": "b",
+      "title": "Vì sao AI bịa về tài liệu của bạn?",
+      "hook": "Vì sao AI *bịa* về tài liệu của bạn?",
+      "hook_kicker": "AI giải thích nhanh",
+      "scenes": [
+        "01",
+        "03",
+        "08"
+      ],
+      "description": "Chatbot trả lời tự tin nhưng sai — và cách RAG khắc phục."
+    }
+  ]
+}

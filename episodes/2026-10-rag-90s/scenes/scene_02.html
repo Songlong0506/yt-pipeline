@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; gap: 6vmin; align-items: center; }
+  #model { width: 62vmin; display: flex; flex-direction: column; align-items: center; gap: 2.4vmin; padding: 4vmin; }
+  #model .big { font-size: 19vmin; color: var(--acc3); line-height: 1; }
+  #model .h3 { text-align: center; }
+  #train { display: flex; align-items: center; gap: 1.4vmin; }
+  #train .icon { font-size: 4vmin; color: var(--dim); }
+  .facts { display: flex; flex-direction: column; gap: 3vmin; width: 92vmin; }
+  .fact { display: flex; gap: 3vmin; align-items: center; padding: 2.6vmin 3vmin; }
+  .fact .ico { font-size: 8vmin; flex: none; width: 11vmin; display: grid; place-items: center; position: relative; }
+  .fact .lock { position: absolute; right: -0.6vmin; bottom: -0.6vmin; font-size: 3.6vmin; color: var(--warn);
+                background: var(--surface); border-radius: 50%; padding: .4vmin; }
+  .fact .h3 { font-size: 4.6vmin; }
+  #guess { border-color: color-mix(in srgb, var(--warn) 70%, transparent); background: color-mix(in srgb, var(--warn) 10%, var(--surface)); }
+  #guess .ico { color: var(--warn); }
+  @media (orientation: portrait) {
+    .layout { flex-direction: column; gap: 4vmin; }
+    #model { width: 86vw; flex-direction: row; justify-content: center; padding: 3vmin; }
+    #model .big { font-size: 11vmin; }
+    #model .h3 { text-align: left; }
+    .facts { width: 86vw; gap: 2.6vmin; }
+    .fact .h3 { font-size: 4.8vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Vì sao AI trả lời sai?</div>
+    <div class="layout">
+      <div class="card" id="model">
+        <i data-icon="cpu" class="big"></i>
+        <div class="col" style="gap:1.4vmin; align-items:center">
+          <div class="h3">Mô hình ngôn ngữ</div>
+          <div class="pill" id="train"><i data-icon="layers"></i>Dữ liệu huấn luyện</div>
+        </div>
+      </div>
+      <div class="facts">
+        <div class="card fact" id="f1"><div class="ico acc"><i data-icon="clock"></i></div><div class="h3">Kiến thức có <span class="acc">hạn chót</span></div></div>
+        <div class="card fact" id="f2"><div class="ico acc2"><i data-icon="doc"></i><span class="lock" id="lock"></span></div><div class="h3">Chưa từng đọc <span class="acc2">tài liệu riêng</span> của bạn</div></div>
+        <div class="card fact" id="guess"><div class="ico"><i data-icon="warning"></i></div><div class="h3">Không biết… nhưng vẫn <span class="warn">đoán</span> rất trôi chảy</div></div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.$('#lock').innerHTML = V.icon('x');
+V.scene((t) => {
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#model', 0.3, { from: 'up' });
+  V.show('#f1', V.cue('cutoff', 4.1), { from: 'left' });
+  V.show('#f2', V.cue('private', 5.8), { from: 'left' });
+  V.show('#guess', V.cue('guess', 9.1), { from: 'pop' });
+  // khối model "nhấp nháy" khi nhắc tới việc đoán
+  const pl = V.pulse(V.cue('guess', 9.1) + 0.2, 0.8);
+  V.$('#model').style.boxShadow = `0 0 ${6 * pl}vmin color-mix(in srgb, var(--warn) ${40 * pl}%, transparent)`;
+});
+</script>
+</body>
+</html>

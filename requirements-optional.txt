@@ -1,0 +1,6 @@
+# Giọng đọc (chọn một, khai báo trong channel.yaml → voice.backend)
+vieneu          # VieNeu-TTS: tiếng Việt, chạy CPU, nhân bản giọng — giấy phép Apache-2.0
+edge-tts        # Microsoft Edge TTS: chỉ nên dùng làm bản nháp
+
+# Căn thời gian từng từ chính xác hơn (nặng, nên có GPU NVIDIA)
+# whisperx

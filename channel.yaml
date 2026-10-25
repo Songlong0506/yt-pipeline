@@ -1,0 +1,85 @@
+# =====================================================================
+#  channel.yaml — cấu hình kênh. Sửa file này trước khi chạy tập đầu tiên.
+# =====================================================================
+
+channel:
+  name: "Code → Pixel"            # tên kênh (tạm) — đổi thành tên thật
+  niche: "Giải thích công nghệ, AI và lập trình bằng hoạt hình, tiếng Việt"
+  audience: "Lập trình viên, sinh viên IT và người đi làm muốn hiểu AI/công nghệ một cách thực tế"
+  language: vi
+  voice_persona: "Xưng 'mình', gọi người xem là 'bạn'. Thân thiện, rõ ràng, không giật tít, có ví dụ thực tế."
+  watermark: "Code → Pixel"       # chữ mờ góc trái video ngang; để "" nếu không muốn
+
+# Lịch ra video (giờ Việt Nam)
+schedule:
+  timezone: "Asia/Ho_Chi_Minh"
+  long:   ["Mon 19:00", "Wed 19:00", "Fri 19:00"]
+  shorts: ["Tue 12:00", "Thu 12:00", "Sat 12:00", "Sun 12:00"]
+  min_lead_hours: 3               # không hẹn giờ sớm hơn N giờ kể từ lúc upload
+
+# Độ dài mục tiêu
+targets:
+  long_minutes: [6, 10]           # video dài: 6–10 phút
+  short_seconds: [30, 58]         # Shorts: 30–58 giây (YouTube cho tới 3 phút, nhưng ngắn giữ chân tốt hơn)
+  shorts_per_long: 2
+
+# Hình ảnh
+video:
+  fps: 30
+  crf: 18
+  workers: 4                      # số cảnh render song song (giảm nếu máy yếu)
+  screenshot_format: png          # png (nét nhất) | jpeg (nhanh hơn ~30%)
+
+brand:
+  colors: {}                      # ghi đè màu trong templates/base.css, ví dụ: { acc: "#ffb020", acc2: "#4cc9f0" }
+
+captions:
+  burn_long: false                # video dài: KHÔNG in phụ đề vào hình — upload file .srt riêng (tốt cho SEO)
+  burn_shorts: true               # Shorts: in phụ đề lên hình
+
+# Giọng đọc
+voice:
+  # estimate  : giọng "câm" với thời lượng ước lượng — để xem trước hình ảnh, không cần cài gì
+  # recorded  : giọng thật của bạn — thu âm từng cảnh vào episodes/<tập>/voice/scene_XX.wav
+  # vieneu    : VieNeu-TTS (Apache-2.0, chạy CPU, nhân bản giọng từ 3–5s) — pip install vieneu
+  # edge      : Microsoft Edge TTS (miễn phí, cần internet) — CHỈ nên dùng làm bản nháp
+  # command   : tự cắm bất kỳ TTS nào bằng một dòng lệnh (xem 'command' bên dưới)
+  backend: estimate
+  estimate_rate: 4.2              # số âm tiết/giây khi ước lượng (giọng đọc vừa phải)
+
+  vieneu:
+    voice: ""                     # tên giọng có sẵn (để trống = giọng mặc định)
+    ref_audio: ""                 # hoặc: đường dẫn file mẫu giọng CỦA BẠN (3–5s), ví dụ assets/voice/me.wav
+    denoise: true
+    extra_kwargs: {}              # tham số thêm truyền thẳng vào Vieneu.infer(...)
+
+  edge:
+    voice: "vi-VN-NamMinhNeural"  # hoặc vi-VN-HoaiMyNeural
+    rate: "+0%"
+
+  # {text_file} = file .txt chứa lời đọc, {out} = file .wav cần tạo, {root} = thư mục repo
+  command: 'python my_tts.py --text-file "{text_file}" --out "{out}"'
+
+timing:
+  pad_head: 0.35                  # hình xuất hiện trước giọng nói bao lâu (giây)
+  pad_tail: 0.7                   # nghỉ sau khi đọc xong mỗi cảnh
+  min_scene: 2.5                  # cảnh ngắn nhất
+  hook_min: 2.6                   # thẻ hook của Shorts ngắn nhất
+
+# Nhạc nền
+music:
+  file: ""                        # để trống = tự tổng hợp nhạc nền (không lo bản quyền); hoặc assets/music/track.mp3
+  volume_db: -20                  # âm lượng nhạc khi không có giọng
+  duck_db: 9                      # giảm thêm bao nhiêu dB khi đang có giọng nói
+
+# Upload YouTube
+upload:
+  category_id: "28"               # 28 = Science & Technology, 27 = Education
+  default_language: "vi"
+  made_for_kids: false
+  contains_synthetic_media: false # chỉ bật khi có nội dung AI "trông như thật" (xem README)
+  playlist_id: ""                 # tuỳ chọn: tự thêm video vào playlist này
+  hashtags: ["#AI", "#congnghe", "#laptrinh"]
+  description_footer: |
+    —
+    Video được dựng bằng hoạt hình viết bằng code. Nội dung do mình biên soạn và kiểm tra.

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .letters { display: flex; gap: 7vmin; align-items: flex-start; }
+  .L { display: flex; flex-direction: column; align-items: center; gap: 1.4vmin; width: 42vmin; }
+  .L .ch { font-size: 20vmin; font-weight: 900; color: var(--acc); line-height: 1; }
+  .L .en { font-size: 4.6vmin; font-weight: 700; }
+  .L .vi { font-size: 3.7vmin; font-weight: 500; color: var(--dim); text-align: center; }
+  #slogan { font-size: 5.6vmin; font-weight: 800; padding: 1.8vmin 4vmin; gap: 2vmin; }
+  #slogan .icon { color: var(--acc2); }
+  .compare { display: flex; gap: 3vmin; }
+  .cmp { display: flex; align-items: center; gap: 1.6vmin; padding: 2vmin 3.4vmin; font-size: 4vmin; font-weight: 600; }
+  .cmp .icon { font-size: 5vmin; }
+  @media (orientation: portrait) {
+    .letters { flex-direction: column; gap: 2.4vmin; }
+    .L { flex-direction: row; width: 80vw; gap: 3vmin; align-items: center; }
+    .L .ch { font-size: 13vmin; width: 13vmin; text-align: center; }
+    .L .vi { text-align: left; font-size: 3.8vmin; }
+    .L .en { font-size: 5vmin; }
+    #slogan { font-size: 5.4vmin; }
+    .compare { flex-direction: column; gap: 2vmin; }
+    .cmp { font-size: 4.2vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="letters">
+      <div class="L" id="L1"><div class="ch">R</div><div class="col" style="gap:.6vmin"><div class="en w">Retrieval</div><div class="vi w">truy xuất tài liệu</div></div></div>
+      <div class="L" id="L2"><div class="ch">A</div><div class="col" style="gap:.6vmin"><div class="en w">Augmented</div><div class="vi w">bổ sung vào câu hỏi</div></div></div>
+      <div class="L" id="L3"><div class="ch">G</div><div class="col" style="gap:.6vmin"><div class="en w">Generation</div><div class="vi w">sinh câu trả lời</div></div></div>
+    </div>
+    <div class="pill" id="slogan"><i data-icon="book"></i>Tra cứu trước, trả lời sau</div>
+    <div class="compare" id="cmp">
+      <div class="card cmp" id="c1"><span class="warn"><i data-icon="x"></i></span>Học thuộc rồi đoán</div>
+      <div class="card cmp" id="c2"><span class="ok"><i data-icon="check"></i></span>Được mở sách khi thi</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const ex = V.cue('expand', 2.0), ob = V.cue('openbook', 3.3), exam = V.cue('exam', 5.5);
+  V.settle('.letters', ob - 0.55, 0.75);
+  V.stagger(V.$$('.L .ch'), 0.15, 0.12, { from: 'pop' });
+  // chữ Anh + nghĩa tiếng Việt hiện lần lượt khi đọc "Retrieval-Augmented Generation"
+  V.$$('.L').forEach((L, i) => {
+    V.show(L.querySelector('.en'), ex + i * 0.35, { from: 'up', dist: 2 });
+    V.show(L.querySelector('.vi'), ex + i * 0.35 + 0.15, { from: 'up', dist: 2 });
+  });
+  V.show('#slogan', ob, { from: 'pop' });
+  V.show('#c1', exam, { from: 'up' });
+  V.show('#c2', exam + 0.9, { from: 'up' });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--
+  Thẻ mở đầu (hook) cho Shorts, dùng chung cho mọi tập.
+  Nội dung lấy từ script.json → shorts[].hook  (ví dụ "RAG trong 45 giây").
+  Muốn làm riêng cho một tập: tạo episodes/<tập>/scenes/hook_<id>.html.
+-->
+<link rel="stylesheet" href="../templates/base.css">
+<style>
+  .wrap { align-items: center; gap: 3.4vmin; }
+  #kicker { font-size: 3vmin; }
+  #hook { font-size: 9.2vmin; font-weight: 900; line-height: 1.1; text-align: center; letter-spacing: -.02em; max-width: 80vw; text-wrap: balance; }
+  #hook .hl { color: var(--acc); }
+  #bar { width: 24vmin; height: 1.2vmin; border-radius: 1vmin; background: var(--acc); transform-origin: left center; }
+  @media (orientation: landscape) { #hook { font-size: 8vmin; max-width: 70vw; } }
+</style>
+</head>
+<body data-fade-in="0" data-fade-out="0.25">
+  <div class="frame wrap">
+    <div class="kicker" id="kicker"></div>
+    <div id="hook"></div>
+    <div id="bar"></div>
+  </div>
+<script src="../templates/lib.js"></script>
+<script>
+  const H = V.data.hook || { text: "Tiêu đề *nổi bật* của Short", kicker: "Giải thích nhanh" };
+  // *chữ* trong hook sẽ được tô màu nhấn
+  V.$('#hook').innerHTML = String(H.text).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))
+    .replace(/\*(.+?)\*/g, '<span class="hl">$1</span>');
+  V.$('#kicker').textContent = H.kicker || '';
+  V.scene((t) => {
+    V.show('#kicker', 0.0, { from: 'fade', dur: 0.3 });
+    V.show('#hook', 0.05, { from: 'pop', dur: 0.45 });
+    const bar = V.$('#bar');
+    bar.style.transform = `scaleX(${V.ease.out(V.p(0.25, 0.9))})`;
+  });
+</script>
+</body>
+</html>

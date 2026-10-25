@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; align-items: center; gap: 4vmin; }
+  #prompt { width: 78vmin; padding: 3.2vmin; display: flex; flex-direction: column; gap: 1.5vmin; }
+  #prompt .ttl { font-size: 2.9vmin; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+  .pl { font-size: 3.25vmin; line-height: 1.4; font-weight: 500; }
+  .pl b { color: var(--acc); font-weight: 700; }
+  .ctx { display: flex; gap: 1.2vmin; align-items: baseline; }
+  .ref { flex: none; font-size: 2.7vmin; font-weight: 800; color: var(--bg); background: var(--acc2); border-radius: .8vmin; padding: .2vmin 1vmin; }
+  #mid { display: flex; flex-direction: column; align-items: center; gap: 1.6vmin; }
+  #mid .arr { font-size: 6vmin; color: var(--dim); }
+  #llm { width: 15vmin; height: 15vmin; display: grid; place-items: center; font-size: 8.5vmin; color: var(--acc3); padding: 0; }
+  #llmlbl { font-size: 2.6vmin; font-weight: 700; color: var(--dim); }
+  #ans { width: 62vmin; padding: 3.2vmin; font-size: 3.85vmin; line-height: 1.5; font-weight: 600; background: #1b2140; min-height: 22vmin; }
+  #ans .ref { font-size: 2.3vmin; vertical-align: .3vmin; margin: 0 .3vmin; }
+  #ok { display: flex; align-items: center; gap: 1.2vmin; font-size: 3.1vmin; color: var(--ok); font-weight: 700; margin-top: 1.6vmin; }
+  @media (orientation: portrait) {
+    .layout { flex-direction: column; gap: 2.4vmin; }
+    #prompt { width: 86vw; padding: 2.6vmin 3vmin; gap: 1.1vmin; }
+    #prompt .ttl { display: none; }
+    #c3 { display: none !important; }
+    #ok { display: none !important; }
+    .pl { font-size: 3.6vmin; }
+    #mid { flex-direction: row; gap: 3vmin; }
+    #mid .arr { transform: rotate(90deg); }
+    #llm { width: 13vmin; height: 13vmin; font-size: 7vmin; }
+    #ans { width: 86vw; font-size: 4.1vmin; min-height: 0; padding: 2.6vmin 3vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Bước 4 · Sinh câu trả lời (generation)</div>
+    <div class="layout">
+      <div class="card" id="prompt">
+        <div class="ttl">Prompt</div>
+        <div class="pl" id="p1"><b>Câu hỏi:</b> Nhân viên được nghỉ phép mấy ngày?</div>
+        <div class="pl" id="p2"><b>Ngữ cảnh:</b></div>
+        <div class="pl ctx" id="c1"><span class="ref">1</span><span>…được nghỉ phép 14 ngày mỗi năm…</span></div>
+        <div class="pl ctx" id="c2"><span class="ref">2</span><span>…phép chưa dùng hết không chuyển sang năm sau…</span></div>
+        <div class="pl ctx" id="c3"><span class="ref">3</span><span>…xin nghỉ phải báo trước 3 ngày làm việc…</span></div>
+      </div>
+      <div id="mid">
+        <div class="arr" id="a1"></div>
+        <div class="card" id="llm"></div>
+        <div id="llmlbl">LLM</div>
+      </div>
+      <div class="card" id="ans">
+        <div id="anstxt"></div>
+        <div id="ok"></div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.$('#a1').innerHTML = V.icon('arrow');
+V.$('#llm').innerHTML = V.icon('cpu');
+V.$('#ok').innerHTML = V.icon('check') + 'Trả lời dựa trên tài liệu, có nguồn';
+const ANS = 'Nhân viên chính thức được nghỉ <b class="acc2">14 ngày</b> phép mỗi năm <span class="ref">1</span>. Phép chưa dùng hết không được chuyển sang năm sau <span class="ref">2</span>.';
+V.scene((t) => {
+  const pr = V.cue('prompt', 1.1), an = V.cue('answer', 4.2);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#prompt', 0.2, { from: 'up' });
+  V.show('#p1', 0.35, { from: 'fade' });
+  V.show('#p2', pr, { from: 'fade' });
+  V.stagger(['#c1', '#c2', '#c3'].map(V.$), pr + 0.3, 0.35, { from: 'right', dist: 3 });
+  V.show('#mid', pr + 1.3, { from: 'fade' });
+  const glow = V.pulse(an - 0.2, 1.2);
+  V.$('#llm').style.boxShadow = `0 0 ${7 * glow}vmin color-mix(in srgb, var(--acc3) ${55 * glow}%, transparent)`;
+  V.show('#ans', an, { from: 'left', dist: 4 });
+  V.typeHTML('#anstxt', ANS, an + 0.3, 34, { cursor: false });
+  V.show('#ok', an + 3.0, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

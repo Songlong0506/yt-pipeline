@@ -1,0 +1,18 @@
+# kết quả trung gian và video (nặng) — không đưa lên git
+episodes/*/build/
+episodes/*/output/
+
+# bí mật
+.env
+.secrets/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# hệ điều hành / editor
+.DS_Store
+Thumbs.db
+.vscode/settings.json
