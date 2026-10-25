@@ -56,6 +56,13 @@ Claude bị ngắt giữa chừng (hết giới hạn phiên "resets 6:20pm", l�
 những gì đã làm. Nếu hết hạn mức và biết giờ reset, giao diện **tự tiếp tục** khoảng 3 phút sau giờ đó (bỏ dấu
 "Tự tiếp tục sau khi reset" để tắt; tối đa 3 lần liên tiếp). Cần để cửa sổ đen của giao diện mở thì mới tự chạy được.
 
+**📋 Làm trên claude.ai**: đề xuất chủ đề và viết nháp kịch bản cũng làm được trên claude.ai (web, điện thoại),
+không cần Claude Code chạy trên máy. Trong mục 💡 Ý tưởng bấm **📋 Làm trên claude.ai** (hoặc **📋 Viết trên claude.ai**
+ở từng chủ đề): chép prompt → dán vào claude.ai, bật Tìm kiếm web, chat thêm để chỉnh nếu muốn → dán câu trả lời cuối
+về → **Nhập**. Prompt dựng từ chính các skill nên luôn khớp quy tắc. Khi nhập, app kiểm tra JSON, bắt buộc có nguồn,
+cảnh góc nhìn thực tế và ghi chú, luôn để status = Nháp, rồi chạy `check.py`. Trong terminal: `python tools/handoff.py`.
+Việc làm trên claude.ai không ghi vào sổ chi phí. Dựng video thì vẫn phải làm bằng Claude Code (cần render và tự soát ảnh).
+
 ## 2. Thử ngay với tập mẫu
 
 ```powershell
