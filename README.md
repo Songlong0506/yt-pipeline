@@ -45,6 +45,11 @@ Bấm đúp **`Xuong-video.bat`** (hoặc `python tools/studio.py`) → trình d
 sửa theo yêu cầu, chạy từng bước (giọng, render, thumbnail, ảnh soát), xem video, Shorts và xem thử từng cảnh.
 Đăng YouTube vẫn làm bằng `/publish` trong khung chat Claude (có bước xác nhận). Đóng cửa sổ đen để tắt giao diện.
 
+Claude bị ngắt giữa chừng (hết giới hạn phiên "resets 6:20pm", lỗi, hoặc bạn bấm Dừng) → trang của tập hiện thẻ
+**↻ Claude dừng giữa chừng** với nút **Tiếp tục phiên**: Claude nối lại đúng phiên cũ (`claude --resume`), nhớ đủ
+những gì đã làm. Nếu hết hạn mức và biết giờ reset, giao diện **tự tiếp tục** khoảng 3 phút sau giờ đó (bỏ dấu
+"Tự tiếp tục sau khi reset" để tắt; tối đa 3 lần liên tiếp). Cần để cửa sổ đen của giao diện mở thì mới tự chạy được.
+
 ## 2. Thử ngay với tập mẫu
 
 ```powershell
