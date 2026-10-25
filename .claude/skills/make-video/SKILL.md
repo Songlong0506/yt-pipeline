@@ -15,7 +15,7 @@ Tập cần làm: `$0` (đường dẫn hoặc một phần tên thư mục tron
 1. Mở `episodes/<tập>/script.json`.
    - `status` phải là `approved` (hoặc `rendered` nếu đang làm lại). Nếu là `draft` → **dừng**, nhắc chủ kênh duyệt
      (đổi status thành `approved`) — đây là bước kiểm duyệt bắt buộc của con người.
-   - Cảnh `author_insight` không được còn `TODO`. Nếu còn → dừng, nhờ chủ kênh viết đoạn đó.
+   - Lời đọc không được còn `TODO`. Nếu còn → dừng, nhờ chủ kênh viết/duyệt đoạn đó.
 2. `python tools/check.py <tập>` → nếu có lỗi kịch bản thì báo chủ kênh, không tự ý đổi nội dung đã duyệt
    (được sửa lỗi chính tả hiển nhiên và cú pháp cue).
 

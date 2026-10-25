@@ -82,7 +82,7 @@ def main() -> None:
         if sc.get("author_insight"):
             has_insight = True
             if re.search(r"TODO|\?\?\?", nar) and stage != "draft":
-                E(f"Cảnh {sid}: phần trải nghiệm của tác giả còn TODO — bạn cần tự viết đoạn này")
+                E(f"Cảnh {sid}: phần góc nhìn thực tế còn TODO — cần viết xong đoạn này")
         sec = estimate_seconds(nar, rate)
         total += sec
         if sec > 40:
@@ -106,7 +106,7 @@ def main() -> None:
                 if re.search(r"""(?:src|href)\s*=\s*["']https?://|url\(\s*["']?https?://|@import\s+["']?https?://|fetch\(\s*["']https?://""", html):
                     W(f"Cảnh {sid}: tải tài nguyên từ internet — nên đặt file vào assets/ để render ổn định")
     if not has_insight:
-        (W if stage == "draft" else E)("Chưa có cảnh author_insight (trải nghiệm/góc nhìn riêng của bạn) — "
+        (W if stage == "draft" else E)("Chưa có cảnh author_insight (góc nhìn thực tế: sai lầm hay gặp, mẹo, trải nghiệm) — "
                                       "đây là thứ giúp kênh không bị coi là nội dung sản xuất hàng loạt")
     lo, hi = channel["targets"]["long_minutes"]
     m = total / 60

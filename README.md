@@ -38,6 +38,13 @@ macOS/Linux tương tự (`brew install ffmpeg` / `apt install ffmpeg`).
 Mở thư mục bằng VS Code, cài extension **Claude Code**, đăng nhập. Các skill `/draft-scripts`, `/make-video`,
 `/publish` tự có trong khung chat vì nằm trong `.claude/skills/`.
 
+## Giao diện (khuyên dùng)
+
+Bấm đúp **`Xuong-video.bat`** (hoặc `python tools/studio.py`) → trình duyệt mở http://127.0.0.1:8770.
+Ở đó bạn làm được cả quy trình bằng chuột: xem các tập, sửa kịch bản, duyệt, bấm Claude viết nháp / dựng video /
+sửa theo yêu cầu, chạy từng bước (giọng, render, thumbnail, ảnh soát), xem video, Shorts và xem thử từng cảnh.
+Đăng YouTube vẫn làm bằng `/publish` trong khung chat Claude (có bước xác nhận). Đóng cửa sổ đen để tắt giao diện.
+
 ## 2. Thử ngay với tập mẫu
 
 ```powershell
@@ -59,7 +66,7 @@ Thu nhỏ cửa sổ trình duyệt thành khung dọc để xem bố cục Shor
 | Khi nào | Bạn làm | Claude làm |
 |---|---|---|
 | Chủ nhật | (tự động, xem mục 6) hoặc gõ `/draft-scripts` | đề xuất 6 chủ đề, viết nháp 3 kịch bản có nguồn |
-| Thứ 2 | đọc `episodes/*/script.json`, sửa, **viết cảnh `author_insight`**, đổi `status` → `"approved"` | — |
+| Thứ 2 | đọc `episodes/*/script.json`, sửa, **xem cảnh `author_insight`** (góc nhìn thực tế), đổi `status` → `"approved"` | — |
 | Thứ 2–3 | gõ `/make-video <tập>` cho từng tập | giọng đọc, viết cảnh, soát từng khung, render video + Shorts + thumbnail |
 | Thứ 3 | xem `output/`, góp ý trong chat nếu cần sửa | sửa cảnh, render lại (chỉ cảnh đổi) |
 | Thứ 3 | gõ `/publish <tập>` → xác nhận | hẹn giờ đăng T2/T4/T6 19:00 và Shorts xen kẽ |
@@ -73,7 +80,7 @@ Khoảng 30–45 phút công của bạn cho 3 video dài + 6 Shorts mỗi tuầ
 | Backend | Khi nào dùng | Ghi chú giấy phép |
 |---|---|---|
 | `recorded` | **Khuyên dùng** — giọng thật của bạn | Không vướng gì. Chạy `python tools/voice.py <tập> --record-sheet` để có kịch bản thu từng đoạn |
-| `vieneu` | TTS tiếng Việt chạy CPU, nhân bản **giọng của chính bạn** từ 3–5 giây mẫu | Model card ghi Apache-2.0, cho phép dùng trong nội dung kiếm tiền; chỉ nhân bản giọng bạn có quyền dùng. `pip install vieneu` |
+| `vieneu` | TTS tiếng Việt (CPU hoặc GPU), 25 giọng có sẵn hoặc nhân bản **giọng của chính bạn** từ 3–5 giây mẫu | Model card ghi Apache-2.0, cho phép dùng trong nội dung kiếm tiền; chỉ nhân bản giọng bạn có quyền dùng. `pip install vieneu`, **hoặc** trỏ `voice.vieneu.python` tới Python của bản VieNeu-TTS đã cài riêng (không cần cài torch vào repo này). Xem giọng: `python tools/voice.py --list-voices` |
 | `edge` | Làm bản nháp nhanh | Dịch vụ của Microsoft qua thư viện không chính thức — không nên dùng cho video kiếm tiền |
 | `command` | Cắm TTS khác (API thương mại, model tự host…) | Tự kiểm tra giấy phép. Lưu ý: nhiều model F5-TTS tiếng Việt là **CC-BY-NC** (cấm thương mại) |
 | `estimate` | Dựng/duyệt hình trước khi có giọng | Không có tiếng; `upload.py` sẽ từ chối đăng |

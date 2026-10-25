@@ -7,6 +7,7 @@ from __future__ import annotations
 import importlib
 import shutil
 import sys
+from pathlib import Path
 
 from common import ROOT, load_channel, load_env, ok, step, warn
 
@@ -62,8 +63,14 @@ def main() -> None:
     ch = load_channel()
     be = ch["voice"]["backend"]
     ok(f"backend hiện tại: {be}")
-    if be == "vieneu" and not has("vieneu"):
-        warn("Chưa cài VieNeu-TTS — pip install vieneu"); bad += 1
+    vpy = (ch["voice"].get("vieneu") or {}).get("python")
+    if be == "vieneu" and vpy:
+        if Path(vpy).exists():
+            ok(f"VieNeu-TTS dùng Python riêng: {vpy}")
+        else:
+            warn(f"Không thấy Python của VieNeu-TTS: {vpy} (voice.vieneu.python)"); bad += 1
+    elif be == "vieneu" and not has("vieneu"):
+        warn("Chưa cài VieNeu-TTS — pip install vieneu, hoặc đặt voice.vieneu.python"); bad += 1
     if be == "edge" and not has("edge_tts"):
         warn("Chưa cài edge-tts — pip install edge-tts"); bad += 1
     if be == "estimate":

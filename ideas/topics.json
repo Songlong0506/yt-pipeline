@@ -1,0 +1,12 @@
+{
+  "chosen": [
+    {
+      "title": "MCP là gì — 'cổng USB-C' để AI cắm vào mọi công cụ",
+      "question": "Ai cũng nói MCP, nó thực sự làm gì và vì sao quan trọng với mình?",
+      "angle": "Giải thích bằng bài toán N×M: trước đây mỗi app phải tự viết kết nối tới từng công cụ; MCP biến nó thành N+M nhờ một chuẩn chung. Tập trung vào mô hình client–server và vì sao nó tiết kiệm công.",
+      "total": 83,
+      "at": "2026-10-25T14:34:50"
+    }
+  ],
+  "dismissed": []
+}

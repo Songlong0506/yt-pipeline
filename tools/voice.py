@@ -4,6 +4,7 @@
     python tools/voice.py <tập> --backend estimate
     python tools/voice.py <tập> --record-sheet  # tạo kịch bản thu âm (backend recorded)
     python tools/voice.py <tập> --force         # tạo lại tất cả, bỏ qua cache
+    python tools/voice.py --list-voices         # liệt kê giọng có sẵn của VieNeu-TTS
 
 Kết quả:
     build/audio/<cảnh>.wav   (48 kHz mono)
@@ -12,11 +13,14 @@ Kết quả:
 from __future__ import annotations
 
 import argparse
+import atexit
 import difflib
+import json
 import re
 import subprocess
 import sys
 import tempfile
+import threading
 from pathlib import Path
 
 from common import (ROOT, Episode, die, estimate_seconds, info, media_duration, normalize_audio, ok,
@@ -80,18 +84,75 @@ class RecordedBackend(Backend):
         return f
 
 
+class _VieneuWorker:
+    """Chạy tools/vieneu_worker.py bằng Python của bản VieNeu-TTS cài riêng; nạp model một lần."""
+
+    def __init__(self, python: str, mode: str, init: dict):
+        py = Path(python)
+        if not py.exists():
+            die(f"Không thấy Python của VieNeu-TTS: {py}  (sửa voice.vieneu.python trong channel.yaml)")
+        info(f"Đang nạp VieNeu-TTS ({mode}) bằng {py} …")
+        self.proc = subprocess.Popen(
+            [str(py), "-I", str(ROOT / "tools" / "vieneu_worker.py"), "--mode", mode, "--init", json.dumps(init)],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            encoding="utf-8", errors="replace", bufsize=1)
+        self.log: list[str] = []
+        threading.Thread(target=self._drain, daemon=True).start()
+        atexit.register(self.close)
+        self.read()  # chờ "ready"
+
+    def _drain(self):
+        for line in self.proc.stderr:
+            self.log = (self.log + [line.rstrip()])[-40:]
+
+    def read(self) -> dict:
+        line = self.proc.stdout.readline()
+        if not line:
+            die("VieNeu-TTS dừng bất ngờ:\n" + "\n".join(self.log[-20:]))
+        msg = json.loads(line)
+        if not msg.get("ok"):
+            die(f"VieNeu-TTS lỗi: {msg.get('error')}\n" + "\n".join(self.log[-10:]))
+        return msg
+
+    def infer(self, text: str, out: Path, kwargs: dict) -> None:
+        self.proc.stdin.write(json.dumps({"text": text, "out": str(out), "kwargs": kwargs}, ensure_ascii=False) + "\n")
+        self.proc.stdin.flush()
+        self.read()
+
+    def close(self):
+        if self.proc.poll() is None:
+            try:
+                self.proc.stdin.close()
+                self.proc.wait(timeout=10)
+            except Exception:  # noqa: BLE001
+                self.proc.kill()
+
+
 class VieneuBackend(Backend):
-    """VieNeu-TTS — https://pypi.org/project/vieneu/ (Apache-2.0, chạy CPU)."""
+    """VieNeu-TTS — https://github.com/pnnbao97/VieNeu-TTS (Apache-2.0).
+    voice.vieneu.python trống → import vieneu ngay trong Python này (pip install vieneu);
+    có giá trị → gọi Python của bản VieNeu-TTS cài riêng (dùng được GPU mà repo này không cần torch)."""
     name = "vieneu"
     _engine = None
 
+    def key(self, item_id, text, ep):
+        # đổi chỗ cài Python không làm đổi giọng → không tính vào cache
+        cfg = {k: v for k, v in self.cfg.items() if k != "python"}
+        return sha1(f"{self.name}|{sorted(cfg.items())}|{text}")
+
     def engine(self):
         if VieneuBackend._engine is None:
-            try:
-                from vieneu import Vieneu  # type: ignore
-            except ImportError:
-                die("Chưa cài VieNeu-TTS. Chạy: pip install vieneu")
-            VieneuBackend._engine = Vieneu()
+            mode = self.cfg.get("mode") or "v3turbo"
+            init = dict(self.cfg.get("init_kwargs") or {})
+            if self.cfg.get("python"):
+                VieneuBackend._engine = _VieneuWorker(self.cfg["python"], mode, init)
+            else:
+                try:
+                    from vieneu import Vieneu  # type: ignore
+                except ImportError:
+                    die("Chưa cài VieNeu-TTS. Chạy: pip install vieneu — hoặc đặt voice.vieneu.python "
+                        "trỏ tới Python của bản VieNeu-TTS đã cài (…/VieNeu-TTS/.venv/Scripts/python.exe)")
+                VieneuBackend._engine = Vieneu(mode=mode, **init)
         return VieneuBackend._engine
 
     def synth(self, item_id, text, raw_out, ep):
@@ -109,9 +170,11 @@ class VieneuBackend(Backend):
         parts = split_sentences(text, 240)
         tmp_files = []
         for i, part in enumerate(parts):
-            audio = tts.infer(part, **kwargs)
             pth = raw_out.with_name(f"{raw_out.stem}_p{i}.wav")
-            tts.save(audio, str(pth))
+            if isinstance(tts, _VieneuWorker):
+                tts.infer(part, pth, kwargs)
+            else:
+                tts.save(tts.infer(part, **kwargs), str(pth))
             tmp_files.append(pth)
         return concat_parts(tmp_files, raw_out.with_suffix(".wav"))
 
@@ -332,6 +395,26 @@ def build_captions(words: list[dict], max_words: int, max_chars: int, merge: boo
 
 
 # ===================================================================== chính
+def list_vieneu_voices(channel: dict) -> None:
+    cfg = channel["voice"].get("vieneu") or {}
+    mode = cfg.get("mode") or "v3turbo"
+    init = dict(cfg.get("init_kwargs") or {})
+    if cfg.get("python"):
+        res = subprocess.run([cfg["python"], "-I", str(ROOT / "tools" / "vieneu_worker.py"), "--list-voices",
+                              "--mode", mode, "--init", json.dumps(init)],
+                             capture_output=True, encoding="utf-8", errors="replace")
+        lines = res.stdout.strip().splitlines()
+        msg = json.loads(lines[-1]) if lines else {"ok": False, "error": res.stderr[-800:]}
+        if not msg.get("ok"):
+            die(f"VieNeu-TTS lỗi: {msg.get('error')}")
+        voices = msg["voices"]
+    else:
+        voices = VieneuBackend(cfg, channel).engine().list_preset_voices()
+    step(f"Giọng có sẵn ({len(voices)}) — ghi tên vào voice.vieneu.voice")
+    for label, vid in voices:
+        print(f"  {vid:<16} {label}")
+
+
 def record_sheet(ep: Episode) -> Path:
     ep.voice_dir.mkdir(parents=True, exist_ok=True)
     lines = [f"# Kịch bản thu âm — {ep.script.get('title', ep.slug)}", "",
@@ -348,15 +431,21 @@ def record_sheet(ep: Episode) -> Path:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Tạo giọng đọc + timing.json")
-    ap.add_argument("episode")
+    ap.add_argument("episode", nargs="?")
     ap.add_argument("--backend", help="estimate | recorded | vieneu | edge | command")
     ap.add_argument("--force", action="store_true", help="tạo lại toàn bộ, bỏ qua cache")
     ap.add_argument("--align", choices=["auto", "estimate", "whisperx"], default="auto",
                     help="cách căn thời gian từng từ (auto = WhisperX nếu đã cài, không thì ước lượng)")
     ap.add_argument("--record-sheet", action="store_true", help="chỉ tạo file kịch bản thu âm rồi thoát")
+    ap.add_argument("--list-voices", action="store_true", help="liệt kê giọng có sẵn của VieNeu-TTS rồi thoát")
     args = ap.parse_args()
 
     channel = load_channel()
+    if args.list_voices:
+        list_vieneu_voices(channel)
+        return
+    if not args.episode:
+        ap.error("cần tên tập")
     ep = resolve_episode(args.episode)
     if args.record_sheet:
         ok(f"Đã tạo {record_sheet(ep)}")

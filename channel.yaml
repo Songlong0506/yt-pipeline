@@ -44,11 +44,16 @@ voice:
   # vieneu    : VieNeu-TTS (Apache-2.0, chạy CPU, nhân bản giọng từ 3–5s) — pip install vieneu
   # edge      : Microsoft Edge TTS (miễn phí, cần internet) — CHỈ nên dùng làm bản nháp
   # command   : tự cắm bất kỳ TTS nào bằng một dòng lệnh (xem 'command' bên dưới)
-  backend: estimate
+  backend: vieneu
   estimate_rate: 4.2              # số âm tiết/giây khi ước lượng (giọng đọc vừa phải)
 
   vieneu:
-    voice: ""                     # tên giọng có sẵn (để trống = giọng mặc định)
+    # Python của bản VieNeu-TTS cài riêng (có sẵn torch + GPU). Để trống = import vieneu trong Python của repo này.
+    python: "E:/Real-App/VieNeu-TTS/.venv/Scripts/python.exe"
+    mode: v3turbo                 # v3turbo (48 kHz, chất lượng tốt nhất) | v3nano (nhanh, yếu hơn)
+    init_kwargs: {}               # tham số cho Vieneu(...), ví dụ { device: "cpu" }
+    # Giọng có sẵn: python tools/voice.py --list-voices. Tránh giọng mang tên người thật.
+    voice: ""                     # tên giọng có sẵn (để trống = giọng mặc định "Hải Đăng")
     ref_audio: ""                 # hoặc: đường dẫn file mẫu giọng CỦA BẠN (3–5s), ví dụ assets/voice/me.wav
     denoise: true
     extra_kwargs: {}              # tham số thêm truyền thẳng vào Vieneu.infer(...)

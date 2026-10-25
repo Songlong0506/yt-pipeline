@@ -1,0 +1,196 @@
+{
+  "slug": "2026-11-mcp-usbc",
+  "status": "approved",
+  "title": "MCP là gì? Cổng USB-C để AI cắm vào mọi công cụ",
+  "title_alternatives": [
+    "MCP giải thích bằng bài toán N×M — vì sao ai cũng nói về nó",
+    "Vì sao AI cần MCP? Chuẩn chung để cắm vào mọi công cụ"
+  ],
+  "description": "Ai cũng nói về MCP (Model Context Protocol) nhưng nó thực sự làm gì? Video giải thích MCP như một cổng USB-C cho AI: vì sao nối tay từng công cụ tạo ra bài toán N×M, cách một chuẩn chung biến nó thành N+M, và mô hình client–server hoạt động thế nào.",
+  "tags": [
+    "MCP",
+    "Model Context Protocol",
+    "AI",
+    "LLM",
+    "AI agent",
+    "tích hợp AI",
+    "client server",
+    "Anthropic",
+    "USB-C cho AI",
+    "công cụ AI"
+  ],
+  "audience_question": "Ai cũng nói MCP, nó thực sự làm gì và vì sao quan trọng với mình?",
+  "thumbnail": {
+    "title": "MCP",
+    "highlight": "USB-C cho AI",
+    "kicker": "một chuẩn chung",
+    "icon": "layers"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "N×M",
+      "highlight": "thành N+M",
+      "kicker": "Bài toán kết nối AI",
+      "icon": "arrow"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Model Context Protocol — What is MCP? (tài liệu chính thức)",
+      "url": "https://modelcontextprotocol.io/docs/getting-started/intro"
+    },
+    {
+      "title": "Anthropic — Introducing the Model Context Protocol (25/11/2024)",
+      "url": "https://www.anthropic.com/news/model-context-protocol"
+    },
+    {
+      "title": "Descope — What is the Model Context Protocol (MCP)?",
+      "url": "https://www.descope.com/learn/post/mcp"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Mở công cụ AI nào bây giờ bạn cũng nghe ba chữ: [[mcp]]MCP. Người ta bảo nó thay đổi cách AI làm việc. Nhưng MCP thực sự là gì? Cách dễ nhất để hiểu: [[usbc]]hãy coi nó như một cổng [[plug]]USB-C — một chuẩn chung để AI cắm vào mọi công cụ.",
+      "visual": "Nền tối. [[mcp]] Ba chữ 'MCP' thật to hiện giữa khung. [[usbc]] Chữ MCP thu nhỏ lên trên, bên dưới hiện hình cổng USB-C vẽ bằng SVG. [[plug]] Một đầu cắm USB-C trượt vào cổng, khớp 'tách', vài icon công cụ (db, chat, search) sáng lên quanh cổng.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "chapter": "Vấn đề: mỗi kết nối một kiểu",
+      "narration": "Bắt đầu từ gốc. Một trợ lý AI, tự nó, [[closed]]chỉ biết những gì đã học lúc huấn luyện. Nó [[nolive]]không đọc được tệp trên máy bạn, không thấy dữ liệu công ty, không tự gửi được email. Muốn nó chạm tới thế giới bên ngoài, [[need]]ai đó phải nối nó với từng công cụ.",
+      "visual": "[[closed]] Một khối tròn 'AI' ở giữa, vòng nét đứt bao quanh ghi 'chỉ biết dữ liệu đã học'. [[nolive]] Ba icon mờ bên ngoài vòng (doc, db, mail) đều có dấu x nhỏ 'chưa với tới'. [[need]] Một bàn tay/bút vẽ một dây nối từ AI ra một icon, ngụ ý 'phải tự nối'.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Lấy một ví dụ cụ thể. Bạn muốn một trợ lý lập trình [[files]]đọc mã nguồn trong dự án, [[db]]tra một cơ sở dữ liệu, và [[gh]]kiểm tra issue trên GitHub. Ba việc đó là [[three]]ba công cụ khác nhau — nên lập trình viên phải viết ba đoạn kết nối riêng.",
+      "visual": "Trung tâm là icon trợ lý. [[files]] Nhánh 1 tới icon 'doc/layers' nhãn 'mã nguồn'. [[db]] Nhánh 2 tới icon 'db' nhãn 'cơ sở dữ liệu'. [[gh]] Nhánh 3 tới icon 'book/dots' nhãn 'GitHub issue'. [[three]] Ba nhánh sáng lên cùng lúc, mỗi dây một màu/kiểu khác nhau, kèm nhãn '3 đoạn mã riêng'.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Rắc rối ở chỗ mỗi đoạn kết nối là mã viết tay riêng. [[change]]Công cụ nâng cấp hay đổi cách hoạt động, là đoạn nối tới nó [[break]]có thể hỏng. Nhân lên nhiều ứng dụng và nhiều công cụ, bạn có [[mess]]một mớ dây chằng chịt chẳng ai muốn bảo trì.",
+      "visual": "[[change]] Một icon công cụ nhấp nháy, nhãn 'phiên bản mới'. [[break]] Dây nối tới nó chuyển đỏ và đứt ở giữa (data-lint-ignore cho chỗ đứt). [[mess]] Thu nhỏ cảnh: lưới nhiều icon app bên trái × nhiều icon công cụ bên phải, chằng chịt dây đan chéo đỏ-cam, rối mắt.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "chapter": "Bài toán N×M",
+      "narration": "Hãy đặt tên cho mớ rối này. Gọi số ứng dụng AI là [[n]]N, số công cụ là [[m]]M. Nối tay từng cặp một thì cần tới [[nm]]N nhân M đoạn kết nối. Mỗi đoạn một tay người viết, rồi một tay người bảo trì.",
+      "visual": "Hai cột: trái 'Ứng dụng' nhãn N, phải 'Công cụ' nhãn M. [[n]] Cột trái hiện 3 icon app, chữ N to. [[m]] Cột phải hiện 3 icon công cụ, chữ M to. [[nm]] Mọi app nối tới mọi công cụ bằng lưới dây đầy đủ; giữa khung hiện công thức 'N × M' lớn.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Con số này phình rất nhanh. [[ten]]Chỉ mười ứng dụng với mười công cụ thôi — đây là ví dụ để dễ hình dung — nối hết đã là [[hundred]]một trăm đoạn. [[add]]Thêm một công cụ mới, bạn lại phải nối nó với tất cả ứng dụng. Càng lớn càng đuối.",
+      "visual": "[[ten]] Hai cột, mỗi cột đếm số lên 10 (V.count), nhãn '10 app' và '10 công cụ'. [[hundred]] Lưới dây dày đặc phủ kín giữa hai cột, con số lớn đếm lên '100 kết nối', kèm chip nhỏ 'ví dụ minh hoạ'. [[add]] Thêm một icon công cụ thứ 11, hàng loạt dây mới đỏ bắn ra nối tới mọi app.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "chapter": "MCP là gì",
+      "narration": "Đây là lúc MCP bước vào. MCP viết tắt của [[expand]]Model Context Protocol — protocol nghĩa là giao thức, một bộ quy ước chung. Đây là một [[standard]]chuẩn mở, do công ty Anthropic giới thiệu cuối năm 2024. [[idea]]Ý tưởng cốt lõi: thay vì mỗi cặp tự thoả thuận riêng, tất cả cùng nói chung một ngôn ngữ.",
+      "visual": "[[expand]] Chữ 'MCP' tách thành ba từ xếp dọc: Model · Context · Protocol, kèm nghĩa nhỏ ('Protocol = giao thức, quy ước chung'). [[standard]] Hiện pill 'Chuẩn mở' và dòng nhỏ 'Anthropic · 2024'. [[idea]] Nhiều icon app và công cụ cùng hướng về một thẻ trung tâm ghi 'MCP' — nói chung một ngôn ngữ.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Tài liệu chính thức mô tả MCP đúng như một [[port]]cổng USB-C cho AI. [[before]]Ngày xưa mỗi thiết bị một loại dây riêng: rối và phiền. [[after]]USB-C gom lại thành một cổng: cắm được chuột, màn hình, ổ cứng, sạc. [[once]]Nhà sản xuất chỉ cần làm đúng một chuẩn là dùng được khắp nơi.",
+      "visual": "[[port]] Hình cổng USB-C vẽ bằng SVG ở giữa, nhãn 'một chuẩn chung'. [[before]] Bên trái: chồng nhiều loại đầu cắm cũ khác nhau, rối, nhãn 'mỗi thứ một dây'. [[after]] Bên phải: một cổng USB-C, các icon chuột/màn hình/ổ cứng/sạc lần lượt cắm vào cùng cổng đó. [[once]] Dấu check xanh 'làm một lần, cắm được tất cả'.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "chapter": "Từ N×M thành N+M",
+      "narration": "Giờ xem MCP sửa bài toán thế nào. [[app]]Mỗi ứng dụng chỉ cần học nói MCP một lần. [[tool]]Mỗi công cụ cũng chỉ cần nói MCP một lần. Thế là [[formula]]N nhân M co lại thành N cộng M.",
+      "visual": "Tái hiện lưới rối từ cảnh 05 bên trái. [[app]] Mỗi app rút hết dây riêng, chỉ còn một dây nối vào trụ 'MCP' giữa khung; nhãn '+N'. [[tool]] Mỗi công cụ cũng chỉ một dây nối vào trụ 'MCP'; nhãn '+M'. [[formula]] Công thức 'N × M' bị gạch bỏ, đổi thành 'N + M' sáng xanh (data-lint-ignore cho gạch ngang).",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Khác biệt rất lớn. [[clean]]Mớ dây chằng chịt gỡ thành vài sợi gọn gàng, đều đổ về một chuẩn chung. [[any]]Bất kỳ ứng dụng nào cũng dùng được bất kỳ công cụ nào — [[nowrite]]mà không phải viết thêm kết nối riêng cho từng cặp nữa.",
+      "visual": "[[clean]] Chuyển động mượt từ lưới rối cảnh 09 sang hình ngôi sao: tất cả nối vào trụ MCP trung tâm, sạch sẽ. [[any]] Vẽ một đường sáng chạy từ một app bất kỳ, qua trụ MCP, tới một công cụ bất kỳ. [[nowrite]] Icon bút gạch chéo, chữ 'không cần tích hợp riêng'.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "chapter": "Client và Server",
+      "narration": "Vậy bên trong một kết nối MCP có gì? MCP dùng mô hình [[cs]]client – server. [[server]]Server là bên cung cấp: nó bọc một công cụ hoặc nguồn dữ liệu lại, rồi tự mô tả 'đây là những việc tôi làm được'. [[client]]Client nằm trong ứng dụng AI, giữ đường nối tới server.",
+      "visual": "[[cs]] Hai khối cạnh nhau: trái 'MCP Client', phải 'MCP Server', nối bằng đường ống đôi (hai chiều). [[server]] Khối Server phình ra, bên trong lộ icon công cụ (db) và tấm bảng 'Tôi làm được: …'. [[client]] Khối Client nằm gọn trong một khung lớn hơn ghi 'Ứng dụng AI (host)'.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Nghe giống một API thông thường, nhưng khác ở một điểm quan trọng. [[api]]API thường được viết cho lập trình viên đọc tài liệu rồi gọi đúng cách. [[selfdesc]]Còn MCP server tự mô tả mình theo chuẩn, nên [[discover]]ứng dụng AI có thể tự khám phá server làm được gì, mà không cần dạy riêng từng cái.",
+      "visual": "[[api]] Bên trái: icon 'API' kèm một cuốn tài liệu dày và icon người lập trình đang đọc, nhãn 'gọi thủ công'. [[selfdesc]] Bên phải: icon 'MCP Server' phát ra một thẻ danh mục tự liệt kê các việc (tool 1, tool 2…). [[discover]] Một ứng dụng AI đọc thẳng thẻ danh mục đó, dấu check 'tự khám phá'.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Cụ thể, một server có thể mở ra ba thứ. [[tools]]Công cụ: những việc AI gọi để làm, như tra cứu hay gửi mail. [[res]]Tài nguyên: dữ liệu để AI đọc, như tệp hay bản ghi. [[prompts]]Và mẫu prompt: các lệnh dựng sẵn để dùng lại cho gọn.",
+      "visual": "Khối 'MCP Server' ở giữa, ba ngăn mở ra lần lượt. [[tools]] Ngăn 1 'Tools' icon bolt, ví dụ 'tra cứu · gửi mail'. [[res]] Ngăn 2 'Resources' icon doc, ví dụ 'tệp · bản ghi'. [[prompts]] Ngăn 3 'Prompts' icon book, ví dụ 'mẫu lệnh dựng sẵn'. Mỗi ngăn một màu nhấn.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Luồng chạy rất gọn. [[ask]]Model cần làm gì đó, client gửi yêu cầu tới server. [[do]]Server thực thi — ví dụ truy vấn cơ sở dữ liệu — [[back]]rồi gửi kết quả về cho client. [[use]]Model dùng dữ liệu thật đó để trả lời bạn, thay vì ngồi đoán.",
+      "visual": "Sơ đồ ngang: Model → Client → Server → (công cụ). [[ask]] Gói tin sáng chạy từ Model qua Client tới Server (nhãn 'yêu cầu'). [[do]] Tại Server, icon db quay/sáng, nhãn 'truy vấn'. [[back]] Gói tin kết quả chạy ngược về Client (nhãn 'kết quả'). [[use]] Về tới Model, hiện bong bóng trả lời kèm chip 'dựa trên dữ liệu thật'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Chính vì client và server tách rời mà MCP tiết kiệm công đến vậy. [[swap]]Đổi sang model khác, server cũ vẫn dùng được. [[reuse]]Một server ai đó viết ra, cả cộng đồng xài chung. [[support]]Đó là lý do nhiều công cụ lớn đã hỗ trợ MCP chỉ trong thời gian ngắn.",
+      "visual": "[[swap]] Khối 'Model' bên client bị thay bằng model khác (icon đổi), đường nối tới Server vẫn xanh, nhãn 'vẫn chạy'. [[reuse]] Một khối Server nhân thành nhiều bản mờ, nhiều client khác nhau cùng cắm vào, nhãn 'viết một lần, dùng chung'. [[support]] Hàng chip chữ (không dùng logo thật): 'Claude · ChatGPT · VS Code · Cursor…' hiện lần lượt.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "chapter": "Lưu ý khi dùng",
+      "narration": "Một điểm nên nhớ: cắm được vào mọi thứ cũng nghĩa là phải cẩn thận. [[grant]]Bạn là người quyết định mỗi server được chạm tới dữ liệu nào, làm được việc gì. [[trust]]Chỉ cắm những server bạn tin tưởng, [[least]]và cho đúng mức quyền tối thiểu nó cần — như khi cấp quyền cho một ứng dụng trên điện thoại.",
+      "visual": "[[grant]] Một bảng quyền kiểu công tắc: 'Đọc tệp ✓', 'Gửi mail ✗', 'Xoá dữ liệu ✗'. [[trust]] Icon khiên/check bên một server 'tin tưởng', và icon cảnh báo mờ bên một server lạ. [[least]] Thanh trượt quyền kéo về mức thấp nhất, nhãn 'quyền tối thiểu'.",
+      "author_insight": true
+    },
+    {
+      "id": "17",
+      "narration": "Và một hiểu lầm cần làm rõ. [[notmagic]]MCP không làm model thông minh hơn. [[justplug]]Nó chỉ là chuẩn cắm nối — giúp AI với tới công cụ và dữ liệu một cách gọn gàng, nhất quán. [[think]]Việc suy nghĩ và trả lời vẫn là của model.",
+      "visual": "[[notmagic]] Icon 'cpu' với dấu x nhỏ, chữ 'không nâng IQ model'. [[justplug]] Chuyển sang hình cổng USB-C quen thuộc, nhãn 'chỉ là chuẩn cắm nối', kèm chip 'gọn · nhất quán'. [[think]] Icon model với bong bóng suy nghĩ sáng, chữ 'suy nghĩ vẫn là của model'.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[r1]]MCP là một chuẩn chung — cổng USB-C cho AI. [[r2]]Nó biến bài toán N nhân M thành N cộng M. [[r3]]Và nó chạy theo mô hình client – server, với server tự mô tả mình. [[q]]Bạn muốn cắm AI của mình vào công cụ nào nhất? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Ba thẻ tóm tắt hiện lần lượt theo lời. [[r1]] Thẻ 1: icon cổng USB-C, 'chuẩn chung'. [[r2]] Thẻ 2: 'N×M → N+M'. [[r3]] Thẻ 3: hai khối 'Client – Server'. [[q]] Ba thẻ dồn lên trên, bên dưới hiện ô 'Bình luận: bạn muốn cắm AI vào công cụ nào?' với con trỏ nhấp nháy.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Vì sao AI cần MCP? Bài toán N×M trong 50 giây",
+      "hook": "N×M biến thành *N+M*",
+      "hook_kicker": "MCP giải thích nhanh",
+      "hook_narration": "Vì sao ai cũng nói về MCP? Tất cả nằm ở một bài toán: N nhân M.",
+      "scenes": [
+        "05",
+        "06",
+        "10"
+      ],
+      "description": "Nối tay từng cặp ứng dụng × công cụ tạo ra N×M kết nối. MCP biến nó thành N+M nhờ một chuẩn chung."
+    },
+    {
+      "id": "b",
+      "title": "MCP là gì? Cổng USB-C cho AI trong 45 giây",
+      "hook": "MCP là *cổng USB-C* cho AI",
+      "hook_kicker": "MCP giải thích nhanh",
+      "hook_narration": "MCP là gì? Hãy coi nó như một cổng USB-C cho AI.",
+      "scenes": [
+        "07",
+        "08"
+      ],
+      "description": "MCP — Model Context Protocol — là chuẩn chung để AI cắm vào mọi công cụ, chạy theo mô hình client–server."
+    }
+  ]
+}

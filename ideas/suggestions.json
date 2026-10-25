@@ -1,0 +1,345 @@
+{
+  "generated": "2026-10-25T09:00:00",
+  "note": "Tìm trên các bản tin AI tuần 20-25/10/2026 và vài hướng dẫn 2026: xu hướng nổi bật là agent tự hành, chuẩn MCP (hơn 17.000 server), 'context engineering' thay cho prompt engineering, và chạy LLM nội bộ bằng model lượng tử hoá. Nội dung tiếng Việt giải thích tử tế những thứ này còn mỏng.",
+  "topics": [
+    {
+      "title": "MCP là gì — 'cổng USB-C' để AI cắm vào mọi công cụ",
+      "question": "Ai cũng nói MCP, nó thực sự làm gì và vì sao quan trọng với mình?",
+      "why_now": "MCP đã thành chuẩn chung năm 2026 (hơn 17.000 server công khai, cả xAI/AWS hỗ trợ), nhưng nhiều người chỉ nghe tên mà chưa hiểu cơ chế.",
+      "angle": "Giải thích bằng bài toán N×M: trước đây mỗi app phải tự viết kết nối tới từng công cụ; MCP biến nó thành N+M nhờ một chuẩn chung. Tập trung vào mô hình client–server và vì sao nó tiết kiệm công.",
+      "visual": "Mớ dây chằng chịt N×M gỡ thành N+M gọn gàng; ẩn dụ cổng USB-C; luồng client hỏi server rồi trả kết quả cho model.",
+      "insight_hint": "Chủ kênh từng cắm MCP server nào vào công cụ của mình, nó giúp được gì so với tự viết tích hợp.",
+      "difficulty": "vừa",
+      "from_backlog": false,
+      "scores": {
+        "demand": 9,
+        "gap": 8,
+        "fit": 9,
+        "visual": 8,
+        "evergreen": 6
+      },
+      "score_why": "demand: MCP xuất hiện khắp bản tin dev 2026, hơn 17.000 server, nhiều người tìm 'MCP là gì'. gap: hướng dẫn chủ yếu tiếng Anh, bản VN giải thích rõ cơ chế còn hiếm.",
+      "sources": [
+        {
+          "title": "What Is the Model Context Protocol (MCP) and How It Works (Descope)",
+          "url": "https://www.descope.com/learn/post/mcp"
+        },
+        {
+          "title": "AI Open Source Trends 2026-10-25 (news-radar)",
+          "url": "https://github.com/datnguyenquy94/news-radar/issues/874"
+        }
+      ],
+      "total": 83,
+      "state": "chosen",
+      "similar_to": null,
+      "id": "t01"
+    },
+    {
+      "title": "Vì sao đội nhiều AI agent hay 'vỡ' — và cách giữ cho nó tỉnh",
+      "question": "Ghép nhiều agent lại mà càng chạy càng loạn, lỗi nằm ở đâu?",
+      "why_now": "2026 ai cũng dựng multi-agent, nhưng tỉ lệ hỏng của hệ nhiều agent được báo cáo rất cao do 'context' trôi dạt, không phải do prompt.",
+      "angle": "Chỉ ra thủ phạm thật: ngữ cảnh (context) chứ không phải câu lệnh. Mô tả các kiểu hỏng cụ thể — nhiễm độc ngữ cảnh, quá nhiều công cụ, 'lạc ở giữa' — và vì sao thêm agent lại nhân lỗi lên.",
+      "visual": "Cửa sổ ngữ cảnh đầy dần rồi tràn; một lỗi nhỏ ở đầu lan như hiệu ứng domino; nhiều agent chuyền việc cho nhau rồi lệch pha.",
+      "insight_hint": "Chủ kênh từng ghép mấy agent, nó vỡ ở đâu, mẹo nào (thu gọn ngữ cảnh, bớt công cụ) giúp nó chạy ổn hơn.",
+      "difficulty": "khó",
+      "from_backlog": true,
+      "scores": {
+        "demand": 8,
+        "gap": 8,
+        "fit": 9,
+        "visual": 8,
+        "evergreen": 6
+      },
+      "score_why": "demand: multi-agent là chủ đề nóng nhất của giới dev AI 2026, nhiều bài về tỉ lệ hỏng cao. gap: 'context engineering' gần như chưa có nội dung tiếng Việt tử tế.",
+      "sources": [
+        {
+          "title": "Context Engineering for AI Agents: Complete 2026 Guide (Sourcegraph)",
+          "url": "https://sourcegraph.com/blog/context-engineering"
+        },
+        {
+          "title": "Top 15 Agentic AI Trends to Watch in 2026 (Firecrawl)",
+          "url": "https://www.firecrawl.dev/blog/agentic-ai-trends"
+        }
+      ],
+      "total": 80,
+      "state": "new",
+      "similar_to": null,
+      "id": "t02"
+    },
+    {
+      "title": "Chạy LLM ngay trên máy mình: model lượng tử hoá dễ hiểu",
+      "question": "Máy mình RAM bao nhiêu thì chạy được model nào, và 'Q4' nghĩa là gì?",
+      "why_now": "Chạy LLM nội bộ (riêng tư, offline) đang là xu hướng 2026 với LM Studio/Ollama, nhưng người mới tắc ngay ở chuyện chọn bản lượng tử.",
+      "angle": "Không review công cụ. Giải thích vì sao model 'co' lại được: từ 16-bit xuống 4-bit mất gì, giữ gì, và quy tắc ngón tay cái 0,6 GB mỗi tỉ tham số để tự tính model có vừa RAM không.",
+      "visual": "Thanh RAM đầy dần theo cỡ model; con số trong model 'rụng bit' từ 16 xuống 4; bảng so Q4/Q6/Q8 theo dung lượng và chất lượng.",
+      "insight_hint": "Chủ kênh từng chạy model nào trên máy mình, bản quant nào 'đủ xài', lúc nào thấy nó đáp ứng kém hẳn so với bản trên mây.",
+      "difficulty": "vừa",
+      "from_backlog": true,
+      "scores": {
+        "demand": 8,
+        "gap": 7,
+        "fit": 9,
+        "visual": 8,
+        "evergreen": 6
+      },
+      "score_why": "demand: nhiều hướng dẫn 2026 về local LLM, người mới hay hỏi 'máy tôi chạy được không'. gap: đa số video VN hướng dẫn cài đặt, ít ai giải thích lượng tử hoá/Q4_K_M cho dễ hiểu.",
+      "sources": [
+        {
+          "title": "Q4_K_M Explained: 5 GGUF Quants Compared by VRAM (2026)",
+          "url": "https://www.promptquorum.com/local-llms/llm-quantization-explained"
+        },
+        {
+          "title": "Best Local LLM Tools and Models in 2026: What Fits in 128GB",
+          "url": "https://pinggy.io/blog/top_5_local_llm_tools_and_models/"
+        }
+      ],
+      "total": 78,
+      "state": "new",
+      "similar_to": null,
+      "id": "t03"
+    },
+    {
+      "title": "Token là gì — và vì sao AI 'quên' giữa cuộc trò chuyện",
+      "question": "Vì sao AI tính tiền theo token, và vì sao nó nhớ đầu đuôi mà quên khúc giữa?",
+      "why_now": "Hiểu lầm kinh điển: cửa sổ ngữ cảnh càng to càng tốt. Thực tế model hay bỏ sót phần giữa ('lost in the middle'), gây lỗi khó hiểu.",
+      "angle": "Gộp hai thứ người xem hay nhầm: token (đơn vị tính tiền) và cửa sổ ngữ cảnh (giới hạn một lần gọi). Giải thích vì sao to hơn không có nghĩa là nhớ tốt hơn.",
+      "visual": "Một câu vỡ ra thành các token; đồng hồ tính tiền theo token; thanh ngữ cảnh sáng hai đầu, tối ở giữa minh hoạ 'lạc ở giữa'.",
+      "insight_hint": "Chủ kênh từng gặp tình huống nhét nhiều ngữ cảnh mà AI vẫn bỏ sót, rút ra cách sắp xếp thông tin quan trọng ở đầu/cuối.",
+      "difficulty": "dễ",
+      "from_backlog": true,
+      "scores": {
+        "demand": 8,
+        "gap": 6,
+        "fit": 9,
+        "visual": 9,
+        "evergreen": 8
+      },
+      "score_why": "demand: token/context window nằm trong mọi danh sách 'khái niệm AI dễ nhầm 2026'. gap: đã có vài video VN về token nhưng ít ai nói tới 'lost in the middle'.",
+      "sources": [
+        {
+          "title": "Tokens, Context, and Context Windows: A Developer's Guide (Medium)",
+          "url": "https://medium.com/@devxbhuvn/context-tokens-and-context-windows-a-developers-guide-to-how-ai-models-understand-your-code-f0ce20583bff"
+        },
+        {
+          "title": "The 1M Token Lie: Context Windows in 2026 (Lumichats)",
+          "url": "https://lumichats.com/blog/ai-context-window-explained-why-1-million-tokens-matters-2026"
+        }
+      ],
+      "total": 78,
+      "state": "new",
+      "similar_to": null,
+      "id": "t04"
+    },
+    {
+      "title": "Embedding: vì sao máy 'hiểu' được nghĩa gần nhau",
+      "question": "Làm sao máy biết 'chó' gần 'mèo' hơn 'ô tô' dù chỉ thấy con số?",
+      "why_now": "Embedding là nền của tìm kiếm ngữ nghĩa và RAG — thứ kênh đã làm một tập — nên đây là mảnh ghép nền tảng người xem cần tiếp theo.",
+      "angle": "Không chỉ nói 'là vector'. Cho thấy ý nghĩa biến thành toạ độ trong không gian, và máy đo khoảng cách/hướng chứ không hiểu định nghĩa từ.",
+      "visual": "Các từ rơi vào điểm trong không gian 2D; từ gần nghĩa nằm sát nhau; mũi tên khoảng cách vua-đàn ông+đàn bà≈nữ hoàng.",
+      "insight_hint": "Chủ kênh từng dùng embedding để tìm kiếm/gom nhóm, kết quả bất ngờ nào cho thấy nó 'hiểu' hay 'hiểu nhầm'.",
+      "difficulty": "vừa",
+      "from_backlog": true,
+      "scores": {
+        "demand": 7,
+        "gap": 6,
+        "fit": 9,
+        "visual": 9,
+        "evergreen": 9
+      },
+      "score_why": "demand: khái niệm nền được hỏi đều đặn, đi kèm RAG. gap: có vài video nhưng phần lớn nặng toán; cách minh hoạ bằng không gian còn ít trong VN.",
+      "sources": [
+        {
+          "title": "Tokens, Embeddings, and Context Windows Explained (2026)",
+          "url": "https://kokil.com.np/blog/tokens-embeddings-and-context-windows-explained"
+        },
+        {
+          "title": "16 Essential AI Concepts Every Developer Should Know (BetterStack)",
+          "url": "https://betterstack.com/community/guides/ai/ai-concepts-guide/"
+        }
+      ],
+      "total": 76,
+      "state": "new",
+      "similar_to": null,
+      "id": "t05"
+    },
+    {
+      "title": "AI agent khác chatbot ở điểm nào — khi nào cần agent",
+      "question": "Chatbot với 'agent' khác gì nhau, có phải chỉ là tên gọi kêu hơn?",
+      "why_now": "2026 mọi sản phẩm đều gắn mác 'agent', người xem cần phân biệt thật–giả để không bị tiếp thị dắt mũi.",
+      "angle": "Ranh giới rõ: chatbot trả lời một lượt; agent có vòng lặp quan sát–suy nghĩ–dùng công cụ–kiểm tra lại cho tới khi xong việc. Và vì sao thêm vòng lặp là thêm rủi ro.",
+      "visual": "Bên trái: hỏi–đáp một lượt. Bên phải: vòng lặp agent gọi công cụ, đọc kết quả, lặp lại; đối chiếu trực tiếp.",
+      "insight_hint": "Chủ kênh từng dựng một agent đơn giản, lúc nào nó thật sự hơn chatbot, lúc nào chỉ làm mọi thứ chậm và đắt hơn.",
+      "difficulty": "dễ",
+      "from_backlog": true,
+      "scores": {
+        "demand": 7,
+        "gap": 6,
+        "fit": 9,
+        "visual": 7,
+        "evergreen": 7
+      },
+      "score_why": "demand: từ 'agent' bị lạm dụng khắp nơi 2026, nhiều người hỏi khác gì chatbot. gap: nhiều bài Anh ngữ, bản VN phân biệt rạch ròi kèm hình còn ít.",
+      "sources": [
+        {
+          "title": "Top 15 Agentic AI Trends to Watch in 2026 (Firecrawl)",
+          "url": "https://www.firecrawl.dev/blog/agentic-ai-trends"
+        },
+        {
+          "title": "20 AI Concepts You Must Understand in 2026",
+          "url": "https://agent-cookbook.com/tutorial/20-ai-concepts-you-must-understand-in-2026"
+        }
+      ],
+      "total": 72,
+      "state": "new",
+      "similar_to": null,
+      "id": "t06"
+    },
+    {
+      "title": "Vector database: cần thật không hay Postgres là đủ?",
+      "question": "Làm RAG có bắt buộc sắm vector database riêng, hay database sẵn có là xong?",
+      "why_now": "Sau làn sóng RAG, nhiều người vội mua vector DB mà không cần; pgvector khiến Postgres làm được việc tương tự cho dự án nhỏ.",
+      "angle": "Góc 'đừng vội': giải thích vector DB giải quyết gì, rồi chỉ ra ngưỡng quy mô nào thì Postgres+pgvector là đủ, khi nào mới thật sự cần công cụ chuyên dụng.",
+      "visual": "Cán cân Postgres vs vector DB; biểu đồ số vector tăng dần tới ngưỡng 'nên đổi'; luồng truy vấn gần nhất.",
+      "insight_hint": "Chủ kênh từng chọn giữa pgvector và một vector DB, quyết định dựa trên gì, có hối hận không.",
+      "difficulty": "vừa",
+      "from_backlog": true,
+      "scores": {
+        "demand": 7,
+        "gap": 7,
+        "fit": 8,
+        "visual": 7,
+        "evergreen": 6
+      },
+      "score_why": "demand: câu hỏi rất thực tế hậu-RAG, nhiều người phân vân. gap: nội dung VN hay 'bán' vector DB, ít ai nói thẳng khi nào không cần.",
+      "sources": [
+        {
+          "title": "16 Essential AI Concepts Every Developer Should Know (BetterStack)",
+          "url": "https://betterstack.com/community/guides/ai/ai-concepts-guide/"
+        },
+        {
+          "title": "Generative AI Trends 2026 (FutureAGI)",
+          "url": "https://futureagi.com/blog/generative-ai-trends-2026/"
+        }
+      ],
+      "total": 71,
+      "state": "new",
+      "similar_to": null,
+      "id": "t07"
+    },
+    {
+      "title": "Đăng nhập một lần (SSO) hoạt động thế nào — OAuth bằng hình",
+      "question": "Bấm 'Đăng nhập bằng Google' thì chuyện gì xảy ra đằng sau?",
+      "why_now": "Khái niệm nền tảng mọi lập trình viên gặp hằng ngày nhưng hay hiểu mơ hồ; luồng token rất hợp minh hoạ bằng hoạt hình.",
+      "angle": "Theo chân một lần đăng nhập: ai cấp phép, token đi qua đâu, vì sao app không bao giờ thấy mật khẩu của bạn. Tách bạch OAuth (uỷ quyền) và OpenID Connect (xác thực).",
+      "visual": "Luồng chuyền token giữa người dùng, app, và nhà cung cấp; tấm vé có hạn thay cho mật khẩu; đồng hồ hết hạn token.",
+      "insight_hint": "Chủ kênh từng tích hợp đăng nhập OAuth, chỗ nào dễ sai (redirect, scope, token hết hạn) khiến mất thời gian.",
+      "difficulty": "vừa",
+      "from_backlog": true,
+      "scores": {
+        "demand": 7,
+        "gap": 6,
+        "fit": 7,
+        "visual": 8,
+        "evergreen": 9
+      },
+      "score_why": "demand: dev nào cũng từng tích hợp SSO, hay tìm hiểu lại khi debug. gap: có video VN nhưng phần lớn thao tác theo bước, ít giải thích vì sao luồng token như vậy.",
+      "sources": [
+        {
+          "title": "16 Essential AI Concepts / developer fundamentals (BetterStack)",
+          "url": "https://betterstack.com/community/guides/ai/ai-concepts-guide/"
+        }
+      ],
+      "total": 71,
+      "state": "new",
+      "similar_to": null,
+      "id": "t08"
+    },
+    {
+      "title": "Prompt caching: vì sao hỏi lại câu cũ thì rẻ và nhanh hơn",
+      "question": "Vì sao cùng một đoạn ngữ cảnh dài, lần gọi sau lại rẻ và nhanh hơn hẳn?",
+      "why_now": "Chi phí token là nỗi đau thật khi dựng app AI; prompt caching cắt giảm đáng kể nhưng ít người hiểu để tận dụng đúng.",
+      "angle": "Mở nắp xem máy làm gì: phần ngữ cảnh đầu không đổi được 'ghi nhớ' sẵn nên lần sau khỏi tính lại. Giải thích vì sao phải đặt phần cố định lên đầu.",
+      "visual": "Hai lần gọi: lần đầu tính toàn bộ, lần sau tô xanh phần dùng lại từ cache; đồng hồ và đồng tiền giảm xuống.",
+      "insight_hint": "Chủ kênh từng bật prompt caching, hoá đơn/độ trễ đổi ra sao, sắp xếp prompt thế nào để cache ăn.",
+      "difficulty": "vừa",
+      "from_backlog": true,
+      "scores": {
+        "demand": 6,
+        "gap": 7,
+        "fit": 8,
+        "visual": 7,
+        "evergreen": 6
+      },
+      "score_why": "demand: ai dựng app AI đều quan tâm chi phí, nhưng người xem phổ thông ít tìm. gap: hầu như chưa có video VN giải thích cơ chế caching dễ hiểu.",
+      "sources": [
+        {
+          "title": "Generative AI Trends 2026 (FutureAGI)",
+          "url": "https://futureagi.com/blog/generative-ai-trends-2026/"
+        },
+        {
+          "title": "Context Engineering for AI Agents: Complete 2026 Guide (Sourcegraph)",
+          "url": "https://sourcegraph.com/blog/context-engineering"
+        }
+      ],
+      "total": 68,
+      "state": "new",
+      "similar_to": null,
+      "id": "t09"
+    },
+    {
+      "title": "Docker trong 5 phút: vì sao 'máy tôi chạy được' hết là cái cớ",
+      "question": "Container là gì, khác máy ảo ra sao, và vì sao nó dẹp được lỗi 'máy tôi chạy được mà'?",
+      "why_now": "Kiến thức nền bền vững, nối tốt với chủ đề chạy LLM nội bộ; ai mới vào nghề cũng cần một lần hiểu cho dứt điểm.",
+      "angle": "Không dạy câu lệnh. Giải thích bản chất: container đóng gói cả môi trường nên chạy ở đâu cũng giống nhau; so sánh thẳng với máy ảo để thấy vì sao nhẹ hơn.",
+      "visual": "Thùng container xếp lên tàu (ẩn dụ); đối chiếu máy ảo nặng (kèm OS) vs container nhẹ (chung nhân); cùng một ảnh chạy trên nhiều máy.",
+      "insight_hint": "Chủ kênh từng dính lỗi môi trường trước khi dùng Docker, khoảnh khắc nào thấy nó 'cứu' được việc triển khai.",
+      "difficulty": "dễ",
+      "from_backlog": true,
+      "scores": {
+        "demand": 7,
+        "gap": 5,
+        "fit": 7,
+        "visual": 8,
+        "evergreen": 8
+      },
+      "score_why": "demand: chủ đề nền luôn có người mới cần. gap: đã có khá nhiều video Docker tiếng Việt tốt, nên khoảng trống hẹp hơn; điểm cộng là góc 'bản chất, không câu lệnh'.",
+      "sources": [
+        {
+          "title": "10 AI coding trends in 2026 (claude-codex)",
+          "url": "https://claude-codex.fr/en/future/trends-2026/"
+        }
+      ],
+      "total": 68,
+      "state": "new",
+      "similar_to": null,
+      "id": "t10"
+    }
+  ],
+  "criteria": {
+    "demand": {
+      "weight": 30,
+      "label": "Nhu cầu",
+      "help": "Người xem đang tìm/hỏi nhiều, đang được nhắc tới gần đây"
+    },
+    "gap": {
+      "weight": 25,
+      "label": "Khoảng trống",
+      "help": "Kênh tiếng Việt chưa giải thích kỹ hoặc giải thích sai"
+    },
+    "fit": {
+      "weight": 20,
+      "label": "Hợp kênh",
+      "help": "Đúng ngách và khán giả trong channel.yaml"
+    },
+    "visual": {
+      "weight": 15,
+      "label": "Dễ minh hoạ",
+      "help": "Có sơ đồ/luồng/so sánh rõ để dựng bằng hoạt hình code"
+    },
+    "evergreen": {
+      "weight": 10,
+      "label": "Sống lâu",
+      "help": "Vẫn còn đúng và có người xem sau 1–2 năm"
+    }
+  }
+}

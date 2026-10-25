@@ -15,8 +15,11 @@ và là người duy nhất quyết định đăng.
    (có bước xác nhận). Không tự chạy `tools/upload.py` ngoài skill đó, kể cả với `--dry-run` nếu không được nhờ.
 2. **Không bịa dữ kiện.** Mọi con số, tên, mốc thời gian phải có nguồn trong `sources` của `script.json` và
    ghi trong `notes.md`. Không kiểm chứng được thì bỏ, hoặc nói rõ là ví dụ minh hoạ ("giả sử…").
-3. **Không bịa trải nghiệm cá nhân của chủ kênh.** Mỗi tập có ít nhất một cảnh `"author_insight": true`.
-   Khi viết nháp, để `TODO` trong lời đọc của cảnh đó kèm 2–3 câu hỏi gợi ý để chủ kênh tự trả lời.
+3. **Không bịa trải nghiệm cá nhân của chủ kênh.** Mỗi tập có ít nhất một cảnh `"author_insight": true` — phần
+   *góc nhìn thực tế* của kênh. Claude được viết sẵn cảnh này, nhưng ở dạng nhận định/lời khuyên có cơ sở:
+   sai lầm hay gặp, mẹo áp dụng, khi nào nên/không nên dùng, đánh đổi. **Cấm** kể chuyện ngôi thứ nhất như
+   trải nghiệm thật ("hồi mình làm…", "mình đã thử và…") hay bịa số liệu "đo được". Ghi trong `notes.md` rằng
+   đoạn này do Claude viết, kèm 2–3 câu hỏi gợi ý để chủ kênh thay bằng trải nghiệm thật nếu có.
 4. **Chỉ chủ kênh** chuyển `status` từ `draft` sang `approved`. Bạn không tự duyệt kịch bản của mình.
 5. **Không sản xuất hàng loạt.** Mỗi tập một chủ đề có chiều sâu và một góc nhìn riêng. Không nhân bản kịch bản,
    không đổi vài chữ rồi làm tập mới. (YouTube tắt kiếm tiền với nội dung lặp lại/theo khuôn.)
@@ -45,7 +48,7 @@ draft ──(chủ kênh duyệt)──► approved ──/make-video──► r
 | Hook | 10–15s | Nêu vấn đề/câu hỏi người xem đang gặp. Không chào hỏi dài dòng. |
 | Vấn đề | 20–40s | Vì sao nó quan trọng, sai lầm thường gặp |
 | Nội dung chính | 4–7 phút | 3–5 ý/bước, mỗi ý có hình minh hoạ riêng |
-| Kinh nghiệm thực tế | 30–60s | Cảnh `author_insight` — góc nhìn của chủ kênh |
+| Góc nhìn thực tế | 30–60s | Cảnh `author_insight` — sai lầm hay gặp, mẹo, đánh đổi (hoặc trải nghiệm thật của chủ kênh) |
 | Tóm tắt + câu hỏi | 15–20s | Nhắc lại các ý, mời bình luận bằng một câu hỏi cụ thể |
 
 **Cảnh**: mỗi cảnh 6–25 giây lời đọc (tối đa 30s). Cảnh dài hơn → tách đôi. Cảnh đầu mỗi phần có `"chapter"`
@@ -151,6 +154,7 @@ Mã thoát 2 của `snap.py` nghĩa là có cảnh báo bố cục — đọc t�
 |---|---|
 | `python tools/doctor.py` | kiểm tra môi trường |
 | `python tools/new_episode.py <slug> --title "…"` | tạo khung tập mới |
+| `python tools/ideas.py used` · `finalize` · `show` | chủ đề không được đề xuất lại · chấm điểm đề xuất (skill `/suggest-topics`) |
 | `python tools/check.py <tập>` | kiểm tra kịch bản + cảnh |
 | `python tools/voice.py <tập> [--backend estimate]` | giọng đọc + `build/timing.json` |
 | `python tools/snap.py <tập> --scene XX [--portrait]` · `--overview` · `--hook a` · `--video …` | ảnh kiểm tra |
@@ -169,7 +173,8 @@ Khi nào phải chạy lại `voice.py`: mỗi khi sửa `narration`/`hook` (ren
 channel.yaml            cấu hình kênh
 templates/              base.css, lib.js, scene.html, hook.html, thumb.html
 tools/                  các script Python
-ideas/                  backlog.md (ý tưởng), proposals-*.md (đề xuất hằng tuần)
+ideas/                  backlog.md (ý tưởng), proposals-*.md (đề xuất hằng tuần),
+                        suggestions.json (10 chủ đề có điểm), topics.json (đã chọn/đã bỏ qua)
 episodes/<YYYY-MM-slug>/
   script.json  notes.md  scenes/  voice/ (file thu âm)  build/ (tạm)  output/ (kết quả)  published.json
 state/schedule.json     các khung giờ đã hẹn đăng
