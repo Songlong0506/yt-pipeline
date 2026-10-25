@@ -51,6 +51,11 @@ theo tập), ở dòng phụ dưới tiêu đề mỗi tập và cuối khung Nh
 Số tiền do Claude Code báo theo giá API — nếu bạn dùng gói Pro/Max thì đó là chi phí quy đổi, không bị tính thêm.
 Đặt tỉ giá và ngân sách tháng trong `channel.yaml → costs`.
 
+Claude bị ngắt giữa chừng (hết giới hạn phiên "resets 6:20pm", lỗi, hoặc bạn bấm Dừng) → trang của tập hiện thẻ
+**↻ Claude dừng giữa chừng** với nút **Tiếp tục phiên**: Claude nối lại đúng phiên cũ (`claude --resume`), nhớ đủ
+những gì đã làm. Nếu hết hạn mức và biết giờ reset, giao diện **tự tiếp tục** khoảng 3 phút sau giờ đó (bỏ dấu
+"Tự tiếp tục sau khi reset" để tắt; tối đa 3 lần liên tiếp). Cần để cửa sổ đen của giao diện mở thì mới tự chạy được.
+
 ## 2. Thử ngay với tập mẫu
 
 ```powershell
