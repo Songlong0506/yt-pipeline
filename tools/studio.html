@@ -202,6 +202,7 @@ code { font-family: "JBM", monospace; font-size: 12.5px; background: var(--panel
 .gen { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-left: 4px solid var(--acc3); }
 .gen .txt { flex: 1 1 260px; }
 .gen input { flex: 1 1 220px; width: auto; }
+.gen .why { flex: 1 1 100%; font-size: 13px; color: var(--warn); }
 .topic { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 16px; margin-bottom: 12px; }
 .topic.chosen { border-color: var(--acc2); }
 .topic.dismissed { opacity: .55; }
@@ -764,7 +765,8 @@ function renderIdeas() {
     hint,
     h("button", { class: "btn claude", disabled: !!whyIdeas, title: whyIdeas, onclick: () => runClaude("claude_ideas", { hint: hint.value }) }, "✦ Đề xuất 10 chủ đề"),
     h("button", { class: "btn", title: "Chép prompt sang claude.ai (web/điện thoại), rồi dán kết quả về đây",
-      onclick: () => handoffDialog("ideas", { hint: hint.value }) }, "📋 Làm trên claude.ai"));
+      onclick: () => handoffDialog("ideas", { hint: hint.value }) }, "📋 Làm trên claude.ai"),
+    whyIdeas ? h("div", { class: "why" }, "⏳ Nút đề xuất đang khoá: ", whyIdeas, ". Nút sẽ tự mở lại khi việc đó xong.") : null);
 
   const weights = Object.values(crit).map((c) => c.label + " " + c.weight + "%").join(" · ");
   const card = (t, i) => {
@@ -816,8 +818,10 @@ function renderIdeas() {
     h("div", { class: "sub" }, sug.generated ? "Đề xuất lúc " + when(sug.generated) + (sug.note ? " · " + sug.note : "") : "Chưa có đề xuất nào."),
     ...resumeCards(null),
     h("div", { style: "margin:16px 0" }, gen),
-    ...(topics.length ? [h("div", { class: "sec-h" }, h("h3", {}, "Xếp hạng (", topics.filter((t) => t.state === "new").length, " chưa chọn)"),
-      h("span", { class: "sub" }, "Điểm /100 = " + weights)), pickBar(topics, whyPick), ...topics.map(card)]
+    ...(topics.length ? [h("div", { class: "sec-h" }, h("h3", {}, "Xếp hạng (", topics.filter((t) => (t.state || "new") === "new").length, " chưa chọn)"),
+      h("span", { class: "sub" }, "Điểm /100 = " + weights)),
+      ...(topics.some((t) => (t.state || "new") === "new") ? [] : [h("div", { class: "empty" }, "Đã dùng hết chủ đề trong lần đề xuất này — bấm “✦ Đề xuất 10 chủ đề” ở trên để lấy 10 chủ đề mới.")]),
+      pickBar(topics, whyPick), ...topics.map(card)].filter(Boolean)
       : [h("div", { class: "empty" }, "Bấm “✦ Đề xuất 10 chủ đề” để bắt đầu.")]),
     h("div", { class: "sec-h" }, h("h3", {}, "Đã chọn (", hist.chosen.length, ")"), h("span", { class: "sub" }, "Không đề xuất lại. Viết nháp lỗi thì bấm Khôi phục.")),
     histList(hist.chosen, "chosen"),
