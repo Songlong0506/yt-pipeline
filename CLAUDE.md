@@ -163,6 +163,7 @@ Mã thoát 2 của `snap.py` nghĩa là có cảnh báo bố cục — đọc t�
 | `python tools/thumb.py <tập>` | thumbnail |
 | `python tools/upload.py <tập> --dry-run` | (chỉ trong `/publish`) xem kế hoạch đăng |
 | `python tools/notify.py "…"` | báo chủ kênh qua Telegram (nếu đã cấu hình) |
+| `python tools/costs.py [--month YYYY-MM]` · `import <log.json>` | sổ chi phí các tác vụ (Studio tự ghi) |
 
 `<tập>` có thể là đường dẫn hoặc một phần tên thư mục, ví dụ `rag-90s`.
 Khi nào phải chạy lại `voice.py`: mỗi khi sửa `narration`/`hook` (render sẽ báo nếu quên).
@@ -178,6 +179,7 @@ ideas/                  backlog.md (ý tưởng), proposals-*.md (đề xuất h
 episodes/<YYYY-MM-slug>/
   script.json  notes.md  scenes/  voice/ (file thu âm)  build/ (tạm)  output/ (kết quả)  published.json
 state/schedule.json     các khung giờ đã hẹn đăng
+state/costs.jsonl       sổ chi phí: mỗi dòng một việc (tiền Claude, token, thời gian)
 ```
 
 ## 7. Khi chạy không có người (tác vụ theo lịch)

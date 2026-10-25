@@ -10,4 +10,6 @@ claude -p "/draft-scripts 3 unattended" \
   --permission-mode acceptEdits \
   --permission-prompts none \
   --output-format json > "$log"
+# ghi chi phí vào sổ (state/costs.jsonl) — lỗi ở bước này không làm hỏng tác vụ
+python tools/costs.py import "$log" || true
 echo "Xong. Nhật ký: $log"

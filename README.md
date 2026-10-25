@@ -45,6 +45,12 @@ Bấm đúp **`Xuong-video.bat`** (hoặc `python tools/studio.py`) → trình d
 sửa theo yêu cầu, chạy từng bước (giọng, render, thumbnail, ảnh soát), xem video, Shorts và xem thử từng cảnh.
 Đăng YouTube vẫn làm bằng `/publish` trong khung chat Claude (có bước xác nhận). Đóng cửa sổ đen để tắt giao diện.
 
+**💰 Chi phí**: mỗi việc Claude làm (đề xuất chủ đề, viết kịch bản, dựng video, sửa theo yêu cầu) đều được ghi
+số tiền, số token và thời gian chạy vào `state/costs.jsonl`. Xem ở nút **💰 Chi phí** (theo tháng, theo loại việc,
+theo tập), ở dòng phụ dưới tiêu đề mỗi tập và cuối khung Nhật ký. Trong terminal: `python tools/costs.py`.
+Số tiền do Claude Code báo theo giá API — nếu bạn dùng gói Pro/Max thì đó là chi phí quy đổi, không bị tính thêm.
+Đặt tỉ giá và ngân sách tháng trong `channel.yaml → costs`.
+
 ## 2. Thử ngay với tập mẫu
 
 ```powershell

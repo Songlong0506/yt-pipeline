@@ -5,7 +5,7 @@
 
 Làm được: xem danh sách tập, sửa kịch bản, duyệt, chạy check/voice/render/thumb/snap, xem video + ảnh,
 xem thử cảnh (như serve.py), nhờ Claude đề xuất chủ đề có chấm điểm rồi chọn một chủ đề để viết nháp,
-nhờ Claude Code viết nháp / dựng video / sửa theo yêu cầu.
+nhờ Claude Code viết nháp / dựng video / sửa theo yêu cầu, xem chi phí của từng việc (sổ state/costs.jsonl).
 KHÔNG đăng YouTube từ đây — đăng bằng /publish trong khung chat Claude (có bước xác nhận).
 Chỉ nghe trên 127.0.0.1; mọi lệnh POST cần mã phiên nhúng trong trang.
 """
@@ -27,6 +27,7 @@ import webbrowser
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
+import costs
 import ideas
 from common import EPISODES, ROOT, estimate_seconds, load_channel, read_json, sha1, strip_marks, write_json
 
@@ -98,6 +99,7 @@ def detail(d: Path, rate: float) -> dict:
         "scene_files": scene_files,
         "manifest": read_json(out / "manifest.json"),
         "published": read_json(d / "published.json"),
+        "cost": costs.episode_cost(costs.load(), d.name),
         "notes": (d / "notes.md").read_text(encoding="utf-8") if (d / "notes.md").exists() else "",
     }
 
@@ -140,6 +142,8 @@ class Job:
         self.code: int | None = None
         self.proc: subprocess.Popen | None = None
         self.started = time.time()
+        self.meter = costs.Meter() if action.startswith("claude_") else None
+        self.before: set[str] = set()     # các tập có sẵn trước khi chạy — để biết việc viết nháp tạo ra tập nào
 
     def add(self, line: str) -> None:
         self.lines.append(line.rstrip("\r\n"))
@@ -147,7 +151,19 @@ class Job:
     def info(self, n0: int = 0) -> dict:
         return {"id": self.id, "label": self.label, "episode": self.episode, "action": self.action, "code": self.code,
                 "running": self.code is None, "lines": self.lines[n0:], "n": len(self.lines),
-                "elapsed": round(time.time() - self.started)}
+                "elapsed": round(time.time() - self.started), "cost": self.meter.info() if self.meter else None}
+
+    def record_cost(self, code: int) -> None:
+        if self.action in ("claude_draft", "claude_pick"):
+            eps = sorted(costs.episode_dirs() - self.before)
+        else:
+            eps = [self.episode] if self.episode else []
+        m = self.meter
+        costs.record({"kind": costs.kind_of(self.action), "action": self.action, "label": self.label, "episodes": eps,
+                      "cost_usd": (None if m.cost is None else round(m.cost, 4)) if m else 0.0,
+                      "tokens": m.tokens if m else {}, "models": m.models if m else {}, "turns": m.turns if m else 0,
+                      "seconds": round(time.time() - self.started), "code": code, "source": "studio",
+                      "session": m.session if m else ""})
 
 
 JOBS: dict[int, Job] = {}
@@ -236,6 +252,11 @@ def claude_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str],
     raise ValueError(f"Lệnh không hỗ trợ: {action}")
 
 
+def cost_line(m: costs.Meter, seconds: float) -> str:
+    rate = costs.settings()["usd_to_vnd"]
+    return f"💰 Chi phí: {costs.money(m.cost, rate)} · {costs.tokens_str(sum(m.tokens.values()))} · {costs.duration(seconds)}"
+
+
 def describe_event(ev: dict) -> list[str]:
     """Rút gọn một dòng stream-json của Claude thành vài dòng log dễ đọc."""
     t = ev.get("type")
@@ -273,10 +294,12 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
         if running_job():
             raise ValueError("Đang có việc chạy — đợi xong hoặc bấm Dừng")
         job = Job(max(JOBS, default=0) + 1, label, ep, action)
+        job.before = costs.episode_dirs()
         JOBS[job.id] = job
     job.add("$ " + " ".join(Path(c).name if i < 2 else c for i, c in enumerate(cmd)))
 
     def work() -> None:
+        code = -1
         try:
             job.proc = subprocess.Popen(
                 cmd, cwd=str(ROOT), env=child_env(), text=True, encoding="utf-8", errors="replace",
@@ -289,17 +312,27 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
             for line in job.proc.stdout:
                 if is_claude and line.lstrip().startswith("{"):
                     try:
-                        for l in describe_event(json.loads(line)):
+                        ev = json.loads(line)
+                        job.meter.feed(ev)
+                        for l in describe_event(ev):
                             job.add(l)
+                        if ev.get("type") == "result" and job.meter.cost is not None:
+                            job.add(cost_line(job.meter, time.time() - job.started))
                         continue
                     except json.JSONDecodeError:
                         pass
                 job.add(line)
-            job.code = job.proc.wait()
+            code = job.proc.wait()
         except Exception as e:  # noqa: BLE001
             job.add(f"✗ {e}")
-            job.code = -1
-        job.add(f"— kết thúc (mã {job.code}) sau {round(time.time() - job.started)}s")
+        if job.meter and job.meter.cost is None and sum(job.meter.tokens.values()):
+            job.add(f"⚠ Claude dừng giữa chừng — chưa có số chốt, đã dùng khoảng {costs.tokens_str(sum(job.meter.tokens.values()))}")
+        try:
+            job.record_cost(code)
+        except OSError as e:
+            job.add(f"⚠ Không ghi được sổ chi phí: {e}")
+        job.add(f"— kết thúc (mã {code}) sau {round(time.time() - job.started)}s")
+        job.code = code                   # đặt sau cùng: giao diện thấy xong thì sổ chi phí đã có dòng mới
 
     threading.Thread(target=work, daemon=True).start()
     return job
@@ -400,6 +433,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                                        "used": len(ideas.used_topics()),
                                        "criteria": {k: {"weight": w, "label": lb, "help": hp}
                                                     for k, (w, lb, hp) in ideas.CRITERIA.items()}})
+            if path == "/api/costs":
+                entries = costs.load()
+                month = parse_qs(u.query).get("month", [time.strftime("%Y-%m")])[0]
+                return self.send_json({"month": costs.summarize(entries, month), "all": costs.summarize(entries),
+                                       "months": sorted({str(e.get("at", ""))[:7] for e in entries if e.get("at")}, reverse=True),
+                                       "recent": entries[-40:][::-1], "settings": costs.settings(), "kinds": costs.KINDS})
             if path.startswith("/api/episode/"):
                 return self.send_json(detail(ep_dir(path.split("/")[3]), rate))
             if path.startswith("/api/job/"):
