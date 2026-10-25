@@ -15,4 +15,6 @@ claude -p "/draft-scripts 3 unattended" `
   --permission-prompts none `
   --output-format json | Out-File -Encoding utf8 $log
 
+# ghi chi phí vào sổ (state/costs.jsonl) — lỗi ở bước này không làm hỏng tác vụ
+try { python tools\costs.py import $log } catch { Write-Host "Không ghi được sổ chi phí: $_" }
 Write-Host "Xong. Nhật ký: $log"

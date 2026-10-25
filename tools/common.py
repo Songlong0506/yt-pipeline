@@ -62,6 +62,7 @@ DEFAULTS = {
     "music": {"file": "", "volume_db": -20, "duck_db": 9},
     "upload": {"category_id": "28", "default_language": "vi", "made_for_kids": False,
                "contains_synthetic_media": False, "playlist_id": "", "hashtags": [], "description_footer": ""},
+    "costs": {"usd_to_vnd": 0, "budget_month_usd": 0},
 }
 
 

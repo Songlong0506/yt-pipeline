@@ -218,6 +218,23 @@ code { font-family: "JBM", monospace; font-size: 12.5px; background: var(--panel
 .hist div:last-child { border-bottom: 0; }
 .hist span.t { flex: 1; min-width: 0; }
 
+/* ---- chi phí */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 16px 0; }
+.kpi .l { font-size: 12px; color: var(--dim); font-weight: 600; }
+.kpi .v { font-size: 26px; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.kpi .s { font-size: 12.5px; color: var(--dim); }
+.meter { height: 6px; border-radius: 3px; background: var(--panel2); overflow: hidden; margin-top: 8px; }
+.meter i { display: block; height: 100%; background: var(--acc2); border-radius: 3px; }
+.meter.over i { background: var(--bad); }
+table.ct { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.ct th { text-align: left; font-size: 12px; color: var(--dim); font-weight: 600; padding: 0 8px 8px; border-bottom: 1px solid var(--line); }
+table.ct td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.ct tr:last-child td { border-bottom: 0; }
+table.ct .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.ct .bar-t { min-width: 80px; }
+.tblwrap { overflow-x: auto; }
+.cost-chip { font-variant-numeric: tabular-nums; }
+
 main, aside { min-width: 0; }
 @media (max-width: 860px) {
   body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; grid-template-areas: "top" "side" "main" "log"; }
@@ -244,11 +261,13 @@ main, aside { min-width: 0; }
   <span class="badge st-draft" id="voiceChip" title="Đổi trong channel.yaml → voice.backend"></span>
   <button class="btn ghost" onclick="run('doctor')">Kiểm tra môi trường</button>
   <button class="btn" onclick="showIdeas()">💡 Ý tưởng chủ đề</button>
+  <button class="btn" onclick="showCosts()">💰 Chi phí</button>
   <button class="btn claude" onclick="draftDialog()">✦ Claude viết nháp kịch bản</button>
 </header>
 
 <aside>
   <button class="ep-item ideas-entry" id="ideasEntry" onclick="showIdeas()">💡 Ý tưởng chủ đề <span class="n" id="ideasN"></span></button>
+  <button class="ep-item ideas-entry" id="costsEntry" onclick="showCosts()">💰 Chi phí <span class="n" id="costsN"></span></button>
   <div class="side-h"><b>Các tập</b><button class="btn sm" onclick="newDialog()">+ Tập mới</button></div>
   <div id="eps"></div>
 </aside>
@@ -257,7 +276,7 @@ main, aside { min-width: 0; }
 
 <section class="log closed" id="log">
   <div class="bar" onclick="toggleLog()">
-    <span id="logIcon">▸</span><b id="logTitle">Nhật ký</b><span id="logState" style="color:#9a958c"></span>
+    <span id="logIcon">▸</span><b id="logTitle">Nhật ký</b><span id="logState" style="color:#9a958c"></span><span id="logCost" class="cost-chip" style="color:#f1c25a"></span>
     <span class="grow"></span>
     <button class="btn sm claude" id="resumeBtn" style="display:none" onclick="event.stopPropagation(); resumeJob(job.resume_key)">↻ Tiếp tục phiên</button>
     <button class="btn sm" id="stopBtn" style="display:none" onclick="event.stopPropagation(); stopJob()">■ Dừng</button>
@@ -271,7 +290,7 @@ const TOKEN = "__TOKEN__";
 const STATUSES = ["draft", "approved", "rendered", "scheduled", "published"];
 const ST_VI = { draft: "Nháp", approved: "Đã duyệt", rendered: "Đã render", scheduled: "Đã hẹn đăng", published: "Đã đăng" };
 const ICONS = "doc docs cut dots db search chat sparkle user check x arrow cpu bolt clock warning book layers target rocket".split(" ");
-let VIEW = "episode", IDEAS = null, EPS_BEFORE = null;
+let VIEW = "episode", IDEAS = null, EPS_BEFORE = null, COSTS = null, COST_MONTH = null;
 let RESUME = { auto: true, entries: {} };
 let EPS = [], CUR = null, D = null, S = null, dirty = false, tab = "script", job = null, logOpen = false, viewerScene = null, viewerPortrait = false;
 
@@ -304,6 +323,17 @@ function toast(msg, err) {
 }
 const badge = (st) => h("span", { class: "badge st-" + st }, ST_VI[st] || st);
 const fmt = (s) => { s = Math.round(s || 0); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+// tiền: USD (+ ≈ VND nếu channel.yaml → costs.usd_to_vnd)
+const usd = (v) => v == null ? "chưa rõ" : "$" + (v >= 0.995 || v === 0 ? v.toFixed(2) : v.toFixed(3));
+const vnd = (v) => { const r = COSTS && COSTS.settings.usd_to_vnd; return r && v ? "≈ " + (Math.round(v * r / 100) * 100).toLocaleString("vi-VN") + " ₫" : ""; };
+const money = (v) => usd(v) + (vnd(v) ? " (" + vnd(v) + ")" : "");
+const tok = (n) => !n ? "0 token" : n >= 1e6 ? (n / 1e6).toFixed(1).replace(".", ",") + " triệu token" : n >= 1e3 ? Math.round(n / 1e3) + " nghìn token" : n + " token";
+const dur = (s) => { s = Math.round(s || 0); return s >= 3600 ? Math.floor(s / 3600) + " giờ " + Math.floor(s % 3600 / 60) + " phút" : s >= 60 ? Math.floor(s / 60) + " phút" : s + "s"; };
+// chi phí trung bình một lần của một loại việc — để báo trước khi bấm
+function avgCost(kind) {
+  const k = COSTS && COSTS.all.kinds[kind];
+  return k && k.runs && k.cost_usd ? k.cost_usd / k.runs : null;
+}
 const cuesOf = (t) => [...(t || "").matchAll(/\[\[([A-Za-z0-9_\-]+)\]\]/g)].map((m) => m[1]);
 
 // ước lượng thời lượng lời đọc — bản rút gọn của word_units() trong tools/common.py
@@ -347,6 +377,7 @@ async function loadEpisodes() {
 }
 function renderSide() {
   $("#ideasEntry").classList.toggle("sel", VIEW === "ideas");
+  $("#costsEntry").classList.toggle("sel", VIEW === "costs");
   const box = $("#eps");
   box.replaceChildren(...(EPS.length ? EPS.map((e) => h("button", { class: "ep-item" + (e.dir === CUR ? " sel" : ""), onclick: () => select(e.dir) },
     h("div", { class: "t" }, e.title || e.dir),
@@ -398,8 +429,14 @@ function renderMain() {
   $("#main").replaceChildren(
     h("h1", {}, S.title || sm.dir),
     h("div", { class: "sub" }, sm.dir, " · ", sm.scenes, " cảnh · ", sm.shorts, " Shorts · lời đọc ≈ ", fmt(sm.est),
+      D.cost && D.cost.runs ? h("span", { title: costTitle(D.cost) }, " · 💰 ", usd(D.cost.cost_usd), " cho tập này") : null,
       D.script.note ? h("span", {}, " · ", h("i", {}, D.script.note)) : null),
     steps, ...resumeCards(CUR), nextCard(sm), askBox(), tabs, toolBar(), body);
+}
+
+function costTitle(c) {
+  const lines = Object.entries(c.by_kind || {}).filter(([, v]) => v).map(([k, v]) => ((COSTS && COSTS.kinds[k]) || k) + ": " + money(v));
+  return [...lines, "Thời gian chạy: " + dur(c.seconds), c.tokens ? tok(c.tokens) : ""].filter(Boolean).join("\n");
 }
 
 // ------------------------------------------------------------------ tiếp tục phiên Claude bị ngắt
@@ -719,7 +756,8 @@ function renderIdeas() {
   const gen = h("div", { class: "card gen" },
     h("div", { class: "txt" }, h("b", {}, topics.length ? "Đề xuất lại 10 chủ đề mới" : "Đề xuất 10 chủ đề"),
       h("div", { class: "sub" }, "Claude tìm trên web xem người xem đang quan tâm gì rồi chấm điểm, mất khoảng 3–8 phút. ",
-        "Sẽ không đề xuất lại ", h("b", {}, IDEAS.used), " chủ đề đã làm, đã chọn hoặc đã bỏ qua.")),
+        "Sẽ không đề xuất lại ", h("b", {}, IDEAS.used), " chủ đề đã làm, đã chọn hoặc đã bỏ qua.",
+        avgCost("ideas") ? " Mỗi lần trung bình tốn " + money(avgCost("ideas")) + "." : "")),
     hint,
     h("button", { class: "btn claude", disabled: busy, onclick: () => runClaude("claude_ideas", { hint: hint.value }) }, "✦ Đề xuất 10 chủ đề"));
 
@@ -777,7 +815,9 @@ function renderIdeas() {
     histList(hist.dismissed, "dismissed"));
 }
 async function pickTopic(t) {
-  if (!confirm("Chọn chủ đề này?\n\n“" + t.title + "”\n\nClaude sẽ nghiên cứu nguồn và viết nháp kịch bản (status = Nháp), mất khoảng 10–20 phút. Chủ đề sẽ không được đề xuất lại.")) return;
+  const avg = avgCost("script");
+  if (!confirm("Chọn chủ đề này?\n\n“" + t.title + "”\n\nClaude sẽ nghiên cứu nguồn và viết nháp kịch bản (status = Nháp), mất khoảng 10–20 phút. Chủ đề sẽ không được đề xuất lại."
+    + (avg ? "\n\nLần viết nháp trước trung bình tốn " + money(avg) + "." : ""))) return;
   try {
     EPS_BEFORE = new Set(EPS.map((e) => e.dir));
     job = await api("/api/ideas/pick", { id: t.id });
@@ -795,6 +835,80 @@ async function restoreTopic(kind, t) {
   catch (e) { toast(e.message, true); }
 }
 
+// ------------------------------------------------------------------ chi phí
+async function showCosts() {
+  if (VIEW !== "costs" && dirty && !confirm("Kịch bản đang sửa chưa lưu. Bỏ thay đổi?")) return;
+  VIEW = "costs"; CUR = null; dirty = false;
+  history.replaceState(null, "", "#costs");
+  renderSide();
+  await loadCosts();
+}
+async function loadCosts() {
+  try { COSTS = await api("/api/costs" + (COST_MONTH ? "?month=" + COST_MONTH : "")); } catch (e) { return toast(e.message, true); }
+  COST_MONTH = COSTS.month.month;
+  const m = COSTS.month.total.cost_usd;
+  $("#costsN").replaceChildren(m ? h("span", { class: "badge st-draft cost-chip", title: "Tháng " + COST_MONTH }, usd(m)) : "");
+  if (VIEW === "costs") renderCosts();
+}
+function renderCosts() {
+  const C = COSTS, M = C.month, A = C.all, K = C.kinds, budget = C.settings.budget_month_usd;
+  const monthLabel = (ym) => { const [y, mo] = ym.split("-"); return "Tháng " + +mo + "/" + y; };
+  const months = [...new Set([COST_MONTH, ...C.months])].sort().reverse();
+  const sel = h("select", { style: "width:auto", onchange: (e) => { COST_MONTH = e.target.value; loadCosts(); } },
+    months.map((ym) => h("option", { value: ym, selected: ym === COST_MONTH }, monthLabel(ym))));
+
+  const kpi = (label, value, sub, extra) => h("div", { class: "card kpi" }, h("div", { class: "l" }, label), h("div", { class: "v" }, value), h("div", { class: "s" }, sub), extra);
+  const pct = budget ? M.total.cost_usd / budget * 100 : 0;
+  const kpis = h("div", { class: "kpis" },
+    kpi(monthLabel(COST_MONTH), usd(M.total.cost_usd), [vnd(M.total.cost_usd), M.total.runs + " việc"].filter(Boolean).join(" · ")),
+    budget ? kpi("Ngân sách tháng", Math.round(pct) + "%", "đã dùng " + usd(M.total.cost_usd) + " / " + usd(budget),
+      h("div", { class: "meter" + (pct >= 100 ? " over" : "") }, h("i", { style: `width:${Math.min(100, pct)}%` }))) : null,
+    kpi("Từ trước tới nay", usd(A.total.cost_usd), A.total.runs + " việc · " + tok(A.total.tokens)),
+    kpi("Thời gian máy chạy (tháng)", dur(M.total.seconds), "gồm cả lệnh trên máy (giọng, render…)"));
+
+  const maxKind = Math.max(0.0001, ...Object.values(M.kinds).map((k) => k.cost_usd));
+  const kindRows = Object.entries(M.kinds).filter(([, k]) => k.runs).map(([key, k]) => h("tr", {},
+    h("td", {}, k.label), h("td", { class: "n" }, k.runs),
+    h("td", { class: "n" }, key === "local" ? "—" : usd(k.cost_usd)),
+    h("td", { class: "n" }, key === "local" || !k.runs ? "—" : usd(k.cost_usd / k.runs)),
+    h("td", { class: "n" }, dur(k.seconds)),
+    h("td", { style: "width:28%" }, key === "local" ? "" : h("div", { class: "bar-t" }, h("i", { style: `width:${k.cost_usd / maxKind * 100}%` })))));
+  const kindTbl = kindRows.length ? h("div", { class: "card tblwrap" }, h("table", { class: "ct" },
+    h("tr", {}, h("th", {}, "Loại việc"), h("th", { class: "n" }, "Số lần"), h("th", { class: "n" }, "Tổng"), h("th", { class: "n" }, "Trung bình / lần"), h("th", { class: "n" }, "Thời gian"), h("th", {})),
+    kindRows)) : h("div", { class: "empty" }, "Tháng này chưa chạy việc nào.");
+
+  const titleOf = (dir) => (EPS.find((e) => e.dir === dir) || {}).title || dir;
+  const kindKeys = Object.keys(K).filter((k) => k !== "local");
+  const epRows = Object.entries(A.episodes).sort((a, b) => b[1].cost_usd - a[1].cost_usd).map(([dir, e]) => h("tr", {},
+    h("td", {}, EPS.some((x) => x.dir === dir) ? h("a", { href: "#" + dir, onclick: (ev) => { ev.preventDefault(); select(dir); } }, titleOf(dir)) : dir),
+    kindKeys.map((k) => h("td", { class: "n" }, e.by_kind[k] ? usd(e.by_kind[k]) : "—")),
+    h("td", { class: "n" }, h("b", {}, usd(e.cost_usd))), h("td", { class: "n" }, dur(e.seconds))));
+  const epTbl = epRows.length ? h("div", { class: "card tblwrap" }, h("table", { class: "ct" },
+    h("tr", {}, h("th", {}, "Tập"), kindKeys.map((k) => h("th", { class: "n" }, K[k])), h("th", { class: "n" }, "Tổng"), h("th", { class: "n" }, "Thời gian")),
+    epRows)) : h("div", { class: "empty" }, "Chưa có việc nào gắn với tập cụ thể.");
+
+  const recent = C.recent.filter((r) => r.kind !== "local").slice(0, 25);
+  const recTbl = recent.length ? h("div", { class: "card tblwrap" }, h("table", { class: "ct" },
+    h("tr", {}, h("th", {}, "Lúc"), h("th", {}, "Việc"), h("th", { class: "n" }, "Chi phí"), h("th", { class: "n" }, "Token"), h("th", { class: "n" }, "Thời gian")),
+    recent.map((r) => h("tr", {},
+      h("td", { class: "sub", style: "white-space:nowrap" }, when(r.at)),
+      h("td", {}, r.label, r.code ? h("span", { class: "badge b-bad", style: "margin-left:6px" }, "lỗi/dừng") : null,
+        r.source === "schedule" ? h("span", { class: "badge st-scheduled", style: "margin-left:6px" }, "theo lịch") : null),
+      h("td", { class: "n", title: Object.entries(r.models || {}).map(([m, c]) => m + ": " + usd(c)).join("\n") }, usd(r.cost_usd)),
+      h("td", { class: "n" }, tok(Object.values(r.tokens || {}).reduce((a, b) => a + b, 0))),
+      h("td", { class: "n" }, dur(r.seconds)))))) : h("div", { class: "empty" }, "Chưa có lần chạy Claude nào được ghi lại.");
+
+  $("#main").replaceChildren(
+    h("h1", {}, "💰 Chi phí"),
+    h("div", { class: "sub" }, "Tiền Claude do Claude Code báo sau mỗi việc (theo giá API). Đăng nhập bằng gói Pro/Max thì đây là chi phí quy đổi — không bị tính thêm, nhưng cho biết việc nào ngốn hạn mức. Lệnh trên máy (giọng đọc, render…) chỉ tốn thời gian."),
+    h("div", { class: "tools", style: "margin-top:14px" }, sel, C.month.unknown ? h("span", { class: "badge b-warn" }, "⚠ " + C.month.unknown + " việc dừng giữa chừng — chưa rõ chi phí") : null),
+    kpis,
+    h("div", { class: "sec-h" }, h("h3", {}, "Theo loại việc"), h("span", { class: "sub" }, monthLabel(COST_MONTH))), kindTbl,
+    h("div", { class: "sec-h" }, h("h3", {}, "Theo tập"), h("span", { class: "sub" }, "Từ trước tới nay · viết nháp nhiều tập một lúc thì chia đều")), epTbl,
+    h("div", { class: "sec-h" }, h("h3", {}, "Các lần chạy Claude gần đây")), recTbl,
+    h("p", { class: "sub" }, "Sổ: state/costs.jsonl · tác vụ theo lịch (scripts/weekly-draft) tự nhập vào sổ · xem trong terminal: python tools/costs.py"));
+}
+
 // ------------------------------------------------------------------ chạy việc
 async function run(action, opts = {}) {
   try {
@@ -804,8 +918,10 @@ async function run(action, opts = {}) {
   } catch (e) { toast(e.message, true); return false; }
 }
 async function runClaude(action, opts) {
-  const warn = { claude_make: "Claude sẽ dựng video cho tập này (tạo giọng, viết cảnh, render). Có thể mất 20–60 phút và dùng hạn mức Claude của bạn. Tiếp tục?",
+  let warn = { claude_make: "Claude sẽ dựng video cho tập này (tạo giọng, viết cảnh, render). Có thể mất 20–60 phút và dùng hạn mức Claude của bạn.",
     claude_draft: null, claude_ask: null }[action];
+  const avg = action === "claude_make" && avgCost("video");
+  if (warn) warn += (avg ? " Lần dựng trước trung bình tốn " + money(avg) + "." : "") + " Tiếp tục?";
   if (warn && !confirm(warn)) return false;
   return run(action, opts);
 }
@@ -852,6 +968,7 @@ function jobDone(j) {
   refreshButtons();
   const msg = j.code === 0 ? "✓ Xong: " + j.label : j.code === 2 ? "⚠ " + j.label + ": có cảnh báo — xem nhật ký" : "✗ " + j.label + " lỗi (mã " + j.code + ") — xem nhật ký";
   toast(msg, j.code !== 0 && j.code !== 2);
+  loadCosts();
   if (j.action === "claude_ideas") { loadEpisodes().then(() => VIEW === "ideas" && IDEAS && renderIdeas()); loadIdeas(); if (j.code === 0 || j.code === 2) showIdeas(); return; }
   if (j.action === "claude_pick") {
     loadIdeas();
@@ -883,10 +1000,12 @@ function showJobState() {
   st.replaceChildren(job && job.running ? h("span", { style: "display:inline-flex;gap:6px;align-items:center" }, h("span", { class: "spin" }), " đang chạy · " + fmt(job.elapsed))
     : job ? (job.code === 0 ? " · xong" : job.code === 2 ? " · có cảnh báo" : " · lỗi (mã " + job.code + ")") : "");
   $("#stopBtn").style.display = job && job.running ? "" : "none";
+  const c = job && job.cost;
+  $("#logCost").textContent = !c ? "" : c.final ? " · 💰 " + money(c.cost_usd) : c.total_tokens ? " · " + tok(c.total_tokens) : "";
   if (job) job.resume_key = (job.episode || "") + "|" + job.action;   // khớp resume_key() trong studio.py
   $("#resumeBtn").style.display = job && !job.running && job.code !== 0 && (RESUME.entries || {})[job.resume_key] ? "" : "none";
 }
-function refreshButtons() { if (VIEW === "ideas") { if (IDEAS) renderIdeas(); } else if (D && CUR) renderMain(); }
+function refreshButtons() { if (VIEW === "ideas") { if (IDEAS) renderIdeas(); } else if (VIEW === "costs") { if (COSTS) renderCosts(); } else if (D && CUR) renderMain(); }
 async function stopJob() {
   if (!job || !confirm("Dừng việc đang chạy?")) return;
   try { await api("/api/job/" + job.id + "/stop", {}); } catch (e) { toast(e.message, true); }
@@ -900,8 +1019,10 @@ window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault()
 (async () => {
   try { await loadEpisodes(); } catch (e) { toast(e.message, true); }
   loadIdeas();
+  loadCosts();
   const want = decodeURIComponent(location.hash.slice(1));
   if (want === "ideas") showIdeas();
+  else if (want === "costs") showCosts();
   else if (want && EPS.some((e) => e.dir === want)) select(want); else if (EPS.length) select(EPS[0].dir); else renderWelcome();
 })();
 </script>

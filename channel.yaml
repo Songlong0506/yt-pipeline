@@ -77,6 +77,12 @@ music:
   volume_db: -20                  # âm lượng nhạc khi không có giọng
   duck_db: 9                      # giảm thêm bao nhiêu dB khi đang có giọng nói
 
+# Chi phí (xem trong Xưởng video → 💰 Chi phí, hoặc: python tools/costs.py)
+# Số tiền lấy từ Claude Code (giá API). Gói Pro/Max: là chi phí quy đổi, không bị tính thêm.
+costs:
+  usd_to_vnd: 26000               # tỉ giá để hiện thêm tiền đồng; 0 = chỉ hiện USD
+  budget_month_usd: 0             # ngân sách mỗi tháng (USD) để cảnh báo khi gần hết; 0 = tắt
+
 # Upload YouTube
 upload:
   category_id: "28"               # 28 = Science & Technology, 27 = Education
