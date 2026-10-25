@@ -45,6 +45,14 @@ Bấm đúp **`Xuong-video.bat`** (hoặc `python tools/studio.py`) → trình d
 sửa theo yêu cầu, chạy từng bước (giọng, render, thumbnail, ảnh soát), xem video, Shorts và xem thử từng cảnh.
 Đăng YouTube vẫn làm bằng `/publish` trong khung chat Claude (có bước xác nhận). Đóng cửa sổ đen để tắt giao diện.
 
+**Chạy song song**: Claude làm được vài việc cùng lúc (mặc định tối đa 3, đổi ở `channel.yaml → studio.claude_parallel`).
+Trong 💡 Ý tưởng, tick **Chọn nhiều** ở vài chủ đề rồi bấm **✦ Viết nháp N chủ đề song song**: mỗi chủ đề một phiên Claude
+riêng. Trong lúc đó vẫn bấm được dựng video cho tập khác. Khung Nhật ký có một nút cho mỗi việc, bấm để xem nhật ký
+của việc đó. Để không giẫm chân nhau: mỗi tập chỉ chạy một việc một lúc. Render, tạo giọng, kiểm tra… vẫn chạy từng
+lệnh một (nặng máy). "Đề xuất 10 chủ đề" và "viết nháp N kịch bản" (Claude tự chọn chủ đề) không chạy chồng lên nhau
+hay lên việc viết chủ đề đã chọn, để khỏi trùng chủ đề. Lưu ý: mỗi việc tốn hạn mức Claude riêng, chạy 3 việc là hết
+hạn mức nhanh gấp khoảng 3 lần.
+
 **💰 Chi phí**: mỗi việc Claude làm (đề xuất chủ đề, viết kịch bản, dựng video, sửa theo yêu cầu) đều được ghi
 số tiền, số token và thời gian chạy vào `state/costs.jsonl`. Xem ở nút **💰 Chi phí** (theo tháng, theo loại việc,
 theo tập), ở dòng phụ dưới tiêu đề mỗi tập và cuối khung Nhật ký. Trong terminal: `python tools/costs.py`.

@@ -83,6 +83,11 @@ costs:
   usd_to_vnd: 26000               # tỉ giá để hiện thêm tiền đồng; 0 = chỉ hiện USD
   budget_month_usd: 0             # ngân sách mỗi tháng (USD) để cảnh báo khi gần hết; 0 = tắt
 
+# Xưởng video (giao diện tools/studio.py)
+studio:
+  claude_parallel: 3              # số việc Claude chạy song song (vd viết nháp nhiều chủ đề cùng lúc), 1–6.
+                                  # Mỗi việc tốn hạn mức riêng — chạy 3 việc là hết hạn mức nhanh gấp ~3 lần.
+
 # Upload YouTube
 upload:
   category_id: "28"               # 28 = Science & Technology, 27 = Education

@@ -161,12 +161,13 @@ def mark(tid: str, state: str) -> dict:
     return t
 
 
-def restore(kind: str, at: str) -> None:
-    """Gỡ một chủ đề khỏi lịch sử (vd bấm nhầm Bỏ qua, hoặc viết nháp thất bại) để có thể đề xuất lại."""
+def restore(kind: str, at: str, title: str | None = None) -> None:
+    """Gỡ một chủ đề khỏi lịch sử (vd bấm nhầm Bỏ qua, hoặc viết nháp thất bại) để có thể đề xuất lại.
+    Chọn nhiều chủ đề cùng lúc thì trùng giờ 'at' → so thêm tiêu đề."""
     h = load_history()
     if kind not in ("chosen", "dismissed"):
         raise ValueError("Loại lịch sử không hợp lệ")
-    rec = next((t for t in h[kind] if t.get("at") == at), None)
+    rec = next((t for t in h[kind] if t.get("at") == at and (title is None or t.get("title") == title)), None)
     if not rec:
         raise ValueError("Không thấy mục này trong lịch sử")
     h[kind].remove(rec)

@@ -7,6 +7,8 @@ Làm được: xem danh sách tập, sửa kịch bản, duyệt, chạy check/v
 xem thử cảnh (như serve.py), nhờ Claude đề xuất chủ đề có chấm điểm rồi chọn một chủ đề để viết nháp,
 nhờ Claude Code viết nháp / dựng video / sửa theo yêu cầu (hoặc chép prompt sang claude.ai rồi dán kết quả về —
 xem handoff.py), xem chi phí của từng việc (sổ state/costs.jsonl).
+Nhiều việc Claude chạy song song được (vd viết nháp vài chủ đề cùng lúc) — xem conflict() và
+channel.yaml → studio.claude_parallel; lệnh thường (render, giọng…) vẫn chạy từng cái một.
 Việc của Claude bị ngắt (hết giới hạn phiên, lỗi, bấm Dừng) được ghi vào state/claude_resume.json để bấm
 "Tiếp tục phiên" (claude --resume) — hoặc tự tiếp tục vài phút sau giờ reset hạn mức.
 KHÔNG đăng YouTube từ đây — đăng bằng /publish trong khung chat Claude (có bước xác nhận).
@@ -150,6 +152,10 @@ class Job:
         self.started = time.time()
         self.meter = costs.Meter() if action.startswith("claude_") else None
         self.before: set[str] = set()     # các tập có sẵn trước khi chạy — để biết việc viết nháp tạo ra tập nào
+        self.touched: set[str] = set()    # thư mục tập Claude đã đụng tới (đọc từ lệnh/đường dẫn file trong stream-json)
+        self.solo = True                  # không có việc tạo tập nào chạy chồng thời gian → mọi tập mới là của việc này
+        self.created: list[str] = []      # tập mới việc này tạo ra (điền khi xong)
+        self.rkey = ""                    # khoá điểm tiếp tục (resume_key)
         self.session_id: str | None = None      # phiên Claude (từ stream-json) để --resume
         self.error: str | None = None           # lời báo lỗi trong sự kiện result
         self.stopped = False
@@ -159,14 +165,28 @@ class Job:
     def add(self, line: str) -> None:
         self.lines.append(line.rstrip("\r\n"))
 
-    def info(self, n0: int = 0) -> dict:
+    def info(self, n0: int | None = 0) -> dict:
         return {"id": self.id, "label": self.label, "episode": self.episode, "action": self.action, "code": self.code,
-                "running": self.code is None, "lines": self.lines[n0:], "n": len(self.lines),
-                "elapsed": round(time.time() - self.started), "cost": self.meter.info() if self.meter else None}
+                "running": self.code is None, "lines": [] if n0 is None else self.lines[n0:], "n": len(self.lines),
+                "elapsed": round(time.time() - self.started), "cost": self.meter.info() if self.meter else None,
+                "resume_key": self.rkey, "created": self.created}
+
+    def note_paths(self, ev: dict) -> None:
+        if ev.get("type") != "assistant":
+            return
+        for c in (ev.get("message") or {}).get("content", []):
+            if c.get("type") == "tool_use":
+                self.touched.update(EP_PATH_RE.findall(json.dumps(c.get("input") or {}, ensure_ascii=False)))
+
+    def new_episodes(self) -> list[str]:
+        new = costs.episode_dirs() - self.before
+        mine = new & self.touched
+        # chạy song song với việc tạo tập khác → chỉ nhận những tập chính Claude của việc này đã ghi vào
+        return sorted(mine if mine or not self.solo else new)
 
     def record_cost(self, code: int) -> None:
-        if self.action in ("claude_draft", "claude_pick"):
-            eps = sorted(costs.episode_dirs() - self.before)
+        if self.action in CREATES:
+            eps = self.created = self.new_episodes()
         else:
             eps = [self.episode] if self.episode else []
         m = self.meter
@@ -179,10 +199,62 @@ class Job:
 
 JOBS: dict[int, Job] = {}
 LOCK = threading.Lock()
+IDEAS_LOCK = threading.Lock()       # ideas/suggestions.json + topics.json: đọc–sửa–ghi từ nhiều luồng HTTP
+COST_LOCK = threading.Lock()        # state/costs.jsonl: nhiều việc xong cùng lúc
+EP_PATH_RE = re.compile(r"episodes[/\\]+([A-Za-z0-9][\w.-]*)")
+CREATES = ("claude_draft", "claude_pick")       # việc Claude tạo tập mới
+PLANNERS = ("claude_draft", "claude_ideas")     # việc Claude tự chọn/đề xuất chủ đề
 
 
-def running_job() -> Job | None:
-    return next((j for j in JOBS.values() if j.code is None), None)
+def running_jobs() -> list[Job]:
+    return [j for j in JOBS.values() if j.code is None]
+
+
+def claude_parallel() -> int:
+    try:
+        return max(1, min(6, int(load_channel()["studio"].get("claude_parallel", 3))))
+    except (TypeError, ValueError):
+        return 3
+
+
+def conflict(action: str, ep: str | None) -> str | None:
+    """Lý do không được chạy việc này lúc này (None = chạy được). Gọi trong LOCK.
+
+    - Mỗi tập chỉ một việc một lúc (Claude hay lệnh đều ghi vào cùng thư mục tập).
+    - Lệnh thường (render, giọng, kiểm tra…) chạy từng cái một — nặng CPU/GPU.
+    - Việc Claude chạy song song tối đa studio.claude_parallel, trừ khi đụng nhau:
+      việc tự chọn chủ đề (viết nháp N tập, đề xuất 10 chủ đề) chạy một mình để không trùng chủ đề,
+      yêu cầu chung không gắn tập có thể sửa bất cứ đâu nên chạy một mình."""
+    run = running_jobs()
+    if ep and any(j.episode == ep for j in run):
+        return "Tập này đang có việc chạy — đợi xong hoặc bấm Dừng"
+    if not action.startswith("claude_"):
+        if any(not j.action.startswith("claude_") for j in run):
+            return "Đang có một lệnh (render, giọng, kiểm tra…) chạy — mỗi lúc một lệnh để máy không quá tải"
+        return None
+    cl = [j for j in run if j.action.startswith("claude_")]
+    if any(j.action == "claude_ask" and not j.episode for j in cl):
+        return "Claude đang làm một yêu cầu chung (không gắn tập) — đợi xong"
+    if action == "claude_ask" and not ep and cl:
+        return "Yêu cầu không gắn tập phải chạy một mình — đợi các việc Claude khác xong, hoặc mở một tập rồi gửi"
+    acts = {j.action for j in cl}
+    if action in PLANNERS and acts & set(PLANNERS):
+        return "Claude đang chọn/đề xuất chủ đề — đợi xong để không trùng chủ đề"
+    if action == "claude_draft" and "claude_pick" in acts:
+        return "Claude đang viết nháp chủ đề bạn đã chọn — đợi xong để không viết trùng chủ đề"
+    if action == "claude_pick" and acts & set(PLANNERS):
+        return "Claude đang tự chọn/đề xuất chủ đề — đợi xong rồi hãy chọn"
+    n = claude_parallel()
+    if len(cl) >= n:
+        return f"Đã chạy đủ {n} việc Claude song song (channel.yaml → studio.claude_parallel) — đợi một việc xong"
+    return None
+
+
+def jobs_info() -> list[dict]:
+    """Mọi việc đang chạy + vài việc xong gần nhất (không kèm nhật ký)."""
+    js = sorted(JOBS.values(), key=lambda j: -j.id)
+    keep = [j for j in js if j.code is None] + [j for j in js if j.code is not None][:8]
+    return [j.info(None) for j in sorted(keep, key=lambda j: j.id)]
 
 
 def child_env() -> dict:
@@ -344,13 +416,16 @@ def update_resume(fn) -> dict:
         return s
 
 
-def resume_key(episode: str | None, action: str) -> str:
-    return f"{episode or ''}|{action}"      # mỗi tập × mỗi loại việc một điểm tiếp tục
+def resume_key(episode: str | None, action: str, opts: dict | None = None) -> str:
+    key = f"{episode or ''}|{action}"       # mỗi tập × mỗi loại việc một điểm tiếp tục
+    if action == "claude_pick":             # viết nháp nhiều chủ đề song song → mỗi chủ đề một điểm
+        key += "|" + sha1(str(((opts or {}).get("topic") or {}).get("title", "")))[:10]
+    return key
 
 
 def record_claude_end(job: Job, code: int) -> None:
     """Xong trọn vẹn → xoá điểm tiếp tục của việc này; bị ngắt mà có mã phiên → lưu để tiếp tục."""
-    key = resume_key(job.episode, job.action)
+    key = job.rkey
     ok = code == 0 and not job.error and not job.stopped
     if ok or not job.session_id:
         if ok:
@@ -376,7 +451,7 @@ def record_claude_end(job: Job, code: int) -> None:
 def start_resume(key: str, auto: bool = False) -> Job:
     e = resume_entry(key)
     job = start_job("claude_resume", e.get("episode"), {"key": key})
-    # chỉ xoá giờ hẹn sau khi đã chạy được (đang bận thì start_job báo lỗi, giữ nguyên hẹn)
+    # chỉ xoá giờ hẹn sau khi đã chạy được (vướng việc khác thì start_job báo lỗi, giữ nguyên hẹn)
     update_resume(lambda s: s["entries"].get(key, {}).update(resume_at=None))
     if auto:
         job.add("▸ Tự tiếp tục sau khi hạn mức Claude đã reset")
@@ -388,11 +463,14 @@ def auto_resume_loop() -> None:
         time.sleep(20)
         try:
             s = resume_state()
-            if not s["auto"] or running_job():
+            if not s["auto"]:
                 continue
             due = [(e["resume_at"], k) for k, e in s["entries"].items() if e.get("resume_at") and e["resume_at"] <= time.time()]
-            if due:
-                start_resume(min(due)[1], auto=True)
+            for _, k in sorted(due):
+                try:
+                    start_resume(k, auto=True)
+                except ValueError:      # vướng việc đang chạy → lần quét sau thử lại
+                    pass
         except Exception as e:  # noqa: BLE001 — luồng nền không được chết
             print("auto-resume:", e, flush=True)
 
@@ -430,16 +508,23 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
         label, cmd, stdin_text = claude_cmd(action, ep, opts)
     else:
         (label, cmd), stdin_text = tool_cmd(action, ep, opts), None
+    resumed = resume_entry(str(opts.get("key", ""))) if action == "claude_resume" else None
+    real = resumed["action"] if resumed else action     # giữ action gốc để giao diện xử lý kết quả như lần chạy đầu
     with LOCK:
-        if running_job():
-            raise ValueError("Đang có việc chạy — đợi xong hoặc bấm Dừng")
-        job = Job(max(JOBS, default=0) + 1, label, ep, action)
+        why = conflict(real, ep)
+        if why:
+            raise ValueError(why)
+        job = Job(max(JOBS, default=0) + 1, label, ep, real)
         job.before = costs.episode_dirs()
+        job.rkey = str(opts.get("key")) if resumed else resume_key(ep, action, opts)
+        if real in CREATES:
+            for j in running_jobs():
+                if j.action in CREATES:
+                    j.solo = job.solo = False
         JOBS[job.id] = job
-    job.action_resumed = action == "claude_resume"
-    if job.action_resumed:      # giữ action gốc để giao diện xử lý kết quả như lần chạy đầu
-        e = resume_entry(str(opts.get("key", "")))
-        job.action, job.base_label, job.tries = e["action"], e["label"], e.get("tries", 0)
+    job.action_resumed = bool(resumed)
+    if resumed:
+        job.base_label, job.tries = resumed["label"], resumed.get("tries", 0)
     job.add("$ " + " ".join(Path(c).name if i < 2 else c for i, c in enumerate(cmd)))
 
     def work() -> None:
@@ -458,6 +543,7 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
                     try:
                         ev = json.loads(line)
                         job.meter.feed(ev)
+                        job.note_paths(ev)
                         job.session_id = ev.get("session_id") or job.session_id
                         if ev.get("type") == "result" and ev.get("is_error"):
                             job.error = str(ev.get("result") or ev.get("subtype"))
@@ -476,7 +562,8 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
         if job.meter and job.meter.cost is None and sum(job.meter.tokens.values()):
             job.add(f"⚠ Claude dừng giữa chừng — chưa có số chốt, đã dùng khoảng {costs.tokens_str(sum(job.meter.tokens.values()))}")
         try:
-            job.record_cost(code)
+            with COST_LOCK:
+                job.record_cost(code)
         except OSError as e:
             job.add(f"⚠ Không ghi được sổ chi phí: {e}")
         if is_claude:
@@ -489,6 +576,33 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
 
     threading.Thread(target=work, daemon=True).start()
     return job
+
+
+def pick_topics(ids: list[str]) -> dict:
+    """Viết nháp các chủ đề đã chọn, mỗi chủ đề một phiên Claude chạy song song. Gọi trong IDEAS_LOCK."""
+    topics = [ideas._take(i)[1] for i in dict.fromkeys(ids)]
+    if not topics:
+        raise ValueError("Chưa chọn chủ đề nào")
+    with LOCK:
+        why = conflict("claude_pick", None)
+        free = claude_parallel() - sum(j.action.startswith("claude_") for j in running_jobs())
+    if why:
+        raise ValueError(why)
+    if len(topics) > free:
+        raise ValueError(f"Chỉ còn {free} chỗ chạy Claude song song mà bạn chọn {len(topics)} chủ đề — bỏ bớt, "
+                         "đợi việc đang chạy xong, hoặc tăng channel.yaml → studio.claude_parallel")
+    jobs, errors = [], []
+    for t in topics:
+        try:
+            job = start_job("claude_pick", None, {"topic": t})   # báo lỗi nếu vướng việc khác → chưa ghi lịch sử
+        except ValueError as e:
+            errors.append(f"{t['title']}: {e}")
+            continue
+        ideas.mark(t["id"], "chosen")
+        jobs.append(job.info())
+    if not jobs:
+        raise ValueError("; ".join(errors))
+    return {"jobs": jobs, "errors": errors}
 
 
 def stop_job(job: Job) -> None:
@@ -579,9 +693,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 ch = load_channel()
                 return self.send_json({"episodes": sorted(eps, key=lambda e: e["dir"], reverse=True),
                                        "channel": ch["channel"].get("name", ""), "voice_backend": ch["voice"]["backend"],
-                                       "resume": resume_state(),
-                                       "job": (running_job() or max(JOBS.values(), key=lambda j: j.id, default=None)).info()
-                                       if JOBS else None})
+                                       "resume": resume_state(), "jobs": jobs_info(), "parallel": claude_parallel()})
+            if path == "/api/jobs":
+                return self.send_json({"jobs": jobs_info(), "resume": resume_state(), "parallel": claude_parallel()})
             if path == "/api/ideas":
                 h = ideas.load_history()
                 return self.send_json({"suggestions": ideas.load_suggestions(), "history": h,
@@ -646,21 +760,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     raise ValueError((r.stderr or r.stdout).strip().splitlines()[-1])
                 return self.send_json({"ok": True, "dir": r.stdout.strip().splitlines()[-1]})
             if parts[:2] == ["api", "ideas"] and len(parts) == 3:
-                if parts[2] == "pick":
-                    _, t = ideas._take(str(data.get("id")))
-                    job = start_job("claude_pick", None, {"topic": t})   # báo lỗi nếu đang bận → chưa ghi lịch sử
-                    ideas.mark(t["id"], "chosen")
-                    return self.send_json(job.info())
-                if parts[2] == "dismiss":
-                    ideas.mark(str(data.get("id")), "dismissed")
-                    return self.send_json({"ok": True})
-                if parts[2] == "restore":
-                    ideas.restore(str(data.get("kind")), str(data.get("at")))
-                    return self.send_json({"ok": True})
+                with IDEAS_LOCK:
+                    if parts[2] == "pick":
+                        return self.send_json(pick_topics([str(i) for i in (data.get("ids") or [data.get("id")])]))
+                    if parts[2] == "dismiss":
+                        ideas.mark(str(data.get("id")), "dismissed")
+                        return self.send_json({"ok": True})
+                    if parts[2] == "restore":
+                        ideas.restore(str(data.get("kind")), str(data.get("at")), data.get("title"))
+                        return self.send_json({"ok": True})
             if parts[:2] == ["api", "handoff"] and len(parts) == 3 and parts[2] == "import":
-                j = running_job()
-                if j and j.action.startswith("claude_"):
-                    raise ValueError("Claude đang chạy một việc — đợi xong rồi hãy nhập")
+                if any(j.action.startswith("claude_") for j in running_jobs()):
+                    raise ValueError("Claude đang chạy việc — đợi xong rồi hãy nhập")
                 if data.get("kind") == "ideas":
                     return self.send_json(handoff.import_ideas(str(data.get("text", ""))))
                 return self.send_json(handoff.import_script(str(data.get("text", "")), str(data.get("topic") or "")))
