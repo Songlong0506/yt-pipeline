@@ -5,7 +5,8 @@
 
 Làm được: xem danh sách tập, sửa kịch bản, duyệt, chạy check/voice/render/thumb/snap, xem video + ảnh,
 xem thử cảnh (như serve.py), nhờ Claude đề xuất chủ đề có chấm điểm rồi chọn một chủ đề để viết nháp,
-nhờ Claude Code viết nháp / dựng video / sửa theo yêu cầu, xem chi phí của từng việc (sổ state/costs.jsonl).
+nhờ Claude Code viết nháp / dựng video / sửa theo yêu cầu (hoặc chép prompt sang claude.ai rồi dán kết quả về —
+xem handoff.py), xem chi phí của từng việc (sổ state/costs.jsonl).
 Việc của Claude bị ngắt (hết giới hạn phiên, lỗi, bấm Dừng) được ghi vào state/claude_resume.json để bấm
 "Tiếp tục phiên" (claude --resume) — hoặc tự tiếp tục vài phút sau giờ reset hạn mức.
 KHÔNG đăng YouTube từ đây — đăng bằng /publish trong khung chat Claude (có bước xác nhận).
@@ -32,6 +33,7 @@ from datetime import datetime, timedelta
 from urllib.parse import parse_qs, unquote, urlparse
 
 import costs
+import handoff
 import ideas
 from common import EPISODES, ROOT, STATE, estimate_seconds, load_channel, read_json, sha1, strip_marks, write_json
 
@@ -586,6 +588,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                                        "used": len(ideas.used_topics()),
                                        "criteria": {k: {"weight": w, "label": lb, "help": hp}
                                                     for k, (w, lb, hp) in ideas.CRITERIA.items()}})
+            if path == "/api/handoff/prompt":
+                q = {k: v[0] for k, v in parse_qs(u.query).items()}
+                hint = " ".join(q.get("hint", "").split())[:300]
+                text = handoff.ideas_prompt(int(q.get("n") or 10), hint) if q.get("kind") == "ideas" \
+                    else handoff.script_prompt(q.get("topic", ""), hint)
+                return self.send_json({"prompt": text})
             if path == "/api/costs":
                 entries = costs.load()
                 month = parse_qs(u.query).get("month", [time.strftime("%Y-%m")])[0]
@@ -649,6 +657,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 if parts[2] == "restore":
                     ideas.restore(str(data.get("kind")), str(data.get("at")))
                     return self.send_json({"ok": True})
+            if parts[:2] == ["api", "handoff"] and len(parts) == 3 and parts[2] == "import":
+                j = running_job()
+                if j and j.action.startswith("claude_"):
+                    raise ValueError("Claude đang chạy một việc — đợi xong rồi hãy nhập")
+                if data.get("kind") == "ideas":
+                    return self.send_json(handoff.import_ideas(str(data.get("text", ""))))
+                return self.send_json(handoff.import_script(str(data.get("text", "")), str(data.get("topic") or "")))
             if parts == ["api", "run"]:
                 job = start_job(str(data.get("action")), data.get("episode") or None, data.get("opts") or {})
                 return self.send_json(job.info())
