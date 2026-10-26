@@ -104,6 +104,37 @@ def load_env() -> dict:
     return env
 
 
+
+PROXY_KEYS = ("HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY")
+
+
+def proxy_env() -> dict:
+    """Proxy cho lệnh con (Claude, edge-tts, upload) lấy từ .env: HTTPS_PROXY, HTTP_PROXY, NO_PROXY.
+    Proxy công ty thường chỉ phân giải được tên trong mạng công ty → không phân giải được (ở nhà) thì bỏ qua,
+    để một máy dùng được cả hai nơi mà không phải sửa .env. Trả về {} nếu không cần proxy."""
+    p = ROOT / ".env"
+    env = {}
+    if p.exists():
+        for line in p.read_text(encoding="utf-8").splitlines():
+            k, _, v = line.strip().partition("=")
+            if k.strip().upper() in PROXY_KEYS and v.strip():
+                env[k.strip().upper()] = v.strip().strip('"').strip("'")
+    url = env.get("HTTPS_PROXY") or env.get("HTTP_PROXY")
+    if not url:
+        return {}
+    import socket
+    from urllib.parse import urlsplit
+    host = urlsplit(url if "://" in url else "http://" + url).hostname or ""
+    try:
+        socket.getaddrinfo(host, None)
+    except OSError:
+        return {}
+    env.setdefault("HTTPS_PROXY", url)
+    env.setdefault("HTTP_PROXY", url)
+    env.setdefault("NO_PROXY", "localhost,127.0.0.1")
+    # đặt cả chữ thường vì một số thư viện chỉ đọc https_proxy
+    return {**env, **{k.lower(): v for k, v in env.items()}}
+
 # ------------------------------------------------------------------ JSON
 def read_json(path: Path, default=None):
     path = Path(path)

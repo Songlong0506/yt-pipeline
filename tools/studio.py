@@ -36,7 +36,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 import costs
 import handoff
 import ideas
-from common import CLAUDE_MISSING, EPISODES, ROOT, STATE, claude_bin, estimate_seconds, load_channel, read_json, sha1, strip_marks, write_json
+from common import CLAUDE_MISSING, EPISODES, ROOT, STATE, claude_bin, estimate_seconds, load_channel, proxy_env, read_json, sha1, strip_marks, write_json
 
 TOKEN = secrets.token_hex(16)
 PAGE = Path(__file__).with_name("studio.html")
@@ -262,6 +262,7 @@ def child_env() -> dict:
     env["PATH"] = str(Path(PY).parent) + os.pathsep + env.get("PATH", "")
     env["PYTHONIOENCODING"] = "utf-8"
     env["PYTHONUNBUFFERED"] = "1"
+    env.update(proxy_env())
     return env
 
 

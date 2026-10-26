@@ -9,7 +9,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from common import ROOT, claude_bin, load_channel, load_env, ok, step, warn
+from common import ROOT, claude_bin, load_channel, load_env, ok, proxy_env, step, warn
 
 
 def has(mod: str) -> bool:
@@ -82,6 +82,8 @@ def main() -> None:
     print(f"  .secrets/client_secret.json: {'có' if (ROOT / '.secrets/client_secret.json').exists() else 'chưa có'}")
     env = load_env()
     print(f"  Telegram: {'đã cấu hình' if env.get('TELEGRAM_BOT_TOKEN') and env.get('TELEGRAM_CHAT_ID') else 'chưa cấu hình'}")
+    px = proxy_env().get("HTTPS_PROXY")
+    print(f"  Proxy (.env → HTTPS_PROXY): {px or 'không dùng'}")
     claude = claude_bin()
     print(f"  Claude Code CLI: {claude or 'không thấy (cần cho nút Claude trong Xưởng video và chạy theo lịch)'}")
 
