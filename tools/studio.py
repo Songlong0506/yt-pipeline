@@ -23,7 +23,6 @@ import mimetypes
 import os
 import re
 import secrets
-import shutil
 import socketserver
 import subprocess
 import sys
@@ -37,7 +36,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 import costs
 import handoff
 import ideas
-from common import EPISODES, ROOT, STATE, estimate_seconds, load_channel, read_json, sha1, strip_marks, write_json
+from common import CLAUDE_MISSING, EPISODES, ROOT, STATE, claude_bin, estimate_seconds, load_channel, read_json, sha1, strip_marks, write_json
 
 TOKEN = secrets.token_hex(16)
 PAGE = Path(__file__).with_name("studio.html")
@@ -305,9 +304,9 @@ def tool_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str]]:
 
 
 def claude_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str], str | None]:
-    exe = shutil.which("claude")
+    exe = claude_bin()
     if not exe:
-        raise ValueError("Không thấy Claude Code CLI (lệnh `claude`) trong PATH")
+        raise ValueError(CLAUDE_MISSING)
     base = [exe, "-p", "--permission-mode", "acceptEdits", "--output-format", "stream-json", "--verbose"]
     if action == "claude_draft":
         n = int(opts.get("n") or 3)

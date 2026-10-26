@@ -45,6 +45,11 @@ macOS/Linux tương tự (`brew install ffmpeg` / `apt install ffmpeg`).
 Mở thư mục bằng VS Code, cài extension **Claude Code**, đăng nhập. Các skill `/draft-scripts`, `/make-video`,
 `/publish` tự có trong khung chat vì nằm trong `.claude/skills/`.
 
+Các nút Claude trong giao diện Xưởng video gọi lệnh `claude`. Nên cài Claude Code CLI bằng PowerShell:
+`irm https://claude.ai/install.ps1 | iex`, chạy `claude` một lần để đăng nhập, rồi mở lại `Xuong-video.bat`.
+Nếu chỉ có extension VS Code thì Xưởng video vẫn tự tìm bản `claude` đi kèm extension. Không tìm thấy thì ghi
+đường dẫn vào `channel.yaml → studio.claude_bin`. Chạy `python tools/doctor.py` để xem đang dùng bản `claude` nào.
+
 ## Giao diện (khuyên dùng)
 
 Bấm đúp **`Xuong-video.bat`** (hoặc `python tools/studio.py`) → trình duyệt mở http://127.0.0.1:8770.
