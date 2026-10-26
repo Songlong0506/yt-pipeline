@@ -87,6 +87,8 @@ costs:
 studio:
   claude_parallel: 3              # số việc Claude chạy song song (vd viết nháp nhiều chủ đề cùng lúc), 1–6.
                                   # Mỗi việc tốn hạn mức riêng — chạy 3 việc là hết hạn mức nhanh gấp ~3 lần.
+  claude_bin: ""                  # đường dẫn lệnh `claude` nếu Xưởng video không tự tìm thấy,
+                                  # vd 'C:\Users\ten\.local\bin\claude.exe'. Để trống = tự tìm.
 
 # Upload YouTube
 upload:

@@ -63,7 +63,7 @@ DEFAULTS = {
     "upload": {"category_id": "28", "default_language": "vi", "made_for_kids": False,
                "contains_synthetic_media": False, "playlist_id": "", "hashtags": [], "description_footer": ""},
     "costs": {"usd_to_vnd": 0, "budget_month_usd": 0},
-    "studio": {"claude_parallel": 3},
+    "studio": {"claude_parallel": 3, "claude_bin": ""},
 }
 
 
@@ -311,6 +311,60 @@ def ffprobe_bin() -> str:
     if not exe:
         die("Không thấy ffprobe trong PATH (đi kèm ffmpeg).")
     return exe
+
+
+# ------------------------------------------------------------------ Claude Code CLI
+def _windows_path() -> str:
+    """PATH mới nhất trong registry — thấy được `claude` cài sau khi mở cửa sổ Xưởng video."""
+    try:
+        import winreg  # type: ignore
+    except ImportError:
+        return ""
+    parts = []
+    for hive, key in ((winreg.HKEY_CURRENT_USER, "Environment"),
+                      (winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment")):
+        try:
+            with winreg.OpenKey(hive, key) as k:
+                parts.append(os.path.expandvars(winreg.QueryValueEx(k, "Path")[0]))
+        except OSError:
+            pass
+    return os.pathsep.join(parts)
+
+
+def claude_bin() -> str | None:
+    """Tìm lệnh `claude`: channel.yaml → studio.claude_bin, PATH, PATH trong registry (Windows), các chỗ cài hay gặp,
+    rồi bản đi kèm extension Claude Code của VS Code (extension không tự thêm vào PATH)."""
+    own = str(load_channel()["studio"].get("claude_bin") or os.environ.get("CLAUDE_BIN") or "").strip().strip('"')
+    if own:
+        p = Path(os.path.expandvars(own)).expanduser()
+        return str(p) if p.is_file() else None
+    exe = shutil.which("claude") or (os.name == "nt" and shutil.which("claude", path=_windows_path())) or None
+    if exe:
+        return exe
+    home = Path.home()
+    names = ["claude.exe", "claude.cmd"] if os.name == "nt" else ["claude"]
+    dirs = [home / ".local/bin", home / ".claude/local", home / ".npm-global/bin", home / ".bun/bin",
+            Path("/usr/local/bin"), Path("/opt/homebrew/bin")]
+    for var in ("APPDATA", "LOCALAPPDATA"):
+        if os.environ.get(var):
+            dirs.append(Path(os.environ[var]) / "npm")
+    for d in dirs:
+        for n in names:
+            if (d / n).is_file():
+                return str(d / n)
+    bundled = []
+    for ext in (".vscode", ".vscode-insiders", ".cursor", ".windsurf"):
+        for n in names:
+            bundled += (home / ext / "extensions").glob(f"anthropic.claude-code-*/resources/native-binary/{n}")
+    if bundled:
+        return str(max(bundled, key=lambda p: p.stat().st_mtime))
+    return None
+
+
+CLAUDE_MISSING = ("Không thấy Claude Code CLI (lệnh `claude`). Cài bằng PowerShell: "
+                  "irm https://claude.ai/install.ps1 | iex — rồi chạy `claude` một lần để đăng nhập, "
+                  "đóng và mở lại Xuong-video.bat. Đã cài ở chỗ khác thì ghi đường dẫn vào "
+                  "channel.yaml → studio.claude_bin.")
 
 
 def run(cmd: list[str] | str, quiet: bool = True, **kw) -> subprocess.CompletedProcess:
