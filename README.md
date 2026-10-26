@@ -16,6 +16,13 @@ Bạn chỉ làm hai việc: **duyệt kịch bản** (thêm góc nhìn của b�
 
 ## 1. Cài đặt (Windows)
 
+**Cách nhanh:** bấm đúp `Xuong-video.bat`. Máy chưa có môi trường thì nó hỏi *"Cai dat ngay bay gio [Y,N]?"* →
+bấm **Y** là tự cài hết (Python 3.12 và ffmpeg qua `winget` nếu thiếu, `.venv`, thư viện, Chromium), rồi mở giao diện.
+Cài lỗi giữa chừng (mất mạng…) thì bấm đúp lại, bước nào xong rồi sẽ được bỏ qua. Chạy riêng phần cài:
+`powershell -ExecutionPolicy Bypass -File scripts\setup.ps1`. Claude Code CLI vẫn cài riêng (xem cuối mục này).
+
+Cài bằng tay:
+
 ```powershell
 # 1. Python 3.10+ (tick "Add to PATH" khi cài) và ffmpeg
 winget install Python.Python.3.12
