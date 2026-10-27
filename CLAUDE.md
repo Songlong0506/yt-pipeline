@@ -34,6 +34,9 @@ Luồng trạng thái của một tập (`script.json → status`):
 draft ──(chủ kênh duyệt)──► approved ──/make-video──► rendered ──/publish──► scheduled ──► published
 ```
 
+Chủ kênh cũng có thể tự upload tay trên YouTube Studio rồi bấm **✓ Đánh dấu đã đăng** trong Xưởng video
+(`rendered → published`, ghi `published.json` với `"manual": true`). Claude không tự đánh dấu thay chủ kênh.
+
 ---
 
 ## 2. Viết kịch bản

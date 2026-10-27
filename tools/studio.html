@@ -119,7 +119,7 @@ h1 { font-size: 22px; margin: 0 0 4px; line-height: 1.3; }
 /* ---- form */
 label.f { display: block; margin-bottom: 12px; }
 label.f > span { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--dim); margin-bottom: 4px; }
-input[type=text], textarea, select { width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; outline: none; }
+input[type=text], input[type=date], textarea, select { width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; outline: none; }
 input[type=text]:focus, textarea:focus, select:focus { border-color: var(--acc); }
 textarea { resize: vertical; min-height: 60px; }
 input:read-only, textarea:read-only { background: var(--panel2); }
@@ -424,7 +424,7 @@ function renderWelcome() {
       h("li", {}, h("b", {}, "Bạn duyệt"), " — đọc, sửa lời đọc, xem phần ", h("b", {}, "★ Góc nhìn thực tế"), " (Claude viết sẵn, bạn thay bằng trải nghiệm thật nếu có), rồi bấm ", h("b", {}, "Duyệt"), "."),
       h("li", {}, h("b", {}, "Dựng video"), " — bấm ", h("b", {}, "✦ Claude dựng video"), " (giọng đọc → cảnh hoạt hình → tự soát → render + Shorts + thumbnail)."),
       h("li", {}, h("b", {}, "Bạn xem"), " — tab ", h("b", {}, "Video & ảnh"), ". Cần sửa gì thì gõ vào ô ", h("b", {}, "Nhờ Claude"), "."),
-      h("li", {}, h("b", {}, "Đăng"), " — gõ ", h("code", {}, "/publish <tập>"), " trong khung chat Claude ở VS Code (có bước xác nhận, không đăng từ trang này).")),
+      h("li", {}, h("b", {}, "Đăng"), " — gõ ", h("code", {}, "/publish <tập>"), " trong khung chat Claude ở VS Code (có bước xác nhận) — hoặc tự upload trên YouTube Studio rồi bấm ", h("b", {}, "✓ Đánh dấu đã đăng"), ".")),
     h("p", { class: "sub" }, "Mọi lệnh chạy ở khung Nhật ký phía dưới. Claude làm được vài việc song song (vd viết nháp nhiều chủ đề cùng lúc — tick chọn trong 💡 Ý tưởng); render, tạo giọng… chạy từng lệnh một.")));
 }
 
@@ -504,15 +504,59 @@ function nextCard(sm) {
             h("button", { class: "btn ghost sm", onclick: () => setStatus("draft") }, "Trả về nháp")];
   } else if (sm.status === "rendered") {
     title = "Video đã xong — hãy xem trước khi đăng";
-    text = "Xem ở tab Video & ảnh. Cần sửa thì nhờ Claude ở ô bên dưới. Muốn đăng: gõ /publish " + sm.dir + " trong khung chat Claude ở VS Code." + voiceWarn;
-    acts = [h("button", { class: "btn", onclick: () => { navigator.clipboard.writeText("/publish " + sm.dir); toast("Đã chép lệnh /publish — dán vào khung chat Claude"); } }, "Chép lệnh /publish"),
+    text = "Xem ở tab Video & ảnh. Cần sửa thì nhờ Claude ở ô bên dưới. Muốn đăng: gõ /publish " + sm.dir + " trong khung chat Claude ở VS Code, "
+      + "hoặc tự upload trên YouTube Studio rồi bấm Đánh dấu đã đăng." + voiceWarn;
+    acts = [h("button", { class: "btn primary", disabled: dirty, title: dirty ? "Lưu thay đổi trước" : "", onclick: publishedDialog }, "✓ Đánh dấu đã đăng"),
+            h("button", { class: "btn", onclick: () => { navigator.clipboard.writeText("/publish " + sm.dir); toast("Đã chép lệnh /publish — dán vào khung chat Claude"); } }, "Chép lệnh /publish"),
             h("button", { class: "btn ghost sm", onclick: () => setStatus("approved") }, "Làm lại (về Đã duyệt)")];
   } else {
     const pub = D.published;
-    title = sm.status === "published" ? "Đã đăng" : "Đã hẹn giờ đăng trên YouTube";
-    text = pub ? "Thông tin đăng: " + JSON.stringify(pub).slice(0, 260) : "Xem chi tiết trong published.json.";
+    title = sm.status === "published" ? "Đã đăng trên YouTube" : "Đã hẹn giờ đăng trên YouTube";
+    text = pub ? pubLinks(pub) : "Xem chi tiết trong published.json.";
+    acts = [h("button", { class: sm.status === "scheduled" ? "btn primary" : "btn", onclick: publishedDialog },
+      sm.status === "scheduled" ? "✓ Đánh dấu đã đăng" : "Sửa video đã đăng")];
+    if (sm.status === "published" && pub && pub.manual)
+      acts.push(h("button", { class: "btn ghost sm", onclick: unpublish }, "Bỏ đánh dấu (về Đã render)"));
   }
   return h("div", { class: "card next" }, h("div", { class: "txt" }, h("b", {}, title), h("span", { class: "sub" }, text)), h("div", { class: "acts" }, acts));
+}
+
+// ---- đánh dấu đã đăng (chủ kênh tự upload tay trên YouTube Studio)
+function pubLinks(pub) {
+  const item = (label, x) => x && h("span", {}, label, ": ",
+    x.url ? h("a", { href: x.url, target: "_blank", rel: "noopener" }, x.url) : "đã đăng (chưa có link)",
+    x.publishAt ? " · " + String(x.publishAt).slice(0, 16).replace("T", " ") : "");
+  const parts = [item("Video dài", pub.long), ...Object.entries(pub.shorts || {}).map(([id, x]) => item("Short " + id, x))].filter(Boolean);
+  return h("span", { style: "display:flex;flex-direction:column;gap:2px" }, ...parts);
+}
+function publishedDialog() {
+  const pub = D.published || { long: null, shorts: {} };
+  const fresh = D.summary.status !== "published";
+  const row = (key, label, cur) => {
+    const on = h("input", { type: "checkbox", checked: fresh ? key === "long" || !!cur : !!cur, "data-k": key, class: "pubOn" });
+    const link = h("input", { type: "text", "data-k": key, class: "pubLink", placeholder: "Link YouTube (tuỳ chọn)", value: (cur && cur.url) || "" });
+    return h("div", { style: "display:flex;flex-direction:column;gap:4px;margin-bottom:10px" },
+      h("label", { style: "display:flex;gap:6px;align-items:center;cursor:pointer" }, on, h("b", {}, label)), link);
+  };
+  const today = new Date().toLocaleDateString("sv-SE");
+  modal("✓ Đánh dấu đã đăng YouTube", [
+    h("p", { class: "sub" }, "Tick những video bạn đã tự upload. Dán link để lưu vào published.json (không bắt buộc). Trang này không upload gì."),
+    row("long", "Video dài — " + (S.title || D.summary.dir), pub.long),
+    ...(S.shorts || []).map((sh) => row(String(sh.id), "Short " + sh.id + (sh.title ? " — " + sh.title : ""), (pub.shorts || {})[sh.id])),
+    h("label", { class: "f" }, h("span", {}, "Ngày đăng"), h("input", { type: "date", id: "pubDate", value: ((pub.long || {}).publishAt || today).slice(0, 10) }))],
+    "Lưu — Đã đăng", async () => {
+      const m = $(".modal"), get = (k) => ({ on: m.querySelector(`.pubOn[data-k="${k}"]`).checked, link: m.querySelector(`.pubLink[data-k="${k}"]`).value });
+      const shorts = Object.fromEntries((S.shorts || []).map((sh) => [String(sh.id), get(String(sh.id))]));
+      try {
+        await api("/api/episode/" + encodeURIComponent(CUR) + "/published", { long: get("long"), shorts, date: $("#pubDate").value });
+        toast("Đã chuyển sang: " + ST_VI.published); await loadEpisodes(); await loadDetail();
+      } catch (e) { toast(e.message, true); return false; }
+    });
+}
+async function unpublish() {
+  if (!confirm("Bỏ đánh dấu đã đăng? Tập về lại 'Đã render' và xoá published.json (video trên YouTube không bị ảnh hưởng).")) return;
+  try { await api("/api/episode/" + encodeURIComponent(CUR) + "/unpublish", {}); toast("Đã về: " + ST_VI.rendered); await loadEpisodes(); await loadDetail(); }
+  catch (e) { toast(e.message, true); }
 }
 
 function askBox() {

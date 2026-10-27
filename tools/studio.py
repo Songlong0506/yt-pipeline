@@ -11,7 +11,8 @@ Nhiều việc Claude chạy song song được (vd viết nháp vài chủ đ�
 channel.yaml → studio.claude_parallel; lệnh thường (render, giọng…) vẫn chạy từng cái một.
 Việc của Claude bị ngắt (hết giới hạn phiên, lỗi, bấm Dừng) được ghi vào state/claude_resume.json để bấm
 "Tiếp tục phiên" (claude --resume) — hoặc tự tiếp tục vài phút sau giờ reset hạn mức.
-KHÔNG đăng YouTube từ đây — đăng bằng /publish trong khung chat Claude (có bước xác nhận).
+KHÔNG đăng YouTube từ đây — đăng bằng /publish trong khung chat Claude (có bước xác nhận), hoặc tự upload tay
+trên YouTube Studio rồi bấm "Đánh dấu đã đăng" (chọn video nào đã đăng, dán link nếu muốn) — xem mark_published().
 Chỉ nghe trên 127.0.0.1; mọi lệnh POST cần mã phiên nhúng trong trang.
 """
 from __future__ import annotations
@@ -43,8 +44,10 @@ PAGE = Path(__file__).with_name("studio.html")
 PY = sys.executable
 BLOCKED = (".env", ".secrets", ".git", ".venv")
 EDITABLE = {"draft", "approved", "rendered"}
-# chuyển trạng thái chủ kênh được bấm trong giao diện (scheduled/published chỉ do /publish đặt)
+# chuyển trạng thái chủ kênh được bấm trong giao diện (scheduled chỉ do /publish đặt; published do /publish
+# hoặc nút "Đánh dấu đã đăng" khi chủ kênh tự upload tay — xem mark_published)
 TRANSITIONS = {("draft", "approved"), ("approved", "draft"), ("rendered", "approved")}
+YT_ID_RE = re.compile(r"(?:youtu\.be/|[?&]v=|/shorts/|/live/|/embed/)([\w-]{11})")
 
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("video/mp4", ".mp4")
@@ -138,6 +141,64 @@ def set_status(d: Path, to: str) -> None:
         if any("TODO" in sc.get("narration", "") for sc in s.get("scenes", [])):
             raise ValueError("Còn TODO trong lời đọc — viết xong phần của bạn rồi mới duyệt")
     s["status"] = to
+    write_json(d / "script.json", s)
+
+
+def yt_entry(link: str, short: bool, date: str) -> dict:
+    """Link/ID YouTube chủ kênh dán vào (có thể trống) → mục trong published.json (giống upload.py)."""
+    link = link.strip()
+    m = YT_ID_RE.search(link)
+    vid = m.group(1) if m else (link if re.fullmatch(r"[\w-]{11}", link) else None)
+    if link and not vid:
+        raise ValueError(f"Không nhận ra link YouTube: {link}")
+    url = (f"https://youtube.com/shorts/{vid}" if short else f"https://youtu.be/{vid}") if vid else None
+    return {"id": vid, "url": url, "publishAt": date, "manual": True}
+
+
+def mark_published(d: Path, data: dict) -> None:
+    """Chủ kênh tự upload tay trên YouTube → ghi published.json + status = published.
+    data = {"long": {"on": bool, "link": str}, "shorts": {id: {"on", "link"}}, "date": "YYYY-MM-DD"}."""
+    s = read_json(d / "script.json", {})
+    if s.get("status", "draft") not in ("rendered", "scheduled", "published"):
+        raise ValueError("Chỉ đánh dấu đã đăng khi tập đã render xong")
+    date = str(data.get("date") or datetime.now().strftime("%Y-%m-%d"))
+    try:
+        datetime.strptime(date, "%Y-%m-%d")
+    except ValueError:
+        raise ValueError("Ngày đăng không hợp lệ (YYYY-MM-DD)") from None
+    pub = read_json(d / "published.json", {"long": None, "shorts": {}})
+    pub.setdefault("shorts", {})
+    lg = data.get("long") or {}
+    if lg.get("on"):
+        pub["long"] = yt_entry(str(lg.get("link") or ""), False, date)
+    elif (pub.get("long") or {}).get("manual"):
+        pub["long"] = None
+    for sh in s.get("shorts", []):
+        sid = str(sh["id"])
+        x = (data.get("shorts") or {}).get(sid) or {}
+        if x.get("on"):
+            pub["shorts"][sid] = yt_entry(str(x.get("link") or ""), True, date)
+        elif (pub["shorts"].get(sid) or {}).get("manual"):
+            pub["shorts"].pop(sid)
+    if not pub.get("long") and not pub["shorts"]:
+        raise ValueError("Chọn ít nhất một video đã đăng")
+    pub["manual"] = True
+    write_json(d / "published.json", pub)
+    s["status"] = "published"
+    write_json(d / "script.json", s)
+
+
+def unmark_published(d: Path) -> None:
+    """Bỏ đánh dấu (bấm nhầm) → về rendered. Chỉ áp dụng cho tập đánh dấu tay, không đụng tập /publish đã upload."""
+    s = read_json(d / "script.json", {})
+    pub = read_json(d / "published.json") or {}
+    if s.get("status") != "published" or not pub.get("manual"):
+        raise ValueError("Chỉ bỏ được đánh dấu đã đăng làm tay trong giao diện")
+    items = [pub.get("long")] + list((pub.get("shorts") or {}).values())
+    if any(x and not x.get("manual") for x in items):
+        raise ValueError("Tập có video upload bằng /publish — sửa published.json bằng tay nếu cần")
+    (d / "published.json").unlink()
+    s["status"] = "rendered"
     write_json(d / "script.json", s)
 
 
@@ -749,6 +810,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     return self.send_json({"ok": True})
                 if parts[3] == "status":
                     set_status(d, str(data.get("status")))
+                    return self.send_json({"ok": True})
+                if parts[3] == "published":
+                    mark_published(d, data)
+                    return self.send_json({"ok": True})
+                if parts[3] == "unpublish":
+                    unmark_published(d)
                     return self.send_json({"ok": True})
             if parts == ["api", "new"]:
                 slug = "".join(c for c in str(data.get("slug", "")) if c.isalnum() or c in "-_ ").strip()
