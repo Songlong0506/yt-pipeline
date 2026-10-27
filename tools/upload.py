@@ -236,11 +236,11 @@ def main() -> None:
     info(f"Video dài : {ep.script['title']}")
     info(f"            file {long_file.name} ({fmt_clock(man['long']['duration'])})  →  "
          f"{long_at.strftime('%a %d/%m/%Y %H:%M') if long_at else 'riêng tư, chưa hẹn giờ'}"
-         + ("   [ĐÃ UPLOAD: " + pub["long"]["id"] + "]" if pub.get("long") else ""))
+         + ("   [ĐÃ UPLOAD: " + (pub["long"].get("id") or "đăng tay") + "]" if pub.get("long") else ""))
     for sh, slot in zip(shorts, short_slots or [None] * len(shorts)):
         done = pub["shorts"].get(sh["id"])
         info(f"Short {sh['id']}  : {sh.get('title', '')}  →  {slot.strftime('%a %d/%m/%Y %H:%M') if slot else 'riêng tư'}"
-             + (f"   [ĐÃ UPLOAD: {done['id']}]" if done else ""))
+             + (f"   [ĐÃ UPLOAD: {done.get('id') or 'đăng tay'}]" if done else ""))
     info(f"Riêng tư đến giờ đăng · made_for_kids={channel['upload'].get('made_for_kids')} · "
          f"containsSyntheticMedia={channel['upload'].get('contains_synthetic_media')}")
     if args.dry_run:
