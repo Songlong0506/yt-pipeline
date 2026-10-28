@@ -730,6 +730,7 @@ function renderMedia() {
       h("div", { class: "cap" }, h("span", { title: v.name }, (isShort ? "Short " + v.name.match(/-short-(\w+)/)[1] : "Video dài") + (prev ? " · xem nhanh" : " · bản cuối")),
         h("span", {}, h("button", { class: "btn sm", disabled: !!blocked("snap_video", CUR), title: blocked("snap_video", CUR) || "snap.py --video: chụp vài khung từ video để soát",
           onclick: () => run("snap_video", { video: v.name, preview: prev }) }, "Ảnh soát"), " ",
+          h("a", { class: "btn sm", href: "/" + v.path, download: v.download || v.name, title: "Tải về với tên file = tiêu đề: " + (v.download || v.name) + "\nYouTube tự lấy tên file làm tiêu đề khi upload" }, "⬇ Tải về"), " ",
           h("a", { class: "btn sm", href: "/" + v.path, target: "_blank" }, "↗"))));
   });
   const longs = vids.filter((_, i) => !/-short-/.test(D.videos[i].name)), shorts = vids.filter((_, i) => /-short-/.test(D.videos[i].name));

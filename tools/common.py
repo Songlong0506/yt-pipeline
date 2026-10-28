@@ -232,6 +232,24 @@ def resolve_episode(arg: str) -> Episode:
     die(f"Không tìm thấy tập '{arg}' (cần thư mục có script.json)")
 
 
+# ------------------------------------------------------------------ tên file theo tiêu đề
+# YouTube lấy tên file (bỏ đuôi) làm tiêu đề mặc định khi upload tay → đặt tên file = tiêu đề.
+# Ký tự Windows/macOS cấm trong tên file được thay bằng bản "full-width" trông gần giống.
+_FILENAME_SUBS = str.maketrans({"?": "？", ":": "：", "*": "＊", '"': "＂", "<": "＜", ">": "＞", "|": "｜",
+                                "/": "／", "\\": "＼"})
+
+
+def title_filename(title: str, ext: str = ".mp4", max_bytes: int = 200) -> str:
+    """Tiêu đề → tên file an toàn trên Windows/macOS/Linux, ví dụ 'RAG là gì？ Vì sao….mp4'."""
+    import unicodedata
+    name = unicodedata.normalize("NFC", title or "").translate(_FILENAME_SUBS)
+    name = re.sub(r"[\x00-\x1f\x7f]", "", name)
+    name = re.sub(r"\s+", " ", name).strip().rstrip(". ")
+    while len(name.encode("utf-8")) > max_bytes:      # giới hạn 255 byte của hệ thống file
+        name = name[:-1].rstrip(". ")
+    return (name or "video") + ext
+
+
 # ------------------------------------------------------------------ lời đọc, cue
 CUE_RE = re.compile(r"\[\[([A-Za-z0-9_\-]+)\]\]")
 

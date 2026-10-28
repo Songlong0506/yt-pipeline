@@ -8,13 +8,16 @@
 
 Kết quả trong episodes/<tập>/output/:
     <slug>.mp4, <slug>.srt, <slug>-short-<id>.mp4, manifest.json
+    youtube/<tiêu đề>.mp4 — cùng video, đặt tên theo tiêu đề để upload tay khỏi gõ lại title
 """
 from __future__ import annotations
 
 import argparse
 import base64
 import json
+import os
 import re
+import shutil
 import subprocess
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -22,7 +25,7 @@ from pathlib import Path
 
 from common import (ROOT, SAMPLE_RATE, TEMPLATES, Episode, die, ffmpeg_bin, file_url, fmt_clock, fmt_srt, info,
                     load_channel, media_duration, ok, read_json, read_wav, resolve_episode, run, sha1, sha1_file, step,
-                    warn, write_json, write_wav)
+                    title_filename, warn, write_json, write_wav)
 
 RENDER_VERSION = "3"
 LANDSCAPE = (1920, 1080)
@@ -275,6 +278,40 @@ def chapters_for(ep: Episode, timing: dict) -> list[dict]:
 
 
 # ===================================================================== chính
+def export_titled(ep: Episode, manifest: dict) -> None:
+    """output/youtube/<tiêu đề>.mp4: YouTube lấy tên file làm tiêu đề mặc định khi upload tay.
+    Dùng hard link (không tốn thêm dung lượng); xoá bản cũ để không sót tên theo tiêu đề đã đổi."""
+    yt = ep.output / "youtube"
+    if yt.exists():
+        for f in yt.glob("*.mp4"):
+            f.unlink()
+    yt.mkdir(parents=True, exist_ok=True)
+    titles = {}
+    if manifest.get("long"):
+        titles[manifest["long"]["file"]] = ep.script.get("title") or ep.slug
+    shorts = {str(sh["id"]): sh for sh in ep.shorts()}
+    for s in manifest.get("shorts") or []:
+        titles[s["file"]] = (shorts.get(str(s["id"])) or {}).get("title") or f"{ep.slug} short {s['id']}"
+    used = set()
+    for src, title in titles.items():
+        if not (ep.output / src).exists():
+            continue
+        name = title_filename(title)
+        if name in used:                                   # hai Short trùng tiêu đề
+            name = title_filename(f"{title} ({Path(src).stem})")
+        used.add(name)
+        dst = yt / name
+        try:
+            os.link(ep.output / src, dst)
+        except OSError:
+            shutil.copy2(ep.output / src, dst)
+        if src == manifest.get("long", {}).get("file"):
+            manifest["long"]["upload_name"] = name
+        else:
+            next(s for s in manifest["shorts"] if s["file"] == src)["upload_name"] = name
+    ok(f"Bản đặt tên theo tiêu đề (để upload tay): {yt.relative_to(ROOT)}/")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Render video dài + Shorts")
     ap.add_argument("episode")
@@ -399,6 +436,7 @@ def main() -> None:
         manifest["shorts"] = shorts_out
 
     if not args.preview:
+        export_titled(ep, manifest)
         write_json(ep.output / "manifest.json", manifest)
     if not loud:
         warn("Bản này dùng giọng ước lượng (không có tiếng đọc) — chỉ để duyệt hình ảnh và nhịp.")

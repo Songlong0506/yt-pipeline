@@ -37,7 +37,8 @@ from urllib.parse import parse_qs, unquote, urlparse
 import costs
 import handoff
 import ideas
-from common import CLAUDE_MISSING, EPISODES, ROOT, STATE, claude_bin, estimate_seconds, load_channel, proxy_env, read_json, sha1, strip_marks, write_json
+from common import (CLAUDE_MISSING, EPISODES, ROOT, STATE, claude_bin, estimate_seconds, load_channel, proxy_env, read_json, sha1,
+                    strip_marks, title_filename, write_json)
 
 TOKEN = secrets.token_hex(16)
 PAGE = Path(__file__).with_name("studio.html")
@@ -100,10 +101,17 @@ def detail(d: Path, rate: float) -> dict:
     for sc in s.get("scenes", []):
         f = d / sc.get("file", f"scenes/scene_{sc['id']}.html")
         scene_files[str(sc["id"])] = rel(f) if f.exists() else None
+    videos = files(out, "*.mp4") + files(out / "preview", "*.mp4")
+    slug = s.get("slug", d.name)
+    short_titles = {f"{slug}-short-{sh.get('id')}.mp4": sh.get("title") for sh in s.get("shorts", [])}
+    for v in videos:
+        # tên khi tải về = tiêu đề hiện tại → YouTube tự điền title khi upload tay
+        t = s.get("title") if v["name"] == f"{slug}.mp4" else short_titles.get(v["name"])
+        v["download"] = title_filename(t) if t else v["name"]
     return {
         "summary": summary(d, rate), "script": s,
         "durations": {k: v.get("duration") for k, v in (timing.get("items") or {}).items()},
-        "videos": files(out, "*.mp4") + files(out / "preview", "*.mp4"),
+        "videos": videos,
         "thumbs": files(out, "*.png"),
         "snaps": sorted(files(snaps, "*.png"), key=lambda f: -f["mtime"]),
         "scene_files": scene_files,

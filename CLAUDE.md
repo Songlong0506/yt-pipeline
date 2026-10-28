@@ -182,6 +182,7 @@ ideas/                  backlog.md (ý tưởng), proposals-*.md (đề xuất h
                         suggestions.json (10 chủ đề có điểm), topics.json (đã chọn/đã bỏ qua)
 episodes/<YYYY-MM-slug>/
   script.json  notes.md  scenes/  voice/ (file thu âm)  build/ (tạm)  output/ (kết quả)  published.json
+                        output/youtube/<tiêu đề>.mp4 — bản đặt tên theo title để upload tay
 state/schedule.json     các khung giờ đã hẹn đăng
 state/costs.jsonl       sổ chi phí: mỗi dòng một việc (tiền Claude, token, thời gian)
 ```
