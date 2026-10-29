@@ -496,7 +496,9 @@ function nextCard(sm) {
   if (sm.status === "draft") {
     title = sm.todo ? `Còn ${sm.todo} chỗ TODO cần bạn viết` : "Kịch bản sẵn sàng để bạn duyệt";
     text = "Đọc lại lời đọc và phần ★ Góc nhìn thực tế (thêm trải nghiệm thật của bạn nếu có), lưu lại rồi bấm Duyệt.";
-    acts = [h("button", { class: "btn primary", disabled: !!sm.todo || dirty, title: dirty ? "Lưu thay đổi trước" : "", onclick: () => setStatus("approved") }, "✓ Duyệt kịch bản")];
+    const off = !!sm.todo || dirty, tip = dirty ? "Lưu thay đổi trước" : "";
+    acts = [h("button", { class: "btn primary", disabled: off, title: tip || why, onclick: approveAndMake }, "✓ Duyệt & dựng video"),
+            h("button", { class: "btn ghost sm", disabled: off, title: tip || "Chỉ duyệt, dựng video sau", onclick: () => setStatus("approved") }, "Chỉ duyệt")];
   } else if (sm.status === "approved") {
     title = "Đã duyệt — sẵn sàng dựng video";
     text = "Claude sẽ tạo giọng đọc, viết các cảnh hoạt hình, tự soát từng khung, render video dài + 2 Shorts + thumbnail. Có thể mất 20–60 phút." + voiceWarn;
@@ -718,6 +720,20 @@ async function setStatus(to) {
   if (!confirm(msg)) return;
   try { await api("/api/episode/" + encodeURIComponent(CUR) + "/status", { status: to }); toast("Đã chuyển sang: " + ST_VI[to]); await loadEpisodes(); await loadDetail(); }
   catch (e) { toast(e.message, true); }
+}
+
+// duyệt rồi dựng video luôn — một lần xác nhận cho cả hai; Claude đang bận thì chỉ duyệt, bấm dựng sau
+async function approveAndMake() {
+  const why = blocked("claude_make", CUR), avg = avgCost("video");
+  if (!confirm("Duyệt kịch bản này và dựng video luôn?\n\nBạn xác nhận đã đọc lại nội dung, kiểm tra nguồn và phần ★ Góc nhìn thực tế.\n\n"
+    + (why ? "Chưa dựng được ngay (" + why + ") — kịch bản vẫn được duyệt, bấm ✦ Claude dựng video sau."
+           : "Claude sẽ tạo giọng, viết cảnh, render. Có thể mất 20–60 phút và dùng hạn mức Claude của bạn."
+             + (avg ? " Lần dựng trước trung bình tốn " + money(avg) + "." : "")))) return;
+  try { await api("/api/episode/" + encodeURIComponent(CUR) + "/status", { status: "approved" }); }
+  catch (e) { return toast(e.message, true); }
+  const started = !why && await run("claude_make");
+  toast(started ? "Đã duyệt — Claude bắt đầu dựng video" : "Đã duyệt" + (why ? " — chưa dựng: " + why : ""));
+  await loadEpisodes(); await loadDetail();
 }
 
 // ---- tab Video & ảnh
