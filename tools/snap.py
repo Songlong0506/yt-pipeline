@@ -7,6 +7,7 @@ kèm kiểm tra tự động lỗi bố cục (chữ tràn khung, chồng chữ,
     python tools/snap.py <tập> --all [--portrait]         # mọi cảnh, mỗi cảnh một tấm
     python tools/snap.py <tập> --hook a                   # thẻ hook của Short 'a'
     python tools/snap.py <tập> --video output/<slug>.mp4 --n 12
+    python tools/snap.py <tập> --review                   # hồ sơ rà soát cả tập → build/snaps/review.md
 
 Ảnh lưu ở build/snaps/. Mở ảnh đó ra xem (Claude dùng Read để xem ảnh).
 Thoát với mã 2 nếu phát hiện lỗi bố cục.
@@ -137,6 +138,46 @@ def dedupe(issues: list[str]) -> list[str]:
     return out
 
 
+def review_pack(ep, channel, timing) -> tuple[Path, int]:
+    """Chụp mọi cảnh (16:9, thêm 9:16 nếu cảnh nằm trong Short) + thẻ hook, ghi build/snaps/review.md:
+    lời đọc, mô tả hình, đường dẫn ảnh và cảnh báo tự động của từng cảnh — đầu vào cho skill /review-video."""
+    in_shorts = {str(x) for sh in ep.shorts() for x in sh.get("scenes", [])}
+    lines = [f"# Hồ sơ rà soát · {ep.slug}", "",
+             "Mỗi ảnh lưới là các khung ngay sau từng cue + đầu/giữa/cuối cảnh. Đối chiếu ảnh với lời đọc.", ""]
+    total = 0
+    for sc in ep.scenes():
+        sid = str(sc["id"])
+        html = ep.scene_file(sc)
+        lines += [f"## Cảnh {sid}" + (f" · chương “{sc['chapter']}”" if sc.get("chapter") else "")
+                  + (" · nằm trong Short" if sid in in_shorts else ""), "",
+                  f"- Lời đọc: {sc.get('narration', '')}", f"- Hình dự kiến: {sc.get('visual', '')}",
+                  f"- File: `{html.relative_to(ROOT).as_posix()}`"]
+        if not html.exists():
+            lines += ["- ⚠ CHƯA CÓ FILE CẢNH", ""]
+            total += 1
+            continue
+        for portrait in ([False, True] if sid in in_shorts else [False]):
+            out, issues = snap_html(ep, channel, timing, sid, html, portrait, None, 6)
+            total += len(issues)
+            lines.append(f"- Ảnh {'9:16' if portrait else '16:9'}: `{out}`")
+            lines += [f"  - ⚠ {i}" for i in issues] or ["  - tự động: không phát hiện lỗi"]
+            step(f"{sid} {'9:16' if portrait else '16:9'} → {out}" + (f"  ({len(issues)} cảnh báo)" if issues else ""))
+        lines.append("")
+    for sh in ep.shorts():
+        html = ep.hook_file(sh)
+        lines += [f"## Thẻ hook Short {sh['id']}", "", f"- Hook: {sh.get('hook', '')}"]
+        if html.exists():
+            out, issues = snap_html(ep, channel, timing, f"hook_{sh['id']}", html, True, None, 6, sh)
+            total += len(issues)
+            lines.append(f"- Ảnh 9:16: `{out}`")
+            lines += [f"  - ⚠ {i}" for i in issues] or ["  - tự động: không phát hiện lỗi"]
+        lines.append("")
+    out = ep.build / "snaps" / "review.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(lines), encoding="utf-8")
+    return out, total
+
+
 def snap_video(ep, video: Path, n: int) -> Path:
     import tempfile
 
@@ -171,6 +212,7 @@ def main() -> None:
     g.add_argument("--hook", help="id của Short (thẻ hook)")
     g.add_argument("--video")
     g.add_argument("--overview", action="store_true", help="mỗi cảnh 1 khung (trạng thái cuối) trong 1 tấm ảnh")
+    g.add_argument("--review", action="store_true", help="hồ sơ rà soát cả tập (ảnh + lời đọc + cảnh báo) → build/snaps/review.md")
     ap.add_argument("--portrait", action="store_true")
     ap.add_argument("--at", help="các mốc thời gian, vd 0.5,2,3.2")
     ap.add_argument("--n", type=int, default=6)
@@ -194,6 +236,13 @@ def main() -> None:
     if timing.get("script_hash") != ep.narration_hash():
         warn("Lời đọc đã đổi sau lần chạy voice.py — mốc thời gian có thể lệch. Nên chạy lại voice.py.")
     times = [float(x) for x in args.at.split(",")] if args.at else None
+
+    if args.review:
+        out, n_issues = review_pack(ep, channel, timing)
+        ok(f"Hồ sơ rà soát: {out}")
+        if n_issues:
+            warn(f"{n_issues} cảnh báo tự động — xem trong hồ sơ")
+        sys.exit(2 if n_issues else 0)
 
     if args.overview:
         shots_all, issues_all = [], []

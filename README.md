@@ -105,7 +105,8 @@ Thu nhỏ cửa sổ trình duyệt thành khung dọc để xem bố cục Shor
 |---|---|---|
 | Chủ nhật | (tự động, xem mục 6) hoặc gõ `/draft-scripts` | đề xuất 6 chủ đề, viết nháp 3 kịch bản có nguồn |
 | Thứ 2 | đọc `episodes/*/script.json`, sửa, **xem cảnh `author_insight`** (góc nhìn thực tế), đổi `status` → `"approved"` | — |
-| Thứ 2–3 | gõ `/make-video <tập>` cho từng tập | giọng đọc, viết cảnh, soát từng khung, render video + Shorts + thumbnail |
+| Thứ 2–3 | gõ `/make-video <tập>` cho từng tập | giọng đọc, viết cảnh, soát từng khung, rà soát độc lập, render video + Shorts + thumbnail |
+| Bất cứ lúc nào | gõ `/review-video <tập>` | rà lại từng cảnh (lệch, sai hướng, chữ tràn…), sửa và render lại cảnh lỗi |
 | Thứ 3 | xem `output/`, góp ý trong chat nếu cần sửa | sửa cảnh, render lại (chỉ cảnh đổi) |
 | Thứ 3 | gõ `/publish <tập>` → xác nhận | hẹn giờ đăng T2/T4/T6 19:00 và Shorts xen kẽ |
 
@@ -186,7 +187,7 @@ Claude sẽ nhắn khi có kịch bản mới hoặc video render xong.
 channel.yaml          cấu hình kênh             CLAUDE.md        "luật" cho Claude
 templates/            base.css · lib.js · scene.html · hook.html · thumb.html
 tools/                voice · render · snap · serve · thumb · check · upload · notify · new_episode · doctor · music
-.claude/              settings.json (quyền) · skills/{draft-scripts, make-video, publish}
+.claude/              settings.json (quyền) · skills/{draft-scripts, make-video, review-video, publish}
 ideas/                backlog.md · proposals-*.md
 episodes/<tập>/       script.json · notes.md · scenes/ · voice/ · build/ · output/ · published.json
 assets/fonts/         Be Vietnam Pro, JetBrains Mono (giấy phép SIL OFL)
