@@ -108,6 +108,9 @@ Bắt đầu từ `templates/scene.html`. Xem tập mẫu `episodes/2026-10-rag-
 - Đơn vị **vmin**. Cảnh phải đẹp ở 16:9; cảnh nằm trong Shorts phải đẹp cả ở 9:16
   (sửa trong `@media (orientation: portrait)`, giữ trong vùng an toàn — `snap.py` sẽ cảnh báo).
 - Mỗi phần tử chỉ để **một** helper điều khiển opacity/transform. Muốn kết hợp → bọc thẻ cha.
+  (`snap.py` báo `HAI HELPER CÙNG ĐIỀU KHIỂN` khi vi phạm.) Hiệu ứng của `V.show/hide/settle` dùng thuộc tính
+  CSS `translate`/`scale` nên cộng dồn với `transform` của phần tử (căn giữa, xoay) — đừng tự gán `style.translate`/`style.scale`
+  cho phần tử đang được helper điều khiển.
 - `from`/`to` là **hướng chuyển động**: `'up'` = trồi lên, `'right'` = trượt sang phải.
 - Trong SVG chỉ dùng `from: 'pop' | 'scale' | 'fade'` và đặt `transform-box: fill-box; transform-origin: center`.
 - Chồng lấn có chủ ý (con dấu, gạch ngang) → thêm thuộc tính `data-lint-ignore`.
@@ -145,7 +148,9 @@ Bắt đầu từ `templates/scene.html`. Xem tập mẫu `episodes/2026-10-rag-
    → **mở ảnh bằng Read và nhìn thật kỹ** → sửa → chụp lại. Tối đa 3 vòng mỗi cảnh.
    Kiểm tra: chữ tràn/chồng, dấu tiếng Việt bị cắt, chữ quá nhỏ, khoảng trống lệch, hình có khớp lời không.
 3. `python tools/snap.py <tập> --overview` (và `--portrait`) — xem nhịp hình ảnh của cả tập có đều và nhất quán.
-4. Sau khi render: `python tools/snap.py <tập> --video output/<slug>.mp4` và mở ảnh kiểm tra bản cuối.
+4. **Rà soát độc lập** trước khi render: skill `/review-video` (trong `/make-video` giao cho một subagent mới, chế độ
+   `chỉ-xem`) xem lại từng cảnh từ hồ sơ `snap.py --review` để bắt lỗi lệch, sai hướng, chấm/nhãn sai chỗ → sửa.
+5. Sau khi render: `python tools/snap.py <tập> --video output/<slug>.mp4` và mở ảnh kiểm tra bản cuối.
 
 Mã thoát 2 của `snap.py` nghĩa là có cảnh báo bố cục — đọc từng dòng và xử lý (hoặc giải thích vì sao bỏ qua).
 
@@ -161,6 +166,7 @@ Mã thoát 2 của `snap.py` nghĩa là có cảnh báo bố cục — đọc t�
 | `python tools/check.py <tập>` | kiểm tra kịch bản + cảnh |
 | `python tools/voice.py <tập> [--backend estimate]` | giọng đọc + `build/timing.json` |
 | `python tools/snap.py <tập> --scene XX [--portrait]` · `--overview` · `--hook a` · `--video …` | ảnh kiểm tra |
+| `python tools/snap.py <tập> --review` | hồ sơ rà soát cả tập (ảnh + lời đọc + cảnh báo) cho `/review-video` |
 | `python tools/render.py <tập> [--preview] [--scenes 03,05]` | render video dài + Shorts |
 | `python tools/serve.py` | (cho chủ kênh) xem thử cảnh trong trình duyệt với giọng + phụ đề thật |
 | `python tools/thumb.py <tập>` | thumbnail |

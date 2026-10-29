@@ -46,12 +46,23 @@ Cho mỗi cảnh:
 Sau khi xong tất cả: `python tools/snap.py <tập> --overview` và `--overview --portrait` → xem tổng thể có nhất quán không.
 Rồi `python tools/snap.py <tập> --hook <id>` cho từng Short.
 
+## Bước 3b — Rà soát độc lập (bắt buộc, trước khi render)
+Người viết cảnh dễ "thấy cái mình định vẽ". Giao việc soát cho một **subagent mới** (Agent tool, kiểu
+`general-purpose`) để có con mắt không bị ảnh hưởng bởi quá trình viết:
+
+> Đọc `.claude/skills/review-video/SKILL.md` và làm theo cho tập `<tập>` ở chế độ **chỉ-xem**.
+> Xem kỹ từng ảnh, giả định có lỗi cho tới khi tự mắt thấy không có. Trả về nội dung `review-findings.md`.
+
+1. Sửa mọi lỗi **[chặn]**, và các lỗi **[nên sửa]** hợp lý. Chụp lại từng cảnh đã sửa và tự xem.
+2. Nếu có cảnh đã sửa: gọi subagent rà lại **chỉ các cảnh đó** (`chỉ-xem cảnh 02,11`). Tối đa 2 vòng.
+3. Lỗi còn lại sau 2 vòng → ghi vào `output/REVIEW.md` ở bước 5 để chủ kênh xem kỹ.
+
 ## Bước 4 — Render
 1. `python tools/check.py <tập>` → hết lỗi.
 2. `python tools/render.py <tập>` (thêm `--preview` nếu được yêu cầu). Cảnh không đổi sẽ dùng lại cache.
    Lỗi JavaScript/thiếu file sẽ dừng render kèm tên cảnh và thời điểm → sửa rồi chạy lại.
-3. `python tools/snap.py <tập> --video output/<slug>.mp4` và với từng `output/<slug>-short-<id>.mp4`
-   → mở ảnh kiểm tra bản cuối (có hình ở mọi đoạn, không khung đen, phụ đề Shorts đúng chỗ).
+3. `python tools/snap.py <tập> --video output/<slug>.mp4 --n 24` và với từng `output/<slug>-short-<id>.mp4`
+   → mở ảnh kiểm tra bản cuối (có hình ở mọi đoạn, không khung đen, phụ đề Shorts đúng chỗ, không cảnh nào lệch).
 4. Đọc các cảnh báo về độ dài (Shorts > mục tiêu, chương < 10s) và xử lý nếu hợp lý.
 
 ## Bước 5 — Thumbnail và hoàn tất

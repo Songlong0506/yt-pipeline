@@ -79,23 +79,42 @@
   V.voiceEnd = () => (DATA.voiceEnd != null ? DATA.voiceEnd : V.D - 0.6);
 
   // ---------------------------------------------------------------- biến đổi
-  function applyEnter(el, p, from, dist) {
+  // Mỗi phần tử chỉ một helper điều khiển opacity/vị trí. Hai helper khác nhau cùng ghi lên một
+  // phần tử trong MỘT khung → helper gọi sau thắng, hình nhảy/lệch. Ghi cảnh báo để snap.py báo ra.
+  let frameNo = 0;
+  const elName = (el) => el.id ? "#" + el.id : el.tagName.toLowerCase() + (typeof el.className === "string" && el.className ? "." + el.className.split(" ")[0] : "");
+  function claim(el, helper) {
+    const c = el.__vClaim;
+    if (c && c.frame === frameNo && c.helper !== helper && !el.__vWarned) {
+      el.__vWarned = true;
+      V.warnings.push(`HAI HELPER CÙNG ĐIỀU KHIỂN ${elName(el)}: V.${c.helper} và V.${helper} — bọc thêm thẻ cha, mỗi thẻ một helper (hoặc dùng tham số until của V.show để ẩn)`);
+    }
+    el.__vClaim = { frame: frameNo, helper };
+  }
+
+  function applyEnter(el, p, from, dist, helper = "show") {
     if (!el) return;
+    claim(el, helper);
     const d = (1 - p) * dist;
-    let tf = "";
+    // Dùng thuộc tính `translate`/`scale` riêng thay vì `transform`: chúng CỘNG DỒN với
+    // transform sẵn có của phần tử (căn giữa bằng translate(-50%,-50%), rotate(90deg),
+    // thuộc tính transform="…" của SVG) nên hiệu ứng xuất hiện không làm lệch hay mất góc xoay.
+    let tr = "";
+    let sc = "";
     let filter = "";
     switch (from) {
-      case "up": tf = `translateY(${d}vmin)`; break;
-      case "down": tf = `translateY(${-d}vmin)`; break;
-      case "left": tf = `translateX(${d}vmin)`; break;   // đi sang trái (xuất phát từ bên phải)
-      case "right": tf = `translateX(${-d}vmin)`; break; // đi sang phải (xuất phát từ bên trái)
-      case "scale": tf = `scale(${0.86 + 0.14 * p})`; break;
-      case "pop": tf = `scale(${p <= 0 ? 0.6 : 0.6 + 0.4 * p})`; break;
+      case "up": tr = `0 ${d}vmin`; break;
+      case "down": tr = `0 ${-d}vmin`; break;
+      case "left": tr = `${d}vmin`; break;   // đi sang trái (xuất phát từ bên phải)
+      case "right": tr = `${-d}vmin`; break; // đi sang phải (xuất phát từ bên trái)
+      case "scale": sc = `${0.86 + 0.14 * p}`; break;
+      case "pop": sc = `${p <= 0 ? 0.6 : 0.6 + 0.4 * p}`; break;
       case "blur": filter = `blur(${(1 - p) * 1.2}vmin)`; break;
       default: break; // "fade"
     }
     el.style.opacity = p;
-    el.style.transform = tf;
+    el.style.translate = tr;
+    el.style.scale = sc;
     el.style.filter = filter;
     el.style.visibility = p <= 0.001 ? "hidden" : "visible";
   }
@@ -123,7 +142,7 @@
     const o = Object.assign({ dur: 0.4, to: "fade", dist: 3 }, opts);
     const p = 1 - V.ease.inOut((V.t - at) / o.dur);
     const inv = { up: "down", down: "up", left: "right", right: "left" };
-    applyEnter(E(el), p, inv[o.to] || o.to, o.dist);
+    applyEnter(E(el), p, inv[o.to] || o.to, o.dist, "hide");
     return p;
   };
 
@@ -209,18 +228,19 @@
   V.settle = (el, at, dur = 0.7, axis = "y") => {
     el = E(el);
     if (!el) return 0;
+    claim(el, "settle");
     if (el.__settleOff == null || el.__settleFonts !== V.ready) {
-      const prev = el.style.transform;
-      el.style.transform = "none";
+      const prev = el.style.translate;
+      el.style.translate = "none";
       const r = el.getBoundingClientRect();
       const f = (el.closest(".frame") || stage).getBoundingClientRect();
       el.__settleOff = axis === "y" ? f.top + f.height / 2 - (r.top + r.height / 2) : f.left + f.width / 2 - (r.left + r.width / 2);
       el.__settleFonts = V.ready;
-      el.style.transform = prev;
+      el.style.translate = prev;
     }
     const p = V.ease.inOut((V.t - at) / dur);
     const off = el.__settleOff * (1 - p);
-    el.style.transform = axis === "y" ? `translateY(${off}px)` : `translateX(${off}px)`;
+    el.style.translate = axis === "y" ? `0 ${off}px` : `${off}px`;
     return p;
   };
 
@@ -345,6 +365,7 @@
   /** Renderer gọi hàm này cho mỗi khung hình. */
   V.__frame = (t) => {
     V.t = t;
+    frameNo++;
     const fi = fadeIn > 0 ? clamp(t / fadeIn) : 1;
     const fo = fadeOut > 0 ? clamp((V.D - t) / fadeOut) : 1;
     stage.style.opacity = Math.min(fi, fo);
