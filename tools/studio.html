@@ -35,7 +35,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body { background: var(--bg); color: var(--text); font: 14px/1.5 "BVP", system-ui, sans-serif; display: grid;
-  grid-template-rows: auto 1fr auto; grid-template-columns: 290px 1fr; grid-template-areas: "top top" "side main" "log log"; }
+  grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "main" "log"; }
 button, input, textarea, select { font: inherit; color: inherit; }
 a { color: var(--acc); }
 
@@ -46,6 +46,11 @@ header.top { grid-area: top; display: flex; align-items: center; gap: 12px; padd
 .logo .dot { width: 22px; height: 22px; border-radius: 6px; background: var(--acc); display: grid; place-items: center; color: #fff; font-size: 12px; }
 .top .ch { color: var(--dim); }
 .top .grow { flex: 1; }
+nav.views { display: flex; gap: 2px; margin-left: 10px; }
+nav.views button { border: none; background: none; cursor: pointer; padding: 6px 12px; border-radius: 8px; color: var(--dim);
+  font-weight: 600; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+nav.views button:hover { background: var(--panel2); color: var(--text); }
+nav.views button.sel { background: var(--acc-soft); color: var(--acc); }
 
 /* ---- nút */
 .btn { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 12px; cursor: pointer;
@@ -61,16 +66,29 @@ header.top { grid-area: top; display: flex; align-items: center; gap: 12px; padd
 .btn.sm { padding: 3px 8px; font-size: 12.5px; }
 .btn.danger { color: var(--bad); }
 
-/* ---- cột trái */
-aside { grid-area: side; border-right: 1px solid var(--line); background: var(--panel); overflow: auto; padding: 12px; }
-.ep-item { display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid transparent;
-  background: none; cursor: pointer; margin-bottom: 4px; }
-.ep-item:hover { background: var(--panel2); }
-.ep-item.sel { background: var(--acc-soft); border-color: var(--acc); }
-.ep-item .t { font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.ep-item .m { color: var(--dim); font-size: 12px; margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.side-h { display: flex; justify-content: space-between; align-items: center; margin: 2px 2px 10px; }
-.side-h b { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
+/* ---- danh sách tập */
+.crumb { font-size: 13px; margin-bottom: 6px; }
+.crumb a { text-decoration: none; }
+.list-h { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.list-h > div:first-child { flex: 1; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.filters input[type=search] { flex: 1 1 240px; width: auto; }
+.filters select { width: auto; }
+.st-chips { display: flex; gap: 4px; flex-wrap: wrap; }
+.st-chips button { border: 1px solid var(--line); background: var(--panel); border-radius: 99px; padding: 2px 10px; cursor: pointer;
+  font-size: 12.5px; color: var(--dim); }
+.st-chips button.on { border-color: var(--acc); background: var(--acc-soft); color: var(--acc); font-weight: 600; }
+table.eps tr.row { cursor: pointer; }
+table.eps tr.row:hover td { background: var(--panel2); }
+table.eps td.t { font-weight: 600; }
+table.eps td.t .d { display: block; font-weight: 400; font-size: 12px; color: var(--dim); }
+table.eps th.sort { cursor: pointer; user-select: none; }
+table.eps th.sort:hover { color: var(--text); }
+table.eps .flags { display: flex; gap: 4px; flex-wrap: wrap; }
+.pager { display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: var(--dim); }
+.pager .grow { flex: 1; }
+.pager select { width: auto; }
+.pager .btn.on { border-color: var(--acc); color: var(--acc); font-weight: 600; }
 
 .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 99px; }
 .st-draft { background: var(--panel2); color: var(--dim); }
@@ -119,8 +137,8 @@ h1 { font-size: 22px; margin: 0 0 4px; line-height: 1.3; }
 /* ---- form */
 label.f { display: block; margin-bottom: 12px; }
 label.f > span { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--dim); margin-bottom: 4px; }
-input[type=text], input[type=date], textarea, select { width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; outline: none; }
-input[type=text]:focus, textarea:focus, select:focus { border-color: var(--acc); }
+input[type=text], input[type=search], input[type=date], textarea, select { width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; outline: none; }
+input[type=text]:focus, input[type=search]:focus, textarea:focus, select:focus { border-color: var(--acc); }
 textarea { resize: vertical; min-height: 60px; }
 input:read-only, textarea:read-only { background: var(--panel2); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
@@ -197,8 +215,6 @@ code { font-family: "JBM", monospace; font-size: 12.5px; background: var(--panel
 .notes { white-space: pre-wrap; font-size: 13.5px; }
 
 /* ---- ý tưởng chủ đề */
-.ideas-entry { font-weight: 600; display: flex; align-items: center; gap: 8px; }
-.ideas-entry .n { margin-left: auto; }
 .gen { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-left: 4px solid var(--acc3); }
 .gen .txt { flex: 1 1 260px; }
 .gen input { flex: 1 1 220px; width: auto; }
@@ -247,13 +263,13 @@ table.ct .bar-t { min-width: 80px; }
 .tblwrap { overflow-x: auto; }
 .cost-chip { font-variant-numeric: tabular-nums; }
 
-main, aside { min-width: 0; }
+main { min-width: 0; }
 @media (max-width: 860px) {
-  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; grid-template-areas: "top" "side" "main" "log"; }
   header.top { flex-wrap: wrap; padding: 8px 16px; }
   .steps .step { font-size: 10.5px; }
   .scene .hd input.chap { width: 100%; order: 9; }
-  aside { max-height: 34vh; border-right: 0; border-bottom: 1px solid var(--line); }
+  nav.views { order: 9; width: 100%; margin-left: 0; overflow-x: auto; }
+  table.eps .hide-m { display: none; }
   main { padding: 16px; }
   .grid2, .grid4, .viewer { grid-template-columns: 1fr; }
   .next { flex-direction: column; align-items: stretch; }
@@ -269,20 +285,16 @@ main, aside { min-width: 0; }
 <header class="top">
   <div class="logo"><div class="dot">▶</div>Xưởng video</div>
   <div class="ch" id="ch"></div>
+  <nav class="views">
+    <button id="listEntry" onclick="showList()">🎬 Các tập <span id="epsN"></span></button>
+    <button id="ideasEntry" onclick="showIdeas()">💡 Ý tưởng chủ đề <span id="ideasN"></span></button>
+    <button id="costsEntry" onclick="showCosts()">💰 Chi phí <span id="costsN"></span></button>
+  </nav>
   <div class="grow"></div>
   <span class="badge st-draft" id="voiceChip" title="Đổi trong channel.yaml → voice.backend"></span>
   <button class="btn ghost" onclick="run('doctor')">Kiểm tra môi trường</button>
-  <button class="btn" onclick="showIdeas()">💡 Ý tưởng chủ đề</button>
-  <button class="btn" onclick="showCosts()">💰 Chi phí</button>
   <button class="btn claude" onclick="draftDialog()">✦ Claude viết nháp kịch bản</button>
 </header>
-
-<aside>
-  <button class="ep-item ideas-entry" id="ideasEntry" onclick="showIdeas()">💡 Ý tưởng chủ đề <span class="n" id="ideasN"></span></button>
-  <button class="ep-item ideas-entry" id="costsEntry" onclick="showCosts()">💰 Chi phí <span class="n" id="costsN"></span></button>
-  <div class="side-h"><b>Các tập</b><button class="btn sm" onclick="newDialog()">+ Tập mới</button></div>
-  <div id="eps"></div>
-</aside>
 
 <main><div class="wrap" id="main"></div></main>
 
@@ -303,7 +315,7 @@ const TOKEN = "__TOKEN__";
 const STATUSES = ["draft", "approved", "rendered", "scheduled", "published"];
 const ST_VI = { draft: "Nháp", approved: "Đã duyệt", rendered: "Đã render", scheduled: "Đã hẹn đăng", published: "Đã đăng" };
 const ICONS = "doc docs cut dots db search chat sparkle user check x arrow cpu bolt clock warning book layers target rocket".split(" ");
-let VIEW = "episode", IDEAS = null, COSTS = null, COST_MONTH = null;
+let VIEW = "list", IDEAS = null, COSTS = null, COST_MONTH = null;
 let RESUME = { auto: true, entries: {} };
 let EPS = [], CUR = null, D = null, S = null, dirty = false, tab = "script", logOpen = false, viewerScene = null, viewerPortrait = false;
 // việc nền: JOBS = đang chạy + vài việc xong gần nhất (từ /api/jobs); SHOWN = việc đang xem nhật ký
@@ -381,32 +393,107 @@ async function loadEpisodes() {
   vc.title = d.voice_backend === "estimate" ? "Giọng ước lượng = KHÔNG có tiếng. Đổi voice.backend trong channel.yaml khi làm bản thật." : "Đổi trong channel.yaml → voice.backend";
   RESUME = d.resume || RESUME;
   PARALLEL = d.parallel || PARALLEL;
-  renderSide();
+  renderNav();
+  if (VIEW === "list") renderList();
 }
-function renderSide() {
+function renderNav() {
+  $("#listEntry").classList.toggle("sel", VIEW === "list" || VIEW === "episode");
   $("#ideasEntry").classList.toggle("sel", VIEW === "ideas");
   $("#costsEntry").classList.toggle("sel", VIEW === "costs");
-  const box = $("#eps");
-  box.replaceChildren(...(EPS.length ? EPS.map((e) => h("button", { class: "ep-item" + (e.dir === CUR ? " sel" : ""), onclick: () => select(e.dir) },
-    h("div", { class: "t" }, e.title || e.dir),
-    h("div", { class: "m" }, badge(e.status), fmt(e.est),
-      e.todo ? h("span", { class: "badge b-warn" }, e.todo + " TODO") : null,
-      e.voice === "stale" ? h("span", { class: "badge b-warn" }, "giọng cũ") : null,
-      resumeOf(e.dir).length ? h("span", { class: "badge b-warn", title: "Claude bị ngắt giữa chừng — mở tập để tiếp tục" }, "↻ dở dang") : null)))
-    : [h("div", { class: "empty" }, "Chưa có tập nào. Bấm “Claude viết nháp kịch bản” hoặc “+ Tập mới”.")]));
+  $("#epsN").replaceChildren(EPS.length ? h("span", { class: "badge st-draft" }, EPS.length) : "");
+}
+
+// ------------------------------------------------------------------ trang danh sách tập (bảng: lọc, sắp xếp, phân trang)
+const LIST_KEY = "studio.list";
+let LIST = { q: "", st: "", need: false, sort: "dir", desc: true, page: 1, per: 20 };
+try { Object.assign(LIST, JSON.parse(localStorage.getItem(LIST_KEY) || "{}"), { q: "", page: 1 }); } catch (e) { /* không có localStorage */ }
+const saveList = () => { try { localStorage.setItem(LIST_KEY, JSON.stringify({ st: LIST.st, need: LIST.need, sort: LIST.sort, desc: LIST.desc, per: LIST.per })); } catch (e) { /* bỏ qua */ } };
+const needsWork = (e) => !!(e.todo || e.voice === "stale" || resumeOf(e.dir).length);
+const fold = (t) => (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+const ago = (ts) => ts ? new Date(ts * 1000).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
+
+async function showList() {
+  if (VIEW === "episode" && dirty && !confirm("Kịch bản đang sửa chưa lưu. Bỏ thay đổi?")) return;
+  VIEW = "list"; CUR = null; dirty = false;
+  history.replaceState(null, "", "#episodes");
+  renderNav();
+  renderList();
+}
+function filteredEps(ignoreStatus) {
+  const q = fold(LIST.q.trim());
+  return EPS.filter((e) => (ignoreStatus || !LIST.st || e.status === LIST.st) && (!LIST.need || needsWork(e))
+    && (!q || fold(e.title + " " + e.dir).includes(q)));
+}
+function renderList() {
+  if (!EPS.length) return renderWelcome();
+  const focused = document.activeElement && document.activeElement.id === "epQ";
+  const base = filteredEps(true);
+  const chip = (st, label) => h("button", { class: LIST.st === st ? "on" : "", onclick: () => { LIST.st = st; LIST.page = 1; saveList(); renderList(); } },
+    label, " ", h("b", {}, st ? base.filter((e) => e.status === st).length : base.length));
+  const q = h("input", { type: "search", id: "epQ", value: LIST.q, placeholder: "Tìm theo tên tập hoặc thư mục…",
+    oninput: (ev) => { LIST.q = ev.target.value; LIST.page = 1; renderList(); } });
+  $("#main").replaceChildren(
+    h("div", { class: "list-h" },
+      h("div", {}, h("h1", {}, "Các tập"), h("div", { class: "sub" }, EPS.length + " tập · bấm vào một dòng để mở")),
+      h("button", { class: "btn", onclick: newDialog }, "+ Tập mới")),
+    h("div", { class: "filters" }, q,
+      h("label", { class: "chk", title: "Còn TODO, giọng đọc cũ hoặc phiên Claude dở dang" },
+        h("input", { type: "checkbox", checked: LIST.need, onchange: (ev) => { LIST.need = ev.target.checked; LIST.page = 1; saveList(); renderList(); } }), "Chỉ tập cần xử lý")),
+    h("div", { class: "filters st-chips" }, chip("", "Tất cả"), STATUSES.map((st) => chip(st, ST_VI[st]))),
+    epTable());
+  if (focused) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+}
+function epTable() {
+  const KEY = { dir: (e) => e.dir, title: (e) => fold(e.title || e.dir), status: (e) => STATUSES.indexOf(e.status), est: (e) => e.est, mtime: (e) => e.mtime };
+  const key = KEY[LIST.sort] || KEY.dir;
+  const rows = filteredEps().sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * (LIST.desc ? -1 : 1); });
+  const pages = Math.max(1, Math.ceil(rows.length / LIST.per));
+  LIST.page = Math.min(Math.max(1, LIST.page), pages);
+  const shown = rows.slice((LIST.page - 1) * LIST.per, LIST.page * LIST.per);
+  const th = (k, label, cls = "") => h("th", { class: (cls + " sort").trim(), title: "Sắp xếp",
+    onclick: () => { LIST.desc = LIST.sort === k ? !LIST.desc : k !== "title"; LIST.sort = k; saveList(); renderList(); } },
+    label, LIST.sort === k ? (LIST.desc ? " ↓" : " ↑") : "");
+  const table = h("div", { class: "card tblwrap" }, h("table", { class: "ct eps" },
+    h("tr", {}, th("title", "Tập"), th("status", "Trạng thái"), h("th", { class: "n hide-m" }, "Cảnh"), h("th", { class: "n hide-m" }, "Shorts"),
+      th("est", "Lời đọc", "n"), th("mtime", "Cập nhật", "n hide-m"), h("th", {}, "Cần xử lý")),
+    shown.map((e) => h("tr", { class: "row", onclick: () => select(e.dir) },
+      h("td", { class: "t" }, h("a", { href: "#" + e.dir, onclick: (ev) => { ev.preventDefault(); ev.stopPropagation(); select(e.dir); } }, e.title || e.dir),
+        h("span", { class: "d" }, e.dir)),
+      h("td", {}, badge(e.status)),
+      h("td", { class: "n hide-m" }, e.scenes), h("td", { class: "n hide-m" }, e.shorts),
+      h("td", { class: "n" }, fmt(e.est)), h("td", { class: "n hide-m" }, ago(e.mtime)),
+      h("td", {}, h("div", { class: "flags" },
+        e.todo ? h("span", { class: "badge b-warn" }, e.todo + " TODO") : null,
+        e.voice === "stale" ? h("span", { class: "badge b-warn" }, "giọng cũ") : null,
+        resumeOf(e.dir).length ? h("span", { class: "badge b-warn", title: "Claude bị ngắt giữa chừng — mở tập để tiếp tục" }, "↻ dở dang") : null))))));
+  if (!rows.length) return h("div", { class: "empty" }, "Không có tập nào khớp bộ lọc.");
+  // nút trang: đầu, cuối và vài trang quanh trang hiện tại
+  const nums = [...new Set([1, LIST.page - 1, LIST.page, LIST.page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+  const go = (n) => { LIST.page = n; renderList(); };
+  const pager = h("div", { class: "pager" },
+    h("span", {}, (LIST.page - 1) * LIST.per + 1, "–", Math.min(rows.length, LIST.page * LIST.per), " / ", rows.length, " tập"),
+    h("span", { class: "grow" }),
+    h("select", { onchange: (ev) => { LIST.per = +ev.target.value; LIST.page = 1; saveList(); renderList(); } },
+      [10, 20, 50, 100].map((n) => h("option", { value: n, selected: n === LIST.per }, n + " / trang"))),
+    h("button", { class: "btn sm", disabled: LIST.page <= 1, onclick: () => go(LIST.page - 1) }, "‹"),
+    nums.flatMap((n, i) => [i && n - nums[i - 1] > 1 ? h("span", {}, "…") : null,
+      h("button", { class: "btn sm" + (n === LIST.page ? " on" : ""), onclick: () => go(n) }, n)]),
+    h("button", { class: "btn sm", disabled: LIST.page >= pages, onclick: () => go(LIST.page + 1) }, "›"));
+  return h("div", {}, table, pager);
 }
 async function select(dir, keepTab) {
   if (dir !== CUR && dirty && !confirm("Kịch bản đang sửa chưa lưu. Bỏ thay đổi?")) return;
   CUR = dir; dirty = false; VIEW = "episode";
   if (!keepTab) { tab = "script"; viewerScene = null; }
   history.replaceState(null, "", "#" + dir);
-  renderSide();
+  renderNav();
+  $("main").scrollTop = 0;
   await loadDetail();
 }
 async function loadDetail(keepEdits) {
-  if (!CUR) return renderWelcome();
+  if (!CUR) return showList();
   try { D = await api("/api/episode/" + encodeURIComponent(CUR)); }
-  catch (e) { CUR = null; toast(e.message, true); return renderWelcome(); }
+  catch (e) { CUR = null; toast(e.message, true); return showList(); }
   if (!keepEdits || !dirty) { S = structuredClone(D.script); dirty = false; }
   renderMain();
 }
@@ -415,7 +502,7 @@ async function loadDetail(keepEdits) {
 function renderWelcome() {
   $("#main").replaceChildren(h("div", { class: "card welcome" },
     h("h1", {}, "Chào bạn 👋"),
-    h("p", { class: "sub" }, "Chọn một tập ở cột trái, hoặc bắt đầu từ đây. Quy trình mỗi tập:"),
+    h("p", { class: "sub" }, "Chưa có tập nào — bắt đầu từ đây. Quy trình mỗi tập:"),
     h("ol", {},
       h("li", {}, h("b", {}, "Chọn chủ đề"), " — vào ", h("b", {}, "💡 Ý tưởng chủ đề"), ", bấm đề xuất: Claude đưa ra 10 chủ đề có chấm điểm, bạn chọn 1 để viết nháp. Muốn làm trên claude.ai (web, điện thoại) thì bấm ", h("b", {}, "📋 Làm trên claude.ai"), ": chép prompt, dán kết quả về."),
       h("li", {}, h("b", {}, "Viết nháp"), " — chọn chủ đề ở bước trên, hoặc bấm ", h("b", {}, "✦ Claude viết nháp kịch bản"), " (Claude nghiên cứu, viết 3 kịch bản có nguồn)."),
@@ -435,6 +522,7 @@ function renderMain() {
     .map(([k, l]) => h("button", { class: "tab" + (tab === k ? " on" : ""), onclick: () => { tab = k; renderMain(); } }, l)));
   const body = { script: renderScript, media: renderMedia, viewer: renderViewer, notes: renderNotes }[tab]();
   $("#main").replaceChildren(
+    h("div", { class: "crumb" }, h("a", { href: "#episodes", onclick: (ev) => { ev.preventDefault(); showList(); } }, "← Các tập")),
     h("h1", {}, S.title || sm.dir),
     h("div", { class: "sub" }, sm.dir, " · ", sm.scenes, " cảnh · ", sm.shorts, " Shorts · lời đọc ≈ ", fmt(sm.est),
       D.cost && D.cost.runs ? h("span", { title: costTitle(D.cost) }, " · 💰 ", usd(D.cost.cost_usd), " cho tập này") : null,
@@ -796,7 +884,7 @@ async function showIdeas() {
   if (VIEW !== "ideas" && dirty && !confirm("Kịch bản đang sửa chưa lưu. Bỏ thay đổi?")) return;
   VIEW = "ideas"; CUR = null; dirty = false;
   history.replaceState(null, "", "#ideas");
-  renderSide();
+  renderNav();
   await loadIdeas();
 }
 async function loadIdeas() {
@@ -911,7 +999,7 @@ async function pickTopics(list) {
     r.jobs.forEach((j, i) => startedJob(j, i === 0));
     r.errors.forEach((m) => toast("✗ " + m, true));
     list.forEach((t) => PICKED.delete(t.id));
-    if (r.jobs.length) toast("Đang viết nháp — tập nháp sẽ hiện ở cột trái");
+    if (r.jobs.length) toast("Đang viết nháp — tập nháp sẽ hiện trong 🎬 Các tập");
     await loadIdeas();
   } catch (e) { toast(e.message, true); }
 }
@@ -930,7 +1018,7 @@ async function showCosts() {
   if (VIEW !== "costs" && dirty && !confirm("Kịch bản đang sửa chưa lưu. Bỏ thay đổi?")) return;
   VIEW = "costs"; CUR = null; dirty = false;
   history.replaceState(null, "", "#costs");
-  renderSide();
+  renderNav();
   await loadCosts();
 }
 async function loadCosts() {
@@ -1124,7 +1212,7 @@ async function applyJobs(d) {
   renderJobBar();
   const finished = JOBS.filter((j) => !j.running && before.has(j.id) && before.get(j.id).running);
   finished.forEach(jobDone);
-  if (!finished.length && (fresh.length || resumeWas !== JSON.stringify(RESUME))) { renderSide(); refreshButtons(); }
+  if (!finished.length && (fresh.length || resumeWas !== JSON.stringify(RESUME))) { renderNav(); refreshButtons(); }
 }
 // việc vừa bấm chạy: thêm vào danh sách ngay (để còn nhận ra lúc nó xong) và mở nhật ký của nó
 function startedJob(j, show = true) {
@@ -1193,7 +1281,7 @@ function renderJobBar() {
   $("#logCost").textContent = !c ? "" : c.final ? " · 💰 " + money(c.cost_usd) : c.total_tokens ? " · " + tok(c.total_tokens) : "";
   $("#resumeBtn").style.display = job && !job.running && job.code !== 0 && (RESUME.entries || {})[job.resume_key] ? "" : "none";
 }
-function refreshButtons() { if (VIEW === "ideas") { if (IDEAS) renderIdeas(); } else if (VIEW === "costs") { if (COSTS) renderCosts(); } else if (D && CUR) renderMain(); }
+function refreshButtons() { if (VIEW === "list") renderList(); else if (VIEW === "ideas") { if (IDEAS) renderIdeas(); } else if (VIEW === "costs") { if (COSTS) renderCosts(); } else if (D && CUR) renderMain(); }
 async function stopJob() {
   const job = shownJob();
   if (!job || !confirm("Dừng việc “" + job.label + "”?")) return;
@@ -1213,7 +1301,7 @@ window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault()
   const want = decodeURIComponent(location.hash.slice(1));
   if (want === "ideas") showIdeas();
   else if (want === "costs") showCosts();
-  else if (want && EPS.some((e) => e.dir === want)) select(want); else if (EPS.length) select(EPS[0].dir); else renderWelcome();
+  else if (want && EPS.some((e) => e.dir === want)) select(want); else showList();
 })();
 </script>
 </body>
