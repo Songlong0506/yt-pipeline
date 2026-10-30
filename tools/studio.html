@@ -203,8 +203,6 @@ code { font-family: "JBM", monospace; font-size: 12.5px; background: var(--panel
 .gen .txt { flex: 1 1 260px; }
 .gen input { flex: 1 1 220px; width: auto; }
 .topic { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 16px; margin-bottom: 12px; }
-.topic.chosen { border-color: var(--acc2); }
-.topic.dismissed { opacity: .55; }
 .ring { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; position: relative;
   background: conic-gradient(var(--c) calc(var(--v) * 1%), var(--panel2) 0); }
 .ring::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--panel); }
@@ -828,7 +826,6 @@ function renderIdeas() {
 
   const weights = Object.values(crit).map((c) => c.label + " " + c.weight + "%").join(" · ");
   const card = (t, i) => {
-    const st = t.state || "new";
     const bars = h("div", { class: "bars" }, Object.entries(crit).map(([k, c]) => {
       const v = (t.scores || {})[k] ?? 0;
       return h("div", { title: c.help + " (trọng số " + c.weight + "%)" },
@@ -836,17 +833,15 @@ function renderIdeas() {
         h("div", { class: "bar-t" }, h("i", { style: `width:${v * 10}%` })));
     }));
     const row = (k, v) => v ? [h("dt", {}, k), h("dd", {}, v)] : [];
-    const acts = st === "new" ? [
+    const acts = [
       h("label", { class: "chk", title: "Tick nhiều chủ đề rồi bấm “Viết nháp song song” ở đầu danh sách" },
         h("input", { type: "checkbox", checked: PICKED.has(t.id), onchange: (e) => { e.target.checked ? PICKED.add(t.id) : PICKED.delete(t.id); renderIdeas(); } }),
         "Chọn nhiều"),
       h("button", { class: "btn claude", disabled: !!whyPick, title: whyPick, onclick: () => pickTopics([t]) }, "✦ Chọn chủ đề này — viết nháp"),
       h("button", { class: "btn sm", title: "Viết nháp trên claude.ai rồi dán kịch bản về đây",
         onclick: () => handoffDialog("script", { topic: t.id, title: t.title }) }, "📋 Viết trên claude.ai"),
-      h("button", { class: "btn ghost sm", onclick: () => dismissTopic(t) }, "Bỏ qua, đừng đề xuất lại")]
-      : st === "chosen" ? [h("span", { class: "badge st-approved" }, "✓ Đã chọn — tập nháp sẽ hiện ở cột trái")]
-      : [h("span", { class: "badge st-draft" }, "Đã bỏ qua")];
-    return h("div", { class: "card topic " + st + (PICKED.has(t.id) ? " picked" : "") },
+      h("button", { class: "btn ghost sm", onclick: () => dismissTopic(t) }, "Bỏ qua, đừng đề xuất lại")];
+    return h("div", { class: "card topic" + (PICKED.has(t.id) ? " picked" : "") },
       h("div", {}, h("div", { class: "ring", style: `--v:${t.total};--c:${scoreColor(t.total)}`, title: "Điểm tổng /100" }, h("b", {}, t.total)),
         h("div", { class: "rank" }, "#" + (i + 1))),
       h("div", {},
@@ -865,6 +860,10 @@ function renderIdeas() {
         h("div", { class: "acts", style: "margin-top:10px" }, acts)));
   };
 
+  // chủ đề đã chọn/bỏ qua chỉ hiện ở mục lịch sử bên dưới; giữ số hạng gốc để biết nó từng đứng thứ mấy
+  const open = topics.map((t, i) => ({ t, i })).filter(({ t }) => (t.state || "new") === "new");
+  const done = topics.length - open.length;
+
   const histList = (list, kind) => list.length ? h("div", { class: "card hist" }, [...list].reverse().map((t) =>
     h("div", {}, h("span", { class: "t" }, t.title), h("span", { class: "sub" }, when(t.at)),
       h("button", { class: "btn ghost sm", title: "Gỡ khỏi lịch sử để chủ đề này có thể được đề xuất lại",
@@ -876,8 +875,11 @@ function renderIdeas() {
     h("div", { class: "sub" }, sug.generated ? "Đề xuất lúc " + when(sug.generated) + (sug.note ? " · " + sug.note : "") : "Chưa có đề xuất nào."),
     ...resumeCards(null),
     h("div", { style: "margin:16px 0" }, gen),
-    ...(topics.length ? [h("div", { class: "sec-h" }, h("h3", {}, "Xếp hạng (", topics.filter((t) => t.state === "new").length, " chưa chọn)"),
-      h("span", { class: "sub" }, "Điểm /100 = " + weights)), pickBar(topics, whyPick), ...topics.map(card)]
+    ...(topics.length ? [h("div", { class: "sec-h" }, h("h3", {}, "Xếp hạng (", open.length, " chưa chọn)"),
+      h("span", { class: "sub" }, "Điểm /100 = " + weights)), pickBar(topics, whyPick),
+      ...open.map(({ t, i }) => card(t, i)),
+      open.length ? null : h("div", { class: "empty" }, "Đã xử lý hết " + topics.length + " chủ đề — bấm “✦ Đề xuất lại” để có danh sách mới."),
+      done ? h("div", { class: "sub", style: "margin-top:6px" }, done + " chủ đề đã chọn hoặc bỏ qua được chuyển xuống mục bên dưới.") : null].filter(Boolean)
       : [h("div", { class: "empty" }, "Bấm “✦ Đề xuất 10 chủ đề” để bắt đầu.")]),
     h("div", { class: "sec-h" }, h("h3", {}, "Đã chọn (", hist.chosen.length, ")"), h("span", { class: "sub" }, "Không đề xuất lại. Viết nháp lỗi thì bấm Khôi phục.")),
     histList(hist.chosen, "chosen"),
@@ -909,6 +911,7 @@ async function pickTopics(list) {
     r.jobs.forEach((j, i) => startedJob(j, i === 0));
     r.errors.forEach((m) => toast("✗ " + m, true));
     list.forEach((t) => PICKED.delete(t.id));
+    if (r.jobs.length) toast("Đang viết nháp — tập nháp sẽ hiện ở cột trái");
     await loadIdeas();
   } catch (e) { toast(e.message, true); }
 }
