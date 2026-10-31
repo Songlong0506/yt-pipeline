@@ -61,6 +61,9 @@ Người viết cảnh dễ "thấy cái mình định vẽ". Giao việc soát 
 1. `python tools/check.py <tập>` → hết lỗi.
 2. `python tools/render.py <tập>` (thêm `--preview` nếu được yêu cầu). Cảnh không đổi sẽ dùng lại cache.
    Lỗi JavaScript/thiếu file sẽ dừng render kèm tên cảnh và thời điểm → sửa rồi chạy lại.
+   **Chạy render ở tiền cảnh** (timeout 600000), **không** `run_in_background`, không hẹn giờ thức dậy:
+   Xưởng video chạy Claude ở chế độ `-p`, kết thúc lượt là tiến trình thoát và giết luôn render đang chạy nền.
+   Hết 10 phút mà chưa xong → chạy lại đúng lệnh đó; các đoạn đã render được dùng lại từ cache.
 3. `python tools/snap.py <tập> --video output/<slug>.mp4 --n 24` và với từng `output/<slug>-short-<id>.mp4`
    → mở ảnh kiểm tra bản cuối (có hình ở mọi đoạn, không khung đen, phụ đề Shorts đúng chỗ, không cảnh nào lệch).
 4. Đọc các cảnh báo về độ dài (Shorts > mục tiêu, chương < 10s) và xử lý nếu hợp lý.

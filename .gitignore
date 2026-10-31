@@ -1,6 +1,5 @@
-# kết quả trung gian và video (nặng) — không đưa lên git
-episodes/*/build/
-episodes/*/output/
+# các tập video — chỉ giữ cục bộ, không đưa lên git
+episodes/
 
 # bí mật
 .env

@@ -3,12 +3,12 @@
 # =====================================================================
 
 channel:
-  name: "Code → Pixel"            # tên kênh (tạm) — đổi thành tên thật
+  name: "Mở Hộp Đen"
   niche: "Giải thích công nghệ, AI và lập trình bằng hoạt hình, tiếng Việt"
   audience: "Lập trình viên, sinh viên IT và người đi làm muốn hiểu AI/công nghệ một cách thực tế"
   language: vi
   voice_persona: "Xưng 'mình', gọi người xem là 'bạn'. Thân thiện, rõ ràng, không giật tít, có ví dụ thực tế."
-  watermark: "Code → Pixel"       # chữ mờ góc trái video ngang; để "" nếu không muốn
+  watermark: ""                    # chữ mờ góc trái video ngang; để "" nếu không muốn
 
 # Lịch ra video (giờ Việt Nam)
 schedule:
@@ -46,6 +46,12 @@ voice:
   # command   : tự cắm bất kỳ TTS nào bằng một dòng lệnh (xem 'command' bên dưới)
   backend: vieneu
   estimate_rate: 4.2              # số âm tiết/giây khi ước lượng (giọng đọc vừa phải)
+  # Từ điển phát âm cho TTS: từ tiếng Anh → cách đọc kiểu Việt. Chỉ đổi tiếng, phụ đề vẫn giữ chữ gốc.
+  # Khoá viết thường khớp cả chữ hoa ("agent" ↔ "Agent"); khoá có chữ hoa khớp đúng ("AI" ≠ "ai").
+  # Tập nào cần thêm/đổi thì ghi "pronounce": { … } trong script.json của tập đó.
+  pronounce:
+    AI: "ây ai"
+    agent: "ây giần"
 
   vieneu:
     # Python của bản VieNeu-TTS cài riêng (có sẵn torch + GPU). Để trống = import vieneu trong Python của repo này.

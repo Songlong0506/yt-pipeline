@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--
+  Ảnh nhận diện kênh: avatar 800×800 và ảnh bìa (banner) 2560×1440.
+  Render bằng: python tools/brand.py  (lấy tên kênh trong channel.yaml, hoặc --name "…").
+  Dữ liệu: window.__BRAND = { mode: "avatar" | "banner", name, tagline, schedule, colors }.
+  Banner: chữ quan trọng nằm trong vùng an toàn 1546×423 ở giữa (hiện trên mọi thiết bị).
+-->
+<link rel="stylesheet" href="base.css">
+<style>
+  html, body { width: 100%; height: 100%; }
+  body { position: relative; background: var(--bg); }
+  .bgfx { position: absolute; inset: 0; overflow: hidden; }
+  .bgfx .grid { position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.04) 2px, transparent 2px),
+                      linear-gradient(90deg, rgba(255,255,255,.04) 2px, transparent 2px); }
+  .bgfx .glow { position: absolute; border-radius: 50%; filter: blur(80px); }
+
+  /* ---- dấu hiệu: con mắt + ngoặc code, con ngươi là nút play ---- */
+  .logo { display: block; overflow: visible; }
+  .logo .lid { fill: var(--surface); stroke: var(--ink); stroke-linejoin: round; }
+  .logo .br  { fill: none; stroke: var(--acc2); stroke-linecap: round; stroke-linejoin: round; }
+  .logo .iris { fill: var(--acc); }
+  .logo .play { fill: var(--bg); }
+  .logo .lidb { fill: color-mix(in srgb, var(--surface2) 78%, var(--acc)); stroke: var(--ink); stroke-width: 7; stroke-linejoin: round; }
+  .logo .face { stroke: var(--ink); stroke-width: 7; stroke-linejoin: round; }
+  .logo .face.l { fill: #1c2130; }
+  .logo .face.r { fill: #0b0d12; }
+  .logo .code path { fill: none; stroke: var(--acc2); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---- logo rời, nền trong suốt ---- */
+  body.logo { background: transparent; }
+  body.logo .bgfx { display: none; }
+  .lg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .lg .logo { width: 92%; }
+
+  /* ---- avatar ---- */
+  body.avatar .grid { background-size: 80px 80px; }
+  .av { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .av .logo { width: 74%; }
+
+  /* ---- banner ---- */
+  body.banner .grid { background-size: 96px 96px; }
+  .safe { position: absolute; left: 507px; top: 508px; width: 1546px; height: 423px;
+    display: flex; align-items: center; justify-content: center; gap: 64px; padding: 0 40px; }
+  .safe .logo { width: 330px; flex: none; }
+  .safe svg.logo[viewBox="0 0 300 300"] { width: 400px; }
+  .txt { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .name { font-size: 128px; font-weight: 900; letter-spacing: -.03em; line-height: 1.12; color: var(--ink); white-space: nowrap; }
+  .name em { font-style: normal; color: var(--acc); }
+  .tag { font-size: 46px; font-weight: 600; color: var(--dim); line-height: 1.3; text-wrap: balance; }
+  .sched { display: flex; gap: 16px; margin-top: 8px; }
+  .chip2 { font-family: var(--mono); font-size: 30px; font-weight: 600; padding: 8px 22px; border-radius: 999px;
+    border: 3px solid color-mix(in srgb, var(--acc2) 60%, transparent); color: var(--acc2); }
+  .deco { position: absolute; font-family: var(--mono); font-size: 34px; color: rgba(255,255,255,.10); white-space: pre; line-height: 1.5; }
+  .node { position: absolute; width: 22px; height: 22px; border-radius: 50%; }
+  svg.wires { position: absolute; inset: 0; }
+  svg.wires path { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 3; }
+</style>
+</head>
+<body>
+<div class="bgfx"><div class="grid"></div><div class="glow g1"></div><div class="glow g2"></div></div>
+<div id="root"></div>
+<script>
+  const B = window.__BRAND || { mode: new URLSearchParams(location.search).get('mode') || 'banner',
+    name: 'Nhìn *Là Hiểu*', tagline: 'AI & lập trình, giải thích bằng hoạt hình', schedule: ['T2 · T4 · T6', '19:00'] };
+  for (const [k, v] of Object.entries(B.colors || {})) document.documentElement.style.setProperty('--' + k, v);
+  document.body.className = B.mode;
+  const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const name = esc(B.name || '').replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
+  // con mắt hình hạnh nhân giữa hai dấu ngoặc < >, con ngươi cam có nút play
+  const MARK = `<svg class="logo" viewBox="0 0 300 180">
+    <path class="br" stroke-width="16" d="M46 52 L12 90 L46 128"/>
+    <path class="br" stroke-width="16" d="M254 52 L288 90 L254 128"/>
+    <path class="lid" stroke-width="13" d="M66 90 Q150 6 234 90 Q150 174 66 90 Z"/>
+    <circle class="iris" cx="150" cy="90" r="44"/>
+    <path class="play" d="M136 68 L172 90 L136 112 Z" stroke="var(--bg)" stroke-width="6" stroke-linejoin="round"/>
+  </svg>`;
+
+  // hộp đen (isometric) mở nắp, ánh sáng cam và </> thoát ra từ bên trong
+  const BOX = `<svg class="logo" viewBox="0 0 300 300">
+    <defs>
+      <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="var(--acc)" stop-opacity=".55"/>
+        <stop offset="1" stop-color="var(--acc)" stop-opacity="0"/>
+      </linearGradient>
+      <radialGradient id="hole" cx=".5" cy=".5" r=".6">
+        <stop offset="0" stop-color="#ffd2a1"/>
+        <stop offset="1" stop-color="var(--acc)"/>
+      </radialGradient>
+    </defs>
+    <path d="M80 170 L150 130 L220 170 L268 8 L32 8 Z" fill="url(#beam)"/>
+    <path class="lidb" d="M150 130 L220 170 L246 96 L176 56 Z"/>
+    <path class="face l" d="M80 170 L150 210 L150 290 L80 250 Z"/>
+    <path class="face r" d="M150 210 L220 170 L220 250 L150 290 Z"/>
+    <path d="M80 170 L150 130 L220 170 L150 210 Z" fill="url(#hole)" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round"/>
+    <g class="code" transform="translate(124 86) scale(.9)">
+      <path d="M-30 -20 L-50 0 L-30 20"/><path d="M30 -20 L50 0 L30 20"/><path d="M8 -26 L-8 26"/>
+    </g>
+    <rect class="px" x="60" y="44" width="13" height="13" fill="var(--acc3)"/>
+    <rect class="px" x="200" y="22" width="10" height="10" fill="var(--acc2)"/>
+    <rect class="px" x="84" y="122" width="9" height="9" fill="#ffd2a1"/>
+  </svg>`;
+  const LOGO = B.logo === 'eye' ? MARK : BOX;
+
+  const g1 = document.querySelector('.g1'), g2 = document.querySelector('.g2');
+  const root = document.getElementById('root');
+  if (B.mode === 'avatar') {
+    Object.assign(g1.style, { left: '10%', top: '12%', width: '80%', height: '76%', background: 'color-mix(in srgb, var(--acc) 22%, transparent)' });
+    Object.assign(g2.style, { left: '30%', top: '45%', width: '60%', height: '50%', background: 'color-mix(in srgb, var(--acc2) 16%, transparent)' });
+    root.innerHTML = `<div class="av">${LOGO}</div>`;
+  } else if (B.mode === 'logo') {
+    document.documentElement.style.background = 'transparent';
+    root.innerHTML = `<div class="lg">${LOGO}</div>`;
+  } else {
+    Object.assign(g1.style, { left: '22%', top: '30%', width: '900px', height: '700px', background: 'color-mix(in srgb, var(--acc) 16%, transparent)' });
+    Object.assign(g2.style, { left: '55%', top: '38%', width: '1000px', height: '520px', background: 'color-mix(in srgb, var(--acc3) 12%, transparent)' });
+    const sched = (B.schedule || []).map((s) => `<span class="chip2">${esc(s)}</span>`).join('');
+    root.innerHTML = `
+      <svg class="wires" viewBox="0 0 2560 1440">
+        <path d="M0 610 C220 610 260 780 470 780"/><path d="M0 860 C180 860 300 700 470 700"/>
+        <path d="M2560 640 C2340 640 2300 820 2090 820"/><path d="M2560 900 C2400 900 2260 720 2090 700"/>
+      </svg>
+      <div class="node" style="left:459px;top:769px;background:var(--acc2)"></div>
+      <div class="node" style="left:459px;top:689px;background:var(--acc3)"></div>
+      <div class="node" style="left:2079px;top:809px;background:var(--acc)"></div>
+      <div class="node" style="left:2079px;top:689px;background:var(--acc2)"></div>
+      <div class="deco" style="left:90px;top:470px">token → vector\nquery(k=5)</div>
+      <div class="deco" style="left:120px;top:930px">{ "ctx": 128000 }</div>
+      <div class="deco" style="left:2130px;top:480px">agent.run()\n// step 3/5</div>
+      <div class="deco" style="left:2150px;top:950px">int4 · 8B</div>
+      <div class="safe">${LOGO}
+        <div class="txt">
+          <div class="name">${name}</div>
+          <div class="tag">${esc(B.tagline || '')}</div>
+          <div class="sched">${sched}</div>
+        </div>
+      </div>`;
+  }
+  document.fonts.ready.then(() => {
+    // co chữ tên nếu dài quá vùng an toàn (đo sau khi font đã tải)
+    const el = document.querySelector('.name');
+    if (el) {
+      const max = 1546 - 80 - 330 - 64;
+      let fs = 128;
+      while (el.scrollWidth > max && fs > 70) { fs -= 4; el.style.fontSize = fs + 'px'; }
+    }
+    window.__BRAND_READY = true;
+  });
+</script>
+</body>
+</html>

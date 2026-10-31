@@ -369,7 +369,10 @@ def claude_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str],
     exe = claude_bin()
     if not exe:
         raise ValueError(CLAUDE_MISSING)
-    base = [exe, "-p", "--permission-mode", "acceptEdits", "--output-format", "stream-json", "--verbose"]
+    # Ở chế độ -p, hết lượt là tiến trình thoát: việc chạy nền/hẹn giờ thức dậy sẽ bị giết giữa chừng.
+    # --disallowedTools nhận nhiều giá trị nên phải đứng trước một cờ khác, không thì nuốt mất lời nhắn.
+    base = [exe, "--disallowedTools", "ScheduleWakeup", "-p", "--permission-mode", "acceptEdits",
+            "--output-format", "stream-json", "--verbose"]
     if action == "claude_draft":
         n = int(opts.get("n") or 3)
         return f"Claude viết nháp {n} kịch bản", base + [f"/draft-scripts {max(1, min(n, 6))}"], None

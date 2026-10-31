@@ -232,6 +232,23 @@ def make_backend(name: str, channel: dict) -> Backend:
 
 
 # ===================================================================== tiện ích
+def pronounce_map(channel: dict, ep: Episode) -> dict[str, str]:
+    """voice.pronounce trong channel.yaml, ghi đè bởi "pronounce" trong script.json của tập."""
+    lex = dict(channel["voice"].get("pronounce") or {})
+    lex.update(ep.script.get("pronounce") or {})
+    return {str(k): str(v) for k, v in lex.items() if k and v}
+
+
+def apply_pronounce(text: str, lex: dict[str, str]) -> str:
+    """Thay cả từ theo từ điển phát âm — chỉ cho chữ gửi TTS, phụ đề vẫn giữ chữ gốc.
+    Khoá viết thường khớp mọi kiểu hoa/thường ("agent" khớp "Agent"); khoá có chữ hoa khớp đúng
+    nguyên văn ("AI" không khớp từ tiếng Việt "ai")."""
+    for k in sorted(lex, key=len, reverse=True):
+        flags = re.IGNORECASE if k == k.lower() else 0
+        text = re.sub(rf"(?<!\w){re.escape(k)}(?!\w)", lex[k], text, flags=flags)
+    return text
+
+
 def split_sentences(text: str, max_chars: int) -> list[str]:
     sents = re.split(r"(?<=[.!?…])\s+", text.strip())
     out, cur = [], ""
@@ -466,6 +483,7 @@ def main() -> None:
             die("Thiếu file thu âm cho: " + ", ".join(missing) + f"\nXem danh sách cần thu: {sheet}")
 
     ep.audio_dir.mkdir(parents=True, exist_ok=True)
+    lex = pronounce_map(channel, ep) if backend_name not in ("estimate", "recorded") else {}
     timing = {"backend": backend_name, "fps": fps, "script_hash": ep.narration_hash(), "items": {}}
     total = 0.0
     for item_id, text in items:
@@ -474,13 +492,14 @@ def main() -> None:
             warn(f"{item_id}: lời đọc trống")
         wav = ep.audio_dir / f"{item_id}.wav"
         meta_p = ep.audio_dir / f"{item_id}.json"
-        key = backend.key(item_id, clean, ep)
+        spoken = apply_pronounce(clean, lex)
+        key = backend.key(item_id, spoken, ep)
         meta = read_json(meta_p, {})
         if wav.exists() and meta.get("key") == key and not args.force:
             info(f"{item_id}: dùng lại (không đổi)")
         else:
             raw = ep.audio_dir / f"{item_id}_raw.tmp"
-            src = backend.synth(item_id, clean or "…", raw, ep)
+            src = backend.synth(item_id, spoken or "…", raw, ep)
             normalize_audio(src, wav, trim=backend.trim)
             if src.parent == ep.audio_dir and src != wav:
                 src.unlink(missing_ok=True)

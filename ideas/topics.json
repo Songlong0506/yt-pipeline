@@ -6,7 +6,85 @@
       "angle": "Giải thích bằng bài toán N×M: trước đây mỗi app phải tự viết kết nối tới từng công cụ; MCP biến nó thành N+M nhờ một chuẩn chung. Tập trung vào mô hình client–server và vì sao nó tiết kiệm công.",
       "total": 83,
       "at": "2026-10-25T14:34:50"
+    },
+    {
+      "title": "Vì sao đội nhiều AI agent hay 'vỡ' — và cách giữ cho nó tỉnh",
+      "question": "Ghép nhiều agent lại mà càng chạy càng loạn, lỗi nằm ở đâu?",
+      "angle": "Chỉ ra thủ phạm thật: ngữ cảnh (context) chứ không phải câu lệnh. Mô tả các kiểu hỏng cụ thể — nhiễm độc ngữ cảnh, quá nhiều công cụ, 'lạc ở giữa' — và vì sao thêm agent lại nhân lỗi lên.",
+      "total": 80,
+      "at": "2026-10-25T22:45:00"
+    },
+    {
+      "title": "Chạy LLM ngay trên máy mình: model lượng tử hoá dễ hiểu",
+      "question": "Máy mình RAM bao nhiêu thì chạy được model nào, và 'Q4' nghĩa là gì?",
+      "angle": "Không review công cụ. Giải thích vì sao model 'co' lại được: từ 16-bit xuống 4-bit mất gì, giữ gì, và quy tắc ngón tay cái 0,6 GB mỗi tỉ tham số để tự tính model có vừa RAM không.",
+      "total": 78,
+      "at": "2026-10-25T22:45:00"
+    },
+    {
+      "title": "Token là gì — và vì sao AI 'quên' giữa cuộc trò chuyện",
+      "question": "Vì sao AI tính tiền theo token, và vì sao nó nhớ đầu đuôi mà quên khúc giữa?",
+      "angle": "Gộp hai thứ người xem hay nhầm: token (đơn vị tính tiền) và cửa sổ ngữ cảnh (giới hạn một lần gọi). Giải thích vì sao to hơn không có nghĩa là nhớ tốt hơn.",
+      "total": 78,
+      "at": "2026-10-25T22:45:00"
+    },
+    {
+      "title": "Vì sao AI tự tin mà vẫn bịa — và cách bắt nó nói 'không biết'",
+      "question": "Tại sao model trả lời sai một cách chắc nịch thay vì thừa nhận không biết?",
+      "angle": "Khác tập RAG (bịa về tài liệu riêng): tập này nói vì sao bản thân model đoán bừa. Ví von với thi trắc nghiệm: đoán còn được điểm, bỏ trống thì không — nên model học thói quen đoán. Kèm mẹo đặt câu hỏi để giảm bịa.",
+      "total": 84,
+      "at": "2026-10-27T19:22:11"
+    },
+    {
+      "title": "RAG hay fine-tune: khi nào dùng cái nào (không bịa)",
+      "question": "Muốn AI dùng dữ liệu riêng của mình thì nên RAG hay huấn luyện lại?",
+      "angle": "Khác tập 'RAG là gì' (chỉ giải thích RAG): tập này là CÂY QUYẾT ĐỊNH. Quy tắc một câu: RAG khi cần đổi KIẾN THỨC (dữ kiện thay đổi, cần trích nguồn); fine-tune khi cần đổi HÀNH VI (giọng, định dạng). Và vì sao thường dùng cả hai.",
+      "total": 76,
+      "at": "2026-10-28T20:43:09"
+    },
+    {
+      "title": "Context engineering: kỹ năng thay thế prompt engineering 2026",
+      "question": "'Context engineering' là gì, khác gì với việc viết prompt khéo?",
+      "angle": "Phân biệt rành mạch: prompt = bạn hỏi gì (một lần); context = những gì AI đã biết trước khi trả lời (tài liệu, lịch sử, công cụ, hồ sơ). Vì sao agent hỏng ở quản lý ngữ cảnh chứ không phải ở câu chữ.",
+      "total": 75,
+      "at": "2026-10-28T22:25:07"
+    },
+    {
+      "title": "Embedding là gì — vì sao máy 'hiểu' nghĩa gần nhau",
+      "question": "Vì sao AI biết 'ô tô' và 'xe hơi' cùng nghĩa, dù khác chữ?",
+      "angle": "Không sa vào toán. Dựng 'bản đồ ý nghĩa': mỗi câu là một điểm, câu cùng nghĩa nằm gần nhau; cho thấy cách máy đo khoảng cách để tìm cái giống nhau, và giới hạn (gần về số chưa chắc đúng về nghĩa).",
+      "total": 80,
+      "at": "2026-10-30T18:50:39"
+    },
+    {
+      "title": "Index cơ sở dữ liệu: vì sao thêm một dòng mà nhanh gấp trăm lần",
+      "question": "Truy vấn chậm, thêm một 'index' là nhanh vọt — nó làm gì bên dưới?",
+      "angle": "Ẩn dụ cuốn danh bạ và mục lục sách: không index thì máy phải lật từng trang (quét toàn bảng); có index là tra thẳng. Giải thích B-tree bằng trò đoán số, và vì sao index cũng có giá (ghi chậm hơn, tốn chỗ).",
+      "total": 80,
+      "at": "2026-10-30T18:50:39"
+    },
+    {
+      "title": "Làm sao biết AI của bạn chạy đúng? Chuyện 'eval'",
+      "question": "Làm xong một tính năng AI rồi, làm sao đo được nó trả lời đúng hay sai — thay vì 'thử vài câu thấy ổn'?",
+      "angle": "Dạy cách nghĩ về đo lường: bộ câu hỏi mẫu + đáp án, chấm điểm tay một ít, rồi dùng 'LLM chấm bài' (LLM-as-judge) để chấm hàng loạt — và vì sao phải kiểm xem 'máy chấm' có khớp người chấm không. Rất thiếu bản tiếng Việt.",
+      "total": 80,
+      "at": "2026-10-31T09:57:34"
     }
   ],
-  "dismissed": []
+  "dismissed": [
+    {
+      "title": "Docker trong 5 phút: vì sao 'máy tôi chạy được' hết là cái cớ",
+      "question": "Container là gì, khác máy ảo ra sao, và vì sao nó dẹp được lỗi 'máy tôi chạy được mà'?",
+      "angle": "Không dạy câu lệnh. Giải thích bản chất: container đóng gói cả môi trường nên chạy ở đâu cũng giống nhau; so sánh thẳng với máy ảo để thấy vì sao nhẹ hơn.",
+      "total": 68,
+      "at": "2026-10-25T23:43:13"
+    },
+    {
+      "title": "Prompt caching: vì sao hỏi lại câu cũ thì rẻ và nhanh hơn",
+      "question": "Vì sao cùng một đoạn ngữ cảnh dài, lần gọi sau lại rẻ và nhanh hơn hẳn?",
+      "angle": "Mở nắp xem máy làm gì: phần ngữ cảnh đầu không đổi được 'ghi nhớ' sẵn nên lần sau khỏi tính lại. Giải thích vì sao phải đặt phần cố định lên đầu.",
+      "total": 68,
+      "at": "2026-10-25T23:43:39"
+    }
+  ]
 }
