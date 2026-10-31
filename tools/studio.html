@@ -293,7 +293,6 @@ main { min-width: 0; }
   <div class="grow"></div>
   <span class="badge st-draft" id="voiceChip" title="Đổi trong channel.yaml → voice.backend"></span>
   <button class="btn ghost" onclick="run('doctor')">Kiểm tra môi trường</button>
-  <button class="btn claude" onclick="draftDialog()">✦ Claude viết nháp kịch bản</button>
 </header>
 
 <main><div class="wrap" id="main"></div></main>
@@ -505,7 +504,7 @@ function renderWelcome() {
     h("p", { class: "sub" }, "Chưa có tập nào — bắt đầu từ đây. Quy trình mỗi tập:"),
     h("ol", {},
       h("li", {}, h("b", {}, "Chọn chủ đề"), " — vào ", h("b", {}, "💡 Ý tưởng chủ đề"), ", bấm đề xuất: Claude đưa ra 10 chủ đề có chấm điểm, bạn chọn 1 để viết nháp. Muốn làm trên claude.ai (web, điện thoại) thì bấm ", h("b", {}, "📋 Làm trên claude.ai"), ": chép prompt, dán kết quả về."),
-      h("li", {}, h("b", {}, "Viết nháp"), " — chọn chủ đề ở bước trên, hoặc bấm ", h("b", {}, "✦ Claude viết nháp kịch bản"), " (Claude nghiên cứu, viết 3 kịch bản có nguồn)."),
+      h("li", {}, h("b", {}, "Viết nháp"), " — chọn chủ đề ở bước trên (tick nhiều chủ đề để viết song song); Claude nghiên cứu nguồn rồi viết kịch bản nháp."),
       h("li", {}, h("b", {}, "Bạn duyệt"), " — đọc, sửa lời đọc, xem phần ", h("b", {}, "★ Góc nhìn thực tế"), " (Claude viết sẵn, bạn thay bằng trải nghiệm thật nếu có), rồi bấm ", h("b", {}, "Duyệt"), "."),
       h("li", {}, h("b", {}, "Dựng video"), " — bấm ", h("b", {}, "✦ Claude dựng video"), " (giọng đọc → cảnh hoạt hình → tự soát → render + Shorts + thumbnail)."),
       h("li", {}, h("b", {}, "Bạn xem"), " — tab ", h("b", {}, "Video & ảnh"), ". Cần sửa gì thì gõ vào ô ", h("b", {}, "Nhờ Claude"), "."),
@@ -1103,19 +1102,11 @@ async function runClaude(action, opts) {
   if (warn && !confirm(warn)) return false;
   return run(action, opts);
 }
-function draftDialog() {
-  modal("✦ Claude viết nháp kịch bản", [
-    h("p", { class: "sub" }, "Claude đọc ideas/backlog.md, đề xuất chủ đề, kiểm chứng nguồn rồi viết nháp kịch bản (status = Nháp). Không render, không đăng."),
-    h("label", { class: "f" }, h("span", {}, "Số kịch bản"), h("select", { id: "mN" }, [1, 2, 3, 4, 5, 6].map((n) => h("option", { value: n, selected: n === 3 }, n)))),
-    h("p", { class: "sub" }, "Hoặc ", h("a", { href: "#", onclick: (e) => { e.preventDefault(); e.target.closest(".modal").remove(); handoffDialog("script"); } },
-      "📋 viết 1 kịch bản trên claude.ai"), " rồi dán kết quả về.")],
-    "Bắt đầu", () => runClaude("claude_draft", { n: +$("#mN").value }));
-}
 function newDialog() {
   modal("Tập mới", [
     h("label", { class: "f" }, h("span", {}, "Tên ngắn (không dấu, vd rag-90s)"), h("input", { type: "text", id: "mSlug" })),
     h("label", { class: "f" }, h("span", {}, "Tiêu đề (tuỳ chọn)"), h("input", { type: "text", id: "mTitle" })),
-    h("p", { class: "sub" }, "Tạo khung tập trống để bạn tự viết. Muốn Claude viết giúp thì dùng nút ✦ Claude viết nháp.")],
+    h("p", { class: "sub" }, "Tạo khung tập trống để bạn tự viết. Muốn Claude viết giúp thì vào 💡 Ý tưởng chủ đề, chọn một chủ đề.")],
     "Tạo", async () => {
       try { const r = await api("/api/new", { slug: $("#mSlug").value, title: $("#mTitle").value }); await loadEpisodes(); select(r.dir); }
       catch (e) { toast(e.message, true); return false; }
