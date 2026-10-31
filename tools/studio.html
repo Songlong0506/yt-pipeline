@@ -80,7 +80,8 @@ nav.views button.sel { background: var(--acc-soft); color: var(--acc); }
 .st-chips button.on { border-color: var(--acc); background: var(--acc-soft); color: var(--acc); font-weight: 600; }
 table.eps tr.row { cursor: pointer; }
 table.eps tr.row:hover td { background: var(--panel2); }
-table.eps td.t { font-weight: 600; }
+table.eps td.t { font-weight: 600; min-width: 240px; }
+table.eps th { white-space: nowrap; }
 table.eps td.t .d { display: block; font-weight: 400; font-size: 12px; color: var(--dim); }
 table.eps th.sort { cursor: pointer; user-select: none; }
 table.eps th.sort:hover { color: var(--text); }
@@ -102,6 +103,7 @@ table.eps .flags { display: flex; gap: 4px; flex-wrap: wrap; }
 /* ---- vùng chính */
 main { grid-area: main; overflow: auto; padding: 22px 28px 40px; }
 .wrap { max-width: 1060px; margin: 0 auto; }
+.wrap.wide { max-width: 1480px; }
 h1 { font-size: 22px; margin: 0 0 4px; line-height: 1.3; }
 .sub { color: var(--dim); font-size: 13px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; box-shadow: var(--shadow); }
@@ -397,6 +399,7 @@ async function loadEpisodes() {
   if (VIEW === "list") renderList();
 }
 function renderNav() {
+  $("#main").classList.toggle("wide", VIEW === "list");
   $("#listEntry").classList.toggle("sel", VIEW === "list" || VIEW === "episode");
   $("#ideasEntry").classList.toggle("sel", VIEW === "ideas");
   $("#costsEntry").classList.toggle("sel", VIEW === "costs");
@@ -434,7 +437,7 @@ function renderList() {
     oninput: (ev) => { LIST.q = ev.target.value; LIST.page = 1; renderList(); } });
   $("#main").replaceChildren(
     h("div", { class: "list-h" },
-      h("div", {}, h("h1", {}, "Các tập"), h("div", { class: "sub" }, EPS.length + " tập · bấm vào một dòng để mở")),
+      h("div", {}, h("h1", {}, "Các tập"), h("div", { class: "sub" }, EPS.length + " tập · bấm vào một dòng để mở · chi phí tính từ trước tới nay (viết nháp nhiều tập một lúc thì chia đều)")),
       h("button", { class: "btn", onclick: newDialog }, "+ Tập mới")),
     h("div", { class: "filters" }, q,
       h("label", { class: "chk", title: "Còn TODO, giọng đọc cũ hoặc phiên Claude dở dang" },
@@ -444,7 +447,12 @@ function renderList() {
   if (focused) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
 }
 function epTable() {
-  const KEY = { dir: (e) => e.dir, title: (e) => fold(e.title || e.dir), status: (e) => STATUSES.indexOf(e.status), est: (e) => e.est, mtime: (e) => e.mtime };
+  // chi phí từng tập (từ trước tới nay) lấy từ sổ chi phí; viết nháp nhiều tập một lúc thì chia đều
+  const costOf = (e) => (COSTS && COSTS.all.episodes[e.dir]) || null;
+  const kindKeys = COSTS ? Object.keys(COSTS.kinds).filter((k) => k !== "local") : [];
+  const KEY = { dir: (e) => e.dir, title: (e) => fold(e.title || e.dir), status: (e) => STATUSES.indexOf(e.status), est: (e) => e.est, mtime: (e) => e.mtime,
+    cost: (e) => (costOf(e) || {}).cost_usd || 0, secs: (e) => (costOf(e) || {}).seconds || 0 };
+  kindKeys.forEach((k) => { KEY["k:" + k] = (e) => ((costOf(e) || {}).by_kind || {})[k] || 0; });
   const key = KEY[LIST.sort] || KEY.dir;
   const rows = filteredEps().sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * (LIST.desc ? -1 : 1); });
   const pages = Math.max(1, Math.ceil(rows.length / LIST.per));
@@ -455,13 +463,18 @@ function epTable() {
     label, LIST.sort === k ? (LIST.desc ? " ↓" : " ↑") : "");
   const table = h("div", { class: "card tblwrap" }, h("table", { class: "ct eps" },
     h("tr", {}, th("title", "Tập"), th("status", "Trạng thái"), h("th", { class: "n hide-m" }, "Cảnh"), h("th", { class: "n hide-m" }, "Shorts"),
-      th("est", "Lời đọc", "n"), th("mtime", "Cập nhật", "n hide-m"), h("th", {}, "Cần xử lý")),
+      th("est", "Lời đọc", "n"), th("mtime", "Cập nhật", "n hide-m"),
+      kindKeys.map((k) => th("k:" + k, COSTS.kinds[k], "n hide-m")), th("cost", "Chi phí", "n"), th("secs", "Thời gian", "n hide-m"),
+      h("th", {}, "Cần xử lý")),
     shown.map((e) => h("tr", { class: "row", onclick: () => select(e.dir) },
       h("td", { class: "t" }, h("a", { href: "#" + e.dir, onclick: (ev) => { ev.preventDefault(); ev.stopPropagation(); select(e.dir); } }, e.title || e.dir),
         h("span", { class: "d" }, e.dir)),
       h("td", {}, badge(e.status)),
       h("td", { class: "n hide-m" }, e.scenes), h("td", { class: "n hide-m" }, e.shorts),
       h("td", { class: "n" }, fmt(e.est)), h("td", { class: "n hide-m" }, ago(e.mtime)),
+      kindKeys.map((k) => { const v = ((costOf(e) || {}).by_kind || {})[k]; return h("td", { class: "n hide-m" }, v ? usd(v) : "—"); }),
+      h("td", { class: "n" }, costOf(e) && costOf(e).cost_usd ? h("b", {}, usd(costOf(e).cost_usd)) : "—"),
+      h("td", { class: "n hide-m" }, costOf(e) && costOf(e).seconds ? dur(costOf(e).seconds) : "—"),
       h("td", {}, h("div", { class: "flags" },
         e.todo ? h("span", { class: "badge b-warn" }, e.todo + " TODO") : null,
         e.voice === "stale" ? h("span", { class: "badge b-warn" }, "giọng cũ") : null,
@@ -1027,9 +1040,10 @@ async function loadCosts() {
   const m = COSTS.month.total.cost_usd;
   $("#costsN").replaceChildren(m ? h("span", { class: "badge st-draft cost-chip", title: "Tháng " + COST_MONTH }, usd(m)) : "");
   if (VIEW === "costs") renderCosts();
+  else if (VIEW === "list" && EPS.length) renderList();
 }
 function renderCosts() {
-  const C = COSTS, M = C.month, A = C.all, K = C.kinds, budget = C.settings.budget_month_usd;
+  const C = COSTS, M = C.month, A = C.all, budget = C.settings.budget_month_usd;
   const monthLabel = (ym) => { const [y, mo] = ym.split("-"); return "Tháng " + +mo + "/" + y; };
   const months = [...new Set([COST_MONTH, ...C.months])].sort().reverse();
   const sel = h("select", { style: "width:auto", onchange: (e) => { COST_MONTH = e.target.value; loadCosts(); } },
@@ -1055,16 +1069,6 @@ function renderCosts() {
     h("tr", {}, h("th", {}, "Loại việc"), h("th", { class: "n" }, "Số lần"), h("th", { class: "n" }, "Tổng"), h("th", { class: "n" }, "Trung bình / lần"), h("th", { class: "n" }, "Thời gian"), h("th", {})),
     kindRows)) : h("div", { class: "empty" }, "Tháng này chưa chạy việc nào.");
 
-  const titleOf = (dir) => (EPS.find((e) => e.dir === dir) || {}).title || dir;
-  const kindKeys = Object.keys(K).filter((k) => k !== "local");
-  const epRows = Object.entries(A.episodes).sort((a, b) => b[1].cost_usd - a[1].cost_usd).map(([dir, e]) => h("tr", {},
-    h("td", {}, EPS.some((x) => x.dir === dir) ? h("a", { href: "#" + dir, onclick: (ev) => { ev.preventDefault(); select(dir); } }, titleOf(dir)) : dir),
-    kindKeys.map((k) => h("td", { class: "n" }, e.by_kind[k] ? usd(e.by_kind[k]) : "—")),
-    h("td", { class: "n" }, h("b", {}, usd(e.cost_usd))), h("td", { class: "n" }, dur(e.seconds))));
-  const epTbl = epRows.length ? h("div", { class: "card tblwrap" }, h("table", { class: "ct" },
-    h("tr", {}, h("th", {}, "Tập"), kindKeys.map((k) => h("th", { class: "n" }, K[k])), h("th", { class: "n" }, "Tổng"), h("th", { class: "n" }, "Thời gian")),
-    epRows)) : h("div", { class: "empty" }, "Chưa có việc nào gắn với tập cụ thể.");
-
   const recent = C.recent.filter((r) => r.kind !== "local").slice(0, 25);
   const recTbl = recent.length ? h("div", { class: "card tblwrap" }, h("table", { class: "ct" },
     h("tr", {}, h("th", {}, "Lúc"), h("th", {}, "Việc"), h("th", { class: "n" }, "Chi phí"), h("th", { class: "n" }, "Token"), h("th", { class: "n" }, "Thời gian")),
@@ -1082,7 +1086,6 @@ function renderCosts() {
     h("div", { class: "tools", style: "margin-top:14px" }, sel, C.month.unknown ? h("span", { class: "badge b-warn" }, "⚠ " + C.month.unknown + " việc dừng giữa chừng — chưa rõ chi phí") : null),
     kpis,
     h("div", { class: "sec-h" }, h("h3", {}, "Theo loại việc"), h("span", { class: "sub" }, monthLabel(COST_MONTH))), kindTbl,
-    h("div", { class: "sec-h" }, h("h3", {}, "Theo tập"), h("span", { class: "sub" }, "Từ trước tới nay · viết nháp nhiều tập một lúc thì chia đều")), epTbl,
     h("div", { class: "sec-h" }, h("h3", {}, "Các lần chạy Claude gần đây")), recTbl,
     h("p", { class: "sub" }, "Sổ: state/costs.jsonl · tác vụ theo lịch (scripts/weekly-draft) tự nhập vào sổ · xem trong terminal: python tools/costs.py"));
 }
