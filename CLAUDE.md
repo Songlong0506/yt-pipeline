@@ -170,6 +170,7 @@ Mã thoát 2 của `snap.py` nghĩa là có cảnh báo bố cục — đọc t�
 | `python tools/render.py <tập> [--preview] [--scenes 03,05]` | render video dài + Shorts |
 | `python tools/serve.py` | (cho chủ kênh) xem thử cảnh trong trình duyệt với giọng + phụ đề thật |
 | `python tools/thumb.py <tập>` | thumbnail |
+| `python tools/export_script.py <tập> -f md\|txt\|csv\|json [-o file]` | xuất kịch bản cho công cụ khác (nút **⬇ Tải kịch bản** trong Xưởng video) |
 | `python tools/upload.py <tập> --dry-run` | (chỉ trong `/publish`) xem kế hoạch đăng |
 | `python tools/notify.py "…"` | báo chủ kênh qua Telegram (nếu đã cấu hình) |
 | `python tools/costs.py [--month YYYY-MM]` · `import <log.json>` | sổ chi phí các tác vụ (Studio tự ghi) |

@@ -684,7 +684,32 @@ function toolBar() {
     b("Thumbnail", "thumb"),
     h("span", { class: "sep" }),
     b("Ảnh tổng quan", "overview"),
-    b("Ảnh tổng quan (dọc)", "overview", { portrait: true }));
+    b("Ảnh tổng quan (dọc)", "overview", { portrait: true }),
+    h("span", { class: "sep" }),
+    h("button", { class: "btn sm", title: "Tải kịch bản về máy để dùng với công cụ khác (tạo video AI, CapCut, thu âm…)", onclick: exportDialog }, "⬇ Tải kịch bản"));
+}
+
+// ---- tải kịch bản (tools/export_script.py)
+const EXPORT_FMTS = [
+  ["md", "Markdown đầy đủ (.md)", "Thông tin tập, từng cảnh có thời điểm + lời đọc + mô tả hình, Shorts, nguồn. Hợp để dán vào công cụ AI tạo video."],
+  ["txt", "Chỉ lời đọc (.txt)", "Mỗi cảnh một đoạn, không dấu [[cue]] — để thu âm, đọc bằng công cụ giọng nói khác, làm phụ đề."],
+  ["csv", "Bảng theo cảnh (.csv)", "Cảnh · chương · bắt đầu · thời lượng · lời đọc · hình ảnh. Mở được bằng Excel / Google Sheets."],
+  ["json", "script.json gốc (.json)", "Nguyên bản, giữ cả cue và mọi trường — cho công cụ đọc được JSON."],
+];
+function exportDialog() {
+  const opts = EXPORT_FMTS.map(([k, label, desc], i) => h("label", { style: "display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer" },
+    h("input", { type: "radio", name: "expFmt", value: k, checked: i === 0, style: "margin-top:3px" }),
+    h("span", {}, h("b", {}, label), h("br"), h("span", { class: "sub" }, desc))));
+  modal("⬇ Tải kịch bản", [
+    h("p", { class: "sub" }, "Tải kịch bản đã lưu của tập này về máy. Thời lượng lấy từ giọng đọc đã tạo, chưa tạo thì là ước lượng."),
+    dirty ? h("p", { style: "color:var(--warn)" }, "Có thay đổi chưa lưu — file tải về chỉ chứa bản đã lưu. Bấm Lưu trước nếu muốn có thay đổi mới.") : null,
+    ...opts],
+    "Tải về", () => {
+      const fmt = ($(".modal input[name=expFmt]:checked") || {}).value || "md";
+      const a = h("a", { href: "/api/episode/" + encodeURIComponent(CUR) + "/export?fmt=" + fmt, download: "" });
+      document.body.append(a); a.click(); a.remove();
+      toast("Đang tải kịch bản (" + fmt + ")");
+    });
 }
 
 // ---- tab Kịch bản
