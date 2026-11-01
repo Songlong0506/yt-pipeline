@@ -32,9 +32,10 @@ import time
 import webbrowser
 from pathlib import Path
 from datetime import datetime, timedelta
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import costs
+import export_script
 import handoff
 import ideas
 from common import CLAUDE_MISSING, EPISODES, ROOT, STATE, claude_bin, estimate_seconds, load_channel, proxy_env, read_json, sha1, strip_marks, write_json
@@ -696,6 +697,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def send_download(self, body: bytes, name: str, ctype: str) -> None:
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{quote(name)}")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
     def end_headers(self) -> None:
         if not self.path.startswith("/api/"):
             self.send_header("Cache-Control", "no-cache")
@@ -778,6 +788,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return self.send_json({"month": costs.summarize(entries, month), "all": costs.summarize(entries),
                                        "months": sorted({str(e.get("at", ""))[:7] for e in entries if e.get("at")}, reverse=True),
                                        "recent": entries[-40:][::-1], "settings": costs.settings(), "kinds": costs.KINDS})
+            if path.startswith("/api/episode/") and path.endswith("/export"):
+                fmt = parse_qs(u.query).get("fmt", ["md"])[0]
+                text, name, ctype = export_script.export(ep_dir(path.split("/")[3]), fmt, rate)
+                return self.send_download(text.encode("utf-8"), name, ctype)
             if path.startswith("/api/episode/"):
                 return self.send_json(detail(ep_dir(path.split("/")[3]), rate))
             if path.startswith("/api/job/"):
