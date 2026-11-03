@@ -33,7 +33,7 @@ và là người duy nhất quyết định đăng.
 Luồng trạng thái của một tập (`script.json → status`):
 
 ```
-draft ──(chủ kênh duyệt)──► approved ──/make-video──► rendered ──/publish hoặc nút 📤──► scheduled ──► published
+draft ──(chủ kênh duyệt)──► approved ──/make-video──► rendered ──/publish hoặc nút 📤──► scheduled ──(tự chuyển khi qua giờ đăng)──► published
 ```
 
 Chủ kênh cũng có thể tự upload tay trên YouTube Studio rồi bấm **✓ Đánh dấu đã đăng** trong Xưởng video

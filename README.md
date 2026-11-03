@@ -57,7 +57,8 @@ Bấm đúp **`Xuong-video.bat`** (hoặc `python tools/studio.py`) → trình d
 sửa theo yêu cầu, chạy từng bước (giọng, render, thumbnail, ảnh soát), xem video, Shorts và xem thử từng cảnh.
 Đăng YouTube: ở tập đã render bấm **📤 Hẹn giờ đăng YouTube** → chọn giờ (mặc định là khung giờ trống kế tiếp),
 xem kế hoạch (giờ của video dài và từng Short, mô tả sẽ dùng), tick "Tôi đã xem lại video" → **Upload & hẹn giờ**.
-Video lên ở chế độ riêng tư và YouTube tự công khai đúng giờ — máy không cần bật lúc đó. Cần kết nối YouTube một lần
+Video lên ở chế độ riêng tư và YouTube tự công khai đúng giờ — máy không cần bật lúc đó. Upload xong tập chuyển sang
+**Đã hẹn đăng**; qua giờ công khai của video cuối cùng thì tự thành **Đã đăng** (không cần bấm Đánh dấu đã đăng). Cần kết nối YouTube một lần
 (mục 5). Vẫn dùng được `/publish` trong khung chat Claude. Đóng cửa sổ đen để tắt giao diện.
 
 **Chạy song song**: Claude làm được vài việc cùng lúc (mặc định tối đa 3, đổi ở `channel.yaml → studio.claude_parallel`).
