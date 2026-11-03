@@ -55,7 +55,10 @@ Nếu chỉ có extension VS Code thì Xưởng video vẫn tự tìm bản `cla
 Bấm đúp **`Xuong-video.bat`** (hoặc `python tools/studio.py`) → trình duyệt mở http://127.0.0.1:8770.
 Ở đó bạn làm được cả quy trình bằng chuột: xem các tập, sửa kịch bản, duyệt, bấm Claude viết nháp / dựng video /
 sửa theo yêu cầu, chạy từng bước (giọng, render, thumbnail, ảnh soát), xem video, Shorts và xem thử từng cảnh.
-Đăng YouTube vẫn làm bằng `/publish` trong khung chat Claude (có bước xác nhận). Đóng cửa sổ đen để tắt giao diện.
+Đăng YouTube: ở tập đã render bấm **📤 Hẹn giờ đăng YouTube** → chọn giờ (mặc định là khung giờ trống kế tiếp),
+xem kế hoạch (giờ của video dài và từng Short, mô tả sẽ dùng), tick "Tôi đã xem lại video" → **Upload & hẹn giờ**.
+Video lên ở chế độ riêng tư và YouTube tự công khai đúng giờ — máy không cần bật lúc đó. Cần kết nối YouTube một lần
+(mục 5). Vẫn dùng được `/publish` trong khung chat Claude. Đóng cửa sổ đen để tắt giao diện.
 
 **Chạy song song**: Claude làm được vài việc cùng lúc (mặc định tối đa 3, đổi ở `channel.yaml → studio.claude_parallel`).
 Trong 💡 Ý tưởng, tick **Chọn nhiều** ở vài chủ đề rồi bấm **✦ Viết nháp N chủ đề song song**: mỗi chủ đề một phiên Claude
@@ -108,7 +111,7 @@ Thu nhỏ cửa sổ trình duyệt thành khung dọc để xem bố cục Shor
 | Thứ 2–3 | gõ `/make-video <tập>` cho từng tập | giọng đọc, viết cảnh, soát từng khung, rà soát độc lập, render video + Shorts + thumbnail |
 | Bất cứ lúc nào | gõ `/review-video <tập>` | rà lại từng cảnh (lệch, sai hướng, chữ tràn…), sửa và render lại cảnh lỗi |
 | Thứ 3 | xem `output/`, góp ý trong chat nếu cần sửa | sửa cảnh, render lại (chỉ cảnh đổi) |
-| Thứ 3 | gõ `/publish <tập>` → xác nhận | hẹn giờ đăng T2/T4/T6 19:00 và Shorts xen kẽ |
+| Thứ 3 | bấm **📤 Hẹn giờ đăng YouTube** (hoặc `/publish <tập>`) → xác nhận | hẹn giờ đăng T2/T4/T6 19:00 và Shorts xen kẽ |
 
 Khoảng 30–45 phút công của bạn cho 3 video dài + 6 Shorts mỗi tuần.
 

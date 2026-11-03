@@ -11,8 +11,10 @@ và là người duy nhất quyết định đăng.
 
 ## 1. Nguyên tắc bắt buộc
 
-1. **Không bao giờ upload/đăng** khi chủ kênh chưa yêu cầu rõ trong phiên này. Chỉ đăng qua skill `/publish`
+1. **Không bao giờ upload/đăng** khi chủ kênh chưa yêu cầu rõ trong phiên này. Claude chỉ đăng qua skill `/publish`
    (có bước xác nhận). Không tự chạy `tools/upload.py` ngoài skill đó, kể cả với `--dry-run` nếu không được nhờ.
+   Chủ kênh cũng tự đăng được bằng nút **📤 Hẹn giờ đăng YouTube** trong Xưởng video (xem kế hoạch + tick xác nhận) —
+   Claude không bấm/gọi thay (`/api/run` action `publish`).
 2. **Không bịa dữ kiện.** Mọi con số, tên, mốc thời gian phải có nguồn trong `sources` của `script.json` và
    ghi trong `notes.md`. Không kiểm chứng được thì bỏ, hoặc nói rõ là ví dụ minh hoạ ("giả sử…").
 3. **Không bịa trải nghiệm cá nhân của chủ kênh.** Mỗi tập có ít nhất một cảnh `"author_insight": true` — phần
@@ -31,7 +33,7 @@ và là người duy nhất quyết định đăng.
 Luồng trạng thái của một tập (`script.json → status`):
 
 ```
-draft ──(chủ kênh duyệt)──► approved ──/make-video──► rendered ──/publish──► scheduled ──► published
+draft ──(chủ kênh duyệt)──► approved ──/make-video──► rendered ──/publish hoặc nút 📤──► scheduled ──► published
 ```
 
 Chủ kênh cũng có thể tự upload tay trên YouTube Studio rồi bấm **✓ Đánh dấu đã đăng** trong Xưởng video

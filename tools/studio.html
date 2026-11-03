@@ -199,6 +199,9 @@ input:read-only, textarea:read-only { background: var(--panel2); }
 .modal .card { width: min(480px, calc(100vw - 32px)); }
 .modal h3 { margin: 0 0 12px; }
 .modal .acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.pubplan td.when { white-space: nowrap; }
+.pub-warn { color: var(--bad); margin: 0 0 8px; }
+.pub-desc { white-space: pre-wrap; font-size: 12px; max-height: 220px; overflow: auto; }
 .modal.wide .card { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 40px); overflow: auto; }
 .handoff ol { padding-left: 20px; margin: 0 0 10px; } .handoff li { margin-bottom: 12px; }
 .handoff .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
@@ -521,7 +524,7 @@ function renderWelcome() {
       h("li", {}, h("b", {}, "Bạn duyệt"), " — đọc, sửa lời đọc, xem phần ", h("b", {}, "★ Góc nhìn thực tế"), " (Claude viết sẵn, bạn thay bằng trải nghiệm thật nếu có), rồi bấm ", h("b", {}, "Duyệt"), "."),
       h("li", {}, h("b", {}, "Dựng video"), " — bấm ", h("b", {}, "✦ Claude dựng video"), " (giọng đọc → cảnh hoạt hình → tự soát → render + Shorts + thumbnail)."),
       h("li", {}, h("b", {}, "Bạn xem"), " — tab ", h("b", {}, "Video & ảnh"), ". Cần sửa gì thì gõ vào ô ", h("b", {}, "Nhờ Claude"), "."),
-      h("li", {}, h("b", {}, "Đăng"), " — gõ ", h("code", {}, "/publish <tập>"), " trong khung chat Claude ở VS Code (có bước xác nhận) — hoặc tự upload trên YouTube Studio rồi bấm ", h("b", {}, "✓ Đánh dấu đã đăng"), ".")),
+      h("li", {}, h("b", {}, "Đăng"), " — bấm ", h("b", {}, "📤 Hẹn giờ đăng YouTube"), ": chọn giờ, xem kế hoạch, xác nhận (cần kết nối YouTube một lần — README mục 5). Hoặc tự upload trên YouTube Studio rồi bấm ", h("b", {}, "✓ Đánh dấu đã đăng"), ".")),
     h("p", { class: "sub" }, "Mọi lệnh chạy ở khung Nhật ký phía dưới. Claude làm được vài việc song song (vd viết nháp nhiều chủ đề cùng lúc — tick chọn trong 💡 Ý tưởng); render, tạo giọng… chạy từng lệnh một.")));
 }
 
@@ -604,10 +607,11 @@ function nextCard(sm) {
             h("button", { class: "btn ghost sm", onclick: () => setStatus("draft") }, "Trả về nháp")];
   } else if (sm.status === "rendered") {
     title = "Video đã xong — hãy xem trước khi đăng";
-    text = "Xem ở tab Video & ảnh. Cần sửa thì nhờ Claude ở ô bên dưới. Muốn đăng: gõ /publish " + sm.dir + " trong khung chat Claude ở VS Code, "
+    text = "Xem ở tab Video & ảnh. Cần sửa thì nhờ Claude ở ô bên dưới. Muốn đăng: bấm Hẹn giờ đăng YouTube (chọn giờ, xem kế hoạch rồi xác nhận), "
       + "hoặc tự upload trên YouTube Studio rồi bấm Đánh dấu đã đăng." + voiceWarn;
-    acts = [h("button", { class: "btn primary", disabled: dirty, title: dirty ? "Lưu thay đổi trước" : "", onclick: publishedDialog }, "✓ Đánh dấu đã đăng"),
-            h("button", { class: "btn", onclick: () => { navigator.clipboard.writeText("/publish " + sm.dir); toast("Đã chép lệnh /publish — dán vào khung chat Claude"); } }, "Chép lệnh /publish"),
+    const whyPub = dirty ? "Lưu thay đổi trước" : blocked("publish", CUR);
+    acts = [h("button", { class: "btn primary", disabled: !!whyPub, title: whyPub, onclick: publishDialog }, "📤 Hẹn giờ đăng YouTube"),
+            h("button", { class: "btn", disabled: dirty, title: dirty ? "Lưu thay đổi trước" : "Bạn đã tự upload trên YouTube Studio", onclick: publishedDialog }, "✓ Đánh dấu đã đăng"),
             h("button", { class: "btn ghost sm", onclick: () => setStatus("approved") }, "Làm lại (về Đã duyệt)")];
   } else {
     const pub = D.published;
@@ -617,8 +621,57 @@ function nextCard(sm) {
       sm.status === "scheduled" ? "✓ Đánh dấu đã đăng" : "Sửa video đã đăng")];
     if (sm.status === "published" && pub && pub.manual)
       acts.push(h("button", { class: "btn ghost sm", onclick: unpublish }, "Bỏ đánh dấu (về Đã render)"));
+    const left = pub && !pub.manual && (!pub.long || (S.shorts || []).some((sh) => !(pub.shorts || {})[sh.id]));
+    if (sm.status === "scheduled" && left)
+      acts.unshift(h("button", { class: "btn", disabled: !!blocked("publish", CUR), title: blocked("publish", CUR) || "Upload nốt video chưa lên YouTube (lần trước bị ngắt giữa chừng)", onclick: publishDialog }, "📤 Đăng nốt phần còn thiếu"));
   }
   return h("div", { class: "card next" }, h("div", { class: "txt" }, h("b", {}, title), h("span", { class: "sub" }, text)), h("div", { class: "acts" }, acts));
+}
+
+// ---- hẹn giờ đăng YouTube (upload.py: riêng tư + publishAt, YouTube tự công khai đúng giờ)
+async function publishDialog() {
+  const ep = CUR;
+  const getPlan = (at, priv) => api("/api/episode/" + encodeURIComponent(ep) + "/publish-plan?" + new URLSearchParams({ at: at || "", private: priv ? "1" : "" }));
+  let plan;
+  try { plan = await getPlan(); } catch (e) { return toast(e.message, true); }
+  const when = h("input", { type: "datetime-local", id: "pubAt", value: (plan.long.at || "").replace(" ", "T"), step: 60 });
+  const priv = h("input", { type: "checkbox", id: "pubPriv" });
+  const seen = h("input", { type: "checkbox", id: "pubSeen" });
+  const box = h("div", { class: "pubplan" });
+  const dt = (x) => { if (!x) return "riêng tư, chưa hẹn giờ"; const d = new Date(x.replace(" ", "T"));
+    return ["CN", "T2", "T3", "T4", "T5", "T6", "T7"][d.getDay()] + " " + x.slice(8, 10) + "/" + x.slice(5, 7) + "/" + x.slice(0, 4) + " " + x.slice(11); };
+  const row = (label, title, it) => h("tr", {}, h("td", {}, h("b", {}, label)), h("td", {}, title),
+    h("td", { class: "when" }, it.done ? h("span", { class: "badge st-scheduled" }, "đã upload") : it.missing ? h("span", { class: "badge b-warn" }, "thiếu file") : dt(it.at)));
+  const draw = () => {
+    const p = plan, warns = [...p.blockers];
+    if (!p.has_secret) warns.push("Chưa kết nối YouTube: thiếu .secrets/client_secret.json — làm theo README mục 5 (một lần).");
+    if (p.nothing_left) warns.push("Video dài và các Shorts đều đã upload rồi.");
+    box.replaceChildren(...[
+      ...warns.map((w) => h("p", { class: "pub-warn" }, "⚠ " + w)),
+      h("table", { class: "ct" }, row("Video dài", p.long.title + " · " + fmt(p.long.duration), p.long),
+        ...p.shorts.map((sh) => row("Short " + sh.id, sh.title, sh))),
+      h("p", { class: "sub" }, "Giờ theo " + p.timezone + ". Video ở chế độ riêng tư và YouTube tự công khai đúng giờ — máy không cần bật lúc đó. ",
+        "Kèm " + (p.thumbnail ? "thumbnail, " : "") + "phụ đề, chương" + (p.flags.playlist_id ? ", thêm vào playlist" : "") + ". ",
+        "made_for_kids = " + p.flags.made_for_kids + " · nội dung AI trông như thật = " + p.flags.contains_synthetic_media + "."),
+      p.has_secret && !p.has_token ? h("p", { class: "sub" }, "Lần đầu: trình duyệt sẽ mở trang đăng nhập Google — chọn tài khoản có kênh YouTube và cho phép.") : null,
+      h("details", {}, h("summary", { class: "sub" }, "Mô tả video dài sẽ dùng"), h("pre", { class: "pub-desc" }, p.description))].filter(Boolean));
+    ok.disabled = !!warns.length || !seen.checked;
+  };
+  let timer = null;
+  const refresh = () => { clearTimeout(timer); when.disabled = priv.checked; timer = setTimeout(async () => {
+    try { plan = await getPlan(when.value, priv.checked); draw(); } catch (e) { toast(e.message, true); } }, 250); };
+  when.addEventListener("change", refresh); priv.addEventListener("change", refresh); seen.addEventListener("change", draw);
+  modal("📤 Hẹn giờ đăng YouTube", [
+    h("label", { class: "f" }, h("span", {}, "Giờ đăng video dài (Shorts tự xếp vào các khung giờ Shorts kế tiếp)"), when),
+    h("label", { style: "display:flex;gap:6px;align-items:center;cursor:pointer;margin-bottom:8px" }, priv, "Chỉ upload ở chế độ riêng tư, chưa hẹn giờ"),
+    box,
+    h("label", { style: "display:flex;gap:6px;align-items:center;cursor:pointer;margin-top:10px" }, seen, h("b", {}, "Tôi đã xem lại video và muốn đăng theo kế hoạch này"))],
+    "📤 Upload & hẹn giờ", async () => {
+      if (ok.disabled) return false;
+      return (await run("publish", { at: priv.checked ? "" : when.value.replace("T", " "), private: priv.checked, confirm: true })) ? undefined : false;
+    }, "wide");
+  const ok = $(".modal .acts .btn.primary");
+  draw();
 }
 
 // ---- đánh dấu đã đăng (chủ kênh tự upload tay trên YouTube Studio)
