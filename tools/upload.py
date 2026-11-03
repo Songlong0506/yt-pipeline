@@ -180,6 +180,79 @@ def add_to_playlist(yt, vid: str, playlist: str) -> None:
         warn(f"Không thêm được vào playlist ({e.resp.status})")
 
 
+# ===================================================================== kế hoạch
+def parse_at(text: str, tz) -> datetime:
+    """'2026-11-06 19:00' hoặc '2026-11-06T19:00' (ô chọn giờ của trình duyệt) → giờ theo múi giờ kênh."""
+    try:
+        return datetime.strptime(text.strip().replace("T", " ")[:16], "%Y-%m-%d %H:%M").replace(tzinfo=tz)
+    except ValueError:
+        raise ValueError(f'Giờ đăng không hợp lệ: "{text}" — dạng đúng: "2026-11-06 19:00"') from None
+
+
+def make_plan(ep, channel, at: str | None = None, private: bool = False, no_shorts: bool = False) -> dict:
+    """Kế hoạch đăng một tập — dùng chung cho dòng lệnh (--dry-run / upload thật) và nút Đăng của Xưởng video.
+    Lỗi không lập được kế hoạch → ValueError; lý do chưa được đăng → plan["blockers"]."""
+    man = read_json(ep.output / "manifest.json")
+    if not man or "long" not in man:
+        raise ValueError("Chưa có output/manifest.json — chạy render.py trước")
+    blockers = []
+    if man.get("voice_backend") == "estimate":
+        blockers.append("Video đang dùng giọng ước lượng (không có tiếng đọc). Tạo giọng thật và render lại trước khi đăng.")
+    status = ep.script.get("status", "draft")
+    if status not in ("rendered", "scheduled"):
+        blockers.append(f"status hiện tại là '{status}'. Chỉ đăng khi status = 'rendered' (đã render và bạn đã xem lại).")
+
+    tz = tzinfo(channel["schedule"]["timezone"])
+    taken = set(read_json(STATE / "schedule.json", {"taken": []})["taken"])
+    pub = read_json(ep.path / "published.json", {"long": None, "shorts": {}})
+    pub.setdefault("shorts", {})
+    now = datetime.now(tz)
+    lead = now + timedelta(hours=float(channel["schedule"].get("min_lead_hours", 3)))
+
+    if private:
+        long_at = None
+    elif at:
+        long_at = parse_at(at, tz)
+        if long_at <= now:
+            blockers.append("Giờ đăng phải ở tương lai")
+    else:
+        long_at = next_slots(channel["schedule"]["long"], tz, lead, 1, taken)[0]
+    shorts = [] if no_shorts else ep.shorts()
+    short_slots: list = [None] * len(shorts)
+    if shorts and not private:
+        short_slots = next_slots(channel["schedule"]["shorts"], tz, long_at or lead, len(shorts), taken)
+        short_slots += [None] * (len(shorts) - len(short_slots))
+    files = {x["id"]: x["file"] for x in man.get("shorts", [])}
+    return {"ep": ep, "man": man, "tz": tz, "taken": taken, "pub": pub, "blockers": blockers,
+            "long": {"title": ep.script["title"], "file": ep.output / man["long"]["file"],
+                     "duration": man["long"]["duration"], "at": long_at, "done": pub.get("long")},
+            "shorts": [{"sh": sh, "id": sh["id"], "title": sh.get("title", ""), "at": slot,
+                        "file": ep.output / files.get(sh["id"], "_missing"), "done": pub["shorts"].get(sh["id"])}
+                       for sh, slot in zip(shorts, short_slots)],
+            "description": long_description(ep, channel, man)}
+
+
+def plan_json(plan: dict, channel) -> dict:
+    """Bản JSON của kế hoạch cho giao diện (giờ theo múi giờ kênh, dạng 'YYYY-MM-DD HH:MM')."""
+    t = lambda d: d.strftime("%Y-%m-%d %H:%M") if d else None  # noqa: E731
+    up = channel["upload"]
+    lg = plan["long"]
+    return {
+        "timezone": channel["schedule"]["timezone"], "blockers": plan["blockers"],
+        "long": {"title": lg["title"], "file": lg["file"].name, "duration": lg["duration"], "at": t(lg["at"]),
+                 "done": lg["done"]},
+        "shorts": [{"id": s["id"], "title": s["title"], "at": t(s["at"]), "done": s["done"],
+                    "missing": not s["file"].exists()} for s in plan["shorts"]],
+        "description": plan["description"],
+        "flags": {"made_for_kids": bool(up.get("made_for_kids", False)),
+                  "contains_synthetic_media": bool(up.get("contains_synthetic_media", False)),
+                  "playlist_id": up.get("playlist_id") or ""},
+        "thumbnail": any(plan["ep"].output.glob(f"{plan['ep'].slug}-thumb.png")),
+        "has_secret": (SECRETS / "client_secret.json").exists(), "has_token": (SECRETS / "token.json").exists(),
+        "nothing_left": bool(lg["done"]) and all(s["done"] for s in plan["shorts"]),
+    }
+
+
 # ===================================================================== chính
 def main() -> None:
     ap = argparse.ArgumentParser()
@@ -192,44 +265,19 @@ def main() -> None:
 
     channel = load_channel()
     ep = resolve_episode(args.episode)
-    man = read_json(ep.output / "manifest.json")
-    if not man or "long" not in man:
-        die("Chưa có output/manifest.json — chạy render.py trước")
-    blockers = []
-    if man.get("voice_backend") == "estimate":
-        blockers.append("Video đang dùng giọng ước lượng (không có tiếng đọc). Tạo giọng thật và render lại trước khi đăng.")
-    status = ep.script.get("status", "draft")
-    if status not in ("rendered", "scheduled"):
-        blockers.append(f"status hiện tại là '{status}'. Chỉ đăng khi status = 'rendered' (đã render và bạn đã xem lại).")
-    if blockers and not args.dry_run:
-        die("\n".join(blockers))
-    for b in blockers:
+    try:
+        plan = make_plan(ep, channel, args.at, args.private, args.no_shorts)
+    except ValueError as e:
+        die(str(e))
+    if plan["blockers"] and not args.dry_run:
+        die("\n".join(plan["blockers"]))
+    for b in plan["blockers"]:
         warn(b + "  [dry-run: vẫn hiển thị kế hoạch]")
-
-    tz = tzinfo(channel["schedule"]["timezone"])
+    man, taken, pub = plan["man"], plan["taken"], plan["pub"]
     state_p = STATE / "schedule.json"
     state = read_json(state_p, {"taken": []})
-    taken = set(state["taken"])
     pub_p = ep.path / "published.json"
-    pub = read_json(pub_p, {"long": None, "shorts": {}})
-    now = datetime.now(tz)
-    lead = now + timedelta(hours=float(channel["schedule"].get("min_lead_hours", 3)))
-
-    # ---- kế hoạch
-    long_file = ep.output / man["long"]["file"]
-    if args.private:
-        long_at = None
-    elif args.at:
-        long_at = datetime.strptime(args.at, "%Y-%m-%d %H:%M").replace(tzinfo=tz)
-        if long_at <= now:
-            die("Giờ đăng phải ở tương lai")
-    else:
-        long_at = next_slots(channel["schedule"]["long"], tz, lead, 1, taken)[0]
-    shorts = [] if args.no_shorts else ep.shorts()
-    short_slots = []
-    if shorts and not args.private:
-        base = long_at or lead
-        short_slots = next_slots(channel["schedule"]["shorts"], tz, base, len(shorts), taken)
+    long_file, long_at = plan["long"]["file"], plan["long"]["at"]
     lang = channel["upload"].get("default_language", "vi")
 
     step("Kế hoạch đăng")
@@ -237,14 +285,14 @@ def main() -> None:
     info(f"            file {long_file.name} ({fmt_clock(man['long']['duration'])})  →  "
          f"{long_at.strftime('%a %d/%m/%Y %H:%M') if long_at else 'riêng tư, chưa hẹn giờ'}"
          + ("   [ĐÃ UPLOAD: " + (pub["long"].get("id") or "đăng tay") + "]" if pub.get("long") else ""))
-    for sh, slot in zip(shorts, short_slots or [None] * len(shorts)):
-        done = pub["shorts"].get(sh["id"])
-        info(f"Short {sh['id']}  : {sh.get('title', '')}  →  {slot.strftime('%a %d/%m/%Y %H:%M') if slot else 'riêng tư'}"
+    for s in plan["shorts"]:
+        done, slot = s["done"], s["at"]
+        info(f"Short {s['id']}  : {s['title']}  →  {slot.strftime('%a %d/%m/%Y %H:%M') if slot else 'riêng tư'}"
              + (f"   [ĐÃ UPLOAD: {done.get('id') or 'đăng tay'}]" if done else ""))
     info(f"Riêng tư đến giờ đăng · made_for_kids={channel['upload'].get('made_for_kids')} · "
          f"containsSyntheticMedia={channel['upload'].get('contains_synthetic_media')}")
     if args.dry_run:
-        print("\n--- Mô tả video dài ---\n" + long_description(ep, channel, man) + "\n-----------------------")
+        print("\n--- Mô tả video dài ---\n" + plan["description"] + "\n-----------------------")
         ok("Dry-run: chưa upload gì.")
         return
 
@@ -257,7 +305,7 @@ def main() -> None:
         info(f"Bỏ qua video dài (đã upload: {long_url})")
     else:
         step("Upload video dài")
-        body = body_for(ep.script["title"], long_description(ep, channel, man), ep.script.get("tags", []), channel, long_at)
+        body = body_for(ep.script["title"], plan["description"], ep.script.get("tags", []), channel, long_at)
         vid = upload_video(yt, long_file, body)
         long_url = f"https://youtu.be/{vid}"
         pub["long"] = {"id": vid, "url": long_url, "publishAt": long_at.isoformat() if long_at else None}
@@ -275,11 +323,10 @@ def main() -> None:
             add_to_playlist(yt, vid, channel["upload"]["playlist_id"])
 
     # ---- Shorts
-    files = {x["id"]: x["file"] for x in man.get("shorts", [])}
-    for sh, slot in zip(shorts, short_slots or [None] * len(shorts)):
+    for s in plan["shorts"]:
+        sh, slot, f = s["sh"], s["at"], s["file"]
         if pub["shorts"].get(sh["id"]):
             continue
-        f = ep.output / files.get(sh["id"], "_missing")
         if not f.exists():
             warn(f"Thiếu file Short {sh['id']} — bỏ qua")
             continue
