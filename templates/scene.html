@@ -6,41 +6,54 @@
   MẪU CẢNH. Copy file này vào episodes/<tập>/scenes/scene_XX.html rồi sửa.
   - Đường dẫn ../../../templates/ đúng khi file nằm trong episodes/<tập>/scenes/
   - Mọi kích thước dùng vmin. Bố cục dọc (Shorts) chỉnh trong @media (orientation: portrait).
-  - Thời lượng cảnh do giọng đọc quyết định (V.D). Dùng V.cue('tên', dựphòng) để khớp lời.
+  - Thời lượng cảnh do giọng đọc quyết định (V.D). Dùng V.cue('tên', dựphòng) / V.wordAt('từ', dựphòng) để khớp lời.
+  - Công thức cảnh sinh động (CLAUDE.md mục 3): MỘT hình chính thật to + nhãn dán ngắn + máy quay đẩy cận
+    theo lời + (tuỳ cảnh) linh vật "Hộp" phản ứng. Tránh "tiêu đề + 3 thẻ".
+  - Mẫu đầy đủ: episodes/2026-11-agent-memory/scenes_v2/
   - Mở file này trực tiếp bằng trình duyệt để tua xem thử (thanh tua ở đáy).
 -->
 <link rel="stylesheet" href="../../../templates/base.css">
 <style>
-  .cards { display: flex; gap: 3vmin; }
-  .cards .card { width: 34vmin; display: flex; flex-direction: column; gap: 1.6vmin; }
-  .cards .icon { font-size: 6vmin; color: var(--acc2); }
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tag { position: absolute; font-family: var(--head); font-size: 4.4vmin; padding: 1vmin 2.2vmin; white-space: nowrap;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: .8vmin; box-shadow: var(--shadow, none);
+         transform: translate(-50%, -50%); }
+  #hop { position: absolute; left: 50%; top: 74%; width: 24vmin; transform: translate(-50%, -50%); }
   @media (orientation: portrait) {
-    .cards { flex-direction: column; }
-    .cards .card { width: 72vw; flex-direction: row; align-items: center; }
+    #hop { left: 50%; top: 22%; width: 34vmin; }
   }
 </style>
 </head>
 <body data-duration="8">
-  <div class="frame">
-    <div class="kicker" id="k">Tiêu đề phụ</div>
-    <div class="h2 center" id="title">Một câu tiêu đề <span class="acc">ngắn gọn</span></div>
-    <div class="cards">
-      <div class="card"><i data-icon="doc"></i><div class="h3">Ý thứ nhất</div></div>
-      <div class="card"><i data-icon="search"></i><div class="h3">Ý thứ hai</div></div>
-      <div class="card"><i data-icon="chat"></i><div class="h3">Ý thứ ba</div></div>
-    </div>
-  </div>
+  <!-- hình chính: SVG phủ kín khung, viewBox 160×90 (≈ 1 đơn vị = 1.1vmin) -->
+  <svg id="art" viewBox="0 0 160 90">
+    <g id="a"><rect x="22" y="30" width="34" height="34" rx="3" fill="var(--acc)" stroke="var(--stroke)" stroke-width="0.8"/></g>
+    <path id="link" d="M58 47 C 70 36, 86 36, 98 47" fill="none" stroke="var(--stroke)" stroke-width="0.8" stroke-linecap="round"/>
+    <g id="b"><circle cx="117" cy="47" r="18" fill="var(--acc2)" stroke="var(--stroke)" stroke-width="0.8"/></g>
+  </svg>
+  <div class="tag" id="ta" style="left: 24%; top: 22%">Ý thứ nhất</div>
+  <div class="tag" id="tb" style="left: 73%; top: 22%">Ý thứ hai</div>
+  <div class="mascot" id="hop"></div>
 
 <script src="../../../templates/lib.js"></script>
 <script>
 V.scene((t) => {
-  V.show('#k', 0.2, { from: 'fade' });
-  V.show('#title', 0.35);
-  // Mỗi thẻ hiện đúng lúc giọng đọc nhắc tới (cue trong lời đọc: [[a]], [[b]], [[c]])
-  const cards = V.$$('.cards .card');
-  V.show(cards[0], V.cue('a', 1.5), { from: 'pop' });
-  V.show(cards[1], V.cue('b', 2.5), { from: 'pop' });
-  V.show(cards[2], V.cue('c', 3.5), { from: 'pop' });
+  // Mỗi cue → một thay đổi rõ ràng (cue trong lời đọc: [[a]], [[b]], [[c]])
+  const a = V.cue('a', 1.2), b = V.cue('b', 3.4), c = V.cue('c', 5.6);
+  V.show('#a', a, { from: 'drop' });             // rơi xuống + tiếng thud
+  V.show('#ta', a + 0.4, { from: 'swing' });
+  V.draw('#link', b - 0.3, 0.5);
+  V.show('#b', b, { from: 'pop' });              // bật ra + tiếng pop
+  V.show('#tb', b + 0.4, { from: 'swing' });
+  V.show('#hop', 0.3, { from: 'drop' });
+  V.mascot('#hop', { mood: [[0, 'neutral'], [a, 'think'], [c, 'aha']], look: [[0, 'left'], [b, 'right']] });
+  // máy quay: cận ý 1 → lia sang ý 2 → lùi ra toàn cảnh
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: a, on: '#a', zoom: 1.25 },
+    { at: b, on: '#b', zoom: 1.25 },
+    { at: c, zoom: 1 },
+  ]);
 });
 </script>
 </body>

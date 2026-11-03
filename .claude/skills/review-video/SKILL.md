@@ -41,7 +41,14 @@ lướt nhiều cảnh rồi kết luận chung. Soi theo danh sách dưới đ�
 - Mỗi cue có làm hiện ra đúng thứ lời đọc nói tới ngay lúc đó không? Có khung nào hình đứng yên quá 5 giây?
 - Con số, tên trên hình có trùng với lời đọc và `script.json` không?
 
+**Sinh động** (CLAUDE.md mục 3 "Cho video sinh động")
+- Cảnh có một hình chính đủ to không, hay chỉ là chữ + thẻ nhỏ giữa khoảng trống? (`HÌNH NHỎ` trong hồ sơ)
+- Khi máy quay đẩy cận (`V.camera`), nhãn/chữ quan trọng có bị cắt mép khung không?
+- Linh vật "Hộp" có phản ứng đúng lời (nhìn đúng hướng, chỉ đúng vật) và không che chữ/hình chính?
+- Có 3 cảnh liền nhau cùng bố cục không?
+
 **9:16 (Shorts)**: bố cục dọc có được sắp lại (không chỉ co nhỏ bản ngang)? Có phần nào nằm sát mép/ngoài vùng an toàn?
+Hình chính có bị đẩy xuống vùng phụ đề (~1/4 dưới khung) không?
 
 **Cả tập**: `python tools/snap.py <tập> --overview` — cùng khái niệm có cùng màu, kicker/tiêu đề cùng vị trí giữa các cảnh?
 

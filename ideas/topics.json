@@ -69,6 +69,41 @@
       "angle": "Dạy cách nghĩ về đo lường: bộ câu hỏi mẫu + đáp án, chấm điểm tay một ít, rồi dùng 'LLM chấm bài' (LLM-as-judge) để chấm hàng loạt — và vì sao phải kiểm xem 'máy chấm' có khớp người chấm không. Rất thiếu bản tiếng Việt.",
       "total": 80,
       "at": "2026-10-31T09:57:34"
+    },
+    {
+      "title": "AI agent 'nhớ' bằng cách nào? Bộ nhớ ngắn và dài hạn",
+      "question": "Vì sao agent nhớ được việc đang làm trong phiên, lại còn nhớ cả sở thích của bạn từ tuần trước?",
+      "angle": "Phân biệt rõ: bộ nhớ ngắn hạn = chính cái context window của phiên (hết phiên là quên); bộ nhớ dài hạn = kho lưu bên ngoài, khi cần mới 'lấy ra' nhét vào prompt. Nối tiếp tập token/context nhưng trả lời câu hỏi KHÁC: làm sao agent nhớ xuyên phiên.",
+      "total": 76,
+      "at": "2026-10-31T22:04:46"
+    },
+    {
+      "title": "AI agent khác chatbot ở điểm nào? Cái 'vòng lặp' quyết định",
+      "question": "Ai cũng nói 'agent', nhưng nó khác con chatbot trả lời câu hỏi ở chỗ nào?",
+      "angle": "Chốt bằng một công thức hình ảnh: chatbot = LLM + lịch sử chat; agent = LLM + công cụ + bộ nhớ + VÒNG LẶP (làm → quan sát → quyết định tiếp). Khác tập multi-agent (vì sao đội agent 'vỡ') và khác tập MCP (MCP chỉ là chuẩn CẮM công cụ vào): tập này định nghĩa một agent đơn khác chatbot ở cái vòng lặp hành động — không nói về giao thức kết nối.",
+      "total": 76,
+      "at": "2026-10-31T23:01:03"
+    },
+    {
+      "title": "RAG trả lời sai? Thêm 'tìm kết hợp' và 'xếp lại'",
+      "question": "RAG đã chạy nhưng vẫn lấy nhầm đoạn tài liệu — làm sao để nó tìm đúng hơn?",
+      "angle": "Chỉ ra điểm yếu của 'chỉ tìm bằng vector' (hiểu nghĩa nhưng trượt mã sản phẩm, số hiệu), rồi ghép thêm tìm từ khoá (BM25) và một bước 'xếp lại' top đầu bằng model nặng hơn. Tập nâng cao, nối tiếp tập RAG cơ bản nhưng câu hỏi khác hẳn.",
+      "total": 76,
+      "at": "2026-11-02T20:16:36"
+    },
+    {
+      "title": "Cơ chế 'chú ý' (attention): AI hiểu cả câu bằng cách nào?",
+      "question": "Vì sao AI biết 'nó' trong câu đang chỉ con vật chứ không phải cái cây — nó đọc cả câu kiểu gì?",
+      "angle": "Không nói công thức. Dựng attention như lớp học: mỗi từ 'hỏi' (query) và 'trả lời' (key/value), từ nào liên quan thì nối dây đậm hơn. Cho thấy 'it' nối về 'con vật' để giải nghĩa nhập nhằng.",
+      "total": 87,
+      "at": "2026-11-03T22:25:23"
+    },
+    {
+      "title": "AI vẽ ảnh bằng cách nào? Từ nhiễu thành tranh (diffusion)",
+      "question": "Gõ một câu mà ra bức ảnh — máy 'vẽ' từ đâu, chẳng lẽ ghép ảnh có sẵn?",
+      "angle": "Đổi khẩu vị khỏi chuỗi bài về text: giải thích diffusion bằng hình. Học cách 'thêm nhiễu' rồi làm ngược: bắt đầu từ ảnh nhiễu hoàn toàn, mỗi bước đoán và bóc bớt nhiễu theo câu mô tả.",
+      "total": 78,
+      "at": "2026-11-03T22:25:48"
     }
   ],
   "dismissed": [

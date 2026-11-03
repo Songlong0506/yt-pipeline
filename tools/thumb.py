@@ -11,6 +11,7 @@ import argparse
 import json
 
 from common import TEMPLATES, die, file_url, load_channel, ok, resolve_episode, warn
+from render import theme_for
 
 
 def main() -> None:
@@ -35,7 +36,8 @@ def main() -> None:
             errors = []
             page = b.new_page(viewport={"width": 1280, "height": 720})
             page.on("pageerror", lambda e: errors.append(str(e)))
-            data = {"thumb": v, "colors": channel["brand"].get("colors") or {}, "watermark": "", "duration": 1}
+            data = {"thumb": v, "colors": channel["brand"].get("colors") or {}, "watermark": "", "duration": 1,
+                    "theme": theme_for(channel, ep)}  # cùng giao diện với video
             page.add_init_script("window.__RENDER = true; window.__DATA = " + json.dumps(data, ensure_ascii=False) + ";")
             page.goto(file_url(html), wait_until="load")
             page.wait_for_function("window.V && window.V.ready === true", timeout=30000)

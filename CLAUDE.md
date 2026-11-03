@@ -67,6 +67,14 @@ Trong HTML dùng `V.cue('split', 1.1)` (số thứ hai là giá trị dự phòn
 
 **Viết cho tai nghe**: tránh viết tắt khó đọc, số quá dài, ký hiệu (`%`, `→`). Viết "phần trăm", "khoảng".
 
+**Phát âm từ tiếng Anh** (giọng VieNeu): cứ viết nguyên chữ tiếng Anh ("AI agent", "model") — VieNeu tự đọc
+bằng phiên âm tiếng Anh chuẩn. **Đừng phiên âm kiểu Việt** ("ây giần") vào từ điển: nghe gượng hơn để nguyên chữ.
+Từ điển `channel.yaml → voice.pronounce` / `"pronounce"` trong script.json chỉ dành cho từ VieNeu đọc sai —
+`check.py` tự báo những từ bị phiên âm như tiếng Việt (vd "MCP" → "mờ xê phê"); xem chi tiết bằng `pronounce.py scan`.
+Từ bị báo → tạo file nghe thử (`pronounce.py try`) để chủ kênh chọn bằng tai, không tự đoán.
+VieNeu đọc mỗi lần một khác: chữ đúng mà một cảnh vẫn đọc dở (dính chữ, sai nhịp) → `"voice_takes": {"<id cảnh>": 2}`
+trong script.json rồi chạy lại `voice.py` — chỉ cảnh đó được thu lại, các cảnh khác giữ nguyên.
+
 **Shorts** (`shorts[]`): mỗi tập 2 Shorts, 30–58 giây, dựng lại từ các cảnh có sẵn (render dọc 9:16, không cắt crop).
 Mỗi Short có `hook` (chữ to trên thẻ mở đầu, `*chữ*` được tô màu) và nên kể trọn một ý — xem một mình vẫn hiểu.
 
@@ -84,9 +92,11 @@ Mỗi Short có `hook` (chữ to trên thẻ mở đầu, `*chữ*` được tô
   "thumbnail": { "title": "≤ 6 ký tự to", "highlight": "dòng nhấn", "kicker": "chữ nhỏ", "icon": "search" },
   "thumbnail_variants": [ { "...": "biến thể để A/B test" } ],
   "sources": [ { "title": "…", "url": "https://…" } ],
+  "theme": "paper",              // tuỳ chọn — mặc định lấy channel.yaml → brand.theme
+  "voice_takes": { "03": 2 },    // tuỳ chọn — thu lại giọng của cảnh đọc dở (tăng số mỗi lần muốn bản khác)
   "scenes": [
     { "id": "01", "chapter": "Mở đầu", "narration": "… [[cue]] …", "visual": "mô tả hình ảnh",
-      "author_insight": false, "min_duration": 0 }
+      "author_insight": false, "min_duration": 0, "transition": "zoom" }   // transition tuỳ chọn
   ],
   "shorts": [
     { "id": "a", "title": "…", "hook": "RAG trong *45 giây*", "hook_kicker": "…",
@@ -121,7 +131,30 @@ Bắt đầu từ `templates/scene.html`. Xem tập mẫu `episodes/2026-10-rag-
 - Ưu tiên sơ đồ, luồng dữ liệu, so sánh, biểu đồ, ví dụ cụ thể. Tránh "slide toàn chữ".
 - Mỗi khối chữ ≤ 12 từ. Cỡ chữ tối thiểu 3vmin (16:9), 3.4vmin (9:16). Tối đa 3 màu nhấn mỗi cảnh.
 - Màu dùng biến CSS: `--acc` (cam, nhấn chính), `--acc2` (ngọc, dữ liệu/kết quả), `--acc3` (tím, khái niệm phụ),
-  `--warn`, `--ok`, `--dim`. Thành phần có sẵn: `.card`, `.pill`, `.chip`, `.kicker`, `.h1/.h2/.h3`, `.body`, `.small`, `.code`, `.mark`.
+  `--warn`, `--ok`, `--dim`, `--stroke` (nét viền), `--surface`. Thành phần có sẵn: `.card`, `.pill`, `.chip`, `.kicker`,
+  `.h1/.h2/.h3`, `.body`, `.small`, `.code`, `.mark`, `.mascot`. Không gán cứng màu nền/chữ tối kiểu `#fff`, `rgba(255,…)`
+  cho chữ — dùng biến để cảnh đúng ở mọi giao diện.
+
+**Giao diện (theme)**: `channel.yaml → brand.theme`, hoặc `"theme"` trong `script.json` của tập: `paper` (sổ tay: giấy kem,
+viền mực, tiêu đề viết tay, hình SVG nét run tay), `chalk` (bảng phấn), `flat` (phẳng, sáng), `dark` (giao diện cũ — các
+tập làm trước 11/2026 được ghim `dark`). Xem thử không sửa kịch bản: `snap.py <tập> --scene 03 --theme chalk`.
+
+**Cho video sinh động — khác video AI đại trà** (bắt buộc với tập mới)
+- **Một hình chính, thật to**: mỗi cảnh có một hình minh hoạ chiếm ≥ 50% khung (vật thể, nhân vật, sơ đồ lớn), chữ chỉ là
+  nhãn dán lên hình. `snap.py` báo `HÌNH NHỎ` khi nội dung < 30% vùng an toàn. Không làm cảnh "tiêu đề + 3 thẻ" liên tiếp.
+- **Ẩn dụ chủ đạo xuyên suốt tập** (vd. bàn = ngắn hạn, tủ = dài hạn): vẽ bằng SVG trong `shared.js`, tái dùng mọi cảnh.
+- **Máy quay** (`V.camera`): đẩy cận vào thứ đang được nói, lia sang thứ tiếp theo, lùi ra toàn cảnh khi tổng kết.
+  Hầu hết cảnh nên có 2–4 mốc máy quay. Đặt điểm nhắm sao cho nhãn không bị cắt mép khi zoom.
+- **Linh vật "Hộp"** (`.mascot` + `V.mascot`): chiếc hộp đen của kênh "Mở Hộp Đen" — đóng vai agent/người dùng/người
+  thắc mắc, phản ứng theo cue (ngạc nhiên, "aha" bật nắp, chỉ tay). Xuất hiện ở ~1/3 số cảnh, nhất là mở đầu và chốt ý.
+- **Đổi nhịp**: cứ 4–6 cảnh có một cảnh khác hẳn — `<body data-look="spot">` (nền màu đặc + chữ động to với `V.words`),
+  cận cảnh, hoặc chuyển động lớn (`from: 'drop'`, `V.shake`). Không để 3 cảnh liền nhau cùng bố cục.
+- **Chuyển cảnh** tự động: trong chương = zoom, sang chương mới = wipe kèm tên chương. Cảnh muốn nối liền hình (match cut)
+  → `"transition": "cut"` trong script.json và làm khung cuối/đầu khớp nhau. Có thêm `"push"`, `"fade"`, `"wipe"`.
+- **Âm thanh**: pop/thud/swish/gõ phím… tự động theo hiệu ứng; thêm bằng `V.sfx('ding', at)` ở khoảnh khắc "aha".
+  Đừng nhồi: tối đa ~1 âm mỗi giây.
+- **Chuyển động có sức sống**: `from: 'drop'|'swing'|'zoom'` thay vì toàn `'up'`; `data-float` cho vật thể lơ lửng;
+  `V.mark` quét bút dạ thay vì tô màu tĩnh.
 
 **API `lib.js`** (đọc chú thích trong file để biết chi tiết)
 
@@ -129,7 +162,8 @@ Bắt đầu từ `templates/scene.html`. Xem tập mẫu `episodes/2026-10-rag-
 |---|---|
 | `V.scene((t) => {…})` | đăng ký hàm vẽ, được gọi cho mỗi khung |
 | `V.cue(name, fallback)` | thời điểm của `[[name]]` trong lời đọc |
-| `V.show(el, at, until?, {from, dur, dist})` | hiện (và ẩn) phần tử |
+| `V.wordAt(word, fallback, {after, n})` | thời điểm giọng đọc tới một từ — khớp hình với lời mà không cần thêm cue |
+| `V.show(el, at, until?, {from, dur, dist, sfx})` | hiện (và ẩn) phần tử. `from`: up/down/left/right/pop/scale/fade/blur/**drop/zoom/swing** |
 | `V.hide(el, at, {to})` · `V.stagger(els, at, gap, opts)` | ẩn · hiện lần lượt |
 | `V.type(el, text, at, cps)` · `V.typeHTML(el, html, at, cps)` | hiệu ứng gõ chữ |
 | `V.count(el, from, to, at, dur, fmt)` | đếm số |
@@ -137,7 +171,13 @@ Bắt đầu từ `templates/scene.html`. Xem tập mẫu `episodes/2026-10-rag-
 | `V.settle(el, at, dur)` | bắt đầu ở giữa khung rồi trượt về vị trí thật |
 | `V.pulse(at, dur)` · `V.p(a, b)` · `V.ease.*` | nhấn mạnh · tiến độ 0→1 · hàm easing |
 | `V.icon(name)` / `<i data-icon="name">` | icon SVG: doc, docs, cut, dots, db, search, chat, sparkle, user, check, x, arrow, cpu, bolt, clock, warning, book, layers, target, rocket |
-| `V.D` · `V.voiceEnd()` · `V.portrait` | thời lượng cảnh · lúc giọng đọc kết thúc · đang ở khung dọc |
+| `V.camera([{at, on, zoom, dur, strength}…])` · `V.shake(at, amp)` | máy quay ảo (đẩy cận/lia/lùi) · rung máy khi va chạm |
+| `V.mascot(el, {mood, arm, look, talk})` | linh vật "Hộp"; mỗi thuộc tính là giá trị hoặc dòng thời gian `[[giây, giá trị]…]` |
+| `V.words(el, at, {gap, from, sync})` | chữ động: bật từng từ (`sync: true` = đúng lúc giọng đọc tới từ đó) |
+| `V.mark(el, at, dur)` | bút dạ quét qua `.mark` |
+| `V.sfx(name, at, gain)` | thêm âm: pop, click, tick, type, ding, whoosh, swish, thud, pen, boop, rise |
+| `data-float` · `data-look="spot"` · `data-camera="off"` · `data-sfx="off"` · `<svg data-crisp>` | bồng bềnh · nền màu đặc · tắt máy quay · tắt âm · giữ nét SVG thẳng |
+| `V.D` · `V.voiceEnd()` · `V.portrait` · `V.theme` | thời lượng cảnh · lúc giọng đọc kết thúc · đang ở khung dọc · giao diện |
 
 ---
 
@@ -165,6 +205,8 @@ Mã thoát 2 của `snap.py` nghĩa là có cảnh báo bố cục — đọc t�
 | `python tools/ideas.py used` · `finalize` · `show` | chủ đề không được đề xuất lại · chấm điểm đề xuất (skill `/suggest-topics`) |
 | `python tools/check.py <tập>` | kiểm tra kịch bản + cảnh |
 | `python tools/voice.py <tập> [--backend estimate]` | giọng đọc + `build/timing.json` |
+| `python tools/pronounce.py scan <tập>` · `show "<câu>"` · `try "<từ>" "cách 1" "cách 2"` · `set "<từ>" "<cách đọc>"` | phát âm: phiên âm VieNeu của từng từ tiếng Anh · của một câu · tạo file nghe thử (`state/pronounce/`) · lưu vào channel.yaml |
+| `python tools/sfx.py thu.wav` | nghe thử bộ hiệu ứng âm thanh |
 | `python tools/snap.py <tập> --scene XX [--portrait]` · `--overview` · `--hook a` · `--video …` | ảnh kiểm tra |
 | `python tools/snap.py <tập> --review` | hồ sơ rà soát cả tập (ảnh + lời đọc + cảnh báo) cho `/review-video` |
 | `python tools/render.py <tập> [--preview] [--scenes 03,05]` | render video dài + Shorts |

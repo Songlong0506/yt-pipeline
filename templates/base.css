@@ -12,9 +12,10 @@
 @font-face { font-family: "Be Vietnam Pro"; src: url("../assets/fonts/BeVietnamPro-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
 @font-face { font-family: "Be Vietnam Pro"; src: url("../assets/fonts/BeVietnamPro-Black.ttf") format("truetype");     font-weight: 900; font-display: block; }
 @font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/JetBrainsMono.ttf") format("truetype");          font-weight: 100 800; font-display: block; }
+@font-face { font-family: "Pangolin"; src: url("../assets/fonts/Pangolin-Regular.ttf") format("truetype");             font-weight: 400; font-display: block; }
 
 :root {
-  /* màu */
+  /* màu (giao diện "dark" — các giao diện khác ghi đè ở mục GIAO DIỆN bên dưới) */
   --bg: #0d0f14;
   --bg2: #121620;
   --surface: #161b25;
@@ -29,9 +30,16 @@
   --warn: #ff5c7a;
   --ok: #7bdc7b;
 
+  --stroke: rgba(255, 255, 255, .18);   /* nét viền thẻ/hình */
+  --code-ink: #c9d1e3;
+  --spot-bg: #ff8a3d;                   /* data-look="spot": nền màu đặc */
+  --spot-ink: #15110d;
+  --mascot-line: rgba(255, 255, 255, .55);
+
   /* chữ */
   --font: "Be Vietnam Pro", system-ui, sans-serif;
   --mono: "JetBrains Mono", Consolas, monospace;
+  --head: var(--font);                  /* chữ tiêu đề (.h1/.h2/.kicker) — giao diện sổ tay/bảng phấn dùng chữ viết tay */
 
   /* vùng an toàn: 16:9 */
   --safe-t: 7vmin;
@@ -97,19 +105,21 @@ html, body {
 }
 
 /* ---------- chữ ---------- */
-.h1 { font-size: 10vmin; font-weight: 800; letter-spacing: -.02em; line-height: 1.12; text-align: center; text-wrap: balance; }
-.h2 { font-size: 6.6vmin; font-weight: 700; letter-spacing: -.01em; line-height: 1.18; text-wrap: balance; }
+.h1 { font-family: var(--head); font-size: 10vmin; font-weight: 800; letter-spacing: -.02em; line-height: 1.12; text-align: center; text-wrap: balance; }
+.h2 { font-family: var(--head); font-size: 6.6vmin; font-weight: 700; letter-spacing: -.01em; line-height: 1.18; text-wrap: balance; }
 .h3 { font-size: 4.8vmin; font-weight: 700; line-height: 1.25; }
 .body  { font-size: 3.9vmin; font-weight: 500; line-height: 1.5; }
 .small { font-size: 3vmin; font-weight: 500; color: var(--dim); line-height: 1.45; }
-.kicker { font-size: 2.9vmin; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
+.kicker { font-size: 3vmin; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
 .acc  { color: var(--acc); }
 .acc2 { color: var(--acc2); }
 .acc3 { color: var(--acc3); }
 .dim  { color: var(--dim); }
 .warn { color: var(--warn); }
 .ok   { color: var(--ok); }
-.mark { background: linear-gradient(transparent 60%, color-mix(in srgb, var(--acc) 40%, transparent) 60%); padding: 0 .1em; }
+/* bút dạ: V.mark(el, at) quét dần qua --mk (0→1); không gọi thì hiện sẵn */
+.mark { background: linear-gradient(transparent 60%, var(--mark, color-mix(in srgb, var(--acc) 40%, transparent)) 60%) no-repeat;
+        background-size: calc(var(--mk, 1) * 100%) 100%; padding: 0 .1em; }
 
 /* ---------- thành phần ---------- */
 .card {
@@ -125,10 +135,10 @@ html, body {
   background: var(--surface2); border: .2vmin solid var(--line);
   font-size: 3.1vmin; font-weight: 600;
 }
-.chip { display: inline-block; padding: .5vmin 1.4vmin; border-radius: 1vmin; background: var(--surface2); font-size: 2.5vmin; font-weight: 600; }
+.chip { display: inline-block; padding: .5vmin 1.4vmin; border-radius: 1vmin; background: var(--surface2); font-size: 2.8vmin; font-weight: 600; }
 .code {
   font-family: var(--mono); font-size: 3vmin; line-height: 1.6;
-  white-space: pre; color: #c9d1e3;
+  white-space: pre; color: var(--code-ink);
 }
 .code .k { color: var(--acc); }
 .code .s { color: var(--acc2); }
@@ -161,7 +171,7 @@ html, body {
 /* ---------- watermark ---------- */
 #wm {
   position: absolute; left: 3vmin; bottom: 2.6vmin; z-index: 4;
-  font-size: 1.9vmin; font-weight: 700; letter-spacing: .08em; color: rgba(243,239,230,.38);
+  font-size: 1.9vmin; font-weight: 700; letter-spacing: .08em; color: color-mix(in srgb, var(--ink) 38%, transparent);
   text-transform: uppercase; pointer-events: none;
 }
 @media (orientation: portrait) { #wm { display: none; } }
@@ -175,3 +185,110 @@ html, body {
 #devbar input[type=range] { flex: 1; }
 #devbar button { background: #333; color: #eee; border: 1px solid #555; border-radius: 6px; padding: 4px 10px; cursor: pointer; font: inherit; }
 #safeprobe { position: absolute; inset: var(--safe-t) var(--safe-x) var(--safe-b); visibility: hidden; pointer-events: none; }
+
+/* =====================================================================
+   GIAO DIỆN (theme) — chọn trong channel.yaml → brand.theme, hoặc "theme" trong script.json của tập.
+     dark  : nền tối, thẻ phát sáng (giao diện cũ)
+     paper : sổ tay — giấy kem, viền mực + bóng cứng kiểu sticker, tiêu đề viết tay, hình SVG nét run tay
+     chalk : bảng phấn — nền xanh đen, nét phấn, tiêu đề viết tay
+     flat  : phẳng — nền sáng, khối màu đặc, thẻ trắng nổi, chữ đậm
+   Cảnh muốn đổi nhịp: <body data-look="spot"> = nền màu đặc toàn khung (chữ to, câu chốt).
+   lib.js đặt <html data-theme="…" data-look="…">.
+   ===================================================================== */
+:root {
+  --grain-dark: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .15  0 0 0 0 .1  0 0 0 .5 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  --grain-light: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .45 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  --spot-acc: #ffffff;
+}
+#bg .tex { position: absolute; inset: 0; display: none; }
+
+/* ---------- paper: sổ tay ---------- */
+:root[data-theme="paper"] {
+  --bg: #f4ecdb; --bg2: #ece2cc; --surface: #fffaf0; --surface2: #f3e8d2;
+  --line: rgba(42, 36, 29, .2); --ink: #2a241d; --dim: #6c6152; --mute: #a3978a;
+  --acc: #e0522b; --acc2: #11806f; --acc3: #5550cc; --warn: #cf2f58; --ok: #2b8f43;
+  --stroke: #2a241d; --code-ink: #3a3128; --mascot-line: #2a241d; --mark: #ffd54a;
+  --spot-bg: #e0522b; --spot-ink: #fff8ec; --spot-acc: #ffd54a;
+  --head: "Pangolin", var(--font);
+  --shadow: .7vmin .8vmin 0 rgba(42, 36, 29, .9);
+}
+[data-theme="paper"] #bg { background: var(--bg); }
+[data-theme="paper"] #bg .grid { inset: 0; background-image: radial-gradient(rgba(42, 36, 29, .17) .17vmin, transparent .22vmin); background-size: 4vmin 4vmin; }
+[data-theme="paper"] #bg .glow { display: none; }
+[data-theme="paper"] #bg .tex { display: block; background-image: var(--grain-dark); opacity: .32; }
+[data-theme="paper"] #bg .vignette { background: radial-gradient(ellipse at center, transparent 58%, rgba(120, 88, 45, .2) 100%); }
+[data-theme="paper"] .card { background: var(--surface); border: .35vmin solid var(--stroke); box-shadow: var(--shadow); }
+[data-theme="paper"] .card.glow-acc { border-color: var(--acc); box-shadow: .7vmin .8vmin 0 var(--acc); }
+[data-theme="paper"] .pill { background: var(--surface); border: .3vmin solid var(--stroke); box-shadow: .4vmin .45vmin 0 rgba(42, 36, 29, .85); }
+[data-theme="paper"] .chip { border: .22vmin solid var(--line); }
+
+/* ---------- chalk: bảng phấn ---------- */
+:root[data-theme="chalk"] {
+  --bg: #1f2b26; --bg2: #24322c; --surface: rgba(255, 255, 255, .05); --surface2: rgba(255, 255, 255, .09);
+  --line: rgba(236, 234, 224, .26); --ink: #efede4; --dim: #a9b5ad; --mute: #76827b;
+  --acc: #ffbe5c; --acc2: #84dccb; --acc3: #bcaeff; --warn: #ff9494; --ok: #ade3a4;
+  --stroke: rgba(239, 237, 228, .8); --code-ink: #e6e4da; --mascot-line: rgba(239, 237, 228, .9); --mark: rgba(255, 190, 92, .38);
+  --spot-bg: #ffbe5c; --spot-ink: #1f2b26; --spot-acc: #ffffff;
+  --head: "Pangolin", var(--font);
+}
+[data-theme="chalk"] #bg { background: var(--bg); }
+[data-theme="chalk"] #bg .grid { inset: 0; background-image:
+  radial-gradient(ellipse 40% 30% at 22% 30%, rgba(255, 255, 255, .05), transparent 70%),
+  radial-gradient(ellipse 35% 25% at 78% 70%, rgba(255, 255, 255, .045), transparent 70%),
+  radial-gradient(ellipse 50% 20% at 60% 15%, rgba(255, 255, 255, .03), transparent 70%); }
+[data-theme="chalk"] #bg .glow { display: none; }
+[data-theme="chalk"] #bg .tex { display: block; background-image: var(--grain-light); opacity: .07; }
+[data-theme="chalk"] #bg .vignette { background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, .5) 100%); }
+[data-theme="chalk"] #stage { text-shadow: 0 0 .45vmin rgba(255, 255, 255, .14); }
+[data-theme="chalk"] .card { background: var(--surface); border: .3vmin solid rgba(239, 237, 228, .62); box-shadow: none; }
+[data-theme="chalk"] .card.glow-acc { border-color: var(--acc); box-shadow: none; }
+[data-theme="chalk"] .pill { background: transparent; border: .28vmin solid rgba(239, 237, 228, .6); }
+
+/* ---------- flat: phẳng, nhiều màu ---------- */
+:root[data-theme="flat"] {
+  --bg: #eef0f6; --bg2: #e2e6f0; --surface: #ffffff; --surface2: #eef1f7;
+  --line: rgba(29, 36, 51, .13); --ink: #1d2433; --dim: #5a6377; --mute: #9aa2b3;
+  --acc: #ff6a3d; --acc2: #0a9f9c; --acc3: #6b5ce7; --warn: #e8455f; --ok: #22a35a;
+  --stroke: rgba(29, 36, 51, .14); --code-ink: #2b3345; --mascot-line: #1d2433; --mark: #ffd84d;
+  --spot-bg: #6b5ce7; --spot-ink: #ffffff; --spot-acc: #ffd84d;
+}
+[data-theme="flat"] #bg { background: var(--bg); }
+[data-theme="flat"] #bg .grid { display: none; }
+[data-theme="flat"] #bg .glow { filter: none; width: 70vmin; height: 70vmin; background: color-mix(in srgb, var(--acc3) 11%, transparent); }
+[data-theme="flat"] #bg .glow.b { width: 55vmin; height: 55vmin; background: color-mix(in srgb, var(--acc) 12%, transparent); }
+[data-theme="flat"] #bg .vignette { display: none; }
+[data-theme="flat"] .h1, [data-theme="flat"] .h2 { font-weight: 900; }
+[data-theme="flat"] .card { background: var(--surface); border-color: transparent; border-radius: 3vmin;
+  box-shadow: 0 1.4vmin 3.4vmin rgba(29, 36, 51, .12), 0 .3vmin .7vmin rgba(29, 36, 51, .08); }
+[data-theme="flat"] .card.glow-acc { box-shadow: 0 0 0 .5vmin var(--acc), 0 1.4vmin 3.4vmin color-mix(in srgb, var(--acc) 25%, transparent); }
+[data-theme="flat"] .pill { background: var(--surface); border-color: transparent; box-shadow: 0 .6vmin 1.6vmin rgba(29, 36, 51, .1); }
+
+/* ---------- chữ viết tay (paper, chalk): Pangolin chỉ có một độ đậm ---------- */
+[data-theme="paper"] :is(.h1, .h2), [data-theme="chalk"] :is(.h1, .h2) { font-weight: 400; letter-spacing: 0; }
+[data-theme="paper"] .h1, [data-theme="chalk"] .h1 { font-size: 10.6vmin; }
+[data-theme="paper"] .h2, [data-theme="chalk"] .h2 { font-size: 7vmin; }
+[data-theme="paper"] .kicker, [data-theme="chalk"] .kicker {
+  font-family: var(--head); font-weight: 400; text-transform: none; letter-spacing: .01em; font-size: 3.8vmin; }
+
+/* ---------- data-look="spot": nền màu đặc cho câu chốt / chuyển nhịp ---------- */
+:root[data-look="spot"] {
+  --bg: var(--spot-bg); --ink: var(--spot-ink); --acc: var(--spot-acc);
+  --dim: color-mix(in srgb, var(--spot-ink) 72%, transparent);
+  --surface: color-mix(in srgb, var(--spot-ink) 12%, transparent); --surface2: color-mix(in srgb, var(--spot-ink) 18%, transparent);
+  --line: color-mix(in srgb, var(--spot-ink) 30%, transparent); --stroke: var(--spot-ink); --mark: color-mix(in srgb, var(--spot-acc) 55%, transparent);
+}
+[data-look="spot"] #bg { background: var(--bg); }
+[data-look="spot"] #bg :is(.grid, .glow) { display: none; }
+[data-look="spot"] #bg .tex { display: block; background-image: var(--grain-dark); opacity: .25; }
+[data-look="spot"] #stage { text-shadow: none; }
+
+/* ---------- chuyển cảnh kiểu "wipe" (lib.js điều khiển) ---------- */
+#wipe { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; visibility: hidden; }
+#wipe .panel { position: absolute; top: -10%; bottom: -10%; left: -20%; width: 140%; background: var(--spot-bg); transform: skewX(-10deg); }
+#wipe .label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 10vmin;
+  font-family: var(--head); font-size: 9vmin; font-weight: 800; line-height: 1.1; text-align: center; text-wrap: balance; color: var(--spot-ink); }
+[data-theme="paper"] #wipe .label, [data-theme="chalk"] #wipe .label { font-weight: 400; font-size: 10vmin; }
+
+/* ---------- linh vật "Hộp" (V.mascot) ---------- */
+.mascot { width: 24vmin; aspect-ratio: 120 / 150; }
+.mascot > svg { width: 100%; height: 100%; overflow: visible; }

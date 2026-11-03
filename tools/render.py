@@ -24,14 +24,47 @@ from common import (ROOT, SAMPLE_RATE, TEMPLATES, Episode, die, ffmpeg_bin, file
                     load_channel, media_duration, ok, read_json, read_wav, resolve_episode, run, sha1, sha1_file, step,
                     warn, write_json, write_wav)
 
-RENDER_VERSION = "3"
+RENDER_VERSION = "4"
 LANDSCAPE = (1920, 1080)
 PORTRAIT = (1080, 1920)
+THEMES = ("dark", "paper", "chalk", "flat")
+TRANSITIONS = ("zoom", "push", "wipe", "fade", "cut")
+
+
+def theme_for(channel: dict, ep: Episode) -> str:
+    """Giao diện của tập: script.json → theme, không có thì channel.yaml → brand.theme."""
+    th = ep.script.get("theme") or channel["brand"].get("theme") or "dark"
+    return th if th in THEMES else "dark"
+
+
+def transitions_for(ep: Episode, items: list[str], short: bool) -> list[tuple[dict | None, dict | None]]:
+    """Kiểu chuyển cảnh ở mỗi chỗ nối: (vào, ra) cho từng mục trong chuỗi.
+    Mặc định: sang chương mới → wipe kèm tên chương; trong chương → zoom; Shorts → zoom.
+    Cảnh có "transition": "push" | "wipe" | "fade" | "cut" | "zoom" trong script.json → dùng kiểu đó cho chỗ nối VÀO cảnh."""
+    scenes = {str(s["id"]): s for s in ep.scenes()}
+    joins: list[dict] = []
+    for i in range(1, len(items)):
+        sc = scenes.get(items[i], {})
+        kind = sc.get("transition")
+        label = ""
+        if kind not in TRANSITIONS:
+            kind = "zoom"
+            if not short and sc.get("chapter") and i > 0:
+                kind, label = "wipe", sc["chapter"]
+        if kind == "wipe" and not label and not short:
+            label = sc.get("chapter", "")
+        joins.append({"type": kind, "label": label, "dir": 1 if i % 2 else -1})
+    out = []
+    for i, item in enumerate(items):
+        tin = joins[i - 1] if i > 0 else ({"type": "cut"} if item.startswith("hook_") else {"type": "fade", "dur": 0.4})
+        tout = joins[i] if i < len(items) - 1 else {"type": "fade", "dur": 0.6}
+        out.append((tin, tout))
+    return out
 
 
 # ===================================================================== dữ liệu cho trang
 def page_data(channel: dict, ep: Episode, timing: dict, item: str, portrait: bool, global_offset: float,
-              short: dict | None = None) -> dict:
+              short: dict | None = None, trans: tuple[dict | None, dict | None] | None = None) -> dict:
     it = timing["items"][item]
     burn = channel["captions"]["burn_shorts"] if portrait else channel["captions"]["burn_long"]
     data = {
@@ -41,12 +74,17 @@ def page_data(channel: dict, ep: Episode, timing: dict, item: str, portrait: boo
         "duration": it["duration"],
         "voiceEnd": it["voice_end"],
         "cues": it["cues"],
+        "words": [{"w": w["w"], "s": w["s"], "e": w["e"]} for w in it.get("words") or []],
         "captions": it["captions_short" if portrait else "captions_long"] if burn else [],
         "showCaptions": bool(burn),
         "globalOffset": round(global_offset, 4),
         "watermark": channel["channel"].get("watermark", ""),
         "colors": channel["brand"].get("colors") or {},
+        "theme": theme_for(channel, ep),
+        "sfx": "on" if channel["sfx"].get("enabled", True) else "off",
     }
+    if trans is not None:
+        data["transIn"], data["transOut"] = trans
     if item.startswith("hook_") and short is not None:
         data["hook"] = {"text": short.get("hook", ""), "kicker": short.get("hook_kicker") or channel["channel"].get("name", "")}
         data["fadeIn"] = 0
@@ -80,7 +118,9 @@ def render_segment(job: dict) -> dict:
     """Chạy trong tiến trình riêng: mở Chromium, chụp từng khung, đẩy vào ffmpeg."""
     out = Path(job["out"])
     keyf = out.with_suffix(".key")
-    if not job.get("force") and out.exists() and keyf.exists() and keyf.read_text() == job["key"]:
+    sfxf = out.with_suffix(".sfx.json")
+    if (not job.get("force") and out.exists() and keyf.exists() and sfxf.exists()
+            and keyf.read_text() == job["key"]):
         return {"label": job["label"], "cached": True, "warnings": [], "secs": 0}
     from playwright.sync_api import sync_playwright
 
@@ -135,22 +175,26 @@ def render_segment(job: dict) -> dict:
             if ff.returncode != 0:
                 raise RuntimeError(f"{job['label']}: ffmpeg lỗi: {err[-600:]}")
             warnings = page.evaluate("V.warnings") or []
+            sfx = page.evaluate("V.__sfx ? V.__sfx() : []") or []
             if errors:
                 raise RuntimeError(f"{job['label']}: {errors[:3]}")
         finally:
             browser.close()
     tmp.replace(out)
+    sfxf.write_text(json.dumps(sfx, ensure_ascii=False), encoding="utf-8")
     keyf.write_text(job["key"])
     return {"label": job["label"], "cached": False, "warnings": warnings, "secs": time.time() - t0}
 
 
 # ===================================================================== lập kế hoạch render
 def plan_sequence(channel, ep, timing, items, portrait, out_dir: Path, scale: float, fps: int, crf: int, fmt: str,
-                  short=None, force=False, htmls=None, base_offset: float = 0.0) -> tuple[list[dict], list[Path], float]:
+                  short=None, force=False, htmls=None, base_offset: float = 0.0,
+                  trans: list | None = None) -> tuple[list[dict], list[Path], float]:
     """Tạo job cho một chuỗi cảnh liên tiếp. Số khung tính theo mốc tích luỹ để không lệch tiếng."""
     w, h = PORTRAIT if portrait else LANDSCAPE
     w, h = int(w * scale) // 2 * 2, int(h * scale) // 2 * 2
     libfp = lib_fingerprint()
+    trans = trans or transitions_for(ep, items, short is not None)
     jobs, segs = [], []
     cum = 0.0
     for idx, item in enumerate(items):
@@ -159,7 +203,7 @@ def plan_sequence(channel, ep, timing, items, portrait, out_dir: Path, scale: fl
         html = Path(htmls[idx]) if htmls else ep.scene_file(ep.scene(item))
         if not html.exists():
             die(f"Thiếu file cảnh: {html.relative_to(ROOT)} — hãy viết cảnh này trước (xem templates/scene.html)")
-        data = page_data(channel, ep, timing, item, portrait, base_offset + cum, short)
+        data = page_data(channel, ep, timing, item, portrait, base_offset + cum, short, trans[idx])
         key = sha1(json.dumps([RENDER_VERSION, libfp, deps_fingerprint(html), data, w, h, fps, crf, fmt, f1 - f0],
                               ensure_ascii=False, sort_keys=True))
         out = out_dir / f"{item}.mp4"
@@ -213,21 +257,28 @@ def concat_video(segs: list[Path], out: Path) -> None:
     lst.unlink(missing_ok=True)
 
 
-def build_audio(channel: dict, ep: Episode, timing: dict, items: list[str], total: float, out_wav: Path, seed: int) -> bool:
-    """Ghép giọng đọc theo đúng mốc từng cảnh + nhạc nền có ducking. Trả về True nếu có giọng thật."""
+def build_audio(channel: dict, ep: Episode, timing: dict, items: list[str], total: float, out_wav: Path, seed: int,
+                segs: list[Path] | None = None) -> bool:
+    """Ghép giọng đọc theo đúng mốc từng cảnh + nhạc nền có ducking + hiệu ứng âm thanh của các cảnh
+    (đọc từ <đoạn>.sfx.json do render_segment ghi). Trả về True nếu có giọng thật."""
     import numpy as np
     from music import duck, music_for
+    from sfx import render_track
 
     n = int(round(total * SAMPLE_RATE)) + 1
     voice = np.zeros(n, dtype=np.float32)
+    events: list[dict] = []
     cum = 0.0
-    for item in items:
+    for idx, item in enumerate(items):
         it = timing["items"][item]
         a = read_wav(ep.path / it["audio"])
         s = int(round((cum + it["voice_offset"]) * SAMPLE_RATE))
         e = min(n, s + len(a))
         if e > s:
             voice[s:e] += a[: e - s]
+        if segs:
+            for ev in read_json(Path(segs[idx]).with_suffix(".sfx.json"), []) or []:
+                events.append(dict(ev, at=cum + float(ev["at"])))
         cum += it["duration"]
     has_voice = float(np.max(np.abs(voice))) > 1e-4
     mcfg = channel["music"]
@@ -239,6 +290,10 @@ def build_audio(channel: dict, ep: Episode, timing: dict, items: list[str], tota
         mix = voice + duck(music, voice, float(mcfg.get("volume_db", -20)), float(mcfg.get("duck_db", 9)))
     else:
         mix = music * (10 ** (-6 / 20))  # không có giọng: chỉ nhạc, vừa nghe
+    scfg = channel["sfx"]
+    if events and scfg.get("enabled", True):
+        fx = render_track(events, n)
+        mix = mix + duck(fx, voice, float(scfg.get("volume_db", -15)), float(scfg.get("duck_db", 4)))
     write_wav(out_wav, mix, channels=2)
     return has_voice
 
@@ -318,12 +373,15 @@ def main() -> None:
             if s not in scene_ids:
                 die(f"Không có cảnh {s}")
         jobs = []
+        long_trans = transitions_for(ep, scene_ids, False)
         for s in want:
-            # giữ globalOffset theo vị trí thật của cảnh trong video → dùng chung cache với lần render đầy đủ
-            cum = sum(timing["items"][x]["duration"] for x in scene_ids[: scene_ids.index(s)])
+            # giữ globalOffset + chuyển cảnh theo vị trí thật của cảnh trong video → dùng chung cache với lần render đầy đủ
+            i = scene_ids.index(s)
+            cum = sum(timing["items"][x]["duration"] for x in scene_ids[:i])
             j, _, _ = plan_sequence(channel, ep, timing, [s], args.portrait,
                                     seg_root / ("portrait" if args.portrait else "long"), scale, fps, crf, fmt,
-                                    force=args.force, base_offset=cum)
+                                    force=args.force, base_offset=cum,
+                                    trans=None if args.portrait else [long_trans[i]])
             jobs += j
         run_jobs(jobs, workers)
         for j in jobs:
@@ -361,7 +419,7 @@ def main() -> None:
         silent = ep.build / f"{tag}_long_video.mp4"
         concat_video(segs, silent)
         wav = ep.build / f"{tag}_long_audio.wav"
-        build_audio(channel, ep, timing, scene_ids, total, wav, seed)
+        build_audio(channel, ep, timing, scene_ids, total, wav, seed, segs)
         final = out_dir / f"{ep.slug}.mp4"
         mux(silent, wav, final, loudnorm=loud)
         srt = out_dir / f"{ep.slug}.srt"
@@ -382,7 +440,7 @@ def main() -> None:
         silent = ep.build / f"{tag}_short_{sh['id']}_video.mp4"
         concat_video(segs, silent)
         wav = ep.build / f"{tag}_short_{sh['id']}_audio.wav"
-        build_audio(channel, ep, timing, items, total, wav, seed + 1)
+        build_audio(channel, ep, timing, items, total, wav, seed + 1, segs)
         final = out_dir / f"{ep.slug}-short-{sh['id']}.mp4"
         mux(silent, wav, final, loudnorm=loud)
         dur = media_duration(final)

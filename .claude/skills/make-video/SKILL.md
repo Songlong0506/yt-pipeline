@@ -20,6 +20,15 @@ Tập cần làm: `$0` (đường dẫn hoặc một phần tên thư mục tron
    (được sửa lỗi chính tả hiển nhiên và cú pháp cue).
 
 ## Bước 1 — Giọng đọc
+Trước tiên `python tools/pronounce.py scan <tập>`. Từ bị đánh dấu "đang đọc như tiếng Việt" → tạo file nghe thử
+(`pronounce.py try "<từ>" "phương án 1" "phương án 2" …`; luôn có sẵn phương án để nguyên chữ), báo chủ kênh đường dẫn
+`state/pronounce/<từ>/index.html` và **dừng chờ chủ kênh chọn** (`pronounce.py set …`) — đừng tự chọn.
+Không có từ bị đánh dấu → làm tiếp. Chạy không có người → làm tiếp, ghi các từ bị đánh dấu vào `output/REVIEW.md`.
+Không tự thêm phiên âm kiểu Việt cho từ VieNeu đã đọc kiểu Anh.
+
+Trong báo cáo cuối, nhắc chủ kênh: cảnh nào nghe đọc dở (dính chữ, sai nhịp) thì báo số cảnh → đặt
+`"voice_takes": {"<id>": 2}` trong script.json, chạy lại `voice.py` + `render.py` (chỉ cảnh đó làm lại).
+
 `python tools/voice.py <tập>` (backend theo `channel.yaml`). Nếu backend là `recorded` mà thiếu file thu âm,
 tool sẽ tạo `voice/KICH_BAN_THU_AM.md` → báo chủ kênh danh sách cần thu, rồi làm tiếp với
 `--backend estimate` để dựng hình trước (nói rõ điều này trong báo cáo).
@@ -28,10 +37,12 @@ tool sẽ tạo `voice/KICH_BAN_THU_AM.md` → báo chủ kênh danh sách cần
 ## Bước 2 — Viết cảnh
 Với mỗi cảnh chưa có file (hoặc cảnh cần làm lại):
 1. Đọc `narration` + `visual` của cảnh, và thời lượng/cue trong `build/timing.json`.
-2. Viết `scenes/scene_<id>.html` từ `templates/scene.html`, theo quy tắc `CLAUDE.md` mục 3.
-   Giữ một ngôn ngữ hình ảnh thống nhất cả tập (cùng cách bố trí kicker/tiêu đề, cùng màu cho cùng khái niệm).
-   Dữ liệu/hàm dùng ở nhiều cảnh → `scenes/shared.js`.
-3. Cảnh nằm trong `shorts[].scenes` phải có bố cục dọc tốt trong `@media (orientation: portrait)`.
+2. Viết `scenes/scene_<id>.html` từ `templates/scene.html`, theo quy tắc `CLAUDE.md` mục 3
+   (đặc biệt mục **"Cho video sinh động"**: một hình chính to, máy quay, linh vật, đổi nhịp, không slide chữ).
+   Giữ một ngôn ngữ hình ảnh thống nhất cả tập (cùng một ẩn dụ chủ đạo, cùng màu cho cùng khái niệm).
+   Dữ liệu/hàm vẽ dùng ở nhiều cảnh → `scenes/shared.js`. Mẫu tham khảo: `episodes/2026-11-agent-memory/scenes_v2/`.
+3. Cảnh nằm trong `shorts[].scenes` phải có bố cục dọc tốt trong `@media (orientation: portrait)` — giữ hình
+   chính ở trên vùng phụ đề (phụ đề Shorts nằm ở ~1/4 dưới khung).
 
 Làm tuần tự từng cảnh và soát ngay (bước 3) thay vì viết hết rồi mới soát.
 
@@ -40,7 +51,8 @@ Cho mỗi cảnh:
 1. `python tools/snap.py <tập> --scene <id>` (+ lần nữa với `--portrait` nếu cảnh nằm trong Short).
 2. **Mở ảnh lưới bằng Read và nhìn kỹ từng khung.** Đối chiếu với lời đọc: phần tử có xuất hiện đúng lúc cue không,
    bố cục có cân không, chữ có đọc được khi xem trên điện thoại không, dấu tiếng Việt có bị cắt không.
-3. Xử lý mọi cảnh báo của snap (TRÀN KHUNG, CHỒNG CHỮ, NGOÀI VÙNG AN TOÀN, LỖI JAVASCRIPT, cue thiếu).
+3. Xử lý mọi cảnh báo của snap (TRÀN KHUNG, CHỒNG CHỮ, NGOÀI VÙNG AN TOÀN, CHỮ NHỎ, HÌNH NHỎ, LỖI JAVASCRIPT,
+   cue/từ thiếu).
 4. Lặp tối đa 3 vòng; nếu vẫn chưa ổn, ghi lại vấn đề để báo cáo.
 
 Sau khi xong tất cả: `python tools/snap.py <tập> --overview` và `--overview --portrait` → xem tổng thể có nhất quán không.
@@ -64,6 +76,9 @@ Người viết cảnh dễ "thấy cái mình định vẽ". Giao việc soát 
    **Chạy render ở tiền cảnh** (timeout 600000), **không** `run_in_background`, không hẹn giờ thức dậy:
    Xưởng video chạy Claude ở chế độ `-p`, kết thúc lượt là tiến trình thoát và giết luôn render đang chạy nền.
    Hết 10 phút mà chưa xong → chạy lại đúng lệnh đó; các đoạn đã render được dùng lại từ cache.
+   **Không kết thúc lượt khi render chưa xong.** Chỉ coi là xong khi lệnh in `✓ Video dài` và `output/` có đủ
+   `<slug>.mp4` + mỗi `<slug>-short-<id>.mp4`. Còn file `build/seg/**/*.part.mp4` hoặc thiếu file → chạy lại lệnh,
+   đừng báo "đang render" rồi dừng (tập 2026-11-agent-vs-chatbot từng bị dừng giữa Shorts vì vậy).
 3. `python tools/snap.py <tập> --video output/<slug>.mp4 --n 24` và với từng `output/<slug>-short-<id>.mp4`
    → mở ảnh kiểm tra bản cuối (có hình ở mọi đoạn, không khung đen, phụ đề Shorts đúng chỗ, không cảnh nào lệch).
 4. Đọc các cảnh báo về độ dài (Shorts > mục tiêu, chương < 10s) và xử lý nếu hợp lý.

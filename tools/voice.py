@@ -138,7 +138,9 @@ class VieneuBackend(Backend):
     def key(self, item_id, text, ep):
         # đổi chỗ cài Python không làm đổi giọng → không tính vào cache
         cfg = {k: v for k, v in self.cfg.items() if k != "python"}
-        return sha1(f"{self.name}|{sorted(cfg.items())}|{text}")
+        take = voice_take(ep, item_id)
+        # lần thu 1 giữ nguyên khoá cũ → không tạo lại giọng của các tập đã làm
+        return sha1(f"{self.name}|{sorted(cfg.items())}|{text}" + (f"|take{take}" if take > 1 else ""))
 
     def engine(self):
         if VieneuBackend._engine is None:
@@ -232,20 +234,39 @@ def make_backend(name: str, channel: dict) -> Backend:
 
 
 # ===================================================================== tiện ích
-def pronounce_map(channel: dict, ep: Episode) -> dict[str, str]:
+def voice_take(ep: Episode | None, item_id: str) -> int:
+    """Lần thu của một cảnh/hook: script.json → "voice_takes": {"03": 2, "hook_a": 3}. Mặc định 1.
+    VieNeu đọc mỗi lần một khác (lấy mẫu ngẫu nhiên trên GPU, không cố định được bằng seed): bản đã tạo được
+    giữ trong cache; cảnh nào đọc dở (dính chữ, sai nhịp) thì tăng số này rồi chạy lại voice.py — chỉ cảnh đó thu lại."""
+    if ep is None:
+        return 1
+    try:
+        return max(1, int((ep.script.get("voice_takes") or {}).get(str(item_id), 1)))
+    except (TypeError, ValueError):
+        return 1
+
+
+def pronounce_map(channel: dict, ep: Episode | None) -> dict[str, str]:
     """voice.pronounce trong channel.yaml, ghi đè bởi "pronounce" trong script.json của tập."""
     lex = dict(channel["voice"].get("pronounce") or {})
-    lex.update(ep.script.get("pronounce") or {})
+    if ep is not None:
+        lex.update(ep.script.get("pronounce") or {})
     return {str(k): str(v) for k, v in lex.items() if k and v}
 
 
 def apply_pronounce(text: str, lex: dict[str, str]) -> str:
-    """Thay cả từ theo từ điển phát âm — chỉ cho chữ gửi TTS, phụ đề vẫn giữ chữ gốc.
-    Khoá viết thường khớp mọi kiểu hoa/thường ("agent" khớp "Agent"); khoá có chữ hoa khớp đúng
-    nguyên văn ("AI" không khớp từ tiếng Việt "ai")."""
+    """Thay cả từ/cụm từ theo từ điển phát âm — chỉ cho chữ gửi TTS, phụ đề vẫn giữ chữ gốc.
+    - Cụm dài khớp trước ("AI agent" thắng "AI" + "agent"); khoảng trắng trong khoá khớp mọi khoảng trắng.
+    - Khoá viết HOA toàn bộ (từ viết tắt) chỉ khớp đúng chữ hoa: "AI" không khớp từ tiếng Việt "ai".
+      Khoá còn lại khớp mọi kiểu hoa/thường: "agent" khớp "Agent", "AI agent" khớp "AI Agent".
+    - Khoá tiếng Anh khớp cả dạng số nhiều -s/-es: "agents" đọc như "agent"."""
+    def rx(k: str) -> str:
+        body = r"\s+".join(re.escape(p) for p in k.split())
+        plural = "(?:e?s)?" if re.fullmatch(r"[A-Za-z][A-Za-z\- ]*[a-z]", k) else ""
+        return rf"(?<!\w){body}{plural}(?!\w)"
     for k in sorted(lex, key=len, reverse=True):
-        flags = re.IGNORECASE if k == k.lower() else 0
-        text = re.sub(rf"(?<!\w){re.escape(k)}(?!\w)", lex[k], text, flags=flags)
+        flags = 0 if k.isupper() else re.IGNORECASE
+        text = re.sub(rx(k), lambda m, v=lex[k]: v, text, flags=flags)
     return text
 
 

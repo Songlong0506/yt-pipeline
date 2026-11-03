@@ -31,6 +31,8 @@ video:
   screenshot_format: png          # png (nét nhất) | jpeg (nhanh hơn ~30%)
 
 brand:
+  theme: paper                    # giao diện tập mới: paper (sổ tay) | chalk (bảng phấn) | flat (phẳng, sáng) | dark (cũ)
+                                  # từng tập ghi đè bằng "theme" trong script.json (các tập cũ đã được ghim "dark")
   colors: {}                      # ghi đè màu trong templates/base.css, ví dụ: { acc: "#ffb020", acc2: "#4cc9f0" }
 
 captions:
@@ -46,12 +48,18 @@ voice:
   # command   : tự cắm bất kỳ TTS nào bằng một dòng lệnh (xem 'command' bên dưới)
   backend: vieneu
   estimate_rate: 4.2              # số âm tiết/giây khi ước lượng (giọng đọc vừa phải)
-  # Từ điển phát âm cho TTS: từ tiếng Anh → cách đọc kiểu Việt. Chỉ đổi tiếng, phụ đề vẫn giữ chữ gốc.
-  # Khoá viết thường khớp cả chữ hoa ("agent" ↔ "Agent"); khoá có chữ hoa khớp đúng ("AI" ≠ "ai").
+  # Từ điển phát âm: CHỈ cho từ mà giọng TTS đọc sai. Chỉ đổi tiếng, phụ đề vẫn giữ chữ gốc.
+  # VieNeu tự đọc tiếng Anh chuẩn (AI, agent, agents, OpenAI, model… → phiên âm tiếng Anh) — đừng phiên âm kiểu Việt
+  # ("ây giần") cho những từ này: nghe gượng hơn để nguyên chữ. Xem VieNeu đọc một câu thế nào: pronounce.py show
+  # Cụm dài khớp trước. Khoá viết HOA toàn bộ chỉ khớp đúng chữ hoa ("AI" ≠ "ai"); khoá khác khớp mọi kiểu hoa/thường + số nhiều.
+  # Nghe thử rồi lưu: python tools/pronounce.py try "<từ>" "cách 1" "cách 2" → set "<từ>" "<cách>"
   # Tập nào cần thêm/đổi thì ghi "pronounce": { … } trong script.json của tập đó.
+  # Một cảnh đọc dở (dính chữ, sai nhịp) dù chữ đúng: VieNeu đọc mỗi lần một khác → thu lại riêng cảnh đó bằng
+  # "voice_takes": {"03": 2} trong script.json rồi chạy lại voice.py.
   pronounce:
-    AI: "ây ai"
-    agent: "ây giần"
+    MCP: "em see pee"
+    JPG: "jay peg"
+    MP3: "em pee 3"
 
   vieneu:
     # Python của bản VieNeu-TTS cài riêng (có sẵn torch + GPU). Để trống = import vieneu trong Python của repo này.
@@ -82,6 +90,12 @@ music:
   file: ""                        # để trống = tự tổng hợp nhạc nền (không lo bản quyền); hoặc assets/music/track.mp3
   volume_db: -20                  # âm lượng nhạc khi không có giọng
   duck_db: 9                      # giảm thêm bao nhiêu dB khi đang có giọng nói
+
+# Hiệu ứng âm thanh (pop, whoosh, ding…) — tự tổng hợp, không lo bản quyền. Nghe thử: python tools/sfx.py thu.wav
+sfx:
+  enabled: true
+  volume_db: -15                  # to/nhỏ so với giọng đọc
+  duck_db: 4                      # giảm thêm khi đang có giọng nói
 
 # Chi phí (xem trong Xưởng video → 💰 Chi phí, hoặc: python tools/costs.py)
 # Số tiền lấy từ Claude Code (giá API). Gói Pro/Max: là chi phí quy đổi, không bị tính thêm.

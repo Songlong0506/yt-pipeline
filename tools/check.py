@@ -13,6 +13,8 @@ import sys
 
 from common import (ROOT, cue_names, estimate_seconds, info, load_channel, ok, read_json,
                     resolve_episode, step, warn)
+from pronounce import unspoken
+from render import THEMES, TRANSITIONS
 
 STATUSES = ["draft", "approved", "rendered", "scheduled", "published"]
 CUE_USE_RE = re.compile(r"V\.cue\(\s*['\"]([A-Za-z0-9_\-]+)['\"]")
@@ -56,6 +58,11 @@ def main() -> None:
         (E if stage != "draft" else W)("Chưa có 'sources' (nguồn tham khảo) — bắt buộc trước khi làm video")
     if not s.get("thumbnail"):
         W("Chưa có 'thumbnail'")
+    if s.get("theme") and s["theme"] not in THEMES:
+        E(f"theme '{s['theme']}' không hợp lệ (chọn: {', '.join(THEMES)})")
+    for sc in s.get("scenes", []):
+        if sc.get("transition") and sc["transition"] not in TRANSITIONS:
+            E(f"Cảnh {sc.get('id')}: transition '{sc['transition']}' không hợp lệ (chọn: {', '.join(TRANSITIONS)})")
 
     # ---------------- cảnh
     scenes = s.get("scenes", [])
@@ -113,6 +120,12 @@ def main() -> None:
     if m < lo * 0.8 or m > hi * 1.25:
         W(f"Độ dài ước tính {m:.1f} phút — mục tiêu {lo}–{hi} phút")
     info(f"Độ dài ước tính (theo lời đọc): {int(total // 60)}:{int(total % 60):02d}")
+
+    # ---------------- phát âm (chỉ khi giọng là TTS — giọng thu âm thật thì người đọc tự biết đọc)
+    if channel["voice"].get("backend", "estimate") not in ("estimate", "recorded"):
+        for w, where in sorted(unspoken(ep, channel).items(), key=lambda x: x[0].lower()):
+            W(f"Từ tiếng Anh “{w}” có thể bị đọc sai (cảnh {', '.join(sorted(set(where)))}) — xem: "
+              f'python tools/pronounce.py scan {ep.path.name} · nghe thử: pronounce.py try "{w}" "cách 1" "cách 2"')
 
     # ---------------- chương
     chapters = []

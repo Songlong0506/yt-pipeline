@@ -55,6 +55,9 @@ Theo đúng mẫu và quy tắc ở `CLAUDE.md` mục 2:
 1. `python tools/check.py <tập> --stage draft` → sửa hết **lỗi**.
 2. Đọc lại lời đọc thành tiếng trong đầu: câu có trôi chảy không, có thuật ngữ chưa giải thích không,
    có số liệu nào thiếu nguồn không.
+3. `python tools/pronounce.py scan <tập>` → từ bị đánh dấu "đang đọc như tiếng Việt": nếu không cần thiết thì viết
+   lại bằng tiếng Việt; nếu là thuật ngữ phải giữ thì ghi vào `notes.md` mục "Cần chọn cách đọc" (kèm 2–3 phương án).
+   **Không** tự thêm vào từ điển, và không phiên âm kiểu Việt cho từ VieNeu đã đọc kiểu Anh.
 
 ## Bước 6 — Báo cáo
 1. `python tools/notify.py "Đã có N kịch bản nháp: <tiêu đề 1>; <tiêu đề 2>… — chờ bạn duyệt"`

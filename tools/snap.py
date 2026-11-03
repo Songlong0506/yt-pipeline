@@ -21,9 +21,10 @@ import sys
 from pathlib import Path
 
 from common import ROOT, die, ffmpeg_bin, file_url, load_channel, media_duration, ok, read_json, resolve_episode, step, warn
-from render import LANDSCAPE, PORTRAIT, page_data
+from render import LANDSCAPE, PORTRAIT, THEMES, page_data
 
 TILE_W = 640
+COVERAGE_MIN = 0.3
 
 
 def sheet(images: list[tuple[bytes, str]], out: Path, cols: int, title: str) -> None:
@@ -75,7 +76,7 @@ def default_times(dur: float, cues: dict, n: int) -> list[float]:
 
 
 def capture(ep, channel, timing, item: str, html: Path, portrait: bool, times: list[float] | None, n: int,
-            short=None) -> tuple[list[tuple[bytes, str]], list[str], dict]:
+            short=None, theme: str | None = None) -> tuple[list[tuple[bytes, str]], list[str], dict]:
     """Mở cảnh trong Chromium, chụp các mốc thời gian, chạy kiểm tra bố cục."""
     from playwright.sync_api import sync_playwright
 
@@ -85,6 +86,8 @@ def capture(ep, channel, timing, item: str, html: Path, portrait: bool, times: l
     if item in scene_ids:
         offset = sum(timing["items"][x]["duration"] for x in scene_ids[: scene_ids.index(item)])
     data = page_data(channel, ep, timing, item, portrait, offset, short)
+    if theme:
+        data["theme"] = theme
     dur = data["duration"]
     times = times or default_times(dur, data["cues"], n)
     times = [max(0.0, min(dur - 0.05, t if t >= 0 else dur + t)) for t in times]  # số âm = tính từ cuối cảnh
@@ -109,6 +112,12 @@ def capture(ep, channel, timing, item: str, html: Path, portrait: bool, times: l
             for msg in page.evaluate("V.__lint()"):
                 issues.append(f"t={t:.2f}s {msg}")
             shots.append((page.screenshot(type="png"), f"{item} @ {t:.2f}s"))
+        # hình chính có đủ lớn không — đo ở khung cuối (bố cục đã hiện đủ)
+        if times and times[-1] >= dur * 0.6 and not item.startswith("hook_"):
+            cov = page.evaluate("V.__coverage ? V.__coverage() : 1")
+            if cov < COVERAGE_MIN:
+                issues.append(f"HÌNH NHỎ: nội dung chỉ chiếm {cov * 100:.0f}% vùng an toàn (nên ≥ {COVERAGE_MIN * 100:.0f}%)"
+                              " — phóng to hình chính, bỏ bớt khoảng trống, hoặc dùng V.camera đẩy cận")
         for wmsg in page.evaluate("V.warnings") or []:
             issues.append(wmsg)
         b.close()
@@ -117,12 +126,12 @@ def capture(ep, channel, timing, item: str, html: Path, portrait: bool, times: l
 
 
 def snap_html(ep, channel, timing, item: str, html: Path, portrait: bool, times: list[float] | None, n: int,
-              short=None) -> tuple[Path, list[str]]:
-    shots, issues, data = capture(ep, channel, timing, item, html, portrait, times, n, short)
+              short=None, theme: str | None = None) -> tuple[Path, list[str]]:
+    shots, issues, data = capture(ep, channel, timing, item, html, portrait, times, n, short, theme)
     orient = "9x16" if portrait else "16x9"
-    out = ep.build / "snaps" / f"{item}_{orient}.png"
+    out = ep.build / "snaps" / f"{item}_{orient}{'_' + theme if theme else ''}.png"
     if shots:
-        sheet(shots, out, 3 if not portrait else 4, f"{ep.slug} · {item} · {orient} · dài {data['duration']:.2f}s · cue: " +
+        sheet(shots, out, 3 if not portrait else 4, f"{ep.slug} · {item} · {orient} · {data['theme']} · dài {data['duration']:.2f}s · cue: " +
               ", ".join(f"{k}@{v:.2f}" for k, v in data["cues"].items()))
     return out, issues
 
@@ -216,6 +225,7 @@ def main() -> None:
     ap.add_argument("--portrait", action="store_true")
     ap.add_argument("--at", help="các mốc thời gian, vd 0.5,2,3.2")
     ap.add_argument("--n", type=int, default=6)
+    ap.add_argument("--theme", choices=THEMES, help="xem thử với giao diện khác (không sửa script.json)")
     args = ap.parse_args()
 
     channel = load_channel()
@@ -251,11 +261,12 @@ def main() -> None:
             if not html.exists():
                 warn(f"{sc['id']}: chưa có file cảnh")
                 continue
-            shots, issues, _ = capture(ep, channel, timing, str(sc["id"]), html, args.portrait, times or [-0.6], 1)
+            shots, issues, _ = capture(ep, channel, timing, str(sc["id"]), html, args.portrait, times or [-0.6], 1,
+                                       theme=args.theme)
             shots_all += shots
             issues_all += [f"{sc['id']}: {i}" for i in issues]
         orient = "9x16" if args.portrait else "16x9"
-        out = ep.build / "snaps" / f"overview_{orient}.png"
+        out = ep.build / "snaps" / f"overview_{orient}{'_' + args.theme if args.theme else ''}.png"
         sheet(shots_all, out, 3 if not args.portrait else 5, f"{ep.slug} · tổng quan {orient}")
         step(f"Tổng quan → {out}")
         for i in issues_all:
@@ -281,7 +292,7 @@ def main() -> None:
             warn(f"{item}: chưa có file {html.relative_to(ROOT)}")
             total_issues += 1
             continue
-        out, issues = snap_html(ep, channel, timing, item, html, portrait, times, args.n, short)
+        out, issues = snap_html(ep, channel, timing, item, html, portrait, times, args.n, short, args.theme)
         step(f"{item} → {out}")
         if issues:
             for i in issues:

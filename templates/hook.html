@@ -10,11 +10,13 @@
 <link rel="stylesheet" href="../templates/base.css">
 <style>
   .wrap { align-items: center; gap: 3.4vmin; }
-  #kicker { font-size: 3vmin; }
+  #kicker { font-size: 3.6vmin; }
   #hook { font-size: 9.2vmin; font-weight: 900; line-height: 1.1; text-align: center; letter-spacing: -.02em; max-width: 80vw; text-wrap: balance; }
   #hook .hl { color: var(--acc); }
   #bar { width: 24vmin; height: 1.2vmin; border-radius: 1vmin; background: var(--acc); transform-origin: left center; }
-  @media (orientation: landscape) { #hook { font-size: 8vmin; max-width: 70vw; } }
+  #hop { width: 40vmin; margin-top: 3vmin; }
+  [data-theme="paper"] #hook, [data-theme="chalk"] #hook { font-family: var(--head); font-weight: 400; font-size: 10.4vmin; }
+  @media (orientation: landscape) { #hook { font-size: 8vmin; max-width: 70vw; } #hop { width: 22vmin; } }
 </style>
 </head>
 <body data-fade-in="0" data-fade-out="0.25">
@@ -22,6 +24,7 @@
     <div class="kicker" id="kicker"></div>
     <div id="hook"></div>
     <div id="bar"></div>
+    <div class="mascot" id="hop"></div>
   </div>
 <script src="../templates/lib.js"></script>
 <script>
@@ -35,6 +38,9 @@
     V.show('#hook', 0.05, { from: 'pop', dur: 0.45 });
     const bar = V.$('#bar');
     bar.style.transform = `scaleX(${V.ease.out(V.p(0.25, 0.9))})`;
+    // linh vật "Hộp" bật ra, ngạc nhiên rồi vẫy tay — nhép miệng nếu thẻ hook có lời đọc
+    V.show('#hop', 0.15, { from: 'drop' });
+    V.mascot('#hop', { mood: [[0, 'surprised'], [0.9, 'happy']], arm: [[0, 'raise'], [0.9, 'wave']], talk: true });
   });
 </script>
 </body>
