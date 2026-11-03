@@ -11,8 +11,10 @@ Nhiều việc Claude chạy song song được (vd viết nháp vài chủ đ�
 channel.yaml → studio.claude_parallel; lệnh thường (render, giọng…) vẫn chạy từng cái một.
 Việc của Claude bị ngắt (hết giới hạn phiên, lỗi, bấm Dừng) được ghi vào state/claude_resume.json để bấm
 "Tiếp tục phiên" (claude --resume) — hoặc tự tiếp tục vài phút sau giờ reset hạn mức.
-KHÔNG đăng YouTube từ đây — đăng bằng /publish trong khung chat Claude (có bước xác nhận), hoặc tự upload tay
-trên YouTube Studio rồi bấm "Đánh dấu đã đăng" (chọn video nào đã đăng, dán link nếu muốn) — xem mark_published().
+Đăng YouTube: chủ kênh bấm "📤 Hẹn giờ đăng YouTube" → xem kế hoạch (cùng hàm với upload.py --dry-run) → tick xác nhận
+→ chạy upload.py (riêng tư + hẹn giờ) — xem publish_plan() và action "publish". Chỉ chạy khi có cờ confirm từ hộp
+thoại đó; Claude không tự gọi. Vẫn đăng được bằng /publish trong khung chat, hoặc tự upload tay trên YouTube Studio
+rồi bấm "Đánh dấu đã đăng" (chọn video nào đã đăng, dán link nếu muốn) — xem mark_published().
 Chỉ nghe trên 127.0.0.1; mọi lệnh POST cần mã phiên nhúng trong trang.
 """
 from __future__ import annotations
@@ -38,6 +40,7 @@ import costs
 import export_script
 import handoff
 import ideas
+import upload
 from common import CLAUDE_MISSING, EPISODES, ROOT, STATE, claude_bin, estimate_seconds, load_channel, proxy_env, read_json, sha1, strip_marks, write_json
 
 TOKEN = secrets.token_hex(16)
@@ -45,7 +48,7 @@ PAGE = Path(__file__).with_name("studio.html")
 PY = sys.executable
 BLOCKED = (".env", ".secrets", ".git", ".venv")
 EDITABLE = {"draft", "approved", "rendered"}
-# chuyển trạng thái chủ kênh được bấm trong giao diện (scheduled chỉ do /publish đặt; published do /publish
+# chuyển trạng thái chủ kênh được bấm trong giao diện (scheduled chỉ do upload.py đặt — nút Đăng hoặc /publish; published do /publish
 # hoặc nút "Đánh dấu đã đăng" khi chủ kênh tự upload tay — xem mark_published)
 TRANSITIONS = {("draft", "approved"), ("approved", "draft"), ("rendered", "approved")}
 YT_ID_RE = re.compile(r"(?:youtu\.be/|[?&]v=|/shorts/|/live/|/embed/)([\w-]{11})")
@@ -201,6 +204,16 @@ def unmark_published(d: Path) -> None:
     (d / "published.json").unlink()
     s["status"] = "rendered"
     write_json(d / "script.json", s)
+
+
+def publish_plan(d: Path, at: str = "", private: bool = False) -> dict:
+    """Kế hoạch đăng (như upload.py --dry-run) cho hộp thoại Đăng — không upload gì."""
+    channel = load_channel()
+    try:
+        plan = upload.make_plan(upload.resolve_episode(str(d)), channel, at or None, private)
+    except SystemExit:
+        raise ValueError("Không lập được kế hoạch đăng — xem cấu hình schedule trong channel.yaml") from None
+    return upload.plan_json(plan, channel)
 
 
 # ------------------------------------------------------------------ chạy lệnh nền
@@ -363,6 +376,20 @@ def tool_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str]]:
         name = Path(str(opts.get("video", ""))).name
         sub = "preview/" if opts.get("preview") else ""
         return "Ảnh kiểm tra video", t("snap.py", need(), "--video", f"output/{sub}{name}")
+    if action == "publish":
+        # chỉ từ hộp thoại Đăng của chủ kênh (đã xem kế hoạch + tick xác nhận) — upload thật lên YouTube
+        if opts.get("confirm") is not True:
+            raise ValueError("Cần xác nhận trong hộp thoại Đăng trước khi upload")
+        plan = publish_plan(ep_dir(need()), str(opts.get("at") or ""), bool(opts.get("private")))
+        if plan["blockers"]:
+            raise ValueError(" ".join(plan["blockers"]))
+        if not plan["has_secret"]:
+            raise ValueError("Chưa kết nối YouTube: thiếu .secrets/client_secret.json (xem README mục 5)")
+        if plan["nothing_left"]:
+            raise ValueError("Video dài và các Shorts của tập này đều đã upload")
+        # luôn truyền --at: video dài đã upload thì giờ này vẫn là mốc xếp lịch Shorts — khớp kế hoạch vừa xem
+        at = ["--private"] if opts.get("private") else ["--at", plan["long"]["at"]]
+        return "Đăng YouTube (hẹn giờ)", t("upload.py", need(), *at)
     raise ValueError(f"Lệnh không hỗ trợ: {action}")
 
 
@@ -404,6 +431,20 @@ def claude_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str],
                   "Trước khi đi tiếp, kiểm tra lại bước cuối cùng có thể chưa hoàn tất (vd file vừa viết nhưng chưa soát, "
                   "lệnh chưa chạy xong). Vẫn không có người trả lời câu hỏi — tự chọn phương án hợp lý và nói rõ ở cuối.")
         return "↻ Tiếp tục: " + e["label"], base + ["--resume", e["session_id"]], prompt
+    if action == "publish":
+        # chỉ từ hộp thoại Đăng của chủ kênh (đã xem kế hoạch + tick xác nhận) — upload thật lên YouTube
+        if opts.get("confirm") is not True:
+            raise ValueError("Cần xác nhận trong hộp thoại Đăng trước khi upload")
+        plan = publish_plan(ep_dir(need()), str(opts.get("at") or ""), bool(opts.get("private")))
+        if plan["blockers"]:
+            raise ValueError(" ".join(plan["blockers"]))
+        if not plan["has_secret"]:
+            raise ValueError("Chưa kết nối YouTube: thiếu .secrets/client_secret.json (xem README mục 5)")
+        if plan["nothing_left"]:
+            raise ValueError("Video dài và các Shorts của tập này đều đã upload")
+        # luôn truyền --at: video dài đã upload thì giờ này vẫn là mốc xếp lịch Shorts — khớp kế hoạch vừa xem
+        at = ["--private"] if opts.get("private") else ["--at", plan["long"]["at"]]
+        return "Đăng YouTube (hẹn giờ)", t("upload.py", need(), *at)
     raise ValueError(f"Lệnh không hỗ trợ: {action}")
 
 
@@ -788,6 +829,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return self.send_json({"month": costs.summarize(entries, month), "all": costs.summarize(entries),
                                        "months": sorted({str(e.get("at", ""))[:7] for e in entries if e.get("at")}, reverse=True),
                                        "recent": entries[-40:][::-1], "settings": costs.settings(), "kinds": costs.KINDS})
+            if path.startswith("/api/episode/") and path.endswith("/publish-plan"):
+                q = {k: v[0] for k, v in parse_qs(u.query).items()}
+                return self.send_json(publish_plan(ep_dir(path.split("/")[3]), q.get("at", ""), q.get("private") == "1"))
             if path.startswith("/api/episode/") and path.endswith("/export"):
                 fmt = parse_qs(u.query).get("fmt", ["md"])[0]
                 text, name, ctype = export_script.export(ep_dir(path.split("/")[3]), fmt, rate)
