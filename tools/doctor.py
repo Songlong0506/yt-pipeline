@@ -80,6 +80,13 @@ def main() -> None:
     step("Upload & thông báo (tuỳ chọn)")
     print(f"  Google API client: {'có' if has('googleapiclient') else 'chưa cài'}")
     print(f"  .secrets/client_secret.json: {'có' if (ROOT / '.secrets/client_secret.json').exists() else 'chưa có'}")
+    try:
+        import tiktok
+        c = tiktok.connected()
+        print(f"  TikTok: app {'có' if c['has_app'] else 'chưa có (.env TIKTOK_CLIENT_KEY/SECRET)'} · "
+              f"{'đã đăng nhập' if c['has_token'] and not c['refresh_expired'] else 'chưa đăng nhập (tiktok.py login)'}")
+    except Exception as e:  # noqa: BLE001
+        print(f"  TikTok: không kiểm tra được ({e})")
     env = load_env()
     print(f"  Telegram: {'đã cấu hình' if env.get('TELEGRAM_BOT_TOKEN') and env.get('TELEGRAM_CHAT_ID') else 'chưa cấu hình'}")
     px = proxy_env().get("HTTPS_PROXY")

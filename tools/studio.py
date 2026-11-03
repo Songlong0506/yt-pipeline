@@ -15,6 +15,9 @@ Việc của Claude bị ngắt (hết giới hạn phiên, lỗi, bấm Dừng)
 → chạy upload.py (riêng tư + hẹn giờ) — xem publish_plan() và action "publish". Chỉ chạy khi có cờ confirm từ hộp
 thoại đó; Claude không tự gọi. Vẫn đăng được bằng /publish trong khung chat, hoặc tự upload tay trên YouTube Studio
 rồi bấm "Đánh dấu đã đăng" (chọn video nào đã đăng, dán link nếu muốn) — xem mark_published().
+Đăng TikTok: chủ kênh bấm "🎵 Đăng TikTok" → chọn quyền riêng tư + giờ → tick xác nhận → tiktok.py xếp lịch các Short
+(action "tiktok_queue"). TikTok không có hẹn giờ nên luồng nền tiktok_loop() quét mỗi phút và chạy `tiktok.py due`
+khi có Short tới giờ — nghĩa là Xưởng video phải đang mở lúc đó (hoặc chủ kênh tự đặt Task Scheduler).
 Chỉ nghe trên 127.0.0.1; mọi lệnh POST cần mã phiên nhúng trong trang.
 """
 from __future__ import annotations
@@ -40,6 +43,7 @@ import costs
 import export_script
 import handoff
 import ideas
+import tiktok
 import upload
 from common import CLAUDE_MISSING, EPISODES, ROOT, STATE, claude_bin, estimate_seconds, load_channel, proxy_env, read_json, sha1, strip_marks, write_json
 
@@ -140,6 +144,7 @@ def detail(d: Path, rate: float) -> dict:
         "scene_files": scene_files,
         "manifest": read_json(out / "manifest.json"),
         "published": read_json(d / "published.json"),
+        "tiktok": read_json(d / "tiktok.json"),
         "cost": costs.episode_cost(costs.load(), d.name),
         "notes": (d / "notes.md").read_text(encoding="utf-8") if (d / "notes.md").exists() else "",
     }
@@ -327,6 +332,9 @@ def conflict(action: str, ep: str | None) -> str | None:
       việc tự chọn chủ đề (viết nháp N tập, đề xuất 10 chủ đề) chạy một mình để không trùng chủ đề,
       yêu cầu chung không gắn tập có thể sửa bất cứ đâu nên chạy một mình."""
     run = running_jobs()
+    if action == "tiktok_due":      # việc nền nhẹ (chỉ gửi mạng) — không chặn và không bị chặn bởi render
+        return "Đang đăng TikTok" if any(j.action == "tiktok_due" for j in run) else None
+    run = [j for j in run if j.action != "tiktok_due"]
     if ep and any(j.episode == ep for j in run):
         return "Tập này đang có việc chạy — đợi xong hoặc bấm Dừng"
     if not action.startswith("claude_"):
@@ -417,6 +425,29 @@ def tool_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str]]:
         # luôn truyền --at: video dài đã upload thì giờ này vẫn là mốc xếp lịch Shorts — khớp kế hoạch vừa xem
         at = ["--private"] if opts.get("private") else ["--at", plan["long"]["at"]]
         return "Đăng YouTube (hẹn giờ)", t("upload.py", need(), *at)
+    if action == "tiktok_queue":
+        # chỉ từ hộp thoại TikTok của chủ kênh (đã chọn quyền riêng tư + tick xác nhận)
+        if opts.get("confirm") is not True:
+            raise ValueError("Cần xác nhận trong hộp thoại TikTok trước khi xếp lịch")
+        privacy = str(opts.get("privacy") or "")
+        if privacy not in tiktok.PRIVACY:
+            raise ValueError("Chọn quyền riêng tư cho bài đăng TikTok")
+        conn = tiktok.connected()
+        if not conn["has_app"] or not conn["has_token"]:
+            raise ValueError("Chưa kết nối TikTok — xem README mục 5b (chạy python tools/tiktok.py login một lần)")
+        args = [need(), "--privacy", privacy]
+        if opts.get("now"):
+            args.append("--now")
+        elif opts.get("at"):
+            args += ["--at", str(opts["at"])]
+        only = [str(x) for x in (opts.get("only") or []) if str(x).replace("-", "").replace("_", "").isalnum()]
+        if only:
+            args += ["--only", ",".join(only)]
+        args += [f for k, f in (("disable_comment", "--no-comment"), ("disable_duet", "--no-duet"),
+                                ("disable_stitch", "--no-stitch")) if opts.get(k)]
+        return "Đăng TikTok" + (" ngay" if opts.get("now") else " (xếp lịch)"), t("tiktok.py", *args)
+    if action == "tiktok_due":
+        return "TikTok: đăng Short tới giờ", t("tiktok.py", "due")
     raise ValueError(f"Lệnh không hỗ trợ: {action}")
 
 
@@ -606,6 +637,19 @@ def auto_resume_loop() -> None:
                     pass
         except Exception as e:  # noqa: BLE001 — luồng nền không được chết
             print("auto-resume:", e, flush=True)
+
+
+def tiktok_loop() -> None:
+    """TikTok không có hẹn giờ → quét mỗi phút, có Short tới giờ thì chạy `tiktok.py due` (hiện trong danh sách việc)."""
+    while True:
+        time.sleep(60)
+        try:
+            if tiktok.has_due():
+                start_job("tiktok_due", None, {})
+        except ValueError:          # đang có lượt đăng chạy → phút sau
+            pass
+        except Exception as e:  # noqa: BLE001 — luồng nền không được chết
+            print("tiktok:", e, flush=True)
 
 
 def describe_event(ev: dict) -> list[str]:
@@ -859,6 +903,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if path.startswith("/api/episode/") and path.endswith("/publish-plan"):
                 q = {k: v[0] for k, v in parse_qs(u.query).items()}
                 return self.send_json(publish_plan(ep_dir(path.split("/")[3]), q.get("at", ""), q.get("private") == "1"))
+            if path.startswith("/api/episode/") and path.endswith("/tiktok-plan"):
+                q = {k: v[0] for k, v in parse_qs(u.query).items()}
+                d = ep_dir(path.split("/")[3])
+                plan = tiktok.make_plan(upload.resolve_episode(str(d)), load_channel(), q.get("at") or None)
+                return self.send_json(tiktok.plan_json(plan))
             if path.startswith("/api/episode/") and path.endswith("/export"):
                 fmt = parse_qs(u.query).get("fmt", ["md"])[0]
                 text, name, ctype = export_script.export(ep_dir(path.split("/")[3]), fmt, rate)
@@ -902,6 +951,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 if parts[3] == "published":
                     mark_published(d, data)
                     return self.send_json({"ok": True})
+                if parts[3] == "tiktok-cancel":
+                    try:
+                        done = tiktok.cancel(d, str(data["id"]) if data.get("id") else None)
+                    except tiktok.TikTokError as e:
+                        raise ValueError(str(e)) from None
+                    return self.send_json({"ok": True, "cancelled": done})
                 if parts[3] == "unpublish":
                     unmark_published(d)
                     return self.send_json({"ok": True})
@@ -965,6 +1020,7 @@ def main() -> None:
     a = ap.parse_args()
     url = f"http://127.0.0.1:{a.port}/"
     threading.Thread(target=auto_resume_loop, daemon=True).start()
+    threading.Thread(target=tiktok_loop, daemon=True).start()
     with Server(("127.0.0.1", a.port), Handler) as httpd:
         print(f"Xưởng video đang chạy tại {url}  (Ctrl+C để dừng)", flush=True)
         if not a.no_open:
