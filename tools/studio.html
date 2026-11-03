@@ -617,7 +617,11 @@ function nextCard(sm) {
     const pub = D.published;
     title = sm.status === "published" ? "Đã đăng trên YouTube" : "Đã hẹn giờ đăng trên YouTube";
     text = pub ? pubLinks(pub) : "Xem chi tiết trong published.json.";
-    acts = [h("button", { class: sm.status === "scheduled" ? "btn primary" : "btn", onclick: publishedDialog },
+    if (sm.status === "scheduled")
+      text = h("span", { style: "display:flex;flex-direction:column;gap:4px" }, text, h("span", {}, sm.public_at
+        ? "Sẽ tự chuyển sang Đã đăng sau " + sm.public_at.slice(0, 16).replace("T", " ") + " (lúc video cuối cùng công khai) — không cần bấm."
+        : "Có video riêng tư chưa hẹn giờ: công khai trong YouTube Studio rồi bấm Đánh dấu đã đăng."));
+    acts = [h("button", { class: sm.status === "scheduled" && !sm.public_at ? "btn primary" : "btn", onclick: publishedDialog },
       sm.status === "scheduled" ? "✓ Đánh dấu đã đăng" : "Sửa video đã đăng")];
     if (sm.status === "published" && pub && pub.manual)
       acts.push(h("button", { class: "btn ghost sm", onclick: unpublish }, "Bỏ đánh dấu (về Đã render)"));

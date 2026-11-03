@@ -77,8 +77,34 @@ def rel(p: Path) -> str:
     return p.relative_to(ROOT).as_posix()
 
 
+def public_at(d: Path, s: dict) -> datetime | None:
+    """Lúc video cuối cùng của tập (dài + mọi Short trong kịch bản) tự công khai trên YouTube, theo published.json
+    do upload.py ghi. None nếu chưa upload đủ, có video riêng tư không hẹn giờ, hoặc là tập đánh dấu tay."""
+    pub = read_json(d / "published.json") or {}
+    if pub.get("manual"):
+        return None
+    items = [pub.get("long")] + [(pub.get("shorts") or {}).get(str(sh["id"])) for sh in s.get("shorts", [])]
+    try:
+        times = [datetime.fromisoformat(x["publishAt"]) for x in items if x and x.get("publishAt")]
+    except (TypeError, ValueError):
+        return None
+    if len(times) != len(items) or any(t.tzinfo is None for t in times):
+        return None
+    return max(times)
+
+
+def auto_published(d: Path, s: dict) -> dict:
+    """scheduled → published khi đã qua giờ hẹn của mọi video (YouTube tự công khai đúng giờ) — chủ kênh khỏi bấm tay."""
+    if s.get("status") == "scheduled":
+        at = public_at(d, s)
+        if at and at <= datetime.now(at.tzinfo):
+            s["status"] = "published"
+            write_json(d / "script.json", s)
+    return s
+
+
 def summary(d: Path, rate: float) -> dict:
-    s = read_json(d / "script.json", {})
+    s = auto_published(d, read_json(d / "script.json", {}))
     scenes = s.get("scenes", [])
     timing = read_json(d / "build" / "timing.json")
     todo = sum(1 for sc in scenes if "TODO" in sc.get("narration", ""))
@@ -88,6 +114,7 @@ def summary(d: Path, rate: float) -> dict:
         "est": round(sum(estimate_seconds(sc.get("narration", ""), rate) for sc in scenes), 1),
         "voice": None if not timing else ("stale" if timing.get("script_hash") != narration_hash(s) else timing.get("backend")),
         "rendered": (d / "output" / "manifest.json").exists(),
+        "public_at": (lambda a: a.isoformat() if a else None)(public_at(d, s)) if s.get("status") == "scheduled" else None,
         "mtime": (d / "script.json").stat().st_mtime,
     }
 
