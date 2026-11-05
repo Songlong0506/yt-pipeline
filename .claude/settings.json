@@ -13,7 +13,10 @@
     "ask": [
       "Bash(python tools/upload.py *)",
       "Bash(python3 tools/upload.py *)",
-      "Bash(py tools/upload.py *)"
+      "Bash(py tools/upload.py *)",
+      "Bash(python tools/tiktok.py *)",
+      "Bash(python3 tools/tiktok.py *)",
+      "Bash(py tools/tiktok.py *)"
     ],
     "deny": [
       "Read(./.env)",

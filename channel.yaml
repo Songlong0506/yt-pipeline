@@ -110,6 +110,22 @@ studio:
   claude_bin: ""                  # đường dẫn lệnh `claude` nếu Xưởng video không tự tìm thấy,
                                   # vd 'C:\Users\ten\.local\bin\claude.exe'. Để trống = tự tìm.
 
+# Đăng TikTok (tools/tiktok.py — chỉ đăng Shorts 9:16). Kết nối một lần: README mục 5b.
+# TikTok KHÔNG có hẹn giờ qua API: tới giờ, Xưởng video (đang mở) tự đăng; hoặc Task Scheduler chạy `tiktok.py due`.
+# Quyền riêng tư không đặt ở đây — chủ kênh chọn mỗi lần xếp lịch (quy định của TikTok).
+tiktok:
+  schedule: ["Tue 18:00", "Thu 18:00", "Sat 18:00", "Sun 18:00"]   # khung giờ đăng Short (giờ theo schedule.timezone)
+  min_lead_minutes: 10            # không xếp lịch sớm hơn N phút kể từ lúc bấm
+  max_late_hours: 6               # máy tắt lỡ giờ quá N giờ → dời sang khung giờ kế tiếp thay vì đăng dồn
+  hashtags: ["#AI", "#congnghe", "#laptrinh"]   # bỏ dòng này = dùng upload.hashtags
+  caption_footer: "Bản đầy đủ trên YouTube: Mở Hộp Đen"
+  is_aigc: true                   # gắn nhãn "nội dung tạo bằng AI" của TikTok (giọng đọc tổng hợp)
+  cover_ms: 1000                  # ảnh bìa = khung hình ở mili-giây này (thẻ hook của Short)
+  disable_comment: false          # mặc định trong hộp thoại; chủ kênh vẫn đổi được mỗi lần đăng
+  disable_duet: false
+  disable_stitch: false
+  redirect_uri: "http://localhost:8771/callback/"   # phải khớp Redirect URI khai báo trong app TikTok
+
 # Upload YouTube
 upload:
   category_id: "28"               # 28 = Science & Technology, 27 = Education
