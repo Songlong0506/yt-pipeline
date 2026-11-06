@@ -57,8 +57,12 @@ Bấm đúp **`Xuong-video.bat`** (hoặc `python tools/studio.py`) → trình d
 sửa theo yêu cầu, chạy từng bước (giọng, render, thumbnail, ảnh soát), xem video, Shorts và xem thử từng cảnh.
 Đăng YouTube: ở tập đã render bấm **📤 Hẹn giờ đăng YouTube** → chọn giờ (mặc định là khung giờ trống kế tiếp),
 xem kế hoạch (giờ của video dài và từng Short, mô tả sẽ dùng), tick "Tôi đã xem lại video" → **Upload & hẹn giờ**.
-Video lên ở chế độ riêng tư và YouTube tự công khai đúng giờ — máy không cần bật lúc đó. Cần kết nối YouTube một lần
+Video lên ở chế độ riêng tư và YouTube tự công khai đúng giờ — máy không cần bật lúc đó. Upload xong tập chuyển sang
+**Đã hẹn đăng**; qua giờ công khai của video cuối cùng thì tự thành **Đã đăng** (không cần bấm Đánh dấu đã đăng). Cần kết nối YouTube một lần
 (mục 5). Vẫn dùng được `/publish` trong khung chat Claude. Đóng cửa sổ đen để tắt giao diện.
+Đăng TikTok: bấm **🎵 Đăng TikTok** → chọn giờ, chọn *Ai được xem*, bật/tắt bình luận/Duet/Stitch → tick xác nhận.
+Các Short được xếp lịch và **Xưởng video tự đăng khi tới giờ** — nên lúc đó máy phải bật và giao diện phải đang mở
+(xem mục 5b). Trạng thái từng Short hiện ngay dưới khung "Video đã xong".
 
 **Chạy song song**: Claude làm được vài việc cùng lúc (mặc định tối đa 3, đổi ở `channel.yaml → studio.claude_parallel`).
 Trong 💡 Ý tưởng, tick **Chọn nhiều** ở vài chủ đề rồi bấm **✦ Viết nháp N chủ đề song song**: mỗi chủ đề một phiên Claude
@@ -149,6 +153,35 @@ Lưu ý:
   của chính bạn không cần khai báo theo hướng dẫn của YouTube. Bật lên nếu video có cảnh AI trông như thật
   hoặc giọng của người khác.
 
+## 5b. Kết nối TikTok (một lần) — tự đăng Shorts
+
+`tools/tiktok.py` đăng các Short 9:16 đã render lên TikTok qua *Content Posting API* (Direct Post).
+
+1. Vào [TikTok for Developers](https://developers.tiktok.com/) → **Manage apps → Connect an app** (loại *Desktop*).
+   Thêm sản phẩm **Login Kit** và **Content Posting API**, bật **Direct Post**, xin quyền `user.info.basic` + `video.publish`.
+2. Trong Login Kit khai báo **Redirect URI** `http://localhost:8771/callback/` (đổi được ở `channel.yaml → tiktok.redirect_uri`).
+3. Chép *Client key* và *Client secret* vào `.env`:
+   ```
+   TIKTOK_CLIENT_KEY=...
+   TIKTOK_CLIENT_SECRET=...
+   ```
+4. Chạy `python tools/tiktok.py login` → trình duyệt mở trang TikTok → đăng nhập tài khoản của kênh và cho phép.
+   Token lưu ở `.secrets/tiktok_token.json`, tự làm mới (refresh token sống khoảng 1 năm).
+5. Thử: `python tools/tiktok.py rag-90s --dry-run` (xem Short nào, giờ nào, caption gì — không đăng).
+
+Lưu ý quan trọng:
+- **App chưa qua kiểm duyệt (audit) của TikTok chỉ đăng được ở chế độ riêng tư** ("Chỉ mình tôi") và tài khoản TikTok
+  phải để riêng tư. Dùng giai đoạn này để chạy thử, rồi gửi app đi kiểm duyệt trên developers.tiktok.com để đăng công khai.
+  Hộp thoại chỉ cho chọn những quyền riêng tư mà TikTok cho phép với tài khoản của bạn.
+- **API của TikTok không có hẹn giờ** (khác YouTube). Xếp lịch chỉ ghi vào `episodes/<tập>/tiktok.json`; tới giờ, việc đăng
+  thật do `python tools/tiktok.py due` làm. Xưởng video đang mở thì tự chạy lệnh này mỗi phút. Muốn đăng mà không cần
+  mở giao diện: tạo tác vụ trong **Task Scheduler** chạy `python tools\tiktok.py due` (trong thư mục repo) mỗi 5–10 phút.
+- Máy tắt và lỡ giờ quá `tiktok.max_late_hours` (mặc định 6 giờ) → Short tự dời sang khung giờ trống kế tiếp, không đăng dồn.
+- Mỗi lần xếp lịch, bạn **tự chọn quyền riêng tư** (quy định giao diện của TikTok: không được chọn sẵn).
+- `tiktok.is_aigc: true` gắn nhãn "nội dung tạo bằng AI" của TikTok — nên bật vì giọng đọc là giọng tổng hợp.
+- Có cấu hình Telegram (`notify.py`) thì mỗi lần đăng xong / lỗi / bị dời giờ đều có tin nhắn báo.
+- Lệnh khác: `tiktok.py status` (hàng đợi), `tiktok.py cancel <tập> [a]` (bỏ lịch), `tiktok.py <tập> --privacy … --now` (đăng ngay).
+
 ## 6. Tự động viết nháp mỗi tuần
 
 **Cách 1 — Claude Desktop (dễ nhất):** mở Claude Desktop → tab **Code** → **Routines → New routine → Local**:
@@ -183,6 +216,8 @@ Claude sẽ nhắn khi có kịch bản mới hoặc video render xong.
 | `lib.js không khởi động` | sai đường dẫn `../../../templates/lib.js` trong cảnh |
 | Lỗi múi giờ trên Windows | `pip install tzdata` |
 | `invalid_grant` khi upload | token hết hạn → xoá `.secrets/token.json` rồi chạy lại |
+| TikTok báo `unaudited_client_can_only_post_to_private_accounts` | app chưa kiểm duyệt: để tài khoản TikTok riêng tư + chọn "Chỉ mình tôi", hoặc gửi app đi kiểm duyệt |
+| TikTok báo token hết hạn | chạy lại `python tools/tiktok.py login` |
 
 ## Cấu trúc
 

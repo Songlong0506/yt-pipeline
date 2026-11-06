@@ -15,6 +15,9 @@ và là người duy nhất quyết định đăng.
    (có bước xác nhận). Không tự chạy `tools/upload.py` ngoài skill đó, kể cả với `--dry-run` nếu không được nhờ.
    Chủ kênh cũng tự đăng được bằng nút **📤 Hẹn giờ đăng YouTube** trong Xưởng video (xem kế hoạch + tick xác nhận) —
    Claude không bấm/gọi thay (`/api/run` action `publish`).
+   **TikTok** cũng vậy: Claude chỉ đăng qua skill `/publish-tiktok` (có bước xác nhận, chủ kênh tự chọn quyền riêng tư).
+   Không tự chạy `tools/tiktok.py` (trừ `--dry-run`/`status` khi được nhờ), không gọi `/api/run` action `tiktok_queue`,
+   không chạy `tiktok.py due` thay cho Xưởng video.
 2. **Không bịa dữ kiện.** Mọi con số, tên, mốc thời gian phải có nguồn trong `sources` của `script.json` và
    ghi trong `notes.md`. Không kiểm chứng được thì bỏ, hoặc nói rõ là ví dụ minh hoạ ("giả sử…").
 3. **Không bịa trải nghiệm cá nhân của chủ kênh.** Mỗi tập có ít nhất một cảnh `"author_insight": true` — phần
@@ -33,8 +36,12 @@ và là người duy nhất quyết định đăng.
 Luồng trạng thái của một tập (`script.json → status`):
 
 ```
-draft ──(chủ kênh duyệt)──► approved ──/make-video──► rendered ──/publish hoặc nút 📤──► scheduled ──► published
+draft ──(chủ kênh duyệt)──► approved ──/make-video──► rendered ──/publish hoặc nút 📤──► scheduled ──(tự chuyển khi qua giờ đăng)──► published
 ```
+
+TikTok chạy song song, **không** đổi `status` của tập: các Short được xếp lịch trong `episodes/<tập>/tiktok.json`
+(`queued → posting → processing → posted`, hoặc `failed`/`cancelled`). API TikTok không có hẹn giờ nên Xưởng video
+(đang mở) tự chạy `tiktok.py due` khi tới giờ.
 
 Chủ kênh cũng có thể tự upload tay trên YouTube Studio rồi bấm **✓ Đánh dấu đã đăng** trong Xưởng video
 (`rendered → published`, ghi `published.json` với `"manual": true`). Claude không tự đánh dấu thay chủ kênh.
@@ -216,6 +223,7 @@ Mã thoát 2 của `snap.py` nghĩa là có cảnh báo bố cục — đọc t�
 | `python tools/thumb.py <tập>` | thumbnail |
 | `python tools/export_script.py <tập> -f md\|txt\|csv\|json [-o file]` | xuất kịch bản cho công cụ khác (nút **⬇ Tải kịch bản** trong Xưởng video) |
 | `python tools/upload.py <tập> --dry-run` | (chỉ trong `/publish`) xem kế hoạch đăng |
+| `python tools/tiktok.py <tập> --dry-run` · `status` | (chỉ trong `/publish-tiktok`, hoặc khi được nhờ) xem kế hoạch / hàng đợi đăng TikTok |
 | `python tools/notify.py "…"` | báo chủ kênh qua Telegram (nếu đã cấu hình) |
 | `python tools/costs.py [--month YYYY-MM]` · `import <log.json>` | sổ chi phí các tác vụ (Studio tự ghi) |
 | `python tools/handoff.py prompt ideas\|script` · `import ideas\|script <file>` | làm trên claude.ai: tạo prompt · nhập kết quả (luôn là nháp) |
@@ -232,7 +240,7 @@ tools/                  các script Python
 ideas/                  backlog.md (ý tưởng), proposals-*.md (đề xuất hằng tuần),
                         suggestions.json (10 chủ đề có điểm), topics.json (đã chọn/đã bỏ qua)
 episodes/<YYYY-MM-slug>/
-  script.json  notes.md  scenes/  voice/ (file thu âm)  build/ (tạm)  output/ (kết quả)  published.json
+  script.json  notes.md  scenes/  voice/ (file thu âm)  build/ (tạm)  output/ (kết quả)  published.json  tiktok.json
 state/schedule.json     các khung giờ đã hẹn đăng
 state/costs.jsonl       sổ chi phí: mỗi dòng một việc (tiền Claude, token, thời gian)
 ```

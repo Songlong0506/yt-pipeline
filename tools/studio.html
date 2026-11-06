@@ -524,7 +524,7 @@ function renderWelcome() {
       h("li", {}, h("b", {}, "Bạn duyệt"), " — đọc, sửa lời đọc, xem phần ", h("b", {}, "★ Góc nhìn thực tế"), " (Claude viết sẵn, bạn thay bằng trải nghiệm thật nếu có), rồi bấm ", h("b", {}, "Duyệt"), "."),
       h("li", {}, h("b", {}, "Dựng video"), " — bấm ", h("b", {}, "✦ Claude dựng video"), " (giọng đọc → cảnh hoạt hình → tự soát → render + Shorts + thumbnail)."),
       h("li", {}, h("b", {}, "Bạn xem"), " — tab ", h("b", {}, "Video & ảnh"), ". Cần sửa gì thì gõ vào ô ", h("b", {}, "Nhờ Claude"), "."),
-      h("li", {}, h("b", {}, "Đăng"), " — bấm ", h("b", {}, "📤 Hẹn giờ đăng YouTube"), ": chọn giờ, xem kế hoạch, xác nhận (cần kết nối YouTube một lần — README mục 5). Hoặc tự upload trên YouTube Studio rồi bấm ", h("b", {}, "✓ Đánh dấu đã đăng"), ".")),
+      h("li", {}, h("b", {}, "Đăng"), " — bấm ", h("b", {}, "📤 Hẹn giờ đăng YouTube"), ": chọn giờ, xem kế hoạch, xác nhận (cần kết nối YouTube một lần — README mục 5). Hoặc tự upload trên YouTube Studio rồi bấm ", h("b", {}, "✓ Đánh dấu đã đăng"), ". Shorts lên TikTok: bấm ", h("b", {}, "🎵 Đăng TikTok"), " (README mục 5b; Xưởng video phải đang mở lúc tới giờ).")),
     h("p", { class: "sub" }, "Mọi lệnh chạy ở khung Nhật ký phía dưới. Claude làm được vài việc song song (vd viết nháp nhiều chủ đề cùng lúc — tick chọn trong 💡 Ý tưởng); render, tạo giọng… chạy từng lệnh một.")));
 }
 
@@ -612,20 +612,112 @@ function nextCard(sm) {
     const whyPub = dirty ? "Lưu thay đổi trước" : blocked("publish", CUR);
     acts = [h("button", { class: "btn primary", disabled: !!whyPub, title: whyPub, onclick: publishDialog }, "📤 Hẹn giờ đăng YouTube"),
             h("button", { class: "btn", disabled: dirty, title: dirty ? "Lưu thay đổi trước" : "Bạn đã tự upload trên YouTube Studio", onclick: publishedDialog }, "✓ Đánh dấu đã đăng"),
+            tiktokButton(dirty),
             h("button", { class: "btn ghost sm", onclick: () => setStatus("approved") }, "Làm lại (về Đã duyệt)")];
   } else {
     const pub = D.published;
     title = sm.status === "published" ? "Đã đăng trên YouTube" : "Đã hẹn giờ đăng trên YouTube";
     text = pub ? pubLinks(pub) : "Xem chi tiết trong published.json.";
-    acts = [h("button", { class: sm.status === "scheduled" ? "btn primary" : "btn", onclick: publishedDialog },
+    if (sm.status === "scheduled")
+      text = h("span", { style: "display:flex;flex-direction:column;gap:4px" }, text, h("span", {}, sm.public_at
+        ? "Sẽ tự chuyển sang Đã đăng sau " + sm.public_at.slice(0, 16).replace("T", " ") + " (lúc video cuối cùng công khai) — không cần bấm."
+        : "Có video riêng tư chưa hẹn giờ: công khai trong YouTube Studio rồi bấm Đánh dấu đã đăng."));
+    acts = [h("button", { class: sm.status === "scheduled" && !sm.public_at ? "btn primary" : "btn", onclick: publishedDialog },
       sm.status === "scheduled" ? "✓ Đánh dấu đã đăng" : "Sửa video đã đăng")];
     if (sm.status === "published" && pub && pub.manual)
       acts.push(h("button", { class: "btn ghost sm", onclick: unpublish }, "Bỏ đánh dấu (về Đã render)"));
     const left = pub && !pub.manual && (!pub.long || (S.shorts || []).some((sh) => !(pub.shorts || {})[sh.id]));
+    acts.push(tiktokButton(dirty));
     if (sm.status === "scheduled" && left)
       acts.unshift(h("button", { class: "btn", disabled: !!blocked("publish", CUR), title: blocked("publish", CUR) || "Upload nốt video chưa lên YouTube (lần trước bị ngắt giữa chừng)", onclick: publishDialog }, "📤 Đăng nốt phần còn thiếu"));
   }
-  return h("div", { class: "card next" }, h("div", { class: "txt" }, h("b", {}, title), h("span", { class: "sub" }, text)), h("div", { class: "acts" }, acts));
+  const tt = ["rendered", "scheduled", "published"].includes(sm.status) ? tiktokLine() : null;
+  return h("div", { class: "card next" }, h("div", { class: "txt" }, h("b", {}, title), h("span", { class: "sub" }, text), tt), h("div", { class: "acts" }, acts));
+}
+
+// ---- TikTok (tiktok.py: xếp lịch Shorts; Xưởng video tự đăng khi tới giờ — TikTok không có hẹn giờ)
+const TT_STATE = { queued: "chờ tới giờ", posting: "đang tải lên", processing: "TikTok đang xử lý", posted: "đã đăng", failed: "lỗi", cancelled: "đã bỏ" };
+function tiktokButton(dirty) {
+  const why = dirty ? "Lưu thay đổi trước" : blocked("tiktok_queue", CUR);
+  return h("button", { class: "btn", disabled: !!why, title: why || "Xếp lịch đăng các Short lên TikTok", onclick: tiktokDialog }, "🎵 Đăng TikTok");
+}
+function tiktokLine() {
+  const t = D.tiktok && D.tiktok.shorts;
+  if (!t || !Object.keys(t).length) return null;
+  const items = Object.entries(t).filter(([, e]) => e.state !== "cancelled").map(([id, e]) => h("span", {}, "TikTok Short " + id + ": ",
+    h("strong", {}, TT_STATE[e.state] || e.state),
+    e.at && e.state === "queued" ? " · " + e.at.slice(0, 16).replace("T", " ") : "",
+    e.url ? h("span", {}, " · ", h("a", { href: e.url, target: "_blank", rel: "noopener" }, "xem")) : "",
+    e.error && e.state !== "posted" ? " · " + e.error : "",
+    ["queued", "failed"].includes(e.state) ? h("button", { class: "btn ghost sm", style: "margin-left:6px", onclick: () => tiktokCancel(id) }, "Bỏ lịch") : null));
+  return items.length ? h("span", { class: "sub", style: "display:flex;flex-direction:column;gap:2px;margin-top:6px" }, ...items) : null;
+}
+async function tiktokCancel(id) {
+  if (!confirm("Bỏ lịch đăng TikTok của Short " + id + "?")) return;
+  try { await api("/api/episode/" + encodeURIComponent(CUR) + "/tiktok-cancel", { id }); toast("Đã bỏ lịch"); await loadDetail(); }
+  catch (e) { toast(e.message, true); }
+}
+async function tiktokDialog() {
+  const ep = CUR;
+  const getPlan = (at) => api("/api/episode/" + encodeURIComponent(ep) + "/tiktok-plan?" + new URLSearchParams({ at: at || "" }));
+  let plan;
+  try { plan = await getPlan(); } catch (e) { return toast(e.message, true); }
+  const first = plan.items.find((it) => it.at);
+  const when = h("input", { type: "datetime-local", value: ((first && first.at) || "").replace(" ", "T"), step: 60 });
+  const now = h("input", { type: "checkbox" });
+  const opts = (plan.creator && plan.creator.privacy_level_options) || Object.keys(plan.privacy_labels);
+  // quy định của TikTok: quyền riêng tư không được chọn sẵn — chủ kênh tự chọn mỗi lần
+  const privacy = h("select", {}, h("option", { value: "" }, "— chọn ai được xem —"),
+    ...opts.map((o) => h("option", { value: o }, plan.privacy_labels[o] || o)));
+  const c = plan.creator || {};
+  const tog = (key, label, off) => { const el = h("input", { type: "checkbox", checked: !plan.defaults[key] && !off, disabled: !!off });
+    return [el, h("label", { style: "display:flex;gap:6px;align-items:center;cursor:pointer" }, el, label + (off ? " (bạn đã tắt trong cài đặt TikTok)" : ""))]; };
+  const [cm, cmL] = tog("disable_comment", "Cho bình luận", c.comment_disabled);
+  const [du, duL] = tog("disable_duet", "Cho Duet", c.duet_disabled);
+  const [stc, stL] = tog("disable_stitch", "Cho Stitch", c.stitch_disabled);
+  const seen = h("input", { type: "checkbox" });
+  const box = h("div", { class: "pubplan" });
+  const draw = () => {
+    const p = plan, warns = [...p.blockers];
+    if (!p.connected.has_app) warns.push("Chưa có TIKTOK_CLIENT_KEY / TIKTOK_CLIENT_SECRET trong .env — làm theo README mục 5b (một lần).");
+    else if (!p.connected.has_token) warns.push("Chưa đăng nhập TikTok — chạy python tools/tiktok.py login một lần (README mục 5b).");
+    else if (p.creator_error) warns.push(p.creator_error);
+    if (!p.todo.length) warns.push("Các Short của tập này đã nằm trong hàng đợi hoặc đã đăng TikTok.");
+    const rows = p.items.map((it) => h("tr", {}, h("td", {}, h("b", {}, "Short " + it.id)), h("td", {}, it.title + (it.duration ? " · " + fmt(it.duration) : "")),
+      h("td", { class: "when" }, it.entry && p.todo.indexOf(it.id) < 0 ? h("span", { class: "badge st-scheduled" }, TT_STATE[it.entry.state] || it.entry.state)
+        : it.missing ? h("span", { class: "badge b-warn" }, "thiếu file") : now.checked ? "ngay" : (it.at || "—"))));
+    const cap = p.items.find((it) => p.todo.includes(it.id));
+    box.replaceChildren(...[
+      ...warns.map((w) => h("p", { class: "pub-warn" }, "⚠ " + w)),
+      plan.creator ? h("p", {}, "Tài khoản: ", h("b", {}, "@" + c.creator_username), " (" + c.creator_nickname + ")",
+        opts.length === 1 && opts[0] === "SELF_ONLY" ? " — app chưa kiểm duyệt nên chỉ đăng được ở chế độ riêng tư" : "") : null,
+      h("table", { class: "ct" }, ...rows),
+      h("p", { class: "sub" }, "Giờ theo " + p.timezone + ". TikTok không có hẹn giờ: tới giờ Xưởng video tự đăng — ",
+        h("b", {}, "máy phải bật và Xưởng video phải đang mở"), ". Lỡ giờ quá " + p.max_late_hours + " giờ thì Short được dời sang khung giờ kế tiếp. ",
+        "Nhãn nội dung AI (is_aigc) = " + p.defaults.is_aigc + "."),
+      cap ? h("details", {}, h("summary", { class: "sub" }, "Caption sẽ dùng (Short " + cap.id + ")"), h("pre", { class: "pub-desc" }, cap.caption)) : null,
+      h("p", { class: "sub" }, "Khi đăng, bạn đồng ý với Xác nhận sử dụng nhạc của TikTok (Music Usage Confirmation).")].filter(Boolean));
+    okb.disabled = !!warns.length || !seen.checked || !privacy.value;
+  };
+  let timer = null;
+  const refresh = () => { clearTimeout(timer); when.disabled = now.checked; timer = setTimeout(async () => {
+    try { plan = await getPlan(now.checked ? "" : when.value); draw(); } catch (e) { toast(e.message, true); } }, 250); };
+  when.addEventListener("change", refresh); now.addEventListener("change", draw);
+  seen.addEventListener("change", draw); privacy.addEventListener("change", draw);
+  modal("🎵 Đăng Shorts lên TikTok", [
+    h("label", { class: "f" }, h("span", {}, "Giờ đăng Short đầu tiên (các Short sau tự xếp vào khung giờ TikTok kế tiếp)"), when),
+    h("label", { style: "display:flex;gap:6px;align-items:center;cursor:pointer;margin-bottom:8px" }, now, "Đăng ngay bây giờ"),
+    h("label", { class: "f" }, h("span", {}, "Ai được xem"), privacy),
+    h("div", { style: "display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 10px" }, cmL, duL, stL),
+    box,
+    h("label", { style: "display:flex;gap:6px;align-items:center;cursor:pointer;margin-top:10px" }, seen, h("b", {}, "Tôi đã xem lại các Short và muốn đăng lên TikTok theo kế hoạch này"))],
+    "🎵 Xếp lịch đăng TikTok", async () => {
+      if (okb.disabled) return false;
+      return (await run("tiktok_queue", { privacy: privacy.value, now: now.checked, at: now.checked ? "" : when.value.replace("T", " "),
+        disable_comment: !cm.checked, disable_duet: !du.checked, disable_stitch: !stc.checked, confirm: true })) ? undefined : false;
+    }, "wide");
+  const okb = $(".modal .acts .btn.primary");
+  draw();
 }
 
 // ---- hẹn giờ đăng YouTube (upload.py: riêng tư + publishAt, YouTube tự công khai đúng giờ)
@@ -1253,7 +1345,7 @@ const shownJob = () => JOBS.find((j) => j.id === SHOWN) || null;
 const freeClaude = () => PARALLEL - runningJobs().filter((j) => isClaude(j.action)).length;
 // khớp conflict() trong studio.py — để làm mờ nút trước khi bấm (máy chủ vẫn kiểm tra lại)
 function blocked(action, ep) {
-  const run = runningJobs(), PL = ["claude_draft", "claude_ideas"];
+  const run = runningJobs().filter((j) => j.action !== "tiktok_due"), PL = ["claude_draft", "claude_ideas"];
   if (ep && run.some((j) => j.episode === ep)) return "Tập này đang có việc chạy — đợi xong hoặc bấm Dừng";
   if (!isClaude(action)) return run.some((j) => !isClaude(j.action)) ? "Đang có một lệnh (render, giọng, kiểm tra…) chạy — mỗi lúc một lệnh" : "";
   const cl = run.filter((j) => isClaude(j.action)), acts = new Set(cl.map((j) => j.action));
