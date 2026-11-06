@@ -104,6 +104,13 @@
       "angle": "Đổi khẩu vị khỏi chuỗi bài về text: giải thích diffusion bằng hình. Học cách 'thêm nhiễu' rồi làm ngược: bắt đầu từ ảnh nhiễu hoàn toàn, mỗi bước đoán và bóc bớt nhiễu theo câu mô tả.",
       "total": 78,
       "at": "2026-11-03T22:25:48"
+    },
+    {
+      "title": "Vì sao model biết 'suy nghĩ' trước khi trả lời?",
+      "question": "Mấy model 'thinking' nghĩ gì trong lúc hiện chữ '...đang suy nghĩ' — và khi nào thì bật chế độ đó?",
+      "angle": "Giải thích chain-of-thought: model tự viết nháp các bước rồi mới chốt; thêm 'test-time compute' — nghĩ lâu hơn thì đúng hơn, nhưng cũng tốn tiền và có khi 'nghĩ lố'.",
+      "total": 84,
+      "at": "2026-11-05T21:17:23"
     }
   ],
   "dismissed": [
