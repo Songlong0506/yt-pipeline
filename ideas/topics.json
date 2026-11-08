@@ -111,6 +111,34 @@
       "angle": "Giải thích chain-of-thought: model tự viết nháp các bước rồi mới chốt; thêm 'test-time compute' — nghĩ lâu hơn thì đúng hơn, nhưng cũng tốn tiền và có khi 'nghĩ lố'.",
       "total": 84,
       "at": "2026-11-05T21:17:23"
+    },
+    {
+      "title": "Bấm 'Đăng nhập bằng Google' thì chuyện gì xảy ra?",
+      "question": "Vì sao đăng nhập bằng Google mà không phải đưa mật khẩu Google cho trang kia?",
+      "angle": "Giải thích OAuth như 'giấy uỷ quyền có giới hạn': trang web không bao giờ thấy mật khẩu, chỉ nhận một 'vé' (token) cho phép làm đúng vài việc. Vẽ rõ ba bên: bạn — Google — ứng dụng.",
+      "total": 82,
+      "at": "2026-11-07T21:06:02"
+    },
+    {
+      "title": "Model nghìn tỉ tham số mà vẫn chạy nhanh: Mixture of Experts",
+      "question": "Model ngày càng to mà sao không chậm đi — thậm chí còn nhanh hơn?",
+      "angle": "Ẩn dụ bệnh viện: thay vì bắt mọi bác sĩ khám một ca, có một 'lễ tân' (router) chỉ gọi vài chuyên khoa phù hợp. 'To như 47 tỉ nhưng chạy như 13 tỉ'.",
+      "total": 80,
+      "at": "2026-11-07T21:06:02"
+    },
+    {
+      "title": "Vì sao hỏi một câu mà AI trả lời mỗi lần một khác?",
+      "question": "Cùng một prompt, sao lúc được câu hay lúc được câu dở — 'temperature' là cái gì?",
+      "angle": "Tách bạch hai việc: model tính ra xác suất cho từng từ kế tiếp (phần cố định), còn temperature/top-p quyết định 'bốc' từ nào (phần ngẫu nhiên). Cho thấy vì sao đặt temperature ~0 thì ổn định.",
+      "total": 80,
+      "at": "2026-11-08T10:58:25"
+    },
+    {
+      "title": "Prompt injection: lỗ hổng số 1 của AI agent",
+      "question": "Vì sao chỉ một dòng chữ giấu trong tài liệu lại khiến agent của bạn làm bậy?",
+      "angle": "Chỉ rõ gốc rễ: model không phân biệt được 'lệnh của hệ thống' với 'dữ liệu người dùng' — tất cả đều là chữ. Phân biệt direct vs indirect injection, và vì sao không có 'bản vá' dứt điểm.",
+      "total": 80,
+      "at": "2026-11-08T10:58:34"
     }
   ],
   "dismissed": [

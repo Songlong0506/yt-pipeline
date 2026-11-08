@@ -268,8 +268,59 @@ table.ct .bar-t { min-width: 80px; }
 .tblwrap { overflow-x: auto; }
 .cost-chip { font-variant-numeric: tabular-nums; }
 
+/* ---- lịch đăng */
+.cal-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 14px 0 6px; }
+.cal-bar .m { font-weight: 700; font-size: 16px; min-width: 130px; text-align: center; }
+.cal-bar .grow { flex: 1; }
+.cal-hint { border-left: 4px solid var(--acc); margin-bottom: 14px; font-size: 13.5px; line-height: 1.6; }
+.cal-hint.ok { border-left-color: var(--ok); }
+.cal-hint.warn { border-left-color: var(--warn); }
+.cal-hint ul { margin: 4px 0 0; padding-left: 18px; }
+.cal-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--dim); margin: 8px 0; }
+.cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.cal-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; box-sizing: border-box; }
+.cal-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 14px; align-items: start; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
+.cal .wd { font-size: 11.5px; font-weight: 600; color: var(--dim); padding: 6px 8px; background: var(--panel2); border-bottom: 1px solid var(--line); }
+.cal .day { min-height: 104px; padding: 4px 4px 6px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cal .day:nth-child(7n) { border-right: 0; }
+.cal .day.past { background: var(--bg); }
+.cal .day.out .dn { opacity: .4; }
+.cal .dn { font-size: 12px; font-weight: 600; color: var(--dim); padding: 0 4px; font-variant-numeric: tabular-nums; }
+.cal .day.today .dn { color: #fff; background: var(--acc); border-radius: 99px; align-self: flex-start; padding: 0 7px; }
+.ev { display: flex; gap: 4px; align-items: baseline; font-size: 11.5px; line-height: 1.35; padding: 1px 5px; border-radius: 5px; cursor: pointer;
+  white-space: nowrap; overflow: hidden; border: 1px solid transparent; min-width: 0; text-align: left; font-family: inherit; width: 100%; }
+.ev .tm { font-variant-numeric: tabular-nums; font-weight: 600; flex: none; }
+.ev .tx { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ev .k { flex: none; }
+.ev:hover { border-color: currentColor; }
+.ev.published { background: var(--ok-soft); color: var(--ok); }
+.ev.scheduled { background: var(--acc3-soft); color: var(--acc3); }
+.ev.projected { background: transparent; color: var(--acc); border: 1px dashed var(--acc); }
+.ev.projected.draft { color: var(--dim); border-color: var(--dim); }
+.ev.tt { background: var(--acc2-soft); color: var(--acc2); }
+.ev.tt.failed { background: var(--bad-soft); color: var(--bad); }
+.ev.free { background: transparent; color: var(--dim); border: 1px dashed var(--line); cursor: default; }
+.ev.free:hover { border-color: var(--line); }
+.ev.free.long { color: var(--warn); border-color: var(--warn); font-weight: 600; }
+.cal-side .card { padding: 12px; margin-bottom: 12px; }
+.cal-side h3 { margin: 0 0 8px; font-size: 14px; }
+.cal-side .pl { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 13px; }
+.cal-side .pl:last-child { border-bottom: 0; }
+.cal-side .pl:hover .t { color: var(--acc); }
+.cal-side .pl .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.cal-side .pl .w { font-size: 12px; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cal-side .rule { font-size: 12.5px; color: var(--dim); line-height: 1.6; }
+.agenda { display: none; }
+.agenda .ad { font-size: 12.5px; font-weight: 700; color: var(--dim); margin: 12px 0 4px; }
+.agenda .ad.today { color: var(--acc); }
+.agenda .ev { font-size: 13px; padding: 5px 8px; margin-bottom: 4px; white-space: normal; }
+
 main { min-width: 0; }
+@media (max-width: 1100px) { .cal-wrap { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) {
+  .cal { display: none; }
+  .agenda { display: block; }
   header.top { flex-wrap: wrap; padding: 8px 16px; }
   .steps .step { font-size: 10.5px; }
   .scene .hd input.chap { width: 100%; order: 9; }
@@ -293,6 +344,7 @@ main { min-width: 0; }
   <nav class="views">
     <button id="listEntry" onclick="showList()">🎬 Các tập <span id="epsN"></span></button>
     <button id="ideasEntry" onclick="showIdeas()">💡 Ý tưởng chủ đề <span id="ideasN"></span></button>
+    <button id="calEntry" onclick="showCalendar()">📅 Lịch đăng <span id="calN"></span></button>
     <button id="costsEntry" onclick="showCosts()">💰 Chi phí <span id="costsN"></span></button>
   </nav>
   <div class="grow"></div>
@@ -319,7 +371,7 @@ const TOKEN = "__TOKEN__";
 const STATUSES = ["draft", "approved", "rendered", "scheduled", "published"];
 const ST_VI = { draft: "Nháp", approved: "Đã duyệt", rendered: "Đã render", scheduled: "Đã hẹn đăng", published: "Đã đăng" };
 const ICONS = "doc docs cut dots db search chat sparkle user check x arrow cpu bolt clock warning book layers target rocket".split(" ");
-let VIEW = "list", IDEAS = null, COSTS = null, COST_MONTH = null;
+let VIEW = "list", IDEAS = null, COSTS = null, COST_MONTH = null, CAL = null, CAL_MONTH = null;
 let RESUME = { auto: true, entries: {} };
 let EPS = [], CUR = null, D = null, S = null, dirty = false, tab = "script", logOpen = false, viewerScene = null, viewerPortrait = false;
 // việc nền: JOBS = đang chạy + vài việc xong gần nhất (từ /api/jobs); SHOWN = việc đang xem nhật ký
@@ -401,10 +453,11 @@ async function loadEpisodes() {
   if (VIEW === "list") renderList();
 }
 function renderNav() {
-  $("#main").classList.toggle("wide", VIEW === "list");
+  $("#main").classList.toggle("wide", VIEW === "list" || VIEW === "calendar");
   $("#listEntry").classList.toggle("sel", VIEW === "list" || VIEW === "episode");
   $("#ideasEntry").classList.toggle("sel", VIEW === "ideas");
   $("#costsEntry").classList.toggle("sel", VIEW === "costs");
+  $("#calEntry").classList.toggle("sel", VIEW === "calendar");
   $("#epsN").replaceChildren(EPS.length ? h("span", { class: "badge st-draft" }, EPS.length) : "");
 }
 
@@ -1195,6 +1248,134 @@ async function restoreTopic(kind, t) {
   catch (e) { toast(e.message, true); }
 }
 
+// ------------------------------------------------------------------ lịch đăng
+// Lịch YouTube (published.json) + TikTok (tiktok.json) + khung giờ trống + DỰ KIẾN nếu đăng lần lượt các tập chưa upload
+// (đã render → đã duyệt → nháp) theo đúng cách upload.py chọn giờ — xem calendar_data() trong studio.py.
+// Chỉ để xem/lên kế hoạch: không hẹn giờ hay đăng gì ở đây.
+const CAL_KEY = "studio.cal";
+let CALOPT = { proj: true, free: true, tt: true };
+try { Object.assign(CALOPT, JSON.parse(localStorage.getItem(CAL_KEY) || "{}")); } catch (e) { /* bỏ qua */ }
+const WD_VI = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+const SPEC_VI = { Mon: "T2", Tue: "T3", Wed: "T4", Thu: "T5", Fri: "T6", Sat: "T7", Sun: "CN" };
+const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const parseYmd = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const dayLabel = (s) => WD_VI[(parseYmd(s).getDay() + 6) % 7] + " " + s.slice(8, 10) + "/" + s.slice(5, 7);
+// chuỗi ISO từ máy chủ đã theo giờ kênh (vd +07:00) → cắt chuỗi, không đổi múi giờ trình duyệt
+const slotLabel = (iso) => iso ? dayLabel(iso.slice(0, 10)) + " " + iso.slice(11, 16) : "—";
+const ST_EV = { published: "đã đăng", scheduled: "đã hẹn giờ", projected: "dự kiến", queued: "chờ tới giờ", posting: "đang đăng",
+  processing: "đang xử lý", posted: "đã đăng", failed: "lỗi" };
+
+async function showCalendar() {
+  if (VIEW === "episode" && dirty && !confirm("Kịch bản đang sửa chưa lưu. Bỏ thay đổi?")) return;
+  VIEW = "calendar"; CUR = null; dirty = false;
+  history.replaceState(null, "", "#calendar");
+  renderNav();
+  if (CAL) renderCalendar();
+  await loadCalendar();
+}
+async function loadCalendar() {
+  try { CAL = await api("/api/calendar"); } catch (e) { return toast(e.message, true); }
+  if (!CAL_MONTH) CAL_MONTH = CAL.today.slice(0, 7);
+  const up = CAL.events.filter((e) => e.platform === "yt" && e.state === "scheduled").length;
+  $("#calN").replaceChildren(up ? h("span", { class: "badge st-scheduled", title: up + " video YouTube đã hẹn giờ, chưa công khai" }, up) : "");
+  if (VIEW === "calendar") renderCalendar();
+}
+function calItems() {
+  const items = CAL.events.filter((e) => CALOPT.tt || e.platform !== "tt");
+  if (CALOPT.proj) items.push(...CAL.projected);
+  // khung trống: khi bật Dự kiến thì khung đã được dự kiến lấp không vẽ thêm
+  if (CALOPT.free) items.push(...CAL.free.filter((f) => !(CALOPT.proj && f.filled)).map((f) => ({ ...f, state: "free" })));
+  const by = {};
+  for (const it of items) (by[it.date] = by[it.date] || []).push(it);
+  for (const k in by) by[k].sort((a, b) => (a.time || "").localeCompare(b.time || "") || (a.platform === "tt") - (b.platform === "tt"));
+  return by;
+}
+function evChip(it) {
+  if (it.state === "free") {
+    const long = it.kind === "long";
+    return h("div", { class: "ev free " + it.kind, title: (long ? "Khung video dài" : "Khung Short") + " còn trống — " + dayLabel(it.date) + " " + it.time },
+      h("span", { class: "k" }, long ? "▶" : "▮"), h("span", { class: "tm" }, it.time), h("span", { class: "tx" }, "trống"));
+  }
+  const tt = it.platform === "tt", long = it.kind === "long";
+  const what = (long ? "Video dài" : "Short " + (it.short || "")) + (tt ? " · TikTok" : " · YouTube") + " · " + (ST_EV[it.state] || it.state) + (it.manual ? " (đánh dấu tay)" : "");
+  const tip = [what, it.title, long ? "" : "Tập: " + it.ep_title,
+    it.state === "projected" ? "Tập đang ở: " + ST_VI[it.ep_status] + " — chưa upload, giờ thật chọn lúc 📤 Hẹn giờ đăng" : ""].filter(Boolean).join("\n");
+  const cls = "ev " + (tt ? "tt " : "") + it.state + (it.state === "projected" ? " " + it.ep_status : "");
+  return h("button", { class: cls, title: tip, onclick: () => select(it.ep) },
+    h("span", { class: "k" }, tt ? "♪" : long ? "▶" : "▮"), it.time ? h("span", { class: "tm" }, it.time) : null,
+    h("span", { class: "tx" }, long ? it.ep_title : it.title));
+}
+function calHint() {
+  const C = CAL, n = C.counts, g = C.gap;
+  const days = g.rendered ? Math.round((parseYmd(g.rendered.slice(0, 10)) - parseYmd(C.today)) / 86400000) : null;
+  const tone = days == null ? "" : days <= 3 ? "" : days <= 10 ? "warn" : "ok";
+  const need = C.schedule.long.length * C.shorts_per_long;
+  const extra = [];
+  if (n.approved) extra.push(h("li", {}, "Dựng thêm ", h("b", {}, n.approved + " tập đã duyệt"), " → kín tới ", h("b", {}, slotLabel(g.approved)), "."));
+  if (n.draft) extra.push(h("li", {}, "Duyệt và dựng cả ", h("b", {}, n.draft + " nháp"), " → kín tới ", h("b", {}, slotLabel(g.draft)), "."));
+  if (C.schedule.shorts.length < need) extra.push(h("li", {}, "Mỗi tuần " + C.schedule.long.length + " video dài × " + C.shorts_per_long + " Short = cần " + need +
+    " khung Short, nhưng schedule.shorts chỉ có " + C.schedule.shorts.length + " — Short sẽ lùi ngày càng xa video dài của nó."));
+  return h("div", { class: "card cal-hint " + tone },
+    h("div", {}, "Video dài kín lịch tới ", h("b", {}, slotLabel(g.rendered)), days != null ? " (còn " + days + " ngày)" : "",
+      " nếu đăng hết ", h("b", {}, n.rendered + " tập đã render"), " đang chờ. Tập kế tiếp cần ",
+      h("b", {}, "render xong và upload trước " + slotLabel(g.rendered)), " (đệm tối thiểu " + C.min_lead_hours + " giờ)."),
+    extra.length ? h("ul", {}, extra) : null);
+}
+function calSide() {
+  const C = CAL, firstLong = {};
+  for (const p of C.projected) if (p.kind === "long") firstLong[p.ep] = p.date;
+  const specs = (arr) => arr.map((s) => { const [d, t] = s.split(" "); return (SPEC_VI[d] || d) + " " + t; }).join(", ");
+  return h("div", { class: "cal-side" },
+    h("div", { class: "card" }, h("h3", {}, "Kho chờ đăng (theo thứ tự dự kiến)"),
+      C.pipeline.length ? C.pipeline.map((p) => h("div", { class: "pl", onclick: () => select(p.ep), title: p.ep_title + "\n" + p.ep },
+        badge(p.ep_status), h("span", { class: "t" }, p.ep_title),
+        h("span", { class: "w" }, firstLong[p.ep] ? dayLabel(firstLong[p.ep]) : "> " + C.weeks + " tuần")))
+        : h("div", { class: "sub" }, "Không còn tập nào chờ — nên viết nháp tập mới.")),
+    h("div", { class: "card" }, h("h3", {}, "Khung giờ (channel.yaml)"),
+      h("div", { class: "rule" }, "▶ Video dài: " + specs(C.schedule.long), h("br"), "▮ Short: " + specs(C.schedule.shorts), h("br"),
+        "♪ TikTok: " + specs(C.schedule.tiktok), h("br"),
+        "Giờ " + C.timezone + ". Dự kiến chỉ để lên kế hoạch — giờ thật do bước 📤 Hẹn giờ đăng chọn lúc upload.")));
+}
+function renderCalendar() {
+  const C = CAL;
+  const [y, m] = CAL_MONTH.split("-").map(Number);
+  const first = new Date(y, m - 1, 1), lead = (first.getDay() + 6) % 7;
+  const cells = Math.ceil((lead + new Date(y, m, 0).getDate()) / 7) * 7;
+  const by = calItems();
+  const go = (delta) => { CAL_MONTH = ymd(new Date(y, m - 1 + delta, 1)).slice(0, 7); renderCalendar(); };
+  const opt = (k, label) => h("label", { class: "chk" }, h("input", { type: "checkbox", checked: CALOPT[k],
+    onchange: (e) => { CALOPT[k] = e.target.checked; try { localStorage.setItem(CAL_KEY, JSON.stringify(CALOPT)); } catch (er) { /* bỏ qua */ } renderCalendar(); } }), label);
+  const grid = h("div", { class: "cal" }, WD_VI.map((w) => h("div", { class: "wd" }, w)),
+    Array.from({ length: cells }, (_, i) => {
+      const d = new Date(y, m - 1, 1 - lead + i), key = ymd(d);
+      const cls = "day" + (d.getMonth() !== m - 1 ? " out" : "") + (key === C.today ? " today" : "") + (key < C.today ? " past" : "");
+      return h("div", { class: cls }, h("div", { class: "dn" }, d.getDate()), (by[key] || []).map(evChip));
+    }));
+  const keys = Object.keys(by).filter((k) => k.startsWith(CAL_MONTH)).sort();
+  const agenda = h("div", { class: "agenda" }, keys.length ? keys.flatMap((k) => [
+    h("div", { class: "ad" + (k === C.today ? " today" : "") }, dayLabel(k) + (k === C.today ? " · hôm nay" : "")), ...by[k].map(evChip)])
+    : h("div", { class: "empty" }, "Tháng này chưa có gì."));
+  $("#main").replaceChildren(
+    h("div", { class: "list-h" }, h("div", {}, h("h1", {}, "📅 Lịch đăng"),
+      h("div", { class: "sub" }, "Video đã đăng, đã hẹn giờ trên YouTube và Short TikTok — kèm dự kiến nếu đăng lần lượt các tập đang chờ, để biết khi nào cần làm tập mới. Bấm một mục để mở tập."))),
+    calHint(),
+    h("div", { class: "cal-bar" },
+      h("button", { class: "btn sm", onclick: () => go(-1), title: "Tháng trước" }, "‹"), h("span", { class: "m" }, "Tháng " + m + "/" + y),
+      h("button", { class: "btn sm", onclick: () => go(1), title: "Tháng sau" }, "›"),
+      h("button", { class: "btn sm", onclick: () => { CAL_MONTH = C.today.slice(0, 7); renderCalendar(); } }, "Hôm nay"),
+      h("button", { class: "btn sm ghost", title: "Tải lại", onclick: loadCalendar }, "↻"),
+      h("span", { class: "grow" }), opt("proj", "Dự kiến"), opt("free", "Khung trống"), opt("tt", "TikTok")),
+    h("div", { class: "cal-legend" },
+      h("span", {}, h("i", { style: "background:var(--ok)" }), "Đã đăng"),
+      h("span", {}, h("i", { style: "background:var(--acc3)" }), "Đã hẹn giờ"),
+      h("span", {}, h("i", { style: "border:1px dashed var(--acc)" }), "Dự kiến (đã render/duyệt)"),
+      h("span", {}, h("i", { style: "border:1px dashed var(--dim)" }), "Dự kiến (nháp)"),
+      h("span", {}, h("i", { style: "background:var(--acc2)" }), "TikTok"),
+      h("span", {}, h("i", { style: "border:1px dashed var(--warn)" }), "Khung dài trống"),
+      h("span", {}, "▶ dài · ▮ Short · ♪ TikTok")),
+    h("div", { class: "cal-wrap" }, h("div", {}, grid, agenda), calSide()));
+}
+
 // ------------------------------------------------------------------ chi phí
 async function showCosts() {
   if (VIEW !== "costs" && dirty && !confirm("Kịch bản đang sửa chưa lưu. Bỏ thay đổi?")) return;
@@ -1445,7 +1626,7 @@ function renderJobBar() {
   $("#logCost").textContent = !c ? "" : c.final ? " · 💰 " + money(c.cost_usd) : c.total_tokens ? " · " + tok(c.total_tokens) : "";
   $("#resumeBtn").style.display = job && !job.running && job.code !== 0 && (RESUME.entries || {})[job.resume_key] ? "" : "none";
 }
-function refreshButtons() { if (VIEW === "list") renderList(); else if (VIEW === "ideas") { if (IDEAS) renderIdeas(); } else if (VIEW === "costs") { if (COSTS) renderCosts(); } else if (D && CUR) renderMain(); }
+function refreshButtons() { if (VIEW === "list") renderList(); else if (VIEW === "ideas") { if (IDEAS) renderIdeas(); } else if (VIEW === "costs") { if (COSTS) renderCosts(); } else if (VIEW === "calendar") { if (CAL) renderCalendar(); } else if (D && CUR) renderMain(); }
 async function stopJob() {
   const job = shownJob();
   if (!job || !confirm("Dừng việc “" + job.label + "”?")) return;
@@ -1462,9 +1643,11 @@ window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault()
   pollJobs();
   loadIdeas();
   loadCosts();
+  loadCalendar();
   const want = decodeURIComponent(location.hash.slice(1));
   if (want === "ideas") showIdeas();
   else if (want === "costs") showCosts();
+  else if (want === "calendar") showCalendar();
   else if (want && EPS.some((e) => e.dir === want)) select(want); else showList();
 })();
 </script>
