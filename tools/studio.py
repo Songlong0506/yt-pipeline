@@ -896,8 +896,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return self.send_json({"prompt": text})
             if path == "/api/costs":
                 entries = costs.load()
-                month = parse_qs(u.query).get("month", [time.strftime("%Y-%m")])[0]
+                q = parse_qs(u.query)
+                month = q.get("month", [time.strftime("%Y-%m")])[0]
+                year = q.get("year", [month[:4]])[0]
+                if not (len(year) == 4 and year.isdigit()):
+                    year = time.strftime("%Y")
                 return self.send_json({"month": costs.summarize(entries, month), "all": costs.summarize(entries),
+                                       "year": costs.year_summary(entries, year),
+                                       "years": sorted({str(e.get("at", ""))[:4] for e in entries if e.get("at")} | {time.strftime("%Y")}, reverse=True),
                                        "months": sorted({str(e.get("at", ""))[:7] for e in entries if e.get("at")}, reverse=True),
                                        "recent": entries[-40:][::-1], "settings": costs.settings(), "kinds": costs.KINDS})
             if path.startswith("/api/episode/") and path.endswith("/publish-plan"):
