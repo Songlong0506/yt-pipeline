@@ -218,7 +218,7 @@ Mã thoát 2 của `snap.py` nghĩa là có cảnh báo bố cục — đọc t�
 | `python tools/sfx.py thu.wav` | nghe thử bộ hiệu ứng âm thanh |
 | `python tools/snap.py <tập> --scene XX [--portrait]` · `--overview` · `--hook a` · `--video …` | ảnh kiểm tra |
 | `python tools/snap.py <tập> --review` | hồ sơ rà soát cả tập (ảnh + lời đọc + cảnh báo) cho `/review-video` |
-| `python tools/render.py <tập> [--preview] [--scenes 03,05]` | render video dài + Shorts |
+| `python tools/render.py <tập> [--preview] [--scenes 03,05]` | render video dài + Shorts (toàn máy mỗi lúc một tập — lệnh tự chờ tới lượt) |
 | `python tools/serve.py` | (cho chủ kênh) xem thử cảnh trong trình duyệt với giọng + phụ đề thật |
 | `python tools/thumb.py <tập>` | thumbnail |
 | `python tools/export_script.py <tập> -f md\|txt\|csv\|json [-o file]` | xuất kịch bản cho công cụ khác (nút **⬇ Tải kịch bản** trong Xưởng video) |

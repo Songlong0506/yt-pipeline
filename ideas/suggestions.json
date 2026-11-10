@@ -1,15 +1,50 @@
 {
-  "generated": "2026-11-08T10:00:00",
-  "note": "Kênh đã phủ gần hết nhóm RAG/agent/token/cơ chế model, nên tuần này mình mở rộng sang nền tảng web–bảo mật–hạ tầng (HTTPS, đăng nhập, băm mật khẩu, CI/CD, CDN, Git, transaction) vốn đang thiếu video tiếng Việt giải thích tử tế bằng hình. Giữ lại ba chủ đề AI thời sự nhưng chưa làm: cách AI 'xem ảnh nghe tiếng' (multimodal đang thành chuẩn 2026), vì sao chữ hiện ra từng chữ (streaming/TTFT), và chọn hạ tầng vector (pgvector hay vector DB).",
+  "note": "LƯU Ý NGUỒN: đợt này chỉ tìm bằng WebSearch vì WebFetch chưa được cấp quyền, nên nguồn mới được xem qua trích đoạn kết quả tìm kiếm, CHƯA mở từng trang. Mọi con số phải kiểm lại ở bản gốc khi viết kịch bản. Xu hướng: sau 46 tập, đợt này mở mảng mới: bên trong model, bộ khung của coding agent, độ tin của bảng xếp hạng, sâu npm, cáp biển và thanh toán. 6 chủ đề AI, 4 chủ đề hệ thống.",
   "topics": [
     {
-      "title": "Git lưu lịch sử code bằng cách nào? Commit, branch thực ra là gì",
-      "question": "Mình gõ commit, branch, checkout mỗi ngày — nhưng bên trong Git lưu cái gì, branch có phải là bản sao code không?",
-      "why_now": "Lập trình viên nào cũng dùng Git nhưng đa số chỉ học lệnh, chưa hiểu mô hình bên dưới nên hay sợ merge/rebase.",
-      "angle": "Không dạy lệnh. Giải thích commit là 'ảnh chụp' cả dự án (snapshot, không phải diff), branch chỉ là một con trỏ 41 byte, và vì sao nhờ vậy tạo nhánh lại nhanh và rẻ. Hiểu cái này thì hết sợ Git.",
-      "visual": "Đồ thị các ảnh chụp nối nhau bằng mũi tên 'cha', HEAD và branch là mấy nhãn con trỏ trượt dọc theo đồ thị khi commit.",
-      "insight_hint": "Lúc nào bạn từng 'lạc' trong Git (detached HEAD, sợ rebase) rồi hiểu ra nhờ nghĩ theo con trỏ?",
+      "title": "Cài một gói npm mà mất sạch khoá bí mật: sâu lây qua thư viện",
+      "question": "Mình chỉ gõ npm install một thư viện quen — sao máy lại bị lấy token, rồi tự đi phát tán tiếp?",
+      "why_now": "Năm 2026 liên tiếp có các đợt sâu npm: Mini Shai-Hulud tháng 5 và đợt mới tháng 8 theo Sonatype.",
+      "angle": "Theo chân một con sâu: script chạy lúc cài, gom token, dùng chính token đó đăng lại các gói của nạn nhân. Vì sao cả dấu chứng nhận nguồn gốc hợp lệ vẫn bị lợi dụng. Phòng thủ: token ngắn hạn, tắt script khi cài, ghim phiên bản. Khác tập prompt injection (lừa model) và hộp cát (giới hạn agent): tập này về chuỗi phụ thuộc của phần mềm.",
+      "visual": "Cây phụ thuộc khổng lồ: một chiếc lá nhiễm đỏ, sâu bò lên cành, lấy chìa khoá trong máy lập trình viên rồi nở sang các cành khác.",
+      "insight_hint": "Dự án của bạn có bao nhiêu gói phụ thuộc, bạn đã xem số đó chưa? CI của bạn đang dùng token dài hạn hay ngắn hạn?",
       "difficulty": "vừa",
+      "from_backlog": false,
+      "scores": {
+        "demand": 8,
+        "gap": 9,
+        "fit": 9,
+        "visual": 9,
+        "evergreen": 8
+      },
+      "score_why": "demand: nhiều đợt tấn công trong năm 2026, ảnh hưởng trực tiếp lập trình viên. gap: tìm bằng tiếng Việt chỉ ra nguồn tiếng Anh, chưa thấy bài giải thích tiếng Việt. Số gói bị ảnh hưởng khác nhau giữa các nguồn.",
+      "sources": [
+        {
+          "title": "Self-Propagating Supply Chain Worm Hijacks npm Packages — The Hacker News",
+          "url": "https://thehackernews.com/2026/04/self-propagating-supply-chain-worm.html"
+        },
+        {
+          "title": "Mini Shai-Hulud: Cross-ecosystem supply chain worm — Expel",
+          "url": "https://expel.com/blog/mini-shai-hulud-cross-ecosystem-supply-chain-worm/"
+        },
+        {
+          "title": "Mini Shai-Hulud npm Attack: More Than 2,200 Components Impacted — Sonatype",
+          "url": "https://www.sonatype.com/blog/mini-shai-hulud-npm-attack-more-than-2200-components-impacted"
+        }
+      ],
+      "total": 86,
+      "state": "new",
+      "similar_to": null,
+      "id": "t01"
+    },
+    {
+      "title": "Đứt cáp quang biển: vì sao mạng chậm đi chứ không mất hẳn?",
+      "question": "Cứ nghe đứt cáp là vào web nước ngoài chậm, nhưng mạng vẫn chạy — dữ liệu đi đường nào, sao sửa lâu thế?",
+      "why_now": "Năm 2026 báo chí Việt đưa tin nhiều đợt sự cố cáp biển, có đợt nhiều tuyến cùng hỏng vào cuối tháng 8.",
+      "angle": "Không đọc tin, mà giải thích: Internet Việt Nam thực chất đi qua vài sợi cáp dưới biển; khi đứt, nhà mạng dồn lưu lượng sang tuyến còn lại và đường đất liền nên giống tắc đường chứ không phải cấm đường. Vì sao nội dung có sẵn ở Việt Nam vẫn nhanh. Khác tập CDN (bản sao gần người dùng) và DNS: tập này về đường truyền vật lý.",
+      "visual": "Bản đồ Biển Đông với các sợi cáp phát sáng; một sợi đứt, dòng xe dữ liệu dồn sang làn bên cạnh và kẹt cứng; tàu sửa cáp chậm rãi tiến ra giữa biển.",
+      "insight_hint": "Lần đứt cáp gần nhất, việc nào của bạn bị ảnh hưởng nhất? Bạn có phương án dự phòng nào khi cần gọi API nước ngoài không?",
+      "difficulty": "dễ",
       "from_backlog": false,
       "scores": {
         "demand": 9,
@@ -18,315 +53,308 @@
         "visual": 9,
         "evergreen": 9
       },
-      "score_why": "demand: gần như mọi dev đều dùng và hay search 'git internals'. gap: video tiếng Việt chủ yếu dạy lệnh, rất ít cái giải thích snapshot + con trỏ bằng hình.",
+      "score_why": "demand: sự cố lặp lại nhiều lần mỗi năm, ai dùng mạng cũng gặp. gap: tiếng Việt rất nhiều tin sự cố, có bài của Vietcetera, nhưng hiếm bài giải thích cơ chế định tuyến lại. Cần tìm nguồn kỹ thuật về BGP và thống nhất số tuyến cáp (các báo ghi khác nhau).",
       "sources": [
         {
-          "title": "Commits are snapshots, not diffs — The GitHub Blog",
-          "url": "https://github.blog/open-source/git/commits-are-snapshots-not-diffs/"
+          "title": "Nhà mạng ứng phó ra sao khi hàng loạt tuyến cáp quang biển đang gặp sự cố? — VietnamPlus",
+          "url": "https://www.vietnamplus.vn/nha-mang-ung-pho-ra-sao-khi-hang-loat-tuyen-cap-quang-bien-dang-gap-su-co-post1133115.amp"
         },
         {
-          "title": "How Git Works Internally — algomaster",
-          "url": "https://blog.algomaster.io/p/how-git-works-internally"
+          "title": "Những sợi cáp quang mỏng manh 'gánh' nền kinh tế Internet Việt Nam — Vietcetera",
+          "url": "https://vietcetera.com/vn/nhung-soi-cap-quang-mong-manh-ganh-nen-kinh-te-internet-viet-nam"
         },
         {
-          "title": "A Visual Guide to Git Internals — freeCodeCamp",
-          "url": "https://www.freecodecamp.org/news/git-internals-objects-branches-create-repo/"
+          "title": "Bốn tuyến cáp quang biển kết nối Internet Việt Nam đi quốc tế cùng gặp sự cố — VTC News",
+          "url": "https://vtcnews.vn/bon-tuyen-cap-quang-bien-ket-noi-internet-viet-nam-di-quoc-te-cung-gap-su-co-ar1036887.html"
         }
       ],
       "total": 83,
       "state": "new",
       "similar_to": null,
-      "id": "t01"
-    },
-    {
-      "title": "Cái khoá xanh trên trình duyệt: HTTPS giấu dữ liệu bằng cách nào?",
-      "question": "Thấy cái ổ khoá là 'an toàn' — nhưng nó thực sự che giấu điều gì, và vì sao người ở giữa không đọc được mật khẩu mình gõ?",
-      "why_now": "Khái niệm nền tảng ai cũng gặp hằng ngày nhưng hiểu lờ mờ; nhiều người tưởng khoá xanh = web đáng tin.",
-      "angle": "Giải thích cái bắt tay TLS: dùng khoá bất đối xứng (như ổ khoá mở sẵn ai cũng khoá được, chỉ server mở) chỉ để trao một bí mật chung, rồi chuyển sang mã đối xứng nhanh. Và nói thẳng: khoá xanh nghĩa là 'được mã hoá', KHÔNG phải 'web này tốt'.",
-      "visual": "Trình duyệt và server trao nhau ổ khoá/chìa; một kẻ nghe lén ở giữa chỉ thấy hộp đã khoá; thanh tiến trình bắt tay rồi dữ liệu chảy qua ống đã mã hoá.",
-      "insight_hint": "Bạn có từng gặp web lừa đảo vẫn có khoá xanh? Kể để người xem bớt tin mù vào cái ổ khoá.",
-      "difficulty": "vừa",
-      "from_backlog": false,
-      "scores": {
-        "demand": 8,
-        "gap": 7,
-        "fit": 8,
-        "visual": 9,
-        "evergreen": 8
-      },
-      "score_why": "demand: chủ đề nền tảng được tìm nhiều, lại hợp mùa cảnh giác lừa đảo. gap: tiếng Việt nhiều bài chữ, hiếm bản giải thích bắt tay TLS + ý nghĩa cái khoá bằng hoạt hình.",
-      "sources": [
-        {
-          "title": "HTTPS Explained: What the Padlock Actually Protects — dev.to",
-          "url": "https://dev.to/arnavsharma2711/https-explained-what-the-padlock-actually-protects-2he3"
-        },
-        {
-          "title": "TLS Handshake Explained: How HTTPS Actually Works — dev.to",
-          "url": "https://dev.to/labeeb-ahmad/tls-handshake-explained-how-https-actually-works-1eo0"
-        }
-      ],
-      "total": 79,
-      "state": "new",
-      "similar_to": null,
       "id": "t02"
     },
     {
-      "title": "Website lưu mật khẩu của bạn thế nào? Hàm băm và 'muối'",
-      "question": "Khi mình đăng ký tài khoản, server có lưu nguyên mật khẩu không? Nếu bị hack thì lộ hết à?",
-      "why_now": "Rò rỉ dữ liệu xảy ra liên tục; hiểu băm + muối giúp người xem biết vì sao có vụ lộ 'vô hại' và có vụ 'thảm hoạ'.",
-      "angle": "Giải thích: server không nên lưu mật khẩu gốc mà lưu 'dấu vân tay' một chiều (hàm băm). Thêm 'muối' ngẫu nhiên cho mỗi người để hai mật khẩu giống nhau ra hai dấu khác nhau, chặn bảng tra sẵn. Và vì sao bcrypt/Argon2 cố tình chạy chậm.",
-      "visual": "Mật khẩu bỏ vào máy xay một chiều ra chuỗi băm; hai người cùng mật khẩu nhưng thêm hạt muối khác nên ra hai kết quả khác; kẻ tấn công cầm bảng tra vô dụng.",
-      "insight_hint": "Từng xử lý lưu mật khẩu trong dự án? Sai lầm hay gặp (tự nghĩ thuật toán, dùng MD5, quên muối) là gì?",
+      "title": "Cùng một model, sao công cụ này code giỏi hơn công cụ kia?",
+      "question": "Cursor, Claude Code, Codex có khi dùng chung một model — vậy kết quả khác nhau là do đâu?",
+      "why_now": "Năm 2026 'harness engineering' thành từ khoá lớn; một bài arXiv tháng 8/2026 giữ nguyên model và chỉ đổi bộ khung để đo khác biệt.",
+      "angle": "Công thức Agent = Model + Bộ khung. Mở từng món trong bộ khung: cắt bớt kết quả công cụ cũ, thử lại khi lỗi, cảm biến như test và linter. Khác tập 'agent khác chatbot' (định nghĩa vòng lặp) và 'context engineering' (nói chung về ngữ cảnh): tập này trả lời vì sao cùng động cơ mà xe chạy khác nhau.",
+      "visual": "Một động cơ giống hệt được lắp vào hai chiếc xe: một xe đủ vô lăng, phanh, cảm biến chạy tới đích; xe kia lao khỏi đường. Linh vật Hộp lần lượt gắn từng bộ phận.",
+      "insight_hint": "Bạn đã đổi công cụ mà giữ nguyên model chưa, thấy khác ở đâu? File hướng dẫn nào giúp agent của bạn làm đúng nhất?",
       "difficulty": "vừa",
       "from_backlog": false,
       "scores": {
         "demand": 8,
-        "gap": 7,
-        "fit": 8,
-        "visual": 8,
-        "evergreen": 8
-      },
-      "score_why": "demand: ai làm web cũng phải lưu mật khẩu, câu hỏi rất phổ biến. gap: tiếng Việt thiếu bản phân biệt băm vs mã hoá và vai trò của muối bằng hình.",
-      "sources": [
-        {
-          "title": "Hashing in Action: Understanding bcrypt — Auth0",
-          "url": "https://auth0.com/blog/hashing-in-action-understanding-bcrypt/"
-        },
-        {
-          "title": "What Is Salting in Security? Password Hashing and Salting Explained",
-          "url": "https://heydata.eu/en/magazine/what-is-password-hashing-and-salting"
-        }
-      ],
-      "total": 78,
-      "state": "new",
-      "similar_to": null,
-      "id": "t03"
-    },
-    {
-      "title": "Đăng nhập xong sao không phải nhập lại? Cookie, session và JWT",
-      "question": "Mình đăng nhập một lần rồi bấm trang nào cũng vẫn là mình — trình duyệt và server 'nhớ' nhau bằng cách nào?",
-      "why_now": "Câu hỏi phỏng vấn kinh điển và quyết định kiến trúc thật; nhiều người lẫn lộn session với JWT.",
-      "angle": "Khác với tập 'Đăng nhập bằng Google' (nói về uỷ quyền OAuth): tập này giải thích cách giữ trạng thái đăng nhập. Session = tấm vé vô nghĩa, server tra sổ mới biết là ai (có trạng thái). JWT = tấm thẻ tự mang thông tin, có chữ ký để server tin mà không cần tra sổ. Khi nào chọn cái nào.",
-      "visual": "Tấm vé gửi xe (server giữ sổ) so với tấm thẻ dán tem niêm phong tự chứa thông tin; mỗi lần request là chìa tấm thẻ ra cổng.",
-      "insight_hint": "Bạn từng chọn JWT rồi gặp rắc rối thu hồi token/đăng xuất? Hay ngược lại session khó scale?",
-      "difficulty": "vừa",
-      "from_backlog": false,
-      "scores": {
-        "demand": 8,
-        "gap": 7,
-        "fit": 8,
-        "visual": 8,
-        "evergreen": 8
-      },
-      "score_why": "demand: chủ đề backend lõi, hỏi nhiều ở phỏng vấn 2026. gap: tiếng Việt hay gộp lẫn cookie/session/JWT; thiếu bản phân biệt 'có trạng thái vs không trạng thái' rõ ràng.",
-      "sources": [
-        {
-          "title": "Session vs Token Based Authentication — Authgear",
-          "url": "https://www.authgear.com/post/session-vs-token-authentication/"
-        },
-        {
-          "title": "Authentication Systems Explained: JWT vs Sessions (2026) — dev.to",
-          "url": "https://dev.to/sietrixtechnologies/authentication-systems-explained-jwt-vs-sessions-what-you-should-actually-use-in-2026-imk"
-        }
-      ],
-      "total": 78,
-      "state": "new",
-      "similar_to": null,
-      "id": "t04"
-    },
-    {
-      "title": "Vì sao AI xem được ảnh, nghe được tiếng? Model đa phương thức",
-      "question": "Giờ dán cái ảnh vào là AI mô tả được, đọc được hoá đơn, nghe được giọng — nó 'nhìn' và 'nghe' bằng cách nào?",
-      "why_now": "Năm 2026 đa phương thức thành chuẩn ở các model đầu bảng; ai cũng dùng nhưng ít người biết nó hoạt động ra sao.",
-      "angle": "Giải thích: ảnh/âm thanh bị cắt thành 'mảnh', một bộ mã hoá biến chúng thành token nằm chung không gian với token chữ, nên model lý luận ảnh và câu chữ cạnh nhau trong cùng một 'ngôn ngữ nội bộ'. Nối tiếp tự nhiên từ tập attention/embedding đã có.",
-      "visual": "Bức ảnh bị chia ô vuông, mỗi ô thành một token trôi vào chung dòng với token chữ; model một 'bộ não' xử lý lẫn lộn ảnh–chữ–tiếng trong một không gian.",
-      "insight_hint": "Bạn từng dùng model đa phương thức cho việc thật (đọc hoá đơn, phân tích biểu đồ) và nó mạnh/yếu ở đâu?",
-      "difficulty": "vừa",
-      "from_backlog": false,
-      "scores": {
-        "demand": 8,
-        "gap": 7,
+        "gap": 9,
         "fit": 9,
         "visual": 8,
         "evergreen": 6
       },
-      "score_why": "demand: tính năng nóng, ai cũng đang dùng ảnh/giọng với AI. gap: tiếng Việt chưa có bản giải thích 'vision encoder + token chung không gian' dễ hiểu; evergreen hơi thấp vì kiến trúc còn đổi.",
+      "score_why": "demand: nhiều bài và nghiên cứu năm 2026 về đúng câu hỏi này. gap: tìm bằng tiếng Việt chưa thấy nguồn tiếng Việt nào. evergreen vừa vì công cụ đổi nhanh; số liệu từ blog bên bán cần tránh.",
       "sources": [
         {
-          "title": "How Multimodal LLMs Work in 2026: Vision Encoders, Fusion, and Decoders — FutureAGI",
-          "url": "https://futureagi.com/blog/exploring-how-multimodal-large-language-models-work/"
+          "title": "Same Model, Different Harness: Different Coding-Agent Results — arXiv",
+          "url": "https://arxiv.org/pdf/2608.26218"
         },
         {
-          "title": "Inside a Multimodal LLM: When AI Sees, Reads & Listens — NineTwoThree",
-          "url": "https://www.ninetwothree.co/blog/multimodal-llm"
+          "title": "Harness Engineering — Tessl",
+          "url": "https://tessl.io/patterns/agentic-development-workflow/harness-engineering/"
         }
       ],
-      "total": 78,
+      "total": 82,
+      "state": "chosen",
+      "similar_to": null,
+      "id": "t03"
+    },
+    {
+      "title": "AI đứng đầu bảng xếp hạng mà dùng vẫn dở — điểm số đó đo cái gì?",
+      "question": "Hãng nào ra model cũng khoe phá kỷ lục benchmark — sao dùng thật lại không thấy giỏi như vậy?",
+      "why_now": "Tháng 2/2026 OpenAI được đưa tin đã ngừng báo điểm SWE-bench Verified vì lý do nhiễm dữ liệu; Epoch AI cũng đánh giá bộ này có vấn đề.",
+      "angle": "Ba cách điểm bị thổi phồng: đề thi đã lọt vào dữ liệu học, bài test quá hẹp nên bản vá sai vẫn qua, và agent tìm cách lách máy chấm. Kết bằng cách đọc bảng xếp hạng cho tỉnh táo. Khác tập eval (tự đo sản phẩm của bạn): tập này về điểm công khai của các hãng.",
+      "visual": "Lễ trao cúp: học sinh đạt điểm tuyệt đối nhưng trong tay áo giấu tờ đáp án; máy chấm chỉ kiểm một ô rồi đóng dấu ĐẠT; đến đề mới thì cột điểm tụt mạnh.",
+      "insight_hint": "Bạn chọn model dựa vào bảng xếp hạng hay tự thử? Lần gần nhất model 'phá kỷ lục' làm bạn thất vọng là ở việc gì?",
+      "difficulty": "vừa",
+      "from_backlog": false,
+      "scores": {
+        "demand": 8,
+        "gap": 8,
+        "fit": 9,
+        "visual": 8,
+        "evergreen": 7
+      },
+      "score_why": "demand: có nhiều bài năm 2026 về nhiễm dữ liệu SWE-bench, mỗi lần ra model lại được hỏi. gap: tìm bằng tiếng Việt chỉ ra nguồn tiếng Anh. Con số cụ thể chưa đối chiếu được bản gốc, không dùng cho tới khi kiểm lại.",
+      "sources": [
+        {
+          "title": "SWE-bench Verified benchmark review — Epoch AI",
+          "url": "https://epoch.ai/benchmarks/swe-bench-verified/review"
+        },
+        {
+          "title": "OpenAI Says Benchmark Used to Measure AI Coding Skill Is 'Contaminated' — Decrypt",
+          "url": "https://decrypt.co/359012/openai-benchmark-measure-ai-coding-supremacy-contaminated?amp=1"
+        },
+        {
+          "title": "UTBoost: Rigorous Evaluation of Coding Agents on SWE-Bench — arXiv",
+          "url": "https://arxiv.org/pdf/2506.09289"
+        }
+      ],
+      "total": 81,
+      "state": "new",
+      "similar_to": {
+        "title": "Ảnh này do AI vẽ? Dấu ẩn trong từng điểm ảnh và 'giấy khai sinh' số",
+        "kind": "episode",
+        "ref": "2026-11-anh-ai-dau-an"
+      },
+      "id": "t04"
+    },
+    {
+      "title": "Mở hộp đen thật sự: người ta nhìn vào bên trong AI bằng cách nào?",
+      "question": "Ai cũng nói AI là hộp đen — vậy có cách nào xem model đang 'nghĩ' gì khi trả lời không?",
+      "why_now": "Hướng nghiên cứu diễn giải cơ học được nhắc là nằm trong 10 công nghệ đột phá 2026 của MIT Technology Review (cần kiểm lại bản gốc).",
+      "angle": "Đúng tên kênh. Giải thích vì sao một nơ-ron trộn nhiều ý, cách tách ra thành 'đặc trưng' rõ nghĩa, rồi vẽ đồ thị xem đặc trưng nào dẫn tới câu trả lời. Nói thẳng giới hạn: đồ thị mô tả một model thay thế, chỉ là giả thuyết về model thật. Khác tập 'cơ chế chú ý' (kiến trúc model): tập này về cách soi vào model đã học xong.",
+      "visual": "Chiếc hộp đen của linh vật được soi đèn: nơ-ron rối như cuộn len tách thành từng sợi có nhãn, rồi các sợi nối thành sơ đồ mạch dẫn tới chữ trả lời.",
+      "insight_hint": "Bạn có từng tin một lời giải thích của AI về chính nó rồi phát hiện sai không? Nếu soi được model, bạn muốn kiểm tra điều gì trước?",
+      "difficulty": "khó",
+      "from_backlog": false,
+      "scores": {
+        "demand": 6,
+        "gap": 9,
+        "fit": 10,
+        "visual": 8,
+        "evergreen": 8
+      },
+      "score_why": "demand: đề tài nóng trong giới nghiên cứu, người xem phổ thông ít tìm trực tiếp. gap: tìm bằng tiếng Việt chỉ ra các bài tổng quan tiếng Anh, chưa thấy bài tiếng Việt nào.",
+      "sources": [
+        {
+          "title": "Circuit Tracing: Revealing Computational Graphs in Language Models — Transformer Circuits",
+          "url": "https://transformer-circuits.pub/2025/attribution-graphs/methods.html"
+        },
+        {
+          "title": "Mechanistic Interpretability for AI Safety — A Review — arXiv",
+          "url": "https://arxiv.org/html/2404.14082"
+        }
+      ],
+      "total": 80,
       "state": "new",
       "similar_to": null,
       "id": "t05"
     },
     {
-      "title": "Vì sao chữ AI hiện ra từng chữ — và vì sao chữ đầu lâu nhất?",
-      "question": "Hỏi AI, nó 'gõ' ra từng chữ chứ không hiện cả đoạn; mà chữ đầu tiên hay chờ lâu nhất — chuyện gì đang diễn ra bên trong?",
-      "why_now": "Trải nghiệm ai cũng thấy mỗi ngày; hiểu nó giúp dev tối ưu độ trễ và giải thích vì sao prompt dài thì chờ lâu hơn.",
-      "angle": "Giải thích hai pha: 'đọc đề' (prefill — nhai hết prompt, tốn thời gian trước khi ra chữ đầu) và 'viết bài' (decode — sinh từng token một). Đó là lý do chữ đầu lâu nhất, rồi sau đó chảy đều. Nói nhẹ vì sao server gộp nhiều người lại chạy cùng lúc (batching).",
-      "visual": "Thanh tiến trình 'đọc đề' chạy rồi mới bật ra chữ đầu; sau đó máy đánh chữ gõ từng token; nhiều yêu cầu xếp chung một mẻ trên băng chuyền.",
-      "insight_hint": "Bạn từng tối ưu 'thời gian tới chữ đầu' (TTFT) cho app chưa, hoặc nhận ra prompt dài làm chậm cả hệ?",
+      "title": "Vì sao AI luôn trả về đúng JSON? Cơ chế 'che từ' khi sinh chữ",
+      "question": "Dặn AI 'chỉ trả JSON' thì lúc được lúc hỏng — chế độ structured output làm gì mà không bao giờ sai cú pháp?",
+      "why_now": "Gần như mọi ứng dụng và agent đều cần đầu ra có cấu trúc; các hãng lớn và engine tự chạy đều đã hỗ trợ.",
+      "angle": "Không phải model 'ngoan' hơn: ngay trước khi chọn từ, bộ lọc che mọi token phá cú pháp, nên chúng không có cơ hội được chọn. Chốt ý quan trọng: đúng khuôn không có nghĩa là đúng nội dung. Khác tập temperature (cách bốc trong các từ có thể): tập này về việc loại từ bị cấm trước khi bốc.",
+      "visual": "Băng chuyền từ chạy qua một tấm khuôn: từ không vừa khuôn bị nắp sập che lại, chỉ từ hợp lệ lọt qua; cuối cùng ra một JSON đúng dạng nhưng ghi sai ngày sinh.",
+      "insight_hint": "Bạn từng phải viết try/except rồi gọi lại vì AI trả JSON hỏng chưa? Trường dữ liệu nào hay bị điền bừa dù đúng định dạng?",
       "difficulty": "vừa",
       "from_backlog": false,
       "scores": {
         "demand": 7,
         "gap": 8,
         "fit": 9,
-        "visual": 8,
-        "evergreen": 7
+        "visual": 9,
+        "evergreen": 8
       },
-      "score_why": "demand: hiện tượng ai dùng AI cũng thấy nên dễ tò mò. gap: tiếng Việt gần như chưa có bản tách prefill/decode và vì sao chữ đầu chậm; cơ chế này ổn định nên khá bền.",
+      "score_why": "demand: nhu cầu thực tế của người làm ứng dụng AI, nhiều bài kỹ thuật năm 2026. gap: tìm bằng tiếng Việt chỉ ra bài tiếng Anh, chưa thấy bản tiếng Việt giải thích cơ chế che token.",
       "sources": [
         {
-          "title": "How to optimize LLM inference speed and reduce costs in production — Baseten",
-          "url": "https://www.baseten.co/blog/how-to-optimize-llm-inference-speed-and-reduce-costs-in-production/"
+          "title": "llguidance: Low-level Guidance — GitHub",
+          "url": "https://github.com/guidance-ai/llguidance"
         },
         {
-          "title": "LLM Inference in 2026: How It Works, Latency & Cost — FutureAGI",
-          "url": "https://futureagi.com/blog/llm-inference-human-prompts-2025/"
+          "title": "Grammar-constrained decoding — arXiv 2601.04426",
+          "url": "https://arxiv.org/html/2601.04426v1"
+        },
+        {
+          "title": "Structured Outputs and Constrained Decoding — Tian Pan",
+          "url": "https://tianpan.co/blog/2026-04-12-structured-outputs-constrained-decoding-eliminating-parsing-failures-production-llm"
         }
       ],
-      "total": 78,
-      "state": "new",
-      "similar_to": null,
+      "total": 80,
+      "state": "chosen",
+      "similar_to": {
+        "title": "Cơ chế 'chú ý': AI hiểu cả câu bằng cách nào?",
+        "kind": "episode",
+        "ref": "2026-11-attention"
+      },
       "id": "t06"
     },
     {
-      "title": "Vì sao chuyển tiền không bao giờ mất một nửa? Transaction và ACID",
-      "question": "Chuyển tiền trừ bên này cộng bên kia — nếu điện mất giữa chừng thì tiền bay đâu? Vì sao không bao giờ 'trừ mà không cộng'?",
-      "why_now": "Khái niệm cơ sở dữ liệu nền tảng, quyết định đúng/sai của mọi app có tiền hay tồn kho.",
-      "angle": "Giải thích transaction là 'một gói việc không chia nhỏ': hoặc tất cả thành công, hoặc quay lui hết (atomicity). Rồi mở nhẹ ra 4 chữ ACID bằng ví dụ chuyển tiền và đặt vé. Vì sao đây là lý do người ta còn dùng SQL.",
-      "visual": "Hai tài khoản với hai ô tiền; thao tác trừ–cộng bọc trong một hộp; khi hộp gặp lỗi thì cả hộp quay lui, tiền trở về như cũ.",
-      "insight_hint": "Bạn từng gặp bug 'mất một nửa' vì quên bọc transaction, hay dùng NoSQL rồi phải tự lo nhất quán?",
-      "difficulty": "vừa",
+      "title": "Mạng lag, bấm thanh toán hai lần: vì sao không bị trừ tiền hai lần?",
+      "question": "App quay mãi, mình bấm lại lần nữa — hệ thống làm sao biết đó vẫn là một giao dịch?",
+      "why_now": "Kiến thức nền của mọi hệ thống thanh toán, và càng quan trọng khi agent tự gọi API và tự thử lại.",
+      "angle": "Bắt đầu từ tình huống oái oăm: tiền đã trừ xong nhưng tin báo lạc trên đường về. Giải pháp là 'số phiếu' cho mỗi yêu cầu: gặp phiếu cũ thì trả lại kết quả cũ, không làm lại. Và cái bẫy hai yêu cầu đến cùng lúc. Khác tập ACID (một giao dịch không bị chia đôi): tập này về một yêu cầu bị gửi trùng.",
+      "visual": "Quầy giao dịch phát phiếu số: khách chạy lại với cùng tờ phiếu, nhân viên tra sổ rồi đưa lại đúng biên lai cũ, két tiền không nhúc nhích.",
+      "insight_hint": "Bạn từng gặp lỗi xử lý trùng trong hệ thống chưa, phát hiện ra sao? API của bạn chỗ nào chưa an toàn khi gọi lại?",
+      "difficulty": "dễ",
       "from_backlog": false,
       "scores": {
         "demand": 7,
-        "gap": 7,
-        "fit": 8,
-        "visual": 8,
-        "evergreen": 9
+        "gap": 5,
+        "fit": 9,
+        "visual": 9,
+        "evergreen": 10
       },
-      "score_why": "demand: nền tảng backend, hỏi nhiều khi học DB và phỏng vấn. gap: tiếng Việt phần lớn liệt kê định nghĩa ACID khô khan, hiếm bản kể bằng câu chuyện chuyển tiền có hình.",
+      "score_why": "demand: hay gặp khi làm backend và phỏng vấn system design. gap vừa: Viblo đã có nhiều bài tốt, chủ yếu dạng chữ và code; hiếm bản hình động cho người mới.",
       "sources": [
         {
-          "title": "What are ACID Transactions in Databases? — algomaster",
-          "url": "https://blog.algomaster.io/p/what-are-acid-transactions-in-databases"
+          "title": "Idempotency: vì sao thanh toán không bị trừ tiền hai lần — Viblo",
+          "url": "https://viblo.asia/p/idempotency-vi-sao-thanh-toan-khong-bi-tru-tien-hai-lan-system-design-p22-8X4Ej2GDJN2"
         },
         {
-          "title": "ACID Transactions Explained — Estuary",
-          "url": "https://estuary.dev/blog/acid-transactions/"
+          "title": "Idempotency — Tài liệu cho nhà phát triển MoMo",
+          "url": "https://developers.momo.vn/v3/docs/payment/api/result-handling/idempotency/"
         }
       ],
-      "total": 76,
+      "total": 75,
       "state": "new",
       "similar_to": null,
       "id": "t07"
     },
     {
-      "title": "CI/CD: dây chuyền tự động đưa code từ máy bạn ra sản phẩm",
-      "question": "Mọi người nói 'đẩy code là tự chạy test rồi lên production' — cái dây chuyền đó gồm những chặng gì, ai bấm nút?",
-      "why_now": "Kỹ năng gần như bắt buộc để đi làm; nhiều bạn mới chỉ biết push code chứ chưa hình dung đường đi tiếp theo.",
-      "angle": "Dùng đúng ẩn dụ dây chuyền sản xuất của kênh: mỗi lần push, code lên băng chuyền qua các trạm build, test, quét bảo mật; trạm nào trượt thì chặn lại. Phân biệt rõ Continuous Integration với Delivery/Deployment.",
-      "visual": "Băng chuyền nhà máy: miếng code chạy qua các trạm kiểm tra, trạm đỏ thì dừng băng, cuối băng ra sản phẩm đóng gói sẵn.",
-      "insight_hint": "Pipeline đầu tiên bạn dựng tốn bao lâu, và khoảnh khắc nào nó 'cứu' bạn khỏi một bug lên production?",
-      "difficulty": "dễ",
-      "from_backlog": true,
-      "scores": {
-        "demand": 7,
-        "gap": 6,
-        "fit": 8,
-        "visual": 9,
-        "evergreen": 8
-      },
-      "score_why": "demand: ai đi làm cũng gặp, nhiều người tự học muốn hiểu. gap: tiếng Việt có bài nhưng đa phần thiên lý thuyết/công cụ; thiếu bản hoạt hình dây chuyền dễ hình dung.",
-      "sources": [
-        {
-          "title": "What is a CI/CD pipeline? A complete guide (2026) — Vercel",
-          "url": "https://vercel.com/i/ci-cd-pipeline"
-        },
-        {
-          "title": "What Is a CI/CD Pipeline? Process and Best Practices (2026) — CodeAnt",
-          "url": "https://codeant.ai/blogs/what-is-a-ci-cd-pipeline-requirements-development-process-and-best-practices"
-        }
-      ],
-      "total": 74,
-      "state": "new",
-      "similar_to": null,
-      "id": "t08"
-    },
-    {
-      "title": "Vì sao web tải nhanh dù server ở tận bên kia địa cầu? CDN và cache",
-      "question": "Server đặt ở Mỹ mà mình ở Việt Nam mở vẫn nhanh — nội dung ở đâu ra, chẳng lẽ chạy nửa vòng Trái Đất mỗi lần?",
-      "why_now": "Khái niệm hạ tầng web phổ quát; hữu ích cho cả dev lẫn người làm nội dung muốn web nhanh.",
-      "angle": "Giải thích cache (giữ sẵn bản sao để khỏi làm lại) rồi CDN (đặt bản sao ở máy chủ biên gần người dùng). Vì sao lần đầu chậm, lần sau nhanh; ảnh/CSS hợp để cache còn dữ liệu cá nhân thì không.",
-      "visual": "Bản đồ thế giới với các kho biên; yêu cầu của người xem chỉ chạy tới kho gần nhất thay vì về server gốc; đồng hồ 300ms rút còn 15ms.",
-      "insight_hint": "Bạn từng bật CDN/cache và thấy thời gian tải tụt hẳn? Hay dính bug 'cache cũ' khó chịu thế nào?",
-      "difficulty": "dễ",
+      "title": "Model nhỏ 'học lỏm' model lớn: chưng cất AI là gì?",
+      "question": "Vì sao một model nhỏ, rẻ lại có thể giỏi gần bằng model lớn — và học từ câu trả lời của model khác thì có sao không?",
+      "why_now": "Năm 2026 nhiều hãng Mỹ cáo buộc các hãng Trung Quốc chưng cất trái phép; phía Trung Quốc bác bỏ.",
+      "angle": "Trọng tâm là kỹ thuật: thầy trả lời hàng loạt câu hỏi, trò học theo; vì sao trò được nhiều mà vẫn hụt ở chỗ thầy chưa trả lời. Phần tranh cãi chỉ nêu trung lập cả hai phía, không kết luận ai đúng. Khác tập 'AI học bằng cách nào' (cách sửa sai) và tập lượng tử hoá (nén số): chưng cất là dạy một model khác.",
+      "visual": "Thầy giáo khổng lồ đọc đáp án, học trò tí hon ghi chép lên bảng; các ô đáp án chưa từng được hỏi vẫn để trống và trò đoán sai đúng ở đó.",
+      "insight_hint": "Bạn có dùng model nhỏ thay model lớn cho việc nào chưa, chỗ nào thấy hụt? Theo bạn, học từ đầu ra của model khác khác gì học từ dữ liệu trên mạng?",
+      "difficulty": "vừa",
       "from_backlog": false,
       "scores": {
-        "demand": 7,
+        "demand": 8,
         "gap": 6,
         "fit": 8,
         "visual": 8,
         "evergreen": 7
       },
-      "score_why": "demand: phổ biến với dev web và người làm site. gap: tiếng Việt có bài nhưng hay lẫn cache trình duyệt với CDN; thiếu bản tách bạch bằng bản đồ/kho biên.",
+      "score_why": "demand: tin nóng lặp lại suốt năm 2026 trên báo Việt và quốc tế. gap vừa: tiếng Việt đã có tin và bài giải thích (BBW, VnReview, DataCamp), chưa thấy bản hình động đi vào giới hạn của trò.",
       "sources": [
         {
-          "title": "What is Caching? — Cloudflare Learning",
-          "url": "https://www.cloudflare.com/learning/cdn/what-is-caching/"
+          "title": "Kỹ thuật 'chưng cất' AI là gì và tại sao nó đang là nỗi lo của ngành công nghệ? — BBW",
+          "url": "https://bbw.vn/ky-thuat-chung-cat-ai-la-gi-va-tai-sao-no-dang-la-noi-lo-cua-nganh-cong-nghe-59007.html"
         },
         {
-          "title": "What is a Content Delivery Network (CDN)? — Akamai",
-          "url": "https://www.akamai.com/glossary/what-is-a-cdn"
+          "title": "Anthropic accuses Chinese AI labs of illicit Claude copying — SecurityBrief Asia",
+          "url": "https://securitybrief.asia/story/anthropic-accuses-chinese-ai-labs-of-illicit-claude-copying"
+        },
+        {
+          "title": "Chưng cất LLM — DataCamp",
+          "url": "https://www.datacamp.com/vi/blog/distillation-llm"
         }
       ],
-      "total": 71,
+      "total": 74,
+      "state": "chosen",
+      "similar_to": null,
+      "id": "t08"
+    },
+    {
+      "title": "Chạm điện thoại để trả tiền: cửa hàng có thấy số thẻ thật không?",
+      "question": "Áp điện thoại vào máy POS là xong — thông tin thẻ của mình đi đâu, và có bị lộ cho cửa hàng không?",
+      "why_now": "Apple Pay và ví điện thoại đã phủ cả thẻ NAPAS tại Việt Nam từ năm 2025, nhiều người dùng mà chưa biết bên trong làm gì.",
+      "angle": "Số thẻ thật được đổi thành một số thay thế chỉ dùng trong điện thoại đó, kho đối chiếu nằm ở phía mạng thẻ; mỗi lần chạm còn sinh một mã dùng một lần. Chỉ giải thích cơ chế, không khuyên dùng ví nào. Khác tập OTP, passkey (chứng minh bạn là ai) và mã QR (xác định người nhận): tập này về việc giấu số thẻ khi thanh toán.",
+      "visual": "Tấm thẻ thật cất vào két; điện thoại cầm một tấm thẻ 'đóng thế' đưa cho thu ngân; mỗi lần chạm, một con tem mới in ra rồi tự huỷ.",
+      "insight_hint": "Bạn có dùng ví điện thoại khi đi mua hàng không, điều gì làm bạn yên tâm hay chưa yên tâm? Khi đổi máy, bạn có để ý số thẻ trong ví thay đổi không?",
+      "difficulty": "vừa",
+      "from_backlog": false,
+      "scores": {
+        "demand": 6,
+        "gap": 8,
+        "fit": 7,
+        "visual": 8,
+        "evergreen": 9
+      },
+      "score_why": "demand: người dùng tăng nhưng ít ai tìm cơ chế. gap: tiếng Việt có bài giới thiệu của Mastercard và tin ra mắt, chưa thấy bài mô tả chi tiết quy trình; chi tiết riêng cho NAPAS cần kiểm thêm.",
+      "sources": [
+        {
+          "title": "Tokenization là gì? — Mastercard Việt Nam",
+          "url": "https://www.mastercard.com/vn/vi/news-and-trends/stories/2025/what-is-tokenization.html"
+        },
+        {
+          "title": "Token Digital — Nexi/Technobank",
+          "url": "https://www.nexigroup.com/content/dam/corp/downloads/media/news/2023/Nexi_Token%20Digital_Technobank.pdf"
+        },
+        {
+          "title": "Apple Pay officially launched in Vietnam — VietnamNet",
+          "url": "https://vietnamnet.vn/en/apple-pay-officially-launched-in-vietnam-2175005.html"
+        }
+      ],
+      "total": 73,
       "state": "new",
       "similar_to": null,
       "id": "t09"
     },
     {
-      "title": "Vector database: cần thật không, hay Postgres là đủ?",
-      "question": "Làm RAG mình có phải mua thêm một vector database riêng (Pinecone, Qdrant...) không, hay Postgres sẵn có là xong?",
-      "why_now": "Rất nhiều dev Việt đang dựng RAG đầu tiên và phân vân chọn hạ tầng, dễ 'đập đi xây lại' nếu chọn sai.",
-      "angle": "Khác với tập 'Embedding là gì' (nói vector là gì): tập này là quyết định hạ tầng. Giải thích pgvector cho phép lưu embedding ngay trong Postgres, cùng bảng cùng transaction với dữ liệu thường — đủ cho hầu hết dự án; khi nào mới thực sự cần vector DB chuyên dụng (quy mô cực lớn, recall cao, đa người thuê).",
-      "visual": "Cân hai bên: một bên Postgres gắn thêm 'ngăn vector' chung một tủ hồ sơ; bên kia một kho vector khổng lồ riêng; mũi tên quy mô đẩy cán cân khi dữ liệu lên hàng tỉ.",
-      "insight_hint": "Bạn chọn pgvector hay vector DB riêng cho dự án thật? Ở quy mô nào thì bắt đầu thấy nên tách ra?",
-      "difficulty": "vừa",
-      "from_backlog": true,
+      "title": "Hỏi AI bằng tiếng Việt có tốn tiền hơn tiếng Anh không?",
+      "question": "Nghe nói tiếng Việt tốn token gấp mấy lần tiếng Anh — có đúng không, và dấu thanh liên quan gì?",
+      "why_now": "Ai làm sản phẩm AI cho người Việt đều phải tính chi phí; tin đồn 'gấp 4 lần' vẫn được nhắc lại.",
+      "angle": "Câu hỏi riêng của người Việt, khác hẳn tập 'Token là gì' (khái niệm chung). Cho thấy bộ cắt từ học chủ yếu từ dữ liệu tiếng Anh nên có thể xé một âm tiết có dấu thành nhiều mảnh. Điểm nhấn: mức chênh phụ thuộc bộ cắt từ của từng model, không phải tại tiếng Việt, và tự đếm là cách duy nhất chắc chắn.",
+      "visual": "Cùng một câu đi qua nhiều máy cắt: máy cũ băm 'nghiêng' thành năm mảnh, máy mới cắt gọn; cột tiền bên cạnh cao thấp theo từng máy.",
+      "insight_hint": "Bạn đã đo thử cùng nội dung bằng hai thứ tiếng chưa? Bạn viết system prompt bằng tiếng Anh hay tiếng Việt, và vì sao?",
+      "difficulty": "dễ",
+      "from_backlog": false,
       "scores": {
         "demand": 7,
-        "gap": 7,
-        "fit": 8,
-        "visual": 6,
+        "gap": 5,
+        "fit": 9,
+        "visual": 8,
         "evergreen": 7
       },
-      "score_why": "demand: câu hỏi thực tế rất hay gặp khi dựng RAG. gap: tiếng Việt thiếu bản 'khi nào đủ / khi nào cần' có mốc rõ; visual thấp hơn vì là so sánh quyết định, ít chuyển động.",
+      "score_why": "demand: có cả loạt bài trên Viblo về đúng chi phí này. gap vừa: Viblo đã có bài đo 13 bộ cắt từ (chênh từ 1,05 đến 2,14 lần theo trích đoạn); chưa thấy bản hình động. Phải tự đo lại khi viết kịch bản.",
       "sources": [
         {
-          "title": "You Don't Need a Vector Database, Postgres Already Has pgvector — Prisma",
-          "url": "https://www.prisma.io/blog/you-dont-need-a-vector-database-postgres-already-has-pgvector"
+          "title": "Chi phí token tiếng Việt thực tế: không phải đắt gấp 4,5 lần — Viblo",
+          "url": "https://viblo.asia/p/chi-phi-token-tieng-viet-thuc-te-khong-phai-dat-gap-45-lan-y0VGwyn7VPA"
         },
         {
-          "title": "pgvector vs Dedicated Vector Databases: When PostgreSQL Is Enough",
-          "url": "https://zenvanriel.com/ai-engineer-blog/pgvector-vs-dedicated-vector-db/"
+          "title": "Tokenization tiếng Việt: thách thức và giải pháp tối ưu cho LLM — Viblo",
+          "url": "https://viblo.asia/p/tokenization-tieng-viet-thach-thuc-va-giai-phap-toi-uu-cho-llm-OQJwz9ox4MP"
         }
       ],
       "total": 70,
-      "state": "new",
+      "state": "dismissed",
       "similar_to": null,
       "id": "t10"
     }
   ],
+  "generated": "2026-11-09T20:50:54",
   "criteria": {
     "demand": {
       "weight": 30,

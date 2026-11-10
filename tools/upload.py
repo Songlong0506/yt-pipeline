@@ -15,7 +15,8 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from common import ROOT, STATE, die, fmt_clock, info, load_channel, ok, read_json, resolve_episode, step, warn, write_json
+from common import (ROOT, STATE, die, fmt_clock, info, load_channel, ok, read_json, refuse_if_agent, resolve_episode, step,
+                    warn, write_json)
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.force-ssl"]
 SECRETS = ROOT / ".secrets"
@@ -296,6 +297,7 @@ def main() -> None:
         ok("Dry-run: chưa upload gì.")
         return
 
+    refuse_if_agent("upload lên YouTube")
     yt = youtube()
 
     # ---- video dài

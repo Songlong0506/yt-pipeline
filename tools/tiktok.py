@@ -41,7 +41,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import upload
-from common import EPISODES, ROOT, STATE, die, fmt_clock, info, load_channel, load_env, ok, read_json, resolve_episode, step, warn, write_json
+from common import (EPISODES, ROOT, STATE, die, fmt_clock, info, load_channel, load_env, ok, read_json, refuse_if_agent,
+                    resolve_episode, step, warn, write_json)
 
 API = os.environ.get("TIKTOK_API_BASE", "https://open.tiktokapis.com").rstrip("/")
 AUTH_URL = os.environ.get("TIKTOK_AUTH_URL", "https://www.tiktok.com/v2/auth/authorize/")
@@ -609,6 +610,8 @@ def print_state(d: Path) -> None:
 
 
 def main() -> None:
+    if len(sys.argv) > 1 and sys.argv[1] in ("login", "due", "cancel"):
+        refuse_if_agent(f"chạy tiktok.py {sys.argv[1]}")
     if len(sys.argv) > 1 and sys.argv[1] == "login":
         try:
             login()
@@ -677,6 +680,7 @@ def main() -> None:
             warn("Chưa đăng nhập TikTok — chạy: python tools/tiktok.py login")
         ok("Dry-run: chưa xếp lịch / đăng gì.")
         return
+    refuse_if_agent("xếp lịch / đăng TikTok")
     if not a.privacy:
         die("Chọn quyền riêng tư: --privacy " + " | ".join(PRIVACY))
     try:

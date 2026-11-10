@@ -66,15 +66,15 @@ Các Short được xếp lịch và **Xưởng video tự đăng khi tới gi�
 
 **Chạy song song**: Claude làm được vài việc cùng lúc (mặc định tối đa 3, đổi ở `channel.yaml → studio.claude_parallel`).
 Trong 💡 Ý tưởng, tick **Chọn nhiều** ở vài chủ đề rồi bấm **✦ Viết nháp N chủ đề song song**: mỗi chủ đề một phiên Claude
-riêng. Trong lúc đó vẫn bấm được dựng video cho tập khác. Khung Nhật ký có một nút cho mỗi việc, bấm để xem nhật ký
-của việc đó. Để không giẫm chân nhau: mỗi tập chỉ chạy một việc một lúc. Render, tạo giọng, kiểm tra… vẫn chạy từng
-lệnh một (nặng máy). "Đề xuất 10 chủ đề" và "viết nháp N kịch bản" (Claude tự chọn chủ đề) không chạy chồng lên nhau
+riêng. Trong lúc đó vẫn bấm được dựng video cho tập khác. Tab **📊 Bảng việc** hiện các làn đang chạy, việc đang chờ kèm lý do và các việc vừa xong: bấm việc của một tập để sang
+trang tập đó (khung nhật ký nằm ngay trên trang), việc không gắn tập thì xem ngay trong tab. Để không giẫm chân nhau: mỗi tập chỉ chạy một việc một lúc. Render, tạo giọng, kiểm tra… vẫn chạy từng
+lệnh một (nặng máy), và toàn máy chỉ render một tập một lúc, kể cả render do Claude tự chạy khi dựng video. "Đề xuất 10 chủ đề" và "viết nháp N kịch bản" (Claude tự chọn chủ đề) không chạy chồng lên nhau
 hay lên việc viết chủ đề đã chọn, để khỏi trùng chủ đề. Lưu ý: mỗi việc tốn hạn mức Claude riêng, chạy 3 việc là hết
 hạn mức nhanh gấp khoảng 3 lần.
 
 **💰 Chi phí**: mỗi việc Claude làm (đề xuất chủ đề, viết kịch bản, dựng video, sửa theo yêu cầu) đều được ghi
 số tiền, số token và thời gian chạy vào `state/costs.jsonl`. Xem ở nút **💰 Chi phí** (theo tháng, theo loại việc,
-theo tập), ở dòng phụ dưới tiêu đề mỗi tập và cuối khung Nhật ký. Trong terminal: `python tools/costs.py`.
+theo tập), ở dòng phụ dưới tiêu đề mỗi tập và ở từng việc trong 📊 Bảng việc. Trong terminal: `python tools/costs.py`.
 Số tiền do Claude Code báo theo giá API — nếu bạn dùng gói Pro/Max thì đó là chi phí quy đổi, không bị tính thêm.
 Đặt tỉ giá và ngân sách tháng trong `channel.yaml → costs`.
 
@@ -82,6 +82,12 @@ Claude bị ngắt giữa chừng (hết giới hạn phiên "resets 6:20pm", l�
 **↻ Claude dừng giữa chừng** với nút **Tiếp tục phiên**: Claude nối lại đúng phiên cũ (`claude --resume`), nhớ đủ
 những gì đã làm. Nếu hết hạn mức và biết giờ reset, giao diện **tự tiếp tục** khoảng 3 phút sau giờ đó (bỏ dấu
 "Tự tiếp tục sau khi reset" để tắt; tối đa 3 lần liên tiếp). Cần để cửa sổ đen của giao diện mở thì mới tự chạy được.
+
+**⏳ Hàng chờ**: bấm một việc lúc máy đang bận (nút có dấu ⏳) thì việc vào hàng chờ và tự chạy khi đến lượt. Việc của
+cùng một tập luôn chạy đúng thứ tự bấm. Hàng chờ nằm ở tab 📊 Bảng việc, bấm **Bỏ khỏi hàng chờ** để huỷ. Tắt giao diện
+vẫn giữ hàng chờ (`state/job_queue.json`), mở lại là chạy tiếp. Khi Claude hết hạn mức, các việc AI tạm dừng tới sau giờ
+reset, lệnh máy vẫn chạy; tập dựng video bị trả về nháp thì tự rời hàng chờ. Đăng YouTube và TikTok không xếp hàng được:
+xác nhận của bạn chỉ có giá trị lúc bấm.
 
 **📋 Làm trên claude.ai**: đề xuất chủ đề và viết nháp kịch bản cũng làm được trên claude.ai (web, điện thoại),
 không cần Claude Code chạy trên máy. Trong mục 💡 Ý tưởng bấm **📋 Làm trên claude.ai** (hoặc **📋 Viết trên claude.ai**
@@ -203,7 +209,7 @@ Claude sẽ nhắn khi có kịch bản mới hoặc video render xong.
   `episodes/<tập>/scenes/hook_<id>.html` hoặc `episodes/<tập>/thumb.html`.
 - **Nhạc nền**: mặc định tự tổng hợp (không lo bản quyền). Muốn dùng nhạc riêng (vd từ YouTube Audio Library):
   đặt file vào `assets/music/` và khai báo `music.file`.
-- **Tốc độ render**: `video.workers` (số cảnh render song song), `video.screenshot_format: jpeg` nhanh hơn ~25%.
+- **Tốc độ render**: `video.workers` (số cảnh render song song), `video.screenshot_format: jpeg` nhanh gấp đôi PNG với theme giấy (mặc định của kênh). Đo từng khâu: `render.py <tập> --scenes 03 --profile`.
   Nền đứng yên mặc định; thêm `data-bg-motion="on"` vào `<body>` của cảnh nếu muốn nền trôi nhẹ (render chậm hơn).
 
 ## 8. Lỗi thường gặp

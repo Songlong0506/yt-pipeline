@@ -11,6 +11,9 @@ Nhiều việc Claude chạy song song được (vd viết nháp vài chủ đ�
 channel.yaml → studio.claude_parallel; lệnh thường (render, giọng…) vẫn chạy từng cái một.
 Việc của Claude bị ngắt (hết giới hạn phiên, lỗi, bấm Dừng) được ghi vào state/claude_resume.json để bấm
 "Tiếp tục phiên" (claude --resume) — hoặc tự tiếp tục vài phút sau giờ reset hạn mức.
+Việc chưa chạy được ngay (hết chỗ song song, đang có lệnh khác…) vào hàng chờ chung state/job_queue.json, luồng nền
+queue_loop() tự chạy khi đến lượt — xem drain_queue(). Riêng render còn có khoá toàn máy (common.take_render_slot) vì AI
+tự gọi render.py trong phiên của nó, ngoài tầm của conflict(). Tab 📊 Bảng việc hiện tất cả các làn và các việc đang chờ.
 Đăng YouTube: chủ kênh bấm "📤 Hẹn giờ đăng YouTube" → xem kế hoạch (cùng hàm với upload.py --dry-run) → tick xác nhận
 → chạy upload.py (riêng tư + hẹn giờ) — xem publish_plan() và action "publish". Chỉ chạy khi có cờ confirm từ hộp
 thoại đó; Claude không tự gọi. Vẫn đăng được bằng /publish trong khung chat, hoặc tự upload tay trên YouTube Studio
@@ -47,7 +50,10 @@ import handoff
 import ideas
 import tiktok
 import upload
-from common import CLAUDE_MISSING, EPISODES, ROOT, STATE, claude_bin, estimate_seconds, load_channel, proxy_env, read_json, sha1, strip_marks, write_json
+from common import (AGENT_ENV, CLAUDE_MISSING, CURSOR_MISSING, EPISODES, ROOT, STATE, Episode, claude_bin, cursor_bin,
+                    estimate_seconds, load_channel, proxy_env, read_json, render_tickets, set_channel_value, sha1, strip_marks,
+                    write_json)
+from make_progress import MakeProgress
 
 TOKEN = secrets.token_hex(16)
 PAGE = Path(__file__).with_name("studio.html")
@@ -382,6 +388,12 @@ class Job:
         self.stopped = False
         self.tries = 0                          # số lần đã tự tiếp tục liên tiếp vì hết hạn mức
         self.base_label, self.action_resumed = label, False
+        self.engine = "claude"                  # AI chạy việc này: claude (Claude Code) | cursor (Cursor CLI)
+        self.make: MakeProgress | None = None   # tiến độ, chỉ việc "dựng video" mới có
+
+    @property
+    def ai(self) -> str:
+        return AI_NAME.get(self.engine, "Claude")
 
     def add(self, line: str) -> None:
         self.lines.append(line.rstrip("\r\n"))
@@ -390,9 +402,13 @@ class Job:
         return {"id": self.id, "label": self.label, "episode": self.episode, "action": self.action, "code": self.code,
                 "running": self.code is None, "lines": [] if n0 is None else self.lines[n0:], "n": len(self.lines),
                 "elapsed": round(time.time() - self.started), "cost": self.meter.info() if self.meter else None,
-                "resume_key": self.rkey, "created": self.created}
+                "resume_key": self.rkey, "created": self.created,
+                "progress": self.make.info() if self.make and self.code is None else None}
 
     def note_paths(self, ev: dict) -> None:
+        if ev.get("type") == "tool_call":      # Cursor: {"tool_call": {"writeToolCall": {"args": {"path": …}}}}
+            self.touched.update(EP_PATH_RE.findall(json.dumps(ev.get("tool_call") or {}, ensure_ascii=False)))
+            return
         if ev.get("type") != "assistant":
             return
         for c in (ev.get("message") or {}).get("content", []):
@@ -415,7 +431,7 @@ class Job:
                       "cost_usd": (None if m.cost is None else round(m.cost, 4)) if m else 0.0,
                       "tokens": m.tokens if m else {}, "models": m.models if m else {}, "turns": m.turns if m else 0,
                       "seconds": round(time.time() - self.started), "code": code, "source": "studio",
-                      "session": m.session if m else ""})
+                      "session": m.session if m else "", **({"engine": self.engine} if m else {})})
 
 
 JOBS: dict[int, Job] = {}
@@ -425,17 +441,46 @@ COST_LOCK = threading.Lock()        # state/costs.jsonl: nhiều việc xong cù
 EP_PATH_RE = re.compile(r"episodes[/\\]+([A-Za-z0-9][\w.-]*)")
 CREATES = ("claude_draft", "claude_pick")       # việc Claude tạo tập mới
 PLANNERS = ("claude_draft", "claude_ideas")     # việc Claude tự chọn/đề xuất chủ đề
+EP_BUSY = "Tập này đang có việc chạy — đợi xong hoặc bấm Dừng"
 
 
 def running_jobs() -> list[Job]:
     return [j for j in JOBS.values() if j.code is None]
 
 
+PARALLEL_MAX = 10      # trần an toàn cho studio.claude_parallel
+
+
 def claude_parallel() -> int:
     try:
-        return max(1, min(6, int(load_channel()["studio"].get("claude_parallel", 3))))
+        return max(1, min(PARALLEL_MAX, int(load_channel()["studio"].get("claude_parallel", 3))))
     except (TypeError, ValueError):
         return 3
+
+
+def settings_state() -> dict:
+    c = costs.settings()
+    return {"claude_parallel": claude_parallel(), "parallel_max": PARALLEL_MAX,
+            "usd_to_vnd": c["usd_to_vnd"], "budget_month_usd": c["budget_month_usd"]}
+
+
+def save_settings(data: dict) -> dict:
+    """Ghi các cài đặt chỉnh được trong giao diện (⚙ Cài đặt) vào channel.yaml."""
+    def num(k: str, lo: float, hi: float, as_int: bool = False):
+        try:
+            v = float(data[k])
+        except (TypeError, ValueError):
+            raise ValueError(f"{k}: phải là số") from None
+        if not lo <= v <= hi:
+            raise ValueError(f"{k}: phải trong khoảng {lo:g}–{hi:g}")
+        return int(v) if as_int or v.is_integer() else v
+    if "claude_parallel" in data:
+        set_channel_value("studio", "claude_parallel", num("claude_parallel", 1, PARALLEL_MAX, True))
+    if "usd_to_vnd" in data:
+        set_channel_value("costs", "usd_to_vnd", num("usd_to_vnd", 0, 1e6))
+    if "budget_month_usd" in data:
+        set_channel_value("costs", "budget_month_usd", num("budget_month_usd", 0, 1e6))
+    return settings_state()
 
 
 def conflict(action: str, ep: str | None) -> str | None:
@@ -451,7 +496,7 @@ def conflict(action: str, ep: str | None) -> str | None:
         return "Đang đăng TikTok" if any(j.action == "tiktok_due" for j in run) else None
     run = [j for j in run if j.action != "tiktok_due"]
     if ep and any(j.episode == ep for j in run):
-        return "Tập này đang có việc chạy — đợi xong hoặc bấm Dừng"
+        return EP_BUSY
     if not action.startswith("claude_"):
         if any(not j.action.startswith("claude_") for j in run):
             return "Đang có một lệnh (render, giọng, kiểm tra…) chạy — mỗi lúc một lệnh để máy không quá tải"
@@ -481,16 +526,18 @@ def jobs_info() -> list[dict]:
     return [j.info(None) for j in sorted(keep, key=lambda j: j.id)]
 
 
-def child_env() -> dict:
+def child_env(engine: str | None = None) -> dict:
     env = dict(os.environ)
+    if engine:      # tiến trình AI: upload.py / tiktok.py từ chối đăng thật (common.refuse_if_agent)
+        env[AGENT_ENV] = engine
     # để Claude (và mọi lệnh con) gọi `python` là đúng Python của .venv đang chạy giao diện
     env["PATH"] = str(Path(PY).parent) + os.pathsep + env.get("PATH", "")
     env["PYTHONIOENCODING"] = "utf-8"
     env["PYTHONUNBUFFERED"] = "1"
     # Claude -p thoát khi hết lượt và giết mọi thứ chạy nền. Mặc định lệnh quá 2 phút bị tự chuyển xuống nền (dù skill
-    # dặn chạy tiền cảnh) nên render chết giữa chừng → tắt hẳn, và cho lệnh tiền cảnh đủ giờ để render xong.
+    # dặn chạy tiền cảnh) nên render chết giữa chừng → tắt hẳn, và cho lệnh tiền cảnh đủ giờ để chờ tới lượt và render xong.
     env["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] = "1"
-    env["BASH_DEFAULT_TIMEOUT_MS"] = env["BASH_MAX_TIMEOUT_MS"] = "3600000"
+    env["BASH_DEFAULT_TIMEOUT_MS"] = env["BASH_MAX_TIMEOUT_MS"] = "21600000"
     env.update(proxy_env())
     return env
 
@@ -570,59 +617,190 @@ def tool_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str]]:
     raise ValueError(f"Lệnh không hỗ trợ: {action}")
 
 
-def claude_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str], str | None]:
+# ------------------------------------------------------------------ AI chạy việc: Claude Code hay Cursor
+ENGINE_FILE = STATE / "studio.json"         # lựa chọn trên giao diện (công tắc "AI" trên thanh đầu trang)
+AI_NAME = {"claude": "Claude", "cursor": "Cursor"}
+PROMPT_DIR = STATE / "agent_prompts"        # lời giao việc cho Cursor (ghi ra file để khỏi vướng trích dẫn của cmd.exe)
+MODEL_RE = re.compile(r"^[\w.:/\-]{1,80}$")
+CURSOR_PREAMBLE = """# Việc giao từ Xưởng video (chạy không có người)
+
+Bạn là Cursor Agent, được giao việc từ giao diện Xưởng video của repo này. Không có ai trả lời câu hỏi — tự chọn
+phương án hợp lý nhất và nói rõ lựa chọn ở cuối.
+
+- Luật của repo nằm trong `CLAUDE.md` — đọc và tuân thủ đầy đủ (đặc biệt: không upload/đăng, không tự chuyển
+  `status` sang `approved`, không bịa dữ kiện). Lệnh đăng thật (`upload.py`, `tiktok.py` trừ `--dry-run`/`status`)
+  bị chặn trong phiên này.
+- Hướng dẫn nhắc tới skill `/ten-skill` → đọc file `.claude/skills/ten-skill/SKILL.md` và làm theo.
+  Chỗ nào bảo giao cho subagent / công cụ Agent → tự làm phần đó ngay trong phiên này.
+- Chạy lệnh ở tiền cảnh và đợi xong (render có thể mất vài chục phút). Đừng chạy nền: phiên kết thúc là lệnh nền bị dừng.
+- Không đọc `.env` và `.secrets/`. Gọi Python bằng `python` (PATH đã trỏ đúng .venv).
+
+---
+
+"""
+
+
+def engine_choice() -> dict:
+    s = read_json(ENGINE_FILE, None) or {}
+    return {"engine": s.get("engine") if s.get("engine") in AI_NAME else "claude",
+            "cursor_model": str(s.get("cursor_model") or "")}
+
+
+def engine_state() -> dict:
+    return {**engine_choice(), "has": {"claude": bool(claude_bin()), "cursor": bool(cursor_bin())}}
+
+
+def set_engine(data: dict) -> dict:
+    s = engine_choice()
+    if "engine" in data:
+        if data["engine"] not in AI_NAME:
+            raise ValueError("AI không hỗ trợ: " + str(data["engine"]))
+        s["engine"] = data["engine"]
+    if "cursor_model" in data:
+        m = str(data.get("cursor_model") or "").strip()
+        if m and not MODEL_RE.match(m):
+            raise ValueError("Tên model không hợp lệ (chỉ chữ, số, . - _ : /)")
+        s["cursor_model"] = m
+    write_json(ENGINE_FILE, s)
+    return engine_state()
+
+
+def exe_argv(exe: str) -> list[str]:
+    """Trình cài Cursor trên Windows có thể để lại .ps1 — Popen không chạy thẳng được."""
+    if exe.lower().endswith(".ps1"):
+        return ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", exe]
+    return [exe]
+
+
+_MODELS_CACHE: dict = {"at": 0.0, "models": []}
+_MODELS_LOCK = threading.Lock()
+
+
+def cursor_models() -> list[dict]:
+    """Danh sách model của Cursor CLI, lưu tạm 10 phút (lệnh mất vài giây — tải lại trang không phải chờ lại)."""
+    with _MODELS_LOCK:
+        if _MODELS_CACHE["models"] and time.time() - _MODELS_CACHE["at"] < 600:
+            return _MODELS_CACHE["models"]
+        models = _list_cursor_models()
+        if models:
+            _MODELS_CACHE.update(at=time.time(), models=models)
+        return models
+
+
+def _list_cursor_models() -> list[dict]:
+    """`agent --list-models` — gợi ý cho ô chọn model. Lỗi → danh sách rỗng."""
+    exe = cursor_bin()
+    if not exe:
+        return []
+    try:
+        r = subprocess.run(exe_argv(exe) + ["--list-models"], cwd=str(ROOT), env=child_env(), capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=60,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    out = []
+    for line in re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", r.stdout or "").splitlines():
+        line = line.strip().lstrip("-*• ").strip()
+        mid = line.split()[0] if line else ""
+        if mid and not line.endswith(":") and MODEL_RE.match(mid) and any(c.isdigit() or c == "-" for c in mid):
+            out.append({"id": mid, "label": line[:120]})
+    return out
+
+
+def ai_task(action: str, ep: str | None, opts: dict) -> tuple[str, str | None, str, bool]:
+    """Việc của một nút AI: (nhãn sau tên AI, skill hoặc None, tham số skill / lời nhắn, Claude nhận qua đối số dòng lệnh?)."""
+    if action == "claude_draft":
+        n = max(1, min(int(opts.get("n") or 3), 6))
+        return f" viết nháp {n} kịch bản", "draft-scripts", str(n), True
+    if action == "claude_ideas":
+        hint = " ".join(str(opts.get("hint", "")).split())[:300]
+        return " đề xuất 10 chủ đề", "suggest-topics", f"10 {hint}".strip(), False
+    if action == "claude_pick":
+        t = opts.get("topic") or {}
+        if not t.get("title"):
+            raise ValueError("Chọn chủ đề trong mục Ý tưởng")
+        return " viết nháp: " + t["title"][:60], "draft-scripts", ideas.draft_prompt(t), False
+    if action == "claude_make":
+        if not ep:
+            raise ValueError("Chưa chọn tập")
+        return f" dựng video {ep}", "make-video", ep, True
+    if action == "claude_ask":
+        msg = str(opts.get("message", "")).strip()
+        if not msg:
+            raise ValueError("Nhập yêu cầu cho AI")
+        where = f"Tập đang làm: episodes/{ep}/. " if ep else ""
+        prompt = (f"{where}Yêu cầu của chủ kênh (gửi từ giao diện Xưởng video, không có người trả lời câu hỏi — "
+                  f"tự chọn phương án hợp lý và nói rõ ở cuối):\n\n{msg}")
+        return ": " + msg[:60], None, prompt, False           # lời nhắn qua stdin để tránh lỗi trích dẫn của cmd.exe
+    raise ValueError(f"Lệnh không hỗ trợ: {action}")
+
+
+def claude_base() -> list[str]:
     exe = claude_bin()
     if not exe:
         raise ValueError(CLAUDE_MISSING)
     # Ở chế độ -p, hết lượt là tiến trình thoát: việc chạy nền/hẹn giờ thức dậy sẽ bị giết giữa chừng.
     # --disallowedTools nhận nhiều giá trị nên phải đứng trước một cờ khác, không thì nuốt mất lời nhắn.
-    base = [exe, "--disallowedTools", "ScheduleWakeup", "-p", "--permission-mode", "acceptEdits",
+    return [exe, "--disallowedTools", "ScheduleWakeup", "-p", "--permission-mode", "acceptEdits",
             "--output-format", "stream-json", "--verbose"]
-    if action == "claude_draft":
-        n = int(opts.get("n") or 3)
-        return f"Claude viết nháp {n} kịch bản", base + [f"/draft-scripts {max(1, min(n, 6))}"], None
-    if action == "claude_ideas":
-        hint = " ".join(str(opts.get("hint", "")).split())[:300]
-        return "Claude đề xuất 10 chủ đề", base, f"/suggest-topics 10 {hint}".strip()
-    if action == "claude_pick":
-        t = opts.get("topic") or {}
-        if not t.get("title"):
-            raise ValueError("Chọn chủ đề trong mục Ý tưởng")
-        return "Claude viết nháp: " + t["title"][:60], base, "/draft-scripts " + ideas.draft_prompt(t)
-    if action == "claude_make":
-        if not ep:
-            raise ValueError("Chưa chọn tập")
-        return f"Claude dựng video {ep}", base + [f"/make-video {ep}"], None
-    if action == "claude_ask":
-        msg = str(opts.get("message", "")).strip()
-        if not msg:
-            raise ValueError("Nhập yêu cầu cho Claude")
-        where = f"Tập đang làm: episodes/{ep}/. " if ep else ""
-        prompt = (f"{where}Yêu cầu của chủ kênh (gửi từ giao diện Xưởng video, không có người trả lời câu hỏi — "
-                  f"tự chọn phương án hợp lý và nói rõ ở cuối):\n\n{msg}")
-        return "Claude: " + msg[:60], base, prompt          # lời nhắn qua stdin để tránh lỗi trích dẫn của cmd.exe
-    if action == "claude_resume":
+
+
+def cursor_cmd(prompt: str, resume: str | None = None) -> list[str]:
+    """Cursor CLI ở chế độ không tương tác. --force: không có ai bấm cho phép lệnh shell — việc đăng thật đã bị chặn
+    bằng biến môi trường (child_env), đọc .env/.secrets bị chặn trong .cursor/cli.json."""
+    exe = cursor_bin()
+    if not exe:
+        raise ValueError(CURSOR_MISSING)
+    PROMPT_DIR.mkdir(parents=True, exist_ok=True)
+    for old in PROMPT_DIR.glob("*.md"):
+        try:
+            if time.time() - old.stat().st_mtime > 14 * 86400:
+                old.unlink()
+        except OSError:
+            pass
+    f = PROMPT_DIR / f"{time.strftime('%Y%m%d-%H%M%S')}-{sha1(prompt)[:8]}.md"
+    f.write_text(CURSOR_PREAMBLE + prompt, encoding="utf-8")
+    cmd = exe_argv(exe) + ["-p", "--output-format", "stream-json", "--force", "--trust", "--workspace", str(ROOT)]
+    model = engine_choice()["cursor_model"]
+    if model:
+        cmd += ["--model", model]
+    if resume:
+        cmd += ["--resume", resume]
+    # đối số chỉ có chữ ASCII, không dấu ngoặc kép — đi qua cmd.exe (.cmd) vẫn nguyên vẹn
+    return cmd + [f"Read the file {f.relative_to(ROOT).as_posix()} and carry out the task it describes. "
+                  "Follow the repo rules in CLAUDE.md. Reply in Vietnamese."]
+
+
+def cursor_skill_prompt(skill: str, args: str) -> str:
+    first = args.split()[0] if args.split() else ""
+    return (f"Việc cần làm: chạy skill `/{skill}` với tham số: {args}\n\n"
+            f"Đọc toàn bộ `.claude/skills/{skill}/SKILL.md` rồi làm theo từng bước. Trong file đó `$ARGUMENTS` là "
+            f"phần tham số ở trên, `$0` là `{first}`.\n")
+
+
+def agent_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str], str | None, str]:
+    """(nhãn, lệnh, lời nhắn qua stdin, engine) cho một việc AI — chạy bằng AI đang chọn trên giao diện."""
+    if action == "claude_resume":           # tiếp tục phiên bằng đúng AI đã chạy nó (không đổi theo công tắc)
         e = resume_entry(str(opts.get("key", "")))
-        why = "hết giới hạn phiên Claude" if e.get("limit") else "bị dừng giữa chừng"
+        engine = e.get("engine") if e.get("engine") in AI_NAME else "claude"
+        why = f"hết giới hạn phiên {AI_NAME[engine]}" if e.get("limit") else "bị dừng giữa chừng"
         prompt = (f"Phiên làm việc này đã {why} trước khi xong việc. Làm tiếp đúng việc đang dở, không làm lại phần đã xong. "
                   "Trước khi đi tiếp, kiểm tra lại bước cuối cùng có thể chưa hoàn tất (vd file vừa viết nhưng chưa soát, "
                   "lệnh chưa chạy xong). Vẫn không có người trả lời câu hỏi — tự chọn phương án hợp lý và nói rõ ở cuối.")
-        return "↻ Tiếp tục: " + e["label"], base + ["--resume", e["session_id"]], prompt
-    if action == "publish":
-        # chỉ từ hộp thoại Đăng của chủ kênh (đã xem kế hoạch + tick xác nhận) — upload thật lên YouTube
-        if opts.get("confirm") is not True:
-            raise ValueError("Cần xác nhận trong hộp thoại Đăng trước khi upload")
-        plan = publish_plan(ep_dir(need()), str(opts.get("at") or ""), bool(opts.get("private")))
-        if plan["blockers"]:
-            raise ValueError(" ".join(plan["blockers"]))
-        if not plan["has_secret"]:
-            raise ValueError("Chưa kết nối YouTube: thiếu .secrets/client_secret.json (xem README mục 5)")
-        if plan["nothing_left"]:
-            raise ValueError("Video dài và các Shorts của tập này đều đã upload")
-        # luôn truyền --at: video dài đã upload thì giờ này vẫn là mốc xếp lịch Shorts — khớp kế hoạch vừa xem
-        at = ["--private"] if opts.get("private") else ["--at", plan["long"]["at"]]
-        return "Đăng YouTube (hẹn giờ)", t("upload.py", need(), *at)
-    raise ValueError(f"Lệnh không hỗ trợ: {action}")
+        label = "↻ Tiếp tục: " + e["label"]
+        if engine == "cursor":
+            return label, cursor_cmd(prompt, e["session_id"]), None, engine
+        return label, claude_base() + ["--resume", e["session_id"]], prompt, engine
+    engine = engine_choice()["engine"]
+    rest, skill, text, argv = ai_task(action, ep, opts)
+    label = AI_NAME[engine] + rest
+    if engine == "cursor":
+        return label, cursor_cmd(cursor_skill_prompt(skill, text) if skill else text), None, engine
+    base = claude_base()
+    if not skill:
+        return label, base, text, engine
+    line = f"/{skill} {text}".strip()
+    return (label, base + [line], None, engine) if argv else (label, base, line, engine)
 
 
 def cost_line(m: costs.Meter, seconds: float) -> str:
@@ -714,21 +892,22 @@ def record_claude_end(job: Job, code: int) -> None:
         if ok:
             update_resume(lambda s: s["entries"].pop(key, None))
         return
-    err = job.error or ("Bạn đã bấm Dừng" if job.stopped else f"Claude thoát với mã {code}")
+    err = job.error or ("Bạn đã bấm Dừng" if job.stopped else f"{job.ai} thoát với mã {code}")
     limit = is_limit_error(err)
     reset = limit_reset_at(err) if limit else None
     tries = job.tries + 1 if job.action_resumed else 0
     entry = {"session_id": job.session_id, "label": job.base_label, "action": job.action, "episode": job.episode,
+             "engine": job.engine,
              "ended": time.time(), "error": err[:400], "limit": limit, "reset_at": reset,
              # chỉ tự tiếp tục khi biết chắc giờ reset hạn mức; lỗi khác hoặc tự bấm Dừng → chờ bạn bấm
              "resume_at": reset + RESUME_DELAY if reset and tries < MAX_AUTO_TRIES and not job.stopped else None,
-             "tries": tries}
+             "tries": tries, "progress": job.make.state() if job.make else None}
     update_resume(lambda s: s["entries"].__setitem__(key, entry))
     if entry["resume_at"]:
         job.add("↻ Sẽ tự tiếp tục phiên lúc " + datetime.fromtimestamp(entry["resume_at"]).strftime("%H:%M")
                 + " (tắt được trên giao diện)")
     else:
-        job.add("↻ Bấm “Tiếp tục phiên” để Claude làm tiếp từ chỗ dừng")
+        job.add(f"↻ Bấm “Tiếp tục phiên” để {job.ai} làm tiếp từ chỗ dừng")
 
 
 def start_resume(key: str, auto: bool = False) -> Job:
@@ -771,11 +950,28 @@ def tiktok_loop() -> None:
             print("tiktok:", e, flush=True)
 
 
-def describe_event(ev: dict) -> list[str]:
-    """Rút gọn một dòng stream-json của Claude thành vài dòng log dễ đọc."""
+def cursor_tool(tc: dict) -> str:
+    """Cursor: {"shellToolCall": {"args": {"command": …}}} / {"readToolCall": {"args": {"path": …}}} / {"function": {…}}."""
+    for k, v in (tc or {}).items():
+        if not isinstance(v, dict):
+            continue
+        if k == "function":
+            return f"🔧 {v.get('name')}: {str(v.get('arguments') or '')[:200]}"
+        a = v.get("args") or {}
+        arg = a.get("command") or a.get("path") or a.get("pattern") or a.get("globPattern") or a.get("url") \
+            or a.get("query") or a.get("searchTerm") or ""
+        return f"🔧 {k.removesuffix('ToolCall')}: {str(arg)[:200]}"
+    return ""
+
+
+def describe_event(ev: dict, ai: str = "Claude") -> list[str]:
+    """Rút gọn một dòng stream-json (Claude Code hoặc Cursor — cùng khung sự kiện) thành vài dòng log dễ đọc."""
     t = ev.get("type")
     out = []
-    if t == "assistant":
+    if t == "tool_call":
+        if ev.get("subtype") == "started" and (line := cursor_tool(ev.get("tool_call"))):
+            out.append(line)
+    elif t == "assistant":
         for c in (ev.get("message") or {}).get("content", []):
             if c.get("type") == "text" and c.get("text", "").strip():
                 out.append("💬 " + c["text"].strip())
@@ -785,14 +981,14 @@ def describe_event(ev: dict) -> list[str]:
                 out.append(f"🔧 {c.get('name')}: {str(arg)[:200]}")
     elif t == "result":
         if ev.get("is_error"):
-            out.append("✗ Claude dừng với lỗi: " + str(ev.get("result") or ev.get("subtype")))
+            out.append(f"✗ {ai} dừng với lỗi: " + str(ev.get("result") or ev.get("subtype")))
         else:
-            out.append("✓ Claude xong" + (f" · {ev.get('num_turns')} lượt" if ev.get("num_turns") else ""))
+            out.append(f"✓ {ai} xong" + (f" · {ev.get('num_turns')} lượt" if ev.get("num_turns") else ""))
         denied = ev.get("permission_denials") or []
         if denied:
             out.append(f"⚠ {len(denied)} thao tác bị chặn vì cần bạn cho phép (vd upload) — làm tiếp trong khung chat Claude")
     elif t == "system" and ev.get("subtype") == "init":
-        out.append("▸ Claude bắt đầu phiên làm việc")
+        out.append(f"▸ {ai} bắt đầu phiên làm việc" + (f" · model {ev['model']}" if ev.get("model") else ""))
     return out
 
 
@@ -814,9 +1010,10 @@ def unfinished_render(ep: str) -> str | None:
 def start_job(action: str, ep: str | None, opts: dict) -> Job:
     if ep:
         ep_dir(ep)
-    is_claude = action.startswith("claude_")
+    is_claude = action.startswith("claude_")       # mọi việc AI (Claude Code hoặc Cursor) — tên action giữ nguyên
+    engine = None
     if is_claude:
-        label, cmd, stdin_text = claude_cmd(action, ep, opts)
+        label, cmd, stdin_text, engine = agent_cmd(action, ep, opts)
     else:
         (label, cmd), stdin_text = tool_cmd(action, ep, opts), None
     resumed = resume_entry(str(opts.get("key", ""))) if action == "claude_resume" else None
@@ -834,6 +1031,9 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
                     j.solo = job.solo = False
         JOBS[job.id] = job
     job.action_resumed = bool(resumed)
+    job.engine = engine or "claude"
+    if real == "claude_make":
+        job.make = MakeProgress(Episode(ep_dir(ep)), resumed.get("progress") if resumed else None)
     if resumed:
         job.base_label, job.tries = resumed["label"], resumed.get("tries", 0)
     job.add("$ " + " ".join(Path(c).name if i < 2 else c for i, c in enumerate(cmd)))
@@ -842,7 +1042,7 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
         code = -1
         try:
             job.proc = subprocess.Popen(
-                cmd, cwd=str(ROOT), env=child_env(), text=True, encoding="utf-8", errors="replace",
+                cmd, cwd=str(ROOT), env=child_env(engine), text=True, encoding="utf-8", errors="replace",
                 stdin=subprocess.PIPE if stdin_text else subprocess.DEVNULL,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=1,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
@@ -855,13 +1055,18 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
                         ev = json.loads(line)
                         job.meter.feed(ev)
                         job.note_paths(ev)
+                        if job.make:
+                            job.make.feed(ev)
                         job.session_id = ev.get("session_id") or job.session_id
                         if ev.get("type") == "result" and ev.get("is_error"):
                             job.error = str(ev.get("result") or ev.get("subtype"))
-                        for l in describe_event(ev):
+                        for l in describe_event(ev, job.ai):
                             job.add(l)
                         if ev.get("type") == "result" and job.meter.cost is not None:
                             job.add(cost_line(job.meter, time.time() - job.started))
+                        elif ev.get("type") == "result" and job.engine == "cursor":
+                            job.add(f"💰 Cursor không báo token/chi phí — xem Settings → Plan & Usage trong Cursor · "
+                                    f"{costs.duration(time.time() - job.started)}")
                         continue
                     except (json.JSONDecodeError, AttributeError):
                         pass
@@ -877,7 +1082,7 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
                 job.add("✗ " + why)
                 code = 1
         if job.meter and job.meter.cost is None and sum(job.meter.tokens.values()):
-            job.add(f"⚠ Claude dừng giữa chừng — chưa có số chốt, đã dùng khoảng {costs.tokens_str(sum(job.meter.tokens.values()))}")
+            job.add(f"⚠ {job.ai} dừng giữa chừng — chưa có số chốt, đã dùng khoảng {costs.tokens_str(sum(job.meter.tokens.values()))}")
         try:
             with COST_LOCK:
                 job.record_cost(code)
@@ -896,30 +1101,25 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
 
 
 def pick_topics(ids: list[str]) -> dict:
-    """Viết nháp các chủ đề đã chọn, mỗi chủ đề một phiên Claude chạy song song. Gọi trong IDEAS_LOCK."""
+    """Viết nháp các chủ đề đã chọn, mỗi chủ đề một phiên AI; hết chỗ song song thì vào hàng chờ. Gọi trong IDEAS_LOCK."""
     topics = [ideas._take(i)[1] for i in dict.fromkeys(ids)]
     if not topics:
         raise ValueError("Chưa chọn chủ đề nào")
-    with LOCK:
-        why = conflict("claude_pick", None)
-        free = claude_parallel() - sum(j.action.startswith("claude_") for j in running_jobs())
-    if why:
-        raise ValueError(why)
-    if len(topics) > free:
-        raise ValueError(f"Chỉ còn {free} chỗ chạy Claude song song mà bạn chọn {len(topics)} chủ đề — bỏ bớt, "
-                         "đợi việc đang chạy xong, hoặc tăng channel.yaml → studio.claude_parallel")
-    jobs, errors = [], []
+    jobs, queued, errors = [], 0, []
     for t in topics:
         try:
-            job = start_job("claude_pick", None, {"topic": t})   # báo lỗi nếu vướng việc khác → chưa ghi lịch sử
+            r = queue_run("claude_pick", None, {"topic": t})     # báo lỗi → chưa ghi lịch sử
         except ValueError as e:
             errors.append(f"{t['title']}: {e}")
             continue
         ideas.mark(t["id"], "chosen")
-        jobs.append(job.info())
-    if not jobs:
+        if r["job"]:
+            jobs.append(r["job"])
+        else:
+            queued += 1
+    if not jobs and not queued:
         raise ValueError("; ".join(errors))
-    return {"jobs": jobs, "errors": errors}
+    return {"jobs": jobs, "queued": queued, "errors": errors, "queue": queue_info()}
 
 
 def stop_job(job: Job) -> None:
@@ -930,6 +1130,172 @@ def stop_job(job: Job) -> None:
         else:
             job.proc.kill()
         job.add("— đã dừng theo yêu cầu")
+
+
+# ------------------------------------------------------------------ hàng chờ chung
+QUEUE_FILE = STATE / "job_queue.json"
+QUEUE_LOCK = threading.Lock()       # đọc–sửa–ghi hàng chờ; thứ tự khoá: IDEAS_LOCK → QUEUE_LOCK → LOCK / RESUME_LOCK
+QUEUE_SCAN = 5          # giây giữa hai lần xem có việc nào đến lượt
+LIMIT_WAIT = 1800       # hết hạn mức mà không rõ giờ reset → hoãn việc AI trong hàng chờ bấy nhiêu giây
+QUEUE_WHY: dict[str, str] = {}      # id việc → lý do đang chờ, tính lại mỗi lần quét nên không cần lưu
+# Không xếp hàng: xác nhận đăng của chủ kênh chỉ có giá trị lúc bấm, không được tự chạy khi vắng mặt;
+# tiktok_due là việc nền, claude_resume đã có đường tự tiếp tục riêng.
+NO_QUEUE = ("publish", "tiktok_queue", "tiktok_due", "claude_resume")
+
+
+def queue_items() -> list[dict]:
+    try:
+        return (read_json(QUEUE_FILE, None) or {}).get("items", [])
+    except ValueError:      # file hỏng (tắt máy giữa lúc ghi) — đừng làm hỏng cả giao diện
+        return []
+
+
+def queue_hold() -> float | None:
+    """Lúc việc AI trong hàng được chạy lại nếu AI đang chọn vừa hết hạn mức (None = không hoãn). Không hoãn thì mọi việc
+    trong hàng sẽ lần lượt chạy và thất bại ngay. Hoãn quá giờ tự tiếp tục một chút để các phiên bị ngắt được làm tiếp trước."""
+    engine = engine_choice()["engine"]
+    with RESUME_LOCK:
+        entries = resume_state()["entries"].values()
+    until = [e["reset_at"] + RESUME_DELAY + 60 if e.get("reset_at") else e.get("ended", 0) + LIMIT_WAIT
+             for e in entries if e.get("limit") and e.get("engine", "claude") == engine]
+    return max((u for u in until if u > time.time()), default=None)
+
+
+def queue_info() -> dict:
+    with QUEUE_LOCK:
+        items = [{**{k: v for k, v in i.items() if k != "opts"}, "why": QUEUE_WHY.get(i["id"], "")} for i in queue_items()]
+        return {"items": items, "hold_until": queue_hold()}
+
+
+def drain_queue() -> dict[str, Job]:
+    """Chạy các việc đến lượt theo thứ tự xếp hàng; trả về {id trong hàng: việc vừa chạy}. Gọi trong QUEUE_LOCK.
+
+    Việc của cùng một tập luôn chạy đúng thứ tự (vd tạo giọng rồi mới render). Việc bị chặn vì hết chỗ hoặc cần chạy một
+    mình thì giữ cả làn của nó, để việc xếp sau không chen lên mãi; còn chờ riêng một tập bận thì không cản các tập khác.
+    Tập dựng video không còn Đã duyệt (trả về nháp, đã dựng bằng cách khác) hoặc tập bị xoá thì việc tự rời hàng chờ.
+    Việc đã chạy cũng rời hàng: nếu bị ngắt thì đi theo đường "Tiếp tục phiên", không tự làm lại từ đầu."""
+    items, left, started = queue_items(), [], {}
+    hold = queue_hold()
+    eps, stuck, why_now = set(), set(), {}
+    for it in items:
+        action, ep = it["action"], it.get("episode")
+        if ep:
+            try:
+                d = ep_dir(ep)
+            except ValueError:
+                continue
+            if action == "claude_make":
+                try:
+                    if read_json(d / "script.json", {}).get("status") != "approved":
+                        continue
+                except (ValueError, OSError):       # script.json đang được ghi dở → lần quét sau xem lại
+                    left.append(it)
+                    continue
+        it = {k: v for k, v in it.items() if k != "error"}
+        lane = "ai" if action.startswith("claude_") else "cmd"
+        hard = True     # True = giữ cả làn
+        if hold and lane == "ai":
+            why = "AI đang hết hạn mức"
+        elif ep in eps:
+            why, hard = "Đợi việc xếp trước của tập này", False
+        elif lane in stuck:
+            why = "Đợi việc xếp trước"
+        else:
+            with LOCK:      # hỏi trước: start_job còn dựng lệnh (Cursor ghi file lời nhắn), không gọi nó mỗi lần quét
+                why = conflict(action, ep)
+            if why == EP_BUSY:
+                hard = False
+            if not why:
+                try:
+                    started[it["id"]] = start_job(action, ep, it.get("opts") or {})
+                    continue
+                except ValueError as e:     # vd chưa cài Claude — giữ chỗ trong hàng và báo lên giao diện
+                    it["error"] = why = str(e)
+                    hard = False
+        why_now[it["id"]] = why
+        if ep:
+            eps.add(ep)
+        if hard:
+            stuck.add(lane)
+        left.append(it)
+    QUEUE_WHY.clear()
+    QUEUE_WHY.update(why_now)
+    if left != items:
+        write_json(QUEUE_FILE, {"items": left})
+    return started
+
+
+def queue_run(action: str, ep: str | None, opts: dict) -> dict:
+    """Xếp việc vào cuối hàng; có chỗ thì chạy luôn (cùng một đường với lúc đến lượt, nên không thể chen hàng)."""
+    if action in NO_QUEUE:
+        raise ValueError("Việc này không xếp hàng được")
+    if ep:
+        d = ep_dir(ep)
+        if action == "claude_make" and read_json(d / "script.json", {}).get("status") != "approved":
+            raise ValueError("Chỉ xếp hàng được tập đã duyệt")
+    if action.startswith("claude_"):        # kiểm tra đầu vào ngay, đừng để tới lượt mới báo lỗi
+        label = AI_NAME[engine_choice()["engine"]] + ai_task(action, ep, opts)[0]
+    else:
+        label = tool_cmd(action, ep, opts)[0]
+    item = {"id": secrets.token_hex(4), "action": action, "episode": ep, "opts": opts, "label": label, "queued_at": time.time()}
+    with QUEUE_LOCK:
+        items = queue_items()
+        if any(i["action"] == action and i.get("episode") == ep and i.get("opts") == opts for i in items):
+            raise ValueError("Việc này đã ở trong hàng chờ")
+        with LOCK:
+            if action == "claude_make" and any(j.episode == ep and j.action == action for j in running_jobs()):
+                raise ValueError("Tập này đang được dựng")
+        write_json(QUEUE_FILE, {"items": items + [item]})
+        job = drain_queue().get(item["id"])
+        rest = queue_items()
+        failed = next((i.get("error") for i in rest if i["id"] == item["id"] and i.get("error")), None)
+        if failed:      # vừa bấm đã lỗi → báo ngay, đừng để lại trong hàng
+            write_json(QUEUE_FILE, {"items": [i for i in rest if i["id"] != item["id"]]})
+            raise ValueError(failed)
+    return {"job": job.info() if job else None, "queue": queue_info()}
+
+
+def queue_remove(qid: str) -> dict:
+    with QUEUE_LOCK:
+        items = queue_items()
+        gone = next((i for i in items if i["id"] == qid), None)
+        write_json(QUEUE_FILE, {"items": [i for i in items if i["id"] != qid]})
+    if gone and gone["action"] == "claude_pick":        # chủ đề chưa kịp viết → cho chọn lại được
+        title = gone["opts"]["topic"]["title"]
+        with IDEAS_LOCK:
+            rec = next((t for t in reversed(ideas.load_history()["chosen"]) if t.get("title") == title), None)
+            if rec:
+                ideas.restore("chosen", rec["at"], title)
+    return {"queue": queue_info()}
+
+
+def queue_loop() -> None:
+    while True:
+        time.sleep(QUEUE_SCAN)
+        try:
+            with QUEUE_LOCK:
+                drain_queue()
+        except Exception as e:  # noqa: BLE001 — luồng nền không được chết
+            print("hàng chờ:", e, flush=True)
+
+
+def tiktok_waiting() -> list[dict]:
+    """Các Short đang chờ giờ đăng hoặc đang đăng dở — để hiện trên Bảng việc."""
+    out = []
+    try:
+        for d, st in tiktok.all_states():
+            for sid, e in st["shorts"].items():
+                if e.get("state") in ("queued", "posting", "processing"):
+                    out.append({"episode": d.name, "short": sid, "state": e["state"],
+                                "at": datetime.fromisoformat(e["at"]).timestamp() if e.get("at") else None})
+    except (ValueError, OSError, KeyError):     # tiktok.json đang được ghi dở → lần hỏi sau
+        return []
+    return sorted(out, key=lambda x: x["at"] or 0)
+
+
+def jobs_state() -> dict:
+    return {"jobs": jobs_info(), "resume": resume_state(), "parallel": claude_parallel(), "queue": queue_info(),
+            "render": render_tickets(), "tiktok": tiktok_waiting()}
 
 
 # ------------------------------------------------------------------ máy chủ
@@ -1019,12 +1385,19 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 ch = load_channel()
                 return self.send_json({"episodes": sorted(eps, key=lambda e: e["dir"], reverse=True),
                                        "channel": ch["channel"].get("name", ""), "voice_backend": ch["voice"]["backend"],
-                                       "resume": resume_state(), "jobs": jobs_info(), "parallel": claude_parallel()})
+                                       "resume": resume_state(), "jobs": jobs_info(), "parallel": claude_parallel(),
+                                       "engine": engine_state(), "queue": queue_info()})
+            if path == "/api/settings":
+                return self.send_json(settings_state())
+            if path == "/api/engine/models":
+                return self.send_json({"models": cursor_models()})
             if path == "/api/jobs":
-                return self.send_json({"jobs": jobs_info(), "resume": resume_state(), "parallel": claude_parallel()})
+                return self.send_json(jobs_state())
             if path == "/api/ideas":
                 h = ideas.load_history()
-                return self.send_json({"suggestions": ideas.load_suggestions(), "history": h,
+                with IDEAS_LOCK:        # load_suggestions có thể ghi lại file
+                    sug = ideas.load_suggestions()
+                return self.send_json({"suggestions": sug, "history": h,
                                        "used": len(ideas.used_topics()),
                                        "criteria": {k: {"weight": w, "label": lb, "help": hp}
                                                     for k, (w, lb, hp) in ideas.CRITERIA.items()}})
@@ -1131,6 +1504,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if parts == ["api", "run"]:
                 job = start_job(str(data.get("action")), data.get("episode") or None, data.get("opts") or {})
                 return self.send_json(job.info())
+            if parts == ["api", "queue", "run"]:
+                return self.send_json(queue_run(str(data.get("action")), data.get("episode") or None, data.get("opts") or {}))
+            if parts == ["api", "queue", "remove"]:
+                return self.send_json(queue_remove(str(data.get("id") or "")))
+            if parts == ["api", "settings"]:
+                with LOCK:
+                    return self.send_json(save_settings(data))
+            if parts == ["api", "engine"]:
+                return self.send_json(set_engine(data))
             if parts[:2] == ["api", "resume"] and len(parts) == 3:
                 key = str(data.get("key") or "")
                 if parts[2] == "start":
@@ -1155,6 +1537,12 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
     allow_reuse_address = os.name != "nt"   # trên Windows cờ này cho 2 tiến trình chiếm cùng cổng
 
+    def handle_error(self, request, client_address) -> None:
+        # Trình duyệt đóng/tải lại trang giữa chừng → bỏ qua, không in traceback
+        if isinstance(sys.exc_info()[1], (ConnectionResetError, BrokenPipeError, ConnectionAbortedError)):
+            return
+        super().handle_error(request, client_address)
+
 
 def main() -> None:
     ap = argparse.ArgumentParser()
@@ -1164,6 +1552,7 @@ def main() -> None:
     url = f"http://127.0.0.1:{a.port}/"
     threading.Thread(target=auto_resume_loop, daemon=True).start()
     threading.Thread(target=tiktok_loop, daemon=True).start()
+    threading.Thread(target=queue_loop, daemon=True).start()
     with Server(("127.0.0.1", a.port), Handler) as httpd:
         print(f"Xưởng video đang chạy tại {url}  (Ctrl+C để dừng)", flush=True)
         if not a.no_open:

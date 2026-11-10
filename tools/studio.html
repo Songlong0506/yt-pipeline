@@ -35,16 +35,16 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body { background: var(--bg); color: var(--text); font: 14px/1.5 "BVP", system-ui, sans-serif; display: grid;
-  grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "main" "log"; }
+  grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "main"; }
 button, input, textarea, select { font: inherit; color: inherit; }
 a { color: var(--acc); }
 
 /* ---- thanh trên */
 header.top { grid-area: top; display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: var(--panel);
   border-bottom: 1px solid var(--line); }
-.logo { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.logo { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .logo .dot { width: 22px; height: 22px; border-radius: 6px; background: var(--acc); display: grid; place-items: center; color: #fff; font-size: 12px; }
-.top .ch { color: var(--dim); }
+.top .ch { color: var(--dim); white-space: nowrap; }
 .top .grow { flex: 1; }
 nav.views { display: flex; gap: 2px; margin-left: 10px; }
 nav.views button { border: none; background: none; cursor: pointer; padding: 6px 12px; border-radius: 8px; color: var(--dim);
@@ -91,6 +91,11 @@ table.eps .flags { display: flex; gap: 4px; flex-wrap: wrap; }
 .pager select { width: auto; }
 .pager .btn.on { border-color: var(--acc); color: var(--acc); font-weight: 600; }
 
+.engine { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--dim); }
+.engine select, .engine input { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 3px 6px; }
+.engine input { width: 170px; }
+.engine.cursor select { border-color: var(--acc3); }
 .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 99px; }
 .st-draft { background: var(--panel2); color: var(--dim); }
 .st-approved { background: var(--acc2-soft); color: var(--acc2); }
@@ -178,19 +183,50 @@ input:read-only, textarea:read-only { background: var(--panel2); }
 .frame iframe { border: 0; width: 100%; height: 100%; display: block; }
 
 /* ---- log */
-.log { grid-area: log; background: var(--log-bg); color: var(--log-text); border-top: 1px solid var(--line); }
+.log { background: var(--log-bg); color: var(--log-text); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 12px; }
 .log .bar { display: flex; align-items: center; gap: 10px; padding: 7px 16px; cursor: pointer; font-size: 13px; }
+.log #logTitle { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.log #logState, .log #logCost { white-space: nowrap; }
+.log #logCost { flex: 1; }
 .log .bar .grow { flex: 1; }
 .log pre { margin: 0; padding: 8px 16px 14px; height: 240px; overflow: auto; font: 12.5px/1.55 "JBM", Consolas, monospace; white-space: pre-wrap; }
 .log.closed pre { display: none; }
 .log .l-ok { color: #6bd690; } .log .l-warn { color: #f1c25a; } .log .l-bad { color: #ff8080; }
 .log .l-say { color: #fff; } .log .l-tool { color: #9a958c; } .log .l-cmd { color: #8fb8ff; }
 .log .btn { background: transparent; color: var(--log-text); border-color: #444; }
-.log .jobchips { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-.log .jobchip { max-width: 260px; flex-shrink: 0; }
-.log .jobchip.on { border-color: var(--acc); background: #2b2a27; }
-.log .jobchip .ic, .log .jobchip .spin { flex-shrink: 0; font-size: 11px; }
-.log .jobchip .lb { overflow: hidden; text-overflow: ellipsis; }
+#logSlot.tall .log pre { height: min(56vh, 640px); }
+#logsN .badge { display: inline-flex; align-items: center; gap: 4px; }
+#logsN .spin { display: inline-block; width: 9px; height: 9px; }
+.board { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; margin: 14px 0; align-items: start; }
+.board .side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (max-width: 1000px) { .board { grid-template-columns: minmax(0, 1fr); } }
+.lane { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; min-width: 0; }
+.lane-h { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px; margin: 0 2px 8px; }
+.lane-h .sub { flex-basis: 100%; font-size: 12.5px; }
+.slots { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; font-size: 12px; font-weight: 600; color: var(--dim); }
+.slots i { width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--dim); }
+.slots i.on { background: var(--acc); border-color: var(--acc); }
+.slots span { margin-left: 4px; }
+.lane-b, #queueList, #doneList, .wait-group { display: flex; flex-direction: column; gap: 6px; }
+#queueList { gap: 12px; }
+.lane-empty { color: var(--dim); font-size: 13px; padding: 6px 4px; }
+.lane .go { display: none; }
+.wait-group h3 { margin: 0; font-size: 14px; }
+.jobrow.static { cursor: default; }
+.jobrow.static:hover { border-color: var(--line); }
+.jobrow { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 9px 14px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.jobrow:hover { border-color: var(--dim); }
+.jobrow.on { border-color: var(--acc); background: var(--acc-soft); }
+.jobrow .ic, .jobrow .spin { flex-shrink: 0; font-size: 12px; }
+.jobrow .who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.jobrow .who b, .jobrow .who .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jobrow .when { white-space: nowrap; }
+.jobrow .prog { display: flex; align-items: center; gap: 8px; margin-top: 5px; font-size: 12px; color: var(--dim); }
+.jobrow .prog .bar-t { flex: 1; min-width: 60px; }
+.jobrow .prog .bar-t i { width: 0; background: var(--acc); transition: width 0.9s linear; }
+.jobrow .prog b { flex-shrink: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+.jobrow .go { color: var(--acc); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 .spin { width: 12px; height: 12px; border: 2px solid #666; border-top-color: var(--acc); border-radius: 50%; animation: sp 0.8s linear infinite; }
 @keyframes sp { to { transform: rotate(360deg); } }
 
@@ -318,6 +354,10 @@ table.ct .bar-t { min-width: 80px; }
 
 main { min-width: 0; }
 @media (max-width: 1100px) { .cal-wrap { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1720px) {     /* menu xuống hàng riêng, kẻo đẩy nút Cài đặt ra khỏi màn hình */
+  header.top { flex-wrap: wrap; row-gap: 6px; }
+  nav.views { order: 9; width: 100%; margin-left: 0; overflow-x: auto; }
+}
 @media (max-width: 860px) {
   .cal { display: none; }
   .agenda { display: block; }
@@ -333,6 +373,9 @@ main { min-width: 0; }
   .topic > div:first-child { display: flex; align-items: center; gap: 10px; }
   .ring + .rank { margin-top: 0; }
   .bars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jobrow { flex-wrap: wrap; }
+  .jobrow .who { flex-basis: calc(100% - 30px); }
+  .log .bar { flex-wrap: wrap; }
   header.top .ch { display: none; }
 }
 </style>
@@ -346,23 +389,35 @@ main { min-width: 0; }
     <button id="ideasEntry" onclick="showIdeas()">💡 Ý tưởng chủ đề <span id="ideasN"></span></button>
     <button id="calEntry" onclick="showCalendar()">📅 Lịch đăng <span id="calN"></span></button>
     <button id="costsEntry" onclick="showCosts()">💰 Chi phí <span id="costsN"></span></button>
+    <button id="logsEntry" onclick="showLogs()">📊 Bảng việc <span id="logsN"></span></button>
   </nav>
   <div class="grow"></div>
+  <span class="engine" id="engineBox">
+    <span>AI:</span>
+    <select id="engineSel" onchange="setEngine({ engine: this.value })">
+      <option value="claude">Claude Code</option>
+      <option value="cursor">Cursor</option>
+    </select>
+    <input id="cursorModel" list="cursorModels" placeholder="model (trống = mặc định)" style="display:none"
+      onchange="setEngine({ cursor_model: this.value })">
+    <datalist id="cursorModels"></datalist>
+  </span>
   <span class="badge st-draft" id="voiceChip" title="Đổi trong channel.yaml → voice.backend"></span>
   <button class="btn ghost" onclick="run('doctor')">Kiểm tra môi trường</button>
+  <button class="btn ghost" onclick="settingsDialog()" title="Cài đặt Xưởng video (ghi vào channel.yaml)">⚙ Cài đặt</button>
 </header>
 
 <main><div class="wrap" id="main"></div></main>
 
+<!-- khung nhật ký: một phần tử duy nhất, được gắn vào #logSlot của trang tập hoặc tab Nhật ký (xem placeLog) -->
 <section class="log closed" id="log">
   <div class="bar" onclick="toggleLog()">
-    <span id="logIcon">▸</span><b id="logTitle">Nhật ký</b>
-    <span class="jobchips" id="jobChips"></span>
+    <span id="logIcon">▸</span><b id="logTitle"></b>
     <span id="logState" style="color:#9a958c"></span><span id="logCost" class="cost-chip" style="color:#f1c25a"></span>
     <button class="btn sm claude" id="resumeBtn" style="display:none" onclick="event.stopPropagation(); resumeJob(shownJob().resume_key)">↻ Tiếp tục phiên</button>
     <button class="btn sm" id="stopBtn" style="display:none" onclick="event.stopPropagation(); stopJob()">■ Dừng</button>
   </div>
-  <pre id="logBody">Chưa chạy việc nào.</pre>
+  <pre id="logBody"></pre>
 </section>
 <div class="toast" id="toast"></div>
 
@@ -375,10 +430,20 @@ let VIEW = "list", IDEAS = null, COSTS = null, COST_MONTH = null, CAL = null, CA
 let RESUME = { auto: true, entries: {} };
 let EPS = [], CUR = null, D = null, S = null, dirty = false, tab = "script", logOpen = false, viewerScene = null, viewerPortrait = false;
 // việc nền: JOBS = đang chạy + vài việc xong gần nhất (từ /api/jobs); SHOWN = việc đang xem nhật ký
+let QUEUE = { items: [], hold_until: null };      // hàng chờ chung — máy chủ giữ và tự chạy
+let RENDER = [], TT_WAIT = [];                    // lệnh render đang chạy/chờ (cả của AI) · Short TikTok chờ đăng
 let JOBS = [], PARALLEL = 3, SHOWN = null, SHOWN_N = 0, LOG_GEN = 0, PICKED = new Set();
 
 // ------------------------------------------------------------------ tiện ích
 const $ = (s) => document.querySelector(s);
+// khung nhật ký sống ngoài #main để không mất nội dung mỗi khi trang vẽ lại — nên tìm phần tử con qua L(), không qua $()
+const LOG = $("#log"), L = (s) => LOG.querySelector(s), logBody = L("#logBody");
+LOG.remove();
+let LOG_NOTE = null, LOG_TOP = 0, LOG_STUCK = true;     // LOG_NOTE = nội dung không thuộc việc nào (kết quả nhập kịch bản); còn lại = vị trí cuộn
+logBody.addEventListener("scroll", () => {
+  if (!logBody.clientHeight) return;      // đang thu gọn
+  LOG_TOP = logBody.scrollTop; LOG_STUCK = logBody.scrollHeight - LOG_TOP - logBody.clientHeight < 40;
+});
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
@@ -448,7 +513,9 @@ async function loadEpisodes() {
   vc.className = "badge " + (d.voice_backend === "estimate" ? "b-warn" : "st-approved");
   vc.title = d.voice_backend === "estimate" ? "Giọng ước lượng = KHÔNG có tiếng. Đổi voice.backend trong channel.yaml khi làm bản thật." : "Đổi trong channel.yaml → voice.backend";
   RESUME = d.resume || RESUME;
+  QUEUE = d.queue || QUEUE;
   PARALLEL = d.parallel || PARALLEL;
+  if (d.engine) { ENGINE = d.engine; renderEngine(); }
   renderNav();
   if (VIEW === "list") renderList();
 }
@@ -458,6 +525,7 @@ function renderNav() {
   $("#ideasEntry").classList.toggle("sel", VIEW === "ideas");
   $("#costsEntry").classList.toggle("sel", VIEW === "costs");
   $("#calEntry").classList.toggle("sel", VIEW === "calendar");
+  $("#logsEntry").classList.toggle("sel", VIEW === "logs");
   $("#epsN").replaceChildren(EPS.length ? h("span", { class: "badge st-draft" }, EPS.length) : "");
 }
 
@@ -578,7 +646,7 @@ function renderWelcome() {
       h("li", {}, h("b", {}, "Dựng video"), " — bấm ", h("b", {}, "✦ Claude dựng video"), " (giọng đọc → cảnh hoạt hình → tự soát → render + Shorts + thumbnail)."),
       h("li", {}, h("b", {}, "Bạn xem"), " — tab ", h("b", {}, "Video & ảnh"), ". Cần sửa gì thì gõ vào ô ", h("b", {}, "Nhờ Claude"), "."),
       h("li", {}, h("b", {}, "Đăng"), " — bấm ", h("b", {}, "📤 Hẹn giờ đăng YouTube"), ": chọn giờ, xem kế hoạch, xác nhận (cần kết nối YouTube một lần — README mục 5). Hoặc tự upload trên YouTube Studio rồi bấm ", h("b", {}, "✓ Đánh dấu đã đăng"), ". Shorts lên TikTok: bấm ", h("b", {}, "🎵 Đăng TikTok"), " (README mục 5b; Xưởng video phải đang mở lúc tới giờ).")),
-    h("p", { class: "sub" }, "Mọi lệnh chạy ở khung Nhật ký phía dưới. Claude làm được vài việc song song (vd viết nháp nhiều chủ đề cùng lúc — tick chọn trong 💡 Ý tưởng); render, tạo giọng… chạy từng lệnh một.")));
+    h("p", { class: "sub" }, "Mọi việc đang chạy và đang chờ nằm ở tab 📊 Bảng việc. Claude làm được vài việc song song (vd viết nháp nhiều chủ đề cùng lúc — tick chọn trong 💡 Ý tưởng); render, tạo giọng… chạy từng lệnh một.")));
 }
 
 // ------------------------------------------------------------------ màn hình tập
@@ -595,12 +663,44 @@ function renderMain() {
     h("div", { class: "sub" }, sm.dir, " · ", sm.scenes, " cảnh · ", sm.shorts, " Shorts · lời đọc ≈ ", fmt(sm.est),
       D.cost && D.cost.runs ? h("span", { title: costTitle(D.cost) }, " · 💰 ", usd(D.cost.cost_usd), " cho tập này") : null,
       D.script.note ? h("span", {}, " · ", h("i", {}, D.script.note)) : null),
-    steps, ...resumeCards(CUR), nextCard(sm), askBox(), tabs, toolBar(), body);
+    steps, ...resumeCards(CUR), h("div", { id: "logSlot" }), nextCard(sm), askBox(), tabs, toolBar(), body);
+  renderJobBar();
 }
 
 function costTitle(c) {
   const lines = Object.entries(c.by_kind || {}).filter(([, v]) => v).map(([k, v]) => ((COSTS && COSTS.kinds[k]) || k) + ": " + money(v));
   return [...lines, "Thời gian chạy: " + dur(c.seconds), c.tokens ? tok(c.tokens) : ""].filter(Boolean).join("\n");
+}
+
+// ------------------------------------------------------------------ AI chạy các nút Claude: Claude Code hay Cursor
+let ENGINE = { engine: "claude", cursor_model: "", has: {} }, MODELS_LOADED = false;
+function renderEngine() {
+  const sel = $("#engineSel"), mi = $("#cursorModel"), cur = ENGINE.engine === "cursor", has = ENGINE.has || {};
+  sel.value = ENGINE.engine;
+  for (const o of sel.options) o.textContent = { claude: "Claude Code", cursor: "Cursor" }[o.value] + (has[o.value] === false ? " (chưa cài)" : "");
+  mi.style.display = cur ? "" : "none";
+  if (document.activeElement !== mi) mi.value = ENGINE.cursor_model || "";
+  $("#engineBox").classList.toggle("cursor", cur);
+  $("#engineBox").title = cur
+    ? "Các nút Claude (viết nháp, đề xuất chủ đề, dựng video, gửi yêu cầu) đang chạy bằng Cursor CLI (lệnh agent) với tài khoản Cursor của bạn.\n"
+      + "Model trống = model mặc định của Cursor — nên chọn một model Claude.\nCursor không báo chi phí cho Xưởng video; phiên dở dang vẫn tiếp tục bằng đúng AI đã chạy nó."
+    : "Các nút Claude chạy bằng Claude Code CLI (lệnh claude) với tài khoản Claude của bạn.";
+  if (cur && has.cursor && !MODELS_LOADED) { MODELS_LOADED = true; loadModels(); }
+}
+async function loadModels() {
+  try {
+    const d = await api("/api/engine/models");
+    $("#cursorModels").replaceChildren(...(d.models || []).map((m) => h("option", { value: m.id }, m.label)));
+  } catch (err) { MODELS_LOADED = false; }
+}
+async function setEngine(patch) {
+  try {
+    ENGINE = await api("/api/engine", patch);
+    renderEngine();
+    if (patch.engine === "cursor") toast(ENGINE.has.cursor ? "Từ giờ các việc AI chạy bằng Cursor" : "Đã chọn Cursor nhưng chưa thấy Cursor CLI — bấm chạy một việc để xem cách cài", !ENGINE.has.cursor);
+    else if (patch.engine) toast("Từ giờ các việc AI chạy bằng Claude Code");
+    else toast("Model Cursor: " + (ENGINE.cursor_model || "mặc định"));
+  } catch (err) { toast(err.message, true); renderEngine(); }
 }
 
 // ------------------------------------------------------------------ tiếp tục phiên Claude bị ngắt
@@ -617,7 +717,7 @@ function resumeCards(ep) {
     if (e.limit && e.tries >= 3 && !e.resume_at) when += " Đã tự tiếp tục " + e.tries + " lần vẫn hết hạn mức nên tạm dừng tự động.";
     const auto = h("input", { type: "checkbox", checked: !!RESUME.auto, onchange: (ev) => setAutoResume(ev.target.checked) });
     return h("div", { class: "card next resume" },
-      h("div", { class: "txt" }, h("b", {}, "↻ Claude dừng giữa chừng: " + e.label),
+      h("div", { class: "txt" }, h("b", {}, "↻ " + (e.engine === "cursor" ? "Cursor" : "Claude") + " dừng giữa chừng: " + e.label),
         h("span", { class: "sub" }, when), h("span", { class: "err" }, "Lý do: " + e.error + " · lúc " + hhmm(e.ended))),
       h("div", { class: "acts" },
         h("label", { title: "Áp dụng cho mọi việc của Claude bị ngắt vì hết hạn mức (biết giờ reset)" }, auto, "Tự tiếp tục sau khi reset"),
@@ -654,10 +754,21 @@ function nextCard(sm) {
     acts = [h("button", { class: "btn primary", disabled: off, title: tip || why, onclick: approveAndMake }, "✓ Duyệt & dựng video"),
             h("button", { class: "btn ghost sm", disabled: off, title: tip || "Chỉ duyệt, dựng video sau", onclick: () => setStatus("approved") }, "Chỉ duyệt")];
   } else if (sm.status === "approved") {
-    title = "Đã duyệt — sẵn sàng dựng video";
-    text = "Claude sẽ tạo giọng đọc, viết các cảnh hoạt hình, tự soát từng khung, render video dài + 2 Shorts + thumbnail. Có thể mất 20–60 phút." + voiceWarn;
-    acts = [h("button", { class: "btn claude", disabled: !!why || dirty, title: dirty ? "Lưu thay đổi trước" : why, onclick: () => runClaude("claude_make") }, "✦ Claude dựng video"),
-            h("button", { class: "btn ghost sm", onclick: () => setStatus("draft") }, "Trả về nháp")];
+    const pos = queuePos(CUR), wait = makeWait(CUR);
+    if (pos) {
+      const it = QUEUE.items[pos - 1];
+      title = "⏳ Đang trong hàng chờ dựng video — vị trí " + pos + "/" + QUEUE.items.length;
+      text = "Đến lượt thì tự dựng, không cần bấm gì, miễn là Xưởng video còn mở." + (wait ? " Đang chờ vì: " + wait + "." : "")
+        + (it.error ? " Lỗi lần thử gần nhất: " + it.error : "") + voiceWarn;
+      acts = [h("button", { class: "btn", onclick: () => unqueue(it.id) }, "Bỏ khỏi hàng chờ"),
+              h("button", { class: "btn ghost sm", onclick: () => setStatus("draft") }, "Trả về nháp")];
+    } else {
+      const off = isMaking(CUR) ? "Tập này đang được dựng" : dirty ? "Lưu thay đổi trước" : "";
+      title = "Đã duyệt — sẵn sàng dựng video";
+      text = "Claude sẽ tạo giọng đọc, viết các cảnh hoạt hình, tự soát từng khung, render video dài + 2 Shorts + thumbnail. Có thể mất 20–60 phút." + voiceWarn;
+      acts = [h("button", { class: "btn claude", disabled: !!off, title: off || wait, onclick: makeVideo }, wait && !isMaking(CUR) ? "⏳ Xếp hàng dựng video" : "✦ Claude dựng video"),
+              h("button", { class: "btn ghost sm", onclick: () => setStatus("draft") }, "Trả về nháp")];
+    }
   } else if (sm.status === "rendered") {
     title = "Video đã xong — hãy xem trước khi đăng";
     text = "Xem ở tab Video & ảnh. Cần sửa thì nhờ Claude ở ô bên dưới. Muốn đăng: bấm Hẹn giờ đăng YouTube (chọn giờ, xem kế hoạch rồi xác nhận), "
@@ -669,13 +780,15 @@ function nextCard(sm) {
             h("button", { class: "btn ghost sm", onclick: () => setStatus("approved") }, "Làm lại (về Đã duyệt)")];
   } else {
     const pub = D.published;
-    title = sm.status === "published" ? "Đã đăng trên YouTube" : "Đã hẹn giờ đăng trên YouTube";
+    title = sm.status === "published" ? "Đã đăng trên YouTube"
+      : sm.public_at ? "✓ Xong phần của bạn — YouTube sẽ tự công khai" : "Đã hẹn giờ đăng trên YouTube";
     text = pub ? pubLinks(pub) : "Xem chi tiết trong published.json.";
     if (sm.status === "scheduled")
       text = h("span", { style: "display:flex;flex-direction:column;gap:4px" }, text, h("span", {}, sm.public_at
         ? "Sẽ tự chuyển sang Đã đăng sau " + sm.public_at.slice(0, 16).replace("T", " ") + " (lúc video cuối cùng công khai) — không cần bấm."
         : "Có video riêng tư chưa hẹn giờ: công khai trong YouTube Studio rồi bấm Đánh dấu đã đăng."));
-    acts = [h("button", { class: sm.status === "scheduled" && !sm.public_at ? "btn primary" : "btn", onclick: publishedDialog },
+    // Mọi video đã có giờ hẹn → app tự chuyển Đã đăng; nút đánh dấu tay lúc này chỉ ghi đè giờ hẹn thật trong published.json.
+    acts = sm.public_at ? [] : [h("button", { class: sm.status === "scheduled" ? "btn primary" : "btn", onclick: publishedDialog },
       sm.status === "scheduled" ? "✓ Đánh dấu đã đăng" : "Sửa video đã đăng")];
     if (sm.status === "published" && pub && pub.manual)
       acts.push(h("button", { class: "btn ghost sm", onclick: unpublish }, "Bỏ đánh dấu (về Đã render)"));
@@ -863,13 +976,13 @@ function askBox() {
   const send = () => {
     if (!ta.value.trim()) return;
     if (dirty) return toast("Lưu kịch bản trước khi nhờ Claude (để không ghi đè lẫn nhau)", true);
-    runClaude("claude_ask", { message: ta.value }).then((ok) => ok && (ta.value = ""));
+    run("claude_ask", { message: ta.value }).then((ok) => ok && (ta.value = ""));
   };
   return h("div", { class: "ask" }, ta, h("button", { class: "btn claude", onclick: send, title: "Ctrl+Enter" }, "✦ Gửi"));
 }
 
 function toolBar() {
-  const b = (label, action, opts, title) => h("button", { class: "btn sm", title: blocked(action, CUR) || title, disabled: !!blocked(action, CUR), onclick: () => run(action, opts) }, label);
+  const b = (label, action, opts, title) => h("button", { class: "btn sm", title: queueTip(action, CUR, title), onclick: () => run(action, opts) }, waitMark(action, CUR) + label);
   return h("div", { class: "tools" },
     h("span", { class: "sub" }, "Tự chạy:"),
     b("Kiểm tra kịch bản", "check"),
@@ -1043,17 +1156,37 @@ async function setStatus(to) {
   catch (e) { toast(e.message, true); }
 }
 
-// duyệt rồi dựng video luôn — một lần xác nhận cho cả hai; Claude đang bận thì chỉ duyệt, bấm dựng sau
+// lời nhắn trong hộp xác nhận dựng video: dựng ngay, hay vào hàng chờ rồi tự dựng khi đến lượt
+function makeNote() {
+  const wait = makeWait(CUR), avg = avgCost("video");
+  return wait ? "Chưa dựng được ngay (" + wait + ") — tập sẽ vào hàng chờ và tự dựng khi đến lượt, dùng hạn mức Claude của bạn. "
+      + "Xưởng video phải còn mở; muốn huỷ thì bấm Bỏ khỏi hàng chờ."
+    : "Claude sẽ tạo giọng, viết cảnh, render. Có thể mất 20–60 phút và dùng hạn mức Claude của bạn."
+      + (avg ? " Lần dựng trước trung bình tốn " + money(avg) + "." : "");
+}
+// xếp tập đang mở vào hàng chờ (có chỗ thì máy chủ chạy luôn) rồi báo kết quả
+async function enqueueMake(prefix) {
+  const r = await api("/api/queue/run", { action: "claude_make", episode: CUR, opts: {} });
+  QUEUE = r.queue;
+  if (r.job) startedJob(r.job);
+  toast(prefix + (r.job ? "Claude bắt đầu dựng video" : "Đã vào hàng chờ, vị trí " + queuePos(CUR) + "/" + QUEUE.items.length));
+}
+async function makeVideo() {
+  if (!confirm(makeNote() + "\n\nTiếp tục?")) return;
+  try { await enqueueMake(""); await loadEpisodes(); refreshButtons(); }
+  catch (e) { toast(e.message, true); }
+}
+async function unqueue(id) {
+  try { QUEUE = (await api("/api/queue/remove", { id })).queue; toast("Đã bỏ khỏi hàng chờ"); renderJobBar(); refreshButtons(); }
+  catch (e) { toast(e.message, true); }
+}
+// duyệt rồi dựng video luôn — một lần xác nhận cho cả hai; Claude đang bận thì vào hàng chờ
 async function approveAndMake() {
-  const why = blocked("claude_make", CUR), avg = avgCost("video");
-  if (!confirm("Duyệt kịch bản này và dựng video luôn?\n\nBạn xác nhận đã đọc lại nội dung, kiểm tra nguồn và phần ★ Góc nhìn thực tế.\n\n"
-    + (why ? "Chưa dựng được ngay (" + why + ") — kịch bản vẫn được duyệt, bấm ✦ Claude dựng video sau."
-           : "Claude sẽ tạo giọng, viết cảnh, render. Có thể mất 20–60 phút và dùng hạn mức Claude của bạn."
-             + (avg ? " Lần dựng trước trung bình tốn " + money(avg) + "." : "")))) return;
+  if (!confirm("Duyệt kịch bản này và dựng video luôn?\n\nBạn xác nhận đã đọc lại nội dung, kiểm tra nguồn và phần ★ Góc nhìn thực tế.\n\n" + makeNote())) return;
   try { await api("/api/episode/" + encodeURIComponent(CUR) + "/status", { status: "approved" }); }
   catch (e) { return toast(e.message, true); }
-  const started = !why && await run("claude_make");
-  toast(started ? "Đã duyệt — Claude bắt đầu dựng video" : "Đã duyệt" + (why ? " — chưa dựng: " + why : ""));
+  try { await enqueueMake("Đã duyệt · "); }
+  catch (e) { toast("Đã duyệt, nhưng chưa xếp hàng dựng được: " + e.message, true); }
   await loadEpisodes(); await loadDetail();
 }
 
@@ -1065,7 +1198,7 @@ function renderMedia() {
     return h("div", { class: "card" },
       h("video", { src: "/" + v.path + "?t=" + Math.round(v.mtime), controls: true, preload: "metadata" }),
       h("div", { class: "cap" }, h("span", { title: v.name }, (isShort ? "Short " + v.name.match(/-short-(\w+)/)[1] : "Video dài") + (prev ? " · xem nhanh" : " · bản cuối")),
-        h("span", {}, h("button", { class: "btn sm", disabled: !!blocked("snap_video", CUR), title: blocked("snap_video", CUR) || "snap.py --video: chụp vài khung từ video để soát",
+        h("span", {}, h("button", { class: "btn sm", title: queueTip("snap_video", CUR, "snap.py --video: chụp vài khung từ video để soát"),
           onclick: () => run("snap_video", { video: v.name, preview: prev }) }, "Ảnh soát"), " ",
           h("a", { class: "btn sm", href: "/" + v.path, target: "_blank" }, "↗"))));
   });
@@ -1103,7 +1236,7 @@ function renderViewer() {
         h("button", { class: "btn sm" + (viewerPortrait ? " primary" : ""), onclick: () => { viewerPortrait = true; renderMain(); } }, "9:16 (Shorts)"),
         h("a", { class: "btn sm", href: src, target: "_blank" }, "Mở tab mới ↗"),
         h("span", { class: "sep" }),
-        h("button", { class: "btn sm", disabled: !!blocked("render_scenes", CUR), title: blocked("render_scenes", CUR), onclick: () => run("render_scenes", { scenes: viewerScene, portrait: viewerPortrait }) }, "Render riêng cảnh này"),
+        h("button", { class: "btn sm", title: queueTip("render_scenes", CUR), onclick: () => run("render_scenes", { scenes: viewerScene, portrait: viewerPortrait }) }, waitMark("render_scenes", CUR) + "Render riêng cảnh này"),
         h("span", { class: "sub" }, inShort.length ? "Có trong Short " + inShort.join(", ") : "")),
       frame,
       h("p", { class: "sub" }, "Bấm vào khung rồi dùng phím cách: chạy/dừng · ← →: từng khung. Sửa file HTML rồi bấm lại cảnh để tải lại."),
@@ -1143,7 +1276,7 @@ function renderIdeas() {
         "Sẽ không đề xuất lại ", h("b", {}, IDEAS.used), " chủ đề đã làm, đã chọn hoặc đã bỏ qua.",
         avgCost("ideas") ? " Mỗi lần trung bình tốn " + money(avgCost("ideas")) + "." : "")),
     hint,
-    h("button", { class: "btn claude", disabled: !!whyIdeas, title: whyIdeas, onclick: () => runClaude("claude_ideas", { hint: hint.value }) }, "✦ Đề xuất 10 chủ đề"),
+    h("button", { class: "btn claude", title: whyIdeas ? "Đang bận nên sẽ vào hàng chờ: " + whyIdeas : "", onclick: () => run("claude_ideas", { hint: hint.value }) }, (whyIdeas ? "⏳ " : "") + "✦ Đề xuất 10 chủ đề"),
     h("button", { class: "btn", title: "Chép prompt sang claude.ai (web/điện thoại), rồi dán kết quả về đây",
       onclick: () => handoffDialog("ideas", { hint: hint.value }) }, "📋 Làm trên claude.ai"));
 
@@ -1160,7 +1293,7 @@ function renderIdeas() {
       h("label", { class: "chk", title: "Tick nhiều chủ đề rồi bấm “Viết nháp song song” ở đầu danh sách" },
         h("input", { type: "checkbox", checked: PICKED.has(t.id), onchange: (e) => { e.target.checked ? PICKED.add(t.id) : PICKED.delete(t.id); renderIdeas(); } }),
         "Chọn nhiều"),
-      h("button", { class: "btn claude", disabled: !!whyPick, title: whyPick, onclick: () => pickTopics([t]) }, "✦ Chọn chủ đề này — viết nháp"),
+      h("button", { class: "btn claude", title: whyPick ? "Đang bận nên sẽ vào hàng chờ: " + whyPick : "", onclick: () => pickTopics([t]) }, (whyPick ? "⏳ " : "") + "✦ Chọn chủ đề này — viết nháp"),
       h("button", { class: "btn sm", title: "Viết nháp trên claude.ai rồi dán kịch bản về đây",
         onclick: () => handoffDialog("script", { topic: t.id, title: t.title }) }, "📋 Viết trên claude.ai"),
       h("button", { class: "btn ghost sm", onclick: () => dismissTopic(t) }, "Bỏ qua, đừng đề xuất lại")];
@@ -1213,13 +1346,13 @@ function renderIdeas() {
 function pickBar(topics, whyPick) {
   const sel = topics.filter((t) => PICKED.has(t.id));
   if (!sel.length) return null;
-  const free = freeClaude(), over = sel.length > free;
-  const why = whyPick || (over ? "Chỉ còn " + free + " chỗ chạy Claude song song (tối đa " + PARALLEL + ") — bỏ bớt hoặc đợi việc đang chạy xong" : "");
+  const free = Math.max(0, freeClaude()), extra = sel.length - free;
+  const why = whyPick ? "Đang bận nên sẽ vào hàng chờ: " + whyPick : extra > 0 ? free + " chủ đề chạy ngay, " + extra + " chủ đề vào hàng chờ." : "";
   return h("div", { class: "card pickbar" },
     h("div", { class: "txt" }, h("b", {}, "Đã chọn " + sel.length + " chủ đề"),
-      h("div", { class: "sub" }, "Mỗi chủ đề một phiên Claude, chạy cùng lúc (tối đa " + PARALLEL + ", đổi ở channel.yaml → studio.claude_parallel).",
+      h("div", { class: "sub" }, "Mỗi chủ đề một phiên Claude, chạy cùng lúc (tối đa " + PARALLEL + ", đổi ở ⚙ Cài đặt).",
         why ? h("span", { style: "color:var(--warn)" }, " " + why) : "")),
-    h("button", { class: "btn claude", disabled: !!why, title: why, onclick: () => pickTopics(sel) }, "✦ Viết nháp " + sel.length + " chủ đề song song"),
+    h("button", { class: "btn claude", title: why, onclick: () => pickTopics(sel) }, "✦ Viết nháp " + sel.length + " chủ đề song song"),
     h("button", { class: "btn ghost sm", onclick: () => { PICKED.clear(); renderIdeas(); } }, "Bỏ chọn"));
 }
 async function pickTopics(list) {
@@ -1231,10 +1364,12 @@ async function pickTopics(list) {
     + (avg ? "\n\nLần viết nháp trước trung bình tốn " + money(avg) + (many ? " mỗi chủ đề" : "") + "." : ""))) return;
   try {
     const r = await api("/api/ideas/pick", { ids: list.map((t) => t.id) });
-    r.jobs.forEach((j, i) => startedJob(j, i === 0));
+    r.jobs.forEach((j) => startedJob(j, false));
     r.errors.forEach((m) => toast("✗ " + m, true));
     list.forEach((t) => PICKED.delete(t.id));
-    if (r.jobs.length) toast("Đang viết nháp — tập nháp sẽ hiện trong 🎬 Các tập");
+    QUEUE = r.queue || QUEUE;
+    if (r.queued) toast(r.jobs.length + " chủ đề bắt đầu viết, " + r.queued + " chủ đề vào hàng chờ — theo dõi ở tab 📊 Bảng việc");
+    else if (r.jobs.length) toast("Đang viết nháp — theo dõi ở tab 📊 Bảng việc, tập nháp sẽ hiện trong 🎬 Các tập");
     await loadIdeas();
   } catch (e) { toast(e.message, true); }
 }
@@ -1442,19 +1577,23 @@ function renderCosts() {
 
 // ------------------------------------------------------------------ chạy việc
 async function run(action, opts = {}) {
+  const episode = ["doctor", "claude_draft", "claude_ideas"].includes(action) ? null : CUR;
   try {
-    startedJob(await api("/api/run", { action, episode: ["doctor", "claude_draft", "claude_ideas"].includes(action) ? null : CUR, opts }));
+    if (NO_QUEUE.includes(action)) startedJob(await api("/api/run", { action, episode, opts }));
+    else {
+      const r = await api("/api/queue/run", { action, episode, opts });
+      QUEUE = r.queue;
+      if (r.job) {
+        if (action === "doctor") await showLogs();      // kết quả của lệnh này chính là nhật ký
+        startedJob(r.job);
+      } else {
+        toast("⏳ Đã vào hàng chờ, vị trí " + QUEUE.items.length + "/" + QUEUE.items.length + " — theo dõi ở tab 📊 Bảng việc");
+        renderJobBar();
+      }
+    }
     refreshButtons();
     return true;
   } catch (e) { toast(e.message, true); return false; }
-}
-async function runClaude(action, opts) {
-  let warn = { claude_make: "Claude sẽ dựng video cho tập này (tạo giọng, viết cảnh, render). Có thể mất 20–60 phút và dùng hạn mức Claude của bạn.",
-    claude_draft: null, claude_ask: null }[action];
-  const avg = action === "claude_make" && avgCost("video");
-  if (warn) warn += (avg ? " Lần dựng trước trung bình tốn " + money(avg) + "." : "") + " Tiếp tục?";
-  if (warn && !confirm(warn)) return false;
-  return run(action, opts);
 }
 function newDialog() {
   modal("Tập mới", [
@@ -1464,6 +1603,41 @@ function newDialog() {
     "Tạo", async () => {
       try { const r = await api("/api/new", { slug: $("#mSlug").value, title: $("#mTitle").value }); await loadEpisodes(); select(r.dir); }
       catch (e) { toast(e.message, true); return false; }
+    });
+}
+// ------------------------------------------------------------------ ⚙ cài đặt (ghi vào channel.yaml)
+async function settingsDialog() {
+  let st;
+  try { st = await api("/api/settings"); } catch (e) { return toast(e.message, true); }
+  const max = st.parallel_max || 10;
+  const val = h("b", { style: "min-width:2ch;text-align:right;font-size:16px" }, String(st.claude_parallel));
+  const hint = h("p", { class: "sub", style: "margin:4px 0 0" });
+  const showHint = (n) => {
+    val.textContent = n;
+    hint.textContent = n >= 6 ? "⚠ " + n + " phiên cùng lúc tốn hạn mức nhanh gấp ~" + n + " lần và máy sẽ nặng (mỗi phiên còn chạy snap.py/Chrome)."
+      : n === 1 ? "Mỗi lúc chỉ một việc Claude." : "Mỗi phiên tốn hạn mức riêng — " + n + " phiên ≈ nhanh hết hạn mức gấp " + n + " lần.";
+    hint.style.color = n >= 6 ? "var(--warn)" : "";
+  };
+  const slider = h("input", { type: "range", id: "setPar", min: 1, max, step: 1, value: st.claude_parallel, style: "flex:1",
+    oninput: (e) => showHint(+e.target.value) });
+  const rate = h("input", { type: "number", id: "setRate", min: 0, step: 100, value: st.usd_to_vnd });
+  const budget = h("input", { type: "number", id: "setBudget", min: 0, step: 1, value: st.budget_month_usd });
+  showHint(st.claude_parallel);
+  modal("⚙ Cài đặt", [
+    h("label", { class: "f" }, h("span", {}, "Số việc Claude chạy song song (1–" + max + ")"),
+      h("div", { style: "display:flex;gap:10px;align-items:center" }, slider, val), hint),
+    h("p", { class: "sub" }, "Render, tạo giọng, kiểm tra… vẫn chạy từng lệnh một. Việc đang chạy không bị dừng khi giảm số này."),
+    h("label", { class: "f" }, h("span", {}, "Tỉ giá USD → VND (0 = chỉ hiện USD)"), rate),
+    h("label", { class: "f" }, h("span", {}, "Ngân sách mỗi tháng, USD (0 = tắt cảnh báo)"), budget),
+    h("p", { class: "sub" }, "Lưu thẳng vào channel.yaml (giữ nguyên chú thích). Có hiệu lực ngay, không cần khởi động lại.")],
+    "Lưu", async () => {
+      try {
+        const r = await api("/api/settings", { claude_parallel: +slider.value, usd_to_vnd: +rate.value || 0, budget_month_usd: +budget.value || 0 });
+        PARALLEL = r.claude_parallel;
+        if (COSTS) COSTS.settings = { ...COSTS.settings, usd_to_vnd: r.usd_to_vnd, budget_month_usd: r.budget_month_usd };
+        toast("Đã lưu — Claude chạy song song tối đa " + PARALLEL + " việc");
+        if (VIEW === "ideas") renderIdeas(); else if (VIEW === "costs") showCosts();
+      } catch (e) { toast(e.message, true); return false; }
     });
 }
 function modal(title, kids, okLabel, onOk, cls = "") {
@@ -1510,8 +1684,8 @@ async function handoffDialog(kind, o = {}) {
           r.warnings.forEach((w) => toast("⚠ " + w, true));
           await showIdeas();
         } else {
-          SHOWN = null; LOG_GEN++; renderJobBar(); openLog(true);
-          $("#logBody").replaceChildren(); appendLog(("Nhập kịch bản: " + r.dir + "\n" + r.check + "\n✓ Đã tạo episodes/" + r.dir + "/ (status = Nháp)").split("\n"));
+          SHOWN = null; LOG_GEN++; LOG_NOTE = { ep: r.dir, label: "Nhập kịch bản" }; LOG_STUCK = true; openLog(true);
+          logBody.replaceChildren(); appendLog(("Nhập kịch bản: " + r.dir + "\n" + r.check + "\n✓ Đã tạo episodes/" + r.dir + "/ (status = Nháp)").split("\n"));
           toast(r.check_code === 1 ? "Đã nhập, nhưng kiểm tra còn lỗi — xem nhật ký rồi sửa trong tab Kịch bản" : "✓ Đã nhập kịch bản nháp", r.check_code === 1);
           await loadIdeas(); await loadEpisodes(); select(r.dir);
         }
@@ -1538,38 +1712,259 @@ function blocked(action, ep) {
   if (cl.length >= PARALLEL) return "Đã chạy đủ " + PARALLEL + " việc Claude song song — đợi một việc xong";
   return "";
 }
+// nút chạy việc vẫn bấm được khi máy bận: việc vào hàng chờ. Riêng đăng bài thì không (xem NO_QUEUE trong studio.py)
+const NO_QUEUE = ["publish", "tiktok_queue"];
+const waitMark = (action, ep) => blocked(action, ep) ? "⏳ " : "";
+const queueTip = (action, ep, tip) => { const w = blocked(action, ep); return w ? "Đang bận nên sẽ vào hàng chờ: " + w : tip || ""; };
+const queuePos = (ep) => (QUEUE.items || []).findIndex((i) => i.episode === ep && i.action === "claude_make") + 1;     // 0 = không ở trong hàng chờ
+const isMaking = (ep) => runningJobs().some((j) => j.episode === ep && j.action === "claude_make");
+// lý do tập này chưa dựng được ngay ("" = chạy liền)
+const makeWait = (ep) => QUEUE.hold_until ? "Claude đang hết hạn mức — hàng chờ chạy lại lúc " + hhmm(QUEUE.hold_until) : blocked("claude_make", ep);
 
 let pollTimer = null;
 async function pollJobs() {
   clearTimeout(pollTimer);
   try { await applyJobs(await api("/api/jobs")); } catch (e) { /* máy chủ tạm không trả lời */ }
-  pollTimer = setTimeout(pollJobs, runningJobs().length ? 900 : 15000);
+  pollTimer = setTimeout(pollJobs, runningJobs().length ? 900 : VIEW === "logs" || (QUEUE.items || []).length ? 3000 : 15000);
 }
 async function applyJobs(d) {
   const before = new Map(JOBS.map((j) => [j.id, j]));
-  const resumeWas = JSON.stringify(RESUME);
-  JOBS = d.jobs; PARALLEL = d.parallel || PARALLEL; RESUME = d.resume || RESUME;
-  // việc mới mà trang này không bấm (máy chủ tự tiếp tục phiên, hoặc mở trang khi đang chạy) → hiện nhật ký của nó
+  const waiting = () => JSON.stringify([RESUME, (QUEUE.items || []).map((i) => i.id + (i.error || "")), QUEUE.hold_until]);   // không tính "why": đổi liên tục
+  const waitingWas = waiting();
+  JOBS = d.jobs; PARALLEL = d.parallel || PARALLEL; RESUME = d.resume || RESUME; QUEUE = d.queue || QUEUE;
+  RENDER = d.render || []; TT_WAIT = d.tiktok || [];
+  // việc mới mà trang này không bấm (máy chủ tự tiếp tục phiên, hoặc mở trang khi đang chạy) → hiện nhật ký nếu nó thuộc trang đang xem
   const fresh = JOBS.filter((j) => j.running && !before.has(j.id));
-  const cur = shownJob();
-  if (fresh.length && !(cur && cur.running)) showJob(fresh[0].id);
+  const cur = shownJob(), here = fresh.find(belongsHere);
+  if (here && !(cur && cur.running && belongsHere(cur))) showJob(here.id);
   else if (cur) await fetchLog();
   renderJobBar();
   const finished = JOBS.filter((j) => !j.running && before.has(j.id) && before.get(j.id).running);
   finished.forEach(jobDone);
-  if (!finished.length && (fresh.length || resumeWas !== JSON.stringify(RESUME))) { renderNav(); refreshButtons(); }
+  if (!finished.length && (fresh.length || waitingWas !== waiting())) { renderNav(); refreshButtons(); }
 }
-// việc vừa bấm chạy: thêm vào danh sách ngay (để còn nhận ra lúc nó xong) và mở nhật ký của nó
+// việc vừa bấm chạy: thêm vào danh sách ngay (để còn nhận ra lúc nó xong); hiện nhật ký nếu nó thuộc trang đang xem
 function startedJob(j, show = true) {
   JOBS = JOBS.filter((x) => x.id !== j.id).concat([{ ...j, lines: [] }]);
-  if (show) showJob(j.id); else renderJobBar();
+  if (show && belongsHere(j)) showJob(j.id);
+  else { renderJobBar(); if (show) toast("▶ " + j.label + " — theo dõi ở tab 📊 Bảng việc"); }
   clearTimeout(pollTimer); pollTimer = setTimeout(pollJobs, 700);
 }
 function showJob(id) {
-  SHOWN = id; SHOWN_N = 0; LOG_GEN++;
-  $("#logBody").replaceChildren();
+  SHOWN = id; SHOWN_N = 0; LOG_GEN++; LOG_NOTE = null; LOG_STUCK = true;
+  logBody.replaceChildren();
   openLog(true); renderJobBar(); fetchLog();
 }
+function clearLog() {
+  SHOWN = null; SHOWN_N = 0; LOG_GEN++; LOG_NOTE = null;
+  logBody.replaceChildren();
+  renderJobBar();
+}
+// tập của một việc: việc gắn sẵn với tập, hoặc viết nháp đã xong và vừa tạo ra tập mới
+const jobEp = (j) => [j.episode, ...(j.created || [])].find((d) => d && EPS.some((e) => e.dir === d)) || null;
+// việc này có nên tự hiện nhật ký trên trang đang xem không
+const belongsHere = (j) => VIEW === "logs" ? !jobEp(j) : VIEW === "episode" && jobEp(j) === CUR;
+function logWanted() {
+  const j = shownJob();
+  if (VIEW === "logs") return !!j;
+  if (VIEW !== "episode") return false;
+  return j ? jobEp(j) === CUR : !!(LOG_NOTE && LOG_NOTE.ep === CUR);
+}
+// sang trang một tập đang có việc chạy → khung nhật ký tự theo việc đó. Trả true nếu đã chuyển (và đã vẽ lại)
+function syncLog() {
+  if (VIEW !== "episode") return false;
+  const j = shownJob();
+  if (j && jobEp(j) === CUR) return false;
+  const r = runningJobs().find((x) => jobEp(x) === CUR);
+  if (!r) return false;
+  showJob(r.id);
+  return true;
+}
+const restoreLogScroll = () => { logBody.scrollTop = LOG_STUCK ? logBody.scrollHeight : LOG_TOP; };
+function placeLog() {
+  const slot = $("#logSlot");
+  if (!slot) return;
+  if (!logWanted()) { if (slot.firstChild) slot.replaceChildren(); return; }
+  if (LOG.parentNode !== slot) { slot.replaceChildren(LOG); restoreLogScroll(); }
+}
+
+// ------------------------------------------------------------------ tab Bảng việc
+const laneBox = (id, title, note) => h("section", { class: "lane", id },
+  h("div", { class: "lane-h" }, h("b", {}, title), h("span", { class: "slots" }), h("span", { class: "sub" }, note)),
+  h("div", { class: "lane-b" }));
+async function showLogs() {
+  if (VIEW !== "logs" && dirty && !confirm("Kịch bản đang sửa chưa lưu. Bỏ thay đổi?")) return;
+  VIEW = "logs"; CUR = null; dirty = false;
+  history.replaceState(null, "", "#logs");
+  renderNav();
+  $("#main").replaceChildren(
+    h("h1", {}, "📊 Bảng việc"),
+    h("div", { class: "sub" }, "Máy đang làm gì, việc nào đang chờ và vì sao. Bấm việc của một tập để sang trang tập đó; việc không gắn tập thì xem nhật ký ngay ở đây."),
+    h("div", { class: "board" },
+      laneBox("laneAi", "✦ AI", "Chạy song song. Đổi số chỗ ở ⚙ Cài đặt."),
+      h("div", { class: "side" },
+        laneBox("laneCmd", "⚙ Lệnh máy", "Nối tiếp, mỗi lúc một lệnh: giọng đọc, render, kiểm tra…"),
+        laneBox("laneRender", "🎬 Máy render", "Nối tiếp, mỗi lúc một tập, kể cả render do AI tự chạy."),
+        laneBox("laneBg", "🎵 Nền", "Đăng TikTok tới giờ, không tranh chỗ với các làn khác."))),
+    h("div", { class: "sec-h" }, h("h3", {}, "⏳ Đang chờ")),
+    h("div", { id: "queueList" }),
+    h("div", { class: "sec-h" }, h("h3", {}, "✓ Xong gần đây")),
+    h("div", { id: "doneList" }),
+    h("div", { id: "logSlot", class: "tall", style: "margin-top:14px" }));
+  $("main").scrollTop = 0;
+  renderJobBar();
+  const cur = shownJob();
+  if (!cur || jobEp(cur)) {
+    const r = runningJobs().find((j) => !jobEp(j));
+    if (r) showJob(r.id); else if (cur) clearLog();
+  }
+  pollJobs();
+}
+async function openJob(id) {
+  const j = JOBS.find((x) => x.id === id);
+  if (!j) return;
+  const ep = jobEp(j);
+  if (ep) { await select(ep); if (CUR !== ep) return; }
+  showJob(id);
+  LOG.scrollIntoView({ block: "nearest" });
+}
+const jobState = (j) => j.running ? "đang chạy " + fmt(j.elapsed) : j.code === 0 ? "xong" : j.code === 2 ? "có cảnh báo" : "lỗi (mã " + j.code + ")";
+const jobCost = (j) => { const c = j.cost; return !c ? "" : c.final ? "💰 " + money(c.cost_usd) : c.total_tokens ? tok(c.total_tokens) : ""; };
+const jobWhen = (j) => [jobState(j), jobCost(j)].filter(Boolean).join(" · ");
+const epName = (ep) => (EPS.find((e) => e.dir === ep) || {}).title || ep;
+// việc này đang ở đâu trên máy render (AI tự gọi render.py nên máy chủ không biết, phải đối chiếu theo tập)
+function renderNote(j) {
+  const t = j.running && j.episode && RENDER.find((x) => x.episode === j.episode);
+  if (!t) return "";
+  return t.state === "running" ? "🎬 Đang render · " : "⏳ Chờ lượt render, thứ " + (RENDER.filter((x) => x.state !== "running").indexOf(t) + 1) + " · ";
+}
+function jobWhere(j) {
+  const ep = jobEp(j), e = EPS.find((x) => x.dir === ep);
+  return renderNote(j) + (e ? "Tập: " + (e.title || e.dir)     // ghi chú render đứng đầu: dòng dài bị cắt ở cuối
+    : j.running && (j.action === "claude_pick" || j.action === "claude_draft") ? "Tập nháp sẽ có khi viết xong" : "Không gắn với tập nào");
+}
+function paintJobProgress(row, j) {
+  if (!j.progress) return;
+  row.querySelector(".prog i").style.width = j.progress.pct + "%";
+  row.querySelector(".prog b").textContent = Math.floor(j.progress.pct) + "% · " + j.progress.label;
+}
+function jobRow(j) {
+  const ep = jobEp(j);
+  const row = h("button", { class: "jobrow" + (!ep && j.id === SHOWN ? " on" : ""), "data-job": j.id, title: j.label, onclick: () => openJob(j.id) },
+    jobIcon(j),
+    h("span", { class: "who" }, h("b", {}, j.label), h("span", { class: "sub" }, jobWhere(j)),
+      j.progress ? h("span", { class: "prog" }, h("span", { class: "bar-t" }, h("i")), h("b")) : null),
+    h("span", { class: "when sub" }, jobWhen(j)),
+    h("span", { class: "go" }, ep ? "Mở tập →" : "Xem nhật ký ↓"));
+  paintJobProgress(row, j);
+  return row;
+}
+// danh sách chỉ dựng lại khi thực sự đổi: thay nút giữa lúc đang bấm thì trình duyệt nuốt mất cú click
+function fillJobs(box, list, empty) {
+  if (!box) return;
+  const sig = JSON.stringify(list.map((j) => [j.id, j.label, j.running, j.code, jobEp(j), j.id === SHOWN, jobWhere(j), !!j.progress]));
+  if (box.dataset.sig === sig) {
+    list.forEach((j) => {
+      const row = box.querySelector('[data-job="' + j.id + '"]');
+      row.querySelector(".when").textContent = jobWhen(j);
+      paintJobProgress(row, j);
+    });
+    return;
+  }
+  box.dataset.sig = sig;
+  box.replaceChildren(...(list.length ? list.map(jobRow) : [h("div", { class: "lane-empty" }, empty)]));
+}
+function setSlots(id, used, total) {
+  const box = document.querySelector("#" + id + " .slots"), sig = used + "/" + total;
+  if (!box || box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  box.replaceChildren(...Array.from({ length: Math.max(used, total) }, (_, i) => h("i", { class: i < used ? "on" : "" })), h("span", {}, sig));
+}
+const RENDER_MODE = { full: "bản cuối", preview: "xem nhanh" };
+const renderStage = (t) => {
+  const n = (x) => x.toLocaleString("vi-VN");
+  if (t.stage === "frames" && t.total) return " · khung " + n(t.done) + "/" + n(t.total);
+  if (t.stage === "finish") return " · ghép hình + tiếng " + Math.min(t.done + 1, t.total) + "/" + t.total;
+  return "";
+};
+// vẽ phần đổi theo thời gian của một dòng đang render. Vạch chỉ tiến, không lùi khi ước tính bị đẩy lùi
+function paintRender(row, t) {
+  const now = Date.now() / 1000, spent = now - t.started_at, bar = row.querySelector(".bar-t i");
+  row.querySelector(".when").textContent = fmt(spent);
+  row.querySelector(".who .sub").textContent = "Đang render " + (RENDER_MODE[t.mode] || t.mode) + renderStage(t);
+  if (t.eta_at == null) { row.querySelector(".prog b").textContent = "đang ước tính…"; return; }
+  const left = Math.max(0, t.eta_at - now), pct = Math.max(+bar.dataset.pct || 0, Math.min(99, spent / (spent + left) * 100));
+  bar.dataset.pct = pct;
+  bar.style.width = pct + "%";
+  row.querySelector(".prog b").textContent = Math.floor(pct) + "% · " + (left ? "còn ~" + fmt(Math.ceil(left / 10) * 10) : "sắp xong");
+}
+function renderMachine() {
+  const box = document.querySelector("#laneRender .lane-b");
+  if (!box) return;
+  const on = RENDER.filter((t) => t.state === "running");
+  setSlots("laneRender", on.length, 1);
+  const sig = JSON.stringify(RENDER.map((t) => [t.episode, t.state, t.mode, t.started_at]));
+  if (box.dataset.sig !== sig) {
+    box.dataset.sig = sig;
+    box.replaceChildren(...(RENDER.length ? RENDER.map((t, i) => {
+      const busy = t.state === "running";
+      return h("div", { class: "jobrow static", "data-ep": t.episode },
+        busy ? h("span", { class: "spin" }) : h("span", { class: "ic" }, String(i - on.length + 1)),
+        h("span", { class: "who" }, h("b", {}, epName(t.episode)), h("span", { class: "sub" }, "Chờ tới lượt · " + (RENDER_MODE[t.mode] || t.mode)),
+          busy ? h("span", { class: "prog" }, h("span", { class: "bar-t" }, h("i")), h("b")) : null),
+        h("span", { class: "when sub" }));
+    }) : [h("div", { class: "lane-empty" }, "Máy render đang rảnh.")]));
+  }
+  on.forEach((t) => paintRender(box.querySelector('[data-ep="' + t.episode + '"]'), t));
+}
+function queueRow(it, i) {
+  const where = it.episode ? "Tập: " + epName(it.episode) : "Không gắn với tập nào";
+  return h("div", { class: "jobrow static" }, h("span", { class: "ic" }, String(i + 1)),
+    h("span", { class: "who" }, h("b", {}, it.label), h("span", { class: "sub" }, (it.error ? "Lỗi: " + it.error : it.why || "Xếp hàng lúc " + hhmm(it.queued_at)) + " · " + where)),
+    h("span", { class: "badge " + (isClaude(it.action) ? "st-scheduled" : "st-draft") }, isClaude(it.action) ? "AI" : "Lệnh máy"),
+    h("button", { class: "btn ghost sm", onclick: () => unqueue(it.id) }, "Bỏ khỏi hàng chờ"));
+}
+function resumeRow([, e]) {
+  const auto = e.resume_at && RESUME.auto;
+  return h("div", { class: "jobrow static" }, h("span", { class: "ic" }, "↻"),
+    h("span", { class: "who" }, h("b", {}, e.label), h("span", { class: "sub" }, auto ? "Tự tiếp tục lúc " + hhmm(e.resume_at) : "Cần bạn bấm Tiếp tục phiên · " + e.error)),
+    h("button", { class: "btn ghost sm", onclick: () => e.episode ? select(e.episode) : showIdeas() }, "Mở →"));
+}
+function tiktokRow(t) {
+  const at = t.at ? new Date(t.at * 1000).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" }) : "";
+  return h("div", { class: "jobrow static" }, h("span", { class: "ic" }, "🎵"),
+    h("span", { class: "who" }, h("b", {}, "Short " + t.short + " · " + epName(t.episode)), h("span", { class: "sub" }, (TT_STATE[t.state] || t.state) + (at ? " · " + at : ""))),
+    h("button", { class: "btn ghost sm", onclick: () => select(t.episode) }, "Mở →"));
+}
+function renderQueueList() {
+  const box = $("#queueList");
+  if (!box) return;
+  const items = QUEUE.items || [], res = Object.entries(RESUME.entries || {});
+  const sig = JSON.stringify([QUEUE, res, RESUME.auto, TT_WAIT, EPS.length]);
+  if (box.dataset.sig === sig) return;      // như danh sách việc: không thay nút giữa lúc đang bấm
+  box.dataset.sig = sig;
+  const group = (title, rows) => rows.length ? h("div", { class: "wait-group" }, h("h3", {}, title), ...rows) : null;
+  const groups = [
+    group("Hàng chờ chạy (" + items.length + ")" + (QUEUE.hold_until ? " · AI hết hạn mức, chạy lại lúc " + hhmm(QUEUE.hold_until) : ""), items.map(queueRow)),
+    group("Phiên bị ngắt (" + res.length + ")", res.map(resumeRow)),
+    group("TikTok chờ đăng (" + TT_WAIT.length + ")", TT_WAIT.map(tiktokRow))].filter(Boolean);
+  box.replaceChildren(...(groups.length ? groups : [h("div", { class: "lane-empty" }, "Không có việc nào đang chờ.")]));
+}
+function renderLogList() {
+  const q = (s) => document.querySelector(s), run = runningJobs();
+  if (!q("#laneAi")) return;
+  const ai = run.filter((j) => isClaude(j.action)), bg = run.filter((j) => j.action === "tiktok_due"), cmd = run.filter((j) => !isClaude(j.action) && j.action !== "tiktok_due");
+  setSlots("laneAi", ai.length, PARALLEL);
+  setSlots("laneCmd", cmd.length, 1);
+  fillJobs(q("#laneAi .lane-b"), ai, "Chưa có việc AI nào đang chạy.");
+  fillJobs(q("#laneCmd .lane-b"), cmd, "Không có lệnh nào đang chạy.");
+  fillJobs(q("#laneBg .lane-b"), bg, "");
+  q("#laneBg").style.display = bg.length ? "" : "none";
+  renderMachine();
+  renderQueueList();
+  fillJobs(q("#doneList"), JOBS.filter((j) => !j.running).reverse(), "Chưa có việc nào xong trong lần mở này.");
+}
+
 async function fetchLog() {
   const id = SHOWN, n0 = SHOWN_N, gen = LOG_GEN;
   if (id == null) return;
@@ -1584,24 +1979,25 @@ function jobDone(j) {
   const msg = j.code === 0 ? "✓ Xong: " + j.label : j.code === 2 ? "⚠ " + j.label + ": có cảnh báo — xem nhật ký" : "✗ " + j.label + " lỗi (mã " + j.code + ") — xem nhật ký";
   toast(msg, j.code !== 0 && j.code !== 2);
   loadCosts();
-  if (j.action === "claude_ideas") { loadEpisodes().then(() => VIEW === "ideas" && IDEAS && renderIdeas()); loadIdeas(); if (j.code === 0 || j.code === 2) showIdeas(); return; }
+  if (j.action === "claude_ideas") { loadEpisodes().then(() => VIEW === "ideas" && IDEAS && renderIdeas()); loadIdeas(); if ((j.code === 0 || j.code === 2) && VIEW !== "logs") showIdeas(); return; }
   if (j.action === "claude_pick" || j.action === "claude_draft") {
     loadIdeas();
     return loadEpisodes().then(() => {
+      renderJobBar();     // tập mới đã có trong danh sách → dòng của việc này giờ mở được trang tập
       // chỉ tự mở tập mới khi bạn không đang xem/sửa tập khác và không còn chủ đề nào đang viết (khỏi giật màn hình)
       const fresh = (j.created || []).find((d) => EPS.some((e) => e.dir === d));
-      if (fresh && !dirty && (VIEW === "ideas" || !CUR) && !runningJobs().some((x) => x.action === "claude_pick")) select(fresh);
+      if (fresh && !dirty && VIEW !== "logs" && (VIEW === "ideas" || !CUR) && !runningJobs().some((x) => x.action === "claude_pick")) select(fresh);
     });
   }
-  loadEpisodes();
+  loadEpisodes().then(renderJobBar);
   if (CUR && (!j.episode || j.episode === CUR)) {
     if (dirty) toast("Lưu ý: việc vừa chạy có thể đã sửa script.json. Lưu hoặc Hoàn tác để tải bản mới.", true);
     loadDetail(true);
   }
 }
 function appendLog(lines) {
-  const pre = $("#logBody");
-  const atBottom = pre.scrollHeight - pre.scrollTop - pre.clientHeight < 40;
+  const pre = logBody;
+  const atBottom = pre.clientHeight ? pre.scrollHeight - pre.scrollTop - pre.clientHeight < 40 : LOG_STUCK;   // khung chưa gắn vào trang thì không đo được
   for (const l of lines) {
     const cls = /^\s*✓/.test(l) ? "l-ok" : /^\s*⚠/.test(l) ? "l-warn" : /^\s*✗|Traceback|Error/.test(l) ? "l-bad"
       : l.startsWith("💬") ? "l-say" : l.startsWith("🔧") ? "l-tool" : l.startsWith("$ ") ? "l-cmd" : "";
@@ -1611,20 +2007,21 @@ function appendLog(lines) {
 }
 const jobIcon = (j) => j.running ? h("span", { class: "spin" }) : h("span", { class: "ic" }, j.code === 0 ? "✓" : j.code === 2 ? "⚠" : "✗");
 function renderJobBar() {
-  const run = runningJobs();
-  $("#logTitle").textContent = run.length > 1 ? "Nhật ký · " + run.length + " việc đang chạy" : "Nhật ký";
-  // việc đang chạy trước, rồi các việc xong gần nhất
-  const list = [...run, ...JOBS.filter((j) => !j.running).reverse()];
-  $("#jobChips").replaceChildren(...list.map((j) => h("button", {
-    class: "btn sm jobchip" + (j.id === SHOWN ? " on" : ""), title: j.label,
-    onclick: (e) => { e.stopPropagation(); showJob(j.id); } }, jobIcon(j), h("span", { class: "lb" }, j.label))));
-  const job = shownJob();
-  $("#logState").textContent = job && job.running ? " · đang chạy " + fmt(job.elapsed)
-    : job ? (job.code === 0 ? " · xong" : job.code === 2 ? " · có cảnh báo" : " · lỗi (mã " + job.code + ")") : "";
-  $("#stopBtn").style.display = job && job.running ? "" : "none";
-  const c = job && job.cost;
-  $("#logCost").textContent = !c ? "" : c.final ? " · 💰 " + money(c.cost_usd) : c.total_tokens ? " · " + tok(c.total_tokens) : "";
-  $("#resumeBtn").style.display = job && !job.running && job.code !== 0 && (RESUME.entries || {})[job.resume_key] ? "" : "none";
+  if (syncLog()) return;
+  const n = runningJobs().length, m = (QUEUE.items || []).length, nb = $("#logsN");
+  if (nb.dataset.n !== n + "|" + m) {       // chỉ vẽ lại khi số đổi, kẻo vòng quay giật mỗi lần hỏi máy chủ
+    nb.dataset.n = n + "|" + m;
+    nb.replaceChildren(n || m ? h("span", { class: "badge st-scheduled", title: n + " việc đang chạy, " + m + " việc đang chờ" },
+      n ? h("span", { class: "spin" }) : null, n ? n : "", m ? " ⏳" + m : "") : "");
+  }
+  const job = shownJob(), cost = job ? jobCost(job) : "";
+  L("#logTitle").textContent = job ? job.label : LOG_NOTE ? LOG_NOTE.label : "";
+  L("#logState").textContent = job ? " · " + jobState(job) : "";
+  L("#stopBtn").style.display = job && job.running ? "" : "none";
+  L("#logCost").textContent = cost ? " · " + cost : "";
+  L("#resumeBtn").style.display = job && !job.running && job.code !== 0 && (RESUME.entries || {})[job.resume_key] ? "" : "none";
+  placeLog();
+  renderLogList();
 }
 function refreshButtons() { if (VIEW === "list") renderList(); else if (VIEW === "ideas") { if (IDEAS) renderIdeas(); } else if (VIEW === "costs") { if (COSTS) renderCosts(); } else if (VIEW === "calendar") { if (CAL) renderCalendar(); } else if (D && CUR) renderMain(); }
 async function stopJob() {
@@ -1633,7 +2030,7 @@ async function stopJob() {
   try { await api("/api/job/" + job.id + "/stop", {}); } catch (e) { toast(e.message, true); }
 }
 function toggleLog() { openLog(!logOpen); }
-function openLog(on) { logOpen = on; $("#log").classList.toggle("closed", !on); $("#logIcon").textContent = on ? "▾" : "▸"; }
+function openLog(on) { logOpen = on; LOG.classList.toggle("closed", !on); L("#logIcon").textContent = on ? "▾" : "▸"; if (on) restoreLogScroll(); }
 
 // ------------------------------------------------------------------ khởi động
 document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); save(); } });
@@ -1648,6 +2045,7 @@ window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault()
   if (want === "ideas") showIdeas();
   else if (want === "costs") showCosts();
   else if (want === "calendar") showCalendar();
+  else if (want === "logs") showLogs();
   else if (want && EPS.some((e) => e.dir === want)) select(want); else showList();
 })();
 </script>

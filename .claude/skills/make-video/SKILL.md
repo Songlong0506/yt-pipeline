@@ -73,9 +73,12 @@ Người viết cảnh dễ "thấy cái mình định vẽ". Giao việc soát 
 1. `python tools/check.py <tập>` → hết lỗi.
 2. `python tools/render.py <tập>` (thêm `--preview` nếu được yêu cầu). Cảnh không đổi sẽ dùng lại cache.
    Lỗi JavaScript/thiếu file sẽ dừng render kèm tên cảnh và thời điểm → sửa rồi chạy lại.
-   **Chạy render ở tiền cảnh** (timeout 600000), **không** `run_in_background`, không hẹn giờ thức dậy:
+   **Chạy render ở tiền cảnh**, **không** `run_in_background`, không hẹn giờ thức dậy:
    Xưởng video chạy Claude ở chế độ `-p`, kết thúc lượt là tiến trình thoát và giết luôn render đang chạy nền.
-   Hết 10 phút mà chưa xong → chạy lại đúng lệnh đó; các đoạn đã render được dùng lại từ cache.
+   Timeout: trước lần render đầu chạy `python -c "import os;print(os.environ.get('BASH_MAX_TIMEOUT_MS',''))"`; có số thì
+   dùng đúng số đó, trống thì dùng 600000.
+   Máy chỉ render một tập một lúc: thấy `⏳ Đang chờ tới lượt render` là đang xếp sau tập khác — cứ để lệnh chờ, đừng huỷ.
+   Hết timeout mà chưa xong → chạy lại đúng lệnh đó; lệnh vẫn giữ lượt cũ, các đoạn đã render được dùng lại từ cache.
    **Không kết thúc lượt khi render chưa xong.** Chỉ coi là xong khi lệnh in `✓ Video dài` và `output/` có đủ
    `<slug>.mp4` + mỗi `<slug>-short-<id>.mp4`. Còn file `build/seg/**/*.part.mp4` hoặc thiếu file → chạy lại lệnh,
    đừng báo "đang render" rồi dừng (tập 2026-11-agent-vs-chatbot từng bị dừng giữa Shorts vì vậy).

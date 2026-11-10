@@ -135,7 +135,12 @@ def finalize() -> tuple[dict, list[str], list[str]]:
 
 
 def load_suggestions() -> dict:
-    return read_json(SUGGESTIONS, {}) or {}
+    data = read_json(SUGGESTIONS, {}) or {}
+    # phiên AI có thể ghi file rồi không chạy được `finalize` (vd lệnh shell bị từ chối) → thiếu id/điểm tổng,
+    # giao diện sẽ coi mọi chủ đề là một và không chọn được. Bù lại ở đây; finalize chạy lại nhiều lần vẫn an toàn.
+    if any(not t.get("id") for t in data.get("topics") or []):
+        data = finalize()[0] or data
+    return data
 
 
 def _take(tid: str) -> tuple[dict, dict]:

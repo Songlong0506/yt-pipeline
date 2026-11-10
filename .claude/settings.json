@@ -7,6 +7,11 @@
       "Bash(py tools/*)",
       "Bash(ffmpeg *)",
       "Bash(ffprobe *)",
+      "PowerShell(python tools/*)",
+      "PowerShell(python3 tools/*)",
+      "PowerShell(py tools/*)",
+      "PowerShell(ffmpeg *)",
+      "PowerShell(ffprobe *)",
       "WebSearch",
       "WebFetch"
     ],
@@ -16,7 +21,13 @@
       "Bash(py tools/upload.py *)",
       "Bash(python tools/tiktok.py *)",
       "Bash(python3 tools/tiktok.py *)",
-      "Bash(py tools/tiktok.py *)"
+      "Bash(py tools/tiktok.py *)",
+      "PowerShell(python tools/upload.py *)",
+      "PowerShell(python3 tools/upload.py *)",
+      "PowerShell(py tools/upload.py *)",
+      "PowerShell(python tools/tiktok.py *)",
+      "PowerShell(python3 tools/tiktok.py *)",
+      "PowerShell(py tools/tiktok.py *)"
     ],
     "deny": [
       "Read(./.env)",

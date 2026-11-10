@@ -28,7 +28,7 @@ video:
   fps: 30
   crf: 18
   workers: 4                      # số cảnh render song song (giảm nếu máy yếu)
-  screenshot_format: png          # png (nét nhất) | jpeg (nhanh hơn ~30%)
+  screenshot_format: jpeg         # jpeg (nhanh gấp đôi với theme giấy) | png (không mất mát, chậm)
 
 brand:
   theme: paper                    # giao diện tập mới: paper (sổ tay) | chalk (bảng phấn) | flat (phẳng, sáng) | dark (cũ)
@@ -105,7 +105,7 @@ costs:
 
 # Xưởng video (giao diện tools/studio.py)
 studio:
-  claude_parallel: 3              # số việc Claude chạy song song (vd viết nháp nhiều chủ đề cùng lúc), 1–6.
+  claude_parallel: 6              # số việc Claude chạy song song (vd viết nháp nhiều chủ đề cùng lúc), 1–10. Chỉnh trong Xưởng video → ⚙ Cài đặt.
                                   # Mỗi việc tốn hạn mức riêng — chạy 3 việc là hết hạn mức nhanh gấp ~3 lần.
   claude_bin: ""                  # đường dẫn lệnh `claude` nếu Xưởng video không tự tìm thấy,
                                   # vd 'C:\Users\ten\.local\bin\claude.exe'. Để trống = tự tìm.

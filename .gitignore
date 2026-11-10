@@ -18,3 +18,9 @@ Thumbs.db
 
 # máy cục bộ — điểm tiếp tục phiên Claude của giao diện Xưởng video
 state/claude_resume.json
+# máy cục bộ — hàng chờ chung của giao diện Xưởng video và phiếu chờ của máy render
+state/job_queue.json
+state/render_slots/
+# máy cục bộ — AI đang chọn (Claude Code / Cursor) và lời giao việc cho Cursor
+state/studio.json
+state/agent_prompts/

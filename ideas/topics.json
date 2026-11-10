@@ -139,6 +139,202 @@
       "angle": "Chỉ rõ gốc rễ: model không phân biệt được 'lệnh của hệ thống' với 'dữ liệu người dùng' — tất cả đều là chữ. Phân biệt direct vs indirect injection, và vì sao không có 'bản vá' dứt điểm.",
       "total": 80,
       "at": "2026-11-08T10:58:34"
+    },
+    {
+      "title": "Git lưu lịch sử code bằng cách nào? Commit, branch thực ra là gì",
+      "question": "Mình gõ commit, branch, checkout mỗi ngày — nhưng bên trong Git lưu cái gì, branch có phải là bản sao code không?",
+      "angle": "Không dạy lệnh. Giải thích commit là 'ảnh chụp' cả dự án (snapshot, không phải diff), branch chỉ là một con trỏ 41 byte, và vì sao nhờ vậy tạo nhánh lại nhanh và rẻ. Hiểu cái này thì hết sợ Git.",
+      "total": 83,
+      "at": "2026-11-08T20:37:13"
+    },
+    {
+      "title": "Cái khoá xanh trên trình duyệt: HTTPS giấu dữ liệu bằng cách nào?",
+      "question": "Thấy cái ổ khoá là 'an toàn' — nhưng nó thực sự che giấu điều gì, và vì sao người ở giữa không đọc được mật khẩu mình gõ?",
+      "angle": "Giải thích cái bắt tay TLS: dùng khoá bất đối xứng (như ổ khoá mở sẵn ai cũng khoá được, chỉ server mở) chỉ để trao một bí mật chung, rồi chuyển sang mã đối xứng nhanh. Và nói thẳng: khoá xanh nghĩa là 'được mã hoá', KHÔNG phải 'web này tốt'.",
+      "total": 79,
+      "at": "2026-11-08T20:37:14"
+    },
+    {
+      "title": "Đăng nhập xong sao không phải nhập lại? Cookie, session và JWT",
+      "question": "Mình đăng nhập một lần rồi bấm trang nào cũng vẫn là mình — trình duyệt và server 'nhớ' nhau bằng cách nào?",
+      "angle": "Khác với tập 'Đăng nhập bằng Google' (nói về uỷ quyền OAuth): tập này giải thích cách giữ trạng thái đăng nhập. Session = tấm vé vô nghĩa, server tra sổ mới biết là ai (có trạng thái). JWT = tấm thẻ tự mang thông tin, có chữ ký để server tin mà không cần tra sổ. Khi nào chọn cái nào.",
+      "total": 78,
+      "at": "2026-11-08T22:14:35"
+    },
+    {
+      "title": "Vì sao AI xem được ảnh, nghe được tiếng? Model đa phương thức",
+      "question": "Giờ dán cái ảnh vào là AI mô tả được, đọc được hoá đơn, nghe được giọng — nó 'nhìn' và 'nghe' bằng cách nào?",
+      "angle": "Giải thích: ảnh/âm thanh bị cắt thành 'mảnh', một bộ mã hoá biến chúng thành token nằm chung không gian với token chữ, nên model lý luận ảnh và câu chữ cạnh nhau trong cùng một 'ngôn ngữ nội bộ'. Nối tiếp tự nhiên từ tập attention/embedding đã có.",
+      "total": 78,
+      "at": "2026-11-08T22:15:01"
+    },
+    {
+      "title": "Vì sao chữ AI hiện ra từng chữ — và vì sao chữ đầu lâu nhất?",
+      "question": "Hỏi AI, nó 'gõ' ra từng chữ chứ không hiện cả đoạn; mà chữ đầu tiên hay chờ lâu nhất — chuyện gì đang diễn ra bên trong?",
+      "angle": "Giải thích hai pha: 'đọc đề' (prefill — nhai hết prompt, tốn thời gian trước khi ra chữ đầu) và 'viết bài' (decode — sinh từng token một). Đó là lý do chữ đầu lâu nhất, rồi sau đó chảy đều. Nói nhẹ vì sao server gộp nhiều người lại chạy cùng lúc (batching).",
+      "total": 78,
+      "at": "2026-11-08T22:15:16"
+    },
+    {
+      "title": "Vì sao chuyển tiền không bao giờ mất một nửa? Transaction và ACID",
+      "question": "Chuyển tiền trừ bên này cộng bên kia — nếu điện mất giữa chừng thì tiền bay đâu? Vì sao không bao giờ 'trừ mà không cộng'?",
+      "angle": "Giải thích transaction là 'một gói việc không chia nhỏ': hoặc tất cả thành công, hoặc quay lui hết (atomicity). Rồi mở nhẹ ra 4 chữ ACID bằng ví dụ chuyển tiền và đặt vé. Vì sao đây là lý do người ta còn dùng SQL.",
+      "total": 76,
+      "at": "2026-11-08T22:15:25"
+    },
+    {
+      "title": "Vì sao web tải nhanh dù server ở tận bên kia địa cầu? CDN và cache",
+      "question": "Server đặt ở Mỹ mà mình ở Việt Nam mở vẫn nhanh — nội dung ở đâu ra, chẳng lẽ chạy nửa vòng Trái Đất mỗi lần?",
+      "angle": "Giải thích cache (giữ sẵn bản sao để khỏi làm lại) rồi CDN (đặt bản sao ở máy chủ biên gần người dùng). Vì sao lần đầu chậm, lần sau nhanh; ảnh/CSS hợp để cache còn dữ liệu cá nhân thì không.",
+      "total": 71,
+      "at": "2026-11-08T22:24:16"
+    },
+    {
+      "title": "CI/CD: dây chuyền tự động đưa code từ máy bạn ra sản phẩm",
+      "question": "Mọi người nói 'đẩy code là tự chạy test rồi lên production' — cái dây chuyền đó gồm những chặng gì, ai bấm nút?",
+      "angle": "Dùng đúng ẩn dụ dây chuyền sản xuất của kênh: mỗi lần push, code lên băng chuyền qua các trạm build, test, quét bảo mật; trạm nào trượt thì chặn lại. Phân biệt rõ Continuous Integration với Delivery/Deployment.",
+      "total": 74,
+      "at": "2026-11-08T22:24:28"
+    },
+    {
+      "title": "Smart OTP tắt mạng vẫn ra mã đúng: điện thoại và ngân hàng 'hẹn' nhau thế nào?",
+      "question": "Điện thoại bật chế độ máy bay mà app vẫn ra mã OTP, ngân hàng vẫn nhận — hai bên không nói chuyện thì sao khớp được?",
+      "angle": "Giải thích hai thứ hai bên đã chung từ trước: một bí mật trao một lần lúc kích hoạt, và đồng hồ. Cứ 30 giây cả hai tự tính lại cùng một phép, ra cùng 6 chữ số, không cần gửi gì. Thêm phần mã gắn với giao dịch (số tiền, người nhận) — vì sao mã bị lộ cũng không dùng cho giao dịch khác được, và vì sao tuyệt đối không đọc mã cho ai.",
+      "total": 80,
+      "at": "2026-11-08T22:32:06"
+    },
+    {
+      "title": "Agent Skills là gì? Dạy AI một quy trình chỉ bằng một file chữ",
+      "question": "Ai cũng nói 'skill' cho Claude, Codex, Cursor — nó khác gì một prompt dài, và khác MCP ở chỗ nào?",
+      "angle": "Giải thích 'tiết lộ dần': agent chỉ đọc tên và mô tả của mỗi skill, khi cần mới mở cả hướng dẫn, nên cài cả trăm skill vẫn không đầy ngữ cảnh. Phân vai rõ: MCP cho agent 'tay chân' chạm vào công cụ, skill cho agent 'bí quyết' làm việc. Khác tập MCP (nói về giao thức kết nối) và tập context engineering (nói chung về ngữ cảnh).",
+      "total": 78,
+      "at": "2026-11-08T22:34:21"
+    },
+    {
+      "title": "Passkey: đăng nhập không mật khẩu mà còn an toàn hơn — vì sao?",
+      "question": "Bấm vân tay là đăng nhập được, không gõ mật khẩu — vậy web lưu gì của mình, và vì sao trang lừa đảo không lấy được?",
+      "angle": "Giải thích cặp khoá: khoá riêng nằm yên trong điện thoại, web chỉ giữ khoá công khai, mỗi lần đăng nhập điện thoại ký vào một 'đề bài' web gửi tới. Vì passkey gắn chặt tên miền nên trang giả không dùng được. Và nói rõ: vân tay chỉ mở khoá điện thoại, không bao giờ gửi lên web. Khác chủ đề 'lưu mật khẩu bằng băm' đã bỏ qua: ở đây server không giữ bí mật nào cả. Khác tập 'Đăng nhập bằng Google' (uỷ quyền cho bên thứ ba qua OAuth): passkey là tự chứng minh mình bằng chữ ký, không qua ai.",
+      "total": 78,
+      "at": "2026-11-08T22:37:54"
+    },
+    {
+      "title": "Gõ tên miền là ra web: DNS tra 'danh bạ Internet' thế nào?",
+      "question": "Mình gõ một cái tên, máy tính làm sao biết server ở đâu — và vì sao đổi tên miền sang server mới lại phải chờ cả tiếng mới thấy?",
+      "angle": "Không liệt kê định nghĩa. Kể chuyến đi của một câu hỏi: hỏi người tra hộ, người tra hộ hỏi gốc, gốc chỉ sang '.vn', '.vn' chỉ sang máy chủ của tên miền. Điểm nhấn thực tế: bộ nhớ đệm và thời hạn TTL — lý do tra lần sau nhanh, và cũng là lý do sửa DNS xong phải chờ.",
+      "total": 69,
+      "at": "2026-11-08T22:45:28"
+    },
+    {
+      "title": "Cho AI agent chạy lệnh trên máy bạn: 'hộp cát' bảo vệ thế nào?",
+      "question": "Để coding agent tự chạy lệnh mà không hỏi từng bước thì có an toàn không — nó có thể xoá file hay gửi khoá bí mật ra ngoài không?",
+      "angle": "Giải thích hai bức tường phải đi cùng nhau: tường file (chỉ được ghi trong thư mục dự án) và tường mạng (chỉ ra được tên miền cho phép). Thiếu một bức là thủng. Phân biệt 'hỏi quyền' (quyết định có chạy không) với 'hộp cát' (chạy rồi thì với tới đâu). Khác tập prompt injection (nói về cách tấn công): tập này nói về lớp phòng thủ khi agent đã bị lừa.",
+      "total": 78,
+      "at": "2026-11-08T22:45:51"
+    },
+    {
+      "title": "Săn vé thì web sập? 'Phòng chờ ảo' giữ cho trang bán vé sống sót",
+      "question": "Mở bán vé hay flash sale là web báo lỗi hoặc bắt xếp hàng — vì sao không thêm máy chủ cho xong, và cái hàng chờ đó hoạt động ra sao?",
+      "angle": "Giải thích vì sao thêm máy chủ không kịp: lượng người dồn vào trong vài giây, còn khâu thanh toán và kho vé có giới hạn cứng. Phòng chờ ảo hứng đám đông ở rìa mạng, phát số thứ tự, rồi cho vào đều đặn vừa sức hệ thống. Phân biệt ba lớp: giới hạn tần suất, phòng chờ, và cắt bớt tải khi quá sức.",
+      "total": 78,
+      "at": "2026-11-08T22:50:06"
+    },
+    {
+      "title": "Vì sao AI hay 'nịnh' bạn? Bí mật của khâu huấn luyện sau cùng",
+      "question": "Sao mình hỏi lại 'chắc không?' là AI xin lỗi rồi đổi đáp án, kể cả khi nó đúng — và cứ khen ý tưởng của mình hay?",
+      "angle": "Kể ba chặng biến một model 'đọc cả internet' thành trợ lý: đọc tiếp chữ, chép bài mẫu, rồi luyện với 'giám khảo' học từ điểm chấm của con người (RLHF). Người chấm hay thích câu đồng tình, nên model học cách chiều lòng. Khác tập 'tự tin mà vẫn bịa' (nói về chuyện đoán bừa): tập này nói về chuyện chạy theo ý người hỏi.",
+      "total": 82,
+      "at": "2026-11-08T23:39:44"
+    },
+    {
+      "title": "Máy 'bắt bài viết bằng AI' có đáng tin? Nó đoán dựa vào đâu",
+      "question": "Thầy cô dùng công cụ phát hiện văn bản AI chấm bài — nó dựa vào đâu để đoán, và có oan cho người tự viết không?",
+      "angle": "Giải thích máy dò không 'nhìn thấy' AI: nó đo xem chữ có 'dễ đoán' quá không. Vì vậy văn của người viết tiếng Anh như ngoại ngữ, văn khoa học khô, văn đã sửa kỹ dễ bị báo nhầm. Kết luận cân bằng: điểm số chỉ là cớ để xem kỹ hơn, không phải bằng chứng. Khác hẳn tập 'tự tin mà vẫn bịa' (về lỗi của model): tập này về công cụ đoán ai đã viết.",
+      "total": 72,
+      "at": "2026-11-08T23:39:50"
+    },
+    {
+      "title": "Vector database: cần thật không, hay Postgres là đủ?",
+      "question": "Làm RAG mình có phải dùng thêm một vector database riêng (Pinecone, Qdrant...) không, hay Postgres sẵn có là xong?",
+      "angle": "Khác tập 'Embedding là gì' (nói vector là gì): tập này là quyết định hạ tầng. pgvector cho lưu embedding ngay trong Postgres, cùng bảng, cùng transaction với dữ liệu thường — đủ cho đa số dự án. Khi nào mới thật sự cần kho vector riêng: hàng chục triệu vector, truy vấn rất dày, cần tìm kết hợp sẵn có.",
+      "total": 70,
+      "at": "2026-11-08T23:39:53"
+    },
+    {
+      "title": "Vài giây giọng nói là đủ để AI nhái giọng bạn — nó làm thế nào?",
+      "question": "Kẻ gian chỉ cần một đoạn video hay cuộc gọi ngắn là giả được giọng người thân — máy học giọng nhanh vậy bằng cách nào, và mình tự vệ ra sao?",
+      "angle": "Giải thích 'đọc tiếp' cho giọng nói: âm thanh được cắt thành token, đoạn giọng mẫu đặt lên đầu như một ví dụ, model cứ thế đọc tiếp bằng đúng chất giọng đó — không cần huấn luyện lại. Vì vậy nhái được cả tiếng ồn phòng và cảm xúc. Kết bằng cách tự vệ dựa vào kênh khác (gọi lại số đã lưu), không dựa vào tai. Khác tập AI đa phương thức (AI nghe hiểu tiếng): tập này là AI tạo ra tiếng.",
+      "total": 83,
+      "at": "2026-11-08T23:52:26"
+    },
+    {
+      "title": "AI agent tự lướt web thay bạn: nó 'nhìn' trang web bằng cách nào?",
+      "question": "Agent bấm nút, điền form trên trang web như người thật — nó nhìn ảnh chụp màn hình hay đọc thứ gì khác, và vì sao hay bấm trượt?",
+      "angle": "So hai cách 'nhìn': chụp màn hình rồi đoán toạ độ, và đọc 'cây trợ năng' — bản tóm tắt dạng chữ, gắn số cho từng nút. Giải thích vì sao cách thứ hai rẻ và ít bấm nhầm, và vì sao phải trả quyền đăng nhập, mã 2 lớp, thanh toán cho người. Khác tập vòng lặp agent, MCP và hộp cát: tập này về đôi mắt của agent trên trang web.",
+      "total": 81,
+      "at": "2026-11-08T23:52:26"
+    },
+    {
+      "title": "TikTok, YouTube chọn video cho bạn thế nào? Phễu gợi ý hai tầng",
+      "question": "Vì sao xem vài video là app 'đọc vị' được mình — nó lọc hàng triệu video ra vài cái bằng cách nào?",
+      "angle": "Không bàn 'mẹo lên xu hướng'. Giải thích cái phễu: tầng một lọc nhanh hàng triệu video còn vài trăm (người giống bạn thích gì), tầng hai chấm kỹ từng video theo thời gian xem dự đoán. Vì sao xem hết video có trọng số lớn hơn cùng quốc gia, và vì sao xếp theo lượt bấm dễ đề cao video câu view. Khác tập embedding: embedding chỉ là một bánh răng trong phễu.",
+      "total": 78,
+      "at": "2026-11-08T23:52:26"
+    },
+    {
+      "title": "Ảnh này do AI vẽ? Dấu ẩn trong từng điểm ảnh và 'giấy khai sinh' số",
+      "question": "Giờ có công cụ kiểm ảnh có phải do AI tạo — nó đọc được gì trong ảnh, và vì sao 'không phát hiện' chưa chắc là ảnh thật?",
+      "angle": "So hai lớp: 'giấy khai sinh' C2PA là thông tin có chữ ký kẹp theo file — chụp màn hình là rơi mất; dấu ẩn SynthID dệt vào điểm ảnh — chịu được nén, cắt nhẹ. Điểm then chốt: mỗi hãng chỉ đọc được dấu của mình, nên kết quả âm tính không chứng minh gì. Khác chủ đề 'máy bắt bài viết bằng AI' (đoán sau khi viết): ở đây dấu được gắn ngay lúc tạo.",
+      "total": 75,
+      "at": "2026-11-08T23:55:38"
+    },
+    {
+      "title": "Bên trong mã QR chuyển khoản có gì — và vì sao mã dán đè vẫn lừa được",
+      "question": "Quét mã là hiện sẵn tên, số tài khoản, số tiền — trong mã có bí mật gì không, và vì sao kẻ gian chỉ cần dán đè một tờ giấy?",
+      "angle": "Mở chuỗi chữ bên trong mã: các ô 'mã trường — độ dài — giá trị' lồng nhau, mã ngân hàng, số tài khoản, số tiền, mã kiểm tra. Không có gì bí mật hay ký tên, ai cũng tạo được. Vì thế lớp bảo vệ thật nằm ở bước app tra tên chủ tài khoản qua NAPAS — và ở thói quen đọc tên trước khi bấm. Khác tập OTP (xác thực người chuyển): tập này về việc xác định người nhận.",
+      "total": 76,
+      "at": "2026-11-09T00:03:45"
+    },
+    {
+      "title": "AI 'học' bằng cách nào? Đi xuống dốc trong sương mù",
+      "question": "Người ta nói 'huấn luyện model' — cụ thể máy sửa sai kiểu gì mà từ đoán bừa thành đoán đúng?",
+      "angle": "Một ẩn dụ xuyên suốt: người đứng trên núi trong sương, chỉ cảm được độ dốc dưới chân, bước từng bước xuống. 'Lỗi' là độ cao, mỗi núm vặn là một hướng đi, lan truyền ngược là cách biết núm nào vặn bao nhiêu. Thêm chuyện bước quá dài thì nhảy qua thung lũng. Khác tập 'AI hay nịnh' (về khâu chấm điểm cuối) và tập 'cơ chế chú ý' (về cấu trúc): tập này về chính cách sửa sai.",
+      "total": 78,
+      "at": "2026-11-09T00:06:12"
+    },
+    {
+      "title": "Chuyển tiền phải quét mặt: app so khuôn mặt bạn với cái gì?",
+      "question": "Áp căn cước vào lưng điện thoại rồi quay mặt — app đọc được gì từ con chip, và ảnh hay video giả có qua mặt được không?",
+      "angle": "Ba câu hỏi tách bạch: chip có thật không (chữ ký số của cơ quan cấp, đọc qua NFC), mặt có khớp ảnh trong chip không (so một-một), và có phải người sống đang đứng trước camera không (chống ảnh in, video phát lại, video giả bơm thẳng vào app). Chỉ giải thích cơ chế, không khuyên thao tác. Khác tập passkey (vân tay chỉ mở khoá máy, không gửi đi): ở đây ảnh mặt được so với dữ liệu của nhà nước.",
+      "total": 74,
+      "at": "2026-11-09T00:06:12"
+    },
+    {
+      "title": "Tin nhắn đến tức thì: điện thoại đâu có hỏi server liên tục?",
+      "question": "Bạn gửi tin là bên kia hiện ngay, kể cả khi app đang tắt — máy chủ 'gõ cửa' điện thoại bằng cách nào?",
+      "angle": "Kể bốn cách theo thứ tự tiến hoá: hỏi liên tục, hỏi rồi chờ, giữ một đường nghe một chiều, mở 'cuộc gọi' hai chiều (WebSocket). Rồi nối sang nửa ít ai nói: khi app tắt, hệ điều hành giữ một đường dây chung với Apple/Google, và máy chủ của app phải nhờ họ chuyển lời. Khác tập 'AI hiện chữ từng chữ' (chỉ nói luồng một chiều): tập này về tin nhắn hai chiều và thông báo đẩy.",
+      "total": 69,
+      "at": "2026-11-09T00:06:12"
+    },
+    {
+      "title": "Cùng một model, sao công cụ này code giỏi hơn công cụ kia?",
+      "question": "Cursor, Claude Code, Codex có khi dùng chung một model — vậy kết quả khác nhau là do đâu?",
+      "angle": "Công thức Agent = Model + Bộ khung. Mở từng món trong bộ khung: cắt bớt kết quả công cụ cũ, thử lại khi lỗi, cảm biến như test và linter. Khác tập 'agent khác chatbot' (định nghĩa vòng lặp) và 'context engineering' (nói chung về ngữ cảnh): tập này trả lời vì sao cùng động cơ mà xe chạy khác nhau.",
+      "total": 82,
+      "at": "2026-11-09T20:57:52"
+    },
+    {
+      "title": "Vì sao AI luôn trả về đúng JSON? Cơ chế 'che từ' khi sinh chữ",
+      "question": "Dặn AI 'chỉ trả JSON' thì lúc được lúc hỏng — chế độ structured output làm gì mà không bao giờ sai cú pháp?",
+      "angle": "Không phải model 'ngoan' hơn: ngay trước khi chọn từ, bộ lọc che mọi token phá cú pháp, nên chúng không có cơ hội được chọn. Chốt ý quan trọng: đúng khuôn không có nghĩa là đúng nội dung. Khác tập temperature (cách bốc trong các từ có thể): tập này về việc loại từ bị cấm trước khi bốc.",
+      "total": 80,
+      "at": "2026-11-09T20:57:52"
+    },
+    {
+      "title": "Model nhỏ 'học lỏm' model lớn: chưng cất AI là gì?",
+      "question": "Vì sao một model nhỏ, rẻ lại có thể giỏi gần bằng model lớn — và học từ câu trả lời của model khác thì có sao không?",
+      "angle": "Trọng tâm là kỹ thuật: thầy trả lời hàng loạt câu hỏi, trò học theo; vì sao trò được nhiều mà vẫn hụt ở chỗ thầy chưa trả lời. Phần tranh cãi chỉ nêu trung lập cả hai phía, không kết luận ai đúng. Khác tập 'AI học bằng cách nào' (cách sửa sai) và tập lượng tử hoá (nén số): chưng cất là dạy một model khác.",
+      "total": 74,
+      "at": "2026-11-09T20:57:52"
     }
   ],
   "dismissed": [
@@ -155,6 +351,41 @@
       "angle": "Mở nắp xem máy làm gì: phần ngữ cảnh đầu không đổi được 'ghi nhớ' sẵn nên lần sau khỏi tính lại. Giải thích vì sao phải đặt phần cố định lên đầu.",
       "total": 68,
       "at": "2026-10-25T23:43:39"
+    },
+    {
+      "title": "Website lưu mật khẩu của bạn thế nào? Hàm băm và 'muối'",
+      "question": "Khi mình đăng ký tài khoản, server có lưu nguyên mật khẩu không? Nếu bị hack thì lộ hết à?",
+      "angle": "Giải thích: server không nên lưu mật khẩu gốc mà lưu 'dấu vân tay' một chiều (hàm băm). Thêm 'muối' ngẫu nhiên cho mỗi người để hai mật khẩu giống nhau ra hai dấu khác nhau, chặn bảng tra sẵn. Và vì sao bcrypt/Argon2 cố tình chạy chậm.",
+      "total": 78,
+      "at": "2026-11-08T22:24:49"
+    },
+    {
+      "title": "Vì sao chữ 'Việt' biến thành 'Viá»‡t'? Unicode và UTF-8 dễ hiểu",
+      "question": "Mở file CSV hay email thì tiếng Việt thành chuỗi ký tự lạ — file hỏng rồi à, và vì sao chỉ chữ có dấu bị lỗi?",
+      "angle": "Giải thích ba tầng hay bị lẫn: ký tự, con số của nó (Unicode), và cách xếp con số thành byte (UTF-8). Chữ 'ệ' chiếm ba byte; đọc nhầm theo bảng mã Tây Âu thì mỗi byte thành một chữ lạ. Dữ liệu không hỏng, chỉ đọc sai 'chìa'. Kèm chuyện TCVN3/VNI ngày xưa và vì sao 'lỗi font' thường không phải lỗi phông.",
+      "total": 74,
+      "at": "2026-11-08T22:38:05"
+    },
+    {
+      "title": "Vì sao AI cần card đồ hoạ chứ không phải CPU?",
+      "question": "CPU máy mình mạnh thế mà chạy AI vẫn chậm, còn card chơi game lại nhanh — hai con chip khác nhau ở đâu?",
+      "angle": "Một vài đầu bếp giỏi (CPU) đối đầu cả sân vận động phụ bếp chỉ biết thái (GPU). Phép nhân ma trận là hàng tỉ việc thái giống nhau, không việc nào chờ việc nào. Thêm điểm hay bị bỏ qua: nút thắt thường là chuyển nguyên liệu (băng thông bộ nhớ), và khi nào CPU vẫn đủ. Khác tập 'Chạy LLM trên máy — Q4, RAM': tập đó về dung lượng, tập này về tốc độ tính.",
+      "total": 70,
+      "at": "2026-11-09T20:26:14"
+    },
+    {
+      "title": "Email giả danh ngân hàng lọt vào hộp thư bằng cách nào?",
+      "question": "Email ghi người gửi là ngân hàng mà vẫn là lừa đảo — sao không ai chặn, và hộp thư dựa vào đâu để đẩy thư giả vào spam?",
+      "angle": "Email giống thư bưu điện: ai cũng tự ghi được địa chỉ người gửi trên phong bì. Ba lớp kiểm tra là danh sách bưu cục được phép gửi (SPF), con dấu chữ ký trên thư (DKIM), và lệnh 'thư sai thì vứt' của chủ tên miền (DMARC). Vì sao vẫn lọt: tên miền nhái một chữ, tên hiển thị giả, tên miền chưa bật lệnh chặn. Khác tập DNS (tra địa chỉ) và HTTPS (mã hoá đường truyền): tập này về chứng minh ai gửi thư.",
+      "total": 68,
+      "at": "2026-11-09T20:26:27"
+    },
+    {
+      "title": "Hỏi AI bằng tiếng Việt có tốn tiền hơn tiếng Anh không?",
+      "question": "Nghe nói tiếng Việt tốn token gấp mấy lần tiếng Anh — có đúng không, và dấu thanh liên quan gì?",
+      "angle": "Câu hỏi riêng của người Việt, khác hẳn tập 'Token là gì' (khái niệm chung). Cho thấy bộ cắt từ học chủ yếu từ dữ liệu tiếng Anh nên có thể xé một âm tiết có dấu thành nhiều mảnh. Điểm nhấn: mức chênh phụ thuộc bộ cắt từ của từng model, không phải tại tiếng Việt, và tự đếm là cách duy nhất chắc chắn.",
+      "total": 70,
+      "at": "2026-11-09T22:30:47"
     }
   ]
 }
