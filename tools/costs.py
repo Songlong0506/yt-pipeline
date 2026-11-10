@@ -143,6 +143,28 @@ def summarize(entries: list[dict], month: str | None = None) -> dict:
     }
 
 
+def year_summary(entries: list[dict], year: str) -> dict:
+    """12 tháng của một năm ('YYYY'): tổng tiền, số việc và tiền theo loại việc của từng tháng."""
+    months = [{"month": f"{year}-{m:02d}", "cost_usd": 0.0, "runs": 0, "by_kind": {}} for m in range(1, 13)]
+    for e in entries:
+        at = str(e.get("at", ""))
+        if not at.startswith(year + "-") or e.get("kind", "local") == "local":
+            continue
+        try:
+            b = months[int(at[5:7]) - 1]
+        except (ValueError, IndexError):
+            continue
+        c = float(e.get("cost_usd") or 0)
+        b["cost_usd"] += c
+        b["runs"] += 1
+        b["by_kind"][e.get("kind")] = b["by_kind"].get(e.get("kind"), 0) + c
+    for b in months:
+        b["cost_usd"] = round(b["cost_usd"], 4)
+        b["by_kind"] = {k: round(v, 4) for k, v in b["by_kind"].items()}
+    return {"year": year, "months": months, "total": round(sum(b["cost_usd"] for b in months), 4),
+            "runs": sum(b["runs"] for b in months)}
+
+
 def episode_cost(entries: list[dict], name: str) -> dict:
     return summarize(entries)["episodes"].get(name) or {"cost_usd": 0.0, "runs": 0, "seconds": 0, "tokens": 0, "by_kind": {}}
 
