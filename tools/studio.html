@@ -203,10 +203,6 @@ input:read-only, textarea:read-only { background: var(--panel2); }
 .pub-warn { color: var(--bad); margin: 0 0 8px; }
 .pub-desc { white-space: pre-wrap; font-size: 12px; max-height: 220px; overflow: auto; }
 .modal.wide .card { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 40px); overflow: auto; }
-.handoff ol { padding-left: 20px; margin: 0 0 10px; } .handoff li { margin-bottom: 12px; }
-.handoff .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
-.handoff textarea { width: 100%; min-height: 160px; font: 12.5px/1.5 "JBM", Consolas, monospace; }
-.handoff details textarea { min-height: 120px; margin-top: 6px; }
 .toast { position: fixed; right: 18px; top: 60px; z-index: 20; display: flex; flex-direction: column; gap: 8px; }
 .toast div { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--acc2); border-radius: 8px;
   padding: 9px 14px; box-shadow: 0 6px 24px rgba(0,0,0,.15); max-width: 380px; }
@@ -548,7 +544,7 @@ function renderWelcome() {
     h("h1", {}, "Chào bạn 👋"),
     h("p", { class: "sub" }, "Chưa có tập nào — bắt đầu từ đây. Quy trình mỗi tập:"),
     h("ol", {},
-      h("li", {}, h("b", {}, "Chọn chủ đề"), " — vào ", h("b", {}, "💡 Ý tưởng chủ đề"), ", bấm đề xuất: Claude đưa ra 10 chủ đề có chấm điểm, bạn chọn 1 để viết nháp. Muốn làm trên claude.ai (web, điện thoại) thì bấm ", h("b", {}, "📋 Làm trên claude.ai"), ": chép prompt, dán kết quả về."),
+      h("li", {}, h("b", {}, "Chọn chủ đề"), " — vào ", h("b", {}, "💡 Ý tưởng chủ đề"), ", bấm đề xuất: Claude đưa ra 10 chủ đề có chấm điểm, bạn chọn 1 để viết nháp."),
       h("li", {}, h("b", {}, "Viết nháp"), " — chọn chủ đề ở bước trên (tick nhiều chủ đề để viết song song); Claude nghiên cứu nguồn rồi viết kịch bản nháp."),
       h("li", {}, h("b", {}, "Bạn duyệt"), " — đọc, sửa lời đọc, xem phần ", h("b", {}, "★ Góc nhìn thực tế"), " (Claude viết sẵn, bạn thay bằng trải nghiệm thật nếu có), rồi bấm ", h("b", {}, "Duyệt"), "."),
       h("li", {}, h("b", {}, "Dựng video"), " — bấm ", h("b", {}, "✦ Claude dựng video"), " (giọng đọc → cảnh hoạt hình → tự soát → render + Shorts + thumbnail)."),
@@ -1119,9 +1115,7 @@ function renderIdeas() {
         "Sẽ không đề xuất lại ", h("b", {}, IDEAS.used), " chủ đề đã làm, đã chọn hoặc đã bỏ qua.",
         avgCost("ideas") ? " Mỗi lần trung bình tốn " + money(avgCost("ideas")) + "." : "")),
     hint,
-    h("button", { class: "btn claude", disabled: !!whyIdeas, title: whyIdeas, onclick: () => runClaude("claude_ideas", { hint: hint.value }) }, "✦ Đề xuất 10 chủ đề"),
-    h("button", { class: "btn", title: "Chép prompt sang claude.ai (web/điện thoại), rồi dán kết quả về đây",
-      onclick: () => handoffDialog("ideas", { hint: hint.value }) }, "📋 Làm trên claude.ai"));
+    h("button", { class: "btn claude", disabled: !!whyIdeas, title: whyIdeas, onclick: () => runClaude("claude_ideas", { hint: hint.value }) }, "✦ Đề xuất 10 chủ đề"));
 
   const weights = Object.values(crit).map((c) => c.label + " " + c.weight + "%").join(" · ");
   const card = (t, i) => {
@@ -1137,8 +1131,6 @@ function renderIdeas() {
         h("input", { type: "checkbox", checked: PICKED.has(t.id), onchange: (e) => { e.target.checked ? PICKED.add(t.id) : PICKED.delete(t.id); renderIdeas(); } }),
         "Chọn nhiều"),
       h("button", { class: "btn claude", disabled: !!whyPick, title: whyPick, onclick: () => pickTopics([t]) }, "✦ Chọn chủ đề này — viết nháp"),
-      h("button", { class: "btn sm", title: "Viết nháp trên claude.ai rồi dán kịch bản về đây",
-        onclick: () => handoffDialog("script", { topic: t.id, title: t.title }) }, "📋 Viết trên claude.ai"),
       h("button", { class: "btn ghost sm", onclick: () => dismissTopic(t) }, "Bỏ qua, đừng đề xuất lại")];
     return h("div", { class: "card topic" + (PICKED.has(t.id) ? " picked" : "") },
       h("div", {}, h("div", { class: "ring", style: `--v:${t.total};--c:${scoreColor(t.total)}`, title: "Điểm tổng /100" }, h("b", {}, t.total)),
@@ -1385,49 +1377,6 @@ function modal(title, kids, okLabel, onOk, cls = "") {
         h("button", { class: "btn primary", onclick: async () => { if ((await onOk()) !== false) close(); } }, okLabel))));
   document.body.append(m);
   const first = m.querySelector("input,select"); first && first.focus();
-}
-
-// ------------------------------------------------------------------ làm trên claude.ai rồi nhập về (tools/handoff.py)
-async function handoffDialog(kind, o = {}) {
-  const isIdeas = kind === "ideas";
-  let prompt = "";
-  try {
-    const q = new URLSearchParams({ kind, hint: o.hint || "", topic: o.topic || "" });
-    prompt = (await api("/api/handoff/prompt?" + q)).prompt;
-  } catch (e) { return toast(e.message, true); }
-  const full = h("textarea", { readonly: true }, prompt);
-  const reply = h("textarea", { id: "hoReply", placeholder: "Dán toàn bộ câu trả lời của Claude vào đây (có khối ```json là được)…" });
-  const copied = h("span", { class: "sub" });
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(prompt); }
-    catch { full.closest("details").open = true; full.select(); document.execCommand("copy"); }
-    copied.textContent = "✓ Đã chép (" + Math.round(prompt.length / 1000) + " nghìn ký tự)";
-  };
-  modal(isIdeas ? "📋 Đề xuất chủ đề trên claude.ai" : "📋 Viết nháp kịch bản trên claude.ai" + (o.title ? ": " + o.title : ""), [
-    h("div", { class: "handoff" },
-      h("p", { class: "sub" }, "Dùng khi muốn làm trên web/điện thoại hoặc chat qua lại để chỉnh trước. ",
-        "Prompt đã gồm hướng dẫn, thông tin kênh và danh sách chủ đề không được lặp lại. Kết quả nhập vào luôn là nháp."),
-      h("ol", {},
-        h("li", {}, h("b", {}, "Chép prompt"), h("div", { class: "row" }, h("button", { class: "btn primary", onclick: copy }, "📋 Chép prompt"), copied),
-          h("details", {}, h("summary", { class: "sub" }, "Xem prompt"), full)),
-        h("li", {}, h("b", {}, "Dán vào "), h("a", { href: "https://claude.ai/new", target: "_blank", rel: "noopener" }, "claude.ai"),
-          " — bật ", h("b", {}, "Tìm kiếm web"), " (hoặc Research). Chat thêm để sửa nếu muốn, miễn cuối cùng Claude trả một khối JSON."),
-        h("li", {}, h("b", {}, "Dán câu trả lời cuối cùng"), " rồi bấm Nhập.", reply)))],
-    "Nhập", async () => {
-      try {
-        const r = await api("/api/handoff/import", { kind, text: reply.value, topic: o.topic || "" });
-        if (isIdeas) {
-          toast("✓ Đã nhập " + r.topics + " chủ đề");
-          r.warnings.forEach((w) => toast("⚠ " + w, true));
-          await showIdeas();
-        } else {
-          SHOWN = null; LOG_GEN++; renderJobBar(); openLog(true);
-          $("#logBody").replaceChildren(); appendLog(("Nhập kịch bản: " + r.dir + "\n" + r.check + "\n✓ Đã tạo episodes/" + r.dir + "/ (status = Nháp)").split("\n"));
-          toast(r.check_code === 1 ? "Đã nhập, nhưng kiểm tra còn lỗi — xem nhật ký rồi sửa trong tab Kịch bản" : "✓ Đã nhập kịch bản nháp", r.check_code === 1);
-          await loadIdeas(); await loadEpisodes(); select(r.dir);
-        }
-      } catch (e) { toast(e.message, true); return false; }
-    }, "wide");
 }
 
 // ------------------------------------------------------------------ việc nền (nhiều việc chạy song song)
