@@ -5,8 +5,7 @@
 
 Làm được: xem danh sách tập, sửa kịch bản, duyệt, chạy check/voice/render/thumb/snap, xem video + ảnh,
 xem thử cảnh (như serve.py), nhờ Claude đề xuất chủ đề có chấm điểm rồi chọn một chủ đề để viết nháp,
-nhờ Claude Code viết nháp / dựng video / sửa theo yêu cầu (hoặc chép prompt sang claude.ai rồi dán kết quả về —
-xem handoff.py), xem chi phí của từng việc (sổ state/costs.jsonl).
+nhờ Claude Code viết nháp / dựng video / sửa theo yêu cầu, xem chi phí của từng việc (sổ state/costs.jsonl).
 Nhiều việc Claude chạy song song được (vd viết nháp vài chủ đề cùng lúc) — xem conflict() và
 channel.yaml → studio.claude_parallel; lệnh thường (render, giọng…) vẫn chạy từng cái một.
 Việc của Claude bị ngắt (hết giới hạn phiên, lỗi, bấm Dừng) được ghi vào state/claude_resume.json để bấm
@@ -41,7 +40,6 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import costs
 import export_script
-import handoff
 import ideas
 import tiktok
 import upload
@@ -888,12 +886,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                                        "used": len(ideas.used_topics()),
                                        "criteria": {k: {"weight": w, "label": lb, "help": hp}
                                                     for k, (w, lb, hp) in ideas.CRITERIA.items()}})
-            if path == "/api/handoff/prompt":
-                q = {k: v[0] for k, v in parse_qs(u.query).items()}
-                hint = " ".join(q.get("hint", "").split())[:300]
-                text = handoff.ideas_prompt(int(q.get("n") or 10), hint) if q.get("kind") == "ideas" \
-                    else handoff.script_prompt(q.get("topic", ""), hint)
-                return self.send_json({"prompt": text})
             if path == "/api/costs":
                 entries = costs.load()
                 q = parse_qs(u.query)
@@ -985,12 +977,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     if parts[2] == "restore":
                         ideas.restore(str(data.get("kind")), str(data.get("at")), data.get("title"))
                         return self.send_json({"ok": True})
-            if parts[:2] == ["api", "handoff"] and len(parts) == 3 and parts[2] == "import":
-                if any(j.action.startswith("claude_") for j in running_jobs()):
-                    raise ValueError("Claude đang chạy việc — đợi xong rồi hãy nhập")
-                if data.get("kind") == "ideas":
-                    return self.send_json(handoff.import_ideas(str(data.get("text", ""))))
-                return self.send_json(handoff.import_script(str(data.get("text", "")), str(data.get("topic") or "")))
             if parts == ["api", "run"]:
                 job = start_job(str(data.get("action")), data.get("episode") or None, data.get("opts") or {})
                 return self.send_json(job.info())
