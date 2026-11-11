@@ -335,6 +335,27 @@
       "angle": "Trọng tâm là kỹ thuật: thầy trả lời hàng loạt câu hỏi, trò học theo; vì sao trò được nhiều mà vẫn hụt ở chỗ thầy chưa trả lời. Phần tranh cãi chỉ nêu trung lập cả hai phía, không kết luận ai đúng. Khác tập 'AI học bằng cách nào' (cách sửa sai) và tập lượng tử hoá (nén số): chưng cất là dạy một model khác.",
       "total": 74,
       "at": "2026-11-09T20:57:52"
+    },
+    {
+      "title": "Mạng lag, bấm thanh toán hai lần: vì sao không bị trừ tiền hai lần?",
+      "question": "App quay mãi, mình bấm lại lần nữa — hệ thống làm sao biết đó vẫn là một giao dịch?",
+      "angle": "Bắt đầu từ tình huống oái oăm: tiền đã trừ xong nhưng tin báo lạc trên đường về. Giải pháp là 'số phiếu' cho mỗi yêu cầu: gặp phiếu cũ thì trả lại kết quả cũ, không làm lại. Và cái bẫy hai yêu cầu đến cùng lúc. Khác tập ACID (một giao dịch không bị chia đôi): tập này về một yêu cầu bị gửi trùng.",
+      "total": 75,
+      "at": "2026-11-11T19:36:45"
+    },
+    {
+      "title": "Đứt cáp quang biển: vì sao mạng chậm đi chứ không mất hẳn?",
+      "question": "Cứ nghe đứt cáp là vào web nước ngoài chậm, nhưng mạng vẫn chạy — dữ liệu đi đường nào, sao sửa lâu thế?",
+      "angle": "Không đọc tin, mà giải thích: Internet Việt Nam thực chất đi qua vài sợi cáp dưới biển; khi đứt, nhà mạng dồn lưu lượng sang tuyến còn lại và đường đất liền nên giống tắc đường chứ không phải cấm đường. Vì sao nội dung có sẵn ở Việt Nam vẫn nhanh. Khác tập CDN (bản sao gần người dùng) và DNS: tập này về đường truyền vật lý.",
+      "total": 83,
+      "at": "2026-11-11T20:36:44"
+    },
+    {
+      "title": "Mở hộp đen thật sự: người ta nhìn vào bên trong AI bằng cách nào?",
+      "question": "Ai cũng nói AI là hộp đen — vậy có cách nào xem model đang 'nghĩ' gì khi trả lời không?",
+      "angle": "Đúng tên kênh. Giải thích vì sao một nơ-ron trộn nhiều ý, cách tách ra thành 'đặc trưng' rõ nghĩa, rồi vẽ đồ thị xem đặc trưng nào dẫn tới câu trả lời. Nói thẳng giới hạn: đồ thị mô tả một model thay thế, chỉ là giả thuyết về model thật. Khác tập 'cơ chế chú ý' (kiến trúc model): tập này về cách soi vào model đã học xong.",
+      "total": 80,
+      "at": "2026-11-11T20:36:50"
     }
   ],
   "dismissed": [

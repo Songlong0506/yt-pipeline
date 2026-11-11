@@ -69,7 +69,7 @@
         }
       ],
       "total": 83,
-      "state": "new",
+      "state": "chosen",
       "similar_to": null,
       "id": "t02"
     },
@@ -173,7 +173,7 @@
         }
       ],
       "total": 80,
-      "state": "new",
+      "state": "chosen",
       "similar_to": null,
       "id": "t05"
     },
@@ -245,7 +245,7 @@
         }
       ],
       "total": 75,
-      "state": "new",
+      "state": "chosen",
       "similar_to": null,
       "id": "t07"
     },

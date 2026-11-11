@@ -104,6 +104,7 @@ def body_for(title, desc, tags, channel, publish_at: datetime | None) -> dict:
 # ===================================================================== YouTube API
 def youtube():
     try:
+        from google.auth.exceptions import RefreshError
         from google.auth.transport.requests import Request
         from google.oauth2.credentials import Credentials
         from google_auth_oauthlib.flow import InstalledAppFlow
@@ -117,8 +118,15 @@ def youtube():
         creds = Credentials.from_authorized_user_file(str(token), SCOPES)
     if not creds or not creds.valid:
         if creds and creds.expired and creds.refresh_token:
-            creds.refresh(Request())
-        else:
+            try:
+                creds.refresh(Request())
+            except RefreshError as e:
+                # Refresh token hết hạn/bị thu hồi (app OAuth ở chế độ Testing: Google huỷ sau 7 ngày)
+                print(f"⚠ Token YouTube không dùng được nữa ({e.args[0] if e.args else e}). "
+                      "Xoá token cũ — trình duyệt sẽ mở để đăng nhập lại.", flush=True)
+                token.unlink(missing_ok=True)
+                creds = None
+        if not creds or not creds.valid:
             if not secret.exists():
                 die(f"Thiếu {secret}. Tạo OAuth client (Desktop app) trong Google Cloud Console rồi tải JSON về đặt vào đây.")
             flow = InstalledAppFlow.from_client_secrets_file(str(secret), SCOPES)
