@@ -89,13 +89,6 @@ vẫn giữ hàng chờ (`state/job_queue.json`), mở lại là chạy tiếp. 
 reset, lệnh máy vẫn chạy; tập dựng video bị trả về nháp thì tự rời hàng chờ. Đăng YouTube và TikTok không xếp hàng được:
 xác nhận của bạn chỉ có giá trị lúc bấm.
 
-**📋 Làm trên claude.ai**: đề xuất chủ đề và viết nháp kịch bản cũng làm được trên claude.ai (web, điện thoại),
-không cần Claude Code chạy trên máy. Trong mục 💡 Ý tưởng bấm **📋 Làm trên claude.ai** (hoặc **📋 Viết trên claude.ai**
-ở từng chủ đề): chép prompt → dán vào claude.ai, bật Tìm kiếm web, chat thêm để chỉnh nếu muốn → dán câu trả lời cuối
-về → **Nhập**. Prompt dựng từ chính các skill nên luôn khớp quy tắc. Khi nhập, app kiểm tra JSON, bắt buộc có nguồn,
-cảnh góc nhìn thực tế và ghi chú, luôn để status = Nháp, rồi chạy `check.py`. Trong terminal: `python tools/handoff.py`.
-Việc làm trên claude.ai không ghi vào sổ chi phí. Dựng video thì vẫn phải làm bằng Claude Code (cần render và tự soát ảnh).
-
 ## 2. Thử ngay với tập mẫu
 
 ```powershell

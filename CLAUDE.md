@@ -226,7 +226,6 @@ Mã thoát 2 của `snap.py` nghĩa là có cảnh báo bố cục — đọc t�
 | `python tools/tiktok.py <tập> --dry-run` · `status` | (chỉ trong `/publish-tiktok`, hoặc khi được nhờ) xem kế hoạch / hàng đợi đăng TikTok |
 | `python tools/notify.py "…"` | báo chủ kênh qua Telegram (nếu đã cấu hình) |
 | `python tools/costs.py [--month YYYY-MM]` · `import <log.json>` | sổ chi phí các tác vụ (Studio tự ghi) |
-| `python tools/handoff.py prompt ideas\|script` · `import ideas\|script <file>` | làm trên claude.ai: tạo prompt · nhập kết quả (luôn là nháp) |
 
 `<tập>` có thể là đường dẫn hoặc một phần tên thư mục, ví dụ `rag-90s`.
 Khi nào phải chạy lại `voice.py`: mỗi khi sửa `narration`/`hook` (render sẽ báo nếu quên).
