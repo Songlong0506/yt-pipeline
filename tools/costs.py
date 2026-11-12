@@ -28,10 +28,11 @@ KINDS = {
     "script": "Viết kịch bản",
     "video": "Dựng video",
     "ask": "Sửa theo yêu cầu",
+    "eval": "Đánh giá model",
     "local": "Lệnh trên máy",
 }
 ACTION_KIND = {"claude_ideas": "ideas", "claude_draft": "script", "claude_pick": "script",
-               "claude_make": "video", "claude_ask": "ask"}
+               "claude_make": "video", "claude_ask": "ask", "claude_eval": "eval", "claude_judge": "eval"}
 
 
 def kind_of(action: str) -> str:

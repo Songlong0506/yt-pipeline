@@ -1,13 +1,14 @@
 ---
 name: make-video
 description: Dựng video hoàn chỉnh từ một kịch bản ĐÃ DUYỆT trong episodes/ — tạo giọng đọc, viết các cảnh hoạt hình HTML, tự soát từng khung hình, render video dài 16:9 + Shorts 9:16, làm thumbnail. Dùng khi chủ kênh nói "làm video", "dựng tập…", "/make-video <tập>".
-argument-hint: "<tập> [preview]"
+argument-hint: "<tập> [preview] [review-model=<opus|sonnet|haiku|fable>]"
 ---
 
 # Dựng video
 
 Tập cần làm: `$0` (đường dẫn hoặc một phần tên thư mục trong `episodes/`). Có chữ `preview` trong `$ARGUMENTS`
-→ chỉ render bản xem nhanh (`--preview`) và dừng trước bước thumbnail.
+→ chỉ render bản xem nhanh (`--preview`) và dừng trước bước thumbnail. Có `review-model=<dòng model>` (Xưởng video thêm
+theo ⚙ Cài đặt → model cho "Rà soát hình ảnh") → subagent rà soát ở bước 3b chạy bằng dòng model đó.
 
 Đọc `CLAUDE.md` mục 3–4 trước khi bắt đầu. Tạo task list cho các bước dưới đây và cập nhật khi xong từng bước.
 
@@ -60,7 +61,8 @@ Rồi `python tools/snap.py <tập> --hook <id>` cho từng Short.
 
 ## Bước 3b — Rà soát độc lập (bắt buộc, trước khi render)
 Người viết cảnh dễ "thấy cái mình định vẽ". Giao việc soát cho một **subagent mới** (Agent tool, kiểu
-`general-purpose`) để có con mắt không bị ảnh hưởng bởi quá trình viết:
+`general-purpose`; có `review-model=<x>` trong `$ARGUMENTS` thì truyền thêm `model: "<x>"` cho Agent tool, cả ở các vòng
+rà lại) để có con mắt không bị ảnh hưởng bởi quá trình viết:
 
 > Đọc `.claude/skills/review-video/SKILL.md` và làm theo cho tập `<tập>` ở chế độ **chỉ-xem**.
 > Xem kỹ từng ảnh, giả định có lỗi cho tới khi tự mắt thấy không có. Trả về nội dung `review-findings.md`.
