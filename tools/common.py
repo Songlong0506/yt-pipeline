@@ -67,7 +67,7 @@ DEFAULTS = {
     "upload": {"category_id": "28", "default_language": "vi", "made_for_kids": False,
                "contains_synthetic_media": False, "playlist_id": "", "hashtags": [], "description_footer": ""},
     "costs": {"usd_to_vnd": 0, "budget_month_usd": 0},
-    "studio": {"claude_parallel": 3, "claude_bin": "", "cursor_bin": ""},
+    "studio": {"claude_parallel": 3, "claude_bin": "", "cursor_bin": "", "eval_dir": ""},
 }
 
 
@@ -203,7 +203,9 @@ def write_json(path: Path, data) -> None:
 # ------------------------------------------------------------------ máy render: mỗi lúc một tập
 # Khoá của hệ điều hành giữ an toàn (tự nhả khi tiến trình chết, kể cả bị taskkill). Phiếu trong state/render_slots/ chỉ để
 # biết thứ tự chờ và hiện lên Bảng việc của Xưởng video.
-RENDER_SLOTS = STATE / "render_slots"
+# Bản sao repo của trang 🧪 Đánh giá (tools/evals.py) có thư mục state/ riêng: Xưởng video đặt YTP_RENDER_SLOTS để chúng vẫn xếp
+# hàng chung máy render với repo thật, và YTP_RENDER_TAG để phiếu của chúng không trùng tên tập thật.
+RENDER_SLOTS = Path(os.environ["YTP_RENDER_SLOTS"]) if os.environ.get("YTP_RENDER_SLOTS") else STATE / "render_slots"
 RENDER_ALIVE = 20       # giây không thấy nhịp tim thì coi tiến trình đã chết
 RENDER_KEEP = 900       # giữ chỗ của lệnh vừa bị ngắt: AI hết timeout rồi chạy lại đúng lệnh thì không mất lượt
 _render_lock = None     # file khoá phải mở suốt đời tiến trình
@@ -244,6 +246,7 @@ def _try_lock(f) -> bool:
 def take_render_slot(episode: str, mode: str) -> None:
     """Chờ tới lượt render rồi giữ chỗ tới khi tiến trình kết thúc — nhiều phiên AI dựng video không render chồng nhau."""
     global _render_lock, _render_slot
+    episode = os.environ.get("YTP_RENDER_TAG", "") + episode
     RENDER_SLOTS.mkdir(parents=True, exist_ok=True)
     path = RENDER_SLOTS / f"{episode}.json"
     queued = time.time()

@@ -44,6 +44,7 @@ from datetime import datetime, timedelta
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import costs
+import evals
 import export_script
 import ideas
 import tiktok
@@ -388,6 +389,10 @@ class Job:
         self.base_label, self.action_resumed = label, False
         self.engine = "claude"                  # AI chạy việc này: claude (Claude Code) | cursor (Cursor CLI)
         self.make: MakeProgress | None = None   # tiến độ, chỉ việc "dựng video" mới có
+        self.cwd: Path | None = None            # thư mục chạy (None = repo); việc của lượt đánh giá chạy trong bản sao
+        self.model = ""                         # model đã chọn cho việc này ("" = mặc định của Claude Code)
+        self.eval: dict | None = None           # {"id": lượt đánh giá, "role": A | B | metrics | judge0 | judge1}
+        self.result_text = ""                   # câu trả lời cuối của AI (sự kiện result) — bài làm/kết quả chấm
 
     @property
     def ai(self) -> str:
@@ -400,7 +405,7 @@ class Job:
         return {"id": self.id, "label": self.label, "episode": self.episode, "action": self.action, "code": self.code,
                 "running": self.code is None, "lines": [] if n0 is None else self.lines[n0:], "n": len(self.lines),
                 "elapsed": round(time.time() - self.started), "cost": self.meter.info() if self.meter else None,
-                "resume_key": self.rkey, "created": self.created,
+                "resume_key": self.rkey, "created": self.created, "eval": self.eval, "model": self.model,
                 "progress": self.make.info() if self.make and self.code is None else None}
 
     def note_paths(self, ev: dict) -> None:
@@ -429,7 +434,10 @@ class Job:
                       "cost_usd": (None if m.cost is None else round(m.cost, 4)) if m else 0.0,
                       "tokens": m.tokens if m else {}, "models": m.models if m else {}, "turns": m.turns if m else 0,
                       "seconds": round(time.time() - self.started), "code": code, "source": "studio",
-                      "session": m.session if m else "", **({"engine": self.engine} if m else {})})
+                      "session": m.session if m else "", **({"engine": self.engine} if m else {}),
+                      **({"model_set": self.model} if self.model else {}),
+                      **({"eval": self.eval["id"], "role": self.eval["role"], "task": eval_task(self.eval["id"])}
+                         if self.eval else {})})
 
 
 JOBS: dict[int, Job] = {}
@@ -438,6 +446,7 @@ IDEAS_LOCK = threading.Lock()       # ideas/suggestions.json + topics.json: đ�
 COST_LOCK = threading.Lock()        # state/costs.jsonl: nhiều việc xong cùng lúc
 EP_PATH_RE = re.compile(r"episodes[/\\]+([A-Za-z0-9][\w.-]*)")
 CREATES = ("claude_draft", "claude_pick")       # việc Claude tạo tập mới
+EVAL_ACTIONS = ("claude_eval", "claude_judge")  # việc AI của trang 🧪 Đánh giá (chạy trong bản sao repo, xem tools/evals.py)
 PLANNERS = ("claude_draft", "claude_ideas")     # việc Claude tự chọn/đề xuất chủ đề
 EP_BUSY = "Tập này đang có việc chạy — đợi xong hoặc bấm Dừng"
 
@@ -459,7 +468,9 @@ def claude_parallel() -> int:
 def settings_state() -> dict:
     c = costs.settings()
     return {"claude_parallel": claude_parallel(), "parallel_max": PARALLEL_MAX,
-            "usd_to_vnd": c["usd_to_vnd"], "budget_month_usd": c["budget_month_usd"]}
+            "usd_to_vnd": c["usd_to_vnd"], "budget_month_usd": c["budget_month_usd"],
+            "models": task_models(), "model_tasks": MODEL_TASKS, "model_choices": model_choices(),
+            "review_aliases": list(evals.ALIASES), "engine": engine_choice()["engine"]}
 
 
 def save_settings(data: dict) -> dict:
@@ -472,6 +483,8 @@ def save_settings(data: dict) -> dict:
         if not lo <= v <= hi:
             raise ValueError(f"{k}: phải trong khoảng {lo:g}–{hi:g}")
         return int(v) if as_int or v.is_integer() else v
+    if isinstance(data.get("models"), dict):
+        set_task_models(data["models"])
     if "claude_parallel" in data:
         set_channel_value("studio", "claude_parallel", num("claude_parallel", 1, PARALLEL_MAX, True))
     if "usd_to_vnd" in data:
@@ -524,10 +537,15 @@ def jobs_info() -> list[dict]:
     return [j.info(None) for j in sorted(keep, key=lambda j: j.id)]
 
 
-def child_env(engine: str | None = None) -> dict:
+def child_env(engine: str | None = None, ev: dict | None = None) -> dict:
     env = dict(os.environ)
     if engine:      # tiến trình AI: upload.py / tiktok.py từ chối đăng thật (common.refuse_if_agent)
         env[AGENT_ENV] = engine
+    if ev:          # việc của lượt đánh giá: bản sao có state/ riêng nhưng vẫn xếp hàng chung máy render; không gửi Telegram
+        env["YTP_RENDER_SLOTS"] = str(STATE / "render_slots")
+        env["YTP_RENDER_TAG"] = render_tag(ev)
+        for k in [k for k in env if k.startswith("TELEGRAM_")]:
+            env.pop(k)
     # để Claude (và mọi lệnh con) gọi `python` là đúng Python của .venv đang chạy giao diện
     env["PATH"] = str(Path(PY).parent) + os.pathsep + env.get("PATH", "")
     env["PYTHONIOENCODING"] = "utf-8"
@@ -551,6 +569,9 @@ def tool_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str]]:
 
     if action == "doctor":
         return "Kiểm tra môi trường", t("doctor.py")
+    if action == "eval_metrics":
+        eid = str(opts.get("eval") or "")
+        return eval_label(action, opts), t("evals.py", "metrics", evals.eval_dir(eid).name)
     if action == "check":
         return "Kiểm tra kịch bản", t("check.py", need())
     if action == "voice":
@@ -619,7 +640,7 @@ def tool_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str]]:
 ENGINE_FILE = STATE / "studio.json"         # lựa chọn trên giao diện (công tắc "AI" trên thanh đầu trang)
 AI_NAME = {"claude": "Claude", "cursor": "Cursor"}
 PROMPT_DIR = STATE / "agent_prompts"        # lời giao việc cho Cursor (ghi ra file để khỏi vướng trích dẫn của cmd.exe)
-MODEL_RE = re.compile(r"^[\w.:/\-]{1,80}$")
+MODEL_RE = re.compile(r"^[\w.:/\-\[\]]{1,80}$")
 CURSOR_PREAMBLE = """# Việc giao từ Xưởng video (chạy không có người)
 
 Bạn là Cursor Agent, được giao việc từ giao diện Xưởng video của repo này. Không có ai trả lời câu hỏi — tự chọn
@@ -644,12 +665,63 @@ def engine_choice() -> dict:
             "cursor_model": str(s.get("cursor_model") or "")}
 
 
+# Model cho từng việc AI (⚙ Cài đặt). Chỉ áp dụng khi AI là Claude Code — Cursor dùng ô model riêng trên thanh đầu trang.
+# review-video là subagent bên trong /make-video: công cụ Agent của Claude Code chỉ nhận tên dòng model (opus/sonnet/…).
+MODEL_TASKS = {"suggest-topics": "Đề xuất chủ đề", "draft-scripts": "Viết kịch bản", "make-video": "Dựng video",
+               "review-video": "Rà soát hình ảnh (subagent trong Dựng video)"}
+TASK_OF = {"claude_ideas": "suggest-topics", "claude_draft": "draft-scripts", "claude_pick": "draft-scripts",
+           "claude_make": "make-video"}
+KNOWN_MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2", "claude-opus-5",
+                "claude-sonnet-5", "claude-opus-4-8", "opus", "sonnet", "haiku", "fable"]
+
+
+def task_models() -> dict:
+    raw = (read_json(ENGINE_FILE, None) or {}).get("models") or {}
+    return {k: str(raw.get(k) or "") for k in MODEL_TASKS}
+
+
+def model_for(action: str) -> str:
+    return task_models().get(TASK_OF.get(action, ""), "")
+
+
+def model_choices() -> list[str]:
+    """Gợi ý cho ô chọn model: các model đã biết + model từng chạy trong sổ chi phí."""
+    seen = list(KNOWN_MODELS)
+    try:
+        for e in costs.load()[-400:]:
+            for m in (e.get("models") or {}):
+                if m not in seen and MODEL_RE.match(m) and "haiku-4-5" not in m:
+                    seen.append(m)
+    except (OSError, ValueError):
+        pass
+    return seen
+
+
+def set_task_models(data: dict) -> dict:
+    s = read_json(ENGINE_FILE, None) or {}
+    cur = task_models()
+    for k, v in (data or {}).items():
+        if k not in MODEL_TASKS:
+            continue
+        v = str(v or "").strip()
+        if v and not MODEL_RE.match(v):
+            raise ValueError(f"{MODEL_TASKS[k]}: tên model không hợp lệ (chỉ chữ, số, . - _ : / [ ])")
+        if k == "review-video" and v:
+            v = evals.alias_of(v) or ""
+            if not v:
+                raise ValueError("Rà soát hình ảnh: chọn một dòng model — opus, sonnet, haiku hoặc fable")
+        cur[k] = v
+    s["models"] = cur
+    write_json(ENGINE_FILE, s)
+    return cur
+
+
 def engine_state() -> dict:
     return {**engine_choice(), "has": {"claude": bool(claude_bin()), "cursor": bool(cursor_bin())}}
 
 
 def set_engine(data: dict) -> dict:
-    s = engine_choice()
+    s = {**(read_json(ENGINE_FILE, None) or {}), **engine_choice()}     # giữ cả model của từng việc
     if "engine" in data:
         if data["engine"] not in AI_NAME:
             raise ValueError("AI không hỗ trợ: " + str(data["engine"]))
@@ -776,9 +848,50 @@ def cursor_skill_prompt(skill: str, args: str) -> str:
             f"phần tham số ở trên, `$0` là `{first}`.\n")
 
 
-def agent_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str], str | None, str]:
-    """(nhãn, lệnh, lời nhắn qua stdin, engine) cho một việc AI — chạy bằng AI đang chọn trên giao diện."""
-    if action == "claude_resume":           # tiếp tục phiên bằng đúng AI đã chạy nó (không đổi theo công tắc)
+def judge_base() -> list[str]:
+    """Giám khảo chỉ được đọc: không sửa file, không chạy lệnh, không tra web, không gọi subagent."""
+    exe = claude_bin()
+    if not exe:
+        raise ValueError(CLAUDE_MISSING)
+    return [exe, "--disallowedTools", "ScheduleWakeup", "Bash", "PowerShell", "Edit", "Write", "MultiEdit", "NotebookEdit",
+            "WebFetch", "WebSearch", "Agent", "Task", "-p", "--output-format", "stream-json", "--verbose"]
+
+
+def eval_label(action: str, opts: dict) -> str:
+    ev = evals.load(str(opts.get("eval") or ""))
+    what = evals.TASKS[ev["task"]]["label"]
+    if action == "claude_eval":
+        return f"🧪 {what} · bài {opts.get('side')}"
+    if action == "claude_judge":
+        return f"🧪 {what} · chấm lượt {int(opts.get('pass', 0)) + 1}"
+    return f"🧪 {what} · đo tự động"
+
+
+def eval_cmd(action: str, opts: dict) -> tuple[str, list[str], str | None, str, dict]:
+    """Việc của một lượt đánh giá: luôn chạy bằng Claude Code, trong thư mục của lượt đó (không phải repo thật)."""
+    ev = evals.load(str(opts.get("eval") or ""))
+    if ev.get("status") not in evals.ACTIVE:
+        raise ValueError("Lượt đánh giá này đã dừng hoặc đã xong")
+    label = eval_label(action, opts)
+    if action == "claude_eval":
+        side = str(opts.get("side"))
+        if side not in evals.SIDES:
+            raise ValueError("Bài không hợp lệ")
+        text, argv = evals.contestant_prompt(ev, side)
+        cmd = claude_base() + ["--model", ev["models"][side]]
+        extra = {"cwd": evals.side_dir(ev, side), "model": ev["models"][side], "eval": {"id": ev["id"], "role": side}}
+        return label, cmd + [text] if argv else cmd, None if argv else text, "claude", extra
+    p = int(opts.get("pass", 0))
+    if not 0 <= p < len(ev["judging"]):
+        raise ValueError("Lượt chấm không hợp lệ")
+    extra = {"cwd": evals.eval_dir(ev["id"]), "model": ev["judge"], "eval": {"id": ev["id"], "role": f"judge{p}"}}
+    return label, judge_base() + ["--model", ev["judge"]], evals.judge_prompt(ev, ev["judging"][p]["order"]), "claude", extra
+
+
+def agent_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str], str | None, str, dict]:
+    """(nhãn, lệnh, lời nhắn qua stdin, engine, thêm) cho một việc AI — chạy bằng AI đang chọn trên giao diện.
+    thêm = {"cwd": thư mục chạy (mặc định repo), "model": model đã chọn, "eval": việc này thuộc lượt đánh giá nào}."""
+    if action == "claude_resume":           # tiếp tục phiên bằng đúng AI, model và thư mục đã chạy nó (không đổi theo công tắc)
         e = resume_entry(str(opts.get("key", "")))
         engine = e.get("engine") if e.get("engine") in AI_NAME else "claude"
         why = f"hết giới hạn phiên {AI_NAME[engine]}" if e.get("limit") else "bị dừng giữa chừng"
@@ -786,19 +899,31 @@ def agent_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str], 
                   "Trước khi đi tiếp, kiểm tra lại bước cuối cùng có thể chưa hoàn tất (vd file vừa viết nhưng chưa soát, "
                   "lệnh chưa chạy xong). Vẫn không có người trả lời câu hỏi — tự chọn phương án hợp lý và nói rõ ở cuối.")
         label = "↻ Tiếp tục: " + e["label"]
+        extra = {"cwd": Path(e["cwd"]) if e.get("cwd") else None, "model": e.get("model") or "", "eval": e.get("eval")}
+        if extra["eval"] and eval_task(extra["eval"]["id"], active=True) is None:
+            raise ValueError("Lượt đánh giá của phiên này đã dừng hoặc đã xong")
+        if extra["cwd"] and not extra["cwd"].is_dir():
+            raise ValueError("Thư mục của phiên này không còn (lượt đánh giá đã bị xoá?)")
         if engine == "cursor":
-            return label, cursor_cmd(prompt, e["session_id"]), None, engine
-        return label, claude_base() + ["--resume", e["session_id"]], prompt, engine
+            return label, cursor_cmd(prompt, e["session_id"]), None, engine, extra
+        model = ["--model", extra["model"]] if extra["model"] else []
+        return label, claude_base() + model + ["--resume", e["session_id"]], prompt, engine, extra
+    if action in EVAL_ACTIONS:
+        return eval_cmd(action, opts)
     engine = engine_choice()["engine"]
     rest, skill, text, argv = ai_task(action, ep, opts)
     label = AI_NAME[engine] + rest
     if engine == "cursor":
-        return label, cursor_cmd(cursor_skill_prompt(skill, text) if skill else text), None, engine
-    base = claude_base()
+        return label, cursor_cmd(cursor_skill_prompt(skill, text) if skill else text), None, engine, {}
+    model = model_for(action)
+    base = claude_base() + (["--model", model] if model else [])
+    extra = {"model": model}
     if not skill:
-        return label, base, text, engine
+        return label, base, text, engine, extra
+    if action == "claude_make" and task_models()["review-video"]:
+        text += " review-model=" + task_models()["review-video"]
     line = f"/{skill} {text}".strip()
-    return (label, base + [line], None, engine) if argv else (label, base, line, engine)
+    return (label, base + [line], None, engine, extra) if argv else (label, base, line, engine, extra)
 
 
 def cost_line(m: costs.Meter, seconds: float) -> str:
@@ -879,6 +1004,8 @@ def resume_key(episode: str | None, action: str, opts: dict | None = None) -> st
     key = f"{episode or ''}|{action}"       # mỗi tập × mỗi loại việc một điểm tiếp tục
     if action == "claude_pick":             # viết nháp nhiều chủ đề song song → mỗi chủ đề một điểm
         key += "|" + sha1(str(((opts or {}).get("topic") or {}).get("title", "")))[:10]
+    if action in EVAL_ACTIONS:              # mỗi bài / lượt chấm của mỗi lượt đánh giá một điểm
+        key += f"|{(opts or {}).get('eval')}|{eval_role(action, opts or {})}"
     return key
 
 
@@ -886,6 +1013,8 @@ def record_claude_end(job: Job, code: int) -> None:
     """Xong trọn vẹn → xoá điểm tiếp tục của việc này; bị ngắt mà có mã phiên → lưu để tiếp tục."""
     key = job.rkey
     ok = code == 0 and not job.error and not job.stopped
+    if job.eval and (job.eval["role"].startswith("judge") or eval_task(job.eval["id"], active=True) is None):
+        ok = True       # lượt chấm lỗi thì chấm lại từ đầu; lượt đánh giá đã dừng/xoá thì không còn gì để tiếp tục
     if ok or not job.session_id:
         if ok:
             update_resume(lambda s: s["entries"].pop(key, None))
@@ -895,7 +1024,7 @@ def record_claude_end(job: Job, code: int) -> None:
     reset = limit_reset_at(err) if limit else None
     tries = job.tries + 1 if job.action_resumed else 0
     entry = {"session_id": job.session_id, "label": job.base_label, "action": job.action, "episode": job.episode,
-             "engine": job.engine,
+             "engine": job.engine, "model": job.model or None, "cwd": str(job.cwd) if job.cwd else None, "eval": job.eval,
              "ended": time.time(), "error": err[:400], "limit": limit, "reset_at": reset,
              # chỉ tự tiếp tục khi biết chắc giờ reset hạn mức; lỗi khác hoặc tự bấm Dừng → chờ bạn bấm
              "resume_at": reset + RESUME_DELAY if reset and tries < MAX_AUTO_TRIES and not job.stopped else None,
@@ -1010,10 +1139,13 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
         ep_dir(ep)
     is_claude = action.startswith("claude_")       # mọi việc AI (Claude Code hoặc Cursor) — tên action giữ nguyên
     engine = None
+    extra: dict = {}
     if is_claude:
-        label, cmd, stdin_text, engine = agent_cmd(action, ep, opts)
+        label, cmd, stdin_text, engine, extra = agent_cmd(action, ep, opts)
     else:
         (label, cmd), stdin_text = tool_cmd(action, ep, opts), None
+        if action == "eval_metrics":
+            extra = {"eval": {"id": str(opts.get("eval")), "role": "metrics"}}
     resumed = resume_entry(str(opts.get("key", ""))) if action == "claude_resume" else None
     real = resumed["action"] if resumed else action     # giữ action gốc để giao diện xử lý kết quả như lần chạy đầu
     with LOCK:
@@ -1030,17 +1162,26 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
         JOBS[job.id] = job
     job.action_resumed = bool(resumed)
     job.engine = engine or "claude"
+    job.cwd, job.model, job.eval = extra.get("cwd"), extra.get("model") or "", extra.get("eval")
     if real == "claude_make":
         job.make = MakeProgress(Episode(ep_dir(ep)), resumed.get("progress") if resumed else None)
+    elif real == "claude_eval" and job.eval and eval_task(job.eval["id"]) == "make-video":
+        name = evals.load(job.eval["id"])["input"]["episode"]
+        job.make = MakeProgress(Episode(job.cwd / "episodes" / name), resumed.get("progress") if resumed else None)
+        job.make.episode = render_tag(job.eval) + name      # để tìm đúng phiếu render của bản sao này
     if resumed:
         job.base_label, job.tries = resumed["label"], resumed.get("tries", 0)
     job.add("$ " + " ".join(Path(c).name if i < 2 else c for i, c in enumerate(cmd)))
+    if job.eval:
+        if job.cwd:
+            job.add(f"▸ Chạy trong bản sao: {job.cwd}")
+        eval_job_started(job)
 
     def work() -> None:
         code = -1
         try:
             job.proc = subprocess.Popen(
-                cmd, cwd=str(ROOT), env=child_env(engine), text=True, encoding="utf-8", errors="replace",
+                cmd, cwd=str(job.cwd or ROOT), env=child_env(engine, job.eval), text=True, encoding="utf-8", errors="replace",
                 stdin=subprocess.PIPE if stdin_text else subprocess.DEVNULL,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=1,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
@@ -1058,6 +1199,8 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
                         job.session_id = ev.get("session_id") or job.session_id
                         if ev.get("type") == "result" and ev.get("is_error"):
                             job.error = str(ev.get("result") or ev.get("subtype"))
+                        if ev.get("type") == "result" and isinstance(ev.get("result"), str):
+                            job.result_text = ev["result"]
                         for l in describe_event(ev, job.ai):
                             job.add(l)
                         if ev.get("type") == "result" and job.meter.cost is not None:
@@ -1091,6 +1234,11 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
                 record_claude_end(job, code)
             except Exception as e:  # noqa: BLE001
                 job.add(f"⚠ Không lưu được điểm tiếp tục: {e}")
+        if job.eval:
+            try:
+                eval_job_ended(job, code)
+            except Exception as e:  # noqa: BLE001
+                job.add(f"⚠ Không cập nhật được lượt đánh giá: {e}")
         job.add(f"— kết thúc (mã {code}) sau {round(time.time() - job.started)}s")
         job.code = code     # đặt sau cùng: giao diện thấy xong thì sổ chi phí và điểm tiếp tục đã ghi xong
 
@@ -1231,7 +1379,9 @@ def queue_run(action: str, ep: str | None, opts: dict) -> dict:
         d = ep_dir(ep)
         if action == "claude_make" and read_json(d / "script.json", {}).get("status") != "approved":
             raise ValueError("Chỉ xếp hàng được tập đã duyệt")
-    if action.startswith("claude_"):        # kiểm tra đầu vào ngay, đừng để tới lượt mới báo lỗi
+    if action in EVAL_ACTIONS or action == "eval_metrics":
+        label = eval_label(action, opts)
+    elif action.startswith("claude_"):      # kiểm tra đầu vào ngay, đừng để tới lượt mới báo lỗi
         label = AI_NAME[engine_choice()["engine"]] + ai_task(action, ep, opts)[0]
     else:
         label = tool_cmd(action, ep, opts)[0]
@@ -1275,6 +1425,366 @@ def queue_loop() -> None:
                 drain_queue()
         except Exception as e:  # noqa: BLE001 — luồng nền không được chết
             print("hàng chờ:", e, flush=True)
+        try:
+            eval_tick()
+        except Exception as e:  # noqa: BLE001
+            print("đánh giá:", e, flush=True)
+
+
+# ------------------------------------------------------------------ 🧪 đánh giá model (dữ liệu và bản sao: tools/evals.py)
+# Mỗi lượt: bài A + bài B (song song, như việc AI thường) → đo tự động (làn lệnh máy) → 2 lượt chấm (thứ tự đảo) → kết quả.
+# eval_tick() (chạy cùng vòng hàng chờ) đẩy lượt sang bước sau và xếp việc vào hàng chờ chung; khi một việc bắt đầu/kết thúc,
+# eval_job_started/eval_job_ended ghi trạng thái vào eval.json. Thứ tự khoá: QUEUE_LOCK → EVAL_LOCK → LOCK.
+EVAL_LOCK = threading.Lock()
+TICK_LOCK = threading.Lock()
+DONE_STATES = ("done", "failed", "stopped")
+
+
+def render_tag(evinfo: dict) -> str:
+    return f"eval-{evinfo['id']}-{evinfo['role']}--"
+
+
+def eval_task(eid: str, active: bool = False) -> str | None:
+    """Việc của lượt đánh giá (None nếu không còn lượt này, hoặc active=True mà lượt đã dừng/xong)."""
+    try:
+        ev = evals.load(eid)
+    except (ValueError, OSError):
+        return None
+    return None if active and ev.get("status") not in evals.ACTIVE else ev["task"]
+
+
+def eval_role(action: str, opts: dict) -> str:
+    if action == "claude_eval":
+        return str(opts.get("side"))
+    if action == "claude_judge":
+        return f"judge{int(opts.get('pass', 0))}"
+    return "metrics"
+
+
+def role_job(eid: str, role: str) -> tuple[str, dict]:
+    if role in evals.SIDES:
+        return "claude_eval", {"eval": eid, "side": role}
+    if role == "metrics":
+        return "eval_metrics", {"eval": eid}
+    return "claude_judge", {"eval": eid, "pass": int(role[5:])}
+
+
+def eval_slot(ev: dict, role: str) -> dict:
+    """Phần trong eval.json ứng với một việc: bài A/B, đo tự động, hoặc một lượt chấm."""
+    if role in evals.SIDES:
+        return ev["sides"][role]
+    if role == "metrics":
+        return ev["metrics"]
+    return ev["judging"][int(role[5:])]
+
+
+def eval_roles(ev: dict) -> list[str]:
+    st = ev.get("status")
+    if st == "running":
+        return list(evals.SIDES)
+    if st == "metrics":
+        return ["metrics"]
+    if st == "judging":
+        return [f"judge{i}" for i in range(len(ev["judging"]))]
+    return []
+
+
+def eval_update(eid: str, fn) -> dict:
+    with EVAL_LOCK:
+        ev = evals.load(eid)
+        fn(ev)
+        evals.save(ev)
+        return ev
+
+
+def eval_job_started(job: Job) -> None:
+    def fn(ev: dict) -> None:
+        slot = eval_slot(ev, job.eval["role"])
+        slot.update(state="running", job=job.id, rkey=job.rkey, error=None)
+        slot.setdefault("started", time.time())
+    eval_update(job.eval["id"], fn)
+
+
+def eval_job_ended(job: Job, code: int) -> None:
+    role, m = job.eval["role"], job.meter
+    ok = code == 0 and not job.error and not job.stopped
+    resumable = job.rkey in resume_state()["entries"]
+
+    def fn(ev: dict) -> None:
+        slot = eval_slot(ev, role)
+        if m:
+            slot["cost"] = round(float(slot.get("cost") or 0) + float(m.cost or 0), 4)
+            slot["turns"] = int(slot.get("turns") or 0) + m.turns
+            slot["tokens"] = int(slot.get("tokens") or 0) + sum(m.tokens.values())
+        slot["seconds"] = round(float(slot.get("seconds") or 0) + time.time() - job.started)
+        why = job.error or ("Bạn đã bấm Dừng" if job.stopped else f"thoát với mã {code}")
+        if role in evals.SIDES:
+            if job.result_text:
+                (evals.eval_dir(ev["id"]) / f"report-{role}.md").write_text(job.result_text, encoding="utf-8")
+            if ok:
+                slot.update(state="done", error=None)
+            elif ev.get("status") == "stopped":
+                slot["state"] = "stopped"
+            elif resumable:     # hết hạn mức / bấm Dừng: chờ "Tiếp tục phiên" (tự động hoặc bấm ở 📊 Bảng việc)
+                slot.update(state="interrupted", error=why)
+            else:
+                slot.update(state="failed", error=why)
+        elif role == "metrics":
+            data = read_json(evals.eval_dir(ev["id"]) / "metrics.json")
+            if code == 0 and data:
+                slot.update(data)
+                slot.update(state="done", error=None)
+            else:
+                slot.update(state="stopped" if ev.get("status") == "stopped" else "failed", error=why)
+        else:
+            slot["raw"] = job.result_text[-8000:]
+            if ok:
+                try:
+                    slot.update(state="done", result=evals.parse_verdict(job.result_text, ev["task"]), error=None)
+                except (ValueError, TypeError, KeyError, AttributeError) as e:
+                    slot.update(state="failed", error=f"Không đọc được kết quả chấm: {e}")
+            else:
+                slot.update(state="stopped" if ev.get("status") == "stopped" else "failed", error=why)
+    eval_update(job.eval["id"], fn)
+
+
+def eval_alive(eid: str, role: str) -> bool:
+    """Việc của (lượt, vai) đang chạy hoặc đang trong hàng chờ."""
+    with LOCK:
+        if any(j.eval and j.eval["id"] == eid and j.eval["role"] == role for j in running_jobs()):
+            return True
+    return any((i.get("opts") or {}).get("eval") == eid and eval_role(i["action"], i.get("opts") or {}) == role
+               for i in queue_items() if i["action"] in EVAL_ACTIONS or i["action"] == "eval_metrics")
+
+
+def eval_tick() -> None:
+    """Đẩy các lượt đánh giá đang chạy sang bước kế tiếp và xếp việc của bước đó vào hàng chờ chung."""
+    with TICK_LOCK:
+        todo: list[tuple[str, str]] = []
+        entries = resume_state()["entries"]
+        for ev0 in evals.list_all():
+            if ev0.get("status") not in evals.ACTIVE:
+                continue
+
+            def step(ev: dict) -> None:
+                if ev.get("status") not in evals.ACTIVE:
+                    return
+                roles = eval_roles(ev)
+                for role in roles:
+                    slot = eval_slot(ev, role)
+                    st = slot.get("state")
+                    if st == "pending":
+                        slot["state"] = "queued"
+                        todo.append((ev["id"], role))
+                    elif st in ("queued", "running") and not eval_alive(ev["id"], role):
+                        # Xưởng video đã tắt giữa chừng, hoặc chủ kênh gỡ việc khỏi hàng chờ
+                        if slot.get("rkey") in entries:
+                            slot["state"] = "interrupted"
+                        else:
+                            slot.update(state="failed", error="Việc không còn chạy (Xưởng video đã tắt, hoặc bị gỡ khỏi hàng chờ)")
+                    elif st == "interrupted" and slot.get("rkey") not in entries and not eval_alive(ev["id"], role):
+                        slot.update(state="failed", error="Phiên dở đã bị bỏ")
+                states = [eval_slot(ev, r).get("state") for r in roles]
+                if not all(x in DONE_STATES for x in states):
+                    return
+                if ev["status"] == "running":
+                    if "done" in states:
+                        ev["status"] = "metrics"
+                    else:
+                        ev.update(status="failed", error="Không bài nào làm xong — xem nhật ký từng bài ở 📊 Bảng việc")
+                elif ev["status"] == "metrics":
+                    ev["status"] = "judging"
+                else:
+                    ev["verdict"] = evals.combine(ev)
+                    ev.update(status="done", finished=time.time(),
+                              error=None if ev["verdict"] else "Cả hai lượt chấm đều lỗi — bấm Chấm lại")
+                step(ev)        # bước mới: xếp việc của nó luôn
+
+            try:
+                eval_update(ev0["id"], step)
+            except (ValueError, OSError) as e:
+                print("đánh giá:", ev0.get("id"), e, flush=True)
+        for eid, role in todo:
+            action, opts = role_job(eid, role)
+            try:
+                queue_run(action, None, opts)
+            except ValueError as e:
+                if "đã ở trong hàng chờ" in str(e):
+                    continue
+                eval_update(eid, lambda ev, r=role, msg=str(e): eval_slot(ev, r).update(state="failed", error=msg))
+
+
+def eval_kick() -> None:
+    threading.Thread(target=lambda: (time.sleep(0.2), eval_tick()), daemon=True).start()
+
+
+def eval_new(data: dict) -> dict:
+    if data.get("confirm") is not True:
+        raise ValueError("Tick xác nhận chi phí trước khi bắt đầu")
+    if not claude_bin():
+        raise ValueError(CLAUDE_MISSING)
+    for m in (data.get("model1"), data.get("model2"), data.get("judge")):
+        if m and not MODEL_RE.match(str(m)):
+            raise ValueError(f"Tên model không hợp lệ: {m}")
+    ev = evals.create(str(data.get("task") or ""), data.get("input") or {}, str(data.get("model1") or ""),
+                      str(data.get("model2") or ""), str(data.get("judge") or ""))
+    eval_kick()
+    return evals.summary(ev)
+
+
+def eval_stop(eid: str) -> None:
+    ev = eval_update(eid, lambda ev: ev.update(status="stopped") if ev.get("status") in evals.ACTIVE else None)
+    if ev.get("status") != "stopped":
+        raise ValueError("Lượt này không còn chạy")
+    with QUEUE_LOCK:
+        items = queue_items()
+        write_json(QUEUE_FILE, {"items": [i for i in items if (i.get("opts") or {}).get("eval") != eid]})
+    for j in running_jobs():
+        if j.eval and j.eval["id"] == eid:
+            stop_job(j)
+    update_resume(lambda s: [s["entries"].pop(k) for k, e in list(s["entries"].items())
+                             if (e.get("eval") or {}).get("id") == eid])
+
+    def fn(ev: dict) -> None:
+        for slot in [*ev["sides"].values(), ev["metrics"], *ev["judging"]]:
+            if slot.get("state") not in DONE_STATES:
+                slot["state"] = "stopped"
+    eval_update(eid, fn)
+
+
+def eval_rejudge(eid: str, judge: str = "") -> None:
+    judge = judge.strip()
+    if judge and not MODEL_RE.match(judge):
+        raise ValueError("Tên model giám khảo không hợp lệ")
+
+    def fn(ev: dict) -> None:
+        if ev.get("status") in evals.ACTIVE:
+            raise ValueError("Lượt này đang chạy")
+        if not any(ev["sides"][s].get("state") == "done" for s in evals.SIDES):
+            raise ValueError("Chưa có bài nào làm xong để chấm")
+        ev.setdefault("old_judging", []).append({"judge": ev["judge"], "judging": ev["judging"], "verdict": ev.get("verdict"),
+                                                 "at": time.time()})
+        if judge:
+            ev["judge"] = judge
+        ev["judging"] = [{"order": ["A", "B"], "state": "pending"}, {"order": ["B", "A"], "state": "pending"}]
+        ev.update(verdict=None, status="judging", error=None)
+    eval_update(eid, fn)
+    eval_kick()
+
+
+def eval_vote(eid: str, data: dict) -> None:
+    w = str(data.get("winner") or "")
+    if w not in ("A", "B", "tie", ""):
+        raise ValueError("Chọn bài A, bài B hoặc hoà")
+
+    def fn(ev: dict) -> None:
+        if ev.get("status") in evals.ACTIVE:
+            raise ValueError("Đợi hai bài làm xong rồi hãy chọn")
+        ev["owner"] = {"winner": w, "note": str(data.get("note") or "")[:2000], "at": time.time()} if w else None
+    eval_update(eid, fn)
+
+
+def eval_delete(eid: str) -> None:
+    ev = evals.load(eid)
+    if ev.get("status") in evals.ACTIVE:
+        raise ValueError("Lượt này đang chạy — bấm Dừng trước")
+    update_resume(lambda s: [s["entries"].pop(k) for k, e in list(s["entries"].items())
+                             if (e.get("eval") or {}).get("id") == eid])
+    with EVAL_LOCK:
+        evals.remove(eid)
+
+
+def eval_detail(eid: str) -> dict:
+    ev = evals.load(eid)
+    out = {**ev, "summary": evals.summary(ev), "label": evals.TASKS[ev["task"]]["label"],
+           "input_text": evals.input_text(ev), "dir": str(evals.eval_dir(eid)),
+           "criteria": [{"key": k, "label": lb, "help": hp, "weight": w} for k, lb, hp, w in evals.CRITERIA[ev["task"]]],
+           "files": {s: evals.file_list(ev, s) for s in evals.SIDES},
+           "outputs": {s: evals.side_summary(ev, s) for s in evals.SIDES}}
+    for p in out["judging"]:
+        p.pop("raw", None) if p.get("state") == "done" else None
+    return out
+
+
+def main_model(e: dict) -> str:
+    ms = e.get("models") or {}
+    return max(ms, key=ms.get) if ms else ""
+
+
+def norm_model(m: str) -> str:
+    return re.sub(r"\[.*?\]$|-\d{8}$", "", (m or "").lower().strip())
+
+
+def eval_estimate(task: str, models: list[str], judge: str) -> dict:
+    """Ước tính chi phí + thời gian một lượt, từ sổ chi phí (việc thật cùng loại + các lượt đánh giá trước)."""
+    if task not in evals.TASKS:
+        raise ValueError("Chọn việc cần đánh giá")
+    entries = costs.load()
+    prior = {"suggest-topics": ("claude_ideas",), "draft-scripts": ("claude_pick",), "make-video": ("claude_make",)}.get(task, ())
+    runs: list[tuple[str, float, float]] = []       # (model, USD, giây) của một lần làm trọn việc
+    if task == "make-video":        # dựng video hay bị ngắt rồi tiếp tục → cộng theo tập
+        per: dict[str, list] = {}
+        for e in entries:
+            if e.get("action") in prior and e.get("cost_usd") and e.get("episodes"):
+                b = per.setdefault(e["episodes"][0], [{}, 0.0, 0.0])
+                for k, v in (e.get("models") or {}).items():
+                    b[0][k] = b[0].get(k, 0) + v
+                b[1] += float(e["cost_usd"])
+                b[2] += float(e.get("seconds") or 0)
+        runs += [(max(ms, key=ms.get) if ms else "", c, sec) for ms, c, sec in per.values()]
+    else:
+        runs += [(main_model(e), float(e["cost_usd"]), float(e.get("seconds") or 0)) for e in entries
+                 if e.get("action") in prior and e.get("cost_usd")]
+    sides: dict[tuple, list] = {}
+    for e in entries:       # các lượt đánh giá trước (cộng cả lần tiếp tục phiên)
+        if e.get("kind") == "eval" and e.get("task") == task and e.get("cost_usd"):
+            sides.setdefault((e.get("eval"), e.get("role")), [e.get("model_set") or main_model(e), 0.0, 0.0])
+            b = sides[(e.get("eval"), e.get("role"))]
+            b[1] += float(e["cost_usd"])
+            b[2] += float(e.get("seconds") or 0)
+    runs += [(m, c, sec) for (eid, role), (m, c, sec) in sides.items() if role in evals.SIDES]
+    judged = [(m, c, sec) for (eid, role), (m, c, sec) in sides.items() if str(role).startswith("judge")]
+
+    def guess(model: str, pool: list, fallback: tuple[float, float], unit: str) -> dict:
+        want = norm_model(model)
+        alias = model.lower() in evals.ALIASES
+        mine = [r for r in pool if (evals.alias_of(r[0]) == model.lower() if alias else norm_model(r[0]) == want)]
+        if mine:
+            return {"usd": round(sum(r[1] for r in mine) / len(mine), 2), "min": round(sum(r[2] for r in mine) / len(mine) / 60),
+                    "basis": f"trung bình {len(mine)} {unit} bằng chính model này"}
+        if pool:
+            usd = sum(r[1] for r in pool) / len(pool)
+            ref = max({r[0] for r in pool}, key=lambda m: sum(1 for r in pool if r[0] == m))
+            p_new, p_ref = evals.price_of(model), evals.price_of(ref)
+            scaled = bool(p_new and p_ref)
+            return {"usd": round(usd * (p_new / p_ref if scaled else 1), 2), "min": round(sum(r[2] for r in pool) / len(pool) / 60),
+                    "basis": (f"quy đổi theo giá từ {len(pool)} {unit} (chủ yếu {ref})" if scaled
+                              else f"trung bình {len(pool)} {unit} của model khác")}
+        p = evals.price_of(model)
+        return {"usd": round(fallback[0] * (p / 20 if p else 1), 2), "min": fallback[1], "basis": "ước đoán (chưa có lần chạy nào để so)"}
+
+    g, gm = evals.GUESS[task], evals.GUESS_MIN[task]
+    side_est = [{"model": m, **guess(m, runs, (g[0], gm[0]), "lần chạy")} for m in models if m]
+    j = {"model": judge, **guess(judge, judged, (g[1], gm[1]), "lượt chấm")} if judge else None
+    total = sum(x["usd"] for x in side_est) + (2 * j["usd"] if j else 0)
+    minutes = max([x["min"] for x in side_est] or [0]) + (j["min"] if j else 0) + (10 if task == "make-video" else 2)
+    return {"sides": side_est, "judge": j, "passes": 2, "total": round(total, 2), "minutes": minutes}
+
+
+def evals_state() -> dict:
+    evs = evals.list_all()
+    with IDEAS_LOCK:
+        try:
+            topics = [t for t in (ideas.load_suggestions().get("topics") or []) if (t.get("state") or "new") == "new"]
+        except (ValueError, OSError):
+            topics = []
+    return {"evals": [evals.summary(e) for e in evs], "board": evals.leaderboard(evs), "root": str(evals.root()),
+            "tasks": {k: {**v, "criteria": [{"key": c, "label": lb, "help": hp, "weight": w} for c, lb, hp, w in evals.CRITERIA[k]]}
+                      for k, v in evals.TASKS.items()},
+            "models": model_choices(), "task_models": task_models(),
+            "eligible": {t: evals.eligible(t) for t in ("make-video", "review-video")},
+            "topics": [{k: t.get(k) for k in ("id", "title", "question", "angle", "visual", "insight_hint", "sources", "total")}
+                       for t in topics]}
 
 
 def tiktok_waiting() -> list[dict]:
@@ -1321,6 +1831,30 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
+
+    EVAL_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif",
+                  ".mp4": "video/mp4", ".webm": "video/webm"}
+
+    def send_eval_file(self, path: str) -> None:
+        """File trong thư mục một lượt đánh giá (ảnh, video, báo cáo). Chữ (kể cả HTML do AI viết) trả về dạng văn bản
+        thuần — không chạy trong trang Xưởng video."""
+        _, _, _, eid, rest = path.split("/", 4)
+        base = evals.eval_dir(eid).resolve()
+        f = (base / rest).resolve()
+        if base not in f.parents or not f.is_file():
+            return self.send_json({"error": "Không có file này"}, 404)
+        ctype = self.EVAL_TYPES.get(f.suffix.lower(), "text/plain; charset=utf-8")
+        if ctype.startswith("video/") and self.send_range(f):
+            return
+        body = f.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        try:
+            self.wfile.write(body)
+        except (ConnectionResetError, BrokenPipeError, ConnectionAbortedError):
+            pass
 
     def end_headers(self) -> None:
         if not self.path.startswith("/api/"):
@@ -1387,6 +1921,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                                        "engine": engine_state(), "queue": queue_info()})
             if path == "/api/settings":
                 return self.send_json(settings_state())
+            if path == "/api/evals":
+                return self.send_json(evals_state())
+            if path == "/api/evals/estimate":
+                q = {k: v[0] for k, v in parse_qs(u.query).items()}
+                return self.send_json(eval_estimate(q.get("task", ""), [q.get("m1", ""), q.get("m2", "")], q.get("judge", "")))
+            if path.startswith("/api/evalfile/"):
+                return self.send_eval_file(path)
+            if path.startswith("/api/eval/"):
+                return self.send_json(eval_detail(path.split("/")[3]))
             if path == "/api/engine/models":
                 return self.send_json({"models": cursor_models()})
             if path == "/api/jobs":
@@ -1503,6 +2046,23 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if parts == ["api", "settings"]:
                 with LOCK:
                     return self.send_json(save_settings(data))
+            if parts == ["api", "evals", "new"]:
+                return self.send_json(eval_new(data))
+            if parts[:2] == ["api", "eval"] and len(parts) == 4:
+                eid, what = parts[2], parts[3]
+                evals.eval_dir(eid)     # kiểm tra mã
+                if what == "stop":
+                    eval_stop(eid)
+                elif what == "rejudge":
+                    eval_rejudge(eid, str(data.get("judge") or ""))
+                elif what == "vote":
+                    eval_vote(eid, data)
+                elif what == "delete":
+                    eval_delete(eid)
+                    return self.send_json({"ok": True})
+                else:
+                    return self.send_json({"error": "Không rõ yêu cầu"}, 404)
+                return self.send_json(eval_detail(eid))
             if parts == ["api", "engine"]:
                 return self.send_json(set_engine(data))
             if parts[:2] == ["api", "resume"] and len(parts) == 3:

@@ -78,6 +78,22 @@ theo tập), ở dòng phụ dưới tiêu đề mỗi tập và ở từng vi�
 Số tiền do Claude Code báo theo giá API — nếu bạn dùng gói Pro/Max thì đó là chi phí quy đổi, không bị tính thêm.
 Đặt tỉ giá và ngân sách tháng trong `channel.yaml → costs`.
 
+**Model cho từng việc** (⚙ Cài đặt): chọn model riêng cho *Đề xuất chủ đề*, *Viết kịch bản*, *Dựng video* và
+*Rà soát hình ảnh* (subagent bên trong Dựng video — chỉ chọn được dòng model: opus/sonnet/haiku/fable). Trống = model
+mặc định của Claude Code. Áp dụng khi AI là Claude Code; phiên dở dang luôn tiếp tục bằng đúng model đã chạy nó.
+Lưu ở `state/studio.json` (máy này).
+
+**🧪 Đánh giá model**: chọn một việc (4 việc trên), đầu vào (hướng gợi ý / chủ đề / tập), 2 model cần so sánh và 1 model
+giám khảo → xem ước tính chi phí, tick đồng ý → **Bắt đầu so sánh**. Xưởng video tạo cho mỗi bài một bản sao riêng của
+repo (mặc định ở thư mục `<tên repo>-evals` cạnh repo, đổi bằng `channel.yaml → studio.eval_dir`), chạy đúng skill của
+việc đó bằng từng model (song song, theo hàng chờ chung), đo tự động (check.py, snap.py, đếm cảnh/nguồn/câu dài…), rồi
+giám khảo **chỉ đọc** chấm theo tiêu chí lấy từ CLAUDE.md, **2 lượt với thứ tự đảo nhau** — hai lượt chọn khác nhau thì
+kết quả là hoà (giám khảo không chắc). Bạn xem hai bài cạnh nhau (tên model ẩn tới khi bạn chọn bài tốt hơn) và có thể
+chấm lại bằng giám khảo khác. Bảng *Tổng kết theo model* cộng dồn các lượt đã xong. Tập thật không bị đụng tới; bản sao
+không có `.env`/`.secrets` nên không đăng hay gửi Telegram được. Dựng video tốn nhiều (mỗi bài một lần dựng thật) —
+nên để "chỉ render bản xem nhanh". Xoá lượt cũ để giải phóng ổ đĩa. Giám khảo cùng dòng với một model dự thi có thể
+thiên vị — luôn tự xem lại, và cần vài lượt mới đủ để kết luận.
+
 Claude bị ngắt giữa chừng (hết giới hạn phiên "resets 6:20pm", lỗi, hoặc bạn bấm Dừng) → trang của tập hiện thẻ
 **↻ Claude dừng giữa chừng** với nút **Tiếp tục phiên**: Claude nối lại đúng phiên cũ (`claude --resume`), nhớ đủ
 những gì đã làm. Nếu hết hạn mức và biết giờ reset, giao diện **tự tiếp tục** khoảng 3 phút sau giờ đó (bỏ dấu
