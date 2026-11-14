@@ -236,6 +236,7 @@ Mã thoát 2 của `snap.py` nghĩa là có cảnh báo bố cục — đọc t�
 | `python tools/tiktok.py <tập> --dry-run` · `status` | (chỉ trong `/publish-tiktok`, hoặc khi được nhờ) xem kế hoạch / hàng đợi đăng TikTok |
 | `python tools/notify.py "…"` | báo chủ kênh qua Telegram (nếu đã cấu hình) |
 | `python tools/costs.py [--month YYYY-MM]` · `import <log.json>` | sổ chi phí các tác vụ (Studio tự ghi) |
+| `python -m unittest discover -s tests` | chạy bộ test — **bắt buộc sau khi sửa code trong `tools/`** (không phải khi viết kịch bản/cảnh) |
 | `python tools/evals.py list` | các lượt so sánh model (trang 🧪 Đánh giá; chủ kênh tự tạo vì tốn tiền — Claude không tự tạo) |
 
 `<tập>` có thể là đường dẫn hoặc một phần tên thư mục, ví dụ `rag-90s`.
@@ -249,7 +250,13 @@ channel.yaml            cấu hình kênh gốc + cài đặt chung của xưở
 channels/<mã>/          kênh thêm: channel.yaml (phần riêng), ideas/, state/schedule.json
 templates/              base.css, lib.js, scene.html, hook.html, thumb.html
 styles/<tên>/           style làm video: style.yaml (giao diện, mẫu) + guide.md (quy tắc hình ảnh riêng)
-tools/                  các script Python
+tools/                  các script Python — mỗi lệnh một file (voice.py, render.py, check.py…)
+  common.py             cửa chung: `from common import …`; code thật ở các module xếp lớp core → channel_config →
+                        voice_config / style_config / episode_status → narration → episode → media / ai_cli / render_slots
+  episode_status.py     tên trạng thái của tập + luật chuyển — thêm/đổi trạng thái thì sửa ở đây, không viết chuỗi tay
+  studio.py             khởi động Xưởng video; code ở gói studio_app/ (bản đồ module: studio_app/__init__.py)
+  studio_app/web/       giao diện: index.html, studio.css, js/<màn hình>.js (nạp theo thứ tự ghi trong index.html)
+tests/                  test tự động (unittest, không cần cài thêm) — AI giả, thư mục tạm, không đụng tập thật
 ideas/                  backlog.md (ý tưởng), proposals-*.md (đề xuất hằng tuần),
                         suggestions.json (10 chủ đề có điểm), topics.json (đã chọn/đã bỏ qua)
 episodes/<YYYY-MM-slug>/

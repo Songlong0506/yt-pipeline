@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xưởng video</title>
+<link rel="stylesheet" href="/tools/studio_app/web/studio.css">
+</head>
+<body>
+<header class="top">
+  <div class="logo"><div class="dot">▶</div>Xưởng video</div>
+  <!-- kênh đang làm việc: danh sách tập, ý tưởng, lịch đăng, giọng/style trong cài đặt đều theo kênh này -->
+  <select class="chsel" id="chSel" title="Kênh YouTube đang làm việc" onchange="switchChannel(this.value)" style="display:none"></select>
+  <div class="ch" id="ch"></div>
+  <nav class="views">
+    <button id="listEntry" onclick="showList()">🎬 Các tập <span id="epsN"></span></button>
+    <button id="ideasEntry" onclick="showIdeas()">💡 Ý tưởng chủ đề <span id="ideasN"></span></button>
+    <button id="calEntry" onclick="showCalendar()">📅 Lịch đăng <span id="calN"></span></button>
+    <button id="costsEntry" onclick="showCosts()">💰 Chi phí <span id="costsN"></span></button>
+    <button id="evalsEntry" onclick="showEvals()" title="So sánh hai model trên cùng một việc, một model khác chấm mù">🧪 Đánh giá <span id="evalsN"></span></button>
+    <button id="logsEntry" onclick="showLogs()">📊 Bảng việc <span id="logsN"></span></button>
+  </nav>
+  <div class="grow"></div>
+  <!-- AI chạy việc + giọng đọc đang dùng: chỉ hiển thị, bấm để đổi trong ⚙ Cài đặt -->
+  <button class="stack" id="stackChip" onclick="settingsDialog()"></button>
+  <datalist id="cursorModels"></datalist>
+  <button class="btn ghost" onclick="run('doctor')">Kiểm tra môi trường</button>
+  <button class="btn ghost" onclick="settingsDialog()" title="Cài đặt Xưởng video (ghi vào channel.yaml)">⚙ Cài đặt</button>
+</header>
+
+<main><div class="wrap" id="main"></div></main>
+
+<!-- khung nhật ký: một phần tử duy nhất, được gắn vào #logSlot của trang tập hoặc tab Nhật ký (xem placeLog) -->
+<section class="log closed" id="log">
+  <div class="bar" onclick="toggleLog()">
+    <span id="logIcon">▸</span><b id="logTitle"></b>
+    <span id="logState" style="color:#9a958c"></span><span id="logCost" class="cost-chip" style="color:#f1c25a"></span>
+    <button class="btn sm claude" id="resumeBtn" style="display:none" onclick="event.stopPropagation(); resumeJob(shownJob().resume_key)">↻ Tiếp tục phiên</button>
+    <button class="btn sm" id="stopBtn" style="display:none" onclick="event.stopPropagation(); stopJob()">■ Dừng</button>
+  </div>
+  <pre id="logBody"></pre>
+</section>
+<div class="toast" id="toast"></div>
+
+<!-- mã phiên: máy chủ điền vào mỗi lần tải trang (server.py); các file js bên dưới nạp theo đúng thứ tự này -->
+<script>const TOKEN = "__TOKEN__";</script>
+<script src="/tools/studio_app/web/js/core.js"></script>
+<script src="/tools/studio_app/web/js/episodes.js"></script>
+<script src="/tools/studio_app/web/js/ai.js"></script>
+<script src="/tools/studio_app/web/js/publish.js"></script>
+<script src="/tools/studio_app/web/js/episode-tabs.js"></script>
+<script src="/tools/studio_app/web/js/ideas.js"></script>
+<script src="/tools/studio_app/web/js/calendar.js"></script>
+<script src="/tools/studio_app/web/js/costs.js"></script>
+<script src="/tools/studio_app/web/js/evals.js"></script>
+<script src="/tools/studio_app/web/js/settings.js"></script>
+<script src="/tools/studio_app/web/js/jobs.js"></script>
+<script src="/tools/studio_app/web/js/main.js"></script>
+</body>
+</html>

@@ -43,6 +43,7 @@ from pathlib import Path
 import upload
 from common import (DEFAULT_CHANNEL, EPISODES, STATE, current_channel, die, episode_channel, fmt_clock, info, load_channel, load_env, ok,
                     read_json, refuse_if_agent, resolve_episode, secrets_dir, step, use_channel, warn, write_json)
+from episode_status import HAS_VIDEO, status_of
 
 API = os.environ.get("TIKTOK_API_BASE", "https://open.tiktokapis.com").rstrip("/")
 AUTH_URL = os.environ.get("TIKTOK_AUTH_URL", "https://www.tiktok.com/v2/auth/authorize/")
@@ -320,8 +321,8 @@ def make_plan(ep, channel, at: str | None = None, only: list[str] | None = None)
     blockers = []
     if man.get("voice_backend") == "estimate":
         blockers.append("Video đang dùng giọng ước lượng (không có tiếng đọc). Tạo giọng thật và render lại trước khi đăng.")
-    status = ep.script.get("status", "draft")
-    if status not in ("rendered", "scheduled", "published"):
+    status = status_of(ep.script)
+    if status not in HAS_VIDEO:
         blockers.append(f"status hiện tại là '{status}'. Chỉ đăng khi tập đã render và bạn đã xem lại.")
     tz = upload.tzinfo(tk["timezone"])
     now = datetime.now(tz)

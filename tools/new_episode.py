@@ -14,6 +14,7 @@ import unicodedata
 from datetime import date
 
 from common import EPISODES, active_style, current_channel, die, load_channel, ok, styles, write_json
+from episode_status import DRAFT
 
 
 def slugify(s: str) -> str:
@@ -40,7 +41,7 @@ def main() -> None:
     (d / "voice").mkdir(exist_ok=True)
     script = {
         "slug": slug,
-        "status": "draft",
+        "status": DRAFT,
         "channel": cid,     # kênh của tập (channels.py list) — quyết định cấu hình, lịch và tài khoản đăng
         "style": style,     # ghim style của tập; đổi được khi còn nháp, khoá khi duyệt
         "title": a.title or "TODO: tiêu đề (≤ 70 ký tự)",

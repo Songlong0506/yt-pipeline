@@ -17,6 +17,7 @@ import unicodedata
 from datetime import datetime
 
 from common import ROOT, channel_episodes, ideas_dir, read_json, write_json
+from episode_status import status_of
 
 # Mỗi kênh một ngân hàng chủ đề: ideas/ (kênh gốc) hoặc channels/<id>/ideas/ — theo kênh đang làm việc
 # (--channel <id> trên dòng lệnh; Xưởng video đặt theo kênh đang chọn).
@@ -93,7 +94,7 @@ def used_topics() -> list[dict]:
         if not s:
             continue
         out.append({"title": s.get("title") or d.name, "question": s.get("audience_question", ""),
-                    "kind": "episode", "ref": d.name, "status": s.get("status", "draft")})
+                    "kind": "episode", "ref": d.name, "status": status_of(s)})
     BACKLOG = backlog_file()
     h = load_history()
     for t in h["chosen"]:

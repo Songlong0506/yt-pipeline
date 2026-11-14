@@ -20,6 +20,7 @@ from pathlib import Path
 
 from common import (DEFAULT_CHANNEL, channel_ids, channel_state, client_secret_file, die, fmt_clock, info, load_channel,
                     ok, read_json, refuse_if_agent, resolve_episode, secrets_dir, step, warn, write_json)
+from episode_status import SCHEDULED, UPLOADABLE, status_of
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.force-ssl"]
 DAYS = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
@@ -257,8 +258,8 @@ def make_plan(ep, channel, at: str | None = None, private: bool = False, no_shor
     blockers = []
     if man.get("voice_backend") == "estimate":
         blockers.append("Video đang dùng giọng ước lượng (không có tiếng đọc). Tạo giọng thật và render lại trước khi đăng.")
-    status = ep.script.get("status", "draft")
-    if status not in ("rendered", "scheduled"):
+    status = status_of(ep.script)
+    if status not in UPLOADABLE:
         blockers.append(f"status hiện tại là '{status}'. Chỉ đăng khi status = 'rendered' (đã render và bạn đã xem lại).")
 
     tz = tzinfo(channel["schedule"]["timezone"])
@@ -410,7 +411,7 @@ def main() -> None:
 
     state["taken"] = sorted(taken)
     write_json(state_p, state)
-    ep.script["status"] = "scheduled"
+    ep.script["status"] = SCHEDULED
     ep.save()
     step("Xong")
     ok("Tất cả ở chế độ riêng tư và sẽ tự công khai đúng giờ đã hẹn. Kiểm tra lại trong YouTube Studio.")

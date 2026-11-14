@@ -13,10 +13,10 @@ import sys
 
 from common import (ROOT, THEMES, active_style, cue_names, estimate_seconds, info, load_channel, ok, read_json,
                     resolve_episode, step, style_for, styles, voice_profile, warn)
+from episode_status import APPROVED, DRAFT, PUBLISHED, RENDERED, SCHEDULED, STATUSES, status_of
 from pronounce import unspoken
 from render import TRANSITIONS
 
-STATUSES = ["draft", "approved", "rendered", "scheduled", "published"]
 CUE_USE_RE = re.compile(r"V\.cue\(\s*['\"]([A-Za-z0-9_\-]+)['\"]")
 
 
@@ -33,9 +33,9 @@ def main() -> None:
     E = errors.append
     W = warns.append
 
-    status = s.get("status", "draft")
-    stage = args.stage or {"draft": "draft", "approved": "video", "rendered": "publish",
-                           "scheduled": "publish", "published": "publish"}.get(status, "draft")
+    status = status_of(s)
+    stage = args.stage or {DRAFT: "draft", APPROVED: "video", RENDERED: "publish",
+                           SCHEDULED: "publish", PUBLISHED: "publish"}.get(status, "draft")
     step(f"Kiểm tra {ep.slug}  ·  status = {status}  ·  mức = {stage}")
 
     # ---------------- thông tin chung
@@ -63,7 +63,7 @@ def main() -> None:
     try:
         sname, scfg = style_for(channel, s)
         rel = lambda p: p.relative_to(ROOT).as_posix()  # noqa: E731
-        pin = ("" if s.get("style") else " — chưa ghim: theo style đang bật, ghim khi duyệt" if status == "draft"
+        pin = ("" if s.get("style") else " — chưa ghim: theo style đang bật, ghim khi duyệt" if status == DRAFT
                else " — chưa ghim: tập làm trước khi có style, dùng style gốc")
         info(f"Style: {sname} ({scfg['label']}){pin}"
              f" · quy tắc hình ảnh: {rel(scfg['guide'])} · mẫu cảnh: {rel(scfg['templates']['scene'])}")

@@ -33,6 +33,7 @@ import time
 from pathlib import Path
 
 from common import DEFAULT_CHANNEL, EPISODES, ROOT, estimate_seconds, load_channel, read_json, write_json
+from episode_status import APPROVED, DRAFT, status_of
 
 SIDES = ("A", "B")
 ID_RE = re.compile(r"^[0-9]{8}-[0-9]{6}-[a-z]+-[0-9a-f]{4}$")
@@ -167,7 +168,7 @@ def remove(eid: str) -> None:
 def episode_ready(d: Path, task: str) -> str | None:
     """Lý do tập này chưa dùng được để so sánh việc `task` (None = được)."""
     s = read_json(d / "script.json", {}) or {}
-    if s.get("status", "draft") == "draft":
+    if status_of(s) == DRAFT:
         return "tập còn là nháp — chỉ so sánh trên kịch bản đã duyệt"
     if any("TODO" in sc.get("narration", "") for sc in s.get("scenes", [])):
         return "lời đọc còn TODO"
@@ -192,7 +193,7 @@ def eligible(task: str) -> list[dict]:
     for d in sorted(EPISODES.iterdir(), reverse=True):
         if (d / "script.json").exists():
             s = read_json(d / "script.json", {}) or {}
-            out.append({"dir": d.name, "title": s.get("title") or d.name, "status": s.get("status", "draft"),
+            out.append({"dir": d.name, "title": s.get("title") or d.name, "status": status_of(s),
                         "why": episode_ready(d, task)})
     return out
 
@@ -322,7 +323,7 @@ def copy_target(d: Path, out: Path, task: str) -> None:
         shutil.copy2(d / "build" / "timing.json", out / "build" / "timing.json")
     if task == "make-video":
         s = read_json(out / "script.json", {})
-        s["status"] = "approved"       # bản sao: tập đã render/đăng vẫn được dựng lại từ đầu
+        s["status"] = APPROVED       # bản sao: tập đã render/đăng vẫn được dựng lại từ đầu
         write_json(out / "script.json", s)
 
 

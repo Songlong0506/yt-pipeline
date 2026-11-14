@@ -314,6 +314,9 @@ Claude sẽ nhắn khi có kịch bản mới hoặc video render xong.
 channel.yaml          cấu hình kênh             CLAUDE.md        "luật" cho Claude
 templates/            base.css · lib.js · scene.html · hook.html · thumb.html
 tools/                voice · render · snap · serve · thumb · check · upload · notify · new_episode · doctor · music
+  common.py           cửa chung của các tool (code ở core, channel_config, episode, episode_status…)
+  studio.py           khởi động Xưởng video — code ở tools/studio_app/ (máy chủ, việc nền, hàng chờ…) và studio_app/web/ (giao diện)
+tests/                test tự động: python -m unittest discover -s tests
 .claude/              settings.json (quyền) · skills/{draft-scripts, make-video, review-video, publish}
 ideas/                backlog.md · proposals-*.md
 episodes/<tập>/       script.json · notes.md · scenes/ · voice/ · build/ · output/ · published.json
