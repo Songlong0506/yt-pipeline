@@ -19,7 +19,41 @@ ROOT = Path(__file__).resolve().parents[1]
 EPISODES = ROOT / "episodes"
 TEMPLATES = ROOT / "templates"
 STATE = ROOT / "state"
+CHANNELS = ROOT / "channels"
 SAMPLE_RATE = 48000
+
+# ------------------------------------------------------------------ nhiều kênh
+# Kênh gốc ("default") = channel.yaml ở thư mục repo + ideas/, state/, .secrets/ như trước nay. Kênh thêm = thư mục
+# channels/<id>/ (channel.yaml, ideas/, state/) + .secrets/channels/<id>/ (token đăng nhập riêng). Mọi tập vẫn ở episodes/,
+# thuộc kênh ghi trong script.json → "channel" (không ghi = kênh gốc). Kênh đang làm việc: tập đang mở quyết định
+# (resolve_episode), không có tập thì theo --channel <id> trên dòng lệnh / biến YTP_CHANNEL / kênh gốc.
+DEFAULT_CHANNEL = "default"
+CHANNEL_ENV = "YTP_CHANNEL"
+CHANNEL_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
+# Mục riêng của từng kênh: kênh thêm KHÔNG thừa hưởng các mục này từ channel.yaml gốc (tên kênh, lịch, nguồn ý tưởng,
+# cấu hình đăng…). Các mục khác (video, voice, timing, music, sfx, costs, studio…) lấy từ channel.yaml gốc, kênh nào
+# muốn khác thì ghi đè trong channels/<id>/channel.yaml.
+CHANNEL_SECTIONS = ("channel", "schedule", "ideas", "upload", "tiktok")
+EXPORT_CHANNEL_ENV = True      # dòng lệnh: resolve_episode ghi kênh vào biến môi trường cho tiến trình con; Xưởng video tắt
+_tl = threading.local()
+
+
+def _take_channel_arg() -> None:
+    """Mọi lệnh trong tools/ nhận `--channel <id>` (hoặc --channel=<id>): bóc khỏi sys.argv trước khi argparse của lệnh
+    đọc, ghi vào biến môi trường để cả tiến trình con dùng cùng kênh."""
+    argv = sys.argv
+    for i, a in enumerate(argv[1:], 1):
+        if a == "--channel" and i + 1 < len(argv):
+            os.environ[CHANNEL_ENV] = argv[i + 1]
+            del argv[i:i + 2]
+            return
+        if a.startswith("--channel="):
+            os.environ[CHANNEL_ENV] = a.split("=", 1)[1]
+            del argv[i]
+            return
+
+
+_take_channel_arg()
 
 # Windows console: bảo đảm in được tiếng Việt
 for _s in (sys.stdout, sys.stderr):
@@ -53,14 +87,14 @@ def die(msg: str, code: int = 1) -> None:
 
 # ------------------------------------------------------------------ cấu hình
 DEFAULTS = {
-    "channel": {"name": "", "language": "vi", "watermark": ""},
+    "channel": {"name": "", "language": "vi", "watermark": "", "youtube_id": ""},
     "schedule": {"timezone": "Asia/Ho_Chi_Minh", "long": ["Mon 19:00", "Wed 19:00", "Fri 19:00"],
                  "shorts": ["Tue 12:00", "Thu 12:00", "Sat 12:00", "Sun 12:00"], "min_lead_hours": 3},
     "targets": {"long_minutes": [6, 10], "short_seconds": [30, 58], "shorts_per_long": 2},
     "video": {"fps": 30, "crf": 18, "workers": 4, "screenshot_format": "png"},
-    "brand": {"colors": {}, "theme": "dark"},
+    "brand": {"colors": {}, "style": "so-tay", "theme": ""},
     "captions": {"burn_long": False, "burn_shorts": True},
-    "voice": {"backend": "estimate", "estimate_rate": 4.2, "vieneu": {}, "edge": {}, "command": ""},
+    "voice": {"backend": "estimate", "estimate_rate": 4.2, "profiles": {}, "vieneu": {}, "edge": {}, "command": ""},
     "timing": {"pad_head": 0.35, "pad_tail": 0.7, "min_scene": 2.5, "hook_min": 2.6},
     "music": {"file": "", "volume_db": -20, "duck_db": 9},
     "sfx": {"enabled": True, "volume_db": -15, "duck_db": 4},
@@ -68,6 +102,8 @@ DEFAULTS = {
                "contains_synthetic_media": False, "playlist_id": "", "hashtags": [], "description_footer": ""},
     "costs": {"usd_to_vnd": 0, "budget_month_usd": 0},
     "studio": {"claude_parallel": 3, "claude_bin": "", "cursor_bin": "", "eval_dir": ""},
+    "ideas": {"seeds": [], "communities": [], "language": "vi", "region": "VN", "hot_topics": 3,
+              "quota_per_day": 2000, "channel_id": ""},
 }
 
 
@@ -81,23 +117,293 @@ def _merge(base: dict, over: dict) -> dict:
     return out
 
 
-def load_channel() -> dict:
-    path = ROOT / "channel.yaml"
-    data = {}
-    if path.exists():
+def _read_yaml(path: Path) -> dict:
+    if not path.exists():
+        return {}
+    try:
+        import yaml  # type: ignore
+    except ImportError:
+        die("Thiếu PyYAML. Chạy: pip install -r requirements.txt")
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return data if isinstance(data, dict) else {}
+
+
+def channel_ids() -> list[str]:
+    """Kênh gốc trước, rồi các kênh trong channels/ (thư mục có channel.yaml) theo tên."""
+    extra = sorted(d.name for d in CHANNELS.iterdir() if CHANNEL_ID_RE.match(d.name) and d.name != DEFAULT_CHANNEL
+                   and (d / "channel.yaml").is_file()) if CHANNELS.is_dir() else []
+    return [DEFAULT_CHANNEL] + extra
+
+
+def check_channel(cid: str | None) -> str:
+    """Mã kênh hợp lệ và có thật ('' / None = kênh gốc). Sai → ValueError."""
+    cid = (cid or "").strip() or DEFAULT_CHANNEL
+    if cid == DEFAULT_CHANNEL:
+        return cid
+    if not CHANNEL_ID_RE.match(cid) or not (CHANNELS / cid / "channel.yaml").is_file():
+        raise ValueError(f"Không có kênh '{cid}' (cần channels/{cid}/channel.yaml). Có: {', '.join(channel_ids())}")
+    return cid
+
+
+def current_channel() -> str:
+    """Kênh đang làm việc của luồng này: use_channel() > biến YTP_CHANNEL (--channel) > kênh gốc."""
+    cid = getattr(_tl, "cid", None) or os.environ.get(CHANNEL_ENV) or DEFAULT_CHANNEL
+    try:
+        return check_channel(cid)
+    except ValueError as e:
+        die(str(e))
+
+
+def use_channel(cid: str | None) -> str:
+    """Đặt kênh làm việc cho luồng hiện tại (Xưởng video: mỗi yêu cầu một kênh). Trả về mã kênh đã kiểm tra."""
+    _tl.cid = check_channel(cid)
+    return _tl.cid
+
+
+def channel_root(cid: str | None = None) -> Path:
+    cid = check_channel(cid) if cid else current_channel()
+    return ROOT if cid == DEFAULT_CHANNEL else CHANNELS / cid
+
+
+def channel_file(cid: str | None = None) -> Path:
+    return channel_root(cid) / "channel.yaml"
+
+
+def ideas_dir(cid: str | None = None) -> Path:
+    """ideas/ của kênh: backlog.md, suggestions.json, topics.json."""
+    return channel_root(cid) / "ideas"
+
+
+def channel_state(cid: str | None = None) -> Path:
+    """Trạng thái riêng của kênh (schedule.json — các khung giờ đã hẹn đăng). Kênh gốc: state/."""
+    cid = check_channel(cid) if cid else current_channel()
+    return STATE if cid == DEFAULT_CHANNEL else CHANNELS / cid / "state"
+
+
+def secrets_dir(cid: str | None = None) -> Path:
+    """Token đăng nhập của kênh (YouTube, số liệu, TikTok). Kênh gốc: .secrets/; kênh thêm: .secrets/channels/<id>/."""
+    cid = check_channel(cid) if cid else current_channel()
+    return ROOT / ".secrets" if cid == DEFAULT_CHANNEL else ROOT / ".secrets" / "channels" / cid
+
+
+def client_secret_file(cid: str | None = None) -> Path:
+    """OAuth client của Google: của riêng kênh nếu có (.secrets/channels/<id>/client_secret.json), không thì dùng chung."""
+    own = secrets_dir(cid) / "client_secret.json"
+    return own if own.exists() else ROOT / ".secrets" / "client_secret.json"
+
+
+def episode_channel(script: dict) -> str:
+    return str((script or {}).get("channel") or DEFAULT_CHANNEL)
+
+
+def channel_episodes(cid: str | None = None) -> list[Path]:
+    """Thư mục các tập thuộc kênh (đọc "channel" trong script.json)."""
+    cid = check_channel(cid) if cid else current_channel()
+    out = []
+    for d in sorted(EPISODES.iterdir()) if EPISODES.exists() else []:
+        f = d / "script.json"
+        if not f.exists():
+            continue
         try:
-            import yaml  # type: ignore
-        except ImportError:
-            die("Thiếu PyYAML. Chạy: pip install -r requirements.txt")
-        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    return _merge(DEFAULTS, data)
+            s = json.loads(f.read_text(encoding="utf-8"))
+        except (ValueError, OSError):       # đang ghi dở → lượt này tạm tính vào kênh gốc
+            s = {}
+        if episode_channel(s) == cid:
+            out.append(d)
+    return out
 
 
-def set_channel_value(section: str, key: str, value) -> None:
+def load_channel(cid: str | None = None) -> dict:
+    """Cấu hình của kênh (mặc định: kênh đang làm việc). Kênh thêm = channel.yaml gốc bỏ các CHANNEL_SECTIONS, rồi đè
+    channels/<id>/channel.yaml lên. Kết quả có channel.id = mã kênh."""
+    cid = check_channel(cid) if cid else current_channel()
+    data = _read_yaml(ROOT / "channel.yaml")
+    if cid != DEFAULT_CHANNEL:
+        data = _merge({k: v for k, v in data.items() if k not in CHANNEL_SECTIONS}, _read_yaml(channel_file(cid)))
+    out = _merge(DEFAULTS, data)
+    out["channel"] = {**out["channel"], "id": cid}
+    if not out["channel"].get("name") and cid != DEFAULT_CHANNEL:
+        out["channel"]["name"] = cid
+    return out
+
+
+def channel_list() -> list[dict]:
+    """Cho giao diện / channels.py: [{id, name, niche, file}]."""
+    out = []
+    for cid in channel_ids():
+        try:
+            ch = load_channel(cid)["channel"]
+        except Exception as e:  # noqa: BLE001 — một file YAML hỏng không được làm mất cả danh sách
+            ch = {"name": f"{cid} (channel.yaml lỗi: {e})"}
+        out.append({"id": cid, "name": str(ch.get("name") or cid), "niche": str(ch.get("niche") or ""),
+                    "file": channel_file(cid).relative_to(ROOT).as_posix()})
+    return out
+
+
+# ---------------------------------------------------------------- hồ sơ giọng (channel.yaml → voice.profiles)
+# Mỗi hồ sơ = một engine TTS + tham số của nó. Đổi giọng = đổi voice.backend sang tên hồ sơ khác (hoặc ⚙ Cài đặt).
+VOICE_ENGINES = ("estimate", "recorded", "vieneu", "elevenlabs", "edge", "command")
+VOICE_ENGINE_LABEL = {"estimate": "Ước lượng (không tiếng)", "recorded": "Tự thu âm", "vieneu": "VieNeu-TTS",
+                      "elevenlabs": "ElevenLabs", "edge": "Edge TTS", "command": "Lệnh tuỳ chỉnh"}
+# khoá chỉ để mô tả/định vị — không đổi giọng nên không tính vào cache (đổi chúng không phải tạo giọng lại)
+VOICE_META_KEYS = ("engine", "label", "python", "pronounce", "api_key_env", "note")
+
+
+def voice_profiles(channel: dict) -> dict[str, dict]:
+    """Mọi hồ sơ giọng chọn được: {tên: {"engine": …, "label": …, …tham số}}.
+    estimate/recorded luôn có. Mục cũ voice.vieneu / voice.edge / voice.command vẫn là hồ sơ cùng tên
+    (trừ khi voice.profiles đã có tên đó)."""
+    v = channel["voice"]
+    out: dict[str, dict] = {"estimate": {"engine": "estimate"}, "recorded": {"engine": "recorded"}}
+    for legacy in ("vieneu", "edge", "command"):
+        cfg = v.get(legacy)
+        if legacy == "command":
+            if cfg:
+                out["command"] = {"engine": "command", "command": cfg}
+        elif isinstance(cfg, dict) and cfg:
+            out[legacy] = {"engine": legacy, **cfg}
+    for name, cfg in (v.get("profiles") or {}).items():
+        if isinstance(cfg, dict):
+            out[str(name)] = {"engine": cfg.get("engine") or str(name), **cfg}
+    for name, cfg in out.items():
+        cfg.setdefault("label", name if name not in VOICE_ENGINE_LABEL else VOICE_ENGINE_LABEL[name])
+    return out
+
+
+def voice_profile(channel: dict, name: str | None = None, script: dict | None = None) -> tuple[str, dict]:
+    """(tên, cấu hình) của hồ sơ giọng dùng cho lần này. Ưu tiên: name truyền vào > "voice" trong script.json
+    của tập (ghim giọng cho một tập) > channel.yaml → voice.backend. Không có hồ sơ đó → ValueError."""
+    name = name or (script or {}).get("voice") or channel["voice"].get("backend") or "estimate"
+    profs = voice_profiles(channel)
+    if name not in profs:
+        raise ValueError(f"Không có hồ sơ giọng '{name}'. Có: {', '.join(profs)} (channel.yaml → voice.profiles)")
+    cfg = profs[name]
+    if cfg["engine"] not in VOICE_ENGINES:
+        raise ValueError(f"Hồ sơ giọng '{name}': engine '{cfg['engine']}' không hỗ trợ. Chọn: {', '.join(VOICE_ENGINES)}")
+    return name, cfg
+
+
+def vieneu_python(channel: dict) -> str:
+    """Python của VieNeu-TTS: của hồ sơ đang chọn nếu là VieNeu, không thì hồ sơ VieNeu đầu tiên. '' = Python này."""
+    try:
+        _, cur = voice_profile(channel)
+    except ValueError:
+        cur = {}
+    profs = [cur] + list(voice_profiles(channel).values())
+    return next((str(p.get("python") or "") for p in profs if p.get("engine") == "vieneu"), "")
+
+
+def voice_problem(cfg: dict) -> str:
+    """Vì sao hồ sơ giọng này chưa dùng được ('' = dùng được). Chỉ kiểm tra nhanh, không gọi TTS."""
+    import importlib.util
+    eng = cfg.get("engine")
+    if eng == "vieneu":
+        py = str(cfg.get("python") or "")
+        if py and not Path(py).exists():
+            return f"Không thấy Python của VieNeu-TTS: {py}"
+        if not py and importlib.util.find_spec("vieneu") is None:
+            return "Chưa cài VieNeu-TTS (pip install vieneu, hoặc đặt 'python' trong hồ sơ)"
+    elif eng == "elevenlabs":
+        var = cfg.get("api_key_env") or "ELEVENLABS_API_KEY"
+        if not (os.environ.get(var) or load_env().get(var)):
+            return f"Thiếu {var} trong file .env"
+        if not cfg.get("voice_id"):
+            return "Chưa có voice_id (python tools/voice.py --list-voices --voice <hồ sơ>)"
+    elif eng == "edge":
+        if importlib.util.find_spec("edge_tts") is None:
+            return "Chưa cài edge-tts (pip install edge-tts)"
+    elif eng == "command":
+        if "{out}" not in str(cfg.get("command") or ""):
+            return "'command' phải chứa {out}"
+    elif eng not in VOICE_ENGINES:
+        return f"engine '{eng}' không hỗ trợ"
+    return ""
+
+
+# ---------------------------------------------------------------- style làm video (styles/<tên>/style.yaml)
+# Một style = cả cách dựng video: giao diện (theme), mẫu cảnh/thẻ hook/thumbnail và guide.md (quy tắc hình ảnh riêng
+# cho Claude). Style đang bật: channel.yaml → brand.style (⚙ Cài đặt). Mỗi tập ghim style của mình trong script.json →
+# "style": ghi khi tạo tập, đổi được lúc còn nháp, khoá khi duyệt — đổi style kênh không đụng tới tập đã duyệt.
+STYLES = ROOT / "styles"
+LEGACY_STYLE = "so-tay"     # tập đã duyệt từ trước khi có style (không ghi "style") được làm bằng style này
+THEMES = ("dark", "paper", "chalk", "flat")
+STYLE_TEMPLATES = ("scene", "hook", "thumb")
+
+
+def styles() -> dict[str, dict]:
+    """Mọi style có trong styles/: {tên: {"label", "description", "theme", "guide": Path, "templates": {scene/hook/thumb: Path}}}.
+    Đường dẫn trong style.yaml tính từ thư mục repo; thiếu thì dùng templates/<mẫu>.html và styles/<tên>/guide.md."""
+    import yaml  # type: ignore
+    out: dict[str, dict] = {}
+    for f in sorted(STYLES.glob("*/style.yaml")) if STYLES.exists() else []:
+        try:
+            cfg = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
+        except yaml.YAMLError as e:
+            cfg = {"problem": f"style.yaml lỗi cú pháp: {e}"}
+        name = f.parent.name
+        tpl = cfg.get("templates") or {}
+        out[name] = {
+            "label": str(cfg.get("label") or name),
+            "description": str(cfg.get("description") or ""),
+            "theme": str(cfg.get("theme") or "paper"),
+            "guide": ROOT / str(cfg.get("guide") or f"styles/{name}/guide.md"),
+            "templates": {k: ROOT / str(tpl.get(k) or f"templates/{k}.html") for k in STYLE_TEMPLATES},
+            "problem": cfg.get("problem") or "",
+        }
+        s = out[name]
+        if not s["problem"]:
+            if s["theme"] not in THEMES:
+                s["problem"] = f"theme '{s['theme']}' không có (chọn: {', '.join(THEMES)})"
+            elif not s["guide"].exists():
+                s["problem"] = f"thiếu {s['guide'].relative_to(ROOT).as_posix()}"
+            else:
+                miss = [p for p in s["templates"].values() if not p.exists()]
+                if miss:
+                    s["problem"] = "thiếu mẫu " + ", ".join(p.relative_to(ROOT).as_posix() for p in miss)
+    return out
+
+
+def active_style(channel: dict) -> str:
+    """Style đang bật cho tập mới: channel.yaml → brand.style."""
+    return str(channel["brand"].get("style") or LEGACY_STYLE)
+
+
+def style_name(channel: dict, script: dict) -> str:
+    """Style của một tập: "style" trong script.json; chưa ghim thì nháp theo style đang bật (sẽ được ghim khi duyệt),
+    còn tập đã duyệt trở đi (làm trước khi có style) là LEGACY_STYLE — đổi style kênh không làm chúng đổi theo."""
+    if script.get("style"):
+        return str(script["style"])
+    return active_style(channel) if script.get("status", "draft") == "draft" else LEGACY_STYLE
+
+
+def style_for(channel: dict, script: dict) -> tuple[str, dict]:
+    """(tên, cấu hình) style của tập. Không có style đó / style hỏng → ValueError."""
+    name = style_name(channel, script)
+    all_ = styles()
+    if name not in all_:
+        raise ValueError(f"Không có style '{name}' (có: {', '.join(all_) or 'chưa có style nào'} — thư mục styles/)")
+    if all_[name]["problem"]:
+        raise ValueError(f"Style '{name}' chưa dùng được: {all_[name]['problem']}")
+    return name, all_[name]
+
+
+def theme_of(channel: dict, script: dict) -> str:
+    """Giao diện của tập: "theme" trong script.json (ghim riêng, vd các tập cũ 'dark') > theme của style."""
+    th = script.get("theme")
+    if not th:
+        try:
+            th = style_for(channel, script)[1]["theme"]
+        except ValueError:
+            th = channel["brand"].get("theme") or "paper"
+    return th if th in THEMES else "paper"
+
+
+def set_channel_value(section: str, key: str, value, cid: str | None = None) -> None:
     """Ghi một giá trị đơn (số/chữ/bool) ở `section.key` (cấp 2) trong channel.yaml, giữ nguyên chú thích và định dạng.
+    cid = None: channel.yaml gốc (cài đặt chung); mã kênh: channel.yaml của kênh đó (channels/<id>/channel.yaml).
     Thiếu khoá/mục thì thêm vào. Ghi xong đọc lại để chắc file vẫn hợp lệ — sai thì trả file cũ và báo lỗi."""
     import yaml  # type: ignore
-    path = ROOT / "channel.yaml"
+    path = channel_file(cid) if cid else ROOT / "channel.yaml"
     old = path.read_text(encoding="utf-8") if path.exists() else ""
     lines = old.splitlines(keepends=True)
     eol = "\r\n" if lines and lines[0].endswith("\r\n") else "\n"
@@ -137,7 +443,7 @@ def set_channel_value(section: str, key: str, value) -> None:
     if got != value:
         with open(path, "w", encoding="utf-8", newline="") as f:
             f.write(old)
-        raise ValueError(f"Không ghi được {section}.{key} vào channel.yaml — sửa tay trong file")
+        raise ValueError(f"Không ghi được {section}.{key} vào {path.relative_to(ROOT).as_posix()} — sửa tay trong file")
 
 
 def load_env() -> dict:
@@ -316,6 +622,7 @@ class Episode:
             die(f"Không thấy {self.script_path}")
         self.script = read_json(self.script_path)
         self.slug = self.script.get("slug") or self.path.name
+        self.channel = episode_channel(self.script)     # mã kênh của tập (script.json → "channel")
 
     # thư mục
     @property
@@ -357,9 +664,20 @@ class Episode:
     def shorts(self) -> list[dict]:
         return self.script.get("shorts", [])
 
+    def style(self, channel: dict | None = None) -> tuple[str, dict]:
+        """(tên, cấu hình) style của tập — xem style_for(). Style không dùng được → dừng kèm lý do."""
+        try:
+            return style_for(channel or load_channel(self.channel), self.script)
+        except ValueError as e:
+            die(str(e))
+
+    def template(self, kind: str) -> Path:
+        """Mẫu scene/hook/thumb theo style của tập."""
+        return self.style()[1]["templates"][kind]
+
     def hook_file(self, short: dict) -> Path:
         custom = self.path / "scenes" / f"hook_{short['id']}.html"
-        return custom if custom.exists() else TEMPLATES / "hook.html"
+        return custom if custom.exists() else self.template("hook")
 
     def narration_items(self) -> list[tuple[str, str]]:
         """[(item_id, narration)] cho mọi cảnh + thẻ hook của Shorts."""
@@ -373,7 +691,7 @@ class Episode:
         return sha1(json.dumps(self.narration_items(), ensure_ascii=False))
 
 
-def resolve_episode(arg: str) -> Episode:
+def _find_episode(arg: str) -> Episode:
     p = Path(arg)
     if not p.is_absolute():
         cands = [Path.cwd() / p, ROOT / p, EPISODES / p]
@@ -388,6 +706,19 @@ def resolve_episode(arg: str) -> Episode:
     elif (p / "script.json").exists():
         return Episode(p)
     die(f"Không tìm thấy tập '{arg}' (cần thư mục có script.json)")
+
+
+def resolve_episode(arg: str) -> Episode:
+    """Tìm tập theo đường dẫn / một phần tên thư mục, rồi lấy kênh của tập làm kênh làm việc — mọi load_channel() sau đó
+    trả cấu hình của đúng kênh này (lịch, token đăng, style…)."""
+    ep = _find_episode(arg)
+    try:
+        use_channel(ep.channel)
+    except ValueError as e:
+        die(f"Tập {ep.path.name} thuộc kênh '{ep.channel}': {e}")
+    if EXPORT_CHANNEL_ENV:
+        os.environ[CHANNEL_ENV] = ep.channel
+    return ep
 
 
 # ------------------------------------------------------------------ lời đọc, cue
@@ -523,7 +854,7 @@ def _windows_path() -> str:
 def claude_bin() -> str | None:
     """Tìm lệnh `claude`: channel.yaml → studio.claude_bin, PATH, PATH trong registry (Windows), các chỗ cài hay gặp,
     rồi bản đi kèm extension Claude Code của VS Code (extension không tự thêm vào PATH)."""
-    own = str(load_channel()["studio"].get("claude_bin") or os.environ.get("CLAUDE_BIN") or "").strip().strip('"')
+    own = str(load_channel(DEFAULT_CHANNEL)["studio"].get("claude_bin") or os.environ.get("CLAUDE_BIN") or "").strip().strip('"')
     if own:
         p = Path(os.path.expandvars(own)).expanduser()
         return str(p) if p.is_file() else None
@@ -553,7 +884,7 @@ def claude_bin() -> str | None:
 def cursor_bin() -> str | None:
     """Tìm Cursor CLI (lệnh `agent`, tên cũ `cursor-agent`): channel.yaml → studio.cursor_bin, PATH, PATH trong registry
     (Windows), rồi các chỗ trình cài hay đặt."""
-    own = str(load_channel()["studio"].get("cursor_bin") or os.environ.get("CURSOR_AGENT_BIN") or "").strip().strip('"')
+    own = str(load_channel(DEFAULT_CHANNEL)["studio"].get("cursor_bin") or os.environ.get("CURSOR_AGENT_BIN") or "").strip().strip('"')
     if own:
         p = Path(os.path.expandvars(own)).expanduser()
         return str(p) if p.is_file() else None

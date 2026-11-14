@@ -1,0 +1,7 @@
+# Style "Phẳng, sáng" — cùng cách dựng với "Sổ tay hoạt hình" (dùng chung guide), chỉ khác giao diện.
+# Ý nghĩa từng khoá: xem styles/so-tay/style.yaml.
+
+label: "Phẳng, sáng"
+description: "Như Sổ tay hoạt hình nhưng phẳng, nền sáng, nét gọn — trông hiện đại, kiểu infographic."
+theme: flat
+guide: styles/so-tay/guide.md

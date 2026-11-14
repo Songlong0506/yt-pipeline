@@ -10,6 +10,9 @@ Nhiều việc Claude chạy song song được (vd viết nháp vài chủ đ�
 channel.yaml → studio.claude_parallel; lệnh thường (render, giọng…) vẫn chạy từng cái một.
 Việc của Claude bị ngắt (hết giới hạn phiên, lỗi, bấm Dừng) được ghi vào state/claude_resume.json để bấm
 "Tiếp tục phiên" (claude --resume) — hoặc tự tiếp tục vài phút sau giờ reset hạn mức.
+Dựng video chạy thành ba giai đoạn (make_progress.PHASES), mỗi giai đoạn một phiên Claude mới nối nhau trong cùng một
+việc; giai đoạn bị ngắt quá RESUME_WARM thì tiếp tục bằng phiên mới theo sổ tay build/PROGRESS.md thay vì --resume
+(nạp lại cả phiên cũ rất tốn hạn mức) — xem make_cmd() và vòng lặp giai đoạn trong start_job().
 Việc chưa chạy được ngay (hết chỗ song song, đang có lệnh khác…) vào hàng chờ chung state/job_queue.json, luồng nền
 queue_loop() tự chạy khi đến lượt — xem drain_queue(). Riêng render còn có khoá toàn máy (common.take_render_slot) vì AI
 tự gọi render.py trong phiên của nó, ngoài tầm của conflict(). Tab 📊 Bảng việc hiện tất cả các làn và các việc đang chờ.
@@ -43,16 +46,26 @@ from pathlib import Path
 from datetime import datetime, timedelta
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
+import channels
+import common
 import costs
 import evals
 import export_script
 import ideas
 import tiktok
 import upload
-from common import (AGENT_ENV, CLAUDE_MISSING, CURSOR_MISSING, EPISODES, ROOT, STATE, Episode, claude_bin, cursor_bin,
-                    estimate_seconds, load_channel, proxy_env, read_json, render_tickets, set_channel_value, sha1, strip_marks,
-                    write_json)
+from common import (AGENT_ENV, CHANNEL_ENV, CLAUDE_MISSING, CURSOR_MISSING, DEFAULT_CHANNEL, EPISODES, ROOT, STATE,
+                    VOICE_ENGINE_LABEL, Episode, active_style, channel_episodes, channel_list, channel_state, check_channel,
+                    claude_bin, current_channel, cursor_bin, episode_channel, estimate_seconds, load_channel, proxy_env,
+                    read_json, render_tickets, set_channel_value, sha1, strip_marks, style_for, style_name, styles,
+                    use_channel, voice_problem, voice_profile, voice_profiles, write_json)
+import make_progress
 from make_progress import MakeProgress
+
+# Nhiều kênh: trình duyệt gửi kênh đang chọn trong header X-Channel; mỗi yêu cầu đặt kênh làm việc cho luồng của nó
+# (common.use_channel), yêu cầu về một tập thì theo kênh của tập. Việc nền (Job) nhớ kênh của nó và truyền xuống tiến trình
+# con qua biến YTP_CHANNEL. Trong tiến trình này không ghi kênh vào biến môi trường (nhiều luồng, nhiều kênh cùng lúc).
+common.EXPORT_CHANNEL_ENV = False
 
 TOKEN = secrets.token_hex(16)
 PAGE = Path(__file__).with_name("studio.html")
@@ -73,6 +86,18 @@ def ep_dir(name: str) -> Path:
     d = (EPISODES / name).resolve()
     if d.parent != EPISODES.resolve() or not (d / "script.json").exists():
         raise ValueError(f"Không có tập '{name}'")
+    return d
+
+
+def ep_channel(d: Path) -> str:
+    """Mã kênh của tập (script.json → "channel"); kênh không còn → ValueError."""
+    return check_channel(episode_channel(read_json(d / "script.json", {}) or {}))
+
+
+def open_ep(name: str) -> Path:
+    """ep_dir + đặt kênh làm việc của luồng này theo kênh của tập (cho các yêu cầu về một tập)."""
+    d = ep_dir(name)
+    use_channel(ep_channel(d))
     return d
 
 
@@ -114,14 +139,17 @@ def auto_published(d: Path, s: dict) -> dict:
     return s
 
 
-def summary(d: Path, rate: float) -> dict:
+def summary(d: Path, rate: float, ch: dict | None = None) -> dict:
     s = auto_published(d, read_json(d / "script.json", {}))
+    ch = ch or load_channel()
     scenes = s.get("scenes", [])
     timing = read_json(d / "build" / "timing.json")
     todo = sum(1 for sc in scenes if "TODO" in sc.get("narration", ""))
     return {
         "dir": d.name, "slug": s.get("slug", d.name), "title": s.get("title", ""), "status": s.get("status", "draft"),
+        "channel": episode_channel(s),
         "scenes": len(scenes), "shorts": len(s.get("shorts", [])), "todo": todo,
+        "style": style_name(ch, s), "style_pinned": bool(s.get("style")),
         "est": round(sum(estimate_seconds(sc.get("narration", ""), rate) for sc in scenes), 1),
         "voice": None if not timing else ("stale" if timing.get("script_hash") != narration_hash(s) else timing.get("backend")),
         "rendered": (d / "output" / "manifest.json").exists(),
@@ -143,7 +171,7 @@ def detail(d: Path, rate: float) -> dict:
         f = d / sc.get("file", f"scenes/scene_{sc['id']}.html")
         scene_files[str(sc["id"])] = rel(f) if f.exists() else None
     return {
-        "summary": summary(d, rate), "script": s,
+        "summary": summary(d, rate), "script": s, "styles": style_state()["styles"],
         "durations": {k: v.get("duration") for k, v in (timing.get("items") or {}).items()},
         "videos": files(out, "*.mp4") + files(out / "preview", "*.mp4"),
         "thumbs": files(out, "*.png"),
@@ -168,6 +196,12 @@ def save_script(d: Path, new: dict) -> None:
         raise ValueError("Mỗi cảnh cần một id riêng, không trùng")
     new["slug"] = cur.get("slug", d.name)
     new["status"] = cur.get("status", "draft")      # đổi trạng thái chỉ qua nút Duyệt
+    if new["status"] != "draft":                    # style khoá từ lúc duyệt: giữ nguyên như trong file
+        new.pop("style", None)
+        if cur.get("style"):
+            new["style"] = cur["style"]
+    elif new.get("style") and new["style"] not in styles():
+        raise ValueError(f"Không có style '{new['style']}' (thư mục styles/)")
     write_json(d / "script.json", new)
 
 
@@ -183,6 +217,9 @@ def set_status(d: Path, to: str) -> None:
                              "nêu sai lầm hay gặp/mẹo áp dụng, hoặc nhờ Claude viết thêm một cảnh như vậy")
         if any("TODO" in sc.get("narration", "") for sc in s.get("scenes", [])):
             raise ValueError("Còn TODO trong lời đọc — viết xong phần của bạn rồi mới duyệt")
+        # ghim style: tập chưa chọn style thì lấy style đang bật (⚙ Cài đặt); từ đây style của tập không đổi theo kênh nữa
+        name, _ = style_for(load_channel(ep_channel(d)), s)     # style không có/hỏng → ValueError, không duyệt
+        s["style"] = name
     s["status"] = to
     write_json(d / "script.json", s)
 
@@ -246,12 +283,13 @@ def unmark_published(d: Path) -> None:
 
 
 def publish_plan(d: Path, at: str = "", private: bool = False) -> dict:
-    """Kế hoạch đăng (như upload.py --dry-run) cho hộp thoại Đăng — không upload gì."""
-    channel = load_channel()
+    """Kế hoạch đăng (như upload.py --dry-run) cho hộp thoại Đăng — không upload gì. Theo kênh của tập."""
     try:
-        plan = upload.make_plan(upload.resolve_episode(str(d)), channel, at or None, private)
+        ep = upload.resolve_episode(str(d))
+        channel = load_channel(ep.channel)
+        plan = upload.make_plan(ep, channel, at or None, private)
     except SystemExit:
-        raise ValueError("Không lập được kế hoạch đăng — xem cấu hình schedule trong channel.yaml") from None
+        raise ValueError("Không lập được kế hoạch đăng — xem cấu hình schedule của kênh (channel.yaml)") from None
     return upload.plan_json(plan, channel)
 
 
@@ -262,8 +300,9 @@ CAL_ORDER = {"rendered": 0, "approved": 1, "draft": 2}   # thứ tự xếp dự
 def calendar_data(weeks: int = 12) -> dict:
     """Lịch đăng cho trang 📅: video đã đăng / đã hẹn (published.json), Short TikTok (tiktok.json), khung giờ YouTube
     còn trống trong `weeks` tuần tới, và DỰ KIẾN nếu đăng lần lượt các tập chưa upload (đã render → đã duyệt → nháp)
-    vào các khung trống theo đúng cách upload.py chọn giờ. Chỉ đọc — không ghi gì."""
-    channel = load_channel()
+    vào các khung trống theo đúng cách upload.py chọn giờ. Chỉ đọc — không ghi gì. Của kênh đang chọn."""
+    cid = current_channel()
+    channel = load_channel(cid)
     sch = channel["schedule"]
     tz = upload.tzinfo(sch["timezone"])
     now = datetime.now(tz)
@@ -283,10 +322,8 @@ def calendar_data(weeks: int = 12) -> dict:
         return t, t.strftime("%Y-%m-%d"), t.strftime("%H:%M")
 
     events, pipeline = [], []
-    taken = set(read_json(STATE / "schedule.json", {"taken": []}).get("taken", []))
-    for d in sorted(EPISODES.iterdir()) if EPISODES.exists() else []:
-        if not (d / "script.json").exists():
-            continue
+    taken = set(read_json(upload.schedule_file(cid), {"taken": []}).get("taken", []))
+    for d in channel_episodes(cid):
         s = auto_published(d, read_json(d / "script.json", {}))
         status = s.get("status", "draft")
         shorts = {str(sh["id"]): sh for sh in s.get("shorts", [])}
@@ -393,6 +430,8 @@ class Job:
         self.model = ""                         # model đã chọn cho việc này ("" = mặc định của Claude Code)
         self.eval: dict | None = None           # {"id": lượt đánh giá, "role": A | B | metrics | judge0 | judge1}
         self.result_text = ""                   # câu trả lời cuối của AI (sự kiện result) — bài làm/kết quả chấm
+        self.channel = DEFAULT_CHANNEL          # kênh của việc (của tập, hoặc kênh đang chọn lúc bấm) → YTP_CHANNEL
+        self.phase: str | None = None           # dựng video theo giai đoạn (make_progress.PHASES): giai đoạn đang chạy
 
     @property
     def ai(self) -> str:
@@ -406,6 +445,7 @@ class Job:
                 "running": self.code is None, "lines": [] if n0 is None else self.lines[n0:], "n": len(self.lines),
                 "elapsed": round(time.time() - self.started), "cost": self.meter.info() if self.meter else None,
                 "resume_key": self.rkey, "created": self.created, "eval": self.eval, "model": self.model,
+                "channel": self.channel,
                 "progress": self.make.info() if self.make and self.code is None else None}
 
     def note_paths(self, ev: dict) -> None:
@@ -435,6 +475,10 @@ class Job:
                       "tokens": m.tokens if m else {}, "models": m.models if m else {}, "turns": m.turns if m else 0,
                       "seconds": round(time.time() - self.started), "code": code, "source": "studio",
                       "session": m.session if m else "", **({"engine": self.engine} if m else {}),
+                      # số cộng dồn Claude Code báo cho phiên — lần --resume sau trừ đi để không đếm trùng (costs.Meter)
+                      **({"session_total_usd": round(m.session_total, 4)} if m and m.session_total is not None else {}),
+                      **({"phases": m.runs} if m and any(r.get("phase") for r in m.runs) else {}),
+                      **({"channel": self.channel} if self.channel != DEFAULT_CHANNEL else {}),
                       **({"model_set": self.model} if self.model else {}),
                       **({"eval": self.eval["id"], "role": self.eval["role"], "task": eval_task(self.eval["id"])}
                          if self.eval else {})})
@@ -460,9 +504,47 @@ PARALLEL_MAX = 10      # trần an toàn cho studio.claude_parallel
 
 def claude_parallel() -> int:
     try:
-        return max(1, min(PARALLEL_MAX, int(load_channel()["studio"].get("claude_parallel", 3))))
+        return max(1, min(PARALLEL_MAX, int(load_channel(DEFAULT_CHANNEL)["studio"].get("claude_parallel", 3))))
     except (TypeError, ValueError):
         return 3
+
+
+VOICE_SAMPLES = STATE / "voice_samples"     # voice.py --sample ghi file nghe thử vào đây
+
+
+def voice_state() -> dict:
+    """Hồ sơ giọng cho ⚙ Cài đặt: đang chọn hồ sơ nào, hồ sơ nào chưa dùng được và vì sao, đã có file nghe thử chưa."""
+    ch = load_channel()
+    cur = str(ch["voice"].get("backend") or "estimate")
+    out = []
+    for name, cfg in voice_profiles(ch).items():
+        smp = VOICE_SAMPLES / f"{name}.wav"
+        out.append({"name": name, "label": str(cfg.get("label") or name), "engine": cfg["engine"],
+                    "engine_label": VOICE_ENGINE_LABEL.get(cfg["engine"], cfg["engine"]), "problem": voice_problem(cfg),
+                    "sample": f"/state/voice_samples/{name}.wav?v={int(smp.stat().st_mtime)}" if smp.exists() else ""})
+    return {"current": cur, "profiles": out}
+
+
+def voice_label() -> str:
+    try:
+        name, cfg = voice_profile(load_channel())
+        return str(cfg.get("label") or name)
+    except ValueError:
+        return "?"
+
+
+def style_state(ch: dict | None = None) -> dict:
+    """Style làm video cho ⚙ Cài đặt: style đang bật (channel.yaml → brand.style) + mọi style trong styles/."""
+    cur = active_style(ch or load_channel())
+    lst = [{"name": n, "label": c["label"], "description": c["description"], "theme": c["theme"], "problem": c["problem"]}
+           for n, c in styles().items()]
+    return {"current": cur, "label": next((x["label"] for x in lst if x["name"] == cur), cur), "styles": lst}
+
+
+def channel_brief(cid: str | None = None) -> dict:
+    cid = cid or current_channel()
+    ch = load_channel(cid)["channel"]
+    return {"id": cid, "name": str(ch.get("name") or cid), "file": common.channel_file(cid).relative_to(ROOT).as_posix()}
 
 
 def settings_state() -> dict:
@@ -470,11 +552,16 @@ def settings_state() -> dict:
     return {"claude_parallel": claude_parallel(), "parallel_max": PARALLEL_MAX,
             "usd_to_vnd": c["usd_to_vnd"], "budget_month_usd": c["budget_month_usd"],
             "models": task_models(), "model_tasks": MODEL_TASKS, "model_choices": model_choices(),
-            "review_aliases": list(evals.ALIASES), "engine": engine_choice()["engine"]}
+            "review_aliases": list(evals.ALIASES), "engine": engine_choice()["engine"],
+            "ai": engine_state(), "voice": voice_state(), "style": style_state(),
+            "channel": channel_brief(), "channels": channel_list()}
 
 
 def save_settings(data: dict) -> dict:
-    """Ghi các cài đặt chỉnh được trong giao diện (⚙ Cài đặt) vào channel.yaml."""
+    """Ghi các cài đặt chỉnh được trong giao diện (⚙ Cài đặt). Giọng đọc và style là của kênh đang chọn (kênh thêm: ghi vào
+    channels/<id>/channel.yaml); còn lại là cài đặt chung của xưởng (channel.yaml gốc, state/studio.json)."""
+    cid = current_channel()
+    own = None if cid == DEFAULT_CHANNEL else cid
     def num(k: str, lo: float, hi: float, as_int: bool = False):
         try:
             v = float(data[k])
@@ -483,6 +570,21 @@ def save_settings(data: dict) -> dict:
         if not lo <= v <= hi:
             raise ValueError(f"{k}: phải trong khoảng {lo:g}–{hi:g}")
         return int(v) if as_int or v.is_integer() else v
+    if isinstance(data.get("ai"), dict):
+        set_engine({k: v for k, v in data["ai"].items() if k in ("engine", "cursor_model")})
+    if "voice" in data:
+        name = str(data["voice"] or "")
+        if name not in voice_profiles(load_channel()):
+            raise ValueError(f"Không có hồ sơ giọng '{name}' (channel.yaml → voice.profiles)")
+        set_channel_value("voice", "backend", name, own)
+    if "style" in data:
+        name = str(data["style"] or "")
+        all_ = styles()
+        if name not in all_:
+            raise ValueError(f"Không có style '{name}' (thư mục styles/)")
+        if all_[name]["problem"]:
+            raise ValueError(f"Style '{name}' chưa dùng được: {all_[name]['problem']}")
+        set_channel_value("brand", "style", name, own)
     if isinstance(data.get("models"), dict):
         set_task_models(data["models"])
     if "claude_parallel" in data:
@@ -494,13 +596,14 @@ def save_settings(data: dict) -> dict:
     return settings_state()
 
 
-def conflict(action: str, ep: str | None) -> str | None:
-    """Lý do không được chạy việc này lúc này (None = chạy được). Gọi trong LOCK.
+def conflict(action: str, ep: str | None, cid: str = DEFAULT_CHANNEL) -> str | None:
+    """Lý do không được chạy việc này lúc này (None = chạy được). Gọi trong LOCK. cid = kênh của việc.
 
     - Mỗi tập chỉ một việc một lúc (Claude hay lệnh đều ghi vào cùng thư mục tập).
     - Lệnh thường (render, giọng, kiểm tra…) chạy từng cái một — nặng CPU/GPU.
     - Việc Claude chạy song song tối đa studio.claude_parallel, trừ khi đụng nhau:
-      việc tự chọn chủ đề (viết nháp N tập, đề xuất 10 chủ đề) chạy một mình để không trùng chủ đề,
+      việc tự chọn chủ đề (viết nháp N tập, đề xuất 10 chủ đề) chạy một mình trong kênh để không trùng chủ đề
+      (mỗi kênh một ngân hàng chủ đề nên hai kênh khác nhau không chặn nhau),
       yêu cầu chung không gắn tập có thể sửa bất cứ đâu nên chạy một mình."""
     run = running_jobs()
     if action == "tiktok_due":      # việc nền nhẹ (chỉ gửi mạng) — không chặn và không bị chặn bởi render
@@ -517,7 +620,7 @@ def conflict(action: str, ep: str | None) -> str | None:
         return "Claude đang làm một yêu cầu chung (không gắn tập) — đợi xong"
     if action == "claude_ask" and not ep and cl:
         return "Yêu cầu không gắn tập phải chạy một mình — đợi các việc Claude khác xong, hoặc mở một tập rồi gửi"
-    acts = {j.action for j in cl}
+    acts = {j.action for j in cl if j.channel == cid}      # chọn chủ đề chỉ đụng nhau trong cùng một kênh
     if action in PLANNERS and acts & set(PLANNERS):
         return "Claude đang chọn/đề xuất chủ đề — đợi xong để không trùng chủ đề"
     if action == "claude_draft" and "claude_pick" in acts:
@@ -537,8 +640,9 @@ def jobs_info() -> list[dict]:
     return [j.info(None) for j in sorted(keep, key=lambda j: j.id)]
 
 
-def child_env(engine: str | None = None, ev: dict | None = None) -> dict:
+def child_env(engine: str | None = None, ev: dict | None = None, cid: str | None = None) -> dict:
     env = dict(os.environ)
+    env[CHANNEL_ENV] = cid or DEFAULT_CHANNEL      # kênh làm việc của tiến trình con (lệnh, phiên AI và lệnh nó gọi)
     if engine:      # tiến trình AI: upload.py / tiktok.py từ chối đăng thật (common.refuse_if_agent)
         env[AGENT_ENV] = engine
     if ev:          # việc của lượt đánh giá: bản sao có state/ riêng nhưng vẫn xếp hàng chung máy render; không gửi Telegram
@@ -578,6 +682,11 @@ def tool_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str]]:
         return "Tạo giọng đọc", t("voice.py", need(), *(["--force"] if opts.get("force") else []))
     if action == "record_sheet":
         return "Tạo kịch bản thu âm", t("voice.py", need(), "--record-sheet")
+    if action == "voice_sample":
+        name = str(opts.get("voice") or "")
+        if name not in voice_profiles(load_channel()):
+            raise ValueError(f"Không có hồ sơ giọng '{name}'")
+        return f"Nghe thử giọng: {name}", t("voice.py", "--sample", "--voice", name)
     if action == "render_preview":
         return "Render xem nhanh", t("render.py", need(), "--preview")
     if action == "render_full":
@@ -617,9 +726,11 @@ def tool_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str]]:
         privacy = str(opts.get("privacy") or "")
         if privacy not in tiktok.PRIVACY:
             raise ValueError("Chọn quyền riêng tư cho bài đăng TikTok")
-        conn = tiktok.connected()
+        cid = ep_channel(ep_dir(need()))
+        conn = tiktok.connected(cid)
         if not conn["has_app"] or not conn["has_token"]:
-            raise ValueError("Chưa kết nối TikTok — xem README mục 5b (chạy python tools/tiktok.py login một lần)")
+            raise ValueError("Chưa kết nối TikTok cho kênh này — xem README mục 5b (chạy python tools/tiktok.py login"
+                             + ("" if cid == DEFAULT_CHANNEL else f" --channel {cid}") + " một lần)")
         args = [need(), "--privacy", privacy]
         if opts.get("now"):
             args.append("--now")
@@ -799,6 +910,13 @@ def ai_task(action: str, ep: str | None, opts: dict) -> tuple[str, str | None, s
         if not msg:
             raise ValueError("Nhập yêu cầu cho AI")
         where = f"Tập đang làm: episodes/{ep}/. " if ep else ""
+        try:
+            cid = ep_channel(ep_dir(ep)) if ep else check_channel(opts.get("channel"))
+        except ValueError:
+            cid = DEFAULT_CHANNEL
+        if len(common.channel_ids()) > 1:
+            where += (f"Kênh: {load_channel(cid)['channel'].get('name') or cid} (mã {cid}) — cấu hình và đường dẫn của "
+                      f"kênh: `python tools/channels.py show --channel {cid}`. ")
         prompt = (f"{where}Yêu cầu của chủ kênh (gửi từ giao diện Xưởng video, không có người trả lời câu hỏi — "
                   f"tự chọn phương án hợp lý và nói rõ ở cuối):\n\n{msg}")
         return ": " + msg[:60], None, prompt, False           # lời nhắn qua stdin để tránh lỗi trích dẫn của cmd.exe
@@ -888,6 +1006,17 @@ def eval_cmd(action: str, opts: dict) -> tuple[str, list[str], str | None, str, 
     return label, judge_base() + ["--model", ev["judge"]], evals.judge_prompt(ev, ev["judging"][p]["order"]), "claude", extra
 
 
+RESUME_WARM = 50 * 60    # giây: bộ nhớ đệm lời nhắc của Claude sống 1 giờ — ngắt lâu hơn thì --resume phải nạp lại cả phiên
+
+
+def make_cmd(ep: str, phase: str, model: str = "", cont: bool = False) -> list[str]:
+    """Một giai đoạn của /make-video, chạy trong phiên Claude mới (cont: làm tiếp giai đoạn đang dở theo sổ tay)."""
+    line = f"/make-video {ep} phase={phase}" + (" tiếp-tục" if cont else "")
+    if task_models()["review-video"]:
+        line += " review-model=" + task_models()["review-video"]
+    return claude_base() + (["--model", model] if model else []) + [line]
+
+
 def agent_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str], str | None, str, dict]:
     """(nhãn, lệnh, lời nhắn qua stdin, engine, thêm) cho một việc AI — chạy bằng AI đang chọn trên giao diện.
     thêm = {"cwd": thư mục chạy (mặc định repo), "model": model đã chọn, "eval": việc này thuộc lượt đánh giá nào}."""
@@ -899,7 +1028,15 @@ def agent_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str], 
                   "Trước khi đi tiếp, kiểm tra lại bước cuối cùng có thể chưa hoàn tất (vd file vừa viết nhưng chưa soát, "
                   "lệnh chưa chạy xong). Vẫn không có người trả lời câu hỏi — tự chọn phương án hợp lý và nói rõ ở cuối.")
         label = "↻ Tiếp tục: " + e["label"]
-        extra = {"cwd": Path(e["cwd"]) if e.get("cwd") else None, "model": e.get("model") or "", "eval": e.get("eval")}
+        extra = {"cwd": Path(e["cwd"]) if e.get("cwd") else None, "model": e.get("model") or "", "eval": e.get("eval"),
+                 "phase": e.get("phase")}
+        if (e.get("phase") and engine == "claude" and e.get("action") == "claude_make" and e.get("episode")
+                and (not e.get("session_id") or time.time() - float(e.get("ended") or 0) > RESUME_WARM)):
+            # Phiên dựng video đã nguội (thường là chờ hạn mức reset): --resume sẽ ghi lại toàn bộ ngữ cảnh với giá đắt.
+            # Mở phiên mới cho đúng giai đoạn đang dở — skill đọc build/PROGRESS.md và bỏ qua phần đã xong.
+            return label, make_cmd(e["episode"], e["phase"], extra["model"], cont=True), None, engine, {**extra, "fresh": True}
+        if not e.get("session_id"):
+            raise ValueError("Không còn phiên nào để tiếp tục")
         if extra["eval"] and eval_task(extra["eval"]["id"], active=True) is None:
             raise ValueError("Lượt đánh giá của phiên này đã dừng hoặc đã xong")
         if extra["cwd"] and not extra["cwd"].is_dir():
@@ -920,8 +1057,8 @@ def agent_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str], 
     extra = {"model": model}
     if not skill:
         return label, base, text, engine, extra
-    if action == "claude_make" and task_models()["review-video"]:
-        text += " review-model=" + task_models()["review-video"]
+    if action == "claude_make":     # dựng video: ba giai đoạn, mỗi giai đoạn một phiên mới (start_job chạy nối tiếp)
+        return label, make_cmd(text, make_progress.PHASES[0], model), None, engine, {**extra, "phase": make_progress.PHASES[0]}
     line = f"/{skill} {text}".strip()
     return (label, base + [line], None, engine, extra) if argv else (label, base, line, engine, extra)
 
@@ -987,7 +1124,7 @@ def resume_state() -> dict:
 
 def resume_entry(key: str) -> dict:
     e = resume_state()["entries"].get(key)
-    if not e or not e.get("session_id"):
+    if not e or not (e.get("session_id") or e.get("phase")):
         raise ValueError("Không còn phiên nào để tiếp tục")
     return e
 
@@ -1015,7 +1152,7 @@ def record_claude_end(job: Job, code: int) -> None:
     ok = code == 0 and not job.error and not job.stopped
     if job.eval and (job.eval["role"].startswith("judge") or eval_task(job.eval["id"], active=True) is None):
         ok = True       # lượt chấm lỗi thì chấm lại từ đầu; lượt đánh giá đã dừng/xoá thì không còn gì để tiếp tục
-    if ok or not job.session_id:
+    if ok or not (job.session_id or job.phase):
         if ok:
             update_resume(lambda s: s["entries"].pop(key, None))
         return
@@ -1024,7 +1161,8 @@ def record_claude_end(job: Job, code: int) -> None:
     reset = limit_reset_at(err) if limit else None
     tries = job.tries + 1 if job.action_resumed else 0
     entry = {"session_id": job.session_id, "label": job.base_label, "action": job.action, "episode": job.episode,
-             "engine": job.engine, "model": job.model or None, "cwd": str(job.cwd) if job.cwd else None, "eval": job.eval,
+             "channel": job.channel, "engine": job.engine, "model": job.model or None, "cwd": str(job.cwd) if job.cwd else None, "eval": job.eval,
+             "phase": job.phase,
              "ended": time.time(), "error": err[:400], "limit": limit, "reset_at": reset,
              # chỉ tự tiếp tục khi biết chắc giờ reset hạn mức; lỗi khác hoặc tự bấm Dừng → chờ bạn bấm
              "resume_at": reset + RESUME_DELAY if reset and tries < MAX_AUTO_TRIES and not job.stopped else None,
@@ -1134,9 +1272,22 @@ def unfinished_render(ep: str) -> str | None:
     return None
 
 
+def job_channel(action: str, ep: str | None, opts: dict) -> str:
+    """Kênh của một việc: kênh của tập; không gắn tập thì kênh ghi trong opts (kênh đang chọn lúc bấm / lúc xếp hàng);
+    tiếp tục phiên thì kênh của phiên cũ; việc của trang 🧪 Đánh giá chạy trên kênh gốc."""
+    if ep:
+        return ep_channel(ep_dir(ep))
+    if action == "claude_resume":
+        return check_channel(resume_entry(str(opts.get("key", ""))).get("channel"))
+    if action in EVAL_ACTIONS or action == "eval_metrics":
+        return DEFAULT_CHANNEL
+    return check_channel(opts.get("channel"))
+
+
 def start_job(action: str, ep: str | None, opts: dict) -> Job:
     if ep:
         ep_dir(ep)
+    cid = job_channel(action, ep, opts)
     is_claude = action.startswith("claude_")       # mọi việc AI (Claude Code hoặc Cursor) — tên action giữ nguyên
     engine = None
     extra: dict = {}
@@ -1149,10 +1300,11 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
     resumed = resume_entry(str(opts.get("key", ""))) if action == "claude_resume" else None
     real = resumed["action"] if resumed else action     # giữ action gốc để giao diện xử lý kết quả như lần chạy đầu
     with LOCK:
-        why = conflict(real, ep)
+        why = conflict(real, ep, cid)
         if why:
             raise ValueError(why)
         job = Job(max(JOBS, default=0) + 1, label, ep, real)
+        job.channel = cid
         job.before = costs.episode_dirs()
         job.rkey = str(opts.get("key")) if resumed else resume_key(ep, action, opts)
         if real in CREATES:
@@ -1171,58 +1323,100 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
         job.make.episode = render_tag(job.eval) + name      # để tìm đúng phiếu render của bản sao này
     if resumed:
         job.base_label, job.tries = resumed["label"], resumed.get("tries", 0)
+    job.phase = extra.get("phase")
+    if job.meter:
+        job.meter.tag = job.phase or ""
+        if resumed and not extra.get("fresh"):      # --resume: Claude Code báo chi phí cộng dồn cả phiên
+            job.meter.base = costs.session_total(resumed.get("session_id") or "")
+    if job.phase and not resumed:
+        make_progress.reset_phases(ep_dir(ep))
     job.add("$ " + " ".join(Path(c).name if i < 2 else c for i, c in enumerate(cmd)))
+    if job.phase:
+        n = make_progress.PHASES.index(job.phase) + 1
+        job.add(f"▸ Giai đoạn {n}/{len(make_progress.PHASES)}: {make_progress.PHASE_LABEL[job.phase]}"
+                + (" — phiên mới, làm tiếp theo sổ tay build/PROGRESS.md" if extra.get("fresh") else ""))
     if job.eval:
         if job.cwd:
             job.add(f"▸ Chạy trong bản sao: {job.cwd}")
         eval_job_started(job)
+    elif len(common.channel_ids()) > 1:
+        job.add(f"▸ Kênh: {load_channel(cid)['channel'].get('name') or cid}")
 
     def work() -> None:
-        code = -1
-        try:
-            job.proc = subprocess.Popen(
-                cmd, cwd=str(job.cwd or ROOT), env=child_env(engine, job.eval), text=True, encoding="utf-8", errors="replace",
-                stdin=subprocess.PIPE if stdin_text else subprocess.DEVNULL,
-                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=1,
-                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-            if stdin_text:
-                job.proc.stdin.write(stdin_text)
-                job.proc.stdin.close()
-            for line in job.proc.stdout:
-                if is_claude and line.lstrip().startswith("{"):
-                    try:
-                        ev = json.loads(line)
-                        job.meter.feed(ev)
-                        job.note_paths(ev)
-                        if job.make:
-                            job.make.feed(ev)
-                        job.session_id = ev.get("session_id") or job.session_id
-                        if ev.get("type") == "result" and ev.get("is_error"):
-                            job.error = str(ev.get("result") or ev.get("subtype"))
-                        if ev.get("type") == "result" and isinstance(ev.get("result"), str):
-                            job.result_text = ev["result"]
-                        for l in describe_event(ev, job.ai):
-                            job.add(l)
-                        if ev.get("type") == "result" and job.meter.cost is not None:
-                            job.add(cost_line(job.meter, time.time() - job.started))
-                        elif ev.get("type") == "result" and job.engine == "cursor":
-                            job.add(f"💰 Cursor không báo token/chi phí — xem Settings → Plan & Usage trong Cursor · "
-                                    f"{costs.duration(time.time() - job.started)}")
-                        continue
-                    except (json.JSONDecodeError, AttributeError):
-                        pass
-                job.add(line)
-            code = job.proc.wait()
-        except Exception as e:  # noqa: BLE001
-            job.add(f"✗ {e}")
-            code = -1
+        def run(cmd: list[str], stdin_text: str | None) -> int:
+            try:
+                job.proc = subprocess.Popen(
+                    cmd, cwd=str(job.cwd or ROOT), env=child_env(engine, job.eval, job.channel), text=True, encoding="utf-8", errors="replace",
+                    stdin=subprocess.PIPE if stdin_text else subprocess.DEVNULL,
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=1,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                if stdin_text:
+                    job.proc.stdin.write(stdin_text)
+                    job.proc.stdin.close()
+                for line in job.proc.stdout:
+                    if is_claude and line.lstrip().startswith("{"):
+                        try:
+                            ev = json.loads(line)
+                            job.meter.feed(ev)
+                            job.note_paths(ev)
+                            if job.make:
+                                job.make.feed(ev)
+                            job.session_id = ev.get("session_id") or job.session_id
+                            if ev.get("type") == "result" and ev.get("is_error"):
+                                job.error = str(ev.get("result") or ev.get("subtype"))
+                            if ev.get("type") == "result" and isinstance(ev.get("result"), str):
+                                job.result_text = ev["result"]
+                            for l in describe_event(ev, job.ai):
+                                job.add(l)
+                            if ev.get("type") == "result" and job.meter.cost is not None:
+                                job.add(cost_line(job.meter, time.time() - job.started))
+                            elif ev.get("type") == "result" and job.engine == "cursor":
+                                job.add(f"💰 Cursor không báo token/chi phí — xem Settings → Plan & Usage trong Cursor · "
+                                        f"{costs.duration(time.time() - job.started)}")
+                            continue
+                        except (json.JSONDecodeError, AttributeError):
+                            pass
+                    job.add(line)
+                return job.proc.wait()
+            except Exception as e:  # noqa: BLE001
+                job.add(f"✗ {e}")
+                return -1
+
+        code = run(cmd, stdin_text)
+        # Dựng video: xong một giai đoạn (có dấu trên đĩa) thì chạy giai đoạn kế trong phiên Claude MỚI — phiên sau không
+        # phải đọc lại code và ảnh chụp của phiên trước ở mỗi lượt gọi.
+        while job.phase and code == 0 and not job.error and not job.stopped:
+            try:
+                why = make_progress.phase_unfinished(Episode(ep_dir(ep)), job.phase)
+            except (SystemExit, ValueError, OSError) as e:
+                why = f"Không đọc được tập: {e}"
+            if why:
+                job.error = why
+                job.add("✗ " + why)
+                code = 1
+                break
+            i = make_progress.PHASES.index(job.phase) + 1
+            if i == len(make_progress.PHASES):
+                break
+            job.phase, job.session_id = make_progress.PHASES[i], None
+            job.meter.next_run(job.phase)
+            try:
+                nxt = make_cmd(ep, job.phase, job.model)
+            except ValueError as e:
+                job.error = str(e)
+                job.add(f"✗ {e}")
+                code = 1
+                break
+            job.add(f"▸ Giai đoạn {i + 1}/{len(make_progress.PHASES)}: {make_progress.PHASE_LABEL[job.phase]} — phiên mới")
+            job.add("$ " + " ".join(Path(c).name if n < 2 else c for n, c in enumerate(nxt)))
+            code = run(nxt, None)
         if job.action == "claude_make" and code == 0 and not job.error and not job.stopped:
             why = unfinished_render(ep)
             if why:     # Claude báo xong không có nghĩa là có video — tin vào file, và cho bấm Tiếp tục phiên
                 job.error = why
                 job.add("✗ " + why)
                 code = 1
-        if job.meter and job.meter.cost is None and sum(job.meter.tokens.values()):
+        if job.meter and not job.meter.done and sum(job.meter.tokens.values()):
             job.add(f"⚠ {job.ai} dừng giữa chừng — chưa có số chốt, đã dùng khoảng {costs.tokens_str(sum(job.meter.tokens.values()))}")
         try:
             with COST_LOCK:
@@ -1252,9 +1446,10 @@ def pick_topics(ids: list[str]) -> dict:
     if not topics:
         raise ValueError("Chưa chọn chủ đề nào")
     jobs, queued, errors = [], 0, []
+    cid = current_channel()     # chủ đề lấy từ ngân hàng của kênh đang chọn → tập mới thuộc kênh đó
     for t in topics:
         try:
-            r = queue_run("claude_pick", None, {"topic": t})     # báo lỗi → chưa ghi lịch sử
+            r = queue_run("claude_pick", None, {"topic": t, "channel": cid})     # báo lỗi → chưa ghi lịch sử
         except ValueError as e:
             errors.append(f"{t['title']}: {e}")
             continue
@@ -1347,8 +1542,12 @@ def drain_queue() -> dict[str, Job]:
         elif lane in stuck:
             why = "Đợi việc xếp trước"
         else:
+            try:
+                cid = job_channel(action, ep, it.get("opts") or {})
+            except ValueError:      # kênh đã bị xoá → để start_job báo lỗi lên hàng chờ
+                cid = DEFAULT_CHANNEL
             with LOCK:      # hỏi trước: start_job còn dựng lệnh (Cursor ghi file lời nhắn), không gọi nó mỗi lần quét
-                why = conflict(action, ep)
+                why = conflict(action, ep, cid)
             if why == EP_BUSY:
                 hard = False
             if not why:
@@ -1410,6 +1609,7 @@ def queue_remove(qid: str) -> dict:
         write_json(QUEUE_FILE, {"items": [i for i in items if i["id"] != qid]})
     if gone and gone["action"] == "claude_pick":        # chủ đề chưa kịp viết → cho chọn lại được
         title = gone["opts"]["topic"]["title"]
+        use_channel(gone["opts"].get("channel"))       # ngân hàng chủ đề của kênh đã chọn chủ đề này
         with IDEAS_LOCK:
             rec = next((t for t in reversed(ideas.load_history()["chosen"]) if t.get("title") == title), None)
             if rec:
@@ -1794,7 +1994,7 @@ def tiktok_waiting() -> list[dict]:
         for d, st in tiktok.all_states():
             for sid, e in st["shorts"].items():
                 if e.get("state") in ("queued", "posting", "processing"):
-                    out.append({"episode": d.name, "short": sid, "state": e["state"],
+                    out.append({"episode": d.name, "short": sid, "state": e["state"], "channel": tiktok.channel_of(d),
                                 "at": datetime.fromisoformat(e["at"]).timestamp() if e.get("at") else None})
     except (ValueError, OSError, KeyError):     # tiktok.json đang được ghi dở → lần hỏi sau
         return []
@@ -1898,9 +2098,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             pass
         return True
 
+    def req_channel(self) -> str:
+        """Kênh đang chọn trên giao diện (header X-Channel) → kênh làm việc của luồng xử lý yêu cầu này.
+        Kênh không còn (đã xoá thư mục) → kênh gốc; giao diện tự chọn lại theo danh sách kênh trả về."""
+        try:
+            return use_channel(self.headers.get("X-Channel") or "")
+        except ValueError:
+            return use_channel(None)
+
     def do_GET(self) -> None:  # noqa: N802
         u = urlparse(self.path)
         path = unquote(u.path)
+        cid = self.req_channel()
         rate = float(load_channel()["voice"].get("estimate_rate", 4.2))
         try:
             if path in ("/", "/studio"):
@@ -1913,14 +2122,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self.wfile.write(body)
                 return
             if path == "/api/episodes":
-                eps = [summary(d, rate) for d in EPISODES.iterdir() if (d / "script.json").exists()] if EPISODES.exists() else []
-                ch = load_channel()
+                ch = load_channel(cid)
+                eps = [summary(d, rate, ch) for d in channel_episodes(cid)]
                 return self.send_json({"episodes": sorted(eps, key=lambda e: e["dir"], reverse=True),
-                                       "channel": ch["channel"].get("name", ""), "voice_backend": ch["voice"]["backend"],
+                                       "channel": ch["channel"].get("name", ""), "channel_id": cid,
+                                       "channels": channel_list(), "voice_backend": ch["voice"]["backend"],
+                                       "voice_label": voice_label(), "style": style_state(ch),
                                        "resume": resume_state(), "jobs": jobs_info(), "parallel": claude_parallel(),
                                        "engine": engine_state(), "queue": queue_info()})
             if path == "/api/settings":
                 return self.send_json(settings_state())
+            if path == "/api/channels":
+                return self.send_json({"channels": channel_list(), "current": cid})
             if path == "/api/evals":
                 return self.send_json(evals_state())
             if path == "/api/evals/estimate":
@@ -1940,8 +2153,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     sug = ideas.load_suggestions()
                 return self.send_json({"suggestions": sug, "history": h,
                                        "used": len(ideas.used_topics()),
-                                       "criteria": {k: {"weight": w, "label": lb, "help": hp}
-                                                    for k, (w, lb, hp) in ideas.CRITERIA.items()}})
+                                       "criteria": ideas.criteria_json()})
             if path == "/api/costs":
                 entries = costs.load()
                 q = parse_qs(u.query)
@@ -1959,18 +2171,20 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return self.send_json(calendar_data(max(1, min(weeks, 52))))
             if path.startswith("/api/episode/") and path.endswith("/publish-plan"):
                 q = {k: v[0] for k, v in parse_qs(u.query).items()}
-                return self.send_json(publish_plan(ep_dir(path.split("/")[3]), q.get("at", ""), q.get("private") == "1"))
+                return self.send_json(publish_plan(open_ep(path.split("/")[3]), q.get("at", ""), q.get("private") == "1"))
             if path.startswith("/api/episode/") and path.endswith("/tiktok-plan"):
                 q = {k: v[0] for k, v in parse_qs(u.query).items()}
-                d = ep_dir(path.split("/")[3])
-                plan = tiktok.make_plan(upload.resolve_episode(str(d)), load_channel(), q.get("at") or None)
+                d = open_ep(path.split("/")[3])
+                ep = upload.resolve_episode(str(d))
+                plan = tiktok.make_plan(ep, load_channel(ep.channel), q.get("at") or None)
                 return self.send_json(tiktok.plan_json(plan))
             if path.startswith("/api/episode/") and path.endswith("/export"):
                 fmt = parse_qs(u.query).get("fmt", ["md"])[0]
-                text, name, ctype = export_script.export(ep_dir(path.split("/")[3]), fmt, rate)
+                text, name, ctype = export_script.export(open_ep(path.split("/")[3]), fmt, rate)
                 return self.send_download(text.encode("utf-8"), name, ctype)
             if path.startswith("/api/episode/"):
-                return self.send_json(detail(ep_dir(path.split("/")[3]), rate))
+                d = open_ep(path.split("/")[3])
+                return self.send_json({**detail(d, rate), "channel": channel_brief()})
             if path.startswith("/api/job/"):
                 job = JOBS.get(int(path.split("/")[3]))
                 if not job:
@@ -1993,12 +2207,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802
         if self.headers.get("X-Token") != TOKEN:
             return self.send_json({"error": "Sai mã phiên — tải lại trang"}, 403)
+        cid = self.req_channel()
         try:
             n = int(self.headers.get("Content-Length") or 0)
             data = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
             parts = urlparse(self.path).path.strip("/").split("/")
             if parts[:2] == ["api", "episode"] and len(parts) == 4:
-                d = ep_dir(parts[2])
+                d = open_ep(parts[2])
                 if parts[3] == "script":
                     save_script(d, data.get("script"))
                     return self.send_json({"ok": True})
@@ -2022,10 +2237,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 if not slug:
                     raise ValueError("Nhập tên ngắn cho tập")
                 r = subprocess.run([PY, str(ROOT / "tools" / "new_episode.py"), slug, "--title", str(data.get("title", ""))],
-                                   cwd=str(ROOT), env=child_env(), capture_output=True, text=True, encoding="utf-8")
+                                   cwd=str(ROOT), env=child_env(cid=cid), capture_output=True, text=True, encoding="utf-8")
                 if r.returncode:
                     raise ValueError((r.stderr or r.stdout).strip().splitlines()[-1])
                 return self.send_json({"ok": True, "dir": r.stdout.strip().splitlines()[-1]})
+            if parts == ["api", "channels", "new"]:
+                c = channels.create_channel(str(data.get("id") or ""), str(data.get("name") or ""),
+                                            str(data.get("niche") or ""), str(data.get("audience") or ""))
+                return self.send_json({"ok": True, "channel": c, "channels": channel_list()})
             if parts[:2] == ["api", "ideas"] and len(parts) == 3:
                 with IDEAS_LOCK:
                     if parts[2] == "pick":
@@ -2036,11 +2255,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     if parts[2] == "restore":
                         ideas.restore(str(data.get("kind")), str(data.get("at")), data.get("title"))
                         return self.send_json({"ok": True})
-            if parts == ["api", "run"]:
-                job = start_job(str(data.get("action")), data.get("episode") or None, data.get("opts") or {})
-                return self.send_json(job.info())
-            if parts == ["api", "queue", "run"]:
-                return self.send_json(queue_run(str(data.get("action")), data.get("episode") or None, data.get("opts") or {}))
+            if parts in (["api", "run"], ["api", "queue", "run"]):
+                ep, opts = data.get("episode") or None, dict(data.get("opts") or {})
+                if not ep:      # việc không gắn tập (viết nháp, đề xuất chủ đề, yêu cầu chung…) chạy cho kênh đang chọn
+                    opts.setdefault("channel", cid)
+                if parts == ["api", "run"]:
+                    return self.send_json(start_job(str(data.get("action")), ep, opts).info())
+                return self.send_json(queue_run(str(data.get("action")), ep, opts))
             if parts == ["api", "queue", "remove"]:
                 return self.send_json(queue_remove(str(data.get("id") or "")))
             if parts == ["api", "settings"]:

@@ -9,7 +9,8 @@ import shutil
 import sys
 from pathlib import Path
 
-from common import ROOT, claude_bin, load_channel, load_env, ok, proxy_env, step, warn
+from common import (DEFAULT_CHANNEL, ROOT, active_style, channel_episodes, channel_list, claude_bin, load_channel, load_env,
+                    ok, proxy_env, secrets_dir, step, styles, voice_problem, voice_profile, warn)
 
 
 def has(mod: str) -> bool:
@@ -61,32 +62,62 @@ def main() -> None:
 
     step("Giọng đọc")
     ch = load_channel()
-    be = ch["voice"]["backend"]
-    ok(f"backend hiện tại: {be}")
-    vpy = (ch["voice"].get("vieneu") or {}).get("python")
-    if be == "vieneu" and vpy:
-        if Path(vpy).exists():
-            ok(f"VieNeu-TTS dùng Python riêng: {vpy}")
-        else:
-            warn(f"Không thấy Python của VieNeu-TTS: {vpy} (voice.vieneu.python)"); bad += 1
-    elif be == "vieneu" and not has("vieneu"):
-        warn("Chưa cài VieNeu-TTS — pip install vieneu, hoặc đặt voice.vieneu.python"); bad += 1
-    if be == "edge" and not has("edge_tts"):
-        warn("Chưa cài edge-tts — pip install edge-tts"); bad += 1
-    if be == "estimate":
+    try:
+        prof, cfg = voice_profile(ch)
+    except ValueError as e:
+        warn(str(e)); bad += 1
+        prof, cfg = "?", {"engine": "?"}
+    ok(f"giọng hiện tại: {prof} (engine {cfg['engine']}, {cfg.get('label', '')})")
+    problem = voice_problem(cfg)
+    if problem:
+        warn(problem); bad += 1
+    elif cfg["engine"] == "vieneu" and cfg.get("python"):
+        ok(f"VieNeu-TTS dùng Python riêng: {cfg['python']}")
+    if cfg["engine"] == "estimate":
         warn("Đang dùng giọng ước lượng (không tiếng) — chỉ để xem trước")
     print(f"  WhisperX (căn từng từ, tuỳ chọn): {'có' if has('whisperx') else 'không'}")
+
+    step("Style làm video")
+    all_styles, cur = styles(), active_style(ch)
+    for name, sc in all_styles.items():
+        (warn if sc["problem"] else ok)(f"{name}: {sc['label']} (giao diện {sc['theme']})"
+                                        + (f" — {sc['problem']}" if sc["problem"] else "") + ("  ← đang bật" if name == cur else ""))
+    if cur not in all_styles or all_styles[cur]["problem"]:
+        warn(f"channel.yaml → brand.style = '{cur}' không dùng được — chọn style khác trong ⚙ Cài đặt"); bad += 1
 
     step("Upload & thông báo (tuỳ chọn)")
     print(f"  Google API client: {'có' if has('googleapiclient') else 'chưa cài'}")
     print(f"  .secrets/client_secret.json: {'có' if (ROOT / '.secrets/client_secret.json').exists() else 'chưa có'}")
     try:
+        import trends
+        c = trends.connection()
+        print(f"  Số đo cho đề xuất chủ đề (trends.py): tìm video YouTube "
+              f"{'có (YT_API_KEY)' if c['api_key'] else 'có (đăng nhập)' if c['login'] else 'chưa — .env YT_API_KEY hoặc trends.py login'}")
+    except Exception as e:  # noqa: BLE001
+        print(f"  Số đo cho đề xuất chủ đề: không kiểm tra được ({e})")
+    try:
         import tiktok
-        c = tiktok.connected()
-        print(f"  TikTok: app {'có' if c['has_app'] else 'chưa có (.env TIKTOK_CLIENT_KEY/SECRET)'} · "
-              f"{'đã đăng nhập' if c['has_token'] and not c['refresh_expired'] else 'chưa đăng nhập (tiktok.py login)'}")
+        key, sec = tiktok.app_keys()
+        print(f"  TikTok app: {'có' if key and sec else 'chưa có (.env TIKTOK_CLIENT_KEY/SECRET)'}")
     except Exception as e:  # noqa: BLE001
         print(f"  TikTok: không kiểm tra được ({e})")
+
+    step("Các kênh (đăng nhập riêng từng kênh)")
+    import upload
+    for c in channel_list():
+        cid = c["id"]
+        flag = " --channel " + cid if cid != DEFAULT_CHANNEL else ""
+        sec_dir = secrets_dir(cid)
+        try:
+            tt = tiktok.connected(cid)
+            tt_s = "✓" if tt["has_token"] and not tt["refresh_expired"] else f"✗ (tiktok.py login{flag})"
+        except Exception:  # noqa: BLE001
+            tt_s = "?"
+        acc = upload.account_of(cid)
+        ok(f"{c['name']}  [mã {cid} · {c['file']} · {len(channel_episodes(cid))} tập]")
+        print(f"      YouTube: {('✓ ' + acc['title']) if acc else '✓ (chưa biết kênh nào — hiện sau lần đăng đầu)' if (sec_dir / 'token.json').exists() else '✗ chưa đăng nhập (tự mở trình duyệt ở lần đăng đầu)'}"
+              f" · số liệu: {'✓' if (sec_dir / 'token_insights.json').exists() else f'✗ (trends.py login{flag})'}"
+              f" · TikTok: {tt_s}")
     env = load_env()
     print(f"  Telegram: {'đã cấu hình' if env.get('TELEGRAM_BOT_TOKEN') and env.get('TELEGRAM_CHAT_ID') else 'chưa cấu hình'}")
     px = proxy_env().get("HTTPS_PROXY")

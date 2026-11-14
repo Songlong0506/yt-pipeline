@@ -1,5 +1,5 @@
 """Tiến trình phụ cho backend `vieneu` — chạy bằng Python của bản VieNeu-TTS cài riêng
-(channel.yaml → voice.vieneu.python), để repo này không phải cài torch/onnx.
+(trường "python" của hồ sơ giọng VieNeu trong channel.yaml → voice.profiles), để repo này không phải cài torch/onnx.
 
 File này KHÔNG import gì từ tools/ — nó chạy trong môi trường Python khác.
 

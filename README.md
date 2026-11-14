@@ -83,6 +83,12 @@ Số tiền do Claude Code báo theo giá API — nếu bạn dùng gói Pro/Max
 mặc định của Claude Code. Áp dụng khi AI là Claude Code; phiên dở dang luôn tiếp tục bằng đúng model đã chạy nó.
 Lưu ở `state/studio.json` (máy này).
 
+**Style làm video** (⚙ Cài đặt): chọn cách dựng video cho các tập sắp tới — mỗi style là một thư mục trong `styles/`
+(giao diện, mẫu cảnh/thumbnail, `guide.md` quy tắc hình ảnh cho Claude). Có sẵn *Sổ tay hoạt hình* (`so-tay`, mặc định),
+*Bảng phấn*, *Phẳng, sáng*. Tập mới ghim style đang bật; khi còn nháp đổi được ở ô **Style** trong tab Kịch bản; bấm
+**Duyệt** là style được khoá vào tập — đổi style kênh sau đó không ảnh hưởng tập đã duyệt. Thêm style mới: chép
+`styles/so-tay/` thành thư mục mới rồi sửa `style.yaml` + `guide.md`; nó hiện ngay trong ⚙ Cài đặt.
+
 **🧪 Đánh giá model**: chọn một việc (4 việc trên), đầu vào (hướng gợi ý / chủ đề / tập), 2 model cần so sánh và 1 model
 giám khảo → xem ước tính chi phí, tick đồng ý → **Bắt đầu so sánh**. Xưởng video tạo cho mỗi bài một bản sao riêng của
 repo (mặc định ở thư mục `<tên repo>-evals` cạnh repo, đổi bằng `channel.yaml → studio.eval_dir`), chạy đúng skill của
@@ -98,6 +104,14 @@ Claude bị ngắt giữa chừng (hết giới hạn phiên "resets 6:20pm", l�
 **↻ Claude dừng giữa chừng** với nút **Tiếp tục phiên**: Claude nối lại đúng phiên cũ (`claude --resume`), nhớ đủ
 những gì đã làm. Nếu hết hạn mức và biết giờ reset, giao diện **tự tiếp tục** khoảng 3 phút sau giờ đó (bỏ dấu
 "Tự tiếp tục sau khi reset" để tắt; tối đa 3 lần liên tiếp). Cần để cửa sổ đen của giao diện mở thì mới tự chạy được.
+
+**Dựng video chạy thành ba giai đoạn** — giọng đọc + viết cảnh → rà soát độc lập → render + thumbnail — mỗi giai đoạn
+một phiên Claude mới, nối nhau trong cùng một việc trên Bảng việc (log có dòng `▸ Giai đoạn 2/3 …`). Nhờ vậy phiên sau
+không phải đọc lại code và ảnh chụp của phiên trước ở mỗi lượt, tốn ít hạn mức hơn hẳn. Cảnh được viết theo lô 4–5 cảnh,
+mỗi lô một subagent; kế hoạch hình ảnh và tiến độ ghi ở `episodes/<tập>/build/PROGRESS.md`. Khi dựng video bị ngắt quá
+khoảng 50 phút (thường là chờ hạn mức reset), **Tiếp tục phiên** mở một phiên mới làm tiếp đúng giai đoạn đang dở theo
+sổ tay đó thay vì `claude --resume` — nối lại một phiên đã nguội phải nạp lại toàn bộ, rất tốn. Sổ chi phí ghi riêng
+từng giai đoạn (`phases` trong `state/costs.jsonl`).
 
 **⏳ Hàng chờ**: bấm một việc lúc máy đang bận (nút có dấu ⏳) thì việc vào hàng chờ và tự chạy khi đến lượt. Việc của
 cùng một tập luôn chạy đúng thứ tự bấm. Hàng chờ nằm ở tab 📊 Bảng việc, bấm **Bỏ khỏi hàng chờ** để huỷ. Tắt giao diện
@@ -136,14 +150,26 @@ Khoảng 30–45 phút công của bạn cho 3 video dài + 6 Shorts mỗi tuầ
 
 ## 4. Giọng đọc
 
-Đổi `voice.backend` trong `channel.yaml`:
+Giọng được khai báo thành **hồ sơ giọng** trong `channel.yaml → voice.profiles` (mỗi hồ sơ = một engine + tham số).
+Chọn giọng đang dùng ở **⚙ Cài đặt** trong Xưởng video (có nút ▶ Nghe thử), hoặc sửa `voice.backend`.
+Thêm giọng mới — bản VieNeu mới, một giọng ElevenLabs khác… — chỉ là thêm một hồ sơ, không sửa code.
 
-| Backend | Khi nào dùng | Ghi chú giấy phép |
+```
+python tools/voice.py --profiles                    # các hồ sơ giọng, ● = đang dùng
+python tools/voice.py --sample --voice elevenlabs   # đọc thử một câu → state/voice_samples/elevenlabs.wav
+python tools/voice.py --list-voices --voice vieneu  # giọng có sẵn của engine (VieNeu / ElevenLabs)
+```
+
+Đổi giọng kênh không đụng tới video đã render. Tập nào muốn giữ giọng cũ khi tạo giọng lại: ghi
+`"voice": "<hồ sơ>"` trong `script.json` của tập đó.
+
+| Engine | Khi nào dùng | Ghi chú giấy phép |
 |---|---|---|
 | `recorded` | **Khuyên dùng** — giọng thật của bạn | Không vướng gì. Chạy `python tools/voice.py <tập> --record-sheet` để có kịch bản thu từng đoạn |
-| `vieneu` | TTS tiếng Việt (CPU hoặc GPU), 25 giọng có sẵn hoặc nhân bản **giọng của chính bạn** từ 3–5 giây mẫu | Model card ghi Apache-2.0, cho phép dùng trong nội dung kiếm tiền; chỉ nhân bản giọng bạn có quyền dùng. `pip install vieneu`, **hoặc** trỏ `voice.vieneu.python` tới Python của bản VieNeu-TTS đã cài riêng (không cần cài torch vào repo này). Xem giọng: `python tools/voice.py --list-voices` |
+| `vieneu` | TTS tiếng Việt (CPU hoặc GPU), 25 giọng có sẵn hoặc nhân bản **giọng của chính bạn** từ 3–5 giây mẫu | Model card ghi Apache-2.0, cho phép dùng trong nội dung kiếm tiền; chỉ nhân bản giọng bạn có quyền dùng. `pip install vieneu`, **hoặc** đặt `python` của hồ sơ trỏ tới Python của bản VieNeu-TTS đã cài riêng (không cần cài torch vào repo này). Bản mới (V4…) → thêm hồ sơ thứ hai trỏ tới bản cài mới, nghe thử cả hai rồi mới chuyển |
+| `elevenlabs` | Giọng cloud chất lượng cao, không cần GPU | Trả tiền theo ký tự (giọng đã tạo được giữ trong cache). Thêm `ELEVENLABS_API_KEY=…` vào `.env`, điền `voice_id` (xem `--list-voices`), chọn model đọc được tiếng Việt (`--list-models`). Kiểm tra gói của bạn có quyền dùng thương mại |
 | `edge` | Làm bản nháp nhanh | Dịch vụ của Microsoft qua thư viện không chính thức — không nên dùng cho video kiếm tiền |
-| `command` | Cắm TTS khác (API thương mại, model tự host…) | Tự kiểm tra giấy phép. Lưu ý: nhiều model F5-TTS tiếng Việt là **CC-BY-NC** (cấm thương mại) |
+| `command` | Cắm TTS khác (model tự host…) bằng một dòng lệnh | Tự kiểm tra giấy phép. Lưu ý: nhiều model F5-TTS tiếng Việt là **CC-BY-NC** (cấm thương mại) |
 | `estimate` | Dựng/duyệt hình trước khi có giọng | Không có tiếng; `upload.py` sẽ từ chối đăng |
 
 Cài thêm `whisperx` (cần GPU NVIDIA) để căn thời gian từng từ chính xác hơn; không có thì pipeline ước lượng theo số âm tiết.
@@ -167,6 +193,54 @@ Lưu ý:
 - `contains_synthetic_media` (khai báo nội dung AI) mặc định tắt: hoạt hình không giống thật và giọng nhân bản
   của chính bạn không cần khai báo theo hướng dẫn của YouTube. Bật lên nếu video có cảnh AI trông như thật
   hoặc giọng của người khác.
+
+## 5a. Nhiều kênh YouTube trong một xưởng
+
+Ví dụ một kênh thời sự và một kênh kiến thức nền. Mỗi kênh có cấu hình (ngách, khán giả, giọng văn, lịch đăng, hashtag),
+ngân hàng ý tưởng, lịch hẹn và tài khoản đăng (YouTube, TikTok, số liệu) **riêng**. Code, style, hồ sơ giọng, nhạc và cài đặt
+render dùng chung.
+
+1. Tạo kênh: ô chọn kênh trên thanh đầu trang Xưởng video → **＋ Thêm kênh…** (hoặc
+   `python tools/channels.py new thoi-su --name "Tên kênh" --niche "…"`).
+2. Sửa `channels/<mã>/channel.yaml`: từ khoá gốc (`ideas.seeds`), nguồn tin (`ideas.communities`), `ideas.hot_topics`
+   (kênh thời sự nên để cao), lịch đăng, `upload.category_id` (25 = News & Politics), hashtag, mô tả cuối video.
+   Mục nào không ghi trong file này (video, voice, music…) lấy từ `channel.yaml` gốc.
+3. Chọn kênh trên thanh đầu trang: danh sách tập, 💡 Ý tưởng, 📅 Lịch đăng, giọng đọc và style trong ⚙ Cài đặt đều theo
+   kênh đang chọn. Tập mới (kể cả do Claude viết nháp) thuộc kênh đang chọn — ghi trong `script.json → "channel"`.
+4. Lần đăng YouTube đầu tiên của kênh mới: trình duyệt mở để đăng nhập — chọn **đúng kênh YouTube**. Lệnh chỉ ghi nhận
+   kênh YouTube vừa đăng nhập rồi dừng; xem đúng tên rồi bấm đăng lại. Nên ghi `channel.youtube_id: "UC…"` vào cấu hình kênh:
+   từ đó upload.py từ chối mọi token đăng nhập nhầm kênh. Token lưu ở `.secrets/channels/<mã>/`.
+5. Số liệu và TikTok cho kênh thêm: `python tools/trends.py login --channel <mã>`, `python tools/tiktok.py login --channel <mã>`.
+   `python tools/doctor.py` liệt kê kênh nào đã đăng nhập gì.
+
+Dòng lệnh: lệnh nhận tên tập tự biết kênh của tập; lệnh khác thêm `--channel <mã>` (vd `python tools/ideas.py show --channel thoi-su`).
+Hai kênh dùng chung một project Google thì chia chung hạn mức 10.000 đơn vị/ngày — đăng nhiều thì đặt
+`client_secret.json` của project khác vào `.secrets/channels/<mã>/`.
+
+## 5c. Số đo cho việc đề xuất chủ đề (tuỳ chọn, chỉ đọc)
+
+`/suggest-topics` chấm điểm nhu cầu bằng số đo thật qua `tools/trends.py`. Hai nguồn chạy ngay không cần cài gì:
+gợi ý tìm kiếm của YouTube (`trends.py suggest`) và Hacker News (`trends.py hn`). Ba nguồn còn lại cần kết nối:
+
+| Nguồn | Lệnh | Cần |
+|---|---|---|
+| Video đã có về một chủ đề, lượt xem so với cỡ kênh | `trends.py youtube "<câu>"` | API key **hoặc** đăng nhập |
+| Tập nào của kênh mình chạy tốt (lượt xem, giữ chân) | `trends.py channel` | đăng nhập |
+| Câu hỏi trong bình luận → `ideas/backlog.md` | `trends.py comments --save` | đăng nhập |
+
+- **Đăng nhập** (đủ cho cả ba): trong Google Cloud, **APIs & Services → Library** bật thêm **YouTube Analytics API**
+  (cùng project ở mục 5), rồi chạy `python tools/trends.py login`. Quyền xin cấp chỉ là *đọc* (`youtube.readonly`,
+  `yt-analytics.readonly`), lưu riêng ở `.secrets/token_insights.json` — không đụng tới token dùng để đăng video.
+  App OAuth còn ở chế độ *Testing* thì phiên này cũng hết hạn sau 7 ngày như mục 5.
+- **API key** (không hết hạn, chỉ cho `youtube`): **Credentials → Create credentials → API key**, giới hạn key cho
+  YouTube Data API v3, rồi ghi `YT_API_KEY=…` vào `.env`.
+
+Mỗi lần tìm video mới tốn khoảng 102 đơn vị hạn mức YouTube Data API (project mặc định có 10.000/ngày, **dùng chung
+với việc đăng video**). Vì vậy kết quả được giữ 24 giờ và có trần `channel.yaml → ideas.quota_per_day` (mặc định 2.000).
+Muốn tách hẳn khỏi hạn mức đăng video: tạo API key ở một project Google Cloud khác.
+
+Từ khoá gốc và danh sách nơi quét tin nằm ở `channel.yaml → ideas` — sửa cho hợp ngách của bạn.
+Kiểm tra đã kết nối gì: `python tools/trends.py status`.
 
 ## 5b. Kết nối TikTok (một lần) — tự đăng Shorts
 

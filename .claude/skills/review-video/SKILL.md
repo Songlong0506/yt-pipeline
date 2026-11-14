@@ -17,6 +17,9 @@ lệch căn giữa, mũi tên sai hướng, chấm nằm ngoài vòng tròn… p
 `python tools/snap.py <tập> --review` → đọc `build/snaps/review.md` (lời đọc, hình dự kiến, đường dẫn ảnh,
 cảnh báo tự động của từng cảnh). Nếu `timing.json` chưa có → chạy `python tools/voice.py <tập>` trước.
 
+Đọc `guide.md` của style tập — đường dẫn nằm ở dòng `Style:` của `python tools/check.py <tập>`. Rà soát theo quy tắc
+của **đúng style đó** (mục "Khi rà soát" trong guide), không áp quy tắc của style khác.
+
 ## Bước 2 — Xem từng cảnh
 Với **mỗi** cảnh (và mỗi ảnh 9:16 nếu cảnh nằm trong Short, mỗi thẻ hook): mở ảnh lưới bằng Read. Không xem
 lướt nhiều cảnh rồi kết luận chung. Soi theo danh sách dưới đây, ghi lại mọi điểm nghi ngờ.
@@ -41,11 +44,9 @@ lướt nhiều cảnh rồi kết luận chung. Soi theo danh sách dưới đ�
 - Mỗi cue có làm hiện ra đúng thứ lời đọc nói tới ngay lúc đó không? Có khung nào hình đứng yên quá 5 giây?
 - Con số, tên trên hình có trùng với lời đọc và `script.json` không?
 
-**Sinh động** (CLAUDE.md mục 3 "Cho video sinh động")
-- Cảnh có một hình chính đủ to không, hay chỉ là chữ + thẻ nhỏ giữa khoảng trống? (`HÌNH NHỎ` trong hồ sơ)
-- Khi máy quay đẩy cận (`V.camera`), nhãn/chữ quan trọng có bị cắt mép khung không?
-- Linh vật "Hộp" có phản ứng đúng lời (nhìn đúng hướng, chỉ đúng vật) và không che chữ/hình chính?
-- Có 3 cảnh liền nhau cùng bố cục không?
+**Đúng style** (mục "Khi rà soát" trong `guide.md` của style tập — với `so-tay`: hình chính đủ to, máy quay không cắt
+nhãn, linh vật Hộp phản ứng đúng lời, ẩn dụ nhất quán, không 3 cảnh liền nhau cùng bố cục)
+- Mỗi điểm trong danh sách đó, xem cảnh có đạt không. `HÌNH NHỎ` trong hồ sơ là dấu hiệu hình chính quá nhỏ.
 
 **9:16 (Shorts)**: bố cục dọc có được sắp lại (không chỉ co nhỏ bản ngang)? Có phần nào nằm sát mép/ngoài vùng an toàn?
 Hình chính có bị đẩy xuống vùng phụ đề (~1/4 dưới khung) không?
@@ -72,7 +73,7 @@ nguyên nhân nếu có. Không ghi lời khen chung chung.
 Chế độ `chỉ-xem` → dừng ở đây, trả về nội dung file này (tóm tắt: số cảnh OK, danh sách lỗi theo cảnh).
 
 ## Bước 4 — Sửa (khi không ở chế độ chỉ-xem)
-1. Sửa từng lỗi theo quy tắc `CLAUDE.md` mục 3. Lỗi lặp lại ở nhiều cảnh → tìm nguyên nhân chung trước
+1. Sửa từng lỗi theo quy tắc `CLAUDE.md` mục 3 và `guide.md` của style tập. Lỗi lặp lại ở nhiều cảnh → tìm nguyên nhân chung trước
    (ví dụ `shared.js`, một helper dùng sai) thay vì vá từng chỗ.
 2. Chụp lại đúng cảnh vừa sửa (`--scene XX`, thêm `--portrait` nếu nằm trong Short), mở ảnh, xác nhận đã hết lỗi
    và không sinh lỗi mới. Tối đa 3 vòng mỗi cảnh.

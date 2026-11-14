@@ -1,0 +1,7 @@
+# Style "Bảng phấn" — cùng cách dựng với "Sổ tay hoạt hình" (dùng chung guide), chỉ khác giao diện.
+# Ý nghĩa từng khoá: xem styles/so-tay/style.yaml.
+
+label: "Bảng phấn"
+description: "Như Sổ tay hoạt hình nhưng trên nền bảng đen, nét phấn trắng — hợp chủ đề kiểu bài giảng."
+theme: chalk
+guide: styles/so-tay/guide.md

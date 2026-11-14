@@ -59,7 +59,7 @@ def unspoken(ep, channel: dict) -> dict[str, list[str]]:
         for w in foreign_words(re.sub(r"\[\[[^\]]+\]\]", "", text)):
             if apply_pronounce(w, lex) == w:
                 out.setdefault(w, []).append(item_id)
-    if out and channel["voice"].get("backend") == "vieneu":
+    if out and voice_engine(channel) == "vieneu":
         words = list(out)
         ph = vieneu_phonemes(channel, [f"mình dùng {w} mỗi ngày." for w in words])
         if ph:
@@ -85,7 +85,8 @@ def vieneu_phonemes(channel: dict, texts: list[str]) -> list[str] | None:
     """Phiên âm VieNeu thật sự dùng cho từng câu (chạy bằng Python của VieNeu). None nếu không chạy được."""
     import json
     import subprocess
-    py = (channel["voice"].get("vieneu") or {}).get("python") or sys.executable
+    from common import vieneu_python
+    py = vieneu_python(channel) or sys.executable
     try:
         r = subprocess.run([py, "-c", _PHONEMIZE], input=json.dumps(texts, ensure_ascii=False), capture_output=True,
                            text=True, encoding="utf-8", timeout=300)
@@ -94,12 +95,21 @@ def vieneu_phonemes(channel: dict, texts: list[str]) -> list[str] | None:
         return None
 
 
+def voice_engine(channel: dict) -> str:
+    """Engine của hồ sơ giọng đang chọn (vieneu, elevenlabs, …)."""
+    from common import voice_profile
+    try:
+        return voice_profile(channel)[1]["engine"]
+    except ValueError:
+        return ""
+
+
 def tts_backend(channel: dict):
     from voice import make_backend
-    name = channel["voice"].get("backend", "estimate")
-    if name in ("estimate", "recorded"):
-        die(f"Backend giọng hiện tại là '{name}' — không có TTS để nghe thử. Đổi voice.backend trong channel.yaml.")
-    return name, make_backend(name, channel)
+    backend = make_backend(None, channel)
+    if backend.name in ("estimate", "recorded"):
+        die(f"Giọng hiện tại là '{backend.profile}' — không có TTS để nghe thử. Chọn giọng ở ⚙ Cài đặt (voice.backend).")
+    return backend.profile, backend
 
 
 def cmd_try(args, channel) -> None:
@@ -195,6 +205,7 @@ def cmd_set(args, channel) -> None:
 def cmd_scan(args, channel) -> None:
     from voice import apply_pronounce, pronounce_map
     ep = resolve_episode(args.episode)
+    channel = load_channel()        # cấu hình kênh của tập (giọng có thể khác kênh gốc)
     lex = pronounce_map(channel, ep)
     seen: dict[str, list[str]] = {}
     for item_id, text in ep.narration_items():
@@ -205,7 +216,7 @@ def cmd_scan(args, channel) -> None:
     words = sorted(seen, key=str.lower)
     spoken = {w: apply_pronounce(w, lex) for w in words}
     phon = None
-    if channel["voice"].get("backend") == "vieneu":
+    if voice_engine(channel) == "vieneu":
         # VieNeu tự đọc tiếng Anh: xem phiên âm thật của từng từ trong một câu mẫu
         ph = vieneu_phonemes(channel, [f"mình dùng {spoken[w]} mỗi ngày." for w in words])
         if ph:
@@ -239,7 +250,7 @@ def cmd_show(args, channel) -> None:
     from voice import apply_pronounce, pronounce_map
     spoken = apply_pronounce(args.text, pronounce_map(channel, resolve_episode(args.episode) if args.episode else None))
     info(f"gửi TTS : {spoken}")
-    if channel["voice"].get("backend") == "vieneu":
+    if voice_engine(channel) == "vieneu":
         ph = vieneu_phonemes(channel, [spoken])
         info(f"phiên âm: {ph[0] if ph else '(không chạy được VieNeu để xem phiên âm)'}")
         info("Chữ tiếng Anh đọc đúng sẽ ra phiên âm kiểu Anh (vd ˈeɪdʒənt); có số 1–6 sau nguyên âm = đang đọc như tiếng Việt.")

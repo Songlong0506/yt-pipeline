@@ -31,8 +31,11 @@ video:
   screenshot_format: jpeg         # jpeg (nhanh gấp đôi với theme giấy) | png (không mất mát, chậm)
 
 brand:
-  theme: paper                    # giao diện tập mới: paper (sổ tay) | chalk (bảng phấn) | flat (phẳng, sáng) | dark (cũ)
-                                  # từng tập ghi đè bằng "theme" trong script.json (các tập cũ đã được ghim "dark")
+  style: "so-tay"                 # style làm video cho tập mới = tên một thư mục trong styles/ (so-tay | bang-phan | phang)
+                                  # Đổi nhanh: ⚙ Cài đặt trong Xưởng video. Mỗi tập ghim style trong script.json → "style"
+                                  # (ghi khi tạo, đổi được lúc nháp, khoá khi duyệt) — đổi ở đây không đụng tập đã duyệt.
+                                  # Giao diện (paper/chalk/flat/dark) do style quyết định; một tập vẫn ghim riêng được
+                                  # bằng "theme" trong script.json (các tập cũ đã được ghim "dark").
   colors: {}                      # ghi đè màu trong templates/base.css, ví dụ: { acc: "#ffb020", acc2: "#4cc9f0" }
 
 captions:
@@ -41,43 +44,82 @@ captions:
 
 # Giọng đọc
 voice:
-  # estimate  : giọng "câm" với thời lượng ước lượng — để xem trước hình ảnh, không cần cài gì
-  # recorded  : giọng thật của bạn — thu âm từng cảnh vào episodes/<tập>/voice/scene_XX.wav
-  # vieneu    : VieNeu-TTS (Apache-2.0, chạy CPU, nhân bản giọng từ 3–5s) — pip install vieneu
-  # edge      : Microsoft Edge TTS (miễn phí, cần internet) — CHỈ nên dùng làm bản nháp
-  # command   : tự cắm bất kỳ TTS nào bằng một dòng lệnh (xem 'command' bên dưới)
-  backend: vieneu
+  # Giọng đang dùng = tên một hồ sơ trong 'profiles' bên dưới. Đổi nhanh: ⚙ Cài đặt trong Xưởng video (có nút nghe thử).
+  # Ngoài các hồ sơ, luôn chọn được:
+  #   estimate : giọng "câm" với thời lượng ước lượng — để xem trước hình ảnh, không cần cài gì
+  #   recorded : giọng thật của bạn — thu âm từng cảnh vào episodes/<tập>/voice/scene_XX.wav
+  # Lệnh: python tools/voice.py --profiles · nghe thử: python tools/voice.py --sample --voice <hồ sơ>
+  # Đổi giọng kênh không đụng tới video đã render. Tập nào muốn GIỮ giọng cũ khi tạo giọng lại (vd sửa một câu):
+  # ghi "voice": "<hồ sơ>" trong script.json của tập đó.
+  backend: "vieneu"
   estimate_rate: 4.2              # số âm tiết/giây khi ước lượng (giọng đọc vừa phải)
   # Từ điển phát âm: CHỈ cho từ mà giọng TTS đọc sai. Chỉ đổi tiếng, phụ đề vẫn giữ chữ gốc.
   # VieNeu tự đọc tiếng Anh chuẩn (AI, agent, agents, OpenAI, model… → phiên âm tiếng Anh) — đừng phiên âm kiểu Việt
   # ("ây giần") cho những từ này: nghe gượng hơn để nguyên chữ. Xem VieNeu đọc một câu thế nào: pronounce.py show
   # Cụm dài khớp trước. Khoá viết HOA toàn bộ chỉ khớp đúng chữ hoa ("AI" ≠ "ai"); khoá khác khớp mọi kiểu hoa/thường + số nhiều.
   # Nghe thử rồi lưu: python tools/pronounce.py try "<từ>" "cách 1" "cách 2" → set "<từ>" "<cách>"
-  # Tập nào cần thêm/đổi thì ghi "pronounce": { … } trong script.json của tập đó.
-  # Một cảnh đọc dở (dính chữ, sai nhịp) dù chữ đúng: VieNeu đọc mỗi lần một khác → thu lại riêng cảnh đó bằng
-  # "voice_takes": {"03": 2} trong script.json rồi chạy lại voice.py.
+  # Tập nào cần thêm/đổi thì ghi "pronounce": { … } trong script.json của tập đó. Từ chỉ một engine đọc sai
+  # → ghi vào "pronounce" của hồ sơ giọng đó (bên dưới) thay vì ở đây.
+  # Một cảnh đọc dở (dính chữ, sai nhịp) dù chữ đúng: VieNeu/ElevenLabs đọc mỗi lần một khác → thu lại riêng cảnh đó
+  # bằng "voice_takes": {"03": 2} trong script.json rồi chạy lại voice.py.
   pronounce:
     MCP: "em see pee"
     JPG: "jay peg"
     MP3: "em pee 3"
 
-  vieneu:
-    # Python của bản VieNeu-TTS cài riêng (có sẵn torch + GPU). Để trống = import vieneu trong Python của repo này.
-    python: "E:/Real-App/VieNeu-TTS/.venv/Scripts/python.exe"
-    mode: v3turbo                 # v3turbo (48 kHz, chất lượng tốt nhất) | v3nano (nhanh, yếu hơn)
-    init_kwargs: {}               # tham số cho Vieneu(...), ví dụ { device: "cpu" }
-    # Giọng có sẵn: python tools/voice.py --list-voices. Tránh giọng mang tên người thật.
-    voice: ""                     # tên giọng có sẵn (để trống = giọng mặc định "Hải Đăng")
-    ref_audio: ""                 # hoặc: đường dẫn file mẫu giọng CỦA BẠN (3–5s), ví dụ assets/voice/me.wav
-    denoise: true
-    extra_kwargs: {}              # tham số thêm truyền thẳng vào Vieneu.infer(...)
+  # Hồ sơ giọng: mỗi mục = một engine + tham số. Thêm giọng mới = thêm một mục ở đây, không phải sửa code.
+  #   engine    : vieneu | elevenlabs | edge | command   (engine khác: thêm lớp Backend trong tools/voice.py)
+  #   label     : tên hiện trong ⚙ Cài đặt
+  #   pronounce : từ điển riêng của hồ sơ này (ghi đè voice.pronounce)
+  # Đổi label/python/api_key_env không làm tạo lại giọng; đổi tham số khác (mode, voice, model…) thì có.
+  profiles:
+    vieneu:
+      engine: vieneu              # VieNeu-TTS (Apache-2.0, chạy máy mình, nhân bản giọng từ 3–5s) — pip install vieneu
+      label: "VieNeu v3 Turbo"
+      # Python của bản VieNeu-TTS cài riêng (có sẵn torch + GPU). Để trống = import vieneu trong Python của repo này.
+      python: "E:/Real-App/VieNeu-TTS/.venv/Scripts/python.exe"
+      mode: v3turbo               # v3turbo (48 kHz, chất lượng tốt nhất) | v3nano (nhanh, yếu hơn)
+      init_kwargs: {}             # tham số cho Vieneu(...), ví dụ { device: "cpu" }
+      # Giọng có sẵn: python tools/voice.py --list-voices --voice vieneu. Tránh giọng mang tên người thật.
+      voice: ""                   # tên giọng có sẵn (để trống = giọng mặc định "Hải Đăng")
+      ref_audio: ""               # hoặc: đường dẫn file mẫu giọng CỦA BẠN (3–5s), ví dụ assets/voice/me.wav
+      denoise: true
+      extra_kwargs: {}            # tham số thêm truyền thẳng vào Vieneu.infer(...)
 
-  edge:
-    voice: "vi-VN-NamMinhNeural"  # hoặc vi-VN-HoaiMyNeural
-    rate: "+0%"
+    # VieNeu bản mới (vd V4): cài vào thư mục RIÊNG (giữ bản cũ để so), rồi bỏ dấu # dưới đây.
+    # Nếu bản mới vẫn dùng Vieneu(mode=…).infer(…) thì chỉ cần đổi python + mode; nếu khác API thì sửa
+    # tools/vieneu_worker.py (hoặc dùng engine command). Nghe thử cả hai ở ⚙ Cài đặt trước khi chuyển.
+    # vieneu-v4:
+    #   engine: vieneu
+    #   label: "VieNeu v4"
+    #   python: "E:/Real-App/VieNeu-TTS-v4/.venv/Scripts/python.exe"
+    #   mode: v4                  # tên mode theo tài liệu của bản mới
+    #   voice: ""
 
-  # {text_file} = file .txt chứa lời đọc, {out} = file .wav cần tạo, {root} = thư mục repo
-  command: 'python my_tts.py --text-file "{text_file}" --out "{out}"'
+    elevenlabs:
+      engine: elevenlabs          # cloud, tính tiền theo ký tự — giọng đã tạo được giữ trong cache, sửa câu nào trả câu đó
+      label: "ElevenLabs"
+      # 1) thêm ELEVENLABS_API_KEY=… vào .env   2) python tools/voice.py --list-voices --voice elevenlabs → chép id
+      voice_id: ""
+      # Model nào đọc được tiếng Việt: python tools/voice.py --list-models --voice elevenlabs (cột ngôn ngữ có "vi")
+      model: eleven_v3
+      language: ""                # "vi" = ép tiếng Việt — chỉ đặt khi model hỗ trợ language_code (flash/turbo v2.5)
+      output_format: mp3_44100_128
+      settings: {}                # voice_settings: { stability: 0.5, similarity_boost: 0.75, style: 0, speed: 1.0 }
+      pronounce: {}               # từ ElevenLabs đọc sai (để trống: từ điển chung ở trên vốn viết cho VieNeu)
+
+    edge:
+      engine: edge                # Microsoft Edge TTS (miễn phí, cần internet) — CHỈ nên dùng làm bản nháp
+      label: "Edge TTS (nháp)"
+      voice: "vi-VN-NamMinhNeural"  # hoặc vi-VN-HoaiMyNeural
+      rate: "+0%"
+
+    # Cắm bất kỳ TTS nào bằng một dòng lệnh: {text_file} = file .txt chứa lời đọc, {out} = file .wav cần tạo,
+    # {root} = thư mục repo.
+    # my-tts:
+    #   engine: command
+    #   label: "TTS của tôi"
+    #   command: 'python my_tts.py --text-file "{text_file}" --out "{out}"'
 
 timing:
   pad_head: 0.35                  # hình xuất hiện trước giọng nói bao lâu (giây)
@@ -109,6 +151,25 @@ studio:
                                   # Mỗi việc tốn hạn mức riêng — chạy 3 việc là hết hạn mức nhanh gấp ~3 lần.
   claude_bin: ""                  # đường dẫn lệnh `claude` nếu Xưởng video không tự tìm thấy,
                                   # vd 'C:\Users\ten\.local\bin\claude.exe'. Để trống = tự tìm.
+
+# Đề xuất chủ đề (skill /suggest-topics + tools/trends.py). Kết nối số liệu YouTube: README mục 5c.
+ideas:
+  # Từ khoá gốc của ngách — `python tools/trends.py suggest` hỏi YouTube xem người xem đang gõ gì quanh các từ này.
+  seeds: ["AI agent", "LLM", "RAG", "ChatGPT", "lập trình", "API", "Docker", "cơ sở dữ liệu", "bảo mật", "mạng máy tính"]
+  # Nơi quét mỗi lần đề xuất (ngoài YouTube): tin mới của ngách và điều giới làm nghề đang bàn.
+  communities:
+    - "Hacker News — python tools/trends.py hn (có điểm và số bình luận)"
+    - "Reddit: r/LocalLLaMA, r/MachineLearning, r/programming, r/webdev — bài top trong tuần"
+    - "GitHub Trending — https://github.com/trending (repo tăng sao nhanh trong tuần)"
+    - "Viblo — https://viblo.asia (bài nổi bật và mục hỏi đáp tiếng Việt)"
+    - "Tinh tế — https://tinhte.vn (tin công nghệ người Việt đang bàn)"
+    - "Trang phát hành của hãng: Anthropic, OpenAI, Google DeepMind, Meta AI, Hugging Face blog"
+  hot_topics: 3                   # mỗi đợt 10 chủ đề nên có khoảng bao nhiêu chủ đề "thời sự" (còn lại là kiến thức nền)
+  language: vi                    # ngôn ngữ và vùng của gợi ý tìm kiếm / kết quả YouTube
+  region: VN
+  quota_per_day: 2000             # trần đơn vị hạn mức YouTube Data API mỗi ngày cho việc tìm chủ đề (1 lần tìm ≈ 102;
+                                  # project Google mặc định có 10.000/ngày, dùng chung với việc đăng video). 0 = không giới hạn
+  channel_id: ""                  # tuỳ chọn: ID kênh (UC…) — để lấy bình luận bằng YT_API_KEY khi không đăng nhập
 
 # Đăng TikTok (tools/tiktok.py — chỉ đăng Shorts 9:16). Kết nối một lần: README mục 5b.
 # TikTok KHÔNG có hẹn giờ qua API: tới giờ, Xưởng video (đang mở) tự đăng; hoặc Task Scheduler chạy `tiktok.py due`.

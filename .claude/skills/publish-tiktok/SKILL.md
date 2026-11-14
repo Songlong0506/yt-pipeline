@@ -14,7 +14,8 @@ Tập: `$0`. Giờ đăng Short đầu tiên (tuỳ chọn): `$1` — trống �
    video không dùng giọng `estimate`. Không đạt → dừng và giải thích.
 2. Xem kế hoạch: `python tools/tiktok.py <tập> --dry-run` (thêm `--at "$1"` nếu có giờ). Báo lỗi kết nối
    (thiếu `TIKTOK_CLIENT_KEY`/`TIKTOK_CLIENT_SECRET`, chưa `login`) → hướng dẫn README mục 5b rồi dừng.
-   **Không tự chạy `tiktok.py login`**: lệnh này cần chủ kênh đăng nhập trên trình duyệt.
+   **Không tự chạy `tiktok.py login`**: lệnh này cần chủ kênh đăng nhập trên trình duyệt. Mỗi kênh một tài khoản TikTok:
+   tập thuộc kênh thêm thì lệnh là `python tools/tiktok.py login --channel <mã kênh>` (dry-run in đúng lệnh).
 3. Trình bày cho chủ kênh: Short nào, giờ nào, caption, cờ `is_aigc`, bình luận/Duet/Stitch. Nhắc rằng TikTok không có
    hẹn giờ: tới giờ, máy phải bật và Xưởng video phải đang mở (hoặc có Task Scheduler chạy `tiktok.py due`).
 4. **Hỏi chủ kênh** (AskUserQuestion), không chọn sẵn:

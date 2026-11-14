@@ -999,14 +999,21 @@
       const m = location.pathname.match(/\/scenes\/(?:scene_)?([^/]+?)\.html$/);
       if (!m) return "";
       const base = location.pathname.replace(/scenes\/[^/]+$/, "");
-      // giao diện của tập (script.json → theme), không có thì lấy brand.theme trong channel.yaml
+      // giao diện của tập: script.json → theme (ghim riêng), không có thì theme của style tập (styles/<tên>/style.yaml).
+      // Tập chưa ghim style: nháp → style đang bật (channel.yaml → brand.style), đã duyệt trở đi → so-tay (như common.style_name)
       try {
         const sc = await (await fetch(base + "script.json", { cache: "no-store" })).json();
         let th = sc.theme;
         if (!th) {
-          const y = await (await fetch("/channel.yaml", { cache: "no-store" })).text();
-          const mm = y.match(/^\s*theme:\s*["']?(\w+)/m);
-          th = mm && mm[1];
+          let st = sc.style;
+          if (!st && (sc.status || "draft") === "draft") {
+            const y = await (await fetch("/channel.yaml", { cache: "no-store" })).text();
+            const mm = y.match(/^\s*style:\s*["']?([\w-]+)/m);
+            st = mm && mm[1];
+          }
+          const sy = await (await fetch("/styles/" + (st || "so-tay") + "/style.yaml", { cache: "no-store" })).text();
+          const mt = sy.match(/^theme:\s*["']?(\w+)/m);
+          th = mt && mt[1];
         }
         if (th && !document.body.dataset.theme) { V.applyTheme(th); setupRough(); }
       } catch (e) { /* xem thử không có máy chủ */ }

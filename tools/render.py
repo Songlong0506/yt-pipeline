@@ -23,14 +23,13 @@ import time
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from pathlib import Path
 
-from common import (ROOT, SAMPLE_RATE, TEMPLATES, Episode, die, ffmpeg_bin, file_url, fmt_clock, fmt_srt, info,
+from common import (ROOT, SAMPLE_RATE, TEMPLATES, THEMES, Episode, die, ffmpeg_bin, file_url, fmt_clock, fmt_srt, info,
                     load_channel, media_duration, ok, read_json, read_wav, render_progress, resolve_episode, run, sha1,
-                    sha1_file, step, take_render_slot, warn, write_json, write_wav)
+                    sha1_file, step, take_render_slot, theme_of, warn, write_json, write_wav)
 
 RENDER_VERSION = "4"
 LANDSCAPE = (1920, 1080)
 PORTRAIT = (1080, 1920)
-THEMES = ("dark", "paper", "chalk", "flat")
 TRANSITIONS = ("zoom", "push", "wipe", "fade", "cut")
 PROGRESS_EVERY = 2      # giây giữa hai lần báo tiến độ lên Bảng việc
 ETA_WARMUP = 10         # giây đầu chưa ước tính: Chromium còn đang mở, tốc độ chưa phản ánh đúng
@@ -38,9 +37,8 @@ FINISH_COST = 0.1       # giây ghép hình + trộn tiếng cho mỗi giây vid
 
 
 def theme_for(channel: dict, ep: Episode) -> str:
-    """Giao diện của tập: script.json → theme, không có thì channel.yaml → brand.theme."""
-    th = ep.script.get("theme") or channel["brand"].get("theme") or "dark"
-    return th if th in THEMES else "dark"
+    """Giao diện của tập: script.json → theme (ghim riêng), không có thì theme của style tập (styles/<tên>/style.yaml)."""
+    return theme_of(channel, ep.script)
 
 
 def transitions_for(ep: Episode, items: list[str], short: bool) -> list[tuple[dict | None, dict | None]]:
@@ -467,8 +465,9 @@ def main() -> None:
     if args.profile and not args.scenes:
         die("--profile cần đi kèm --scenes, ví dụ: --scenes 03,05 --profile")
 
-    channel = load_channel()
     ep = resolve_episode(args.episode)
+    channel = load_channel()        # cấu hình kênh của tập
+    style_name, _ = ep.style(channel)       # style hỏng/không có → dừng ngay, trước khi xếp lượt render
     timing = read_json(ep.timing_path)
     if not timing:
         die("Chưa có build/timing.json — chạy trước: python tools/voice.py " + ep.path.name)
@@ -490,6 +489,7 @@ def main() -> None:
     out_dir = ep.output / ("preview" if args.preview else "")
     out_dir.mkdir(parents=True, exist_ok=True)
     scene_ids = [str(s["id"]) for s in ep.scenes()]
+    info(f"Style: {style_name} · giao diện {theme_for(channel, ep)}")
     take_render_slot(ep.path.name, tag)
 
     # ---- chỉ render vài cảnh

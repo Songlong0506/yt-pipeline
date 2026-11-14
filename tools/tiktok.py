@@ -41,15 +41,18 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import upload
-from common import (EPISODES, ROOT, STATE, die, fmt_clock, info, load_channel, load_env, ok, read_json, refuse_if_agent,
-                    resolve_episode, step, warn, write_json)
+from common import (DEFAULT_CHANNEL, EPISODES, STATE, current_channel, die, episode_channel, fmt_clock, info, load_channel, load_env, ok,
+                    read_json, refuse_if_agent, resolve_episode, secrets_dir, step, use_channel, warn, write_json)
 
 API = os.environ.get("TIKTOK_API_BASE", "https://open.tiktokapis.com").rstrip("/")
 AUTH_URL = os.environ.get("TIKTOK_AUTH_URL", "https://www.tiktok.com/v2/auth/authorize/")
 SCOPES = "user.info.basic,video.publish"
-SECRETS = ROOT / ".secrets"
-TOKEN_FILE = SECRETS / "tiktok_token.json"
-LOCK_FILE = STATE / "tiktok.lock"
+LOCK_FILE = STATE / "tiktok.lock"       # một khoá cho mọi kênh: `due` đăng lần lượt Short của tất cả các kênh
+
+
+def token_file(cid: str | None = None) -> Path:
+    """Token TikTok của kênh (mặc định: kênh đang làm việc) — mỗi kênh YouTube một tài khoản TikTok riêng."""
+    return secrets_dir(cid) / "tiktok_token.json"
 PRIVACY = {"PUBLIC_TO_EVERYONE": "Công khai", "MUTUAL_FOLLOW_FRIENDS": "Bạn bè (theo dõi nhau)",
            "FOLLOWER_OF_CREATOR": "Người theo dõi", "SELF_ONLY": "Chỉ mình tôi"}
 DONE = ("queued", "posting", "processing", "posted")       # đã có trong hàng đợi / đã đăng → không xếp lại
@@ -96,9 +99,9 @@ def app_keys() -> tuple[str, str]:
     return key, sec
 
 
-def connected() -> dict:
+def connected(cid: str | None = None) -> dict:
     key, sec = app_keys()
-    tok = read_json(TOKEN_FILE) or {}
+    tok = read_json(token_file(cid)) or {}
     return {"has_app": bool(key and sec), "has_token": bool(tok.get("refresh_token")),
             "refresh_expired": bool(tok) and tok.get("refresh_expires_at", 0) < time.time()}
 
@@ -143,15 +146,19 @@ def save_token(res: dict) -> dict:
            "expires_at": now + float(res.get("expires_in", 86400)) - 120,
            "refresh_expires_at": now + float(res.get("refresh_expires_in", 365 * 86400)) - 3600,
            "open_id": res.get("open_id"), "scope": res.get("scope", "")}
-    SECRETS.mkdir(exist_ok=True)
-    write_json(TOKEN_FILE, tok)
+    write_json(token_file(), tok)
     return tok
 
 
+def login_hint() -> str:
+    cid = current_channel()
+    return "python tools/tiktok.py login" + ("" if cid == DEFAULT_CHANNEL else f" --channel {cid}")
+
+
 def access_token() -> str:
-    tok = read_json(TOKEN_FILE)
+    tok = read_json(token_file())
     if not tok or not tok.get("refresh_token"):
-        raise TikTokError("not_logged_in", "Chưa kết nối TikTok — chạy: python tools/tiktok.py login")
+        raise TikTokError("not_logged_in", "Chưa kết nối TikTok cho kênh này — chạy: " + login_hint())
     if tok.get("expires_at", 0) > time.time():
         return tok["access_token"]
     if tok.get("refresh_expires_at", 0) < time.time():
@@ -191,7 +198,8 @@ def login() -> None:
 
         srv = http.server.HTTPServer(("127.0.0.1", u.port), H)
         threading.Thread(target=srv.handle_request, daemon=True).start()
-        step("Mở trình duyệt để đăng nhập TikTok…")
+        step(f"Mở trình duyệt để đăng nhập TikTok cho kênh “{load_channel()['channel'].get('name')}” "
+             "— đăng nhập đúng tài khoản TikTok của kênh này…")
         print(url)
         webbrowser.open(url)
         for _ in range(600):
@@ -265,13 +273,21 @@ def load_state(d: Path) -> dict:
 
 
 def all_states() -> list[tuple[Path, dict]]:
+    """Hàng đợi TikTok của mọi tập, mọi kênh."""
     if not EPISODES.exists():
         return []
     return [(d, load_state(d)) for d in sorted(EPISODES.iterdir()) if state_path(d).exists()]
 
 
-def taken_slots() -> set[str]:
-    return {e["at"] for _, s in all_states() for e in s["shorts"].values() if e.get("state") in DONE and e.get("at")}
+def channel_of(d: Path) -> str:
+    return episode_channel(read_json(d / "script.json", {}) or {})
+
+
+def taken_slots(cid: str | None = None) -> set[str]:
+    """Khung giờ TikTok đã có Short của kênh (mỗi kênh một tài khoản TikTok, lịch riêng)."""
+    cid = cid or current_channel()
+    return {e["at"] for d, s in all_states() if channel_of(d) == cid
+            for e in s["shorts"].values() if e.get("state") in DONE and e.get("at")}
 
 
 # ===================================================================== kế hoạch
@@ -315,7 +331,7 @@ def make_plan(ep, channel, at: str | None = None, only: list[str] | None = None)
     if not shorts:
         blockers.append("Tập này không có Short nào để đăng TikTok")
     todo = [sh for sh in shorts if (st["shorts"].get(str(sh["id"])) or {}).get("state") not in DONE]
-    taken = taken_slots()
+    taken = taken_slots(ep.channel)
     if at:
         first = parse_at(at, tz)
         if first <= now:
@@ -343,19 +359,23 @@ def make_plan(ep, channel, at: str | None = None, only: list[str] | None = None)
 def plan_json(plan: dict, with_creator: bool = True) -> dict:
     """Bản JSON cho hộp thoại TikTok của Xưởng video (kèm thông tin tài khoản nếu đã kết nối)."""
     t = lambda d: d.strftime("%Y-%m-%d %H:%M") if d else None  # noqa: E731
-    tk, conn = plan["tk"], connected()
+    cid = plan["ep"].channel
+    tk, conn = plan["tk"], connected(cid)
     creator, creator_err = None, None
     if with_creator and conn["has_token"]:
         try:
+            use_channel(cid)
             creator = creator_info()
-        except (TikTokError, OSError) as e:
+        except (TikTokError, OSError, ValueError) as e:
             creator_err = str(e)
     return {"timezone": tk["timezone"], "blockers": plan["blockers"], "todo": plan["todo"],
             "items": [{"id": it["id"], "title": it["title"], "duration": it["duration"], "at": t(it["at"]),
                        "entry": it["entry"], "caption": it["caption"], "missing": it["missing"]} for it in plan["items"]],
             "defaults": {k: tk[k] for k in ("disable_comment", "disable_duet", "disable_stitch", "is_aigc")},
             "schedule": tk["schedule"], "max_late_hours": tk["max_late_hours"],
-            "connected": conn, "creator": creator, "creator_error": creator_err, "privacy_labels": PRIVACY}
+            "connected": conn, "creator": creator, "creator_error": creator_err, "privacy_labels": PRIVACY,
+            "channel": {"id": cid, "name": load_channel(cid)["channel"].get("name") or cid},
+            "login_cmd": "python tools/tiktok.py login" + ("" if cid == DEFAULT_CHANNEL else f" --channel {cid}")}
 
 
 # ===================================================================== xếp lịch
@@ -364,6 +384,7 @@ def queue(ep, channel, privacy: str, at: str | None = None, only: list[str] | No
     """Ghi các Short vào hàng đợi (state=queued). Kiểm tra với tài khoản TikTok trước khi ghi."""
     if privacy not in PRIVACY:
         raise ValueError(f"Quyền riêng tư không hợp lệ: {privacy} — chọn một trong {', '.join(PRIVACY)}")
+    use_channel(ep.channel)         # token TikTok của đúng kênh của tập
     plan = make_plan(ep, channel, None if now_ else at, only)
     if plan["blockers"]:
         raise ValueError("\n".join(plan["blockers"]))
@@ -525,13 +546,20 @@ def notify(text: str) -> None:
 
 
 def run_due() -> int:
-    """Đăng mọi Short đã tới giờ. Trả về số lỗi."""
-    channel = load_channel()
-    tk = settings(channel)
-    tz = upload.tzinfo(tk["timezone"])
+    """Đăng mọi Short đã tới giờ, của mọi kênh (mỗi tập dùng token TikTok + lịch của kênh nó thuộc). Trả về số lỗi."""
     errors = 0
     with locked(timeout=5):
         for d, st in all_states():
+            if not any(e.get("state") in ("queued", "posting", "processing") for e in st["shorts"].values()):
+                continue
+            try:
+                cid = use_channel(channel_of(d))
+            except ValueError as ex:
+                errors += 1
+                warn(f"{d.name}: {ex}")
+                continue
+            tk = settings(load_channel(cid))
+            tz = upload.tzinfo(tk["timezone"])
             for sid, e in list(st["shorts"].items()):
                 state = e.get("state")
                 try:
@@ -650,9 +678,9 @@ def main() -> None:
     ap.add_argument("--no-stitch", action="store_true")
     a = ap.parse_args()
 
-    channel = load_channel()
     ep = resolve_episode(a.episode)
-    only = [x.strip() for x in a.only.split(",")] if a.only else None
+    channel = load_channel(ep.channel)
+    only =[x.strip() for x in a.only.split(",")] if a.only else None
     try:
         plan = make_plan(ep, channel, a.at, only)
     except ValueError as e:
@@ -677,7 +705,7 @@ def main() -> None:
         if not conn["has_app"]:
             warn("Chưa có TIKTOK_CLIENT_KEY / TIKTOK_CLIENT_SECRET trong .env (README mục 5b)")
         elif not conn["has_token"]:
-            warn("Chưa đăng nhập TikTok — chạy: python tools/tiktok.py login")
+            warn("Chưa đăng nhập TikTok cho kênh này — chạy: " + login_hint())
         ok("Dry-run: chưa xếp lịch / đăng gì.")
         return
     refuse_if_agent("xếp lịch / đăng TikTok")

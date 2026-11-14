@@ -6,6 +6,9 @@
     python tools/upload.py <tập> --private            # upload ở chế độ riêng tư, không hẹn giờ
 
 Cần: .secrets/client_secret.json (OAuth "Desktop app" từ Google Cloud Console). Xem README.
+Nhiều kênh: tập đăng lên kênh ghi trong script.json → "channel". Mỗi kênh một token (.secrets/ cho kênh gốc,
+.secrets/channels/<id>/ cho kênh thêm) và một lịch hẹn riêng. Trước khi upload, lệnh hỏi YouTube token đang đăng nhập
+kênh nào và từ chối nếu khác channel.youtube_id (hoặc trùng tài khoản đã gắn với kênh khác trong xưởng).
 Chạy lại an toàn: phần nào đã upload (ghi trong published.json) sẽ không upload lần nữa.
 """
 from __future__ import annotations
@@ -15,12 +18,17 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from common import (ROOT, STATE, die, fmt_clock, info, load_channel, ok, read_json, refuse_if_agent, resolve_episode, step,
-                    warn, write_json)
+from common import (DEFAULT_CHANNEL, channel_ids, channel_state, client_secret_file, die, fmt_clock, info, load_channel,
+                    ok, read_json, refuse_if_agent, resolve_episode, secrets_dir, step, warn, write_json)
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.force-ssl"]
-SECRETS = ROOT / ".secrets"
 DAYS = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
+ACCOUNT_FILE = "token_channel.json"     # kênh YouTube mà token.json đang đăng nhập (ghi sau mỗi lần upload)
+
+
+def schedule_file(cid: str | None = None) -> Path:
+    """Các khung giờ đã hẹn đăng của kênh."""
+    return channel_state(cid) / "schedule.json"
 
 
 # ===================================================================== lịch
@@ -102,7 +110,7 @@ def body_for(title, desc, tags, channel, publish_at: datetime | None) -> dict:
 
 
 # ===================================================================== YouTube API
-def youtube():
+def youtube(cid: str | None = None):
     try:
         from google.auth.exceptions import RefreshError
         from google.auth.transport.requests import Request
@@ -111,8 +119,9 @@ def youtube():
         from googleapiclient.discovery import build
     except ImportError:
         die("Thiếu thư viện Google. Chạy: pip install -r requirements.txt")
-    secret = SECRETS / "client_secret.json"
-    token = SECRETS / "token.json"
+    sec = secrets_dir(cid)
+    secret = client_secret_file(cid)
+    token = sec / "token.json"
     creds = None
     if token.exists():
         creds = Credentials.from_authorized_user_file(str(token), SCOPES)
@@ -129,11 +138,52 @@ def youtube():
         if not creds or not creds.valid:
             if not secret.exists():
                 die(f"Thiếu {secret}. Tạo OAuth client (Desktop app) trong Google Cloud Console rồi tải JSON về đặt vào đây.")
+            name = load_channel(cid)["channel"].get("name") or cid
+            print(f"▸ Trình duyệt sẽ mở để đăng nhập YouTube cho kênh “{name}”. Nếu tài khoản Google có nhiều kênh, "
+                  "chọn ĐÚNG kênh này ở bước chọn kênh.", flush=True)
+            (sec / ACCOUNT_FILE).unlink(missing_ok=True)       # đăng nhập mới có thể là kênh khác → xác nhận lại
             flow = InstalledAppFlow.from_client_secrets_file(str(secret), SCOPES)
             creds = flow.run_local_server(port=0, prompt="consent")
-        SECRETS.mkdir(exist_ok=True)
+        sec.mkdir(parents=True, exist_ok=True)
         token.write_text(creds.to_json(), encoding="utf-8")
     return build("youtube", "v3", credentials=creds, cache_discovery=False)
+
+
+def account_of(cid: str | None = None) -> dict | None:
+    """Kênh YouTube mà token của kênh này đã đăng nhập lần gần nhất ({id, title}) — không gọi mạng."""
+    return read_json(secrets_dir(cid) / ACCOUNT_FILE)
+
+
+def verify_account(yt, cid: str, channel: dict) -> dict:
+    """Hỏi YouTube token đang đăng nhập kênh nào (1 đơn vị hạn mức). Dừng nếu không khớp channel.youtube_id, hoặc trùng
+    tài khoản YouTube đã gắn với kênh khác trong xưởng — để không bao giờ đăng nhầm kênh. Xưởng có nhiều kênh mà kênh này
+    vừa đăng nhập lần đầu (chưa khai youtube_id): chỉ ghi nhận rồi dừng (mã 4), chủ kênh xem đúng kênh rồi đăng lại."""
+    items = yt.channels().list(part="snippet", mine=True).execute().get("items") or []
+    if not items:
+        die("Tài khoản vừa đăng nhập chưa có kênh YouTube. Xoá token rồi đăng nhập lại và chọn đúng kênh: "
+            f"{(secrets_dir(cid) / 'token.json').as_posix()}")
+    acc = {"id": items[0]["id"], "title": items[0]["snippet"].get("title", "")}
+    name = channel["channel"].get("name") or cid
+    want = str(channel["channel"].get("youtube_id") or "").strip()
+    relogin = f"Xoá {(secrets_dir(cid) / 'token.json').as_posix()} rồi chạy lại để đăng nhập đúng kênh."
+    if want and acc["id"] != want:
+        die(f"Token đang đăng nhập kênh YouTube “{acc['title']}” ({acc['id']}), nhưng kênh “{name}” khai báo "
+            f"channel.youtube_id = {want}. Không upload. {relogin}")
+    for other in channel_ids():
+        if other != cid and (account_of(other) or {}).get("id") == acc["id"]:
+            die(f"Token của kênh “{name}” đang đăng nhập cùng kênh YouTube “{acc['title']}” với kênh '{other}' trong xưởng. "
+                f"Không upload để tránh đăng nhầm. {relogin}")
+    first = account_of(cid) is None
+    write_json(secrets_dir(cid) / ACCOUNT_FILE, acc)
+    if first and not want and len(channel_ids()) > 1:
+        # xưởng có nhiều kênh mà kênh này chưa từng gắn với kênh YouTube nào: lần đầu chỉ ghi nhận, chưa upload —
+        # chủ kênh xem đúng kênh rồi bấm đăng lại (lần sau đi thẳng)
+        die(f"Kênh “{name}” vừa được gắn với kênh YouTube “{acc['title']}” ({acc['id']}). Chưa upload gì. "
+            f"Đúng kênh thì bấm đăng lại; sai thì {relogin[0].lower() + relogin[1:]}", 4)
+    ok(f"Đăng lên kênh YouTube: {acc['title']} ({acc['id']})")
+    if not want:
+        info(f"Mẹo: ghi channel.youtube_id: \"{acc['id']}\" vào cấu hình kênh để chặn hẳn việc đăng nhầm kênh.")
+    return acc
 
 
 def upload_video(yt, path: Path, body: dict) -> str:
@@ -212,7 +262,7 @@ def make_plan(ep, channel, at: str | None = None, private: bool = False, no_shor
         blockers.append(f"status hiện tại là '{status}'. Chỉ đăng khi status = 'rendered' (đã render và bạn đã xem lại).")
 
     tz = tzinfo(channel["schedule"]["timezone"])
-    taken = set(read_json(STATE / "schedule.json", {"taken": []})["taken"])
+    taken = set(read_json(schedule_file(ep.channel), {"taken": []})["taken"])
     pub = read_json(ep.path / "published.json", {"long": None, "shorts": {}})
     pub.setdefault("shorts", {})
     now = datetime.now(tz)
@@ -257,7 +307,11 @@ def plan_json(plan: dict, channel) -> dict:
                   "contains_synthetic_media": bool(up.get("contains_synthetic_media", False)),
                   "playlist_id": up.get("playlist_id") or ""},
         "thumbnail": any(plan["ep"].output.glob(f"{plan['ep'].slug}-thumb.png")),
-        "has_secret": (SECRETS / "client_secret.json").exists(), "has_token": (SECRETS / "token.json").exists(),
+        "has_secret": client_secret_file(plan["ep"].channel).exists(),
+        "has_token": (secrets_dir(plan["ep"].channel) / "token.json").exists(),
+        "channel": {"id": plan["ep"].channel, "name": channel["channel"].get("name") or plan["ep"].channel,
+                    "youtube_id": channel["channel"].get("youtube_id") or "", "account": account_of(plan["ep"].channel),
+                    "multi": len(channel_ids()) > 1},
         "nothing_left": bool(lg["done"]) and all(s["done"] for s in plan["shorts"]),
     }
 
@@ -272,8 +326,8 @@ def main() -> None:
     ap.add_argument("--no-shorts", action="store_true")
     args = ap.parse_args()
 
-    channel = load_channel()
     ep = resolve_episode(args.episode)
+    channel = load_channel(ep.channel)
     try:
         plan = make_plan(ep, channel, args.at, args.private, args.no_shorts)
     except ValueError as e:
@@ -283,13 +337,16 @@ def main() -> None:
     for b in plan["blockers"]:
         warn(b + "  [dry-run: vẫn hiển thị kế hoạch]")
     man, taken, pub = plan["man"], plan["taken"], plan["pub"]
-    state_p = STATE / "schedule.json"
+    state_p = schedule_file(ep.channel)
     state = read_json(state_p, {"taken": []})
     pub_p = ep.path / "published.json"
     long_file, long_at = plan["long"]["file"], plan["long"]["at"]
     lang = channel["upload"].get("default_language", "vi")
 
     step("Kế hoạch đăng")
+    acc = account_of(ep.channel)
+    info(f"Kênh      : {channel['channel'].get('name') or ep.channel}" + (f" (mã {ep.channel})" if ep.channel != DEFAULT_CHANNEL else "")
+         + (f" → YouTube “{acc['title']}”" if acc else " → YouTube: chưa biết (kiểm tra khi đăng)"))
     info(f"Video dài : {ep.script['title']}")
     info(f"            file {long_file.name} ({fmt_clock(man['long']['duration'])})  →  "
          f"{long_at.strftime('%a %d/%m/%Y %H:%M') if long_at else 'riêng tư, chưa hẹn giờ'}"
@@ -306,7 +363,8 @@ def main() -> None:
         return
 
     refuse_if_agent("upload lên YouTube")
-    yt = youtube()
+    yt = youtube(ep.channel)
+    verify_account(yt, ep.channel, channel)
 
     # ---- video dài
     long_url = None

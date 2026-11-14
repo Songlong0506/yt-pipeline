@@ -1,10 +1,16 @@
 """Bước 1: tạo giọng đọc cho từng cảnh + tính thời gian (timing.json).
 
-    python tools/voice.py <tập>                 # dùng backend trong channel.yaml
-    python tools/voice.py <tập> --backend estimate
-    python tools/voice.py <tập> --record-sheet  # tạo kịch bản thu âm (backend recorded)
+    python tools/voice.py <tập>                 # dùng hồ sơ giọng channel.yaml → voice.backend
+    python tools/voice.py <tập> --voice estimate   # hồ sơ khác (tên trong voice.profiles, hoặc estimate/recorded)
+    python tools/voice.py <tập> --record-sheet  # tạo kịch bản thu âm (hồ sơ recorded)
     python tools/voice.py <tập> --force         # tạo lại tất cả, bỏ qua cache
-    python tools/voice.py --list-voices         # liệt kê giọng có sẵn của VieNeu-TTS
+    python tools/voice.py --profiles            # liệt kê các hồ sơ giọng
+    python tools/voice.py --sample [--voice X]  # nghe thử một câu mẫu → state/voice_samples/<hồ sơ>.wav
+    python tools/voice.py --list-voices [--voice X]   # giọng có sẵn của engine (VieNeu / ElevenLabs)
+    python tools/voice.py --list-models --voice X     # model của ElevenLabs + ngôn ngữ mỗi model hỗ trợ
+
+Thêm engine TTS mới: viết một lớp con của Backend (name = tên engine, synth() trả file âm thanh), thêm vào
+BACKENDS và common.VOICE_ENGINES, rồi tạo hồ sơ trong channel.yaml → voice.profiles với "engine: <tên>".
 
 Kết quả:
     build/audio/<cảnh>.wav   (48 kHz mono)
@@ -16,31 +22,49 @@ import argparse
 import atexit
 import difflib
 import json
+import os
 import re
 import subprocess
 import sys
 import tempfile
 import threading
+import urllib.error
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
-from common import (ROOT, Episode, die, estimate_seconds, info, media_duration, normalize_audio, ok,
-                    parse_narration, quantize, read_json, resolve_episode, sha1, sha1_file, silent_wav,
-                    step, warn, word_units, write_json, load_channel, read_wav, write_wav, SAMPLE_RATE)
+from common import (ROOT, STATE, VOICE_META_KEYS, Episode, die, estimate_seconds, info, load_env,
+                    media_duration, normalize_audio, ok, parse_narration, proxy_env, quantize, read_json,
+                    resolve_episode, sha1, sha1_file, silent_wav, step, voice_profile, voice_profiles, warn,
+                    word_units, write_json, load_channel, read_wav, write_wav, SAMPLE_RATE)
+
+SAMPLES = STATE / "voice_samples"
+SAMPLE_TEXT = ("Xin chào, đây là giọng đọc thử của kênh. Hôm nay mình tìm hiểu cách một AI agent "
+               "dùng công cụ để làm việc, và vì sao nó đôi khi trả lời sai.")
 
 AUDIO_EXTS = (".wav", ".mp3", ".m4a", ".flac", ".ogg", ".aac")
 
 
 # ===================================================================== backends
 class Backend:
-    name = "base"
+    """Một engine TTS. cfg = hồ sơ giọng trong channel.yaml (voice.profiles.<tên>), profile = tên hồ sơ."""
+    name = "base"       # tên engine
     trim = True
+    takes = False       # True = engine đọc mỗi lần một khác → "voice_takes" trong script.json được tính vào cache
 
-    def __init__(self, cfg: dict, channel: dict):
+    def __init__(self, cfg: dict, channel: dict, profile: str = ""):
         self.cfg = cfg or {}
         self.channel = channel
+        self.profile = profile or self.name
+
+    def sound_cfg(self) -> dict:
+        """Tham số làm đổi giọng (bỏ nhãn, đường dẫn Python, tên biến API key… — đổi chúng không phải tạo giọng lại)."""
+        return {k: v for k, v in self.cfg.items() if k not in VOICE_META_KEYS}
 
     def key(self, item_id: str, text: str, ep: Episode) -> str:
-        return sha1(f"{self.name}|{sorted(self.cfg.items()) if isinstance(self.cfg, dict) else self.cfg}|{text}")
+        take = voice_take(ep, item_id) if self.takes else 1
+        # lần thu 1 giữ nguyên khoá cũ → không tạo lại giọng của các tập đã làm
+        return sha1(f"{self.name}|{sorted(self.sound_cfg().items())}|{text}" + (f"|take{take}" if take > 1 else ""))
 
     def synth(self, item_id: str, text: str, raw_out: Path, ep: Episode) -> Path:
         raise NotImplementedError
@@ -90,7 +114,7 @@ class _VieneuWorker:
     def __init__(self, python: str, mode: str, init: dict):
         py = Path(python)
         if not py.exists():
-            die(f"Không thấy Python của VieNeu-TTS: {py}  (sửa voice.vieneu.python trong channel.yaml)")
+            die(f"Không thấy Python của VieNeu-TTS: {py}  (sửa 'python' trong hồ sơ giọng, channel.yaml → voice)")
         info(f"Đang nạp VieNeu-TTS ({mode}) bằng {py} …")
         self.proc = subprocess.Popen(
             [str(py), "-I", str(ROOT / "tools" / "vieneu_worker.py"), "--mode", mode, "--init", json.dumps(init)],
@@ -130,32 +154,28 @@ class _VieneuWorker:
 
 class VieneuBackend(Backend):
     """VieNeu-TTS — https://github.com/pnnbao97/VieNeu-TTS (Apache-2.0).
-    voice.vieneu.python trống → import vieneu ngay trong Python này (pip install vieneu);
+    "python" của hồ sơ trống → import vieneu ngay trong Python này (pip install vieneu);
     có giá trị → gọi Python của bản VieNeu-TTS cài riêng (dùng được GPU mà repo này không cần torch)."""
     name = "vieneu"
-    _engine = None
-
-    def key(self, item_id, text, ep):
-        # đổi chỗ cài Python không làm đổi giọng → không tính vào cache
-        cfg = {k: v for k, v in self.cfg.items() if k != "python"}
-        take = voice_take(ep, item_id)
-        # lần thu 1 giữ nguyên khoá cũ → không tạo lại giọng của các tập đã làm
-        return sha1(f"{self.name}|{sorted(cfg.items())}|{text}" + (f"|take{take}" if take > 1 else ""))
+    takes = True
+    _engines: dict = {}     # mỗi (python, mode, init) nạp model một lần
 
     def engine(self):
-        if VieneuBackend._engine is None:
-            mode = self.cfg.get("mode") or "v3turbo"
-            init = dict(self.cfg.get("init_kwargs") or {})
-            if self.cfg.get("python"):
-                VieneuBackend._engine = _VieneuWorker(self.cfg["python"], mode, init)
+        mode = self.cfg.get("mode") or "v3turbo"
+        init = dict(self.cfg.get("init_kwargs") or {})
+        py = str(self.cfg.get("python") or "")
+        k = (py, mode, json.dumps(init, sort_keys=True))
+        if k not in VieneuBackend._engines:
+            if py:
+                VieneuBackend._engines[k] = _VieneuWorker(py, mode, init)
             else:
                 try:
                     from vieneu import Vieneu  # type: ignore
                 except ImportError:
-                    die("Chưa cài VieNeu-TTS. Chạy: pip install vieneu — hoặc đặt voice.vieneu.python "
-                        "trỏ tới Python của bản VieNeu-TTS đã cài (…/VieNeu-TTS/.venv/Scripts/python.exe)")
-                VieneuBackend._engine = Vieneu(mode=mode, **init)
-        return VieneuBackend._engine
+                    die(f"Chưa cài VieNeu-TTS. Chạy: pip install vieneu — hoặc đặt 'python' trong hồ sơ giọng "
+                        f"'{self.profile}' trỏ tới Python của bản VieNeu-TTS đã cài (…/VieNeu-TTS/.venv/Scripts/python.exe)")
+                VieneuBackend._engines[k] = Vieneu(mode=mode, **init)
+        return VieneuBackend._engines[k]
 
     def synth(self, item_id, text, raw_out, ep):
         tts = self.engine()
@@ -199,17 +219,69 @@ class EdgeBackend(Backend):
         return out
 
 
-class CommandBackend(Backend):
-    """Gọi một lệnh TTS bất kỳ. Mẫu trong channel.yaml: voice.command"""
-    name = "command"
+class ElevenLabsBackend(Backend):
+    """ElevenLabs (cloud, tính tiền theo số ký tự). API key đặt trong .env: ELEVENLABS_API_KEY=…
+    (đổi tên biến bằng api_key_env trong hồ sơ). Giọng đã tạo được giữ trong cache — chỉ cảnh đổi lời mới tốn ký tự."""
+    name = "elevenlabs"
+    takes = True
+    API = "https://api.elevenlabs.io/v1"
 
-    def __init__(self, cfg, channel):
-        super().__init__({"command": cfg}, channel)
+    def api_key(self) -> str:
+        var = self.cfg.get("api_key_env") or "ELEVENLABS_API_KEY"
+        k = os.environ.get(var) or load_env().get(var)
+        if not k:
+            die(f"Thiếu API key ElevenLabs: thêm dòng {var}=… vào file .env (hồ sơ giọng '{self.profile}')")
+        return k
+
+    def request(self, path: str, body: dict | None = None, query: dict | None = None) -> bytes:
+        for k, v in proxy_env().items():
+            os.environ.setdefault(k, v)
+        url = self.API + path + ("?" + urllib.parse.urlencode(query) if query else "")
+        req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8") if body is not None else None,
+                                     headers={"xi-api-key": self.api_key(), "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            die(f"ElevenLabs lỗi {e.code}: {e.read().decode('utf-8', 'replace')[:800]}")
+        except urllib.error.URLError as e:
+            die(f"Không gọi được ElevenLabs (có internet/proxy không?): {e.reason}")
 
     def synth(self, item_id, text, raw_out, ep):
-        tpl = self.cfg["command"]
+        vid = self.cfg.get("voice_id")
+        if not vid:
+            die(f"Hồ sơ giọng '{self.profile}' thiếu voice_id — xem giọng có sẵn: "
+                f"python tools/voice.py --list-voices --voice {self.profile}")
+        body = {"text": text, "model_id": self.cfg.get("model") or "eleven_v3"}
+        if self.cfg.get("language"):
+            body["language_code"] = self.cfg["language"]
+        if self.cfg.get("settings"):
+            body["voice_settings"] = dict(self.cfg["settings"])
+        body.update(self.cfg.get("extra") or {})
+        out = raw_out.with_suffix(".mp3")
+        out.write_bytes(self.request(f"/text-to-speech/{urllib.parse.quote(str(vid))}", body,
+                                     {"output_format": self.cfg.get("output_format") or "mp3_44100_128"}))
+        info(f"   ElevenLabs: {len(text)} ký tự")
+        return out
+
+    def list_voices(self) -> list[tuple[str, str]]:
+        data = json.loads(self.request("/voices"))
+        return [(f"{v.get('name', '')}  ({v.get('category', '')})", v["voice_id"]) for v in data.get("voices", [])]
+
+    def list_models(self) -> list[tuple[str, str]]:
+        data = json.loads(self.request("/models"))
+        return [(m["model_id"], f"{m.get('name', '')} · " + ", ".join(x.get("language_id", "") for x in m.get("languages", [])))
+                for m in data if m.get("can_do_text_to_speech", True)]
+
+
+class CommandBackend(Backend):
+    """Gọi một lệnh TTS bất kỳ: hồ sơ có "engine: command" và "command: '…{text_file}…{out}…'"."""
+    name = "command"
+
+    def synth(self, item_id, text, raw_out, ep):
+        tpl = self.cfg.get("command") or ""
         if not tpl or "{out}" not in tpl:
-            die("voice.command trong channel.yaml phải chứa {out} (và thường là {text_file})")
+            die(f"Hồ sơ giọng '{self.profile}': 'command' phải chứa {{out}} (và thường là {{text_file}})")
         out = raw_out.with_suffix(".wav")
         tf = raw_out.with_suffix(".txt")
         tf.write_text(text, encoding="utf-8")
@@ -221,16 +293,16 @@ class CommandBackend(Backend):
 
 
 BACKENDS = {"estimate": EstimateBackend, "recorded": RecordedBackend, "vieneu": VieneuBackend,
-            "edge": EdgeBackend, "command": CommandBackend}
+            "elevenlabs": ElevenLabsBackend, "edge": EdgeBackend, "command": CommandBackend}
 
 
-def make_backend(name: str, channel: dict) -> Backend:
-    if name not in BACKENDS:
-        die(f"Backend giọng không hợp lệ: {name}. Chọn: {', '.join(BACKENDS)}")
-    cfg = channel["voice"].get(name, {}) if name != "estimate" else {}
-    if name == "command":
-        cfg = channel["voice"].get("command", "")
-    return BACKENDS[name](cfg, channel)
+def make_backend(name: str | None, channel: dict, ep: Episode | None = None) -> Backend:
+    """Backend của hồ sơ giọng `name` (None = "voice" trong script.json của tập, không thì voice.backend)."""
+    try:
+        prof, cfg = voice_profile(channel, name, ep.script if ep else None)
+    except ValueError as e:
+        die(str(e))
+    return BACKENDS[cfg["engine"]](cfg, channel, prof)
 
 
 # ===================================================================== tiện ích
@@ -246,9 +318,14 @@ def voice_take(ep: Episode | None, item_id: str) -> int:
         return 1
 
 
-def pronounce_map(channel: dict, ep: Episode | None) -> dict[str, str]:
-    """voice.pronounce trong channel.yaml, ghi đè bởi "pronounce" trong script.json của tập."""
+def pronounce_map(channel: dict, ep: Episode | None, profile: str | None = None) -> dict[str, str]:
+    """voice.pronounce trong channel.yaml, ghi đè bởi "pronounce" của hồ sơ giọng (mỗi engine đọc sai một kiểu),
+    rồi bởi "pronounce" trong script.json của tập."""
     lex = dict(channel["voice"].get("pronounce") or {})
+    try:
+        lex.update(voice_profile(channel, profile, ep.script if ep else None)[1].get("pronounce") or {})
+    except ValueError:
+        pass
     if ep is not None:
         lex.update(ep.script.get("pronounce") or {})
     return {str(k): str(v) for k, v in lex.items() if k and v}
@@ -433,8 +510,21 @@ def build_captions(words: list[dict], max_words: int, max_chars: int, merge: boo
 
 
 # ===================================================================== chính
-def list_vieneu_voices(channel: dict) -> None:
-    cfg = channel["voice"].get("vieneu") or {}
+def list_voices(channel: dict, name: str | None) -> None:
+    backend = make_backend(name, channel)
+    if isinstance(backend, ElevenLabsBackend):
+        voices = backend.list_voices()
+        step(f"Giọng ElevenLabs của tài khoản ({len(voices)}) — ghi id vào voice_id của hồ sơ '{backend.profile}'")
+        for label, vid in voices:
+            print(f"  {vid:<24} {label}")
+        return
+    if not isinstance(backend, VieneuBackend):
+        die(f"Hồ sơ '{backend.profile}' (engine {backend.name}) không có danh sách giọng — dùng --voice <hồ sơ VieNeu/ElevenLabs>")
+    list_vieneu_voices(backend)
+
+
+def list_vieneu_voices(backend: "VieneuBackend") -> None:
+    cfg = backend.cfg
     mode = cfg.get("mode") or "v3turbo"
     init = dict(cfg.get("init_kwargs") or {})
     if cfg.get("python"):
@@ -447,8 +537,8 @@ def list_vieneu_voices(channel: dict) -> None:
             die(f"VieNeu-TTS lỗi: {msg.get('error')}")
         voices = msg["voices"]
     else:
-        voices = VieneuBackend(cfg, channel).engine().list_preset_voices()
-    step(f"Giọng có sẵn ({len(voices)}) — ghi tên vào voice.vieneu.voice")
+        voices = backend.engine().list_preset_voices()
+    step(f"Giọng có sẵn ({len(voices)}) — ghi tên vào 'voice' của hồ sơ '{backend.profile}'")
     for label, vid in voices:
         print(f"  {vid:<16} {label}")
 
@@ -467,45 +557,91 @@ def record_sheet(ep: Episode) -> Path:
     return p
 
 
+def list_profiles(channel: dict) -> None:
+    cur = channel["voice"].get("backend")
+    step("Hồ sơ giọng (channel.yaml → voice.profiles) — đổi bằng voice.backend hoặc ⚙ Cài đặt trong Xưởng video")
+    for name, cfg in voice_profiles(channel).items():
+        print(f"  {'●' if name == cur else ' '} {name:<18} {cfg['engine']:<11} {cfg.get('label', '')}")
+
+
+def make_sample(channel: dict, name: str | None, text: str | None) -> Path:
+    """Đọc thử một câu bằng hồ sơ giọng → state/voice_samples/<hồ sơ>.wav (để nghe trước khi đổi giọng)."""
+    backend = make_backend(name, channel)
+    if backend.name in ("estimate", "recorded"):
+        die(f"Hồ sơ '{backend.profile}' không tạo tiếng (engine {backend.name}) — không có gì để nghe thử")
+    SAMPLES.mkdir(parents=True, exist_ok=True)
+    spoken = apply_pronounce(text or SAMPLE_TEXT, pronounce_map(channel, None, backend.profile))
+    step(f"Nghe thử giọng: {backend.profile} ({backend.name})")
+    info(f"câu mẫu: {spoken}")
+    raw = SAMPLES / f"{backend.profile}_raw.tmp"
+    src = backend.synth("sample", spoken, raw, None)
+    out = SAMPLES / f"{backend.profile}.wav"
+    normalize_audio(src, out, trim=backend.trim)
+    if src.parent == SAMPLES and src != out:
+        src.unlink(missing_ok=True)
+    raw.with_suffix(".txt").unlink(missing_ok=True)
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Tạo giọng đọc + timing.json")
     ap.add_argument("episode", nargs="?")
-    ap.add_argument("--backend", help="estimate | recorded | vieneu | edge | command")
+    ap.add_argument("--voice", "--backend", dest="voice",
+                    help="tên hồ sơ giọng (voice.profiles), hoặc estimate / recorded. Mặc định: voice.backend")
     ap.add_argument("--force", action="store_true", help="tạo lại toàn bộ, bỏ qua cache")
     ap.add_argument("--align", choices=["auto", "estimate", "whisperx"], default="auto",
                     help="cách căn thời gian từng từ (auto = WhisperX nếu đã cài, không thì ước lượng)")
     ap.add_argument("--record-sheet", action="store_true", help="chỉ tạo file kịch bản thu âm rồi thoát")
-    ap.add_argument("--list-voices", action="store_true", help="liệt kê giọng có sẵn của VieNeu-TTS rồi thoát")
+    ap.add_argument("--list-voices", action="store_true", help="liệt kê giọng có sẵn của engine (VieNeu / ElevenLabs) rồi thoát")
+    ap.add_argument("--list-models", action="store_true", help="liệt kê model ElevenLabs + ngôn ngữ hỗ trợ rồi thoát")
+    ap.add_argument("--profiles", action="store_true", help="liệt kê các hồ sơ giọng rồi thoát")
+    ap.add_argument("--sample", nargs="?", const="", metavar="CÂU",
+                    help="đọc thử một câu (mặc định: câu mẫu) → state/voice_samples/<hồ sơ>.wav rồi thoát")
     args = ap.parse_args()
 
     channel = load_channel()
+    if args.profiles:
+        list_profiles(channel)
+        return
     if args.list_voices:
-        list_vieneu_voices(channel)
+        list_voices(channel, args.voice)
+        return
+    if args.list_models:
+        backend = make_backend(args.voice, channel)
+        if not isinstance(backend, ElevenLabsBackend):
+            die("--list-models chỉ dành cho hồ sơ ElevenLabs: --voice <hồ sơ>")
+        for mid, desc in backend.list_models():
+            print(f"  {mid:<28} {desc}")
+        return
+    if args.sample is not None:
+        ok(f"Đã tạo {make_sample(channel, args.voice, args.sample).relative_to(ROOT)}")
         return
     if not args.episode:
         ap.error("cần tên tập")
     ep = resolve_episode(args.episode)
+    channel = load_channel()        # cấu hình kênh của tập (giọng, timing có thể khác kênh gốc)
     if args.record_sheet:
         ok(f"Đã tạo {record_sheet(ep)}")
         return
 
-    backend_name = args.backend or channel["voice"].get("backend", "estimate")
-    backend = make_backend(backend_name, channel)
+    backend = make_backend(args.voice, channel, ep)
+    backend_name = backend.profile          # tên hồ sơ (timing.json → backend); engine ghi riêng
     fps = int(channel["video"]["fps"])
     tcfg = channel["timing"]
     lang = channel["channel"].get("language", "vi")
 
-    step(f"Giọng đọc: backend = {backend_name}  ·  tập = {ep.slug}")
+    pin = " (ghim trong script.json)" if not args.voice and ep.script.get("voice") else ""
+    step(f"Giọng đọc: {backend_name}{pin} · engine {backend.name}  ·  tập = {ep.slug}")
     items = ep.narration_items()
-    if backend_name == "recorded":
+    if backend.name == "recorded":
         missing = [i for i, _ in items if not backend.find(i, ep)]
         if missing:
             sheet = record_sheet(ep)
             die("Thiếu file thu âm cho: " + ", ".join(missing) + f"\nXem danh sách cần thu: {sheet}")
 
     ep.audio_dir.mkdir(parents=True, exist_ok=True)
-    lex = pronounce_map(channel, ep) if backend_name not in ("estimate", "recorded") else {}
-    timing = {"backend": backend_name, "fps": fps, "script_hash": ep.narration_hash(), "items": {}}
+    lex = pronounce_map(channel, ep, backend_name) if backend.name not in ("estimate", "recorded") else {}
+    timing = {"backend": backend_name, "engine": backend.name, "fps": fps, "script_hash": ep.narration_hash(), "items": {}}
     total = 0.0
     for item_id, text in items:
         clean, words, cue_idx = parse_narration(text)
@@ -538,7 +674,7 @@ def main() -> None:
         duration = quantize(max(min_d, offset + audio_dur + float(tcfg["pad_tail"])), fps)
 
         wt = None
-        if args.align in ("auto", "whisperx") and backend_name != "estimate" and words:
+        if args.align in ("auto", "whisperx") and backend.name != "estimate" and words:
             wt = whisperx_word_times(wav, words, offset, lang)
             if wt is None and args.align == "whisperx":
                 warn("Không dùng được WhisperX — chuyển sang ước lượng")
@@ -570,8 +706,8 @@ def main() -> None:
         info(f"{item_id:>8}  {it['duration']:6.2f}s   {cues}")
     m, s = divmod(int(round(total)), 60)
     ok(f"Video dài: {m}:{s:02d}  ·  timing → {ep.timing_path.relative_to(ROOT)}")
-    if backend_name == "estimate":
-        warn("Đang dùng giọng ước lượng (không có tiếng). Đổi voice.backend trong channel.yaml khi làm bản thật.")
+    if backend.name == "estimate":
+        warn("Đang dùng giọng ước lượng (không có tiếng). Chọn giọng thật ở ⚙ Cài đặt (channel.yaml → voice.backend).")
 
 
 if __name__ == "__main__":

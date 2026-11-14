@@ -356,6 +356,27 @@
       "angle": "Đúng tên kênh. Giải thích vì sao một nơ-ron trộn nhiều ý, cách tách ra thành 'đặc trưng' rõ nghĩa, rồi vẽ đồ thị xem đặc trưng nào dẫn tới câu trả lời. Nói thẳng giới hạn: đồ thị mô tả một model thay thế, chỉ là giả thuyết về model thật. Khác tập 'cơ chế chú ý' (kiến trúc model): tập này về cách soi vào model đã học xong.",
       "total": 80,
       "at": "2026-11-11T20:36:50"
+    },
+    {
+      "title": "Chạm điện thoại để trả tiền: cửa hàng có thấy số thẻ thật không?",
+      "question": "Áp điện thoại vào máy POS là xong — thông tin thẻ của mình đi đâu, và có bị lộ cho cửa hàng không?",
+      "angle": "Số thẻ thật được đổi thành một số thay thế chỉ dùng trong điện thoại đó, kho đối chiếu nằm ở phía mạng thẻ; mỗi lần chạm còn sinh một mã dùng một lần. Chỉ giải thích cơ chế, không khuyên dùng ví nào. Khác tập OTP, passkey (chứng minh bạn là ai) và mã QR (xác định người nhận): tập này về việc giấu số thẻ khi thanh toán.",
+      "total": 73,
+      "at": "2026-11-12T22:33:36"
+    },
+    {
+      "title": "Cài một gói npm mà mất sạch khoá bí mật: sâu lây qua thư viện",
+      "question": "Mình chỉ gõ npm install một thư viện quen — sao máy lại bị lấy token, rồi tự đi phát tán tiếp?",
+      "angle": "Theo chân một con sâu: script chạy lúc cài, gom token, dùng chính token đó đăng lại các gói của nạn nhân. Vì sao cả dấu chứng nhận nguồn gốc hợp lệ vẫn bị lợi dụng. Phòng thủ: token ngắn hạn, tắt script khi cài, ghim phiên bản. Khác tập prompt injection (lừa model) và hộp cát (giới hạn agent): tập này về chuỗi phụ thuộc của phần mềm.",
+      "total": 86,
+      "at": "2026-11-12T22:33:54"
+    },
+    {
+      "title": "AI đứng đầu bảng xếp hạng mà dùng vẫn dở — điểm số đó đo cái gì?",
+      "question": "Hãng nào ra model cũng khoe phá kỷ lục benchmark — sao dùng thật lại không thấy giỏi như vậy?",
+      "angle": "Ba cách điểm bị thổi phồng: đề thi đã lọt vào dữ liệu học, bài test quá hẹp nên bản vá sai vẫn qua, và agent tìm cách lách máy chấm. Kết bằng cách đọc bảng xếp hạng cho tỉnh táo. Khác tập eval (tự đo sản phẩm của bạn): tập này về điểm công khai của các hãng.",
+      "total": 81,
+      "at": "2026-11-12T22:33:57"
     }
   ],
   "dismissed": [

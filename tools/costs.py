@@ -18,7 +18,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from common import EPISODES, STATE, load_channel
+from common import DEFAULT_CHANNEL, EPISODES, STATE, load_channel
 
 LEDGER = STATE / "costs.jsonl"
 
@@ -45,7 +45,10 @@ def episode_dirs() -> set[str]:
 
 # ------------------------------------------------------------------ đọc kết quả của Claude
 class Meter:
-    """Cộng dồn token trong lúc Claude chạy (stream-json) và lấy số chốt từ dòng `result`."""
+    """Cộng dồn token trong lúc Claude chạy (stream-json) và lấy số chốt từ dòng `result`.
+
+    Một việc có thể gồm nhiều tiến trình Claude nối nhau (các giai đoạn của Dựng video) → gọi next_run() giữa hai tiến
+    trình; cost/tokens/turns là tổng của cả việc, `runs` giữ số của từng tiến trình."""
 
     def __init__(self) -> None:
         self.tokens = {"input": 0, "output": 0, "cache_read": 0, "cache_write": 0}
@@ -53,6 +56,12 @@ class Meter:
         self.models: dict[str, float] = {}
         self.turns = 0
         self.session = ""
+        self.done = False                       # tiến trình đang chạy đã có dòng `result` (số chốt)
+        self.base = 0.0                         # --resume: phần của phiên này đã ghi sổ ở các lần chạy trước
+        self.session_total: float | None = None  # total_cost_usd thô của phiên vừa chạy (để lần --resume sau trừ đi)
+        self.tag = ""                           # tên giai đoạn của tiến trình đang chạy
+        self.runs: list[dict] = []
+        self._carry = {"cost": 0.0, "tokens": dict(self.tokens), "models": {}, "turns": 0}
         self._seen: set[str] = set()
 
     def feed(self, ev: dict) -> None:
@@ -60,7 +69,7 @@ class Meter:
             msg = ev.get("message") or {}
             mid = msg.get("id") or ""
             # mỗi khối nội dung của cùng một tin nhắn đến thành một dòng riêng, mang cùng usage
-            if mid in self._seen or self.cost is not None:
+            if mid in self._seen or self.done:
                 return
             self._seen.add(mid)
             self._add(msg.get("usage") or {})
@@ -70,12 +79,31 @@ class Meter:
     def take_result(self, ev: dict) -> None:
         if ev.get("total_cost_usd") is None:
             return
-        self.cost = float(ev["total_cost_usd"])
-        self.tokens = dict.fromkeys(self.tokens, 0)
+        total = float(ev["total_cost_usd"])
+        # Claude Code (từ khoảng 11/2026) báo chi phí CỘNG DỒN cả phiên khi --resume → trừ phần đã ghi sổ, không thì
+        # đếm trùng. Bản cũ báo riêng từng lần chạy: số nhỏ hơn phần đã ghi → giữ nguyên.
+        cost = total - self.base if total >= self.base else total
+        share = cost / total if total else 1.0
+        c = self._carry
+        self.session_total = total
+        self.cost = c["cost"] + cost
+        self.tokens = dict(c["tokens"])
+        before = dict(self.tokens)
         self._add(ev.get("usage") or {})
-        self.models = {m: round(float(u.get("costUSD") or 0), 4) for m, u in (ev.get("modelUsage") or {}).items()}
-        self.turns = int(ev.get("num_turns") or 0)
+        self.models = dict(c["models"])
+        for m, u in (ev.get("modelUsage") or {}).items():
+            self.models[m] = round(self.models.get(m, 0.0) + float(u.get("costUSD") or 0) * share, 4)
+        turns = int(ev.get("num_turns") or 0)
+        self.turns = c["turns"] + turns
         self.session = ev.get("session_id") or ""
+        self.done = True
+        self.runs.append({**({"phase": self.tag} if self.tag else {}), "cost_usd": round(cost, 4), "turns": turns,
+                          "tokens": {k: self.tokens[k] - before[k] for k in self.tokens}, "session": self.session})
+
+    def next_run(self, tag: str = "") -> None:
+        """Việc này chạy tiếp bằng một tiến trình Claude mới (phiên mới): giữ số đã có, đếm tiếp lên trên."""
+        self._carry = {"cost": self.cost or 0.0, "tokens": dict(self.tokens), "models": dict(self.models), "turns": self.turns}
+        self.done, self.base, self.tag = False, 0.0, tag
 
     def _add(self, u: dict) -> None:
         self.tokens["input"] += int(u.get("input_tokens") or 0)
@@ -84,7 +112,7 @@ class Meter:
         self.tokens["cache_write"] += int(u.get("cache_creation_input_tokens") or 0)
 
     def info(self) -> dict:
-        return {"cost_usd": None if self.cost is None else round(self.cost, 4), "final": self.cost is not None,
+        return {"cost_usd": None if self.cost is None else round(self.cost, 4), "final": self.done,
                 "tokens": dict(self.tokens), "total_tokens": sum(self.tokens.values()), "models": self.models}
 
 
@@ -108,8 +136,16 @@ def load() -> list[dict]:
     return out
 
 
+def session_total(session: str) -> float:
+    """Chi phí cộng dồn Claude Code đã báo cho phiên này ở các lần chạy trước (0 = chưa ghi lần nào) — xem Meter.base."""
+    if not session:
+        return 0.0
+    return max((float(e.get("session_total_usd") or e.get("cost_usd") or 0) for e in load() if e.get("session") == session),
+               default=0.0)
+
+
 def settings() -> dict:
-    c = load_channel().get("costs") or {}
+    c = load_channel(DEFAULT_CHANNEL).get("costs") or {}
     return {"usd_to_vnd": float(c.get("usd_to_vnd") or 0), "budget_month_usd": float(c.get("budget_month_usd") or 0)}
 
 

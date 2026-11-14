@@ -32,7 +32,7 @@ import sys
 import time
 from pathlib import Path
 
-from common import EPISODES, ROOT, estimate_seconds, load_channel, read_json, write_json
+from common import DEFAULT_CHANNEL, EPISODES, ROOT, estimate_seconds, load_channel, read_json, write_json
 
 SIDES = ("A", "B")
 ID_RE = re.compile(r"^[0-9]{8}-[0-9]{6}-[a-z]+-[0-9a-f]{4}$")
@@ -54,7 +54,7 @@ CRITERIA = {
     "suggest-topics": [
         ("fit", "Hợp kênh", "đúng ngách, đúng khán giả và giọng kênh (channel.yaml, CLAUDE.md)", 20),
         ("fresh", "Không trùng", "không lặp chủ đề trong context/used.md, kể cả đổi tên hay chỉ đổi góc nhìn chút ít", 20),
-        ("evidence", "Có căn cứ", "điểm demand/gap dựa trên dấu hiệu cụ thể, nguồn thật, score_why rõ ràng", 20),
+        ("evidence", "Có căn cứ", "điểm demand/gap dựa trên tín hiệu đo được ghi trong evidence (lượt xem, gợi ý tìm kiếm…), nguồn thật, score_why rõ ràng", 20),
         ("angle", "Góc nhìn & hình", "góc nhìn riêng của kênh, ý tưởng hình minh hoạ được bằng hoạt hình code", 20),
         ("variety", "Đa dạng, chấm thật", "không dồn một mảng; điểm không nương tay, chênh lệch hợp lý giữa các chủ đề", 20),
     ],
@@ -108,7 +108,7 @@ def family(model: str) -> str:
 
 # ------------------------------------------------------------------ lưu trữ
 def root() -> Path:
-    own = str(load_channel()["studio"].get("eval_dir") or "").strip().strip('"')
+    own = str(load_channel(DEFAULT_CHANNEL)["studio"].get("eval_dir") or "").strip().strip('"')
     if own:
         p = Path(os.path.expandvars(own)).expanduser()
         return p if p.is_absolute() else (ROOT / p).resolve()
@@ -254,7 +254,7 @@ def create(task: str, data: dict, model1: str, model2: str, judge: str) -> dict:
 
 
 # ------------------------------------------------------------------ bản sao repo cho từng bài
-COPY_DIRS = ("tools", "templates", "assets", ".claude", "ideas")
+COPY_DIRS = ("tools", "templates", "styles", "assets", ".claude", "ideas", "channels")   # channels/: cấu hình kênh thêm
 COPY_FILES = ("CLAUDE.md", "channel.yaml")
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".git", "settings.local.json")
 
@@ -665,7 +665,7 @@ def side_summary(ev: dict, side: str) -> dict:
     task, ws = ev["task"], side_dir(ev, side)
     if task == "suggest-topics":
         data = read_json(ws / "ideas" / "suggestions.json", {}) or {}
-        return {"topics": [{k: t.get(k) for k in ("title", "question", "angle", "total", "scores", "score_why", "similar_to")}
+        return {"topics": [{k: t.get(k) for k in ("title", "question", "angle", "kind", "total", "scores", "score_why", "evidence", "similar_to")}
                            for t in data.get("topics") or []]}
     if task == "draft-scripts":
         eps = new_episodes(ev, side)

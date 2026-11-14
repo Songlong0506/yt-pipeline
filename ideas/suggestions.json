@@ -1,360 +1,324 @@
 {
-  "note": "LƯU Ý NGUỒN: đợt này chỉ tìm bằng WebSearch vì WebFetch chưa được cấp quyền, nên nguồn mới được xem qua trích đoạn kết quả tìm kiếm, CHƯA mở từng trang. Mọi con số phải kiểm lại ở bản gốc khi viết kịch bản. Xu hướng: sau 46 tập, đợt này mở mảng mới: bên trong model, bộ khung của coding agent, độ tin của bảng xếp hạng, sâu npm, cáp biển và thanh toán. 6 chủ đề AI, 4 chủ đề hệ thống.",
+  "generated": "2026-11-12T22:47:14",
+  "note": "Lựa chọn: 115 mục đã dùng và backlog đã phủ kín agent, RAG, đăng nhập và thanh toán, nên đợt này không đề xuất thêm các mảng đó. Đã tìm tin model tuần 9–12/11 rồi đối chiếu bài đã mở (arXiv, Signal, MDN, Postgres, Fowler, Wikipedia, DataCamp, Ultralytics, Qdrant). Không lấy điểm tự công bố của hãng. Xu hướng chữ tiếng Việt tuần này đã giải thích khá rõ CORS, cầu dao và vòng băm; khoảng trống còn lại là hình động cho cơ chế bên dưới.",
   "topics": [
     {
-      "title": "Cài một gói npm mà mất sạch khoá bí mật: sâu lây qua thư viện",
-      "question": "Mình chỉ gõ npm install một thư viện quen — sao máy lại bị lấy token, rồi tự đi phát tán tiếp?",
-      "why_now": "Năm 2026 liên tiếp có các đợt sâu npm: Mini Shai-Hulud tháng 5 và đợt mới tháng 8 theo Sonatype.",
-      "angle": "Theo chân một con sâu: script chạy lúc cài, gom token, dùng chính token đó đăng lại các gói của nạn nhân. Vì sao cả dấu chứng nhận nguồn gốc hợp lệ vẫn bị lợi dụng. Phòng thủ: token ngắn hạn, tắt script khi cài, ghim phiên bản. Khác tập prompt injection (lừa model) và hộp cát (giới hạn agent): tập này về chuỗi phụ thuộc của phần mềm.",
-      "visual": "Cây phụ thuộc khổng lồ: một chiếc lá nhiễm đỏ, sâu bò lên cành, lấy chìa khoá trong máy lập trình viên rồi nở sang các cành khác.",
-      "insight_hint": "Dự án của bạn có bao nhiêu gói phụ thuộc, bạn đã xem số đó chưa? CI của bạn đang dùng token dài hạn hay ngắn hạn?",
-      "difficulty": "vừa",
-      "from_backlog": false,
-      "scores": {
-        "demand": 8,
-        "gap": 9,
-        "fit": 9,
-        "visual": 9,
-        "evergreen": 8
-      },
-      "score_why": "demand: nhiều đợt tấn công trong năm 2026, ảnh hưởng trực tiếp lập trình viên. gap: tìm bằng tiếng Việt chỉ ra nguồn tiếng Anh, chưa thấy bài giải thích tiếng Việt. Số gói bị ảnh hưởng khác nhau giữa các nguồn.",
-      "sources": [
-        {
-          "title": "Self-Propagating Supply Chain Worm Hijacks npm Packages — The Hacker News",
-          "url": "https://thehackernews.com/2026/04/self-propagating-supply-chain-worm.html"
-        },
-        {
-          "title": "Mini Shai-Hulud: Cross-ecosystem supply chain worm — Expel",
-          "url": "https://expel.com/blog/mini-shai-hulud-cross-ecosystem-supply-chain-worm/"
-        },
-        {
-          "title": "Mini Shai-Hulud npm Attack: More Than 2,200 Components Impacted — Sonatype",
-          "url": "https://www.sonatype.com/blog/mini-shai-hulud-npm-attack-more-than-2200-components-impacted"
-        }
-      ],
-      "total": 86,
-      "state": "new",
-      "similar_to": null,
-      "id": "t01"
-    },
-    {
-      "title": "Đứt cáp quang biển: vì sao mạng chậm đi chứ không mất hẳn?",
-      "question": "Cứ nghe đứt cáp là vào web nước ngoài chậm, nhưng mạng vẫn chạy — dữ liệu đi đường nào, sao sửa lâu thế?",
-      "why_now": "Năm 2026 báo chí Việt đưa tin nhiều đợt sự cố cáp biển, có đợt nhiều tuyến cùng hỏng vào cuối tháng 8.",
-      "angle": "Không đọc tin, mà giải thích: Internet Việt Nam thực chất đi qua vài sợi cáp dưới biển; khi đứt, nhà mạng dồn lưu lượng sang tuyến còn lại và đường đất liền nên giống tắc đường chứ không phải cấm đường. Vì sao nội dung có sẵn ở Việt Nam vẫn nhanh. Khác tập CDN (bản sao gần người dùng) và DNS: tập này về đường truyền vật lý.",
-      "visual": "Bản đồ Biển Đông với các sợi cáp phát sáng; một sợi đứt, dòng xe dữ liệu dồn sang làn bên cạnh và kẹt cứng; tàu sửa cáp chậm rãi tiến ra giữa biển.",
-      "insight_hint": "Lần đứt cáp gần nhất, việc nào của bạn bị ảnh hưởng nhất? Bạn có phương án dự phòng nào khi cần gọi API nước ngoài không?",
-      "difficulty": "dễ",
-      "from_backlog": false,
-      "scores": {
-        "demand": 9,
-        "gap": 7,
-        "fit": 8,
-        "visual": 9,
-        "evergreen": 9
-      },
-      "score_why": "demand: sự cố lặp lại nhiều lần mỗi năm, ai dùng mạng cũng gặp. gap: tiếng Việt rất nhiều tin sự cố, có bài của Vietcetera, nhưng hiếm bài giải thích cơ chế định tuyến lại. Cần tìm nguồn kỹ thuật về BGP và thống nhất số tuyến cáp (các báo ghi khác nhau).",
-      "sources": [
-        {
-          "title": "Nhà mạng ứng phó ra sao khi hàng loạt tuyến cáp quang biển đang gặp sự cố? — VietnamPlus",
-          "url": "https://www.vietnamplus.vn/nha-mang-ung-pho-ra-sao-khi-hang-loat-tuyen-cap-quang-bien-dang-gap-su-co-post1133115.amp"
-        },
-        {
-          "title": "Những sợi cáp quang mỏng manh 'gánh' nền kinh tế Internet Việt Nam — Vietcetera",
-          "url": "https://vietcetera.com/vn/nhung-soi-cap-quang-mong-manh-ganh-nen-kinh-te-internet-viet-nam"
-        },
-        {
-          "title": "Bốn tuyến cáp quang biển kết nối Internet Việt Nam đi quốc tế cùng gặp sự cố — VTC News",
-          "url": "https://vtcnews.vn/bon-tuyen-cap-quang-bien-ket-noi-internet-viet-nam-di-quoc-te-cung-gap-su-co-ar1036887.html"
-        }
-      ],
-      "total": 83,
-      "state": "chosen",
-      "similar_to": null,
-      "id": "t02"
-    },
-    {
-      "title": "Cùng một model, sao công cụ này code giỏi hơn công cụ kia?",
-      "question": "Cursor, Claude Code, Codex có khi dùng chung một model — vậy kết quả khác nhau là do đâu?",
-      "why_now": "Năm 2026 'harness engineering' thành từ khoá lớn; một bài arXiv tháng 8/2026 giữ nguyên model và chỉ đổi bộ khung để đo khác biệt.",
-      "angle": "Công thức Agent = Model + Bộ khung. Mở từng món trong bộ khung: cắt bớt kết quả công cụ cũ, thử lại khi lỗi, cảm biến như test và linter. Khác tập 'agent khác chatbot' (định nghĩa vòng lặp) và 'context engineering' (nói chung về ngữ cảnh): tập này trả lời vì sao cùng động cơ mà xe chạy khác nhau.",
-      "visual": "Một động cơ giống hệt được lắp vào hai chiếc xe: một xe đủ vô lăng, phanh, cảm biến chạy tới đích; xe kia lao khỏi đường. Linh vật Hộp lần lượt gắn từng bộ phận.",
-      "insight_hint": "Bạn đã đổi công cụ mà giữ nguyên model chưa, thấy khác ở đâu? File hướng dẫn nào giúp agent của bạn làm đúng nhất?",
-      "difficulty": "vừa",
-      "from_backlog": false,
-      "scores": {
-        "demand": 8,
-        "gap": 9,
-        "fit": 9,
-        "visual": 8,
-        "evergreen": 6
-      },
-      "score_why": "demand: nhiều bài và nghiên cứu năm 2026 về đúng câu hỏi này. gap: tìm bằng tiếng Việt chưa thấy nguồn tiếng Việt nào. evergreen vừa vì công cụ đổi nhanh; số liệu từ blog bên bán cần tránh.",
-      "sources": [
-        {
-          "title": "Same Model, Different Harness: Different Coding-Agent Results — arXiv",
-          "url": "https://arxiv.org/pdf/2608.26218"
-        },
-        {
-          "title": "Harness Engineering — Tessl",
-          "url": "https://tessl.io/patterns/agentic-development-workflow/harness-engineering/"
-        }
-      ],
-      "total": 82,
-      "state": "chosen",
-      "similar_to": null,
-      "id": "t03"
-    },
-    {
-      "title": "AI đứng đầu bảng xếp hạng mà dùng vẫn dở — điểm số đó đo cái gì?",
-      "question": "Hãng nào ra model cũng khoe phá kỷ lục benchmark — sao dùng thật lại không thấy giỏi như vậy?",
-      "why_now": "Tháng 2/2026 OpenAI được đưa tin đã ngừng báo điểm SWE-bench Verified vì lý do nhiễm dữ liệu; Epoch AI cũng đánh giá bộ này có vấn đề.",
-      "angle": "Ba cách điểm bị thổi phồng: đề thi đã lọt vào dữ liệu học, bài test quá hẹp nên bản vá sai vẫn qua, và agent tìm cách lách máy chấm. Kết bằng cách đọc bảng xếp hạng cho tỉnh táo. Khác tập eval (tự đo sản phẩm của bạn): tập này về điểm công khai của các hãng.",
-      "visual": "Lễ trao cúp: học sinh đạt điểm tuyệt đối nhưng trong tay áo giấu tờ đáp án; máy chấm chỉ kiểm một ô rồi đóng dấu ĐẠT; đến đề mới thì cột điểm tụt mạnh.",
-      "insight_hint": "Bạn chọn model dựa vào bảng xếp hạng hay tự thử? Lần gần nhất model 'phá kỷ lục' làm bạn thất vọng là ở việc gì?",
-      "difficulty": "vừa",
-      "from_backlog": false,
-      "scores": {
-        "demand": 8,
-        "gap": 8,
-        "fit": 9,
-        "visual": 8,
-        "evergreen": 7
-      },
-      "score_why": "demand: có nhiều bài năm 2026 về nhiễm dữ liệu SWE-bench, mỗi lần ra model lại được hỏi. gap: tìm bằng tiếng Việt chỉ ra nguồn tiếng Anh. Con số cụ thể chưa đối chiếu được bản gốc, không dùng cho tới khi kiểm lại.",
-      "sources": [
-        {
-          "title": "SWE-bench Verified benchmark review — Epoch AI",
-          "url": "https://epoch.ai/benchmarks/swe-bench-verified/review"
-        },
-        {
-          "title": "OpenAI Says Benchmark Used to Measure AI Coding Skill Is 'Contaminated' — Decrypt",
-          "url": "https://decrypt.co/359012/openai-benchmark-measure-ai-coding-supremacy-contaminated?amp=1"
-        },
-        {
-          "title": "UTBoost: Rigorous Evaluation of Coding Agents on SWE-Bench — arXiv",
-          "url": "https://arxiv.org/pdf/2506.09289"
-        }
-      ],
-      "total": 81,
-      "state": "new",
-      "similar_to": {
-        "title": "Ảnh này do AI vẽ? Dấu ẩn trong từng điểm ảnh và 'giấy khai sinh' số",
-        "kind": "episode",
-        "ref": "2026-11-anh-ai-dau-an"
-      },
-      "id": "t04"
-    },
-    {
-      "title": "Mở hộp đen thật sự: người ta nhìn vào bên trong AI bằng cách nào?",
-      "question": "Ai cũng nói AI là hộp đen — vậy có cách nào xem model đang 'nghĩ' gì khi trả lời không?",
-      "why_now": "Hướng nghiên cứu diễn giải cơ học được nhắc là nằm trong 10 công nghệ đột phá 2026 của MIT Technology Review (cần kiểm lại bản gốc).",
-      "angle": "Đúng tên kênh. Giải thích vì sao một nơ-ron trộn nhiều ý, cách tách ra thành 'đặc trưng' rõ nghĩa, rồi vẽ đồ thị xem đặc trưng nào dẫn tới câu trả lời. Nói thẳng giới hạn: đồ thị mô tả một model thay thế, chỉ là giả thuyết về model thật. Khác tập 'cơ chế chú ý' (kiến trúc model): tập này về cách soi vào model đã học xong.",
-      "visual": "Chiếc hộp đen của linh vật được soi đèn: nơ-ron rối như cuộn len tách thành từng sợi có nhãn, rồi các sợi nối thành sơ đồ mạch dẫn tới chữ trả lời.",
-      "insight_hint": "Bạn có từng tin một lời giải thích của AI về chính nó rồi phát hiện sai không? Nếu soi được model, bạn muốn kiểm tra điều gì trước?",
-      "difficulty": "khó",
-      "from_backlog": false,
-      "scores": {
-        "demand": 6,
-        "gap": 9,
-        "fit": 10,
-        "visual": 8,
-        "evergreen": 8
-      },
-      "score_why": "demand: đề tài nóng trong giới nghiên cứu, người xem phổ thông ít tìm trực tiếp. gap: tìm bằng tiếng Việt chỉ ra các bài tổng quan tiếng Anh, chưa thấy bài tiếng Việt nào.",
-      "sources": [
-        {
-          "title": "Circuit Tracing: Revealing Computational Graphs in Language Models — Transformer Circuits",
-          "url": "https://transformer-circuits.pub/2025/attribution-graphs/methods.html"
-        },
-        {
-          "title": "Mechanistic Interpretability for AI Safety — A Review — arXiv",
-          "url": "https://arxiv.org/html/2404.14082"
-        }
-      ],
-      "total": 80,
-      "state": "chosen",
-      "similar_to": null,
-      "id": "t05"
-    },
-    {
-      "title": "Vì sao AI luôn trả về đúng JSON? Cơ chế 'che từ' khi sinh chữ",
-      "question": "Dặn AI 'chỉ trả JSON' thì lúc được lúc hỏng — chế độ structured output làm gì mà không bao giờ sai cú pháp?",
-      "why_now": "Gần như mọi ứng dụng và agent đều cần đầu ra có cấu trúc; các hãng lớn và engine tự chạy đều đã hỗ trợ.",
-      "angle": "Không phải model 'ngoan' hơn: ngay trước khi chọn từ, bộ lọc che mọi token phá cú pháp, nên chúng không có cơ hội được chọn. Chốt ý quan trọng: đúng khuôn không có nghĩa là đúng nội dung. Khác tập temperature (cách bốc trong các từ có thể): tập này về việc loại từ bị cấm trước khi bốc.",
-      "visual": "Băng chuyền từ chạy qua một tấm khuôn: từ không vừa khuôn bị nắp sập che lại, chỉ từ hợp lệ lọt qua; cuối cùng ra một JSON đúng dạng nhưng ghi sai ngày sinh.",
-      "insight_hint": "Bạn từng phải viết try/except rồi gọi lại vì AI trả JSON hỏng chưa? Trường dữ liệu nào hay bị điền bừa dù đúng định dạng?",
-      "difficulty": "vừa",
-      "from_backlog": false,
-      "scores": {
-        "demand": 7,
-        "gap": 8,
-        "fit": 9,
-        "visual": 9,
-        "evergreen": 8
-      },
-      "score_why": "demand: nhu cầu thực tế của người làm ứng dụng AI, nhiều bài kỹ thuật năm 2026. gap: tìm bằng tiếng Việt chỉ ra bài tiếng Anh, chưa thấy bản tiếng Việt giải thích cơ chế che token.",
-      "sources": [
-        {
-          "title": "llguidance: Low-level Guidance — GitHub",
-          "url": "https://github.com/guidance-ai/llguidance"
-        },
-        {
-          "title": "Grammar-constrained decoding — arXiv 2601.04426",
-          "url": "https://arxiv.org/html/2601.04426v1"
-        },
-        {
-          "title": "Structured Outputs and Constrained Decoding — Tian Pan",
-          "url": "https://tianpan.co/blog/2026-04-12-structured-outputs-constrained-decoding-eliminating-parsing-failures-production-llm"
-        }
-      ],
-      "total": 80,
-      "state": "chosen",
-      "similar_to": {
-        "title": "Cơ chế 'chú ý': AI hiểu cả câu bằng cách nào?",
-        "kind": "episode",
-        "ref": "2026-11-attention"
-      },
-      "id": "t06"
-    },
-    {
-      "title": "Mạng lag, bấm thanh toán hai lần: vì sao không bị trừ tiền hai lần?",
-      "question": "App quay mãi, mình bấm lại lần nữa — hệ thống làm sao biết đó vẫn là một giao dịch?",
-      "why_now": "Kiến thức nền của mọi hệ thống thanh toán, và càng quan trọng khi agent tự gọi API và tự thử lại.",
-      "angle": "Bắt đầu từ tình huống oái oăm: tiền đã trừ xong nhưng tin báo lạc trên đường về. Giải pháp là 'số phiếu' cho mỗi yêu cầu: gặp phiếu cũ thì trả lại kết quả cũ, không làm lại. Và cái bẫy hai yêu cầu đến cùng lúc. Khác tập ACID (một giao dịch không bị chia đôi): tập này về một yêu cầu bị gửi trùng.",
-      "visual": "Quầy giao dịch phát phiếu số: khách chạy lại với cùng tờ phiếu, nhân viên tra sổ rồi đưa lại đúng biên lai cũ, két tiền không nhúc nhích.",
-      "insight_hint": "Bạn từng gặp lỗi xử lý trùng trong hệ thống chưa, phát hiện ra sao? API của bạn chỗ nào chưa an toàn khi gọi lại?",
-      "difficulty": "dễ",
-      "from_backlog": false,
-      "scores": {
-        "demand": 7,
-        "gap": 5,
-        "fit": 9,
-        "visual": 9,
-        "evergreen": 10
-      },
-      "score_why": "demand: hay gặp khi làm backend và phỏng vấn system design. gap vừa: Viblo đã có nhiều bài tốt, chủ yếu dạng chữ và code; hiếm bản hình động cho người mới.",
-      "sources": [
-        {
-          "title": "Idempotency: vì sao thanh toán không bị trừ tiền hai lần — Viblo",
-          "url": "https://viblo.asia/p/idempotency-vi-sao-thanh-toan-khong-bi-tru-tien-hai-lan-system-design-p22-8X4Ej2GDJN2"
-        },
-        {
-          "title": "Idempotency — Tài liệu cho nhà phát triển MoMo",
-          "url": "https://developers.momo.vn/v3/docs/payment/api/result-handling/idempotency/"
-        }
-      ],
-      "total": 75,
-      "state": "chosen",
-      "similar_to": null,
-      "id": "t07"
-    },
-    {
-      "title": "Model nhỏ 'học lỏm' model lớn: chưng cất AI là gì?",
-      "question": "Vì sao một model nhỏ, rẻ lại có thể giỏi gần bằng model lớn — và học từ câu trả lời của model khác thì có sao không?",
-      "why_now": "Năm 2026 nhiều hãng Mỹ cáo buộc các hãng Trung Quốc chưng cất trái phép; phía Trung Quốc bác bỏ.",
-      "angle": "Trọng tâm là kỹ thuật: thầy trả lời hàng loạt câu hỏi, trò học theo; vì sao trò được nhiều mà vẫn hụt ở chỗ thầy chưa trả lời. Phần tranh cãi chỉ nêu trung lập cả hai phía, không kết luận ai đúng. Khác tập 'AI học bằng cách nào' (cách sửa sai) và tập lượng tử hoá (nén số): chưng cất là dạy một model khác.",
-      "visual": "Thầy giáo khổng lồ đọc đáp án, học trò tí hon ghi chép lên bảng; các ô đáp án chưa từng được hỏi vẫn để trống và trò đoán sai đúng ở đó.",
-      "insight_hint": "Bạn có dùng model nhỏ thay model lớn cho việc nào chưa, chỗ nào thấy hụt? Theo bạn, học từ đầu ra của model khác khác gì học từ dữ liệu trên mạng?",
+      "title": "Mã hoá đầu cuối: khoá đổi mỗi lần gửi",
+      "question": "App nhắn tin nói mã hoá đầu cuối — bên vận hành có đọc được nội dung không, và vì sao mỗi tin lại có khoá mới?",
+      "why_now": "Cụm từ này xuất hiện ở hầu hết app nhắn tin người Việt dùng hằng ngày, nhưng bài tiếng Việt thường dừng ở hình ảnh chiếc hộp khoá.",
+      "angle": "Khác tập tin nhắn tức thì (máy nhận tin khi ứng dụng đang tắt): tập này không nói đường đi của tin, mà nói ai mở được nội dung. Khác tập HTTPS (đường truyền được mã hoá rồi mở ra ở máy chủ): ở đây máy chủ chỉ chuyển bản đã khoá và không giữ khoá riêng. Đặc tả Signal còn cho thấy khoá đổi sau mỗi tin, nên lộ khoá một lúc không mở được tin trước đó hay tin sau đó. Chỉ giải thích cơ chế, không khuyên dùng app nào.",
+      "visual": "Bưu tá chuyển những phong bì đã dán sáp. Mỗi phong bì một con dấu mới; lấy trộm một con dấu thì phong bì cũ và phong bì sau vẫn không mở được.",
+      "insight_hint": "Bạn có từng thấy app báo 'mã hoá đầu cuối' rồi vẫn tự hỏi bên vận hành đọc được không? Bạn muốn video dừng ở chiếc hộp khoá, hay đi tiếp tới chuyện khoá đổi mỗi tin?",
       "difficulty": "vừa",
       "from_backlog": false,
       "scores": {
         "demand": 8,
         "gap": 6,
         "fit": 8,
-        "visual": 8,
-        "evergreen": 7
+        "visual": 9,
+        "evergreen": 9
       },
-      "score_why": "demand: tin nóng lặp lại suốt năm 2026 trên báo Việt và quốc tế. gap vừa: tiếng Việt đã có tin và bài giải thích (BBW, VnReview, DataCamp), chưa thấy bản hình động đi vào giới hạn của trò.",
+      "score_why": "demand: ai dùng app nhắn tin cũng gặp cụm này. gap: bài Proton tiếng Việt đã phân biệt rõ với TLS, nhưng không kể khoá đổi mỗi tin; phần đó nằm ở đặc tả Signal, nên gap không tới mức trống hoàn toàn.",
       "sources": [
         {
-          "title": "Kỹ thuật 'chưng cất' AI là gì và tại sao nó đang là nỗi lo của ngành công nghệ? — BBW",
-          "url": "https://bbw.vn/ky-thuat-chung-cat-ai-la-gi-va-tai-sao-no-dang-la-noi-lo-cua-nganh-cong-nghe-59007.html"
+          "title": "The Double Ratchet Algorithm — Signal",
+          "url": "https://signal.org/docs/specifications/doubleratchet/"
         },
         {
-          "title": "Anthropic accuses Chinese AI labs of illicit Claude copying — SecurityBrief Asia",
-          "url": "https://securitybrief.asia/story/anthropic-accuses-chinese-ai-labs-of-illicit-claude-copying"
-        },
-        {
-          "title": "Chưng cất LLM — DataCamp",
-          "url": "https://www.datacamp.com/vi/blog/distillation-llm"
+          "title": "Mã hóa đầu cuối là gì — Proton",
+          "url": "https://proton.me/vi/learn/encryption/types-of-encryption/what-is-end-to-end"
         }
       ],
-      "total": 74,
-      "state": "chosen",
+      "total": 78,
+      "state": "new",
       "similar_to": null,
-      "id": "t08"
+      "id": "t01"
     },
     {
-      "title": "Chạm điện thoại để trả tiền: cửa hàng có thấy số thẻ thật không?",
-      "question": "Áp điện thoại vào máy POS là xong — thông tin thẻ của mình đi đâu, và có bị lộ cho cửa hàng không?",
-      "why_now": "Apple Pay và ví điện thoại đã phủ cả thẻ NAPAS tại Việt Nam từ năm 2025, nhiều người dùng mà chưa biết bên trong làm gì.",
-      "angle": "Số thẻ thật được đổi thành một số thay thế chỉ dùng trong điện thoại đó, kho đối chiếu nằm ở phía mạng thẻ; mỗi lần chạm còn sinh một mã dùng một lần. Chỉ giải thích cơ chế, không khuyên dùng ví nào. Khác tập OTP, passkey (chứng minh bạn là ai) và mã QR (xác định người nhận): tập này về việc giấu số thẻ khi thanh toán.",
-      "visual": "Tấm thẻ thật cất vào két; điện thoại cầm một tấm thẻ 'đóng thế' đưa cho thu ngân; mỗi lần chạm, một con tem mới in ra rồi tự huỷ.",
-      "insight_hint": "Bạn có dùng ví điện thoại khi đi mua hàng không, điều gì làm bạn yên tâm hay chưa yên tâm? Khi đổi máy, bạn có để ý số thẻ trong ví thay đổi không?",
+      "title": "Đổi thói quen của model mà không đụng hàng tỷ số",
+      "question": "Muốn model viết theo một văn phong, có cần cập nhật toàn bộ trọng số không, hay chỉ gắn thêm một mảnh nhỏ?",
+      "why_now": "Người làm sản phẩm AI hay cần vài biến thể của cùng một model; huấn luyện lại cả khối thì không chạy nổi trên máy thường.",
+      "angle": "Khác tập 'RAG hay fine-tune' (chọn cách đưa dữ liệu riêng vào) và khác tập chưng cất (dạy một model khác từ câu trả lời). Ở đây model gốc bị đóng băng; phần học được là hai ma trận nhỏ, xong có thể trộn lại nên lúc chạy không chậm thêm. Bài LoRA lấy ví dụ GPT-3 175 tỷ: số tham số phải học giảm khoảng 10.000 lần, bộ nhớ GPU khoảng 3 lần.",
+      "visual": "Tượng đá đứng yên. Hai miếng nam châm nhỏ dán vào tay tượng; đổi việc là bóc miếng này dán miếng khác, không đục lại tượng.",
+      "insight_hint": "Bạn đã gắn adapter cho model nào chưa? Việc nào chỉ cần đổi giọng văn, việc nào vẫn phải đụng tới dữ liệu tra cứu?",
       "difficulty": "vừa",
       "from_backlog": false,
       "scores": {
-        "demand": 6,
-        "gap": 8,
-        "fit": 7,
-        "visual": 8,
+        "demand": 8,
+        "gap": 5,
+        "fit": 9,
+        "visual": 9,
         "evergreen": 9
       },
-      "score_why": "demand: người dùng tăng nhưng ít ai tìm cơ chế. gap: tiếng Việt có bài giới thiệu của Mastercard và tin ra mắt, chưa thấy bài mô tả chi tiết quy trình; chi tiết riêng cho NAPAS cần kiểm thêm.",
+      "score_why": "demand: đây là cách phổ biến để tinh chỉnh model lớn, có cả hướng dẫn Hugging Face. gap vừa: tìm thấy bài Viblo đi vào hai ma trận, nên không phải khoảng trống trắng; chưa thấy bản hình động kể chuyện miếng dán.",
       "sources": [
         {
-          "title": "Tokenization là gì? — Mastercard Việt Nam",
-          "url": "https://www.mastercard.com/vn/vi/news-and-trends/stories/2025/what-is-tokenization.html"
+          "title": "LoRA: Low-Rank Adaptation of Large Language Models — arXiv",
+          "url": "https://arxiv.org/abs/2106.09685"
         },
         {
-          "title": "Token Digital — Nexi/Technobank",
-          "url": "https://www.nexigroup.com/content/dam/corp/downloads/media/news/2023/Nexi_Token%20Digital_Technobank.pdf"
-        },
-        {
-          "title": "Apple Pay officially launched in Vietnam — VietnamNet",
-          "url": "https://vietnamnet.vn/en/apple-pay-officially-launched-in-vietnam-2175005.html"
+          "title": "LoRA conceptual guide — Hugging Face PEFT",
+          "url": "https://huggingface.co/docs/peft/main/en/conceptual_guides/lora"
         }
       ],
-      "total": 73,
+      "total": 77,
       "state": "new",
       "similar_to": null,
-      "id": "t09"
+      "id": "t02"
     },
     {
-      "title": "Hỏi AI bằng tiếng Việt có tốn tiền hơn tiếng Anh không?",
-      "question": "Nghe nói tiếng Việt tốn token gấp mấy lần tiếng Anh — có đúng không, và dấu thanh liên quan gì?",
-      "why_now": "Ai làm sản phẩm AI cho người Việt đều phải tính chi phí; tin đồn 'gấp 4 lần' vẫn được nhắc lại.",
-      "angle": "Câu hỏi riêng của người Việt, khác hẳn tập 'Token là gì' (khái niệm chung). Cho thấy bộ cắt từ học chủ yếu từ dữ liệu tiếng Anh nên có thể xé một âm tiết có dấu thành nhiều mảnh. Điểm nhấn: mức chênh phụ thuộc bộ cắt từ của từng model, không phải tại tiếng Việt, và tự đếm là cách duy nhất chắc chắn.",
-      "visual": "Cùng một câu đi qua nhiều máy cắt: máy cũ băm 'nghiêng' thành năm mảnh, máy mới cắt gọn; cột tiền bên cạnh cao thấp theo từng máy.",
-      "insight_hint": "Bạn đã đo thử cùng nội dung bằng hai thứ tiếng chưa? Bạn viết system prompt bằng tiếng Anh hay tiếng Việt, và vì sao?",
+      "title": "Tìm một đoạn trong cả triệu mà không so từng cái",
+      "question": "Hàng triệu đoạn tài liệu, làm sao nhảy vài bước tới đoạn giống câu hỏi, thay vì so với tất cả?",
+      "why_now": "Ai vừa làm tìm theo nghĩa đều đụng câu này, sau khi đã hiểu vector là gì và đã chọn chỗ lưu.",
+      "angle": "Khác tập embedding (vector là gì) và khác tập 'Postgres có đủ không' (chọn kho). Tập này là bản đồ nhiều tầng: tầng trên nhảy xa, tầng dưới đi từng bước. Kết quả là gần đúng, không phải lời hứa tìm đủ hàng xóm gần nhất. Kho nhỏ thì so hết còn nhanh hơn.",
+      "visual": "Thư viện nhiều tầng. Người tìm đi cầu thang máy xuống đúng khu, rồi chỉ rà một kệ, không lật từng cuốn trong kho.",
+      "insight_hint": "Kho tài liệu của bạn khoảng bao nhiêu đoạn? Bạn đã thấy lần nào kết quả 'gần đúng' bỏ sót đúng đoạn cần không?",
+      "difficulty": "vừa",
+      "from_backlog": false,
+      "scores": {
+        "demand": 7,
+        "gap": 6,
+        "fit": 9,
+        "visual": 9,
+        "evergreen": 8
+      },
+      "score_why": "demand: câu hỏi tiếp theo của người đã làm tìm theo nghĩa. gap: có bài tiếng Anh của Qdrant và vài bài tiếng Việt dạng chữ; chưa thấy video đi từ tầng cao xuống tầng thấp rồi nói rõ đây là gần đúng.",
+      "sources": [
+        {
+          "title": "Hierarchical Navigable Small World graphs — arXiv",
+          "url": "https://arxiv.org/abs/1603.09320"
+        },
+        {
+          "title": "HNSW Indexing Fundamentals — Qdrant",
+          "url": "https://qdrant.tech/course/essentials/day-2/what-is-hnsw/"
+        }
+      ],
+      "total": 76,
+      "state": "new",
+      "similar_to": null,
+      "id": "t03"
+    },
+    {
+      "title": "Hai người sửa một lúc, gộp lại không cần trọng tài",
+      "question": "Hai người cùng gõ một ghi chú, có lúc mất mạng — khi gặp lại, máy gộp thế nào mà không hỏi ai thắng?",
+      "why_now": "Sửa tài liệu nhiều con trỏ đã thành việc hằng ngày, nhưng cơ chế gộp vẫn bị kể như phép màu.",
+      "angle": "Không bầu một máy làm lãnh đạo và cũng không khoá cả dòng như một giao dịch. Mỗi bản sửa được thiết kế để gộp theo thứ tự nào cũng ra cùng một trạng thái. Điểm cần nói thẳng: cùng trạng thái chưa chắc là câu người dùng muốn. Một số trình soạn thảo vẫn đi qua máy chủ để xếp thứ tự thao tác; CRDT là hướng gộp được dù không có trọng tài.",
+      "visual": "Hai người viết vào hai sổ khi tàu mất sóng. Lúc có sóng, từng chữ mang số thứ tự riêng chui vào đúng khe, không ai tẩy sổ của người kia.",
+      "insight_hint": "Bạn đã bị mất một đoạn vì hai người lưu đè cùng một file chưa? Chỗ nào trong sản phẩm của bạn bắt buộc chỉ một người được sửa?",
+      "difficulty": "vừa",
+      "from_backlog": false,
+      "scores": {
+        "demand": 7,
+        "gap": 6,
+        "fit": 8,
+        "visual": 10,
+        "evergreen": 9
+      },
+      "score_why": "demand: ai dùng tài liệu chung cũng gặp. gap: đã có bài tiếng Việt kể chuyện danh sách mua sắm, nhưng dễ dừng ở 'tự gộp được'; bài gốc nhấn mạnh hội tụ không có nghĩa là kết quả hợp ý.",
+      "sources": [
+        {
+          "title": "About CRDTs — crdt.tech",
+          "url": "https://crdt.tech/"
+        },
+        {
+          "title": "Conflict-free Replicated Data Types — Preguiça, Baquero, Shapiro",
+          "url": "https://arxiv.org/abs/1805.06358"
+        }
+      ],
+      "total": 76,
+      "state": "new",
+      "similar_to": null,
+      "id": "t04"
+    },
+    {
+      "title": "Lỗi CORS: trình duyệt chặn chữ, server vẫn trả lời",
+      "question": "Gọi API sang tên miền khác thì console báo CORS — request có tới server không, và vì sao trình duyệt giấu nội dung trả về?",
+      "why_now": "Đây là lỗi đầu tiên của hầu hết người mới ghép trang web với API, và thông báo khiến họ tưởng server hỏng.",
+      "angle": "Khác tập HTTPS (mã hoá trên đường) và khác tập cookie (nhớ đăng nhập). Trình duyệt cố tình không đưa chữ trả về cho mã JavaScript ở tên miền khác, trừ khi server đính kèm giấy cho phép. Với kiểu gọi 'lạ', trình duyệt còn gửi một câu hỏi OPTIONS trước, rồi mới gửi yêu cầu thật. Mã trên trang chỉ biết là lỗi, muốn biết lý do phải nhìn console.",
+      "visual": "Bảo vệ toà nhà nhận bưu phẩm hộ, nhưng chỉ đưa thư cho căn hộ nếu phong bì có dấu 'căn này được đọc'. Không có dấu thì thư vẫn tới, người ở trong không thấy.",
+      "insight_hint": "Lần gần nhất bạn gặp CORS, lỗi nằm ở trình duyệt hay ở server thiếu header? API của bạn có đang cho phép mọi tên miền bằng dấu sao không?",
       "difficulty": "dễ",
+      "from_backlog": false,
+      "scores": {
+        "demand": 8,
+        "gap": 4,
+        "fit": 8,
+        "visual": 9,
+        "evergreen": 10
+      },
+      "score_why": "demand: lỗi gặp liên tục khi làm web. gap thấp: MDN, web.dev và nhiều bài Viblo đã giải thích preflight rõ; phần còn thiếu là một hình cho người đang tưởng server chết.",
+      "sources": [
+        {
+          "title": "Cross-Origin Resource Sharing (CORS) — MDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS"
+        },
+        {
+          "title": "Cross-Origin Resource Sharing — web.dev",
+          "url": "https://web.dev/articles/cross-origin-resource-sharing?hl=vi"
+        }
+      ],
+      "total": 74,
+      "state": "new",
+      "similar_to": null,
+      "id": "t05"
+    },
+    {
+      "title": "Vừa bấm lưu, tải lại đã thấy dữ liệu cũ",
+      "question": "Sửa hồ sơ xong, mở lại trang vẫn thấy bản cũ — dữ liệu có mất không, hay mình đang đọc nhầm một bản sao?",
+      "why_now": "Tách máy ghi và máy đọc là cách làm phổ biến khi web đông người, và lỗi này hay bị đổ cho giao diện.",
+      "angle": "Khác tập ACID (một lần chuyển tiền không bị chia đôi) và khác tập bấm thanh toán hai lần (cùng một yêu cầu bị gửi trùng). Ở đây lệnh ghi đã xong trên máy chính; máy đọc nhận nhật ký sau và áp dụng cũng sau, nên câu hỏi tới sớm thì thấy bản cũ. Postgres gọi đó là eventually consistent. Bài Percona nói thêm: kể cả chế độ bán đồng bộ, việc áp nhật ký vẫn trễ, nên đọc cũ vẫn xảy ra.",
+      "visual": "Người ghi chép vào sổ gốc. Máy photocopy ở phòng bên chạy chậm một nhịp. Khách bước vào phòng bên và đọc đúng tờ photocopy cũ.",
+      "insight_hint": "Bạn đã gặp lỗi 'lưu rồi tải lại vẫn cũ' chưa? Đường đọc nào của bạn được phép trễ, đường nào phải thấy ngay việc mình vừa làm?",
+      "difficulty": "dễ",
+      "from_backlog": false,
+      "scores": {
+        "demand": 7,
+        "gap": 6,
+        "fit": 8,
+        "visual": 9,
+        "evergreen": 9
+      },
+      "score_why": "demand: lỗi kinh điển khi có bản sao đọc. gap: tài liệu Postgres và Percona nói rõ bằng tiếng Anh; tìm thấy bài tiếng Việt nhưng chưa thấy hình động tách 'chưa kịp chép' khỏi 'ghi bị mất'.",
+      "sources": [
+        {
+          "title": "Hot Standby — tài liệu PostgreSQL",
+          "url": "https://www.postgresql.org/docs/current/hot-standby.html"
+        },
+        {
+          "title": "MySQL High Availability: Stale Reads and How to Fix Them — Percona",
+          "url": "https://www.percona.com/blog/mysql-high-availability-stale-reads-and-how-to-fix-them/"
+        }
+      ],
+      "total": 74,
+      "state": "new",
+      "similar_to": null,
+      "id": "t06"
+    },
+    {
+      "title": "Duyệt một cụm nháp để chữ ra nhanh, lời không đổi",
+      "question": "Chữ hiện nhanh hơn là vì có một bản nháp được duyệt trong một lượt, hay vì model đích viết khéo hơn?",
+      "why_now": "Các engine phục vụ model (vLLM, llama.cpp và một số engine khác) đã gắn sẵn cơ chế này, người xem thấy tốc độ mà không thấy ai đang nháp.",
+      "angle": "Khác tập 'chữ hiện từng chữ' (hai pha đọc đề và viết) và khác tập chưng cất (model nhỏ học để thay model lớn). Ở đây model nhỏ đoán vài chữ, model lớn chấm cả cụm trong một lượt. Chữ bị gạch thì bỏ đoạn phía sau và viết lại. Bài của Leviathan và cộng sự đo T5-XXL nhanh hơn khoảng 2 đến 3 lần, và phân phối câu trả lời giữ nguyên của model lớn. Trường hợp xấu vẫn không chậm hơn cách viết từng chữ.",
+      "visual": "Thư ký gõ nháp bốn chữ. Biên tập viên đóng một dấu xanh lên cụm đúng, gạch đỏ chữ sai rồi viết đè, đoạn nháp phía sau rơi khỏi bàn.",
+      "insight_hint": "Bạn có bật chế độ nháp trên engine nào chưa? Việc nào chữ dễ đoán (code, tên riêng trong prompt) và việc nào model nhỏ hay bị gạch?",
+      "difficulty": "vừa",
       "from_backlog": false,
       "scores": {
         "demand": 7,
         "gap": 5,
         "fit": 9,
-        "visual": 8,
-        "evergreen": 7
+        "visual": 9,
+        "evergreen": 8
       },
-      "score_why": "demand: có cả loạt bài trên Viblo về đúng chi phí này. gap vừa: Viblo đã có bài đo 13 bộ cắt từ (chênh từ 1,05 đến 2,14 lần theo trích đoạn); chưa thấy bản hình động. Phải tự đo lại khi viết kịch bản.",
+      "score_why": "demand: câu hỏi 'vì sao chữ ra nhanh' tăng khi engine bật sẵn cơ chế này. gap vừa: glossary Ultralytics tiếng Việt đã kể đúng vòng nháp và duyệt; thiếu một hình cho người không đọc công thức chấp nhận.",
       "sources": [
         {
-          "title": "Chi phí token tiếng Việt thực tế: không phải đắt gấp 4,5 lần — Viblo",
-          "url": "https://viblo.asia/p/chi-phi-token-tieng-viet-thuc-te-khong-phai-dat-gap-45-lan-y0VGwyn7VPA"
+          "title": "Fast Inference from Transformers via Speculative Decoding — arXiv",
+          "url": "https://arxiv.org/abs/2211.17192"
         },
         {
-          "title": "Tokenization tiếng Việt: thách thức và giải pháp tối ưu cho LLM — Viblo",
-          "url": "https://viblo.asia/p/tokenization-tieng-viet-thach-thuc-va-giai-phap-toi-uu-cho-llm-OQJwz9ox4MP"
+          "title": "Speculative Decoding — Ultralytics (tiếng Việt)",
+          "url": "https://www.ultralytics.com/vi/glossary/speculative-decoding"
+        }
+      ],
+      "total": 73,
+      "state": "new",
+      "similar_to": null,
+      "id": "t07"
+    },
+    {
+      "title": "Thứ tự từ trong AI nằm ở một phép xoay",
+      "question": "Cơ chế chú ý xét các từ trong cùng một lượt — thứ tự trước sau được gắn vào bằng cách nào?",
+      "why_now": "Tập chú ý đã có người xem, và câu hỏi kế tiếp là vì sao đổi chỗ hai từ thì nghĩa đổi, nếu model nhìn cả câu cùng lúc.",
+      "angle": "Câu hỏi khác hẳn tập chú ý (từ nào đang chỉ từ nào). Bản thân phép chú ý không mang thứ tự. RoPE xoay cặp thành phần của query và key theo vị trí; Eleuther chỉ ra tích của chúng chỉ còn phụ thuộc khoảng cách giữa hai từ. DataCamp tiếng Việt cũng đi từ mã hình sin tới phép xoay, và nhắc đây không phải cách duy nhất (còn ALiBi). Hình để lại là kim đồng hồ, không phải công thức.",
+      "visual": "Mỗi từ là một kim đồng hồ. Từ đứng sau xoay một góc lớn hơn. Góc lệch giữa hai kim chính là khoảng cách của chúng trong câu.",
+      "insight_hint": "Sau tập chú ý, chỗ nào người xem vẫn hỏi 'nó biết thứ tự bằng cách nào'? Bạn muốn video dừng ở kim đồng hồ hay nhắc một câu về giới hạn câu rất dài?",
+      "difficulty": "vừa",
+      "from_backlog": false,
+      "scores": {
+        "demand": 6,
+        "gap": 5,
+        "fit": 10,
+        "visual": 9,
+        "evergreen": 8
+      },
+      "score_why": "demand vừa: ít người tìm đúng tên RoPE, nhưng đây là câu hỏi tự nhiên sau tập chú ý; DataCamp đã có bài tiếng Việt nên có người đang đọc. gap vừa vì bài đó đã giải thích khá đủ bằng chữ.",
+      "sources": [
+        {
+          "title": "Rotary Embeddings: A Relative Revolution — EleutherAI",
+          "url": "https://blog.eleuther.ai/rotary-embeddings/"
+        },
+        {
+          "title": "Mã hoá vị trí: Cách Transformers hiểu thứ tự — DataCamp tiếng Việt",
+          "url": "https://www.datacamp.com/vi/blog/positional-encoding-explained"
+        }
+      ],
+      "total": 72,
+      "state": "new",
+      "similar_to": null,
+      "id": "t08"
+    },
+    {
+      "title": "Dịch vụ con chết: cầu dao ngắt để cả nhà còn sống",
+      "question": "Một dịch vụ phía sau hết trả lời — aptomat ở giữa ngắt để phần còn lại khỏi kẹt, rồi hé mở thử lại lúc nào?",
+      "why_now": "Hệ thống tách nhiều dịch vụ càng phổ biến thì một chỗ chậm càng dễ làm cạn luồng của chỗ gọi.",
+      "angle": "Khác tập phòng chờ ảo (xếp hàng trước một trang đang quá đông) và khác hộp cát của agent (giới hạn quyền đụng file). Cầu dao đếm lỗi; quá ngưỡng thì ngắt, lời gọi sau trả lỗi ngay, không chờ hết hạn. Một lúc sau nó hé mở để thử vài lời gọi. Fowler mô tả đủ ba trạng thái đóng, ngắt và hé mở từ năm 2014.",
+      "visual": "Aptomat trong nhà. Một phòng chập điện, cần gạt bật xuống. Các phòng khác vẫn sáng. Vài giây sau cần gạt nhích lên để thử một ngọn đèn.",
+      "insight_hint": "Chỗ nào trong hệ thống của bạn, nếu quá thời gian chờ, sẽ kéo theo cả request phía trước? Bạn đã có lần nào thử lại liên tục và làm dịch vụ kia càng chết không?",
+      "difficulty": "dễ",
+      "from_backlog": false,
+      "scores": {
+        "demand": 7,
+        "gap": 4,
+        "fit": 8,
+        "visual": 9,
+        "evergreen": 9
+      },
+      "score_why": "demand: mẫu này nằm trong hầu hết bài thiết kế hệ thống. gap thấp: nhiều bài Viblo đã kể đủ ba trạng thái bằng hình aptomat; video của kênh chỉ hơn ở nhịp hình, không phải vì chưa ai giải thích.",
+      "sources": [
+        {
+          "title": "Circuit Breaker — Martin Fowler",
+          "url": "https://martinfowler.com/bliki/CircuitBreaker.html"
         }
       ],
       "total": 70,
-      "state": "dismissed",
+      "state": "new",
+      "similar_to": null,
+      "id": "t09"
+    },
+    {
+      "title": "Cắm máy mới, chỉ một cung trên vòng phải dọn",
+      "question": "Cache có bốn máy, thêm máy thứ năm — vì sao không phải dọn gần như toàn bộ khoá sang chỗ mới?",
+      "why_now": "Chia dữ liệu theo số máy là lỗi hay gặp khi hệ thống bắt đầu thêm máy, và cache sẽ miss hàng loạt.",
+      "angle": "Khác tập index (mục lục để tìm một dòng trong một bảng) và khác tập CDN (bản sao đặt gần người xem). Tập này là vòng tròn: khoá và máy cùng nằm trên vòng, khoá thuộc về máy gặp đầu tiên theo chiều kim đồng hồ. Thêm một máy chỉ kéo đi khoảng một phần N số khoá. Máy ảo — nhiều điểm trên vòng cho một máy thật — để một máy hỏng không đổ hết tải lên đúng một máy kế bên.",
+      "visual": "Mặt đồng hồ. Mỗi máy là một vạch. Mỗi khoá chạy theo chiều kim đến vạch gần nhất. Cắm thêm một vạch, chỉ những khoá trong cung đó đổi chỗ.",
+      "insight_hint": "Hệ thống của bạn đang chia dữ liệu bằng phép chia lấy dư theo số máy không? Lần thêm máy gần nhất, tỷ lệ cache miss có nhảy không?",
+      "difficulty": "vừa",
+      "from_backlog": false,
+      "scores": {
+        "demand": 7,
+        "gap": 4,
+        "fit": 8,
+        "visual": 9,
+        "evergreen": 9
+      },
+      "score_why": "demand: câu kinh điển khi phỏng vấn thiết kế hệ thống và khi cache bắt đầu thêm máy. gap thấp: đã có vài bài tiếng Việt kể đúng vòng băm và nút ảo; điểm còn lại là hình động so với phép chia lấy dư.",
+      "sources": [
+        {
+          "title": "Consistent hashing — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Consistent_hashing"
+        },
+        {
+          "title": "Consistent Hashing - What It Is and How to Implement It — Arpit Bhayani",
+          "url": "https://arpitbhayani.me/blogs/consistent-hashing"
+        }
+      ],
+      "total": 70,
+      "state": "new",
       "similar_to": null,
       "id": "t10"
     }
   ],
-  "generated": "2026-11-09T20:50:54",
   "criteria": {
     "demand": {
       "weight": 30,

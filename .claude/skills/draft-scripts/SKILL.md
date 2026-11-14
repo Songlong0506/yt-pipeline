@@ -13,8 +13,14 @@ Tham số: `$ARGUMENTS`
 
 Skill này **chỉ viết nháp**. Không render, không tạo giọng, không upload, không sửa tập có status khác `draft`.
 
+**Kênh.** Xưởng có thể có nhiều kênh YouTube. Việc đầu tiên: chạy `python tools/channels.py show` — in kênh đang làm việc
+(Xưởng video đặt sẵn qua biến `YTP_CHANNEL`; trong khung chat, chủ kênh nói kênh nào thì thêm `--channel <mã>` vào các lệnh
+`tools/` không nhận tên tập, nhất là `new_episode.py`), ngách, khán giả, giọng văn và đường dẫn. Trong skill này `channel.yaml`
+= file cấu hình của kênh đó, `ideas/` = thư mục ý tưởng của kênh đó (kênh thêm: `channels/<mã>/ideas/`). Viết theo giọng văn
+và ngách của **kênh này**; tập mới tự mang kênh trong `script.json → "channel"`.
+
 ## Bước 1 — Nắm bối cảnh
-1. Đọc `CLAUDE.md` (mục 1–2) và `channel.yaml` (ngách, khán giả, giọng văn, độ dài mục tiêu).
+1. Đọc `CLAUDE.md` (mục 1–2) và cấu hình kênh (ngách, khán giả, giọng văn, độ dài mục tiêu).
 2. Đọc `ideas/backlog.md` và các file `ideas/proposals-*.md` gần nhất.
 3. Chạy `python tools/ideas.py used` để biết chủ đề đã làm/đã chọn/chủ kênh đã bỏ qua — **không trùng** các chủ đề này.
 
@@ -23,6 +29,9 @@ Nếu tham số có "Chủ đề chủ kênh đã chọn: …" (chọn từ mụ
 
 1. Tìm trên web những gì người xem trong ngách đang quan tâm 2–4 tuần gần đây: công cụ/phiên bản mới, câu hỏi hay gặp,
    khái niệm nhiều người hiểu sai. Kiểm tra nhanh xem kênh tiếng Việt khác đã giải thích kỹ chưa (tìm khoảng trống).
+   Đo thay vì đoán khi có thể: `python tools/trends.py suggest` (người xem gõ gì), `trends.py hn` (giới làm nghề bàn gì),
+   `trends.py youtube "<câu>"` (video đã có + lượt xem so với cỡ kênh), `trends.py channel` (tập nào của kênh chạy tốt).
+   Nguồn chưa kết nối thì bỏ qua. Cách đọc số liệu: skill `/suggest-topics` Bước 4.
 2. Lập **6 đề xuất**, mỗi đề xuất gồm: tiêu đề làm việc · câu hỏi người xem · vì sao là bây giờ ·
    góc nhìn riêng của kênh · ý tưởng hình ảnh chủ đạo · độ khó nghiên cứu · gợi ý phần "kinh nghiệm thực tế"
    mà chủ kênh có thể kể.
@@ -33,7 +42,9 @@ Nếu tham số có "Chủ đề chủ kênh đã chọn: …" (chọn từ mụ
      ghi lý do chọn ở đầu file proposals.
 
 ## Bước 3 — Nghiên cứu từng tập
-1. `python tools/new_episode.py <slug> --title "<tiêu đề>"` để tạo thư mục.
+1. `python tools/new_episode.py <slug> --title "<tiêu đề>"` để tạo thư mục — tập được ghim style đang bật
+   (`script.json → "style"`, theo `channel.yaml → brand.style`). Đọc mục "Khi viết kịch bản" trong `guide.md` của style đó
+   (`styles/<style>/guide.md`) trước khi viết `visual`. Không tự chọn style khác — chủ kênh đổi style trong Xưởng video.
 2. Tìm và đọc **ít nhất 3 nguồn đáng tin** (tài liệu chính thức, bài báo gốc, blog kỹ thuật của chính hãng).
    Ghi vào `notes.md`: từng dữ kiện sẽ dùng + nguồn của nó. Dữ kiện không có nguồn → không dùng.
 3. Điền `sources` trong `script.json`.
@@ -43,7 +54,7 @@ Theo đúng mẫu và quy tắc ở `CLAUDE.md` mục 2:
 - Hook 10–15s, cấu trúc Hook → Vấn đề → Nội dung chính → Góc nhìn thực tế → Tóm tắt + câu hỏi bình luận.
 - Độ dài theo `targets.long_minutes`; mỗi cảnh 6–25s; `chapter` ở cảnh đầu mỗi phần (≥ 3 chương).
 - Mỗi cảnh có `narration` với 1–4 cue `[[ten]]` đặt trước từ cần hình xuất hiện, và `visual` mô tả hình ảnh cụ thể
-  (cái gì xuất hiện ở cue nào, bố cục, ẩn dụ hình ảnh) — đủ rõ để người khác dựng được.
+  (cái gì xuất hiện ở cue nào, bố cục, ẩn dụ hình ảnh) theo đúng style của tập — đủ rõ để người khác dựng được.
 - Một cảnh `"author_insight": true` (góc nhìn thực tế) viết **hoàn chỉnh, không để TODO**: sai lầm hay gặp, mẹo áp dụng,
   khi nào nên/không nên dùng — có cơ sở từ nguồn. **Không** kể chuyện ngôi thứ nhất như trải nghiệm thật
   ("hồi mình làm…"), không bịa số liệu. Trong `notes.md` ghi mục `## Cảnh author_insight (XX)`: "Claude viết" +

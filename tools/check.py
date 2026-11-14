@@ -11,10 +11,10 @@ import argparse
 import re
 import sys
 
-from common import (ROOT, cue_names, estimate_seconds, info, load_channel, ok, read_json,
-                    resolve_episode, step, warn)
+from common import (ROOT, THEMES, active_style, cue_names, estimate_seconds, info, load_channel, ok, read_json,
+                    resolve_episode, step, style_for, styles, voice_profile, warn)
 from pronounce import unspoken
-from render import THEMES, TRANSITIONS
+from render import TRANSITIONS
 
 STATUSES = ["draft", "approved", "rendered", "scheduled", "published"]
 CUE_USE_RE = re.compile(r"V\.cue\(\s*['\"]([A-Za-z0-9_\-]+)['\"]")
@@ -25,8 +25,8 @@ def main() -> None:
     ap.add_argument("episode")
     ap.add_argument("--stage", choices=["draft", "video", "publish"])
     args = ap.parse_args()
-    channel = load_channel()
     ep = resolve_episode(args.episode)
+    channel = load_channel()        # cấu hình kênh của tập (resolve_episode đặt kênh làm việc)
     s = ep.script
     errors: list[str] = []
     warns: list[str] = []
@@ -60,6 +60,17 @@ def main() -> None:
         W("Chưa có 'thumbnail'")
     if s.get("theme") and s["theme"] not in THEMES:
         E(f"theme '{s['theme']}' không hợp lệ (chọn: {', '.join(THEMES)})")
+    try:
+        sname, scfg = style_for(channel, s)
+        rel = lambda p: p.relative_to(ROOT).as_posix()  # noqa: E731
+        pin = ("" if s.get("style") else " — chưa ghim: theo style đang bật, ghim khi duyệt" if status == "draft"
+               else " — chưa ghim: tập làm trước khi có style, dùng style gốc")
+        info(f"Style: {sname} ({scfg['label']}){pin}"
+             f" · quy tắc hình ảnh: {rel(scfg['guide'])} · mẫu cảnh: {rel(scfg['templates']['scene'])}")
+    except ValueError as e:
+        E(f"{e} — sửa \"style\" trong script.json")
+    if active_style(channel) not in styles():
+        W(f"channel.yaml → brand.style = '{active_style(channel)}' không có trong styles/ — tập mới sẽ không dựng được")
     for sc in s.get("scenes", []):
         if sc.get("transition") and sc["transition"] not in TRANSITIONS:
             E(f"Cảnh {sc.get('id')}: transition '{sc['transition']}' không hợp lệ (chọn: {', '.join(TRANSITIONS)})")
@@ -122,7 +133,12 @@ def main() -> None:
     info(f"Độ dài ước tính (theo lời đọc): {int(total // 60)}:{int(total % 60):02d}")
 
     # ---------------- phát âm (chỉ khi giọng là TTS — giọng thu âm thật thì người đọc tự biết đọc)
-    if channel["voice"].get("backend", "estimate") not in ("estimate", "recorded"):
+    try:
+        engine = voice_profile(channel, None, ep.script)[1]["engine"]
+    except ValueError as e:
+        E(str(e))
+        engine = "estimate"
+    if engine not in ("estimate", "recorded"):
         for w, where in sorted(unspoken(ep, channel).items(), key=lambda x: x[0].lower()):
             W(f"Từ tiếng Anh “{w}” có thể bị đọc sai (cảnh {', '.join(sorted(set(where)))}) — xem: "
               f'python tools/pronounce.py scan {ep.path.name} · nghe thử: pronounce.py try "{w}" "cách 1" "cách 2"')

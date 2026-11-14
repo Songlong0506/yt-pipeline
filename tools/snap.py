@@ -20,7 +20,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from common import ROOT, die, ffmpeg_bin, file_url, load_channel, media_duration, ok, read_json, resolve_episode, step, warn
+from common import ROOT, die, ffmpeg_bin, file_url, load_channel, media_duration, ok, read_json, resolve_episode, step, styles, warn
 from render import LANDSCAPE, PORTRAIT, THEMES, page_data
 
 TILE_W = 640
@@ -226,10 +226,16 @@ def main() -> None:
     ap.add_argument("--at", help="các mốc thời gian, vd 0.5,2,3.2")
     ap.add_argument("--n", type=int, default=6)
     ap.add_argument("--theme", choices=THEMES, help="xem thử với giao diện khác (không sửa script.json)")
+    ap.add_argument("--style", help="xem thử với giao diện của một style khác trong styles/ (không sửa script.json)")
     args = ap.parse_args()
 
-    channel = load_channel()
     ep = resolve_episode(args.episode)
+    channel = load_channel()        # cấu hình kênh của tập
+    if args.style and not args.theme:
+        all_styles = styles()
+        if args.style not in all_styles:
+            die(f"Không có style '{args.style}' (có: {', '.join(all_styles)})")
+        args.theme = all_styles[args.style]["theme"]
 
     if args.video:
         v = Path(args.video)

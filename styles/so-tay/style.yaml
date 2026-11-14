@@ -1,0 +1,20 @@
+# Style "Sổ tay hoạt hình" — style gốc của kênh (mọi tập làm trước khi có style đều thuộc style này).
+#
+# Một style = cả cách dựng video. Thêm style mới: tạo thư mục styles/<tên>/ với style.yaml + guide.md
+# (chép thư mục này rồi sửa). Style mới hiện ngay trong ⚙ Cài đặt của Xưởng video.
+#
+#   label        : tên hiện trong ⚙ Cài đặt
+#   description  : một câu mô tả style trông thế nào
+#   theme        : giao diện của templates/base.css — paper | chalk | flat | dark
+#   guide        : quy tắc hình ảnh riêng của style cho Claude (mặc định styles/<tên>/guide.md)
+#   templates    : mẫu riêng (đường dẫn tính từ thư mục repo); bỏ trống = templates/<mẫu>.html
+#                  scene = mẫu cảnh Claude bắt đầu viết · hook = thẻ mở đầu Short · thumb = thumbnail
+
+label: "Sổ tay hoạt hình"
+description: "Giấy kem, viền mực, tiêu đề viết tay, hình SVG nét run tay; linh vật Hộp, máy quay ảo, một ẩn dụ chủ đạo mỗi tập."
+theme: paper
+guide: styles/so-tay/guide.md
+templates:
+  scene: templates/scene.html
+  hook: templates/hook.html
+  thumb: templates/thumb.html

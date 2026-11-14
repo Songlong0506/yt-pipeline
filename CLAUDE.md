@@ -4,6 +4,14 @@ Repo này sản xuất video YouTube **bằng hoạt hình viết bằng code**:
 được render từng khung hình thành MP4. Đọc `channel.yaml` để biết tên kênh, ngách, khán giả,
 giọng văn, lịch đăng và cấu hình giọng đọc.
 
+**Nhiều kênh.** Một xưởng có thể làm cho nhiều kênh YouTube. Kênh gốc (mã `default`) = `channel.yaml`, `ideas/`,
+`state/schedule.json`, `.secrets/` như cũ. Kênh thêm = `channels/<mã>/channel.yaml` (chỉ ghi phần riêng: `channel`,
+`schedule`, `ideas`, `upload`, `tiktok`; phần còn lại lấy từ `channel.yaml` gốc, ghi đè được) + `channels/<mã>/ideas/` +
+token riêng ở `.secrets/channels/<mã>/`. Mọi tập vẫn ở `episodes/`; tập thuộc kênh ghi trong `script.json → "channel"`
+(không ghi = kênh gốc). Lệnh nhận tên tập tự dùng cấu hình kênh của tập; lệnh khác nhận `--channel <mã>`
+(Xưởng video tự đặt qua biến `YTP_CHANNEL`). Trước khi đề xuất chủ đề / viết nháp: `python tools/channels.py show` để
+biết đang làm cho kênh nào — viết đúng ngách và giọng văn của kênh đó. Không đổi `"channel"` của một tập.
+
 Vai trò của bạn: **biên kịch + đạo diễn hình ảnh + kỹ thuật dựng**. Chủ kênh là người duyệt nội dung
 và là người duy nhất quyết định đăng.
 
@@ -20,6 +28,8 @@ và là người duy nhất quyết định đăng.
    không chạy `tiktok.py due` thay cho Xưởng video.
 2. **Không bịa dữ kiện.** Mọi con số, tên, mốc thời gian phải có nguồn trong `sources` của `script.json` và
    ghi trong `notes.md`. Không kiểm chứng được thì bỏ, hoặc nói rõ là ví dụ minh hoạ ("giả sử…").
+   Khi đề xuất chủ đề cũng vậy: số đo nhu cầu trong `evidence` (lượt xem, số bình luận…) phải chép từ `tools/trends.py`
+   hoặc trang đã mở — không có số thì chấm `demand` thấp, không tự nghĩ ra số.
 3. **Không bịa trải nghiệm cá nhân của chủ kênh.** Mỗi tập có ít nhất một cảnh `"author_insight": true` — phần
    *góc nhìn thực tế* của kênh. Claude được viết sẵn cảnh này, nhưng ở dạng nhận định/lời khuyên có cơ sở:
    sai lầm hay gặp, mẹo áp dụng, khi nào nên/không nên dùng, đánh đổi. **Cấm** kể chuyện ngôi thứ nhất như
@@ -42,6 +52,9 @@ draft ──(chủ kênh duyệt)──► approved ──/make-video──► r
 TikTok chạy song song, **không** đổi `status` của tập: các Short được xếp lịch trong `episodes/<tập>/tiktok.json`
 (`queued → posting → processing → posted`, hoặc `failed`/`cancelled`). API TikTok không có hẹn giờ nên Xưởng video
 (đang mở) tự chạy `tiktok.py due` khi tới giờ.
+
+**Style** của tập (`script.json → "style"`) được ghim khi tạo tập và khi duyệt (`draft → approved`); từ lúc đó style
+không đổi nữa, kể cả khi chủ kênh bật style khác trong ⚙ Cài đặt. Xem mục 3 "Style làm video".
 
 Chủ kênh cũng có thể tự upload tay trên YouTube Studio rồi bấm **✓ Đánh dấu đã đăng** trong Xưởng video
 (`rendered → published`, ghi `published.json` với `"manual": true`). Claude không tự đánh dấu thay chủ kênh.
@@ -93,6 +106,7 @@ Mỗi Short có `hook` (chữ to trên thẻ mở đầu, `*chữ*` được tô
 {
   "slug": "2026-11-ten-tap",
   "status": "draft",
+  "channel": "default",          // kênh của tập — new_episode.py tự ghi; quyết định cấu hình, lịch và tài khoản đăng
   "title": "Tiêu đề ≤ 70 ký tự, nói rõ lợi ích",
   "title_alternatives": ["…", "…"],
   "description": "2–3 câu cho người xem. Chương + nguồn tự thêm khi upload.",
@@ -101,8 +115,10 @@ Mỗi Short có `hook` (chữ to trên thẻ mở đầu, `*chữ*` được tô
   "thumbnail": { "title": "≤ 6 ký tự to", "highlight": "dòng nhấn", "kicker": "chữ nhỏ", "icon": "search" },
   "thumbnail_variants": [ { "...": "biến thể để A/B test" } ],
   "sources": [ { "title": "…", "url": "https://…" } ],
-  "theme": "paper",              // tuỳ chọn — mặc định lấy channel.yaml → brand.theme
+  "style": "so-tay",             // style làm video (thư mục styles/) — new_episode.py tự ghi; khoá khi duyệt
+  "theme": "paper",              // tuỳ chọn — ghim riêng giao diện; mặc định lấy theo style
   "voice_takes": { "03": 2 },    // tuỳ chọn — thu lại giọng của cảnh đọc dở (tăng số mỗi lần muốn bản khác)
+  "voice": "vieneu",             // tuỳ chọn — ghim hồ sơ giọng (channel.yaml → voice.profiles) cho riêng tập này
   "scenes": [
     { "id": "01", "chapter": "Mở đầu", "narration": "… [[cue]] …", "visual": "mô tả hình ảnh",
       "author_insight": false, "min_duration": 0, "transition": "zoom" }   // transition tuỳ chọn
@@ -118,7 +134,8 @@ Mỗi Short có `hook` (chữ to trên thẻ mở đầu, `*chữ*` được tô
 
 ## 3. Viết cảnh HTML (`episodes/<tập>/scenes/scene_XX.html`)
 
-Bắt đầu từ `templates/scene.html`. Xem tập mẫu `episodes/2026-10-rag-90s/scenes/` để học cách làm.
+Bắt đầu từ mẫu cảnh của style tập (mặc định `templates/scene.html`) và làm theo `guide.md` của style (xem mục
+**Style làm video** bên dưới). Xem tập mẫu `episodes/2026-10-rag-90s/scenes/` để học cách làm.
 
 **Quy tắc kỹ thuật (bắt buộc)**
 - Đường dẫn: `../../../templates/base.css` và `../../../templates/lib.js`; script cảnh đặt **cuối** `<body>`.
@@ -144,26 +161,16 @@ Bắt đầu từ `templates/scene.html`. Xem tập mẫu `episodes/2026-10-rag-
   `.h1/.h2/.h3`, `.body`, `.small`, `.code`, `.mark`, `.mascot`. Không gán cứng màu nền/chữ tối kiểu `#fff`, `rgba(255,…)`
   cho chữ — dùng biến để cảnh đúng ở mọi giao diện.
 
-**Giao diện (theme)**: `channel.yaml → brand.theme`, hoặc `"theme"` trong `script.json` của tập: `paper` (sổ tay: giấy kem,
-viền mực, tiêu đề viết tay, hình SVG nét run tay), `chalk` (bảng phấn), `flat` (phẳng, sáng), `dark` (giao diện cũ — các
-tập làm trước 11/2026 được ghim `dark`). Xem thử không sửa kịch bản: `snap.py <tập> --scene 03 --theme chalk`.
-
-**Cho video sinh động — khác video AI đại trà** (bắt buộc với tập mới)
-- **Một hình chính, thật to**: mỗi cảnh có một hình minh hoạ chiếm ≥ 50% khung (vật thể, nhân vật, sơ đồ lớn), chữ chỉ là
-  nhãn dán lên hình. `snap.py` báo `HÌNH NHỎ` khi nội dung < 30% vùng an toàn. Không làm cảnh "tiêu đề + 3 thẻ" liên tiếp.
-- **Ẩn dụ chủ đạo xuyên suốt tập** (vd. bàn = ngắn hạn, tủ = dài hạn): vẽ bằng SVG trong `shared.js`, tái dùng mọi cảnh.
-- **Máy quay** (`V.camera`): đẩy cận vào thứ đang được nói, lia sang thứ tiếp theo, lùi ra toàn cảnh khi tổng kết.
-  Hầu hết cảnh nên có 2–4 mốc máy quay. Đặt điểm nhắm sao cho nhãn không bị cắt mép khi zoom.
-- **Linh vật "Hộp"** (`.mascot` + `V.mascot`): chiếc hộp đen của kênh "Mở Hộp Đen" — đóng vai agent/người dùng/người
-  thắc mắc, phản ứng theo cue (ngạc nhiên, "aha" bật nắp, chỉ tay). Xuất hiện ở ~1/3 số cảnh, nhất là mở đầu và chốt ý.
-- **Đổi nhịp**: cứ 4–6 cảnh có một cảnh khác hẳn — `<body data-look="spot">` (nền màu đặc + chữ động to với `V.words`),
-  cận cảnh, hoặc chuyển động lớn (`from: 'drop'`, `V.shake`). Không để 3 cảnh liền nhau cùng bố cục.
-- **Chuyển cảnh** tự động: trong chương = zoom, sang chương mới = wipe kèm tên chương. Cảnh muốn nối liền hình (match cut)
-  → `"transition": "cut"` trong script.json và làm khung cuối/đầu khớp nhau. Có thêm `"push"`, `"fade"`, `"wipe"`.
-- **Âm thanh**: pop/thud/swish/gõ phím… tự động theo hiệu ứng; thêm bằng `V.sfx('ding', at)` ở khoảnh khắc "aha".
-  Đừng nhồi: tối đa ~1 âm mỗi giây.
-- **Chuyển động có sức sống**: `from: 'drop'|'swing'|'zoom'` thay vì toàn `'up'`; `data-float` cho vật thể lơ lửng;
-  `V.mark` quét bút dạ thay vì tô màu tĩnh.
+**Style làm video** (`styles/<tên>/`): mỗi tập được dựng theo **một style** — gói gồm giao diện (`theme`), mẫu cảnh/thẻ
+hook/thumbnail và `guide.md` (quy tắc hình ảnh riêng của style: ẩn dụ, linh vật, máy quay, nhịp…). **Trước khi viết hoặc
+rà soát cảnh, đọc `guide.md` của style tập** — xem `"style"` trong `script.json` (không có: nháp → `channel.yaml →
+brand.style`; đã duyệt trở đi → `so-tay`). `python tools/check.py <tập>` in ra style của tập, đường dẫn guide và mẫu cảnh.
+- Style đang bật: `channel.yaml → brand.style` (chủ kênh chọn trong ⚙ Cài đặt). Tập mới (`new_episode.py`) ghim style đó
+  vào `script.json → "style"`; còn nháp thì đổi được, **bấm Duyệt là khoá** — Claude không tự đổi style của tập đã duyệt.
+- Style có sẵn: `so-tay` (Sổ tay hoạt hình — giao diện `paper`), `bang-phan` (`chalk`), `phang` (`flat`); ba style dùng
+  chung `styles/so-tay/guide.md`. Thêm style mới = thêm thư mục (xem chú thích trong `styles/so-tay/style.yaml`).
+- `"theme"` trong `script.json` vẫn ghim riêng giao diện của một tập (các tập làm trước 11/2026 được ghim `dark`).
+  Xem thử không sửa kịch bản: `snap.py <tập> --scene 03 --theme chalk` hoặc `--style bang-phan`.
 
 **API `lib.js`** (đọc chú thích trong file để biết chi tiết)
 
@@ -209,18 +216,21 @@ Mã thoát 2 của `snap.py` nghĩa là có cảnh báo bố cục — đọc t�
 
 | Lệnh | Việc |
 |---|---|
-| `python tools/doctor.py` | kiểm tra môi trường |
-| `python tools/new_episode.py <slug> --title "…"` | tạo khung tập mới |
+| `python tools/doctor.py` | kiểm tra môi trường (và trạng thái đăng nhập của từng kênh) |
+| `python tools/channels.py list` · `show [--channel <mã>]` · `new <mã> --name "…"` | các kênh · cấu hình + đường dẫn của kênh · tạo kênh (chủ kênh, hoặc nút ＋ Thêm kênh) |
+| `python tools/new_episode.py <slug> --title "…" [--style so-tay] [--channel <mã>]` | tạo khung tập mới (ghim style đang bật và kênh) |
 | `python tools/ideas.py used` · `finalize` · `show` | chủ đề không được đề xuất lại · chấm điểm đề xuất (skill `/suggest-topics`) |
+| `python tools/trends.py status` · `suggest ["từ khoá"]` · `youtube "<câu>"` · `hn` · `channel` · `comments [--save]` | số đo nhu cầu cho việc đề xuất chủ đề (chỉ đọc): gợi ý tìm kiếm · video đã có + lượt xem so với cỡ kênh · Hacker News · số liệu kênh · câu hỏi trong bình luận. `trends.py login` chỉ chủ kênh chạy |
 | `python tools/check.py <tập>` | kiểm tra kịch bản + cảnh |
 | `python tools/voice.py <tập> [--backend estimate]` | giọng đọc + `build/timing.json` |
 | `python tools/pronounce.py scan <tập>` · `show "<câu>"` · `try "<từ>" "cách 1" "cách 2"` · `set "<từ>" "<cách đọc>"` | phát âm: phiên âm VieNeu của từng từ tiếng Anh · của một câu · tạo file nghe thử (`state/pronounce/`) · lưu vào channel.yaml |
 | `python tools/sfx.py thu.wav` | nghe thử bộ hiệu ứng âm thanh |
-| `python tools/snap.py <tập> --scene XX [--portrait]` · `--overview` · `--hook a` · `--video …` | ảnh kiểm tra |
+| `python tools/snap.py <tập> --scene XX [--portrait] [--style …\|--theme …]` · `--overview` · `--hook a` · `--video …` | ảnh kiểm tra |
 | `python tools/snap.py <tập> --review` | hồ sơ rà soát cả tập (ảnh + lời đọc + cảnh báo) cho `/review-video` |
 | `python tools/render.py <tập> [--preview] [--scenes 03,05]` | render video dài + Shorts (toàn máy mỗi lúc một tập — lệnh tự chờ tới lượt) |
 | `python tools/serve.py` | (cho chủ kênh) xem thử cảnh trong trình duyệt với giọng + phụ đề thật |
 | `python tools/thumb.py <tập>` | thumbnail |
+| `python tools/make_progress.py <tập> status` · `done scenes\|review\|render` | (trong `/make-video`) các giai đoạn dựng đã xong · đánh dấu xong một giai đoạn |
 | `python tools/export_script.py <tập> -f md\|txt\|csv\|json [-o file]` | xuất kịch bản cho công cụ khác (nút **⬇ Tải kịch bản** trong Xưởng video) |
 | `python tools/upload.py <tập> --dry-run` | (chỉ trong `/publish`) xem kế hoạch đăng |
 | `python tools/tiktok.py <tập> --dry-run` · `status` | (chỉ trong `/publish-tiktok`, hoặc khi được nhờ) xem kế hoạch / hàng đợi đăng TikTok |
@@ -229,18 +239,22 @@ Mã thoát 2 của `snap.py` nghĩa là có cảnh báo bố cục — đọc t�
 | `python tools/evals.py list` | các lượt so sánh model (trang 🧪 Đánh giá; chủ kênh tự tạo vì tốn tiền — Claude không tự tạo) |
 
 `<tập>` có thể là đường dẫn hoặc một phần tên thư mục, ví dụ `rag-90s`.
+Mọi lệnh nhận thêm `--channel <mã>` (kênh làm việc khi lệnh không nhận tên tập: `ideas.py`, `trends.py`, `new_episode.py`…).
 Khi nào phải chạy lại `voice.py`: mỗi khi sửa `narration`/`hook` (render sẽ báo nếu quên).
 
 ## 6. Cấu trúc thư mục
 
 ```
-channel.yaml            cấu hình kênh
+channel.yaml            cấu hình kênh gốc + cài đặt chung của xưởng
+channels/<mã>/          kênh thêm: channel.yaml (phần riêng), ideas/, state/schedule.json
 templates/              base.css, lib.js, scene.html, hook.html, thumb.html
+styles/<tên>/           style làm video: style.yaml (giao diện, mẫu) + guide.md (quy tắc hình ảnh riêng)
 tools/                  các script Python
 ideas/                  backlog.md (ý tưởng), proposals-*.md (đề xuất hằng tuần),
                         suggestions.json (10 chủ đề có điểm), topics.json (đã chọn/đã bỏ qua)
 episodes/<YYYY-MM-slug>/
   script.json  notes.md  scenes/  voice/ (file thu âm)  build/ (tạm)  output/ (kết quả)  published.json  tiktok.json
+  build/PROGRESS.md     sổ tay của lượt dựng (kế hoạch hình ảnh, cảnh đã soát) — các phiên và subagent của /make-video đọc/ghi
 state/schedule.json     các khung giờ đã hẹn đăng
 state/costs.jsonl       sổ chi phí: mỗi dòng một việc (tiền Claude, token, thời gian)
 ```
