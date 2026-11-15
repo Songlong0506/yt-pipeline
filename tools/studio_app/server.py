@@ -202,7 +202,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                                        "year": costs.year_summary(entries, year),
                                        "years": sorted({str(e.get("at", ""))[:4] for e in entries if e.get("at")} | {time.strftime("%Y")}, reverse=True),
                                        "months": sorted({str(e.get("at", ""))[:7] for e in entries if e.get("at")}, reverse=True),
-                                       "recent": entries[-40:][::-1], "settings": costs.settings(), "kinds": costs.KINDS})
+                                       "settings": costs.settings(), "kinds": costs.KINDS})
             if path == "/api/calendar":
                 weeks = int(parse_qs(u.query).get("weeks", ["12"])[0])
                 return self.send_json(schedule.calendar_data(max(1, min(weeks, 52))))
