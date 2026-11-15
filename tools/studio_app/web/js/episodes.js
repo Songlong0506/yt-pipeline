@@ -120,9 +120,7 @@ function epTable() {
   if (!KEY[LIST.sort]) { LIST.sort = "dir"; LIST.desc = true; }   // cột sắp xếp cũ (chi phí) đã chuyển trang
   const key = KEY[LIST.sort];
   const rows = filteredEps().sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * (LIST.desc ? -1 : 1); });
-  const pages = Math.max(1, Math.ceil(rows.length / LIST.per));
-  LIST.page = Math.min(Math.max(1, LIST.page), pages);
-  const shown = rows.slice((LIST.page - 1) * LIST.per, LIST.page * LIST.per);
+  const shown = pageRows(LIST, rows);
   const th = (k, label, cls = "") => h("th", { class: (cls + " sort").trim(), title: "Sắp xếp",
     onclick: () => { LIST.desc = LIST.sort === k ? !LIST.desc : k !== "title"; LIST.sort = k; saveList(); renderList(); } },
     label, LIST.sort === k ? (LIST.desc ? " ↓" : " ↑") : "");
@@ -141,19 +139,28 @@ function epTable() {
         e.voice === "stale" ? h("span", { class: "badge b-warn" }, "giọng cũ") : null,
         resumeOf(e.dir).length ? h("span", { class: "badge b-warn", title: "Claude bị ngắt giữa chừng — mở tập để tiếp tục" }, "↻ dở dang") : null))))));
   if (!rows.length) return h("div", { class: "empty" }, "Không có tập nào khớp bộ lọc.");
+  return h("div", {}, table, pagerBar(LIST, rows.length, "tập", renderList, saveList));
+}
+// phân trang dùng chung (bảng Các tập, bảng chi phí Theo tập): st = { page, per }
+function pageRows(st, rows) {
+  const pages = Math.max(1, Math.ceil(rows.length / st.per));
+  st.page = Math.min(Math.max(1, st.page), pages);
+  return rows.slice((st.page - 1) * st.per, st.page * st.per);
+}
+function pagerBar(st, total, unit, rerender, save) {
+  const pages = Math.max(1, Math.ceil(total / st.per));
   // nút trang: đầu, cuối và vài trang quanh trang hiện tại
-  const nums = [...new Set([1, LIST.page - 1, LIST.page, LIST.page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
-  const go = (n) => { LIST.page = n; renderList(); };
-  const pager = h("div", { class: "pager" },
-    h("span", {}, (LIST.page - 1) * LIST.per + 1, "–", Math.min(rows.length, LIST.page * LIST.per), " / ", rows.length, " tập"),
+  const nums = [...new Set([1, st.page - 1, st.page, st.page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+  const go = (n) => { st.page = n; rerender(); };
+  return h("div", { class: "pager" },
+    h("span", {}, (st.page - 1) * st.per + 1, "–", Math.min(total, st.page * st.per), " / ", total, " " + unit),
     h("span", { class: "grow" }),
-    h("select", { onchange: (ev) => { LIST.per = +ev.target.value; LIST.page = 1; saveList(); renderList(); } },
-      [10, 20, 50, 100].map((n) => h("option", { value: n, selected: n === LIST.per }, n + " / trang"))),
-    h("button", { class: "btn sm", disabled: LIST.page <= 1, onclick: () => go(LIST.page - 1) }, "‹"),
+    h("select", { onchange: (ev) => { st.per = +ev.target.value; st.page = 1; save(); rerender(); } },
+      [10, 20, 50, 100].map((n) => h("option", { value: n, selected: n === st.per }, n + " / trang"))),
+    h("button", { class: "btn sm", disabled: st.page <= 1, onclick: () => go(st.page - 1) }, "‹"),
     nums.flatMap((n, i) => [i && n - nums[i - 1] > 1 ? h("span", {}, "…") : null,
-      h("button", { class: "btn sm" + (n === LIST.page ? " on" : ""), onclick: () => go(n) }, n)]),
-    h("button", { class: "btn sm", disabled: LIST.page >= pages, onclick: () => go(LIST.page + 1) }, "›"));
-  return h("div", {}, table, pager);
+      h("button", { class: "btn sm" + (n === st.page ? " on" : ""), onclick: () => go(n) }, n)]),
+    h("button", { class: "btn sm", disabled: st.page >= pages, onclick: () => go(st.page + 1) }, "›"));
 }
 async function select(dir, keepTab) {
   if (dir !== CUR && dirty && !confirm("Kịch bản đang sửa chưa lưu. Bỏ thay đổi?")) return;

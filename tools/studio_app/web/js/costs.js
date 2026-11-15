@@ -52,17 +52,6 @@ function renderCosts() {
     h("tr", {}, h("th", {}, "Loại việc"), h("th", { class: "n" }, "Số lần"), h("th", { class: "n" }, "Tổng"), h("th", { class: "n" }, "Trung bình / lần"), h("th", { class: "n" }, "Thời gian"), h("th", {})),
     kindRows)) : h("div", { class: "empty" }, "Tháng này chưa chạy việc nào.");
 
-  const recent = C.recent.filter((r) => r.kind !== "local").slice(0, 25);
-  const recTbl = recent.length ? h("div", { class: "card tblwrap" }, h("table", { class: "ct" },
-    h("tr", {}, h("th", {}, "Lúc"), h("th", {}, "Việc"), h("th", { class: "n" }, "Chi phí"), h("th", { class: "n" }, "Token"), h("th", { class: "n" }, "Thời gian")),
-    recent.map((r) => h("tr", {},
-      h("td", { class: "sub", style: "white-space:nowrap" }, when(r.at)),
-      h("td", {}, r.label, r.code ? h("span", { class: "badge b-bad", style: "margin-left:6px" }, "lỗi/dừng") : null,
-        r.source === "schedule" ? h("span", { class: "badge st-scheduled", style: "margin-left:6px" }, "theo lịch") : null),
-      h("td", { class: "n", title: Object.entries(r.models || {}).map(([m, c]) => m + ": " + usd(c)).join("\n") }, usd(r.cost_usd)),
-      h("td", { class: "n" }, tok(Object.values(r.tokens || {}).reduce((a, b) => a + b, 0))),
-      h("td", { class: "n" }, dur(r.seconds)))))) : h("div", { class: "empty" }, "Chưa có lần chạy Claude nào được ghi lại.");
-
   $("#main").replaceChildren(
     h("h1", {}, "💰 Chi phí"),
     h("div", { class: "sub" }, "Tiền Claude do Claude Code báo sau mỗi việc (theo giá API). Đăng nhập bằng gói Pro/Max thì đây là chi phí quy đổi — không bị tính thêm, nhưng cho biết việc nào ngốn hạn mức. Lệnh trên máy (giọng đọc, render…) chỉ tốn thời gian."),
@@ -71,15 +60,14 @@ function renderCosts() {
     h("div", { class: "sec-h" }, h("h3", {}, "Chi phí 12 tháng — năm " + COST_YEAR), h("span", { class: "sub" }, "bấm vào một cột để xem chi tiết tháng đó")), yearChart,
     h("div", { class: "sec-h" }, h("h3", {}, "Theo loại việc"), h("span", { class: "sub" }, monthLabel(COST_MONTH))), kindTbl,
     costEpTable(C, monthLabel),
-    h("div", { class: "sec-h" }, h("h3", {}, "Các lần chạy Claude gần đây")), recTbl,
     h("p", { class: "sub" }, "Sổ: state/costs.jsonl · tác vụ theo lịch (scripts/weekly-draft) tự nhập vào sổ · xem trong terminal: python tools/costs.py"));
 }
 
 // bảng chi phí theo tập: tháng đang chọn hoặc từ trước tới nay; viết nháp nhiều tập một lúc thì chia đều
 const COST_EP_KEY = "studio.costEps";
-let COST_EP = { scope: "month", sort: "cost", desc: true };
-try { Object.assign(COST_EP, JSON.parse(localStorage.getItem(COST_EP_KEY) || "{}")); } catch (e) { /* không có localStorage */ }
-const saveCostEp = () => { try { localStorage.setItem(COST_EP_KEY, JSON.stringify(COST_EP)); } catch (e) { /* bỏ qua */ } };
+let COST_EP = { scope: "month", sort: "cost", desc: true, page: 1, per: 20 };
+try { Object.assign(COST_EP, JSON.parse(localStorage.getItem(COST_EP_KEY) || "{}"), { page: 1 }); } catch (e) { /* không có localStorage */ }
+const saveCostEp = () => { try { const { page, ...keep } = COST_EP; localStorage.setItem(COST_EP_KEY, JSON.stringify(keep)); } catch (e) { /* bỏ qua */ } };
 function costEpTable(C, monthLabel) {
   const src = (COST_EP.scope === "all" ? C.all : C.month).episodes || {};
   // chỉ hiện loại việc có phát sinh tiền trong phạm vi đang xem (bỏ cột toàn "—")
@@ -95,9 +83,9 @@ function costEpTable(C, monthLabel) {
   const key = KEY[COST_EP.sort];
   rows.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * (COST_EP.desc ? -1 : 1); });
   const th = (k, label, cls = "") => h("th", { class: (cls + " sort").trim(), title: "Sắp xếp",
-    onclick: () => { COST_EP.desc = COST_EP.sort === k ? !COST_EP.desc : k !== "title"; COST_EP.sort = k; saveCostEp(); renderCosts(); } },
+    onclick: () => { COST_EP.desc = COST_EP.sort === k ? !COST_EP.desc : k !== "title"; COST_EP.sort = k; COST_EP.page = 1; saveCostEp(); renderCosts(); } },
     label, COST_EP.sort === k ? (COST_EP.desc ? " ↓" : " ↑") : "");
-  const scopeBtn = (s, label) => h("button", { class: COST_EP.scope === s ? "on" : "", onclick: () => { COST_EP.scope = s; saveCostEp(); renderCosts(); } }, label);
+  const scopeBtn = (s, label) => h("button", { class: COST_EP.scope === s ? "on" : "", onclick: () => { COST_EP.scope = s; COST_EP.page = 1; saveCostEp(); renderCosts(); } }, label);
   const head = h("div", { class: "sec-h" },
     h("h3", {}, "Theo tập"),
     h("div", { class: "st-chips" }, scopeBtn("month", monthLabel(COST_MONTH)), scopeBtn("all", "Từ trước tới nay")));
@@ -107,7 +95,7 @@ function costEpTable(C, monthLabel) {
     h("tr", {}, th("title", "Tập"), th("status", "Trạng thái", "hide-m"),
       kindKeys.map((k) => th("k:" + k, C.kinds[k], "n hide-m")), th("cost", "Tổng", "n"),
       th("permin", "$/phút video", "n hide-m"), th("runs", "Số việc", "n hide-m"), th("secs", "Thời gian", "n hide-m")),
-    rows.map((r) => h("tr", r.ep ? { class: "row", onclick: () => select(r.dir) } : { title: "Thư mục tập không còn trong episodes/" },
+    pageRows(COST_EP, rows).map((r) => h("tr", r.ep ? { class: "row", onclick: () => select(r.dir) } : { title: "Thư mục tập không còn trong episodes/" },
       h("td", { class: "t" }, r.ep
         ? h("a", { href: "#" + r.dir, onclick: (ev) => { ev.preventDefault(); ev.stopPropagation(); select(r.dir); } }, r.ep.title || r.dir)
         : h("span", { class: "sub" }, r.dir + " (đã xoá)"),
@@ -118,7 +106,7 @@ function costEpTable(C, monthLabel) {
       h("td", { class: "n hide-m", title: r.ep && r.ep.est ? "lời đọc ước tính " + fmt(r.ep.est) : "" }, perMin(r) ? usd(perMin(r)) : "—"),
       h("td", { class: "n hide-m" }, r.runs),
       h("td", { class: "n hide-m" }, r.seconds ? dur(r.seconds) : "—")))));
-  return h("div", {}, head, table,
+  return h("div", {}, head, table, pagerBar(COST_EP, rows.length, "tập", renderCosts, saveCostEp),
     h("div", { class: "sub", style: "margin-top:6px" }, "Bấm vào một dòng để mở tập · việc viết nháp nhiều tập một lúc thì chia đều cho các tập · $/phút tính theo thời lượng lời đọc ước tính"));
 }
 
