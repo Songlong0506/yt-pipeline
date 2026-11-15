@@ -6,7 +6,7 @@
     settings    ⚙ Cài đặt
     jobs        việc chạy nền: Job, conflict(), start_job()
     commands    dòng lệnh của các nút lệnh thường + môi trường tiến trình con
-    agents      AI chạy việc (Claude Code / Cursor): engine, model, dòng lệnh, đọc stream-json
+    agents      AI chạy việc (Claude Code): model, dòng lệnh, đọc stream-json
     resume      tiếp tục phiên AI bị ngắt
     jobqueue    hàng chờ chung
     evalrun     🧪 đánh giá model (điều phối)

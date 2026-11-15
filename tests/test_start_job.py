@@ -1,5 +1,5 @@
 """start_job từ đầu tới cuối với tiến trình con thật: lệnh thường, việc AI (bằng tests/fake_ai.py), dựng video ba giai
-đoạn, bị ngắt rồi tiếp tục phiên. Không bao giờ gọi Claude Code / Cursor thật — xem Sandbox.fake_ai()."""
+đoạn, bị ngắt rồi tiếp tục phiên. Không bao giờ gọi Claude Code thật — xem Sandbox.fake_ai()."""
 import json
 import sys
 import unittest

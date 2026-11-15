@@ -91,7 +91,6 @@ table.eps .flags { display: flex; gap: 4px; flex-wrap: wrap; }
 .stack:hover { border-color: var(--acc); color: var(--text); }
 .stack b { color: var(--text); font-weight: 600; }
 .stack .sep { opacity: .5; }
-.stack.cursor { border-color: var(--acc3); }
 .stack.warn { border-color: var(--warn); }
 .stack.warn .v { color: var(--warn); }
 .vrow { display: flex; gap: 8px; align-items: center; }

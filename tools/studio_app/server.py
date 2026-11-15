@@ -182,8 +182,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return self.send_eval_file(path)
             if path.startswith("/api/eval/"):
                 return self.send_json(evalrun.eval_detail(path.split("/")[3]))
-            if path == "/api/engine/models":
-                return self.send_json({"models": agents.cursor_models()})
             if path == "/api/jobs":
                 return self.send_json(jobs.jobs_state())
             if path == "/api/ideas":
@@ -323,8 +321,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 else:
                     return self.send_json({"error": "Không rõ yêu cầu"}, 404)
                 return self.send_json(evalrun.eval_detail(eid))
-            if parts == ["api", "engine"]:
-                return self.send_json(agents.set_engine(data))
             if parts[:2] == ["api", "resume"] and len(parts) == 3:
                 key = str(data.get("key") or "")
                 if parts[2] == "start":

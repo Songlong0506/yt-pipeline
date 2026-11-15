@@ -1,4 +1,4 @@
-"""Tìm CLI của AI trên máy (Claude Code, Cursor) và chặn phiên AI chạy không người tự đăng video.
+"""Tìm CLI của AI trên máy (Claude Code) và chặn phiên AI chạy không người tự đăng video.
 """
 from __future__ import annotations
 
@@ -57,37 +57,7 @@ def claude_bin() -> str | None:
     return None
 
 
-def cursor_bin() -> str | None:
-    """Tìm Cursor CLI (lệnh `agent`, tên cũ `cursor-agent`): channel.yaml → studio.cursor_bin, PATH, PATH trong registry
-    (Windows), rồi các chỗ trình cài hay đặt."""
-    own = str(load_channel(DEFAULT_CHANNEL)["studio"].get("cursor_bin") or os.environ.get("CURSOR_AGENT_BIN") or "").strip().strip('"')
-    if own:
-        p = Path(os.path.expandvars(own)).expanduser()
-        return str(p) if p.is_file() else None
-    for n in ("cursor-agent", "agent"):
-        exe = shutil.which(n) or (os.name == "nt" and shutil.which(n, path=_windows_path())) or None
-        if exe:
-            return exe
-    home = Path.home()
-    exts = [".cmd", ".exe", ".ps1", ""] if os.name == "nt" else [""]
-    dirs = [home / ".local/bin", home / ".cursor/bin"]
-    if os.environ.get("LOCALAPPDATA"):
-        dirs += [Path(os.environ["LOCALAPPDATA"]) / "cursor-agent", Path(os.environ["LOCALAPPDATA"]) / "cursor-agent" / "bin"]
-    for d in dirs:
-        for n in ("cursor-agent", "agent"):
-            for e in exts:
-                if (d / (n + e)).is_file():
-                    return str(d / (n + e))
-    return None
-
-
-CURSOR_MISSING = ("Không thấy Cursor CLI (lệnh `agent`). Cài bằng PowerShell: "
-                  "irm 'https://cursor.com/install?win32=true' | iex — rồi chạy `agent login` một lần để đăng nhập "
-                  "tài khoản Cursor, đóng và mở lại Xuong-video.bat. Đã cài ở chỗ khác thì ghi đường dẫn vào "
-                  "channel.yaml → studio.cursor_bin.")
-
-
-# Xưởng video đặt biến này cho tiến trình AI (Claude Code / Cursor) nó chạy. Lệnh đăng thật kiểm tra biến này để
+# Xưởng video đặt biến này cho tiến trình AI (Claude Code) nó chạy. Lệnh đăng thật kiểm tra biến này để
 # AI chạy không người không bao giờ upload được — chỉ chủ kênh đăng (nút trong Xưởng video, hoặc /publish trong chat).
 AGENT_ENV = "YTP_AGENT_JOB"
 

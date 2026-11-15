@@ -24,7 +24,7 @@ theo code và ảnh chụp của phiên trước (một phiên ôm cả tập ph
 | `render` | 3 — Render + thumbnail | 5, 6 |
 
 - Có `phase=<x>` trong `$ARGUMENTS` → **chỉ làm giai đoạn đó** rồi dừng; Xưởng video tự mở phiên mới cho giai đoạn kế.
-  Không có `phase=` (gõ tay, Cursor, trang 🧪 Đánh giá) → làm lần lượt cả ba trong phiên này.
+  Không có `phase=` (gõ tay, trang 🧪 Đánh giá) → làm lần lượt cả ba trong phiên này.
 - **Cuối mỗi giai đoạn**, khi mọi bước của nó đã xong: `python tools/make_progress.py <tập> done <scenes|review|render>`.
   Xưởng video chỉ chạy tiếp khi thấy dấu này. Phải dừng giữa chừng để chờ chủ kênh (vd chọn cách phát âm) → **không**
   đánh dấu, nói rõ đang chờ gì.
@@ -96,7 +96,7 @@ Sau mỗi lô: đọc câu trả lời, xem sổ tay đã được cập nhật 
 lại HTML của từng cảnh** — đó là việc của lô; phiên chính chỉ giữ kế hoạch và điều phối.
 
 Ngoại lệ — tự làm theo mục "Viết và soát một lô cảnh", không cần subagent: khi chỉ còn **3 cảnh trở xuống**, hoặc
-không có Agent tool (vd chạy bằng Cursor). Khi đó cũng làm theo lô và ghi sổ tay sau từng cảnh.
+không có Agent tool. Khi đó cũng làm theo lô và ghi sổ tay sau từng cảnh.
 
 ### Viết và soát một lô cảnh
 (Phần này dành cho người viết lô — subagent, hoặc phiên chính ở trường hợp ngoại lệ.)

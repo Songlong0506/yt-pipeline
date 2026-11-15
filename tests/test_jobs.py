@@ -74,26 +74,18 @@ class Events(unittest.TestCase):
         self.assertEqual(S.agents.describe_event(ev), ["💬 Xin chào", "🔧 Bash: python tools/check.py x"])
         self.assertEqual(S.agents.describe_event({"type": "system", "subtype": "init", "model": "m"}),
                          ["▸ Claude bắt đầu phiên làm việc · model m"])
-        self.assertEqual(S.agents.describe_event({"type": "result", "num_turns": 4}, "Cursor"), ["✓ Cursor xong · 4 lượt"])
+        self.assertEqual(S.agents.describe_event({"type": "result", "num_turns": 4}), ["✓ Claude xong · 4 lượt"])
         out = S.agents.describe_event({"type": "result", "is_error": True, "result": "hỏng", "permission_denials": [1, 2]})
         self.assertEqual(out[0], "✗ Claude dừng với lỗi: hỏng")
         self.assertIn("2 thao tác bị chặn", out[1])
         self.assertEqual(S.agents.describe_event({"type": "user"}), [])
-
-    def test_describe_cursor_tool_calls(self):
-        ev = {"type": "tool_call", "subtype": "started", "tool_call": {"shellToolCall": {"args": {"command": "ls"}}}}
-        self.assertEqual(S.agents.describe_event(ev), ["🔧 shell: ls"])
-        self.assertEqual(S.agents.describe_event({**ev, "subtype": "completed"}), [])
-        self.assertEqual(S.agents.cursor_tool({"function": {"name": "f", "arguments": "{}"}}), "🔧 f: {}")
-        self.assertEqual(S.agents.cursor_tool({}), "")
 
     def test_job_notes_episodes_touched_by_ai(self):
         job = S.jobs.Job(1, "x", None, "claude_draft")
         job.note_paths({"type": "assistant", "message": {"content": [
             {"type": "tool_use", "input": {"file_path": "D:\\repo\\episodes\\2026-01-a\\script.json"}},
             {"type": "tool_use", "input": {"command": "python tools/check.py episodes/2026-01-b"}}]}})
-        job.note_paths({"type": "tool_call", "tool_call": {"writeToolCall": {"args": {"path": "episodes/2026-01-c/notes.md"}}}})
-        self.assertEqual(job.touched, {"2026-01-a", "2026-01-b", "2026-01-c"})
+        self.assertEqual(job.touched, {"2026-01-a", "2026-01-b"})
 
 
 class Resume(SandboxCase):
