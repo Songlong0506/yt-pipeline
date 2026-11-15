@@ -63,11 +63,10 @@ def queue_items() -> list[dict]:
 def queue_hold() -> float | None:
     """Lúc việc AI trong hàng được chạy lại nếu AI đang chọn vừa hết hạn mức (None = không hoãn). Không hoãn thì mọi việc
     trong hàng sẽ lần lượt chạy và thất bại ngay. Hoãn quá giờ tự tiếp tục một chút để các phiên bị ngắt được làm tiếp trước."""
-    engine = agents.engine_choice()["engine"]
     with locks.RESUME_LOCK:
         entries = resume.resume_state()["entries"].values()
     until = [e["reset_at"] + resume.RESUME_DELAY + 60 if e.get("reset_at") else e.get("ended", 0) + LIMIT_WAIT
-             for e in entries if e.get("limit") and e.get("engine", "claude") == engine]
+             for e in entries if e.get("limit") and e.get("engine", "claude") == "claude"]
     return max((u for u in until if u > time.time()), default=None)
 
 
@@ -115,7 +114,7 @@ def drain_queue() -> dict[str, jobs.Job]:
                 cid = jobs.job_channel(action, ep, it.get("opts") or {})
             except ValueError:      # kênh đã bị xoá → để start_job báo lỗi lên hàng chờ
                 cid = DEFAULT_CHANNEL
-            with locks.JOBS_LOCK:      # hỏi trước: start_job còn dựng lệnh (Cursor ghi file lời nhắn), không gọi nó mỗi lần quét
+            with locks.JOBS_LOCK:      # hỏi trước: start_job còn dựng lệnh (kiểm tra đầu vào, dựng giai đoạn), không gọi nó mỗi lần quét
                 why = jobs.conflict(action, ep, cid)
             if why == jobs.EP_BUSY:
                 hard = False
@@ -150,7 +149,7 @@ def queue_run(action: str, ep: str | None, opts: dict) -> dict:
     if action in jobs.EVAL_ACTIONS or action == "eval_metrics":
         label = evalrun.eval_label(action, opts)
     elif action.startswith("claude_"):      # kiểm tra đầu vào ngay, đừng để tới lượt mới báo lỗi
-        label = agents.AI_NAME[agents.engine_choice()["engine"]] + agents.ai_task(action, ep, opts)[0]
+        label = "Claude" + agents.ai_task(action, ep, opts)[0]
     else:
         label = commands.tool_cmd(action, ep, opts)[0]
     item = {"id": secrets.token_hex(4), "action": action, "episode": ep, "opts": opts, "label": label, "queued_at": time.time()}

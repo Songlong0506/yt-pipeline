@@ -72,7 +72,7 @@ DEFAULTS = {
     "upload": {"category_id": "28", "default_language": "vi", "made_for_kids": False,
                "contains_synthetic_media": False, "playlist_id": "", "hashtags": [], "description_footer": ""},
     "costs": {"usd_to_vnd": 0, "budget_month_usd": 0},
-    "studio": {"claude_parallel": 3, "claude_bin": "", "cursor_bin": "", "eval_dir": ""},
+    "studio": {"claude_parallel": 3, "claude_bin": "", "eval_dir": ""},
     "ideas": {"seeds": [], "communities": [], "language": "vi", "region": "VN", "hot_topics": 3,
               "quota_per_day": 2000, "channel_id": ""},
 }

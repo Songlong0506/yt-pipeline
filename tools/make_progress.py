@@ -83,18 +83,7 @@ SCENE_FILE = re.compile(r"scene_(\w+)\.html$")
 
 
 def tool_calls(ev: dict) -> list[tuple[str, str]]:
-    """Các lệnh trong một sự kiện stream-json, dạng (shell | write | agent, nội dung). Claude Code và Cursor khác khung."""
-    if ev.get("type") == "tool_call":
-        if ev.get("subtype") != "started":
-            return []
-        out = []
-        for name, call in (ev.get("tool_call") or {}).items():
-            args = (call or {}).get("args") or {} if isinstance(call, dict) else {}
-            if name == "shellToolCall":
-                out.append(("shell", str(args.get("command") or "")))
-            elif name.startswith(("write", "edit")):
-                out.append(("write", str(args.get("path") or "")))
-        return out
+    """Các lệnh trong một sự kiện stream-json của Claude Code, dạng (shell | write | agent, nội dung)."""
     if ev.get("type") != "assistant":
         return []
     out = []

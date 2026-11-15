@@ -12,7 +12,7 @@ rồi thêm tên vào danh sách xuất lại ở đây nếu tool khác cần:
     episode_status  tên trạng thái của một tập và luật chuyển trạng thái
     episode         lớp Episode, tìm tập theo tên
     media           ffmpeg/ffprobe, file WAV
-    ai_cli          tìm Claude Code / Cursor CLI, chặn phiên AI tự đăng
+    ai_cli          tìm Claude Code CLI, chặn phiên AI tự đăng
 
 Lưu ý: tên xuất lại ở đây là bản sao lúc import. Muốn đổi một biến của module (vd episode.EXPORT_CHANNEL_ENV) hay thay hàm
 trong test thì làm trên chính module đó, không phải trên `common`.
@@ -44,4 +44,4 @@ from episode import (  # noqa: F401
 from media import (  # noqa: F401
     ffmpeg_bin, ffprobe_bin, media_duration, normalize_audio, read_wav, silent_wav, write_wav)
 from ai_cli import (  # noqa: F401
-    AGENT_ENV, claude_bin, CLAUDE_MISSING, cursor_bin, CURSOR_MISSING, refuse_if_agent)
+    AGENT_ENV, claude_bin, CLAUDE_MISSING, refuse_if_agent)

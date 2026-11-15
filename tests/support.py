@@ -56,7 +56,6 @@ def _path_patches(tmp: Path) -> list[tuple[object, str, object]]:
         (S.resume, "RESUME_FILE", state / "claude_resume.json"),
         (S.jobqueue, "QUEUE_FILE", state / "job_queue.json"),
         (S.agents, "ENGINE_FILE", state / "studio.json"),
-        (S.agents, "PROMPT_DIR", state / "agent_prompts"),
         (S.commands, "proxy_env", lambda: {}),
         (S.settings, "claude_parallel", lambda: 3),
     ]
@@ -101,12 +100,7 @@ class Sandbox:
 
     def fake_ai(self, scenario: str) -> None:
         """Mọi việc AI chạy bằng tests/fake_ai.py (in stream-json như Claude Code) — không bao giờ gọi CLI thật."""
-        self.patch(S.agents, "engine_choice", lambda: {"engine": "claude", "cursor_model": ""})
         self.patch(S.agents, "claude_base", lambda: [sys.executable, str(FAKE_AI), scenario, str(self.episodes)])
-
-        def no_cursor(*a, **kw):
-            raise AssertionError("test không được gọi Cursor CLI")
-        self.patch(S.agents, "cursor_cmd", no_cursor)
 
     def running(self, action: str, episode: str | None = None, channel: str = "default"):
         """Đặt một việc 'đang chạy' giả vào danh sách việc."""

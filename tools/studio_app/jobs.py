@@ -43,7 +43,7 @@ class Job:
         self.stopped = False
         self.tries = 0                          # số lần đã tự tiếp tục liên tiếp vì hết hạn mức
         self.base_label, self.action_resumed = label, False
-        self.engine = "claude"                  # AI chạy việc này: claude (Claude Code) | cursor (Cursor CLI)
+        self.engine = "claude"                  # AI chạy việc này (Claude Code)
         self.make: MakeProgress | None = None   # tiến độ, chỉ việc "dựng video" mới có
         self.cwd: Path | None = None            # thư mục chạy (None = repo); việc của lượt đánh giá chạy trong bản sao
         self.model = ""                         # model đã chọn cho việc này ("" = mặc định của Claude Code)
@@ -54,7 +54,7 @@ class Job:
 
     @property
     def ai(self) -> str:
-        return agents.AI_NAME.get(self.engine, "Claude")
+        return "Claude"
 
     def add(self, line: str) -> None:
         self.lines.append(line.rstrip("\r\n"))
@@ -68,9 +68,6 @@ class Job:
                 "progress": self.make.info() if self.make and self.code is None else None}
 
     def note_paths(self, ev: dict) -> None:
-        if ev.get("type") == "tool_call":      # Cursor: {"tool_call": {"writeToolCall": {"args": {"path": …}}}}
-            self.touched.update(EP_PATH_RE.findall(json.dumps(ev.get("tool_call") or {}, ensure_ascii=False)))
-            return
         if ev.get("type") != "assistant":
             return
         for c in (ev.get("message") or {}).get("content", []):
@@ -231,7 +228,7 @@ def start_job(action: str, ep: str | None, opts: dict) -> Job:
 
 
 def _plan(action: str, ep: str | None, opts: dict) -> Plan:
-    if action.startswith("claude_"):       # mọi việc AI (Claude Code hoặc Cursor) — tên action giữ nguyên
+    if action.startswith("claude_"):       # mọi việc AI (Claude Code)
         label, cmd, stdin_text, engine, extra = agents.agent_cmd(action, ep, opts)
     else:
         (label, cmd), stdin_text, engine, extra = commands.tool_cmd(action, ep, opts), None, None, {}
@@ -370,9 +367,6 @@ def _ai_event(job: Job, line: str) -> bool:
             job.add(l)
         if result and job.meter.cost is not None:
             job.add(cost_line(job.meter, time.time() - job.started))
-        elif result and job.engine == "cursor":
-            job.add(f"💰 Cursor không báo token/chi phí — xem Settings → Plan & Usage trong Cursor · "
-                    f"{costs.duration(time.time() - job.started)}")
         return True
     except (json.JSONDecodeError, AttributeError):
         return False

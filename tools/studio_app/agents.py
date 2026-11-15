@@ -1,62 +1,30 @@
-"""AI chạy việc: Claude Code hay Cursor CLI. Chọn engine và model, dựng dòng lệnh cho từng việc AI, đọc sự kiện
-stream-json thành dòng nhật ký.
+"""AI chạy việc: Claude Code CLI. Chọn model, dựng dòng lệnh cho từng việc AI, đọc sự kiện stream-json thành dòng
+nhật ký.
 """
 from __future__ import annotations
 
 from pathlib import Path
 import re
-import subprocess
-import threading
 import time
 
 import common
-from common import (check_channel, claude_bin, CLAUDE_MISSING, cursor_bin, CURSOR_MISSING, DEFAULT_CHANNEL,
-    load_channel, read_json, ROOT, sha1, STATE, write_json)
+from common import (check_channel, claude_bin, CLAUDE_MISSING, DEFAULT_CHANNEL, load_channel, read_json, STATE,
+    write_json)
 import costs
 import evals
 import ideas
 import make_progress
 
-from . import commands, episodes, evalrun, jobs, resume
+from . import episodes, evalrun, jobs, resume
 
 
-ENGINE_FILE = STATE / "studio.json"         # lựa chọn trên giao diện (công tắc "AI" trên thanh đầu trang)
-
-
-AI_NAME = {"claude": "Claude", "cursor": "Cursor"}
-
-
-PROMPT_DIR = STATE / "agent_prompts"        # lời giao việc cho Cursor (ghi ra file để khỏi vướng trích dẫn của cmd.exe)
+ENGINE_FILE = STATE / "studio.json"         # model cho từng việc AI (⚙ Cài đặt)
 
 
 MODEL_RE = re.compile(r"^[\w.:/\-\[\]]{1,80}$")
 
 
-CURSOR_PREAMBLE = """# Việc giao từ Xưởng video (chạy không có người)
-
-Bạn là Cursor Agent, được giao việc từ giao diện Xưởng video của repo này. Không có ai trả lời câu hỏi — tự chọn
-phương án hợp lý nhất và nói rõ lựa chọn ở cuối.
-
-- Luật của repo nằm trong `CLAUDE.md` — đọc và tuân thủ đầy đủ (đặc biệt: không upload/đăng, không tự chuyển
-  `status` sang `approved`, không bịa dữ kiện). Lệnh đăng thật (`upload.py`, `tiktok.py` trừ `--dry-run`/`status`)
-  bị chặn trong phiên này.
-- Hướng dẫn nhắc tới skill `/ten-skill` → đọc file `.claude/skills/ten-skill/SKILL.md` và làm theo.
-  Chỗ nào bảo giao cho subagent / công cụ Agent → tự làm phần đó ngay trong phiên này.
-- Chạy lệnh ở tiền cảnh và đợi xong (render có thể mất vài chục phút). Đừng chạy nền: phiên kết thúc là lệnh nền bị dừng.
-- Không đọc `.env` và `.secrets/`. Gọi Python bằng `python` (PATH đã trỏ đúng .venv).
-
----
-
-"""
-
-
-def engine_choice() -> dict:
-    s = read_json(ENGINE_FILE, None) or {}
-    return {"engine": s.get("engine") if s.get("engine") in AI_NAME else "claude",
-            "cursor_model": str(s.get("cursor_model") or "")}
-
-
-# Model cho từng việc AI (⚙ Cài đặt). Chỉ áp dụng khi AI là Claude Code — Cursor dùng ô model riêng trên thanh đầu trang.
+# Model cho từng việc AI (⚙ Cài đặt).
 # review-video là subagent bên trong /make-video: công cụ Agent của Claude Code chỉ nhận tên dòng model (opus/sonnet/…).
 MODEL_TASKS = {"suggest-topics": "Đề xuất chủ đề", "draft-scripts": "Viết kịch bản", "make-video": "Dựng video",
                "review-video": "Rà soát hình ảnh (subagent trong Dựng video)"}
@@ -112,66 +80,8 @@ def set_task_models(data: dict) -> dict:
 
 
 def engine_state() -> dict:
-    return {**engine_choice(), "has": {"claude": bool(claude_bin()), "cursor": bool(cursor_bin())}}
-
-
-def set_engine(data: dict) -> dict:
-    s = {**(read_json(ENGINE_FILE, None) or {}), **engine_choice()}     # giữ cả model của từng việc
-    if "engine" in data:
-        if data["engine"] not in AI_NAME:
-            raise ValueError("AI không hỗ trợ: " + str(data["engine"]))
-        s["engine"] = data["engine"]
-    if "cursor_model" in data:
-        m = str(data.get("cursor_model") or "").strip()
-        if m and not MODEL_RE.match(m):
-            raise ValueError("Tên model không hợp lệ (chỉ chữ, số, . - _ : /)")
-        s["cursor_model"] = m
-    write_json(ENGINE_FILE, s)
-    return engine_state()
-
-
-def exe_argv(exe: str) -> list[str]:
-    """Trình cài Cursor trên Windows có thể để lại .ps1 — Popen không chạy thẳng được."""
-    if exe.lower().endswith(".ps1"):
-        return ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", exe]
-    return [exe]
-
-
-_MODELS_CACHE: dict = {"at": 0.0, "models": []}
-
-
-_MODELS_LOCK = threading.Lock()
-
-
-def cursor_models() -> list[dict]:
-    """Danh sách model của Cursor CLI, lưu tạm 10 phút (lệnh mất vài giây — tải lại trang không phải chờ lại)."""
-    with _MODELS_LOCK:
-        if _MODELS_CACHE["models"] and time.time() - _MODELS_CACHE["at"] < 600:
-            return _MODELS_CACHE["models"]
-        models = _list_cursor_models()
-        if models:
-            _MODELS_CACHE.update(at=time.time(), models=models)
-        return models
-
-
-def _list_cursor_models() -> list[dict]:
-    """`agent --list-models` — gợi ý cho ô chọn model. Lỗi → danh sách rỗng."""
-    exe = cursor_bin()
-    if not exe:
-        return []
-    try:
-        r = subprocess.run(exe_argv(exe) + ["--list-models"], cwd=str(ROOT), env=commands.child_env(), capture_output=True,
-                           text=True, encoding="utf-8", errors="replace", timeout=60,
-                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    except (OSError, subprocess.TimeoutExpired):
-        return []
-    out = []
-    for line in re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", r.stdout or "").splitlines():
-        line = line.strip().lstrip("-*• ").strip()
-        mid = line.split()[0] if line else ""
-        if mid and not line.endswith(":") and MODEL_RE.match(mid) and any(c.isdigit() or c == "-" for c in mid):
-            out.append({"id": mid, "label": line[:120]})
-    return out
+    """Chip "AI" trên thanh đầu trang: Claude Code đã cài chưa."""
+    return {"engine": "claude", "has": {"claude": bool(claude_bin())}}
 
 
 def ai_task(action: str, ep: str | None, opts: dict) -> tuple[str, str | None, str, bool]:
@@ -219,39 +129,6 @@ def claude_base() -> list[str]:
             "--output-format", "stream-json", "--verbose"]
 
 
-def cursor_cmd(prompt: str, resume: str | None = None) -> list[str]:
-    """Cursor CLI ở chế độ không tương tác. --force: không có ai bấm cho phép lệnh shell — việc đăng thật đã bị chặn
-    bằng biến môi trường (child_env), đọc .env/.secrets bị chặn trong .cursor/cli.json."""
-    exe = cursor_bin()
-    if not exe:
-        raise ValueError(CURSOR_MISSING)
-    PROMPT_DIR.mkdir(parents=True, exist_ok=True)
-    for old in PROMPT_DIR.glob("*.md"):
-        try:
-            if time.time() - old.stat().st_mtime > 14 * 86400:
-                old.unlink()
-        except OSError:
-            pass
-    f = PROMPT_DIR / f"{time.strftime('%Y%m%d-%H%M%S')}-{sha1(prompt)[:8]}.md"
-    f.write_text(CURSOR_PREAMBLE + prompt, encoding="utf-8")
-    cmd = exe_argv(exe) + ["-p", "--output-format", "stream-json", "--force", "--trust", "--workspace", str(ROOT)]
-    model = engine_choice()["cursor_model"]
-    if model:
-        cmd += ["--model", model]
-    if resume:
-        cmd += ["--resume", resume]
-    # đối số chỉ có chữ ASCII, không dấu ngoặc kép — đi qua cmd.exe (.cmd) vẫn nguyên vẹn
-    return cmd + [f"Read the file {f.relative_to(ROOT).as_posix()} and carry out the task it describes. "
-                  "Follow the repo rules in CLAUDE.md. Reply in Vietnamese."]
-
-
-def cursor_skill_prompt(skill: str, args: str) -> str:
-    first = args.split()[0] if args.split() else ""
-    return (f"Việc cần làm: chạy skill `/{skill}` với tham số: {args}\n\n"
-            f"Đọc toàn bộ `.claude/skills/{skill}/SKILL.md` rồi làm theo từng bước. Trong file đó `$ARGUMENTS` là "
-            f"phần tham số ở trên, `$0` là `{first}`.\n")
-
-
 def judge_base() -> list[str]:
     """Giám khảo chỉ được đọc: không sửa file, không chạy lệnh, không tra web, không gọi subagent."""
     exe = claude_bin()
@@ -273,19 +150,21 @@ def make_cmd(ep: str, phase: str, model: str = "", cont: bool = False) -> list[s
 
 
 def agent_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str], str | None, str, dict]:
-    """(nhãn, lệnh, lời nhắn qua stdin, engine, thêm) cho một việc AI — chạy bằng AI đang chọn trên giao diện.
+    """(nhãn, lệnh, lời nhắn qua stdin, engine, thêm) cho một việc AI — chạy bằng Claude Code.
     thêm = {"cwd": thư mục chạy (mặc định repo), "model": model đã chọn, "eval": việc này thuộc lượt đánh giá nào}."""
-    if action == "claude_resume":           # tiếp tục phiên bằng đúng AI, model và thư mục đã chạy nó (không đổi theo công tắc)
+    if action == "claude_resume":           # tiếp tục phiên bằng đúng model và thư mục đã chạy nó
         e = resume.resume_entry(str(opts.get("key", "")))
-        engine = e.get("engine") if e.get("engine") in AI_NAME else "claude"
-        why = f"hết giới hạn phiên {AI_NAME[engine]}" if e.get("limit") else "bị dừng giữa chừng"
+        if e.get("engine", "claude") != "claude":
+            raise ValueError("Phiên này chạy bằng AI khác (Cursor) — Xưởng video chỉ còn chạy Claude Code. Bấm Bỏ qua.")
+        engine = "claude"
+        why = "hết giới hạn phiên Claude" if e.get("limit") else "bị dừng giữa chừng"
         prompt = (f"Phiên làm việc này đã {why} trước khi xong việc. Làm tiếp đúng việc đang dở, không làm lại phần đã xong. "
                   "Trước khi đi tiếp, kiểm tra lại bước cuối cùng có thể chưa hoàn tất (vd file vừa viết nhưng chưa soát, "
                   "lệnh chưa chạy xong). Vẫn không có người trả lời câu hỏi — tự chọn phương án hợp lý và nói rõ ở cuối.")
         label = "↻ Tiếp tục: " + e["label"]
         extra = {"cwd": Path(e["cwd"]) if e.get("cwd") else None, "model": e.get("model") or "", "eval": e.get("eval"),
                  "phase": e.get("phase")}
-        if (e.get("phase") and engine == "claude" and e.get("action") == "claude_make" and e.get("episode")
+        if (e.get("phase") and e.get("action") == "claude_make" and e.get("episode")
                 and (not e.get("session_id") or time.time() - float(e.get("ended") or 0) > RESUME_WARM)):
             # Phiên dựng video đã nguội (thường là chờ hạn mức reset): --resume sẽ ghi lại toàn bộ ngữ cảnh với giá đắt.
             # Mở phiên mới cho đúng giai đoạn đang dở — skill đọc build/PROGRESS.md và bỏ qua phần đã xong.
@@ -296,17 +175,13 @@ def agent_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str], 
             raise ValueError("Lượt đánh giá của phiên này đã dừng hoặc đã xong")
         if extra["cwd"] and not extra["cwd"].is_dir():
             raise ValueError("Thư mục của phiên này không còn (lượt đánh giá đã bị xoá?)")
-        if engine == "cursor":
-            return label, cursor_cmd(prompt, e["session_id"]), None, engine, extra
         model = ["--model", extra["model"]] if extra["model"] else []
         return label, claude_base() + model + ["--resume", e["session_id"]], prompt, engine, extra
     if action in jobs.EVAL_ACTIONS:
         return evalrun.eval_cmd(action, opts)
-    engine = engine_choice()["engine"]
+    engine = "claude"
     rest, skill, text, argv = ai_task(action, ep, opts)
-    label = AI_NAME[engine] + rest
-    if engine == "cursor":
-        return label, cursor_cmd(cursor_skill_prompt(skill, text) if skill else text), None, engine, {}
+    label = "Claude" + rest
     model = model_for(action)
     base = claude_base() + (["--model", model] if model else [])
     extra = {"model": model}
@@ -318,28 +193,11 @@ def agent_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str], 
     return (label, base + [line], None, engine, extra) if argv else (label, base, line, engine, extra)
 
 
-def cursor_tool(tc: dict) -> str:
-    """Cursor: {"shellToolCall": {"args": {"command": …}}} / {"readToolCall": {"args": {"path": …}}} / {"function": {…}}."""
-    for k, v in (tc or {}).items():
-        if not isinstance(v, dict):
-            continue
-        if k == "function":
-            return f"🔧 {v.get('name')}: {str(v.get('arguments') or '')[:200]}"
-        a = v.get("args") or {}
-        arg = a.get("command") or a.get("path") or a.get("pattern") or a.get("globPattern") or a.get("url") \
-            or a.get("query") or a.get("searchTerm") or ""
-        return f"🔧 {k.removesuffix('ToolCall')}: {str(arg)[:200]}"
-    return ""
-
-
 def describe_event(ev: dict, ai: str = "Claude") -> list[str]:
-    """Rút gọn một dòng stream-json (Claude Code hoặc Cursor — cùng khung sự kiện) thành vài dòng log dễ đọc."""
+    """Rút gọn một dòng stream-json của Claude Code thành vài dòng log dễ đọc."""
     t = ev.get("type")
     out = []
-    if t == "tool_call":
-        if ev.get("subtype") == "started" and (line := cursor_tool(ev.get("tool_call"))):
-            out.append(line)
-    elif t == "assistant":
+    if t == "assistant":
         for c in (ev.get("message") or {}).get("content", []):
             if c.get("type") == "text" and c.get("text", "").strip():
                 out.append("💬 " + c["text"].strip())

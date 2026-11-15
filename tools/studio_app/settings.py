@@ -64,8 +64,7 @@ def settings_state() -> dict:
     return {"claude_parallel": claude_parallel(), "parallel_max": PARALLEL_MAX,
             "usd_to_vnd": c["usd_to_vnd"], "budget_month_usd": c["budget_month_usd"],
             "models": agents.task_models(), "model_tasks": agents.MODEL_TASKS, "model_choices": agents.model_choices(),
-            "review_aliases": list(evals.ALIASES), "engine": agents.engine_choice()["engine"],
-            "ai": agents.engine_state(), "voice": voice_state(), "style": style_state(),
+            "review_aliases": list(evals.ALIASES), "ai": agents.engine_state(), "voice": voice_state(), "style": style_state(),
             "channel": channel_brief(), "channels": channel_list()}
 
 
@@ -82,8 +81,6 @@ def save_settings(data: dict) -> dict:
         if not lo <= v <= hi:
             raise ValueError(f"{k}: phải trong khoảng {lo:g}–{hi:g}")
         return int(v) if as_int or v.is_integer() else v
-    if isinstance(data.get("ai"), dict):
-        agents.set_engine({k: v for k, v in data["ai"].items() if k in ("engine", "cursor_model")})
     if "voice" in data:
         name = str(data["voice"] or "")
         if name not in voice_profiles(load_channel()):

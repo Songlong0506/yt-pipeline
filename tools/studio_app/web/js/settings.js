@@ -27,21 +27,6 @@ async function settingsDialog() {
   const budget = h("input", { type: "number", id: "setBudget", min: 0, step: 1, value: st.budget_month_usd });
   showHint(st.claude_parallel);
 
-  // AI chạy các việc (Claude Code / Cursor)
-  const ai = st.ai, aiHas = ai.has || {};
-  const aiSel = h("select", { id: "setAi" }, Object.keys(AI_LABEL).map((v) =>
-    h("option", { value: v, selected: ai.engine === v }, AI_LABEL[v] + (aiHas[v] === false ? " (chưa cài)" : ""))));
-  const curModel = h("input", { type: "text", list: "cursorModels", value: ai.cursor_model || "", placeholder: "trống = mặc định của Cursor — nên chọn một model Claude" });
-  const curRow = h("label", { class: "f" }, h("span", {}, "Model của Cursor"), curModel,
-    h("p", { class: "sub", style: "margin:4px 0 0" }, "Cursor không báo chi phí cho Xưởng video. Phiên dở dang vẫn tiếp tục bằng đúng AI đã chạy nó."));
-  const syncAi = () => {
-    const c = aiSel.value === "cursor";
-    curRow.style.display = c ? "" : "none";
-    mNote.style.display = c ? "" : "none";
-    if (c && aiHas.cursor && !MODELS_LOADED) { MODELS_LOADED = true; loadModels(); }
-  };
-  aiSel.onchange = () => syncAi();
-
   // giọng đọc: chọn một hồ sơ giọng (channel.yaml → voice.profiles), nghe thử trước khi lưu
   const V = st.voice;
   const vSel = h("select", { id: "setVoice" }, V.profiles.map((p) => h("option", { value: p.name, selected: p.name === V.current },
@@ -95,12 +80,8 @@ async function settingsDialog() {
   sSel.onchange = syncStyle;
   syncStyle();
 
-  const mNote = h("p", { class: "sub", style: "margin:0 0 6px;color:var(--warn)" },
-    "⚠ Đang chọn AI = Cursor: các model dưới đây chỉ dùng khi chuyển lại Claude Code (Cursor dùng ô Model của Cursor ở trên).");
-  syncAi(); syncVoice();
+  syncVoice();
   modal("⚙ Cài đặt", [
-    h("label", { class: "f" }, h("span", {}, "AI chạy các việc (viết nháp, đề xuất chủ đề, dựng video, gửi yêu cầu)"), aiSel),
-    curRow,
     h("label", { class: "f" }, h("span", {}, "Giọng đọc" + (st.channels.length > 1 ? " — kênh " + st.channel.name : "")), h("div", { class: "vrow" }, vSel, tryBtn), player, vNote),
     h("p", { class: "sub" }, "Đổi giọng không đụng tới video đã render. Tập nào bấm Tạo giọng đọc sau đó sẽ đọc lại toàn bộ bằng giọng mới — ",
       "muốn một tập giữ giọng cũ thì ghi \"voice\": \"<tên hồ sơ>\" trong script.json của tập. Thêm giọng mới (VieNeu bản mới, ElevenLabs…): ",
@@ -120,7 +101,6 @@ async function settingsDialog() {
     h("label", { class: "f", style: "margin:18px 0 0" }, h("span", {}, "Model cho từng việc AI")),
     h("div", { class: "mgrid" }, mRows),
     h("datalist", { id: "setModelList" }, st.model_choices.map((m) => h("option", { value: m }))),
-    mNote,
     h("p", { class: "sub" }, "Trống = model mặc định của Claude Code. Phiên dở dang luôn tiếp tục bằng đúng model đã chạy nó. ",
       "Rà soát hình ảnh là subagent bên trong Dựng video nên chỉ chọn được dòng model (opus = Opus mới nhất…). ",
       "Chưa biết model nào hợp việc nào? So sánh ở 🧪 Đánh giá. Lưu ở state/studio.json (máy này).")],
@@ -128,17 +108,16 @@ async function settingsDialog() {
       try {
         const models = Object.fromEntries(Object.entries(mIn).map(([k, el]) => [k, el.value.trim()]));
         const r = await api("/api/settings", { models, claude_parallel: +slider.value, usd_to_vnd: +rate.value || 0, budget_month_usd: +budget.value || 0,
-          ai: { engine: aiSel.value, cursor_model: curModel.value.trim() }, voice: vSel.value, style: sSel.value });
+          voice: vSel.value, style: sSel.value });
         PARALLEL = r.claude_parallel;
-        const aiChanged = ENGINE.engine !== r.ai.engine, vNew = r.voice.profiles.find((p) => p.name === r.voice.current);
+        const vNew = r.voice.profiles.find((p) => p.name === r.voice.current);
         const voiceChanged = VOICE.name !== r.voice.current, styleChanged = STYLE.current !== r.style.current;
         STYLE = r.style;
         ENGINE = r.ai; VOICE = { name: r.voice.current, label: vNew ? vNew.label : r.voice.current };
         renderEngine();
-        if (aiChanged && r.ai.engine === "cursor" && !r.ai.has.cursor) toast("Đã chọn Cursor nhưng chưa thấy Cursor CLI — bấm chạy một việc để xem cách cài", true);
         if (COSTS) COSTS.settings = { ...COSTS.settings, usd_to_vnd: r.usd_to_vnd, budget_month_usd: r.budget_month_usd };
         const set = Object.entries(r.models).filter(([, v]) => v).map(([k, v]) => r.model_tasks[k].split(" (")[0] + ": " + v);
-        toast("Đã lưu" + (aiChanged ? " · AI: " + AI_LABEL[r.ai.engine] : "") + (voiceChanged ? " · Giọng: " + VOICE.label : "") + (styleChanged ? " · Style: " + STYLE.label : "")
+        toast("Đã lưu" + (voiceChanged ? " · Giọng: " + VOICE.label : "") + (styleChanged ? " · Style: " + STYLE.label : "")
           + " · chạy song song tối đa " + PARALLEL + " việc" + (set.length ? " · " + set.join(" · ") : ""));
         if (VIEW === "ideas") renderIdeas(); else if (VIEW === "costs") showCosts();
         if (styleChanged && CUR && D && !dirty) await loadDetail();   // nháp chưa ghim style hiện theo style mới

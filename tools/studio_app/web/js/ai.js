@@ -1,33 +1,22 @@
-// AI chạy các nút Claude (Claude Code / Cursor) và tiếp tục phiên bị ngắt.
-// ------------------------------------------------------------------ AI chạy các nút Claude: Claude Code hay Cursor
-// chip trên thanh đầu trang chỉ để xem — đổi AI và giọng đọc trong ⚙ Cài đặt
-let ENGINE = { engine: "claude", cursor_model: "", has: {} }, MODELS_LOADED = false, VOICE = { name: "", label: "" };
+// Chip AI/giọng/style trên thanh đầu trang và tiếp tục phiên Claude bị ngắt.
+// ------------------------------------------------------------------ chip trên thanh đầu trang
+// chỉ để xem — đổi giọng đọc, style và model trong ⚙ Cài đặt
+let ENGINE = { engine: "claude", has: {} }, VOICE = { name: "", label: "" };
 let STYLE = { current: "", label: "", styles: [] };   // style làm video đang bật (⚙ Cài đặt) + mọi style trong styles/
 const styleLabel = (n) => ((STYLE.styles.find((x) => x.name === n) || {}).label) || n;
-const AI_LABEL = { claude: "Claude Code", cursor: "Cursor" };
 function renderEngine() {
-  const chip = $("#stackChip"), cur = ENGINE.engine === "cursor", has = ENGINE.has || {};
-  const noAi = has[ENGINE.engine] === false, mute = VOICE.name === "estimate";
+  const chip = $("#stackChip"), noAi = (ENGINE.has || {}).claude === false, mute = VOICE.name === "estimate";
   chip.replaceChildren(
-    h("span", {}, "AI"), h("b", {}, AI_LABEL[ENGINE.engine] + (cur && ENGINE.cursor_model ? " · " + ENGINE.cursor_model : "") + (noAi ? " (chưa cài)" : "")),
+    h("span", {}, "AI"), h("b", {}, "Claude Code" + (noAi ? " (chưa cài)" : "")),
     h("span", { class: "sep" }, "·"),
     h("span", {}, "Giọng"), h("b", { class: "v" }, VOICE.label || "…"),
     h("span", { class: "sep" }, "·"),
     h("span", {}, "Style"), h("b", { class: "v" }, STYLE.label || "…"));
-  chip.classList.toggle("cursor", cur);
   chip.classList.toggle("warn", mute || noAi);
-  chip.title = (cur
-    ? "Các nút Claude (viết nháp, đề xuất chủ đề, dựng video, gửi yêu cầu) đang chạy bằng Cursor CLI với tài khoản Cursor của bạn."
-    : "Các nút Claude chạy bằng Claude Code CLI với tài khoản Claude của bạn.")
+  chip.title = "Các nút Claude chạy bằng Claude Code CLI với tài khoản Claude của bạn."
     + (mute ? "\nGiọng ước lượng = KHÔNG có tiếng — chỉ để xem trước hình ảnh." : "")
     + "\nStyle = cách dựng video cho tập được duyệt tiếp theo (tập đã duyệt giữ style của nó)."
-    + "\nBấm để đổi AI, giọng đọc, style và model cho từng việc (⚙ Cài đặt).";
-}
-async function loadModels() {
-  try {
-    const d = await api("/api/engine/models");
-    $("#cursorModels").replaceChildren(...(d.models || []).map((m) => h("option", { value: m.id }, m.label)));
-  } catch (err) { MODELS_LOADED = false; }
+    + "\nBấm để đổi giọng đọc, style và model cho từng việc (⚙ Cài đặt).";
 }
 
 // ------------------------------------------------------------------ tiếp tục phiên Claude bị ngắt
@@ -46,7 +35,7 @@ function resumeCards(ep) {
     if (e.limit && e.tries >= 3 && !e.resume_at) when += " Đã tự tiếp tục " + e.tries + " lần vẫn hết hạn mức nên tạm dừng tự động.";
     const auto = h("input", { type: "checkbox", checked: !!RESUME.auto, onchange: (ev) => setAutoResume(ev.target.checked) });
     return h("div", { class: "card next resume" },
-      h("div", { class: "txt" }, h("b", {}, "↻ " + (e.engine === "cursor" ? "Cursor" : "Claude") + " dừng giữa chừng: " + e.label),
+      h("div", { class: "txt" }, h("b", {}, "↻ Claude dừng giữa chừng: " + e.label),
         h("span", { class: "sub" }, when), h("span", { class: "err" }, "Lý do: " + e.error + " · lúc " + hhmm(e.ended))),
       h("div", { class: "acts" },
         h("label", { title: "Áp dụng cho mọi việc của Claude bị ngắt vì hết hạn mức (biết giờ reset)" }, auto, "Tự tiếp tục sau khi reset"),

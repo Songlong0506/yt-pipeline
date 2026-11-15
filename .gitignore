@@ -21,9 +21,8 @@ state/claude_resume.json
 # máy cục bộ — hàng chờ chung của giao diện Xưởng video và phiếu chờ của máy render
 state/job_queue.json
 state/render_slots/
-# máy cục bộ — AI đang chọn (Claude Code / Cursor) và lời giao việc cho Cursor
+# máy cục bộ — model cho từng việc AI (⚙ Cài đặt)
 state/studio.json
-state/agent_prompts/
 state/voice_samples/
 # máy cục bộ — kết quả tìm xu hướng giữ 24 giờ + sổ hạn mức YouTube trong ngày (tools/trends.py)
 state/trends_cache/
