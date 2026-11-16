@@ -1,0 +1,230 @@
+{
+  "slug": "2026-11-vibe-coding-lo-du-lieu",
+  "status": "draft",
+  "channel": "default",
+  "style": "so-tay",
+  "title": "Vibe coding xong app, sao dữ liệu người dùng lộ hết ra ngoài?",
+  "title_alternatives": [
+    "App làm bằng AI chạy ngon — vì sao người lạ vẫn đọc được dữ liệu?",
+    "Chìa khoá công khai, cửa không khoá: lỗi phân quyền của app vibe coding"
+  ],
+  "description": "Nhờ AI làm app trong một buổi chiều, đăng nhập chạy ngon lành — vậy mà người lạ vẫn đọc được dữ liệu của người dùng. Video giải thích cơ chế đằng sau nghiên cứu về hàng chục nghìn app làm bằng Lovable: app gọi thẳng cơ sở dữ liệu từ trình duyệt, chìa khoá công khai nằm sẵn trong trang, và ổ khoá thật sự là luật phân quyền từng dòng (Row Level Security).",
+  "tags": [
+    "vibe coding",
+    "vibe coding là gì",
+    "bảo mật ứng dụng",
+    "Row Level Security",
+    "Supabase",
+    "Lovable",
+    "phân quyền",
+    "rò rỉ dữ liệu",
+    "AI viết code",
+    "lập trình web"
+  ],
+  "audience_question": "Nhờ AI làm app trong một buổi chiều, chạy ngon lành — vậy vì sao người lạ vẫn đọc được dữ liệu của người dùng?",
+  "thumbnail": {
+    "title": "LỘ HẾT",
+    "highlight": "app làm bằng AI",
+    "kicker": "chạy ngon ≠ an toàn",
+    "icon": "warning"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "QUÊN KHOÁ",
+      "highlight": "một dòng luật",
+      "kicker": "vibe coding và dữ liệu người dùng",
+      "icon": "db"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Crissyfield — Nghiên cứu về các dự án Lovable (dữ liệu Common Crawl 12/2025–9/2026)",
+      "url": "https://www.crissyfield.de/research/lovable-en/"
+    },
+    {
+      "title": "Hacker News — thảo luận, có trả lời của bộ phận bảo mật Lovable (14/11/2026)",
+      "url": "https://news.ycombinator.com/item?id=50499017"
+    },
+    {
+      "title": "Supabase Docs — Row Level Security",
+      "url": "https://supabase.com/docs/guides/database/postgres/row-level-security"
+    },
+    {
+      "title": "Supabase Docs — API keys (publishable và secret key)",
+      "url": "https://supabase.com/docs/guides/api/api-keys"
+    },
+    {
+      "title": "OWASP Top 10:2021 — A01 Broken Access Control",
+      "url": "https://top10.owasp.org/2021/A01_2021-Broken_Access_Control/index.html"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn nhờ AI làm một cái app trong một buổi chiều. [[login]]Có đăng nhập, có lưu dữ liệu, bấm thử thấy chạy ngon lành. Nhưng rất có thể, [[stranger]]một người lạ đang đọc dữ liệu của người dùng app đó — [[nopass]]mà không cần mật khẩu nào cả.",
+      "visual": "Ẩn dụ chủ đạo của tập: một toà chung cư vẽ tay (app), mỗi căn hộ là một dòng dữ liệu. Mở đầu: linh vật Hộp ngồi trước laptop, bong bóng chat 'làm giúp mình cái app…'. [[login]] Toà chung cư mọc lên từ màn hình laptop (from: 'drop'), cửa sảnh có ô 'Đăng nhập' và dấu check xanh 'chạy ngon'. [[stranger]] Máy quay đẩy cận vào một ô cửa sổ: bóng một người lạ (hình người nét đứt) đang cầm tờ hồ sơ của căn hộ bên trong; Hộp giật mình (mood ngạc nhiên). [[nopass]] Chip đỏ 'không cần mật khẩu' đóng dấu lên cảnh (V.shake nhẹ).",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "chapter": "Chuyện gì vừa xảy ra",
+      "narration": "Đây không phải chuyện giả định. Một nhóm nghiên cứu bảo mật [[crawl]]quét dữ liệu web công khai, tìm ra gần một trăm sáu mươi nghìn dự án làm bằng Lovable — một công cụ tạo app bằng cách trò chuyện với AI. [[supa]]Hơn ba mươi tư nghìn dự án dùng Supabase làm cơ sở dữ liệu.",
+      "visual": "[[crawl]] Một tấm lưới lớn gồm rất nhiều ô vuông nhỏ (mỗi ô một app), V.count đếm lên '159.041 dự án', nhãn nhỏ 'quét dữ liệu web công khai · 12/2025–9/2026'. [[supa]] Khoảng một phần năm số ô sáng màu --acc2, đếm '34.545 dùng Supabase'. Không dùng logo thật — chỉ chữ.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Kết quả: [[load]]gần hai mươi lăm nghìn trang gửi dữ liệu từ cơ sở dữ liệu ngay khi vừa mở, không cần đăng nhập. Trong số đó có [[forum]]hơn tám mươi nghìn hồ sơ người dùng, [[chat]]hơn hai trăm nghìn tin nhắn, và [[passport]]hơn một nghìn bản ghi có số hộ chiếu.",
+      "visual": "Tiếp tấm lưới cảnh 02. [[load]] Trong các ô xanh, phần lớn bật đèn cam và phun ra tờ giấy nhỏ, đếm '24.664 trang gửi dữ liệu khi vừa mở'. [[forum]] Máy quay lia sang chồng thẻ hồ sơ, nhãn '80.000+ hồ sơ'. [[chat]] Chồng bong bóng tin nhắn, nhãn '200.000+ tin nhắn'. [[passport]] Một cuốn hộ chiếu vẽ tay (không chữ thật), nhãn '1.000+ bản ghi số hộ chiếu'. Ba chồng xếp ngang, cao dần.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Không chỉ có thế. [[ticket]]Có những bảng bán vé và đồ ăn, kèm số điện thoại, địa chỉ và thông tin thanh toán. [[contract]]Có hàng chục nghìn hợp đồng, hoá đơn, [[album]]cả album ảnh cá nhân. Tất cả nằm trong những app mà chủ của nó tin là đã chạy đúng.",
+      "visual": "Tiếp các chồng giấy cảnh 03, máy quay lia tiếp sang phải. [[ticket]] Một xấp vé xem phim/vé sự kiện vẽ tay kèm icon điện thoại và thẻ thanh toán (không số thật). [[contract]] Chồng hợp đồng, hoá đơn có con dấu tròn (data-lint-ignore). [[album]] Một cuốn album ảnh mở ra, ảnh chỉ là khung hình trống. Lùi ra: cả dãy chồng giấy dài, Hộp đứng nhỏ xíu bên cạnh.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Cũng nói cho công bằng. [[caveat]]Nhóm nghiên cứu nhấn mạnh đây không phải tỷ lệ rò rỉ đã được xác nhận. [[misuse]]Họ cũng chưa xác định được dữ liệu có bị ai lợi dụng hay không. Nhưng câu hỏi đáng hỏi là: [[why]]vì sao những app chạy ngon lành lại để cửa mở như vậy?",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc. [[caveat]] Chữ động to (V.words) 'Chưa phải tỷ lệ rò rỉ đã xác nhận'. [[misuse]] Dòng nhỏ hơn hiện dưới: 'chưa rõ có bị lợi dụng'. [[why]] Linh vật Hộp bước vào, nghiêng đầu, dấu hỏi lớn bật lên cạnh chữ 'Vì sao cửa lại mở?'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Trước hết, [[vibe]]vibe coding là gì? Là cách làm app bằng cách mô tả mình muốn gì, rồi để AI viết code. [[test]]Bạn kiểm tra bằng cách bấm thử: nút có chạy, trang có hiện đúng không. [[gap]]Nhưng bấm thử chỉ cho biết cửa mở với bạn — nó không nói cửa có khoá với người khác hay không.",
+      "visual": "[[vibe]] Hộp nói vào bong bóng chat 'làm app đặt lịch có đăng nhập', từ bong bóng tuôn ra các dòng code chạy vào một khung app (V.type). [[test]] Con trỏ chuột bấm vài nút, mỗi lần bấm hiện dấu check xanh nhỏ. [[gap]] Máy quay lùi ra: khung app thực ra là cửa một căn hộ trong toà chung cư; cửa mở cho Hộp, nhưng ổ khoá bên ngoài là dấu chấm hỏi.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "chapter": "App gọi thẳng cơ sở dữ liệu",
+      "narration": "Muốn hiểu, hãy xem dữ liệu đi đường nào. Kiểu app truyền thống có [[three]]ba tầng: trình duyệt của người dùng, máy chủ của bạn, rồi mới tới cơ sở dữ liệu. [[guard]]Máy chủ đứng giữa như người bảo vệ: kiểm tra bạn là ai, rồi chỉ lấy đúng phần dữ liệu của bạn.",
+      "visual": "Sơ đồ ngang lớn ba khối: 'Trình duyệt' (icon user) → 'Máy chủ của bạn' (icon cpu) → 'Cơ sở dữ liệu' (icon db). [[three]] Ba khối hiện lần lượt (V.stagger), dây nối vẽ dần (V.draw). [[guard]] Khối giữa đội mũ bảo vệ, một gói tin từ trình duyệt chạy tới bị chặn lại kiểm tra thẻ (icon check), rồi chỉ một tờ giấy đúng tên người dùng được đưa ra.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Nhiều app làm nhanh bỏ bớt tầng giữa. [[direct]]Trình duyệt nói chuyện thẳng với cơ sở dữ liệu, qua dịch vụ như Supabase. [[fast]]Ít code hơn, nhanh hơn, rẻ hơn — rất hợp để AI dựng app trong vài giờ. Nhưng [[noguard]]người bảo vệ ở giữa cũng biến mất theo.",
+      "visual": "Tiếp sơ đồ cảnh 05 (transition 'cut'). [[direct]] Khối 'Máy chủ của bạn' trượt ra khỏi khung, dây nối mới vẽ thẳng từ 'Trình duyệt' tới 'Cơ sở dữ liệu'. [[fast]] Ba chip xanh hiện trên dây: 'ít code', 'nhanh', 'rẻ'. [[noguard]] Chiếc mũ bảo vệ rơi xuống (from: 'drop') nằm lăn lóc dưới đất, dấu hỏi nhỏ 'ai kiểm tra?'.",
+      "transition": "cut",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Để gọi được cơ sở dữ liệu, trang web phải mang theo [[key]]một chìa khoá gọi là publishable key — khoá công khai. Chìa này [[visible]]nằm ngay trong code của trang, ai mở công cụ cho lập trình viên trên trình duyệt cũng thấy. Và [[safe]]tài liệu của Supabase nói rõ: khoá này để lộ cũng không sao.",
+      "visual": "Quay lại ẩn dụ chung cư. [[key]] Một chiếc thẻ từ to vẽ tay hiện giữa khung (from: 'swing'), nhãn 'khoá công khai'. [[visible]] Thẻ từ treo lủng lẳng trên móc ngay ngoài cửa sảnh; bên cạnh là khung code nhỏ với một dòng key được V.mark quét bút dạ. [[safe]] Thẻ trích dẫn: 'Supabase: an toàn để lộ' kèm dấu check xanh. Hộp nhíu mày khó hiểu.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Nghe vô lý, nhưng hãy nghĩ tới một toà chung cư. [[lobby]]Khoá công khai giống thẻ từ vào sảnh: ai cũng được phát một cái. [[doors]]Thứ giữ an toàn là ổ khoá ở cửa từng căn hộ. Tài liệu Supabase viết: [[only]]khoá này chỉ tới được những chỗ mà luật phân quyền cho phép.",
+      "visual": "Toà chung cư mặt cắt chiếm gần hết khung. [[lobby]] Nhiều hình người nhỏ quẹt thẻ, cửa sảnh mở, ai cũng vào được sảnh. [[doors]] Máy quay đẩy lên các tầng: mỗi căn hộ một ổ khoá vàng --acc, nhãn 'ổ khoá từng căn'. [[only]] Một người lạ đi dọc hành lang, thử cửa nào cũng bị khoá chặn (icon x đỏ nhỏ ở mỗi cửa), chỉ cửa của chính họ mở.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "chapter": "Ổ khoá từng dòng",
+      "narration": "Ổ khoá đó có tên là [[rls]]Row Level Security — phân quyền theo từng dòng. [[rows]]Mỗi dòng trong bảng dữ liệu giống một căn hộ. [[rule]]Bạn viết một luật: ai đang gửi yêu cầu, thì chỉ được đọc những dòng mà người đó là chủ.",
+      "visual": "Chung cư biến hình (match) thành một bảng dữ liệu lớn: mỗi tầng/căn thành một dòng có cột 'chủ' và 'nội dung'. [[rls]] Tiêu đề 'Row Level Security' + dòng nhỏ 'phân quyền theo từng dòng'. [[rows]] Mỗi dòng có biểu tượng ổ khoá nhỏ ở đầu dòng. [[rule]] Một tấm thẻ luật trượt vào: 'người hỏi = chủ dòng → được đọc'.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Lấy ví dụ một bảng tin nhắn. Luật viết: [[sender]]chỉ đọc được tin mà mình là người gửi hoặc người nhận. [[an]]Bạn An đăng nhập, cơ sở dữ liệu biết yêu cầu đến từ An. [[filter]]Nó tự lọc, chỉ trả về tin nhắn của An. Bảng có một triệu dòng thì An vẫn chỉ thấy phần của mình.",
+      "visual": "Bảng 'tin nhắn' 6 dòng, cột 'người gửi', 'người nhận', 'nội dung' (tên giả: An, Bình, Chi). [[sender]] Thẻ luật 'gửi hoặc nhận = mình' gắn lên đầu bảng. [[an]] Hình người tên An (thẻ tên) gửi yêu cầu tới bảng, kèm chip 'đây là An'. [[filter]] Các dòng không có tên An mờ đi và khoá lại, chỉ 2 dòng của An sáng lên --acc2 và bay về phía An.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Luật đó viết thế nào? Trong ví dụ của tài liệu Supabase, [[uid]]có một hàm trả về mã của người đang gửi yêu cầu. [[match]]Luật so mã đó với cột chủ của từng dòng: trùng thì cho đọc. [[deny]]Còn khi đã bật phân quyền mà chưa viết luật nào, thì mặc định không ai đọc được gì qua khoá công khai.",
+      "visual": "Cận cảnh một dòng của bảng tin nhắn. [[uid]] Thẻ tên của An phát ra một mã ngắn 'mã người hỏi' (chip --acc3). [[match]] Mã đó trượt tới cột 'chủ' của từng dòng: dòng trùng sáng xanh mở khoá, dòng không trùng giữ ổ khoá đỏ. [[deny]] Chuyển sang bảng thứ hai chưa có thẻ luật nào: mọi dòng đều khoá, nhãn 'bật mà chưa có luật = mặc định cấm'.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Còn nếu quên bật luật thì sao? Tài liệu Supabase viết rất thẳng: [[open]]bảng không bật phân quyền từng dòng thì ai có quyền truy cập cũng đọc và ghi được. Mà khoá công khai thì ai cũng có. [[all]]Thẻ vào sảnh bỗng mở được mọi căn hộ.",
+      "visual": "Quay lại toà chung cư. [[open]] Tất cả ổ khoá trên các cửa căn hộ biến mất (V.hide, to: 'fade'), cửa hé mở; thẻ trích dẫn 'không bật → ai cũng đọc và ghi được'. [[all]] Người lạ quẹt thẻ sảnh, máy quay lùi ra: mọi cửa căn hộ bật mở cùng lúc (V.stagger nhanh), giấy tờ bay ra hành lang; V.shake nhẹ. Hộp ôm đầu.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Và không chỉ là đọc. [[write]]Tài liệu nói rõ cả ghi được. Giả sử một app bán vé quên luật cho bảng đơn hàng: [[edit]]người lạ có thể sửa trạng thái đơn, hoặc [[del]]xoá dữ liệu của người khác. Rò rỉ là một chuyện — dữ liệu bị sửa âm thầm còn khó phát hiện hơn.",
+      "visual": "Chip nhỏ góc trên 'ví dụ giả sử'. Bảng 'đơn hàng' 5 dòng, cột 'trạng thái'. [[write]] Một cây bút chì to lơ lửng cạnh bảng (data-float), nhãn 'ghi được'. [[edit]] Bút sửa ô 'chưa trả' thành 'đã trả' ở một dòng (V.type), ô nháy cam. [[del]] Một dòng khác bị tẩy xoá dần mất. Hộp nhìn bảng, mặt lo lắng.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Trong vụ này, [[root]]bộ phận bảo mật của Lovable trả lời trên diễn đàn Hacker News rằng nguyên nhân gốc là luật phân quyền từng dòng chưa đủ chặt. [[notmagic]]Không phải lỗ hổng bí hiểm hay hacker tài giỏi. [[missing]]Chỉ là thiếu ổ khoá ở cửa.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\">. [[root]] Thẻ trích dẫn lớn: 'Nguyên nhân gốc: phân quyền từng dòng chưa đủ chặt', chữ nhỏ 'bộ phận bảo mật Lovable · Hacker News'. [[notmagic]] Hình hacker đội mũ trùm vẽ tay bị gạch chéo (data-lint-ignore). [[missing]] Một ổ khoá to rơi xuống giữa khung (from: 'drop', V.sfx thud), chữ động 'thiếu ổ khoá'.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "chapter": "Vì sao dễ bỏ sót",
+      "narration": "Vì sao lỗi này dễ lọt? Vì [[works]]thiếu luật, app vẫn chạy hoàn hảo. Bạn đăng nhập, thấy đúng dữ liệu của mình, [[ui]]vì giao diện chỉ hiển thị phần của bạn. Nhưng [[bypass]]giao diện không phải ổ khoá. Người khác có thể bỏ qua giao diện, cầm khoá công khai gọi thẳng vào cơ sở dữ liệu.",
+      "visual": "Chia đôi khung. Trái: màn hình app gọn gàng. [[works]] Dấu check xanh to 'chạy ngon' trên màn hình. [[ui]] Màn hình chỉ hiện 2 dòng của 'bạn', còn các dòng khác nằm ngay phía sau màn hình (vẽ như tấm rèm che). [[bypass]] Phải: người lạ đi vòng ra sau tấm rèm, cầm thẻ từ 'khoá công khai' gọi thẳng vào bảng — tất cả dòng lộ ra. Mũi tên vòng qua bên hông màn hình.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Còn một lý do nữa. [[alone]]Khi tự thử app, thường bạn là người dùng duy nhất. Trong bảng chỉ có dữ liệu của bạn, nên [[same]]có khoá hay không thì bạn cũng thấy y hệt nhau. [[late]]Lỗi chỉ lộ ra khi có người dùng thứ hai — lúc đó dữ liệu thật đã nằm trong bảng.",
+      "visual": "Toà chung cư chỉ có một căn sáng đèn (của bạn). [[alone]] Hộp đứng một mình trong toà nhà vắng. [[same]] Hai khung nhỏ cạnh nhau 'có khoá' và 'không khoá' — nội dung y hệt, dấu bằng to ở giữa. [[late]] Các căn khác lần lượt sáng đèn (V.stagger) có người dọn vào, đúng lúc đó cửa của họ vẫn không khoá; chip cam 'người dùng thứ hai'.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "narration": "Thật ra đây là lỗi kinh điển của web, không riêng gì AI. [[owasp]]OWASP — một tổ chức chuyên về an toàn ứng dụng web — xếp lỗi kiểm soát truy cập ở vị trí số một trong danh sách rủi ro năm 2021. [[server]]Họ khuyên: luật phân quyền chỉ có tác dụng khi nằm ở phía máy chủ hoặc cơ sở dữ liệu — nơi người dùng không sửa được.",
+      "visual": "[[owasp]] Một bục xếp hạng vẽ tay, bậc số 1 cao nhất ghi 'Lỗi kiểm soát truy cập', nhãn nhỏ 'OWASP Top 10 · 2021'. [[server]] Hai cột so sánh: bên trái 'ẩn nút trên giao diện' (icon x, người dùng tự sửa được), bên phải 'luật ở máy chủ / cơ sở dữ liệu' (icon check, ổ khoá nằm sau bức tường).",
+      "author_insight": false
+    },
+    {
+      "id": "20",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Vậy làm app bằng AI, nên kiểm tra gì? [[rule1]]Một: bảng nào chứa dữ liệu người dùng cũng phải bật phân quyền từng dòng, mặc định là cấm. [[rule2]]Hai: tự đóng vai người lạ — mở cửa sổ ẩn danh, hoặc dùng tài khoản thứ hai, thử đọc dữ liệu của tài khoản kia. [[rule3]]Ba: khoá bí mật không bao giờ được nằm trong trình duyệt, vì nó vượt qua mọi luật.",
+      "visual": "Một tờ checklist lớn vẽ tay ghim trên bảng, Hộp cầm bút đánh dấu. [[rule1]] Dòng 1 'bật luật cho mọi bảng · mặc định cấm' + icon ổ khoá, tick xanh. [[rule2]] Dòng 2 'đóng vai người lạ: ẩn danh / tài khoản thứ hai' + icon user nét đứt, tick. [[rule3]] Dòng 3 'khoá bí mật không vào trình duyệt' + icon chìa khoá đỏ bị nhốt trong két, tick. Mỗi dòng V.mark quét bút dạ.",
+      "author_insight": true
+    },
+    {
+      "id": "21",
+      "narration": "Vibe coding rất hợp để làm bản thử, hay công cụ cho riêng mình. [[real]]Nhưng khi app bắt đầu giữ dữ liệu của người khác — email, tin nhắn, giấy tờ — thì [[review]]nên có người hiểu về phân quyền đọc lại trước khi mở cho mọi người. [[check]]Đừng chỉ hỏi: app có chạy không? Hãy hỏi thêm: ai khác đọc được dữ liệu này?",
+      "visual": "Một cái cân hai đĩa. [[real]] Đĩa trái 'bản thử · công cụ cá nhân' nhẹ, nhãn xanh 'cứ làm nhanh'; đĩa phải bỏ vào các icon email, tin nhắn, giấy tờ — cân nghiêng hẳn, nhãn cam 'dữ liệu người khác'. [[review]] Một người đeo kính lúp đứng cạnh đĩa phải, nhãn 'người đọc lại phân quyền'. [[check]] Hai bong bóng câu hỏi: 'chạy không?' (nhỏ, mờ) và 'ai khác đọc được?' (to, --acc).",
+      "author_insight": false
+    },
+    {
+      "id": "22",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[s1]]App làm nhanh thường cho trình duyệt gọi thẳng cơ sở dữ liệu, bằng một khoá công khai. [[s2]]Khoá đó như thẻ vào sảnh — thứ giữ an toàn là luật phân quyền từng dòng. [[s3]]Và app chạy ngon không có nghĩa là app an toàn. [[q]]Bạn đã từng nhờ AI làm app có đăng nhập chưa, và bạn kiểm tra quyền truy cập thế nào? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Lùi ra toàn cảnh toà chung cư, ba thẻ tóm tắt hiện lần lượt. [[s1]] Thẻ 1: trình duyệt → cơ sở dữ liệu, thẻ từ 'khoá công khai'. [[s2]] Thẻ 2: thẻ sảnh + ổ khoá từng căn 'luật từng dòng'. [[s3]] Thẻ 3: 'chạy ngon ≠ an toàn'. [[q]] Ba thẻ dồn lên trên, Hộp chỉ tay vào ô 'Bình luận: bạn kiểm tra quyền truy cập thế nào?'.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Chìa khoá để lộ mà vẫn an toàn? Thẻ sảnh và ổ khoá từng căn",
+      "hook": "Lộ chìa khoá mà *vẫn an toàn*?",
+      "hook_kicker": "app làm bằng AI",
+      "hook_narration": "App của bạn để lộ chìa khoá cơ sở dữ liệu cho cả thế giới. Vậy mà vẫn có thể an toàn. Vì sao?",
+      "scenes": [
+        "09",
+        "10",
+        "14"
+      ],
+      "description": "Khoá công khai của Supabase để lộ cũng không sao — thứ giữ an toàn là luật phân quyền từng dòng. Quên bật luật thì thẻ vào sảnh mở được mọi căn hộ."
+    },
+    {
+      "id": "b",
+      "title": "App chạy ngon chưa chắc an toàn: 3 việc cần kiểm tra",
+      "hook": "Chạy ngon *chưa chắc* an toàn",
+      "hook_kicker": "vibe coding",
+      "hook_narration": "App bạn nhờ AI làm chạy ngon lành. Nhưng người lạ có đọc được dữ liệu không?",
+      "scenes": [
+        "17",
+        "20"
+      ],
+      "description": "Giao diện chỉ hiện dữ liệu của bạn không có nghĩa là người khác không đọc được. Ba việc nên kiểm tra trước khi mở app cho người dùng."
+    }
+  ]
+}
