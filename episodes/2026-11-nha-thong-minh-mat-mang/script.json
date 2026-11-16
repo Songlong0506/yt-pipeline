@@ -1,0 +1,215 @@
+{
+  "slug": "2026-11-nha-thong-minh-mat-mang",
+  "status": "draft",
+  "channel": "default",
+  "style": "so-tay",
+  "title": "Mất mạng là đèn 'đơ': nhà thông minh phụ thuộc cloud thế nào?",
+  "title_alternatives": [
+    "Vì sao rớt Internet là nhà thông minh thành nhà 'ngốc'?",
+    "Bật đèn cách 3 mét mà lệnh bay vòng qua máy chủ của hãng"
+  ],
+  "description": "Rớt Internet là công tắc, cảm biến thông minh trong nhà bỗng vô dụng — còn hãng đóng cửa thì thiết bị chết hẳn. Video vẽ ra hai đường đi của một cú bấm: vòng qua máy chủ của hãng, hoặc đi thẳng trong nhà; vì sao đường vòng dễ hỏng; và những cách làm cho nhà vẫn chạy khi mất mạng (điều khiển cục bộ, MQTT, Zigbee, Matter) cùng đánh đổi của chúng.",
+  "tags": [
+    "nhà thông minh",
+    "smart home",
+    "IoT",
+    "Matter",
+    "Zigbee",
+    "MQTT",
+    "Home Assistant",
+    "điều khiển cục bộ",
+    "cloud",
+    "thiết bị thông minh"
+  ],
+  "audience_question": "Vì sao rớt Internet hay hãng đóng cửa là công tắc, cảm biến thông minh trong nhà bỗng vô dụng?",
+  "thumbnail": {
+    "title": "MẤT MẠNG",
+    "highlight": "đèn cũng tắt?",
+    "kicker": "nhà thông minh phụ thuộc cloud",
+    "icon": "warning"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "3 MÉT",
+      "highlight": "bay vòng trái đất",
+      "kicker": "một cú bấm đi đường nào?",
+      "icon": "rocket"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Do Code That Matters — Home automation overnight success (10/2026)",
+      "url": "https://docodethatmatters.com/home-automation-overnight-success/"
+    },
+    {
+      "title": "Hacker News — Smart home devices should work without the internet (1203 điểm, 444 bình luận)",
+      "url": "https://news.ycombinator.com/item?id=50441707"
+    },
+    {
+      "title": "Home Assistant — Perfect Home Automation (19/1/2016)",
+      "url": "https://www.home-assistant.io/blog/2016/01/19/perfect-home-automation/"
+    },
+    {
+      "title": "Connectivity Standards Alliance — Matter FAQ",
+      "url": "https://csa-iot.org/all-solutions/matter/matter-faq/"
+    },
+    {
+      "title": "MQTT.org — MQTT: The Standard for IoT Messaging",
+      "url": "https://mqtt.org/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Một buổi tối, [[down]]Internet nhà bạn bị đứt, dù Wi-Fi vẫn phát bình thường. [[tap]]Bạn mở app, bấm bật đèn phòng khách. [[nothing]]Không có gì xảy ra. Cái đèn ở ngay trên đầu, cách bạn chưa tới ba mét. Vì sao một chiếc đèn trong nhà lại cần Internet?",
+      "visual": "Ẩn dụ chủ đạo của tập: HAI ĐƯỜNG ĐI CỦA MỘT CÚ BẤM — đường vòng bay qua máy chủ của hãng ở bên kia quả địa cầu, và đường ngắn đi thẳng trong nhà. Mở đầu: phòng khách vẽ tay buổi tối, Hộp ngồi sofa cầm điện thoại. [[down]] Router trên kệ: đèn Wi-Fi vẫn sáng, nhưng biểu tượng Internet chuyển đỏ với dấu x. [[tap]] Ngón tay bấm nút 'Bật đèn' trên app. [[nothing]] Máy quay đẩy lên chiếc đèn trần ngay trên đầu Hộp — vẫn tắt; thước đo vẽ tay 'chưa tới 3 mét' giữa điện thoại và đèn; Hộp nhíu mày, dấu hỏi.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Bạn không phải người duy nhất bực mình. Ngày mười tháng mười một, [[hn]]một bài viết có tựa đề thiết bị nhà thông minh nên chạy được khi không có Internet [[score]]lên top diễn đàn Hacker News, với hơn một nghìn hai trăm điểm và hơn bốn trăm bình luận. [[stories]]Rất nhiều người kể chuyện thiết bị của mình chết theo máy chủ của hãng.",
+      "visual": "[[hn]] Một tờ báo vẽ tay với dòng tít 'Thiết bị nhà thông minh nên chạy được khi không có Internet' (chữ Việt, không logo). [[score]] Hai bộ đếm: '1203 điểm', '444 bình luận' (V.count). [[stories]] Hàng loạt bong bóng bình luận nhỏ bay lên quanh tờ báo, mỗi bong bóng có một icon thiết bị (nhiệt kế, cảm biến, đèn) kèm dấu x đỏ.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Một cú bấm đi đường nào",
+      "narration": "Hãy lần theo cú bấm đó. Với nhiều thiết bị, [[phone]]lệnh từ điện thoại đi ra Internet, [[cloud]]bay tới máy chủ của hãng — có khi ở tận nước ngoài. [[back]]Máy chủ xử lý, rồi gửi lệnh ngược về Internet, về router nhà bạn, [[lamp]]và cuối cùng mới tới cái đèn. Một vòng rất xa cho ba mét.",
+      "visual": "Một quả địa cầu vẽ tay to chiếm nửa khung, ngôi nhà nhỏ ở Việt Nam, một toà máy chủ ở phía bên kia địa cầu. [[phone]] Một chấm sáng rời điện thoại, đi ra router rồi lên dây Internet. [[cloud]] Chấm sáng bay theo đường cong vòng qua địa cầu tới toà 'máy chủ của hãng' (V.along). [[back]] Chấm sáng bay ngược trở về ngôi nhà. [[lamp]] Chấm sáng chạm vào đèn, đèn bật; thước đo 'đường đi' rất dài cạnh thước '3 mét' bé xíu.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Đường vòng này có [[links]]rất nhiều mắt xích: Wi-Fi nhà bạn, đường Internet, máy chủ của hãng, rồi chiều về. [[break]]Chỉ cần một mắt xích đứt, lệnh không tới nơi. Đứt Internet nhà bạn là một chuyện. [[outage]]Máy chủ của hãng gặp sự cố ở bên kia địa cầu, cũng đủ làm đèn nhà bạn không bật được.",
+      "visual": "Đường vòng cảnh 03 vẽ thành một sợi xích với các mắt: 'Wi-Fi', 'Internet', 'máy chủ hãng', 'Internet', 'router', 'đèn'. [[links]] Các mắt xích sáng lần lượt (V.stagger). [[break]] Mắt 'Internet' đứt đôi (V.shake), chấm sáng dừng lại giữa đường. [[outage]] Nối lại mắt đó, rồi mắt 'máy chủ hãng' bốc khói, đổi màu xám; đèn trong nhà vẫn tắt; Hộp vò đầu.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Giờ xem đường ngắn. [[local]]Lệnh từ điện thoại đi qua Wi-Fi, tới một bộ điều khiển đặt ngay trong nhà, [[lamp]]rồi tới cái đèn. Tất cả nằm gọn trong bốn bức tường. [[cut]]Internet đứt cũng không sao, vì cú bấm chưa bao giờ cần ra khỏi nhà.",
+      "visual": "Thu nhỏ địa cầu ra góc, phóng to mặt cắt ngôi nhà. [[local]] Chấm sáng đi từ điện thoại tới một chiếc hộp nhỏ trên kệ nhãn 'bộ điều khiển trong nhà' (đường ngắn, nét liền --acc2). [[lamp]] Từ bộ điều khiển tới đèn, đèn bật ngay. [[cut]] Sợi dây Internet ngoài nhà bị cắt (icon cut), nhưng đường ngắn trong nhà vẫn sáng xanh; check lớn 'không cần ra khỏi nhà'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Vậy sao nhiều hãng vẫn chọn đường vòng? Vì nó cũng có lợi thật: [[remote]]bạn điều khiển được từ bất cứ đâu bằng app của hãng, [[easy]]cài đặt chỉ cần quét mã là xong, không cần thêm bộ điều khiển nào trong nhà. Đường vòng không sai. [[risk]]Vấn đề là khi mọi chức năng, kể cả bật đèn, đều phải đi vòng.",
+      "visual": "Một cái cân hai đĩa. [[remote]] Đĩa trái: Hộp đang ở văn phòng xa bấm app, đèn nhà bật, nhãn xanh 'điều khiển từ xa'. [[easy]] Thêm vào đĩa trái icon mã QR với nhãn 'cài đặt nhanh'. [[risk]] Đĩa phải: một chiếc công tắc đèn đơn giản bị trói bằng sợi dây dài nối tận máy chủ bên kia địa cầu, nhãn cam 'mọi thứ đều đi vòng'.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "chapter": "Khi máy chủ của hãng tắt",
+      "narration": "Rớt mạng thì vài giờ là có lại. [[forever]]Nhưng nếu hãng ngừng dịch vụ, máy chủ tắt mãi mãi. Tác giả bài viết kể về [[thermo]]một chiếc nhiệt kế nướng thịt chỉ chạy được qua app — và nó ngừng hoạt động khi công ty đóng cửa. Và một câu rất đắt trong bài: [[outlive]]phần cứng sống lâu hơn cả công ty.",
+      "visual": "[[forever]] Toà 'máy chủ của hãng' bên kia địa cầu tắt đèn từng tầng, treo biển 'ngừng dịch vụ'. [[thermo]] Một chiếc nhiệt kế nướng thịt vẽ tay cắm trong miếng thịt, màn hình app trên điện thoại chuyển xám 'không kết nối được'. [[outlive]] Chữ động to (V.words) 'Phần cứng sống lâu hơn công ty', chiếc nhiệt kế vẫn nguyên vẹn bên cạnh toà nhà đã đổ.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Trên Hacker News, bình luận được ủng hộ nhiều nhất kể [[sensor]]về một cảm biến nước cứ hai mươi bốn giờ lại gọi về máy chủ của hãng. [[closed]]Khi dịch vụ đóng cửa, thiết bị cứ thế rớt khỏi mạng. [[hack]]Chủ nhân phải lắp thêm một mạch nhỏ, tự ngắt điện cho nó mỗi hai mươi ba giờ, để nó khởi động lại trước khi kịp hỏng.",
+      "visual": "[[sensor]] Một cảm biến nước vẽ tay đặt dưới bồn rửa, cứ mỗi vòng đồng hồ 24 giờ lại phát một bong bóng 'alo, máy chủ?' bay lên. [[closed]] Toà máy chủ tắt; bong bóng không ai trả lời; cảm biến rớt khỏi mạng (biểu tượng Wi-Fi gạch chéo). [[hack]] Một bo mạch nhỏ xíu kèm đồng hồ hẹn giờ '23 giờ' gắn vào dây nguồn USB, cứ đến giờ lại ngắt rồi cắm lại (V.p); Hộp nhìn mà phì cười.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Không chỉ đồ nhỏ. Tác giả liệt kê [[fridge]]một chiếc tủ lạnh không chỉnh được nhiệt độ vì lỗi app, [[grill]]bộ điều khiển bếp nướng phải có Wi-Fi mới hiện được nhiệt độ, và [[tv]]một chiếc TV thông minh không đổi được cổng vào nếu không có Internet. Toàn những việc trước đây chỉ cần một cái nút.",
+      "visual": "Một căn bếp vẽ tay. [[fridge]] Tủ lạnh có màn hình nhỏ báo 'lỗi app', nút chỉnh nhiệt độ bị khoá. [[grill]] Bếp nướng ngoài hiên, bộ điều khiển hiện '— —' với biểu tượng Wi-Fi nháy. [[tv]] Máy quay lia sang phòng khách: TV báo 'cần kết nối Internet' khi Hộp bấm nút đổi cổng vào. Mỗi thiết bị có một nút vật lý cũ bị mờ đi bên cạnh, nhãn 'trước đây: một cái nút'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Có khi hãng vẫn còn, nhưng đổi cách làm. Tác giả kể [[nest]]bộ điều nhiệt của mình ngừng nói chuyện được với hệ thống trong nhà, sau khi hãng đổi giao diện lập trình quanh thời điểm được mua lại. [[community]]Giờ có một bản phần mềm do cộng đồng viết, giúp các đời máy đầu tiên chạy tiếp. [[lesson]]Thiết bị trong nhà bạn, nhưng luật chơi nằm ở hãng.",
+      "visual": "[[nest]] Một bộ điều nhiệt tròn vẽ tay trên tường (không logo); sợi dây nối nó với bộ điều khiển trong nhà bị đứt, phía trên là toà máy chủ hãng đổi biển 'giao diện mới'. [[community]] Nhiều bàn tay nhỏ (cộng đồng) cùng lắp một con chip mới vào bộ điều nhiệt, nó sáng lại, nhãn 'phần mềm cộng đồng · đời máy đầu'. [[lesson]] Chữ động 'Thiết bị của bạn — luật chơi của hãng', Hộp nhún vai.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Có khi thiết bị chạy trong nhà, mà một phần vẫn đi vòng. Một người trên Hacker News kể: [[leak]]cảm biến rò nước của họ hoạt động cục bộ, [[alert]]nhưng thông báo gửi về điện thoại vẫn phải đi qua máy chủ của hãng. [[silent]]Nếu dịch vụ đó tắt, cảm biến vẫn phát hiện nước — chỉ là không còn ai nhận được tin báo.",
+      "visual": "Mặt cắt ngôi nhà. [[leak]] Cảm biến rò nước dưới máy giặt bật đèn đỏ, có giọt nước; đường ngắn trong nhà tới bộ điều khiển sáng xanh. [[alert]] Từ bộ điều khiển, đường thông báo lại bay vòng qua địa cầu tới máy chủ hãng rồi mới tới điện thoại của Hộp đang ở ngoài phố. [[silent]] Máy chủ hãng tắt: đường thông báo đứt giữa chừng, điện thoại im lặng, cảm biến trong nhà vẫn nháy đỏ một mình.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "chapter": "Làm sao để nhà vẫn chạy",
+      "narration": "Từ năm 2016, dự án mã nguồn mở Home Assistant đã viết ra vài nguyên tắc. [[home]]Hệ thống nên chạy ở nhà, không phải trên mây. Khi mất kết nối, [[keep]]ngôi nhà vẫn phải tiếp tục hoạt động. [[ext]]Đám mây nên được coi là phần mở rộng của nhà thông minh, chứ không phải thứ điều hành nó.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc. [[home]] Chữ động to (V.words) 'Chạy ở nhà, không phải trên mây'. [[keep]] Một ngôi nhà nhỏ vẽ tay với đèn vẫn sáng dù sợi dây Internet bị cắt. [[ext]] Một đám mây nhỏ gắn bên hông ngôi nhà như một phụ kiện, nhãn 'mây = phần mở rộng'; thẻ nhỏ 'Home Assistant · 2016'.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Hai nguyên tắc khác rất đời thường. [[switch]]Đèn phải bật được bằng công tắc ở cửa phòng, chứ không chỉ bằng app. Và [[fallback]]khi phần thông minh trục trặc, thiết bị nên quay về đúng trải nghiệm trước khi có nhà thông minh. Tác giả bài viết tháng mười cũng nói tương tự: [[nevertake]]đừng bao giờ lấy đi cách điều khiển thông thường của thiết bị.",
+      "visual": "[[switch]] Một công tắc tường vẽ tay to cạnh cửa phòng, Hộp bấm, đèn bật — check xanh 'luôn có công tắc'. [[fallback]] Chiếc đèn thông minh 'tuột' lớp vỏ thông minh (icon sparkle rơi ra) và trở thành một chiếc đèn thường vẫn bật được bằng công tắc. [[nevertake]] Một bàn tay định gỡ chiếc công tắc khỏi tường thì bị chặn bởi biển 'đừng lấy đi nút bấm'.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Về kỹ thuật, người tự làm nhà thông minh hay dùng MQTT. Đó là [[mqtt]]một giao thức nhắn tin cực nhẹ cho thiết bị IoT, theo kiểu đăng và nhận tin. [[pub]]Thiết bị chỉ cần gửi tin vào một hộp thư chung đặt trong nhà, [[sub]]không cần biết ai sẽ đọc. Tác giả bài viết dùng chính nó làm xương sống cho cả ngôi nhà.",
+      "visual": "Mặt cắt ngôi nhà, giữa nhà là một hộp thư chung vẽ tay to nhãn 'MQTT · hộp thư trong nhà'. [[mqtt]] Thẻ nhỏ 'MQTT: nhắn tin cực nhẹ cho IoT'. [[pub]] Cảm biến nhiệt độ, cảm biến cửa, cảm biến nước lần lượt thả phong bì nhỏ vào hộp thư (V.stagger). [[sub]] Đèn, quạt, điện thoại cùng thò tay lấy những phong bì mình quan tâm; không có đường nào đi ra ngoài nhà.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Một số người chọn [[zigbee]]các chuẩn không dây như Zigbee hay Z-Wave, vì chúng không cần đám mây. Có người còn [[firmware]]cài phần mềm tự do lên ổ cắm, công tắc thông minh, để thiết bị trả lời ngay trong nhà mà không gọi về hãng. [[effort]]Đổi lại, bạn phải tự cài đặt và tự lo nhiều hơn.",
+      "visual": "[[zigbee]] Các thiết bị nhỏ (bóng đèn, cảm biến) nối với nhau bằng những sóng vẽ tay ngắn trong nhà, nhãn 'Zigbee · Z-Wave: không cần mây'. [[firmware]] Một chiếc ổ cắm thông minh được mở nắp, một con chip mới được thay vào (from: 'drop'), nhãn 'phần mềm tự do'; đường gọi về hãng bị gạch bỏ (data-lint-ignore). [[effort]] Hộp ngồi giữa đống dây và tờ hướng dẫn, mồ hôi, nhãn cam 'tự lo nhiều hơn'.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Còn có Matter, một chuẩn chung được nhiều hệ sinh thái nhà thông minh lớn hỗ trợ. Theo tổ chức đứng sau chuẩn này, [[local]]thêm Matter giúp thiết bị dùng kết nối cục bộ, để tin cậy hơn và phản hồi nhanh hơn. [[nets]]Nó chạy trên Wi-Fi, mạng dây, hoặc Thread. Nhưng họ cũng nói rõ: [[remote]]muốn điều khiển từ xa, vẫn cần một bộ điều khiển trong nhà có kết nối Internet.",
+      "visual": "[[local]] Một tấm nhãn 'Matter' (chỉ chữ) dán lên các thiết bị trong nhà; đường lệnh ngắn trong nhà sáng --acc2, nhãn 'cục bộ · tin cậy · nhanh'. [[nets]] Ba sợi đường đi bên dưới: 'Wi-Fi', 'mạng dây', 'Thread'. [[remote]] Hộp ở ngoài phố cầm điện thoại; đường lệnh từ xa phải đi qua một bộ điều khiển trong nhà có dây Internet, nhãn 'điều khiển từ xa vẫn cần cửa ra'.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Và chuẩn mới cũng có chuyện của nó. [[thread]]Trên Hacker News, nhiều người phàn nàn thiết bị Thread cần thêm một bộ định tuyến riêng, [[rejoin]]và có lúc mất điện xong thì không tự kết nối lại. [[nomagic]]Không có giải pháp nào hoàn hảo — chỉ có đánh đổi phù hợp với nhà mình.",
+      "visual": "[[thread]] Một mạng lưới Thread vẽ tay giữa các thiết bị, ở rìa có một hộp nhỏ nhãn 'bộ định tuyến Thread' với dấu cộng 'cần thêm'. [[rejoin]] Đèn cả nhà tắt (mất điện), rồi bật lại; hai thiết bị đứng một mình, đường nối không mọc lại, dấu hỏi trên đầu. [[nomagic]] Một cái cân thăng bằng ở giữa, nhãn 'đánh đổi'.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Trước khi mua một thiết bị thông minh, hãy hỏi ba câu. [[q1]]Một: rút Internet ra, nút bấm và công tắc trên thiết bị còn dùng được không? [[q2]]Hai: nó có điều khiển được ngay trong mạng nhà không, hay mọi lệnh đều đi vòng? [[q3]]Ba: nếu hãng ngừng dịch vụ, nó còn làm được gì? Một mẹo đơn giản: [[unplug]]thử rút dây Internet của router một buổi tối, xem trong nhà cái gì còn chạy.",
+      "visual": "Một tờ checklist vẽ tay ghim cạnh cửa, Hộp cầm bút. [[q1]] Dòng 1: icon thiết bị + phích cắm Internet rút ra + nút vật lý, tick. [[q2]] Dòng 2: hai mũi tên 'đường ngắn' vs 'đường vòng', tick vào đường ngắn. [[q3]] Dòng 3: toà máy chủ treo biển 'ngừng dịch vụ', thiết bị vẫn sáng, tick. [[unplug]] Hộp rút sợi dây Internet khỏi router; máy quay lùi ra: vài thiết bị trong nhà vẫn sáng, vài cái tắt ngúm — một tờ giấy ghi lại 'cái gì còn chạy'.",
+      "author_insight": true
+    },
+    {
+      "id": "19",
+      "narration": "Cũng không phải thứ gì cũng cần chạy cục bộ. [[deco]]Một dải đèn trang trí đi vòng qua máy chủ của hãng thì cũng chẳng sao. Nhưng với [[lock]]khoá cửa, cảm biến rò nước hay báo cháy — những thứ bạn cần nhất đúng lúc trục trặc — [[care]]thì đáng để chọn loại vẫn làm được việc chính khi mất mạng.",
+      "visual": "Một cái cân mức độ quan trọng. [[deco]] Đĩa nhẹ: dải đèn trang trí nhấp nháy màu, nhãn xanh 'đi vòng cũng được'. [[lock]] Đĩa nặng: khoá cửa, cảm biến rò nước, cảm biến khói lần lượt đặt vào (from: 'drop'), cân nghiêng hẳn. [[care]] Trên đĩa nặng mọc huy hiệu 'vẫn chạy khi mất mạng'; Hộp gật gù.",
+      "author_insight": false
+    },
+    {
+      "id": "20",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[s1]]Với nhiều thiết bị, cú bấm bật đèn đi vòng qua máy chủ của hãng — đứt một mắt xích là đèn đơ. [[s2]]Hãng ngừng dịch vụ thì thiết bị có thể chết hẳn, dù phần cứng còn tốt. [[s3]]Điều khiển cục bộ, giữ công tắc vật lý, và coi đám mây là phần mở rộng sẽ giúp nhà vẫn chạy khi mất mạng. [[q]]Thiết bị thông minh nào trong nhà bạn từng đơ khi rớt mạng? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Lùi ra toàn cảnh quả địa cầu và ngôi nhà. [[s1]] Thẻ 1: sợi xích đường vòng có mắt đứt. [[s2]] Thẻ 2: toà máy chủ tắt + thiết bị nguyên vẹn. [[s3]] Thẻ 3: ngôi nhà với đường ngắn xanh + công tắc + đám mây phụ kiện. [[q]] Ba thẻ dồn lên trên, Hộp chỉ vào ô 'Bình luận: thiết bị nào nhà bạn từng đơ?'.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Bật đèn cách 3 mét mà lệnh bay vòng qua máy chủ của hãng",
+      "hook": "Đèn cách 3 mét, lệnh đi *vòng trái đất*",
+      "hook_kicker": "nhà thông minh",
+      "hook_narration": "Bạn bấm app bật cái đèn ngay trên đầu. Lệnh đó có thể đã bay một vòng rất xa.",
+      "scenes": [
+        "03",
+        "05"
+      ],
+      "description": "Với nhiều thiết bị, lệnh bật đèn đi ra Internet, tới máy chủ của hãng rồi mới quay về. Đứt một mắt xích là đèn đơ — còn đường ngắn trong nhà thì không cần Internet."
+    },
+    {
+      "id": "b",
+      "title": "Hãng đóng cửa, thiết bị chết theo: phần cứng sống lâu hơn công ty",
+      "hook": "Phần cứng sống lâu hơn *công ty*",
+      "hook_kicker": "thiết bị phụ thuộc cloud",
+      "hook_narration": "Hãng đóng cửa, máy chủ tắt — và thiết bị trong nhà bạn cũng tắt theo.",
+      "scenes": [
+        "07",
+        "08"
+      ],
+      "description": "Thiết bị chỉ chạy qua app và máy chủ của hãng có thể ngừng hoạt động khi hãng ngừng dịch vụ, dù phần cứng vẫn còn tốt."
+    }
+  ]
+}
