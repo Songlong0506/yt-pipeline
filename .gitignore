@@ -1,5 +1,8 @@
-# các tập video — chỉ giữ cục bộ, không đưa lên git
-episodes/
+# các tập video — kịch bản, ghi chú, cảnh được lưu trên git (để viết nháp trên cloud rồi pull về);
+# file nặng/tạm (giọng đọc, build, video) chỉ giữ cục bộ
+episodes/*/voice/
+episodes/*/build/
+episodes/*/output/
 
 # bí mật
 .env
