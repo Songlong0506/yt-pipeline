@@ -1,0 +1,227 @@
+{
+  "slug": "2026-11-api-la-gi-api-key",
+  "status": "draft",
+  "channel": "default",
+  "style": "so-tay",
+  "title": "API là gì? Ví dụ dễ hiểu — và vì sao API key phải giữ kín",
+  "title_alternatives": [
+    "API là gì, API key là gì? Giải thích bằng một ổ cắm điện",
+    "Gọi API là làm gì — và lộ API key thì ai trả tiền?"
+  ],
+  "description": "Người ta nói 'gọi API', 'lấy API key' — API là cái gì, và vì sao lộ key lại nguy hiểm? Video giải thích API bằng hình ảnh ổ cắm điện, một lần gọi API trông ra sao, và vì sao API key giống công tơ điện đứng tên bạn: lộ ra là người khác dùng, bạn trả tiền.",
+  "tags": [
+    "API là gì",
+    "API key là gì",
+    "API",
+    "web API",
+    "HTTP",
+    "lập trình",
+    "lập trình web",
+    "bảo mật",
+    "GitHub",
+    "lập trình cơ bản"
+  ],
+  "audience_question": "Người ta nói 'gọi API', 'lấy API key' — API là cái gì, và lộ cái key thì sao?",
+  "thumbnail": {
+    "title": "API",
+    "highlight": "là cái ổ cắm",
+    "kicker": "còn API key là công tơ",
+    "icon": "bolt"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "LỘ KEY",
+      "highlight": "ai trả tiền?",
+      "kicker": "API key là gì",
+      "icon": "warning"
+    }
+  ],
+  "sources": [
+    {
+      "title": "MDN — Introduction to web APIs",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Client-side_APIs/Introduction"
+    },
+    {
+      "title": "MDN — An overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+    },
+    {
+      "title": "Google Cloud — Use API keys to access APIs",
+      "url": "https://docs.cloud.google.com/docs/authentication/api-keys-use"
+    },
+    {
+      "title": "Google Cloud — Best practices for managing API keys",
+      "url": "https://docs.cloud.google.com/docs/authentication/api-keys-best-practices"
+    },
+    {
+      "title": "GitHub Docs — About secret scanning",
+      "url": "https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning"
+    },
+    {
+      "title": "Supabase Docs — API keys",
+      "url": "https://supabase.com/docs/guides/api/api-keys"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Học lập trình hay dùng công cụ AI, bạn sẽ nghe mãi hai cụm từ: [[call]]gọi API, và [[key]]lấy API key. Kèm theo là một lời dặn: [[secret]]đừng bao giờ để lộ key. Vậy API là cái gì, và lộ cái key thì chuyện gì xảy ra?",
+      "visual": "Ẩn dụ chủ đạo của tập: Ổ CẮM ĐIỆN trên tường (API) và CÔNG TƠ ĐIỆN đứng tên nhà bạn (API key). Mở đầu: Hộp ngồi trước laptop. [[call]] Bong bóng chữ to 'gọi API' bật lên (from: 'pop'). [[key]] Bong bóng thứ hai 'lấy API key', kèm một chiếc chìa khoá vẽ tay. [[secret]] Một ngón tay đặt lên môi 'suỵt', chip cam 'đừng để lộ'. Hộp nghiêng đầu, dấu hỏi.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Bắt đầu bằng một ví dụ quen thuộc. Giả sử bạn mở một app thời tiết. [[temp]]App hiện nhiệt độ Hà Nội ngay lập tức. Nhưng [[nosensor]]điện thoại của bạn đâu có đo nhiệt độ ngoài trời. [[ask]]App đã hỏi một dịch vụ thời tiết ở đâu đó — và cách nó hỏi chính là qua API.",
+      "visual": "Chip nhỏ 'ví dụ giả sử'. [[temp]] Điện thoại vẽ tay hiện app thời tiết với một con số nhiệt độ tượng trưng và icon mặt trời. [[nosensor]] Máy quay đẩy cận vào điện thoại: không có nhiệt kế nào, dấu x nhỏ. [[ask]] Một đường nét đứt từ điện thoại vươn ra một toà nhà xa có biển 'dịch vụ thời tiết' (icon cpu), giữa đường có nhãn 'API'.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "API là gì",
+      "narration": "Theo MDN, trang tài liệu web nổi tiếng của Mozilla, [[def]]API là những cấu trúc giúp lập trình viên làm ra chức năng phức tạp một cách dễ hơn. [[hide]]Nó giấu phần code rắc rối đi, [[simple]]và đưa cho bạn một cách gọi đơn giản để dùng thay.",
+      "visual": "[[def]] Thẻ trích dẫn kiểu sổ tay 'MDN: API giúp làm chức năng phức tạp dễ hơn'. [[hide]] Một khối máy móc lớn đầy bánh răng và dây nhợ được một tấm vỏ hộp úp lên che lại (from: 'drop'). [[simple]] Trên vỏ hộp chỉ còn một nút bấm to duy nhất, Hộp bấm nút, đèn xanh sáng.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "MDN dùng một hình ảnh rất đời thường. [[plug]]Muốn dùng một thiết bị điện, bạn cắm nó vào ổ cắm là chạy. [[wire]]Bạn không tự đấu dây thẳng vào lưới điện — vừa phiền, vừa nguy hiểm, nhất là khi bạn không phải thợ điện.",
+      "visual": "Bức tường vẽ tay có một ổ cắm điện lớn ở giữa. [[plug]] Một chiếc quạt vẽ tay cắm phích vào ổ, cánh quạt quay (V.p theo t). [[wire]] Bên cạnh, một bóng người cầm kìm cố đấu dây vào cột điện, tia lửa nhỏ, dấu x đỏ; nhãn 'phiền · nguy hiểm'.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "API chính là cái ổ cắm. [[behind]]Phía sau bức tường là cả một hệ thống phức tạp — nhà máy điện, dây cáp, trạm biến áp. [[standard]]Nhưng bạn chỉ cần biết một điều: cắm đúng chuẩn thì có điện. Với phần mềm cũng vậy: [[rules]]cứ gọi đúng cách mà API quy định, là nhận được kết quả.",
+      "visual": "Mặt cắt bức tường: phía sau ổ cắm lộ ra nhà máy điện, dây cáp, trạm biến áp thu nhỏ. [[behind]] Máy quay lia vào phía sau tường, các bộ phận sáng lần lượt. [[standard]] Máy quay lùi ra mặt tường: chỉ thấy ổ cắm, nhãn 'chuẩn chung'. [[rules]] Ổ cắm hoá thành khung nhỏ có chữ 'API', một phích cắm có chữ 'yêu cầu đúng cách' cắm vào, tia sáng 'kết quả' chạy ra.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "chapter": "Một lần gọi API",
+      "narration": "Trên web, phần lớn API được gọi qua HTTP — cách trình duyệt và máy chủ nói chuyện với nhau. [[req]]Bên gọi gửi đi một yêu cầu. Yêu cầu có [[method]]một phương thức, thường là một động từ: GET để lấy dữ liệu, POST để gửi dữ liệu lên. [[path]]Kèm theo là đường dẫn tới thứ mình cần.",
+      "visual": "Sơ đồ ngang: 'App của bạn' (icon user) bên trái, 'Máy chủ' (icon cpu) bên phải. [[req]] Một phong bì 'yêu cầu' bay từ trái sang phải (V.along). [[method]] Phong bì phóng to: dòng đầu có nhãn 'GET = lấy' và 'POST = gửi lên', hai chip màu khác nhau. [[path]] Dòng thứ hai là đường dẫn '/thoi-tiet?thanh-pho=hanoi' được V.mark quét.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Máy chủ nhận yêu cầu, xử lý, rồi gửi lại [[resp]]một câu trả lời. Câu trả lời có [[code]]một mã trạng thái, cho biết yêu cầu thành công hay không. Ví dụ hai trăm nghĩa là ổn. [[data]]Phía sau là dữ liệu: ở đây là nhiệt độ Hà Nội, viết theo dạng mà máy đọc được ngay.",
+      "visual": "Tiếp sơ đồ cảnh 06. [[resp]] Một phong bì 'trả lời' bay ngược từ máy chủ về app. [[code]] Phong bì mở ra, dòng đầu '200 OK' kèm check xanh, nhãn 'mã trạng thái'. [[data]] Bên dưới là khối dữ liệu dạng ngoặc nhọn { \"nhiet_do\": … } (con số tượng trưng), app thời tiết nhận lấy và hiện nhiệt độ.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Còn nếu gọi sai thì sao? [[err]]Máy chủ vẫn trả lời, nhưng với một mã trạng thái khác, kèm lời giải thích ngắn. [[why]]Mã đó cho biết lỗi nằm ở đâu: gọi sai đường dẫn, thiếu thông tin, hay không có quyền. [[read]]Vì vậy khi gọi API bị lỗi, việc đầu tiên là đọc mã trạng thái.",
+      "visual": "Tiếp sơ đồ cảnh 06–07. [[err]] Một phong bì yêu cầu bị nhàu (gọi sai) bay sang, phong bì trả lời quay về có dòng đầu màu cam 'mã lỗi + lời giải thích'. [[why]] Ba chip lần lượt hiện dưới phong bì: 'sai đường dẫn', 'thiếu thông tin', 'không có quyền'. [[read]] Kính lúp soi vào dòng mã trạng thái, Hộp gật đầu.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Vậy ai cho bạn biết phải gửi yêu cầu thế nào? Đó là [[docs]]tài liệu API — giống thực đơn của một quán ăn. [[menu]]Nó liệt kê có những món gì, gọi món ra sao, và sẽ nhận về cái gì. [[yours]]Bạn không cần vào bếp. Chỉ cần đọc thực đơn, rồi gọi đúng món.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc. [[docs]] Chữ động to (V.words) 'Tài liệu API = thực đơn'. [[menu]] Một tờ thực đơn vẽ tay mở ra với ba dòng: 'GET /thoi-tiet', 'GET /du-bao', 'POST /bao-cao', mỗi dòng có mũi tên nhỏ 'nhận về: …'. [[yours]] Cánh cửa bếp đóng kín phía sau, Hộp ngồi ở bàn, chỉ tay vào một dòng thực đơn.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Một ứng dụng thường dùng rất nhiều API cùng lúc. [[many]]App giao đồ ăn có thể gọi API bản đồ để vẽ đường, API thanh toán để trừ tiền, API tin nhắn để báo cho bạn. Đây là ví dụ để dễ hình dung. [[lego]]Mỗi API là một ổ cắm, và app là thứ cắm chúng lại với nhau.",
+      "visual": "Chip nhỏ 'ví dụ minh hoạ'. Một điện thoại vẽ tay ở giữa, app giao đồ ăn. [[many]] Ba ổ cắm trên tường quanh điện thoại sáng lần lượt (V.stagger): 'bản đồ' (icon target), 'thanh toán' (icon check), 'tin nhắn' (icon chat), mỗi ổ có dây nối vào điện thoại. [[lego]] Lùi ra: ba dây hợp lại như một ổ cắm kéo dài, nhãn 'app = cắm các API lại với nhau'.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Nếu bạn tự làm một app có dùng AI, chuyện cũng y hệt. Giả sử [[send]]app gửi câu hỏi của người dùng tới API của một hãng AI. [[get]]Hãng đó chạy model trên máy của họ, rồi trả về câu trả lời. [[you]]Bạn không cần tự huấn luyện hay vận hành model — chỉ cần cắm vào đúng ổ.",
+      "visual": "Chip nhỏ 'ví dụ giả sử'. [[send]] App của bạn (khung điện thoại) gửi phong bì 'câu hỏi' tới một ổ cắm có nhãn 'API của hãng AI' (icon sparkle). [[get]] Phía sau tường là một trung tâm dữ liệu vẽ tay với nhiều tủ máy sáng đèn; phong bì 'câu trả lời' quay về app. [[you]] Hộp đứng trước tường, chỉ cầm phích cắm, nhãn 'không cần tự chạy model'.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "chapter": "API key: công tơ đứng tên bạn",
+      "narration": "Giờ tới API key. Nhiều dịch vụ không cho ai gọi cũng được. [[who]]Họ cần biết ai đang gọi, để giới hạn và để tính tiền. [[string]]API key là một chuỗi ký tự dài, bạn gửi kèm theo mỗi yêu cầu. [[id]]Nhìn chuỗi đó, máy chủ biết yêu cầu này tính vào tài khoản nào.",
+      "visual": "Quay lại ổ cắm trên tường. [[who]] Phía trên ổ cắm hiện ô cửa sổ nhỏ có người gác hỏi 'ai đấy?'. [[string]] Một chuỗi ký tự dài kiểu 'sk-•••••••' (che bằng chấm) hiện ra, được gắn vào phong bì yêu cầu. [[id]] Bên cạnh ổ cắm, một chiếc công tơ điện vẽ tay xuất hiện, trên công tơ có biển tên 'tài khoản của bạn'.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Hãy nghĩ API key như [[meter]]một chiếc công tơ điện đứng tên bạn. [[spin]]Mỗi lần cắm vào ổ và dùng, công tơ quay một chút. [[bill]]Cuối tháng, hoá đơn gửi về nhà bạn. Với nhiều dịch vụ, nhất là API AI, mỗi lần gọi đều có giá.",
+      "visual": "Công tơ điện vẽ tay phóng to chiếm nửa khung. [[meter]] Biển tên 'của bạn' gắn trên công tơ, V.mark quét. [[spin]] Mỗi lần một phong bì yêu cầu đi vào ổ cắm, bánh xe trong công tơ quay thêm, số đếm tăng (V.count). [[bill]] Một tờ hoá đơn rơi vào hộp thư có chữ 'nhà bạn' (from: 'drop').",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Giờ thì hiểu vì sao lộ key nguy hiểm. [[thief]]Ai có key của bạn, cũng cắm được vào ổ — và công tơ nhà bạn quay. Tài liệu của Google Cloud viết thẳng: [[charge]]để lộ API key ra công khai có thể dẫn tới những khoản phí bất ngờ trên tài khoản của bạn.",
+      "visual": "[[thief]] Một hình người lạ nét đứt cầm bản sao chuỗi key, cắm phích của họ vào ổ; công tơ của bạn quay nhanh vùn vụt (V.count tăng nhanh), V.shake nhẹ. Hộp hốt hoảng. [[charge]] Thẻ trích dẫn 'Google Cloud: lộ key → phí bất ngờ' trượt lên, tờ hoá đơn dài bất thường cuộn xuống tận đất.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Key thường bị lộ ở đâu? Phổ biến nhất là [[repo]]đẩy code lên một kho mã công khai, mà quên rằng key đang nằm trong đó. Rồi [[chat]]dán key vào nhóm chat để nhờ người khác sửa lỗi. Hoặc [[client]]nhét thẳng key vào code của trang web hay app — nơi ai cũng mở ra xem được.",
+      "visual": "Ba ô tranh xếp ngang, hiện lần lượt. [[repo]] Ô 1: một kho mã vẽ tay (hộp có ngăn kéo 'kho mã công khai'), trong ngăn kéo lấp ló chuỗi key. [[chat]] Ô 2: khung nhóm chat với bong bóng chứa chuỗi key, nhiều avatar nhỏ cùng nhìn. [[client]] Ô 3: trang web vẽ tay, lớp vỏ bị bóc ra thấy key nằm trong code. Mỗi ô có icon con mắt.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Google Cloud khuyên rõ: [[noclient]]không đặt API key trong code chạy ở phía người dùng, và không đưa nó vào kho mã. Họ còn lưu ý một chi tiết nhỏ: [[url]]nếu bạn gửi key ngay trên đường dẫn, key có thể bị lấy mất khi đường dẫn đó bị quét.",
+      "visual": "[[noclient]] Hai biển cấm vẽ tay: một biển trên hình trang web 'không để key ở phía người dùng', một biển trên hình kho mã 'không đưa vào kho mã'; nhãn nhỏ 'Google Cloud'. [[url]] Một thanh địa chỉ trình duyệt dài chứa '…?key=•••••', một chiếc máy quét vẽ tay (tia sáng quét ngang) lướt qua và chụp lại phần key.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Trên GitHub, có một lớp bảo vệ gọi là quét bí mật. [[scan]]Nó quét toàn bộ lịch sử của kho mã, trên mọi nhánh, để tìm key và mật khẩu bị viết cứng trong code. [[public]]Với kho công khai, việc quét chạy tự động và miễn phí. [[notify]]Gặp key của các đối tác, GitHub báo cho nhà cung cấp để họ có thể thu hồi key đó.",
+      "visual": "Kho mã vẽ tay như một chồng sổ (mỗi cuốn là một lần lưu, nhiều nhánh toả ra). [[scan]] Một kính lúp lớn quét dọc mọi cuốn sổ, trên mọi nhánh; một cuốn ở dưới đáy chứa chuỗi key bị khoanh đỏ. [[public]] Chip xanh 'kho công khai · tự động · miễn phí'. [[notify]] Một phong bì 'cảnh báo' bay từ kho mã tới toà nhà 'nhà cung cấp key', ở đó chiếc key bị cắt đôi bằng kéo (icon cut).",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Chính chi tiết toàn bộ lịch sử cho thấy một điều quan trọng. [[history]]Xoá file chứa key rồi lưu lại là chưa đủ, vì các bản lưu cũ vẫn còn key. [[assume]]Key đã từng lên kho công khai thì hãy coi như đã lộ. [[revoke]]Việc đúng là thu hồi key cũ, rồi tạo một key mới.",
+      "visual": "Tiếp chồng sổ cảnh 17. [[history]] Cuốn sổ mới nhất bị gạch xoá dòng key, nhưng máy quay lia xuống các cuốn cũ bên dưới: key vẫn còn nguyên, nhãn cam 'bản lưu cũ vẫn còn'. [[assume]] Con dấu 'ĐÃ LỘ' đóng lên chiếc key (data-lint-ignore). [[revoke]] Key cũ bị cắt đôi, một key mới sáng --acc2 xuất hiện và được cất vào két (from: 'zoom').",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Vài thói quen nên có ngay từ đầu. [[env]]Một: để key trong file cấu hình bí mật hay biến môi trường, và loại file đó khỏi kho mã. [[server]]Hai: chỉ gọi những API tính tiền từ máy chủ của bạn, đừng gọi thẳng từ trình duyệt. [[limit]]Ba: theo Google, giới hạn key chỉ dùng được cho đúng API cần, xoá key không dùng, và đổi key định kỳ.",
+      "visual": "Một tờ checklist lớn vẽ tay ghim trên bảng, Hộp cầm bút. [[env]] Dòng 1: một chiếc két nhỏ 'file bí mật' đặt ngoài kho mã, có biển 'không đưa lên', tick xanh. [[server]] Dòng 2: sơ đồ mini trình duyệt → máy chủ của bạn → API, key nằm ở máy chủ, tick. [[limit]] Dòng 3: ba chip 'giới hạn API', 'xoá key thừa', 'đổi định kỳ' kèm icon clock, tick. Mỗi dòng V.mark quét.",
+      "author_insight": true
+    },
+    {
+      "id": "20",
+      "narration": "Một lưu ý để khỏi nhầm. [[public]]Có những loại khoá được thiết kế để công khai, như khoá công khai của Supabase dùng ngay trong trình duyệt. [[rules]]Chúng chỉ an toàn khi đi kèm luật giới hạn chặt ở phía máy chủ. [[ask]]Nên khi nhận một key mới, hãy đọc tài liệu: đây là khoá được phép lộ, hay khoá phải giữ kín tuyệt đối?",
+      "visual": "Hai chiếc chìa đặt cạnh nhau. [[public]] Chìa trái màu --acc2 nhãn 'khoá công khai — được thiết kế để lộ', treo ngoài cửa. [[rules]] Phía sau cửa là dãy ổ khoá nhỏ 'luật giới hạn ở máy chủ', check xanh. [[ask]] Chìa phải màu --warn nhãn 'khoá bí mật' trong két; giữa hai chìa là tờ tài liệu với dấu hỏi lớn 'loại nào?', Hộp cầm kính lúp đọc.",
+      "author_insight": false
+    },
+    {
+      "id": "21",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[s1]]API là ổ cắm: gọi đúng cách là nhận kết quả, không cần biết bên trong chạy ra sao. [[s2]]Một lần gọi API là một yêu cầu gửi đi và một câu trả lời có mã trạng thái. [[s3]]Còn API key là công tơ đứng tên bạn — lộ ra là người khác dùng, bạn trả tiền. [[q]]Bạn đã từng lỡ để lộ key ở đâu chưa, và bạn cất key thế nào trong dự án? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Lùi ra toàn cảnh bức tường có ổ cắm và công tơ. [[s1]] Thẻ 1: ổ cắm 'API = ổ cắm'. [[s2]] Thẻ 2: hai phong bì 'yêu cầu ↔ trả lời 200'. [[s3]] Thẻ 3: công tơ 'API key = công tơ của bạn'. [[q]] Ba thẻ dồn lên trên, Hộp chỉ vào ô 'Bình luận: bạn cất key thế nào?'.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "API là gì? Giải thích bằng một cái ổ cắm",
+      "hook": "API là *cái ổ cắm*",
+      "hook_kicker": "lập trình dễ hiểu",
+      "hook_narration": "API là gì? Hãy nhìn cái ổ cắm điện trên tường nhà bạn.",
+      "scenes": [
+        "03",
+        "04",
+        "05"
+      ],
+      "description": "API giấu phần phức tạp phía sau và đưa cho bạn một cách gọi đơn giản — như ổ cắm điện: cắm đúng chuẩn là có điện."
+    },
+    {
+      "id": "b",
+      "title": "Lộ API key thì sao? Công tơ nhà bạn quay, người khác dùng",
+      "hook": "Lộ API key: *bạn trả tiền*",
+      "hook_kicker": "API key là gì",
+      "hook_narration": "Lỡ đẩy API key lên GitHub. Xoá file đi là xong? Chưa đâu.",
+      "scenes": [
+        "13",
+        "14",
+        "18"
+      ],
+      "description": "API key như công tơ điện đứng tên bạn. Lộ key là người khác dùng, bạn trả tiền — và xoá file thôi chưa đủ, vì lịch sử kho mã vẫn còn key."
+    }
+  ]
+}
