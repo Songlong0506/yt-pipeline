@@ -1,0 +1,238 @@
+{
+  "slug": "2026-11-workflow-hay-agent",
+  "status": "draft",
+  "channel": "default",
+  "style": "so-tay",
+  "title": "Workflow hay AI agent? n8n tự động hoá khác agent ở chỗ nào",
+  "title_alternatives": [
+    "Cái bạn kéo thả trong n8n có phải AI agent không?",
+    "Đường ray hay tài xế: phân biệt workflow và AI agent trong 7 phút"
+  ],
+  "description": "Rất nhiều video dạy dựng 'AI agent' bằng n8n — nhưng cái bạn kéo thả là agent, hay chỉ là một dây chuyền có AI ở giữa? Video giải thích sự khác nhau giữa workflow (đường đi vẽ sẵn) và agent (model tự chọn bước tiếp), một phép thử đơn giản để phân biệt, và khi nào nên dùng cái nào.",
+  "tags": [
+    "n8n",
+    "AI agent",
+    "n8n ai agent",
+    "workflow",
+    "tự động hoá",
+    "automation",
+    "AI agent là gì",
+    "LLM",
+    "no-code",
+    "Anthropic"
+  ],
+  "audience_question": "Ai cũng dựng 'AI agent' bằng n8n — nhưng cái mình kéo thả có phải agent không, và khi nào cần agent thật?",
+  "thumbnail": {
+    "title": "AGENT?",
+    "highlight": "hay chỉ là workflow",
+    "kicker": "cái bạn kéo thả trong n8n",
+    "icon": "layers"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "AI QUYẾT?",
+      "highlight": "hay bạn vẽ sẵn",
+      "kicker": "workflow vs agent",
+      "icon": "target"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Anthropic — Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    },
+    {
+      "title": "n8n Docs — Workflows",
+      "url": "https://docs.n8n.io/workflows/"
+    },
+    {
+      "title": "n8n Docs — What's an agent in AI?",
+      "url": "https://docs.n8n.io/advanced-ai/examples/understand-agents/"
+    },
+    {
+      "title": "n8n Docs — Advanced AI",
+      "url": "https://docs.n8n.io/advanced-ai/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Tìm [[search]]AI agent trên YouTube, bạn sẽ thấy rất nhiều video dạy kéo thả trong n8n. Nhưng [[drag]]cái bạn vừa kéo thả — là một agent thật, hay [[rail]]chỉ là một dây chuyền có AI đứng ở giữa? Phân biệt được hai thứ này, bạn đỡ tốn tiền và đỡ đau đầu.",
+      "visual": "Ẩn dụ chủ đạo của tập: ĐƯỜNG RAY TÀU (workflow — tuyến vẽ sẵn, ga cố định) và CHIẾC XE CÓ TÀI XẾ (agent — tự chọn đường trên bản đồ). [[search]] Một ô tìm kiếm lớn vẽ tay, chữ 'AI agent' được gõ vào (V.type), bên dưới bật ra nhiều thẻ video nhỏ nhãn 'kéo thả n8n'. [[drag]] Con trỏ chuột kéo các khối nút nối thành một chuỗi; linh vật Hộp đứng cạnh, tay chống cằm. [[rail]] Máy quay lùi ra: chuỗi nút hoá thành một đoạn đường ray, ở giữa có một ga nhỏ nhãn 'AI'. Dấu hỏi lớn 'agent?'.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Hai thứ này hay bị gọi chung một tên. [[wrong1]]Dùng agent cho việc đơn giản, bạn nhận về hệ thống chậm hơn, đắt hơn và khó đoán hơn. [[wrong2]]Còn cố nhét việc phức tạp vào một đường đi cứng nhắc, bạn sẽ phải vẽ thêm nhánh mãi không hết.",
+      "visual": "Chia đôi khung. [[wrong1]] Trái: một chiếc xe có tài xế chở một gói hàng nhỏ đi 50 mét, đồng hồ chạy và đồng xu rơi ra, nhãn 'chậm · đắt · khó đoán'. [[wrong2]] Phải: đường ray mọc thêm nhánh, nhánh lại mọc nhánh, rối như búi chỉ; Hộp cầm bút vẽ mãi, mồ hôi.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Công ty Anthropic, trong một bài viết về cách xây agent, tóm gọn sự đánh đổi này: [[trade]]hệ thống kiểu agent thường đổi độ trễ và chi phí để lấy kết quả tốt hơn. [[worth]]Vậy câu hỏi không phải là cái nào xịn hơn, mà là việc của bạn có đáng để trả cái giá đó không.",
+      "visual": "Một cái cân lớn ở giữa khung. [[trade]] Đĩa trái bỏ vào 'thời gian chờ' (icon clock) và 'chi phí' (đồng xu); đĩa phải 'kết quả tốt hơn' (icon target). Thẻ trích dẫn nhỏ 'Anthropic — Building effective agents'. [[worth]] Hộp đứng giữa cân, cầm tờ giấy ghi 'việc của mình', nhìn qua lại hai đĩa.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "chapter": "Workflow: đường ray vẽ sẵn",
+      "narration": "Bắt đầu với workflow. Tài liệu của n8n định nghĩa: [[def]]workflow là một tập hợp các nút nối với nhau để tự động hoá một quy trình. [[trigger]]Nó bắt đầu khi có một điều kiện kích hoạt, [[seq]]rồi chạy lần lượt từng bước.",
+      "visual": "Đường ray chiếm hết chiều ngang khung. [[def]] Các ga hiện dần (V.stagger), mỗi ga là một khối nút vuông bo góc, nối nhau bằng ray. [[trigger]] Ở đầu tuyến, một cột đèn tín hiệu bật xanh, nhãn 'điều kiện kích hoạt'. [[seq]] Đoàn tàu nhỏ chạy dọc ray (V.along), dừng ở từng ga theo thứ tự 1, 2, 3.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Ví dụ, giả sử một tiệm bánh nhận đơn qua form. [[form]]Có đơn mới là workflow chạy: [[sum]]gửi nội dung đơn cho AI tóm tắt thành một dòng, [[send]]rồi nhắn tin cho chủ tiệm. Có AI ở đây thật, nhưng [[station]]AI chỉ là một ga trên đường ray mà bạn đã vẽ sẵn.",
+      "visual": "Chip nhỏ 'ví dụ giả sử'. Ba ga trên đường ray. [[form]] Ga 1: tờ form đặt bánh (icon doc) với đèn kích hoạt nháy. [[sum]] Ga 2: khối 'AI tóm tắt' (icon sparkle) nhận tờ form dài, nhả ra một dòng ngắn. [[send]] Ga 3: bong bóng tin nhắn bay tới điện thoại của chủ tiệm (icon chat). [[station]] Máy quay lùi ra, V.mark quét bút dạ lên ga 2, nhãn 'AI = một ga'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Anthropic gọi kiểu này là workflow: [[code]]model và công cụ được điều phối theo những đường đi viết sẵn trong code. Điểm mấu chốt nằm ở câu hỏi: [[who]]ai vẽ đường? [[you]]Là bạn — người dựng hệ thống — chứ không phải model.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc. [[code]] Chữ động to (V.words): 'đường đi viết sẵn'. [[who]] Dấu hỏi lớn 'Ai vẽ đường?' bật lên (from: 'drop'). [[you]] Linh vật Hộp cầm cây bút to, vẽ một đường ray chạy ngang khung; nhãn 'bạn vẽ'.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Workflow cũng có nhiều kiểu. Kiểu thứ nhất là [[chain]]nối chuỗi: mỗi bước nhận kết quả của bước trước. Ví dụ trong bài của Anthropic: [[write]]viết một đoạn quảng cáo, [[translate]]rồi dịch nó sang ngôn ngữ khác. Hai bước, thứ tự cố định.",
+      "visual": "Đường ray thẳng, hai ga. [[chain]] Một toa hàng chạy từ ga 1 sang ga 2, mũi tên 'kết quả bước trước → bước sau'. [[write]] Ga 1 'Viết quảng cáo': tờ giấy có các dòng chữ nguệch ngoạc hiện ra. [[translate]] Ga 2 'Dịch': tờ giấy đổi sang ký tự khác (vẽ tượng trưng, không cần chữ thật), nhãn 'thứ tự cố định'.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Kiểu thứ hai là [[route]]rẽ nhánh: phân loại đầu vào rồi chuyển tới đúng chỗ xử lý. Ví dụ: [[types]]câu hỏi của khách được chia thành hỏi giá, đổi trả, hay báo lỗi. AI có thể làm bước phân loại — [[fixed]]nhưng các nhánh vẫn do bạn vẽ trước.",
+      "visual": "Một ga ghi 'Phân loại' (icon search) với bẻ ghi đường ray. [[route]] Đường ray tách thành ba nhánh toả ra. [[types]] Ba toa hàng mang nhãn 'hỏi giá', 'đổi trả', 'báo lỗi' lần lượt được bẻ ghi đẩy vào ba nhánh khác nhau. [[fixed]] Ba nhánh ray được tô viền nét đậm, nhãn 'nhánh vẽ trước'.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Dù nối chuỗi hay rẽ nhánh, workflow có một điểm chung: [[known]]bạn biết trước mọi ga nó có thể đi qua. [[pro]]Nhờ vậy nó dễ đoán, dễ kiểm tra, và mỗi lần chạy tốn chi phí gần như nhau. [[con]]Đổi lại, gặp tình huống chưa có nhánh, nó không tự xoay xở được.",
+      "visual": "Toàn cảnh bản đồ tuyến tàu, tất cả ga và nhánh đều hiện rõ. [[known]] Các ga lần lượt sáng lên, nhãn 'biết trước mọi ga'. [[pro]] Ba chip xanh --ok: 'dễ đoán', 'dễ kiểm tra', 'chi phí đều'. [[con]] Một toa hàng lạ (dấu hỏi) đến cuối ray thì gặp chặn đường, dừng lại; chip cam 'chưa có nhánh'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Anthropic còn liệt kê thêm vài kiểu nữa: [[para]]chạy song song nhiều phần rồi gộp lại, [[orch]]một model chia việc cho các model khác, [[eval]]hay một model viết, một model chấm rồi sửa. Nghe phức tạp, nhưng [[still]]tất cả vẫn là workflow — vì khung đường đi đã được định trước.",
+      "visual": "Bản đồ tuyến tàu cảnh 09 mở rộng. [[para]] Đường ray tách thành ba ray song song rồi nhập lại ở một ga 'gộp'. [[orch]] Một ga trung tâm 'chia việc' toả ra các ray tới ba ga nhỏ. [[eval]] Hai ga 'viết' và 'chấm' nối thành vòng, toa hàng chạy qua lại hai lần. [[still]] Lùi ra, cả ba sơ đồ đều nằm gọn trong khung viền nhãn 'vẫn là workflow — khung định trước'.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "chapter": "Agent: tài xế tự chọn đường",
+      "narration": "Giờ tới agent. Anthropic định nghĩa: [[def]]agent là hệ thống mà model tự điều khiển quá trình và tự chọn cách dùng công cụ. Tài liệu của n8n nói gọn hơn: [[chainmind]]agent là một chuỗi biết tự ra quyết định.",
+      "visual": "Chuyển cảnh: đường ray mờ đi, thay bằng một tấm bản đồ thành phố vẽ tay. [[def]] Một chiếc xe nhỏ có tài xế (linh vật Hộp đội mũ tài xế) đặt lên bản đồ; nhãn 'model tự điều khiển'. [[chainmind]] Thẻ trích dẫn 'n8n: một chuỗi biết tự ra quyết định', cạnh đó các ga đường ray cũ nối thành chuỗi, ở giữa mọc ra một bóng đèn ý tưởng.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Bên trong, agent thường đơn giản đến bất ngờ. Theo Anthropic, nó [[loop]]chỉ là model dùng công cụ, dựa trên phản hồi từ môi trường, trong một vòng lặp. [[look]]Nhìn tình hình, [[pick]]chọn một công cụ, [[result]]xem kết quả, rồi quyết định bước tiếp theo.",
+      "visual": "Một vòng tròn lớn bốn chặng giữa khung, chiếc xe chạy quanh vòng (V.along). [[loop]] Vòng tròn vẽ dần (V.draw), nhãn giữa 'vòng lặp'. [[look]] Chặng 1 'nhìn' (icon search) sáng. [[pick]] Chặng 2 'chọn công cụ' (icon bolt) sáng, bên cạnh hộp đồ nghề. [[result]] Chặng 3 'xem kết quả' (icon doc) sáng, rồi chặng 4 'quyết bước tiếp' (icon target), xe chạy tiếp vòng mới.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Ví dụ, giả sử khách nhắn: [[ask]]đơn hàng của tôi đâu rồi? Agent [[order]]tự tra đơn, thấy đơn bị trễ. Nó [[ship]]tự tra tiếp bên vận chuyển, biết hàng kẹt ở kho. [[reply]]Rồi mới soạn câu trả lời. Không ai vẽ sẵn ba bước đó — model tự quyết từng bước.",
+      "visual": "Chip nhỏ 'ví dụ giả sử'. Bản đồ thành phố, xe tài xế ở giữa. [[ask]] Bong bóng chat của khách 'Đơn của tôi đâu?' bật lên góc trái. [[order]] Xe chạy tới toà nhà 'kho đơn hàng' (icon db), bảng nhỏ hiện 'trễ'. [[ship]] Xe tự rẽ sang toà 'vận chuyển' (icon rocket), bảng hiện 'kẹt ở kho'. [[reply]] Xe quay về, thả bong bóng trả lời; đường xe đi để lại vệt nét đứt ngoằn ngoèo, nhãn 'tự chọn đường'.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Tài liệu n8n tả một lượt chạy của agent như sau: [[setup]]chuẩn bị, [[call]]gọi một công cụ, [[judge]]rồi đánh giá kết quả công cụ đó, trước khi trả lời người dùng. Muốn agent làm được việc, [[give]]bạn phải trao cho nó công cụ — và nếu cần, cả bộ nhớ để nhớ cuộc trò chuyện.",
+      "visual": "Xe tài xế đỗ ở giữa bản đồ. [[setup]] Hộp-tài xế mở bản đồ, nhãn 'chuẩn bị'. [[call]] Tay với vào hộp đồ nghề lấy ra icon search, nhãn 'gọi công cụ'. [[judge]] Kính lúp soi kết quả, nhãn 'đánh giá kết quả'. [[give]] Một bàn tay (của bạn) đặt vào xe hộp đồ nghề 3 công cụ và một cuốn sổ nhỏ nhãn 'bộ nhớ'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Vì vậy agent hợp với [[open]]những việc mở — nơi khó, hoặc không thể đoán trước cần bao nhiêu bước. Câu hỏi về đơn hàng có thể xong sau một bước, [[many]]cũng có thể phải đi qua năm sáu bước. Agent tự biết khi nào dừng.",
+      "visual": "Bản đồ thành phố, nhiều điểm đến (icon nhỏ). [[open]] Thẻ trích dẫn 'việc khó đoán trước số bước — Anthropic'. [[many]] Hai chiếc xe xuất phát cùng lúc: xe 1 đi một đoạn ngắn là tới (nhãn '1 bước'), xe 2 đi vòng qua năm sáu điểm (đếm số bước bằng V.count 1→6). Lá cờ đích cắm xuống ở mỗi xe.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "chapter": "Cái bạn kéo thả là gì?",
+      "narration": "Vậy làm sao biết cái mình dựng là gì? Chỉ cần một phép thử: [[test]]ai quyết định bước tiếp theo? [[arrow]]Nếu là những mũi tên bạn nối sẵn, đó là workflow. [[model]]Nếu là model tự chọn trong lúc chạy, đó là agent.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\">. [[test]] Chữ động lớn (V.words) 'Ai quyết bước tiếp?'. [[arrow]] Bên trái hiện đường ray với mũi tên nối sẵn, nhãn 'mũi tên của bạn → workflow'. [[model]] Bên phải hiện xe tài xế với bánh lái, nhãn 'model tự chọn → agent'. Hộp chỉ tay lần lượt sang hai bên.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Theo phép thử đó, [[aimid]]một workflow có nút AI ở giữa vẫn là workflow. Gọi nó là agent cũng chẳng ai phạt. Nhưng [[expect]]cái tên tạo ra kỳ vọng sai: bạn tưởng nó tự xoay xở được, trong khi nó chỉ đi đúng con đường bạn đã vẽ.",
+      "visual": "Quay lại đường ray tiệm bánh cảnh 05. [[aimid]] Ga 'AI tóm tắt' được V.mark quét, nhãn 'vẫn là workflow'. Một tấm biển dán đè lên đoàn tàu ghi 'AGENT' (data-lint-ignore). [[expect]] Bong bóng suy nghĩ của Hộp: đoàn tàu tự bay khỏi ray đi đường khác; rồi bong bóng vỡ, đoàn tàu vẫn chạy thẳng trên ray.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Hai thứ cũng có thể trộn với nhau. Trong n8n, [[node]]nút AI Agent nằm ngay bên trong một workflow: [[station]]đường ray đưa bạn tới một ga, [[driver]]và ở ga đó một tài xế được thả ra tự chọn đường, với những công cụ bạn trao cho nó.",
+      "visual": "Đường ray ba ga. [[node]] Ga giữa phình to, nhãn 'nút AI Agent'. [[station]] Đoàn tàu chạy tới ga giữa và dừng lại. [[driver]] Từ ga giữa, một chiếc xe tài xế lăn ra một khu bản đồ nhỏ hình tròn (vùng được phép), cầm hộp đồ nghề có 3 icon công cụ (search, db, chat); xe chạy quanh trong vùng rồi quay về ga, tàu chạy tiếp.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "chapter": "Khi nào dùng cái nào",
+      "narration": "Vậy chọn thế nào? Lời khuyên của Anthropic khá thẳng: [[simple]]hãy tìm cách giải đơn giản nhất, và chỉ tăng độ phức tạp khi thật sự cần. [[clear]]Việc rõ ràng, các bước đoán trước được, thì workflow là đủ. Nhiều khi [[one]]chỉ một lần gọi model với đủ thông tin là xong.",
+      "visual": "Một cái thang ba bậc vẽ tay, Hộp đứng ở bậc thấp nhất. [[simple]] Nhãn trên đầu thang 'bắt đầu từ đơn giản nhất'. [[clear]] Bậc giữa 'workflow' (icon đường ray nhỏ) sáng lên. [[one]] Bậc thấp nhất 'một lần gọi model' (icon sparkle) sáng xanh --ok, Hộp gật đầu. Bậc trên cùng 'agent' (icon xe) để mờ.",
+      "author_insight": false
+    },
+    {
+      "id": "20",
+      "narration": "Agent dành cho việc mở, cần linh hoạt. Nhưng hãy nhớ cái giá: [[cost]]chậm hơn, tốn hơn, và vì nó tự đi nhiều bước, [[compound]]một lỗi nhỏ ở bước đầu có thể cộng dồn thành lỗi lớn ở bước cuối. Anthropic khuyên [[sandbox]]thử thật kỹ trong môi trường an toàn, kèm hàng rào giới hạn.",
+      "visual": "Bậc trên cùng của thang 'agent' sáng lên. [[cost]] Đồng hồ (icon clock) và đồng xu chất lên cạnh bậc. [[compound]] Xe tài xế đi một chuỗi năm bước: ở bước 1 lệch hướng một chút (mũi tên nghiêng nhẹ), mỗi bước sau lệch thêm, tới bước 5 thì đi xa khỏi đích; độ lệch tô cam đậm dần. [[sandbox]] Một hàng rào vẽ tay bao quanh khu bản đồ, nhãn 'môi trường an toàn · hàng rào giới hạn'.",
+      "author_insight": false
+    },
+    {
+      "id": "21",
+      "narration": "Quay lại tiệm bánh. [[ok]]Nhận đơn, tóm tắt, nhắn cho chủ tiệm — workflow làm rất tốt, rẻ và ổn định. [[grow]]Nhưng giả sử tiệm muốn tự trả lời mọi câu khách hỏi: còn bánh không, giao tới quận nào, đơn hôm qua sao chưa tới. [[agent]]Câu hỏi đa dạng, số bước khó đoán — đó mới là chỗ cân nhắc agent.",
+      "visual": "Chip 'ví dụ giả sử'. [[ok]] Đường ray tiệm bánh cảnh 05 chạy đều, ba chip xanh 'rẻ · ổn định · đủ dùng'. [[grow]] Bên phải, rất nhiều bong bóng chat khác nhau bay vào: 'còn bánh không?', 'giao quận nào?', 'đơn hôm qua?'. [[agent]] Đường ray không có nhánh cho các câu đó; xe tài xế lăn vào, bắt đầu chạy tới các toà 'kho bánh', 'giao hàng', 'đơn hàng'. Hộp gật gù.",
+      "author_insight": false
+    },
+    {
+      "id": "22",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Một sai lầm hay gặp: [[everything]]biến mọi thứ thành agent, chỉ vì nghe hiện đại. Mẹo đơn giản: [[paper]]vẽ quy trình ra giấy trước. Vẽ được hết các nhánh, thì làm workflow. [[human]]Còn khi để agent tự chạy, hãy chỉ trao đúng những công cụ cần thiết, và đặt một bước người duyệt trước những việc không quay lại được — như chuyển tiền hay xoá dữ liệu.",
+      "visual": "Một tờ giấy kẻ ô lớn trên bàn, Hộp cầm bút. [[everything]] Trên giấy, mọi khối đều bị dán nhãn 'AGENT' nhấp nháy, rồi bị gạch chéo (data-lint-ignore). [[paper]] Hộp vẽ quy trình bằng bút chì: các ô và mũi tên, đủ mọi nhánh; dấu check 'vẽ hết được → workflow'. [[human]] Một cổng chắn kiểu trạm thu phí đặt trước hai icon 'chuyển tiền' và 'xoá dữ liệu', người gác cầm biển 'người duyệt'; hộp đồ nghề của agent chỉ còn 2 công cụ.",
+      "author_insight": true
+    },
+    {
+      "id": "23",
+      "narration": "Và một mẹo nữa khi dùng công cụ kéo thả. Anthropic lưu ý rằng [[layer]]các framework tiện lợi hay thêm nhiều lớp, che mất câu lệnh thật gửi cho model. [[open]]Khi kết quả lạ, hãy mở ra xem chính xác model đã nhận được gì. Rất nhiều lỗi nằm ngay ở đó.",
+      "visual": "Một khối nút n8n vẽ tay (không logo) như chiếc hộp nhiều lớp vỏ. [[layer]] Các lớp vỏ chồng lên nhau, nhãn 'lớp tiện lợi', bên trong mờ mờ một tờ giấy 'câu lệnh thật'. [[open]] Hộp bóc từng lớp vỏ (V.stagger hide), tờ giấy bên trong lộ ra, kính lúp soi vào một dòng được V.mark quét bút dạ.",
+      "author_insight": false
+    },
+    {
+      "id": "24",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[s1]]Workflow là đường ray bạn vẽ sẵn — AI có thể là một ga trên đó. [[s2]]Agent là tài xế tự chọn đường, trong một vòng lặp nhìn, làm, xem kết quả. [[s3]]Và phép thử: ai quyết bước tiếp theo. [[q]]Quy trình bạn đang tự động hoá là workflow hay agent? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Lùi ra toàn cảnh: đường ray và bản đồ thành phố nằm cạnh nhau. [[s1]] Thẻ 1: đường ray có ga 'AI', nhãn 'workflow = bạn vẽ'. [[s2]] Thẻ 2: xe tài xế trên vòng lặp, nhãn 'agent = model chọn'. [[s3]] Thẻ 3: 'Ai quyết bước tiếp?'. [[q]] Ba thẻ dồn lên trên, Hộp chỉ vào ô 'Bình luận: workflow hay agent?'.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Cái bạn kéo thả trong n8n có phải AI agent? Một phép thử",
+      "hook": "Bạn dựng *agent* hay chỉ là workflow?",
+      "hook_kicker": "n8n · AI agent",
+      "hook_narration": "Bạn vừa dựng một AI agent trong n8n. Chắc chưa? Thử một câu hỏi thôi.",
+      "scenes": [
+        "16",
+        "17",
+        "18"
+      ],
+      "description": "Phép thử đơn giản: ai quyết định bước tiếp theo? Mũi tên bạn nối sẵn là workflow, model tự chọn là agent."
+    },
+    {
+      "id": "b",
+      "title": "Agent là gì? Chỉ là một vòng lặp",
+      "hook": "AI agent chỉ là *một vòng lặp*",
+      "hook_kicker": "giải thích nhanh",
+      "hook_narration": "AI agent nghe thì to tát, nhưng bên trong đơn giản đến bất ngờ.",
+      "scenes": [
+        "11",
+        "12",
+        "13"
+      ],
+      "description": "Agent là model dùng công cụ trong một vòng lặp: nhìn, chọn công cụ, xem kết quả, quyết bước tiếp — không ai vẽ sẵn đường cho nó."
+    }
+  ]
+}
