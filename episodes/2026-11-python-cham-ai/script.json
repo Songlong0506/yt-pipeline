@@ -1,0 +1,218 @@
+{
+  "slug": "2026-11-python-cham-ai",
+  "status": "draft",
+  "channel": "default",
+  "style": "so-tay",
+  "title": "Python chậm mà sao AI lại chạy bằng Python?",
+  "title_alternatives": [
+    "Python chậm thật không? Vì sao NumPy, PyTorch vẫn chạy nhanh",
+    "Python chỉ là quản đốc: bí mật tốc độ của NumPy và PyTorch"
+  ],
+  "description": "Ai cũng nói Python chậm — vậy sao gần như mọi dự án AI đều viết bằng Python? Video giải thích vì sao vòng lặp Python chậm (thông dịch, mọi thứ là đối tượng), cách NumPy và PyTorch giao phần việc nặng cho code C biên dịch sẵn và GPU, và khi nào Python thật sự là nút thắt.",
+  "tags": [
+    "Python",
+    "lập trình python",
+    "NumPy",
+    "PyTorch",
+    "AI",
+    "machine learning",
+    "vector hoá",
+    "GPU",
+    "hiệu năng",
+    "lập trình"
+  ],
+  "audience_question": "Ai cũng nói Python chậm hơn C nhiều lần — vậy sao gần như mọi dự án AI đều viết bằng Python?",
+  "thumbnail": {
+    "title": "CHẬM?",
+    "highlight": "Python chỉ ra lệnh",
+    "kicker": "vì sao AI vẫn dùng Python",
+    "icon": "cpu"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "c = a * b",
+      "highlight": "nhanh như C",
+      "kicker": "bí mật của NumPy",
+      "icon": "bolt"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Python Docs — Glossary (bytecode, interpreted, virtual machine, extension module)",
+      "url": "https://docs.python.org/3/glossary.html"
+    },
+    {
+      "title": "Python Docs — Data model: Objects, values and types",
+      "url": "https://docs.python.org/3/reference/datamodel.html"
+    },
+    {
+      "title": "NumPy Docs — What is NumPy?",
+      "url": "https://numpy.org/doc/stable/user/whatisnumpy.html"
+    },
+    {
+      "title": "PyTorch — README trên GitHub",
+      "url": "https://github.com/pytorch/pytorch"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Ai học lập trình cũng từng nghe: [[slow]]Python chậm, chậm hơn C rất nhiều. Vậy mà [[ai]]gần như dự án AI nào cũng viết bằng Python — từ bài tập học máy cho tới những thư viện huấn luyện model lớn nhất. [[why]]Chậm mà vẫn được chọn. Vì sao?",
+      "visual": "Ẩn dụ chủ đạo của tập: XƯỞNG SẢN XUẤT — QUẢN ĐỐC (Python) cầm bảng lệnh, và DÂY CHUYỀN MÁY (code C biên dịch sẵn, GPU) làm hàng loạt. Mở đầu: [[slow]] Một con rùa vẽ tay đội mũ in chữ 'Python' bò chậm, bên cạnh một chiếc xe đua ghi 'C' lao vụt qua. [[ai]] Máy quay lia sang: hàng loạt bảng hiệu dự án AI (chỉ chữ: 'học máy', 'nhận diện ảnh', 'chatbot') đều dán nhãn 'Python'. [[why]] Linh vật Hộp đứng giữa, dấu hỏi lớn.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Câu trả lời ngắn: [[conductor]]trong các dự án AI, Python hiếm khi tự làm phần việc nặng. Nó giống một [[boss]]quản đốc trong xưởng: đứng ra ra lệnh, còn [[line]]việc tay chân thì giao cho dây chuyền máy. Hôm nay mình xem vì sao Python chậm, vì sao điều đó thường không sao, và khi nào nó thật sự thành vấn đề.",
+      "visual": "Một xưởng sản xuất vẽ tay mặt cắt. [[conductor]] Con rùa 'Python' cởi mũ, biến thành Hộp đội mũ quản đốc, cầm bảng lệnh. [[boss]] Hộp-quản đốc đứng trên bục, chỉ tay ra lệnh. [[line]] Phía sau, một dây chuyền máy dài chạy rầm rập (bánh răng quay theo t), hàng nghìn sản phẩm nhỏ chạy trên băng chuyền.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Vì sao Python chậm",
+      "narration": "Bắt đầu từ chữ chậm. Tài liệu chính thức của Python viết: [[interp]]Python là ngôn ngữ thông dịch. Bạn chạy thẳng file code, không cần tạo ra một file chương trình riêng. [[fast]]Nhờ vậy viết và sửa lỗi nhanh hơn. Nhưng chính tài liệu đó thừa nhận: [[cost]]chương trình thông dịch thường chạy chậm hơn.",
+      "visual": "[[interp]] Một tờ code vẽ tay 'chuong_trinh.py' được đưa thẳng vào một cỗ máy nhãn 'Python', không qua bước 'tạo file chương trình' (bước đó bị gạch bỏ, data-lint-ignore). [[fast]] Chip xanh 'viết và sửa lỗi nhanh' kèm icon clock quay nhanh. [[cost]] Bên kia cán cân: chip cam 'chạy chậm hơn', thẻ trích dẫn nhỏ 'Python Docs — Glossary'.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Bên trong, chuyện diễn ra thế này. [[bytecode]]Code Python được dịch sang một dạng trung gian gọi là bytecode. Rồi [[vm]]máy ảo của Python — một cái máy tính định nghĩa hoàn toàn bằng phần mềm — [[step]]đọc và thực thi từng lệnh bytecode một. Thêm một tầng trung gian, là thêm thời gian.",
+      "visual": "Dòng chảy ngang: tờ code → khối 'bytecode' → cỗ máy 'máy ảo Python' → CPU. [[bytecode]] Tờ code biến thành dải băng giấy đục lỗ ghi 'bytecode'. [[vm]] Một cỗ máy vẽ tay đọc băng giấy, bên trong nó lại có một chiếc máy tính nhỏ vẽ bằng nét đứt, nhãn 'máy tính bằng phần mềm'. [[step]] Băng giấy chạy qua từng ô một, mỗi ô sáng lên rồi mới tới ô sau (V.stagger), đồng hồ nhỏ tích tắc.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Python có một mẹo nhỏ: [[pyc]]bytecode được lưu sẵn vào file đuôi pyc, để lần chạy sau khỏi phải dịch lại từ đầu. [[start]]Nhờ vậy chương trình khởi động nhanh hơn. Nhưng [[still]]khi chạy, từng lệnh bytecode vẫn phải đi qua máy ảo — nên vòng lặp không vì thế mà nhanh lên.",
+      "visual": "Tiếp dòng chảy cảnh 04. [[pyc]] Dải băng bytecode được cuộn lại cất vào một ngăn tủ nhãn '.pyc' (from: 'drop'). [[start]] Lần chạy sau: Hộp lấy cuộn băng từ tủ ra ngay, bỏ qua bước dịch (bước đó mờ đi), chip xanh 'khởi động nhanh hơn'. [[still]] Cuộn băng vẫn phải chạy qua cỗ máy 'máy ảo Python' từng ô một, đồng hồ vẫn tích tắc như cũ; chip cam 'vòng lặp vẫn vậy'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Thêm một lý do nữa. Trong Python, [[obj]]mọi dữ liệu đều là đối tượng. [[three]]Mỗi đối tượng mang theo danh tính, kiểu và giá trị. Nghĩa là [[num]]ngay cả con số năm cũng không phải một con số trần, mà là một gói hàng có dán nhãn đầy đủ.",
+      "visual": "Cận cảnh băng chuyền. [[obj]] Một con số '5' to được đặt vào một chiếc hộp các-tông. [[three]] Ba tem nhãn dán lần lượt lên hộp: 'danh tính', 'kiểu: số nguyên', 'giá trị: 5' (V.stagger), thẻ trích dẫn 'Python Docs — Data model'. [[num]] Bên cạnh, một con số '5' trần trụi (của C) nhỏ gọn; so sánh hai bên: hộp to cồng kềnh vs số gọn.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Giờ thử một việc đơn giản: [[task]]nhân từng cặp số trong hai danh sách. Viết vòng lặp Python, [[each]]mỗi vòng phải lấy hai gói hàng ra, xem nhãn kiểu, nhân, đóng gói kết quả vào hộp mới, rồi xếp vào danh sách. Tài liệu của NumPy nói thẳng: [[million]]với hàng triệu con số, bạn sẽ phải trả giá cho sự kém hiệu quả của vòng lặp Python.",
+      "visual": "Bên trái khung: đoạn code 3 dòng 'for i in range(len(a)): c.append(a[i]*b[i])' (khối .code). [[task]] Hai băng chuyền a và b chạy song song, mỗi băng chở hộp số. [[each]] Hộp-quản đốc tự tay làm từng bước cho một cặp: nhấc hộp, đọc nhãn, nhân, đóng hộp mới, xếp — mỗi bước một icon nhỏ hiện lần lượt. [[million]] Máy quay lùi ra: băng chuyền dài tít tắp với hàng triệu hộp, Hộp-quản đốc mồ hôi nhễ nhại, đồng hồ quay vùn vụt.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Viết cùng việc đó bằng C, [[c]]vòng lặp trông gần như y hệt, nhưng chạy nhanh hơn hẳn. Vì C được dịch thẳng sang mã máy từ trước, [[raw]]và các con số chỉ là số trần, xếp sát nhau trong bộ nhớ. [[noask]]Không ai phải dừng lại đọc nhãn từng gói hàng.",
+      "visual": "Chia đôi khung. [[c]] Phải: đoạn code C 'for (i = 0; i < rows; i++) { c[i] = a[i]*b[i]; }' (khối .code), bên cạnh chiếc xe đua 'C'. [[raw]] Bên dưới: một dải ô nhớ liền nhau, mỗi ô một con số trần, không có hộp. [[noask]] Một cánh tay máy quét qua cả dải ô trong một lượt (V.p), dấu check xanh; bên trái vẫn là Hộp-quản đốc đang đọc nhãn từng hộp.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "chapter": "Quản đốc và dây chuyền",
+      "narration": "Đây là lúc NumPy xuất hiện. Với NumPy, cả vòng lặp kia chỉ còn [[one]]một dòng: c bằng a nhân b. [[cfast]]Phép nhân từng phần tử vẫn diễn ra, nhưng được chạy bởi code C biên dịch sẵn. Tài liệu của NumPy gọi đó là [[best]]tốt nhất của cả hai thế giới: tốc độ gần bằng C, mà code vẫn đơn giản kiểu Python.",
+      "visual": "[[one]] Khối code lớn giữa khung chỉ một dòng 'c = a * b' (V.type). [[cfast]] Hộp-quản đốc giơ bảng lệnh ghi 'a * b', dây chuyền máy phía sau bật lên chạy rầm rập, hàng triệu cặp số đi qua máy nhân trong nháy mắt. [[best]] Hai chip ghép vào nhau như mảnh ghép: 'nhanh như C' + 'dễ như Python', thẻ trích dẫn 'NumPy Docs'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Vì sao NumPy làm được vậy? Một lý do nằm ở cách xếp hàng. [[same]]Trong một mảng NumPy, mọi phần tử bắt buộc cùng một kiểu dữ liệu, [[size]]nên chiếm cùng một kích thước trong bộ nhớ. [[row]]Hàng hoá xếp ngay ngắn như vậy, dây chuyền C chỉ việc chạy một mạch từ đầu tới cuối.",
+      "visual": "So sánh trên hai kệ hàng. [[same]] Kệ trên (danh sách Python): các hộp to nhỏ khác nhau, nằm lộn xộn, mỗi hộp một kiểu nhãn. Kệ dưới (mảng NumPy): các khay giống hệt nhau, cùng nhãn 'số thực'. [[size]] Thước đo vẽ tay đặt dưới kệ dưới: mọi khay đúng một độ rộng. [[row]] Cánh tay máy lướt một đường thẳng dọc kệ dưới (V.p), check xanh; ở kệ trên nó phải dừng ở từng hộp.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "NumPy có một tên gọi cho cách viết này: [[vec]]vector hoá — tức là trong code không còn vòng lặp hay chỉ số viết tường minh. [[behind]]Vòng lặp vẫn có, nhưng nó chạy phía sau, trong code C đã được tối ưu. [[you]]Bạn chỉ mô tả việc cần làm với cả mảng.",
+      "visual": "[[vec]] Tiêu đề 'Vector hoá' + dòng nhỏ 'không viết vòng lặp tường minh'. Code Python vòng lặp 3 dòng bị gấp lại thành dòng 'c = a * b'. [[behind]] Máy quay lia ra sau bức tường xưởng: vòng lặp vẫn quay tít trong một cỗ máy ghi 'code C tối ưu'. [[you]] Hộp-quản đốc chỉ cầm một tờ lệnh, nhãn 'mô tả việc với cả mảng'.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Một ví dụ dễ hình dung: [[img]]một bức ảnh thực chất là một mảng số, mỗi số là độ sáng của một điểm ảnh. Muốn làm ảnh sáng hơn, [[slow]]bạn có thể lặp qua từng điểm ảnh bằng Python. Hoặc [[fast]]viết một phép nhân cho cả mảng, để NumPy giao cho code C làm một lượt.",
+      "visual": "Chip nhỏ 'ví dụ minh hoạ'. [[img]] Một bức tranh phong cảnh vẽ tay phóng to dần, lộ ra lưới ô vuông, mỗi ô có một con số nhỏ. [[slow]] Hộp-quản đốc cầm bút chì sửa từng ô một, chậm chạp, mới được vài hàng. [[fast]] Một tấm lệnh 'anh = anh * 1.2' đưa vào dây chuyền; cả bức tranh sáng bừng lên trong một lượt (V.p), Hộp vỗ tay.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Tóm lại công thức là: [[cmd]]Python ra lệnh, [[heavy]]C làm việc nặng. Và Python có sẵn một cánh cửa cho chuyện này: [[ext]]module mở rộng — những module viết bằng C hoặc C++, nói chuyện với Python qua một giao diện riêng. Rất nhiều thư viện nhanh cắm vào Python qua chính cánh cửa đó.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc. [[cmd]] Chữ động to (V.words) 'Python ra lệnh'. [[heavy]] Dòng thứ hai 'C làm việc nặng'. [[ext]] Một cánh cửa vẽ tay trên tường xưởng có biển 'module mở rộng · C / C++', nhiều khối máy nhỏ (NumPy…) xếp hàng đi qua cửa vào xưởng; thẻ nhỏ 'Python Docs — extension module'.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "chapter": "Còn AI thì sao",
+      "narration": "Với AI, công thức đó được đẩy lên một mức nữa. PyTorch, một trong những thư viện học sâu phổ biến nhất, [[tensor]]tự giới thiệu là tính toán tensor giống NumPy, [[gpu]]kèm khả năng tăng tốc mạnh bằng GPU — tức card đồ hoạ. Tensor ở đây [[nd]]chỉ là một mảng số nhiều chiều.",
+      "visual": "[[tensor]] Thẻ trích dẫn 'PyTorch: tính toán tensor như NumPy'. Kệ khay NumPy từ cảnh 10 xếp chồng thành khối vuông nhiều tầng. [[gpu]] Một card đồ hoạ vẽ tay to (không logo) cắm vào dây chuyền, quạt quay (V.p theo t), nhãn 'GPU = card đồ hoạ'. [[nd]] Khối nhiều tầng tách ra: một dòng (1 chiều), một tấm (2 chiều), một khối (3 chiều), nhãn 'tensor = mảng nhiều chiều'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Huấn luyện một model là làm [[mult]]rất rất nhiều phép nhân trên những mảng số khổng lồ. Phần đó [[libs]]PyTorch giao cho các thư viện tăng tốc, như MKL của Intel hay cuDNN của NVIDIA. [[core]]Phần lõi tính toán trên CPU và GPU của nó, theo lời PyTorch, đã được kiểm chứng qua nhiều năm.",
+      "visual": "[[mult]] Hai khối tensor lớn trôi vào máy nhân trên dây chuyền, hàng loạt dấu '×' nhỏ bay lả tả như mưa. [[libs]] Hai cỗ máy chuyên dụng vẽ tay gắn vào dây chuyền, nhãn chữ 'Intel MKL' và 'NVIDIA cuDNN' (chỉ chữ, không logo). [[core]] Một con dấu 'đã kiểm chứng nhiều năm' đóng lên phần lõi máy (data-lint-ignore).",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "PyTorch còn nhấn mạnh một điều: [[thin]]phần khung của nó rất mỏng, tốn rất ít chi phí. Nói theo hình ảnh của chúng ta, [[short]]thời gian quản đốc đứng ra ra lệnh được giữ ở mức tối thiểu, [[work]]để gần như toàn bộ thời gian máy được dành cho phép tính thật.",
+      "visual": "[[thin]] Thẻ trích dẫn 'PyTorch: chi phí khung tối thiểu'; khung xưởng vẽ bằng nét rất mảnh. [[short]] Hộp-quản đốc giơ bảng lệnh chỉ trong một thoáng (đồng hồ nhỏ chỉ một vạch), rồi bước sang bên. [[work]] Một thanh thời gian ngang: một mẩu rất nhỏ màu --acc3 'ra lệnh', phần còn lại dài màu --acc2 'phép tính thật'.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Còn Python làm gì? [[first]]PyTorch nói nó không phải một lớp vỏ Python bọc ngoài một khối C++ đồ sộ, mà được xây để gắn sâu vào Python. [[debug]]Bạn viết, chạy thử, gỡ lỗi model như viết code Python bình thường. [[split]]Còn hàng tỉ phép tính thì vẫn chạy ở tầng dưới.",
+      "visual": "Mặt cắt xưởng hai tầng. [[first]] Tầng trên: Hộp-quản đốc ngồi ở bàn điều khiển, các nút điều khiển nối thẳng xuống máy (không phải một lớp vỏ ngoài), thẻ trích dẫn 'PyTorch: gắn sâu vào Python'. [[debug]] Trên bàn: tờ code Python, Hộp cầm kính lúp soi một dòng, gạch sửa. [[split]] Tầng dưới: card đồ hoạ và dây chuyền chạy hết công suất, hàng tỉ dấu '×' nhỏ.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Nhìn theo cách đó, lựa chọn Python không còn lạ. [[machine]]Thời gian chạy của máy nằm phần lớn ở GPU và code C. [[human]]Còn thời gian của con người — viết, thử, sửa — nằm ở Python, nơi vòng phát triển ngắn hơn. Với người làm AI, [[expensive]]mỗi giờ thử nghiệm của con người thường quý hơn vài phần trăm tốc độ ở phần điều phối.",
+      "visual": "Hai chiếc đồng hồ cát lớn đặt cạnh nhau. [[machine]] Đồng hồ trái 'thời gian của máy' — cát chảy qua hình card đồ hoạ và dây chuyền C. [[human]] Đồng hồ phải 'thời gian của con người' — cát chảy qua hình Hộp đang viết code Python, nhãn 'vòng phát triển ngắn'. [[expensive]] Một cái cân: đĩa 'giờ thử nghiệm của người' nặng hơn đĩa 'tốc độ phần điều phối', Hộp gật đầu.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Một sai lầm hay gặp: [[loop]]có NumPy hay PyTorch trong tay, mà vẫn viết vòng lặp duyệt từng phần tử. Làm vậy là [[back]]kéo việc nặng từ dây chuyền về lại tay quản đốc. Mẹo đơn giản: [[rule]]thấy một vòng lặp Python chạy qua hàng triệu phần tử, hãy tìm xem có phép tính nào làm được trên cả mảng một lần không.",
+      "visual": "Xưởng sản xuất. [[loop]] Dây chuyền máy đứng im, Hộp-quản đốc lại tự tay nhấc từng khay từ kệ NumPy, đoạn code 'for x in mang:' hiện bên cạnh với icon warning. [[back]] Mũi tên cong từ dây chuyền về tay quản đốc, nhãn cam 'kéo việc nặng về Python'. [[rule]] Tờ ghi chú dán tường: 'vòng lặp × hàng triệu → tìm phép tính cả mảng', dây chuyền bật lại, check xanh.",
+      "author_insight": true
+    },
+    {
+      "id": "20",
+      "narration": "Vậy khi nào Python thật sự là nút thắt? Khi việc của bạn [[branch]]có nhiều nhánh rẽ, xử lý từng mục một, không gom thành phép tính cả mảng được. Lúc đó có hai hướng: [[lib]]tìm thư viện đã làm sẵn phần đó, hoặc [[write]]viết riêng đoạn chạy nóng nhất bằng ngôn ngữ biên dịch, rồi cắm vào qua module mở rộng. [[measure]]Và trước khi tối ưu, hãy đo xem chậm thật sự ở đâu — đoạn mình nghi ngờ chưa chắc đã là thủ phạm.",
+      "visual": "[[branch]] Một băng chuyền rẽ thành rất nhiều nhánh nhỏ ngoằn ngoèo, mỗi hộp đi một ngả, dây chuyền thẳng không áp dụng được. [[lib]] Hướng 1: một kệ thư viện với nhiều hộp máy dựng sẵn, Hộp chọn một hộp. [[write]] Hướng 2: Hộp tự lắp một cỗ máy nhỏ nhãn 'đoạn nóng nhất', đẩy qua cánh cửa 'module mở rộng' (từ cảnh 13). [[measure]] Một đồng hồ bấm giờ vẽ tay đo từng đoạn băng chuyền, đoạn chậm nhất tô đỏ.",
+      "author_insight": false
+    },
+    {
+      "id": "21",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[s1]]Python chậm vì thông dịch qua máy ảo, và vì mọi con số đều là một đối tượng có nhãn đầy đủ. [[s2]]NumPy và PyTorch giao phần việc nặng cho code C biên dịch sẵn và GPU — Python chỉ ra lệnh. [[s3]]Vì vậy, thứ nên tránh là vòng lặp Python trên hàng triệu phần tử, chứ không phải bản thân Python. [[q]]Bạn từng viết vòng lặp nào chạy mãi không xong rồi đổi sang cách khác chưa? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Lùi ra toàn cảnh xưởng. [[s1]] Thẻ 1: hộp số dán ba nhãn + máy ảo, 'vì sao chậm'. [[s2]] Thẻ 2: quản đốc + dây chuyền C + card đồ hoạ, 'Python ra lệnh'. [[s3]] Thẻ 3: vòng lặp × hàng triệu bị gạch, 'c = a * b' sáng. [[q]] Ba thẻ dồn lên trên, Hộp chỉ vào ô 'Bình luận: vòng lặp chậm nhất bạn từng viết?'.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Vì sao vòng lặp Python chậm? Mỗi con số là một gói hàng",
+      "hook": "Vì sao Python *chậm*?",
+      "hook_kicker": "lập trình python",
+      "hook_narration": "Cùng một vòng lặp, viết bằng Python chậm hơn C rất nhiều. Lý do nằm ở từng con số.",
+      "scenes": [
+        "06",
+        "07"
+      ],
+      "description": "Trong Python, mỗi con số là một đối tượng có danh tính, kiểu và giá trị. Vòng lặp phải đọc nhãn từng gói — còn C chỉ chạy trên số trần xếp sát nhau."
+    },
+    {
+      "id": "b",
+      "title": "c = a * b: một dòng NumPy nhanh gần bằng C",
+      "hook": "Một dòng code *nhanh như C*",
+      "hook_kicker": "bí mật của NumPy",
+      "hook_narration": "Python chậm, nhưng một dòng NumPy này chạy nhanh gần bằng C. Vì sao?",
+      "scenes": [
+        "09",
+        "10",
+        "11"
+      ],
+      "description": "NumPy giao phép tính cả mảng cho code C biên dịch sẵn. Mọi phần tử cùng kiểu, cùng kích thước, nên dây chuyền chạy một mạch."
+    }
+  ]
+}

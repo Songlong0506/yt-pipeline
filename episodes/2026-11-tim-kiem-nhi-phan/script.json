@@ -1,0 +1,221 @@
+{
+  "slug": "2026-11-tim-kiem-nhi-phan",
+  "status": "draft",
+  "channel": "default",
+  "style": "so-tay",
+  "title": "Tìm 1 trong 1 triệu chỉ mất 20 bước: tìm kiếm nhị phân",
+  "title_alternatives": [
+    "Tìm kiếm nhị phân là gì? Đoán số 1 đến 1 triệu trong 20 lần",
+    "O(log n) là gì? Vì sao gấp nghìn lần dữ liệu chỉ thêm 10 bước"
+  ],
+  "description": "Đoán một số từ 1 đến 1 triệu, chỉ được nghe 'lớn hơn' hay 'nhỏ hơn' — cần bao nhiêu lần? Không quá 20. Video giải thích tìm kiếm nhị phân bằng hình: chia đôi danh sách đã sắp xếp, cách đếm bước để so thuật toán (O(n) và O(log n)), git bisect dùng nó để tìm commit gây lỗi, và vì sao một ý tưởng đơn giản như vậy lại rất dễ viết sai.",
+  "tags": [
+    "tìm kiếm nhị phân",
+    "binary search",
+    "thuật toán",
+    "Big O",
+    "O(log n)",
+    "cấu trúc dữ liệu và giải thuật",
+    "lập trình python",
+    "lập trình c++",
+    "git bisect",
+    "tin học"
+  ],
+  "audience_question": "Vì sao tìm một số trong danh sách triệu phần tử lại chỉ cần khoảng 20 lần so — và 'O(log n)' nghĩa là gì?",
+  "thumbnail": {
+    "title": "20 BƯỚC",
+    "highlight": "1 trong 1 triệu",
+    "kicker": "tìm kiếm nhị phân",
+    "icon": "search"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "XÉ ĐÔI",
+      "highlight": "20 lần là xong",
+      "kicker": "O(log n) dễ hiểu",
+      "icon": "cut"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia — Binary search",
+      "url": "https://en.wikipedia.org/wiki/Binary_search"
+    },
+    {
+      "title": "Git Docs — git-bisect",
+      "url": "https://git-scm.com/docs/git-bisect"
+    },
+    {
+      "title": "Joshua Bloch, Google Research — Nearly All Binary Searches and Mergesorts are Broken (2/6/2006)",
+      "url": "https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/"
+    },
+    {
+      "title": "Python Docs — bisect: Array bisection algorithm",
+      "url": "https://docs.python.org/3/library/bisect.html"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Chơi một trò nhé. [[think]]Mình nghĩ một số từ một đến một triệu. [[guess]]Bạn đoán, còn mình chỉ trả lời: lớn hơn, hoặc nhỏ hơn. Bạn cần đoán bao nhiêu lần để chắc chắn ra đúng số? [[twenty]]Câu trả lời: không quá hai mươi lần.",
+      "visual": "Ẩn dụ chủ đạo của tập: CUỐN SỔ 1 TRIỆU TRANG ĐÁNH SỐ THỨ TỰ — mỗi lần đoán là XÉ ĐÔI cuốn sổ, vứt nửa không chứa đáp án. [[think]] Linh vật Hộp bật nắp, bên trong có một tờ giấy gấp kín ghi '?', nhãn 'một số từ 1 đến 1.000.000'. [[guess]] Hai tấm biển nhỏ 'lớn hơn ↑' và 'nhỏ hơn ↓' bật lên hai bên Hộp. [[twenty]] Chữ số '20' cực to rơi xuống giữa khung (from: 'drop', V.sfx thud), nhãn nhỏ 'không quá'.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Nếu bạn đoán lần lượt [[one]]một, hai, ba, bốn… thì có khi phải đoán tới [[million]]một triệu lần. Khoảng cách giữa một triệu và hai mươi chính là chủ đề hôm nay: [[topic]]tìm kiếm nhị phân, và cách người làm phần mềm đếm bước để so sánh các thuật toán.",
+      "visual": "[[one]] Một hàng thẻ số chạy từ trái sang '1, 2, 3, 4…', một ngón tay chỉ lần lượt từng thẻ (V.stagger). [[million]] Máy quay lùi rất xa: hàng thẻ kéo dài tít tắp ra khỏi khung, bộ đếm chạy lên '1.000.000 lần'. [[topic]] Bên cạnh, một chồng nhỏ chỉ 20 tấm thẻ, nhãn 'tìm kiếm nhị phân'; tiêu đề tập hiện ở trên.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Tìm từng cái một",
+      "narration": "Cách đoán lần lượt có tên là [[linear]]tìm kiếm tuần tự: xem từ đầu tới cuối, cho tới khi gặp thứ cần tìm. [[worst]]Danh sách có n phần tử, thì trường hợp xấu nhất phải so n lần. [[double]]Danh sách dài gấp đôi, công việc cũng gấp đôi. Một triệu cái tên là có thể phải nhìn một triệu lần.",
+      "visual": "Một dãy ngăn tủ vẽ tay xếp ngang, mỗi ngăn một thẻ số. [[linear]] Kính lúp đi từ ngăn đầu tiên sang phải, mở từng ngăn (V.stagger), nhãn 'tìm tuần tự'. [[worst]] Kính lúp đi tới ngăn cuối cùng mới thấy, nhãn 'xấu nhất: n lần'. [[double]] Dãy ngăn dài gấp đôi, đường đi của kính lúp cũng dài gấp đôi, nhãn '×2 dữ liệu → ×2 công'.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Ví dụ, giả sử bạn tìm một cái tên trong danh sách một triệu học sinh, [[mess]]xếp lộn xộn không theo thứ tự nào. [[must]]Bạn không có cách nào khác ngoài xem từng tên một. Nhưng nếu danh sách [[sorted]]đã được xếp theo thứ tự chữ cái, mọi chuyện thay đổi hẳn.",
+      "visual": "Chip nhỏ 'ví dụ giả sử'. [[mess]] Một cuộn danh sách dài với các tên giả xếp lộn xộn (An, Vy, Bình, Lan, Châu…), các chữ cái đầu nhảy lung tung. [[must]] Hộp cầm bút dò từng dòng, mặt mệt mỏi. [[sorted]] Cuộn danh sách tự sắp xếp lại (các dòng trượt về đúng chỗ theo A→Z), nhãn xanh 'đã sắp xếp'; Hộp mắt sáng lên.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "chapter": "Chia đôi",
+      "narration": "Tìm kiếm nhị phân làm thế này. [[mid]]So thứ cần tìm với phần tử nằm chính giữa danh sách. [[drop]]Nếu không khớp, bỏ hẳn nửa nào chắc chắn không thể chứa nó. [[repeat]]Rồi lặp lại đúng việc đó với nửa còn lại.",
+      "visual": "Cuốn sổ 1 triệu trang đánh số đặt mở giữa khung. [[mid]] Ngón tay mở đúng trang giữa, V.mark quét số trang. [[drop]] Nửa sổ không chứa đáp án bị xé ra và ném sang bên (from: 'swing', V.sfx swish). [[repeat]] Nửa còn lại lại được mở ở giữa, lại xé — mũi tên vòng nhãn 'lặp lại'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Áp vào trò đoán số. [[g1]]Lần đầu bạn đoán năm trăm nghìn. Mình nói nhỏ hơn. [[left]]Vậy còn lại từ một tới bốn trăm chín mươi chín nghìn chín trăm chín mươi chín. [[g2]]Lần hai, đoán hai trăm năm mươi nghìn. Mình nói lớn hơn. [[half]]Chỉ sau hai câu hỏi, ba phần tư số khả năng đã bị loại.",
+      "visual": "Một thanh số dài từ 1 đến 1.000.000 nằm ngang. [[g1]] Mũi tên chỉ vào 500.000, bong bóng của Hộp 'nhỏ hơn ↓'. [[left]] Nửa phải của thanh xám đi và rơi xuống, nửa trái còn sáng. [[g2]] Mũi tên chỉ 250.000, bong bóng 'lớn hơn ↑'. [[half]] Đoạn 1–250.000 cũng xám đi; chỉ còn một phần tư thanh sáng, nhãn 'đã loại 3/4'.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Cứ thế, mỗi câu hỏi cắt đôi phần còn lại: [[count]]một triệu, năm trăm nghìn, hai trăm năm mươi nghìn… [[end]]Sau khoảng hai mươi lần, chỉ còn đúng một số. Wikipedia ghi công thức: [[formula]]trong trường hợp xấu nhất, số lần so bằng phần nguyên của log cơ số hai của n, cộng một.",
+      "visual": "Một chồng các thanh xếp dọc, mỗi thanh ngắn bằng nửa thanh trên (giống bậc thang thu nhỏ). [[count]] Các thanh hiện lần lượt kèm nhãn '1.000.000', '500.000', '250.000', '125.000'… (V.stagger). [[end]] Thanh cuối chỉ còn một ô vuông nhỏ, đếm bậc '20' bên cạnh. [[formula]] Công thức to giữa khung '⌊log₂ n⌋ + 1', nhãn nhỏ 'trường hợp xấu nhất · Wikipedia'.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Log cơ số hai nghe đáng sợ, nhưng ý nghĩa rất đơn giản: [[ask]]phải chia đôi bao nhiêu lần thì còn lại một. Ngược lại, [[pow]]hai nhân với chính nó hai mươi lần thì được một triệu không trăm bốn mươi tám nghìn năm trăm bảy mươi sáu — vừa vượt một triệu. [[fit]]Vì vậy hai mươi lần là đủ.",
+      "visual": "[[ask]] Một chiếc bánh mì dài bị cắt đôi, rồi đôi nữa, đôi nữa, mỗi lát cắt có số đếm nhỏ (V.stagger), câu hỏi 'cắt bao nhiêu lần còn 1?'. [[pow]] Chiều ngược lại: một ô vuông nhân đôi thành 2, 4, 8… lớn dần thành một khối, đếm tới '2²⁰ = 1.048.576'. [[fit]] Khối đó đặt cạnh cuốn sổ 1.000.000 trang — vừa vượt qua một chút, check xanh '20 lần là đủ'.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Điều kỳ diệu nằm ở chỗ dữ liệu lớn lên. [[billion]]Với một tỉ phần tử, tìm kiếm nhị phân chỉ cần khoảng ba mươi lần so. [[thousand]]Dữ liệu gấp một nghìn lần, mà chỉ thêm mười bước. Còn tìm tuần tự thì [[linear]]công việc cũng phải gấp một nghìn lần.",
+      "visual": "Hai cột so sánh. [[billion]] Cột phải 'nhị phân': chồng thẻ tăng từ 20 lên 30, chỉ cao thêm một chút; nhãn '1 tỉ → khoảng 30'. [[thousand]] Mũi tên giữa hai cột ghi '×1.000 dữ liệu → +10 bước'. [[linear]] Cột trái 'tuần tự': chồng thẻ vọt lên cao gấp nghìn lần, xuyên qua mép trên khung (máy quay ngước lên theo), nhãn '×1.000 công việc'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Có một cách nói dễ nhớ: [[double]]với tìm kiếm nhị phân, dữ liệu tăng gấp đôi thì chỉ thêm đúng một bước. Từ một tỉ lên hai tỉ phần tử, ba mươi bước thành ba mươi mốt. [[why]]Vì bước đầu tiên đã cắt đôi nó trở lại như cũ — phần còn lại y hệt bài toán trước.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc. [[double]] Chữ động to (V.words) 'Gấp đôi dữ liệu → thêm 1 bước'. [[why]] Một cuốn sổ dày gấp đôi bị xé đôi một nhát (V.sfx swish) — còn lại đúng bằng cuốn sổ ban đầu; Hộp nháy mắt.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "chapter": "Điều kiện bắt buộc",
+      "narration": "Nhưng có một điều kiện bắt buộc: [[sorted]]danh sách phải được sắp xếp. Giống như tra từ điển. [[dict]]Mở ra giữa cuốn, thấy đang ở vần M, bạn biết ngay chữ Quả nằm ở nửa sau. [[mess]]Còn nếu từ điển xếp lộn xộn, mở ra giữa chẳng nói lên điều gì — bạn không bỏ được nửa nào cả.",
+      "visual": "[[sorted]] Nhãn lớn 'Điều kiện: đã sắp xếp' với icon check. [[dict]] Một cuốn từ điển vẽ tay mở giữa, trang hiện chữ 'M…'; mũi tên chỉ về nửa sau với nhãn 'Quả ở phía này', nửa trước mờ đi. [[mess]] Cuốn từ điển thứ hai có các trang xen lộn (A, X, D, M, B…), mở giữa ra chỉ thấy dấu hỏi; cả hai nửa vẫn sáng, nhãn cam 'không bỏ được nửa nào'.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Sắp xếp thì tốn công. Nên tìm kiếm nhị phân đáng giá nhất khi [[once]]bạn sắp xếp một lần, [[many]]rồi tìm rất nhiều lần trên cùng danh sách đó. Wikipedia cũng lưu ý: [[small]]tìm kiếm nhị phân nhanh hơn tìm tuần tự, trừ khi danh sách rất nhỏ — vài chục phần tử thì cứ duyệt từng cái cũng không sao.",
+      "visual": "[[once]] Một cỗ máy sắp xếp vẽ tay nhận vào chồng thẻ lộn xộn, nhả ra chồng thẻ ngay ngắn, đồng hồ nhỏ 'tốn công một lần'. [[many]] Hàng loạt kính lúp nhỏ bay vào chồng thẻ ngay ngắn, mỗi kính lúp chỉ chạm vài lần là tìm thấy (V.stagger). [[small]] Một danh sách nhỏ 8 thẻ, kính lúp duyệt hết một lượt, chip 'danh sách nhỏ: duyệt cũng được', thẻ nhỏ 'Wikipedia'.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "chapter": "Đếm bước để so thuật toán",
+      "narration": "Người làm phần mềm có một cách viết ngắn cho chuyện này. [[on]]Tìm tuần tự là O của n: số bước tăng theo đúng kích thước dữ liệu. [[olog]]Tìm nhị phân là O của log n. [[shape]]Ký hiệu đó không nói chính xác mất bao nhiêu giây — nó nói số bước lớn lên theo hình dáng nào khi dữ liệu lớn dần.",
+      "visual": "Một biểu đồ vẽ tay: trục ngang 'kích thước dữ liệu n', trục dọc 'số bước'. [[on]] Đường thẳng dốc lên (V.draw), nhãn 'O(n) — tuần tự'. [[olog]] Đường cong thoải gần như nằm ngang (V.draw), nhãn 'O(log n) — nhị phân'. [[shape]] Một chiếc đồng hồ bấm giờ bị gạch chéo nhẹ (data-lint-ignore), nhãn 'không phải số giây — là hình dáng'; hai đường được V.mark quét.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Đặt cạnh nhau cho dễ thấy. [[k]]Một nghìn phần tử: tuần tự tối đa một nghìn lần so, nhị phân chỉ mười. [[m]]Một triệu: một triệu so với hai mươi. [[b]]Một tỉ: một tỉ so với ba mươi. Khi dữ liệu càng lớn, [[gap]]khoảng cách giữa hai cách làm càng không thể so sánh nổi.",
+      "visual": "Một bảng vẽ tay ba hàng, hai cột 'tuần tự' và 'nhị phân'. [[k]] Hàng 1: '1.000' | '1.000' | '10'. [[m]] Hàng 2: '1.000.000' | '1.000.000' | '20'. [[b]] Hàng 3: '1.000.000.000' | '1.000.000.000' | '30'. Mỗi hàng hiện bằng V.count. [[gap]] Cột 'tuần tự' tô cam đậm dần, cột 'nhị phân' gần như không đổi, sáng xanh --acc2.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "chapter": "Ở ngoài đời",
+      "narration": "Tìm kiếm nhị phân không chỉ nằm trong sách giáo khoa. Lập trình viên dùng nó để tìm lỗi với lệnh [[bisect]]git bisect. Bạn chỉ ra [[gb]]một phiên bản code còn tốt, và một phiên bản đã lỗi. [[mid]]Git chọn một phiên bản ở giữa, hỏi bạn: bản này tốt hay lỗi? Cứ thế thu hẹp, cho tới khi tìm ra đúng lần thay đổi gây ra lỗi.",
+      "visual": "Một dải lịch sử code vẽ tay: hàng dài các chấm tròn nối nhau (mỗi chấm một lần lưu code). [[bisect]] Thẻ tiêu đề 'git bisect' hiện trên dải. [[gb]] Chấm đầu tô xanh 'tốt', chấm cuối tô đỏ 'lỗi'. [[mid]] Kính lúp nhảy vào chấm giữa, bong bóng 'tốt hay lỗi?'; nửa xanh bị loại, rồi lại nhảy vào giữa nửa còn lại (V.stagger), cuối cùng khoanh tròn đúng một chấm 'thủ phạm'.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Trong ví dụ ở tài liệu của Git, [[left]]lúc bắt đầu còn sáu trăm bảy mươi lăm phiên bản cần thử — [[ten]]và Git báo chỉ khoảng mười bước nữa. [[human]]Mười lần chạy thử thay vì sáu trăm lần. Đó chính là log cơ số hai, ngay trong công việc hằng ngày.",
+      "visual": "Một màn hình terminal vẽ tay. [[left]] Dòng chữ 'còn 675 phiên bản cần thử' (dịch từ ví dụ trong tài liệu Git) gõ ra (V.type). [[ten]] Dòng tiếp '(khoảng 10 bước)' được V.mark quét. [[human]] Bên cạnh: một chồng 600 tờ (cao, mờ, gạch chéo — data-lint-ignore) và một chồng 10 tờ gọn gàng sáng xanh; Hộp chọn chồng 10 tờ.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Ý tưởng này cũng rất lâu đời. Theo Wikipedia, [[year]]lần đầu tiên tìm kiếm nhị phân được nhắc tới là năm 1946, [[who]]bởi John Mauchly, trong một loạt bài giảng được coi là nền móng của ngành máy tính. Gần tám mươi năm sau, [[still]]nó vẫn chạy bên trong rất nhiều phần mềm bạn dùng mỗi ngày.",
+      "visual": "[[year]] Một tờ lịch cũ ố vàng '1946' xoay vào giữa khung (from: 'swing'). [[who]] Một bục giảng vẽ tay với bảng phấn có sơ đồ chia đôi, nhãn 'John Mauchly · bài giảng 1946' (không vẽ chân dung người thật). [[still]] Từ bảng phấn, sơ đồ chia đôi bay ra và chui vào các icon hiện đại: điện thoại, laptop, cơ sở dữ liệu (icon db).",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "chapter": "Dễ hiểu, khó viết đúng",
+      "narration": "Nghe thì đơn giản, nhưng viết đúng lại khó bất ngờ. Wikipedia dẫn lời Donald Knuth: [[knuth]]ý tưởng cơ bản tương đối đơn giản, nhưng các chi tiết có thể rắc rối đến ngạc nhiên. Jon Bentley từng giao bài này trong một khoá học, [[ninety]]và chín mươi phần trăm người học không viết ra lời giải đúng sau vài giờ. [[exit]]Phần lớn sai ở điều kiện dừng.",
+      "visual": "[[knuth]] Thẻ trích dẫn sổ tay 'Knuth: chi tiết có thể rắc rối đến ngạc nhiên'. [[ninety]] Một lớp học vẽ tay 10 cái bàn, 9 bàn có giấy nháp gạch xoá đỏ, 1 bàn có check xanh; nhãn '90% chưa đúng sau vài giờ · Bentley'. [[exit]] Kính lúp soi vào dòng code 'while (low <= high)' trên một tờ giấy, dấu chấm hỏi đỏ ở dấu '<='; nhãn 'điều kiện dừng'.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "narration": "Thậm chí cả chuyên gia. Năm 2006, Joshua Bloch ở Google kể rằng [[line]]dòng code tính vị trí ở giữa — lấy đầu cộng cuối rồi chia đôi — trong thư viện Java [[overflow]]bị tràn số khi danh sách có khoảng một tỉ phần tử trở lên. [[nine]]Lỗi đó nằm im khoảng chín năm mới có người gặp. [[fix]]Cách sửa: lấy đầu, cộng với nửa khoảng cách từ đầu tới cuối.",
+      "visual": "[[line]] Khối code 'mid = (low + high) / 2' to giữa khung, nhãn 'thư viện Java · Joshua Bloch 2006'. [[overflow]] Hai số low và high cộng lại thành một con số dài vượt ra khỏi chiếc hộp chứa số (hộp bị nứt, số tràn ra ngoài), biến thành số âm đỏ; V.shake nhẹ. [[nine]] Một tờ lịch lật nhanh 9 năm, con bọ ngủ khò bên trong. [[fix]] Dòng code mới 'mid = low + (high - low) / 2' sáng xanh, hộp chứa số còn nguyên.",
+      "author_insight": false
+    },
+    {
+      "id": "20",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Vậy bài học thực tế là gì? [[lib]]Khi ngôn ngữ đã có sẵn hàm tìm kiếm nhị phân — như module bisect của Python — hãy dùng nó thay vì tự viết lại. Còn nếu phải tự viết, [[edge]]hãy thử ngay những trường hợp biên: danh sách rỗng, chỉ một phần tử, thứ cần tìm nằm ở đầu, ở cuối, [[absent]]hoặc không có trong danh sách. Lỗi lệch một đơn vị gần như luôn trốn ở đó.",
+      "visual": "Một hộp đồ nghề mở ra. [[lib]] Hộp lấy ra một dụng cụ có sẵn nhãn 'bisect (Python)', bên cạnh một đống linh kiện tự lắp bị đẩy sang bên. [[edge]] Một tấm checklist ghim tường: 'danh sách rỗng', 'một phần tử', 'ở đầu', 'ở cuối' — mỗi dòng tick lần lượt. [[absent]] Dòng cuối 'không có trong danh sách' tick; một con bọ nhỏ nhãn 'lệch một' bị bắt trong lọ thuỷ tinh.",
+      "author_insight": true
+    },
+    {
+      "id": "21",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[s1]]Tìm kiếm nhị phân so với phần tử ở giữa, rồi bỏ đi một nửa — một triệu phần tử chỉ cần khoảng hai mươi lần so. [[s2]]Nó chỉ chạy trên danh sách đã sắp xếp. [[s3]]O của log n nghĩa là dữ liệu gấp đôi chỉ thêm một bước — và ý tưởng đơn giản này vẫn rất dễ viết sai. [[q]]Ngoài bài tập, bạn đã gặp tìm kiếm nhị phân ở đâu? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Lùi ra: cuốn sổ đã bị xé chỉ còn một trang. [[s1]] Thẻ 1: cuốn sổ xé đôi + '1 triệu → 20'. [[s2]] Thẻ 2: từ điển xếp A→Z 'phải sắp xếp'. [[s3]] Thẻ 3: đường cong O(log n) + con bọ 'dễ viết sai'. [[q]] Ba thẻ dồn lên trên, Hộp chỉ vào ô 'Bình luận: bạn gặp nó ở đâu?'.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Đoán số 1 đến 1 triệu trong 20 lần: tìm kiếm nhị phân",
+      "hook": "1 triệu số, *chỉ 20 lần đoán*",
+      "hook_kicker": "tìm kiếm nhị phân",
+      "hook_narration": "Đoán một số từ một đến một triệu. Chỉ được nghe lớn hơn hay nhỏ hơn. Hai mươi lần là đủ.",
+      "scenes": [
+        "05",
+        "06",
+        "07"
+      ],
+      "description": "So với phần tử ở giữa, bỏ nửa không chứa đáp án, lặp lại. Mỗi câu hỏi cắt đôi phần còn lại — một triệu khả năng chỉ cần khoảng 20 lần."
+    },
+    {
+      "id": "b",
+      "title": "Một dòng code tìm kiếm nhị phân nằm sai suốt 9 năm",
+      "hook": "Lỗi nằm im *chín năm*",
+      "hook_kicker": "dễ hiểu, khó viết đúng",
+      "hook_narration": "Tìm kiếm nhị phân nghe đơn giản. Vậy mà có một dòng code sai nằm im suốt chín năm.",
+      "scenes": [
+        "18",
+        "19"
+      ],
+      "description": "90% người học không viết đúng sau vài giờ, và một dòng tính vị trí giữa trong thư viện Java bị tràn số với mảng rất lớn — lỗi nằm im khoảng chín năm."
+    }
+  ]
+}

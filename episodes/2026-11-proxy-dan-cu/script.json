@@ -1,0 +1,220 @@
+{
+  "slug": "2026-11-proxy-dan-cu",
+  "status": "draft",
+  "channel": "default",
+  "style": "so-tay",
+  "title": "App miễn phí, TV box giá rẻ biến mạng nhà bạn thành trạm trung chuyển",
+  "title_alternatives": [
+    "Proxy dân cư là gì? Khi người lạ đi Internet bằng địa chỉ nhà bạn",
+    "Mạng nhà bạn có đang chở dữ liệu cho người lạ? Chuyện proxy dân cư"
+  ],
+  "description": "Một TV box xem phim miễn phí, một app trả tiền cho 'băng thông thừa' — và mạng nhà bạn có thể đang chở dữ liệu cho người lạ, dưới địa chỉ của chính nhà bạn. Video giải thích proxy dân cư là gì, vì sao người ta thèm địa chỉ IP nhà, thiết bị bị 'tuyển' vào mạng này bằng cách nào, nhà bạn mất gì, và những dấu hiệu nên để ý.",
+  "tags": [
+    "proxy",
+    "residential proxy",
+    "proxy dân cư",
+    "TV box",
+    "bảo mật",
+    "mạng gia đình",
+    "botnet",
+    "mã độc",
+    "Android TV",
+    "an toàn thông tin"
+  ],
+  "audience_question": "Vì sao có app, TV box giá rẻ cho dùng free — và 'residential proxy' lấy mạng nhà mình để làm gì?",
+  "thumbnail": {
+    "title": "MƯỢN MẠNG",
+    "highlight": "nhà bạn",
+    "kicker": "proxy dân cư là gì",
+    "icon": "warning"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "TV BOX",
+      "highlight": "chở dữ liệu lạ",
+      "kicker": "mạng nhà bạn đang làm gì?",
+      "icon": "layers"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Layer3 Intel — Residential proxies on the White House network (4/11/2026)",
+      "url": "https://layer3intel.com/blog/residential-proxies-white-house-network"
+    },
+    {
+      "title": "Hacker News — thảo luận (1271 điểm, 437 bình luận)",
+      "url": "https://news.ycombinator.com/item?id=50371246"
+    },
+    {
+      "title": "FBI IC3 — PSA I-060525-PSA: BADBOX 2.0 và proxy dân cư trên thiết bị IoT gia đình (5/6/2025)",
+      "url": "https://www.ic3.gov/PSA/2025/PSA250605"
+    },
+    {
+      "title": "The Register — Google bắt đầu triệt phá mạng proxy dân cư IPIDEA (29/1/2026)",
+      "url": "https://www.theregister.com/2026/01/29/google_ipidea_crime_network/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Một [[box]]TV box giá rẻ, quảng cáo xem phim miễn phí. Hay [[app]]một app trả tiền cho bạn vì băng thông mạng còn thừa. Nghe thì vô hại. Nhưng rất có thể [[stranger]]mạng nhà bạn đang chở dữ liệu cho người lạ — và họ đi Internet dưới địa chỉ của chính nhà bạn.",
+      "visual": "Ẩn dụ chủ đạo của tập: NGÔI NHÀ CÓ CỔNG RA PHỐ — địa chỉ nhà (IP) in trên mọi lá thư đi ra; người lạ lén mượn cổng nhà bạn để gửi thư mang địa chỉ nhà bạn. Mở đầu: phòng khách vẽ tay, Hộp ngồi sofa. [[box]] Một chiếc TV box nhỏ trên kệ, bong bóng quảng cáo 'xem phim miễn phí' lấp lánh. [[app]] Điện thoại trên bàn hiện app 'kiếm tiền từ băng thông thừa' với đồng xu nhỏ. [[stranger]] Máy quay lùi ra mặt tiền ngôi nhà: từ cổng nhà, nhiều phong bì lạ (viền nét đứt) bay ra phố, tất cả đều đóng dấu 'địa chỉ nhà bạn'; một bóng người lạ đứng sau cổng.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Chuyện này vừa được nhắc tới ở một nơi bất ngờ. Đầu tháng mười một, công ty Layer3 công bố [[wh]]phát hiện lưu lượng proxy dân cư đi ra từ mạng của Nhà Trắng. [[count]]Trong một tháng, họ thoát ra qua mạng đó hai trăm ba mươi sáu lần, [[svc]]từ sáu địa chỉ, qua hai mươi tám dịch vụ proxy khác nhau.",
+      "visual": "Một toà nhà trắng có cột vẽ tay (không logo, không cờ thật), nhãn chữ 'Nhà Trắng'. [[wh]] Từ toà nhà, các phong bì nét đứt bay ra, nhãn 'lưu lượng proxy dân cư'. [[count]] Bộ đếm lớn V.count lên '236 lần', chip lịch '5/10 – 3/11/2026'. [[svc]] Hai chip nhỏ: '6 địa chỉ', '28 dịch vụ proxy'. Nhãn nhỏ góc 'Layer3'.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Layer3 nhận thấy [[evening]]khoảng một nửa lưu lượng rơi vào buổi tối, gần như không có lúc sáng sớm. Họ đoán đó là [[personal]]một thiết bị cá nhân của ai đó trên mạng, chứ không phải chính hệ thống. Và họ nói rõ: [[only]]dữ liệu chỉ cho thấy điểm thoát ra, không cho thấy thiết bị hay người đứng phía sau.",
+      "visual": "[[evening]] Một đồng hồ 24 giờ vẽ tay hình tròn: cung từ 17 giờ tới nửa đêm tô đậm --acc, cung sáng sớm gần như trống. [[personal]] Bên cạnh, một điện thoại hoặc máy tính bảng vẽ tay có dấu hỏi, nhãn 'thiết bị cá nhân?'. [[only]] Một cánh cửa với tấm rèm: chỉ thấy luồng phong bì đi ra khỏi cửa, phía sau rèm tối đen, nhãn 'thấy điểm ra, không thấy người'.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "chapter": "Proxy là gì",
+      "narration": "Trước hết, proxy là gì? [[mid]]Proxy là một máy trung gian. Thay vì tự gửi yêu cầu tới trang web, [[ask]]bạn nhờ máy trung gian gửi giùm. [[see]]Trang web nhận được yêu cầu, nhưng chỉ nhìn thấy địa chỉ của máy trung gian — không thấy địa chỉ của bạn.",
+      "visual": "Sơ đồ ngang ba khối: 'Bạn' (icon user) → 'Máy trung gian' (icon cpu) → 'Trang web' (icon doc). [[mid]] Khối giữa hiện lên, nhãn 'proxy = trung gian'. [[ask]] Phong bì từ 'Bạn' bay tới khối giữa, khối giữa bóc nhãn người gửi cũ và dán nhãn của chính nó. [[see]] Phong bì tới trang web; con mắt của trang web nhìn ô người gửi, chỉ thấy 'địa chỉ của trung gian'; 'Bạn' bị che mờ.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Proxy dân cư là một kiểu đặc biệt. Theo định nghĩa trong cảnh báo của FBI, [[def]]đó là proxy dùng địa chỉ IP thật, do nhà mạng cấp cho các hộ gia đình. Nói cách khác, [[home]]cái máy trung gian kia chính là một ngôi nhà bình thường — [[maybe]]có thể là nhà bạn.",
+      "visual": "Tiếp sơ đồ cảnh 04 (transition 'cut'). [[def]] Khối 'Máy trung gian' biến hình thành một ngôi nhà vẽ tay có biển số nhà 'IP hộ gia đình'; thẻ trích dẫn nhỏ 'FBI: IP thật cấp cho hộ gia đình'. [[home]] Máy quay đẩy cận vào ngôi nhà: rèm cửa, chậu cây, chiếc TV box trên kệ nhìn qua cửa sổ. [[maybe]] Linh vật Hộp ló mặt ra cửa sổ, giật mình chỉ vào chính mình.",
+      "transition": "cut",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Vì sao người thuê lại thèm địa chỉ nhà? Vì [[normal]]với trang web, yêu cầu đi ra từ một ngôi nhà trông như của một người dùng bình thường. [[rotate]]Bị chặn ở địa chỉ này, họ đổi sang nhà khác. Một chuyên gia của Google mô tả: [[hide]]đi qua đường mạng nhà một người, kẻ tấn công có thể ẩn mình ngay trước mắt.",
+      "visual": "Một con phố vẽ tay có rất nhiều ngôi nhà giống nhau. [[normal]] Một phong bì đi ra từ ngôi nhà số 1, cổng trang web (người gác) nhìn thấy địa chỉ nhà, gật đầu cho qua. [[rotate]] Phong bì tiếp theo bị chặn (dấu x) — ngay lập tức phong bì sau đó đi ra từ ngôi nhà số 7, rồi số 12 (V.stagger), người gác bối rối. [[hide]] Thẻ trích dẫn 'Google: ẩn mình ngay trước mắt'; một bóng người lạ lẫn vào đám đông người đi bộ bình thường.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Không phải nhà nào cũng có giá như nhau. Theo The Register, [[west]]địa chỉ nhà ở Mỹ, Canada và châu Âu được ưa chuộng nhất. Nhưng mạng lưới này phủ rất rộng. [[far]]Layer3 còn thấy điểm thoát ở cả những nơi xa xôi như quần đảo Saint Helena giữa Đại Tây Dương, [[count]]với hơn bốn trăm địa chỉ.",
+      "visual": "Một quả địa cầu vẽ tay xoay chậm. [[west]] Vùng Bắc Mỹ và châu Âu sáng đậm --acc, nhãn 'được ưa chuộng nhất'. [[far]] Máy quay lia xuống giữa Đại Tây Dương: một hòn đảo nhỏ xíu có vài ngôi nhà, nhãn 'Saint Helena'. [[count]] Trên hòn đảo bật lên nhiều chấm nhỏ, đếm 'hơn 413 địa chỉ' (V.count), chip 'Layer3'.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Không phải ai thuê proxy cũng làm việc xấu. Nhưng con số rất đáng chú ý: [[week]]chỉ trong bảy ngày của tháng một năm 2026, nhóm tình báo mối đe doạ của Google [[groups]]ghi nhận hơn năm trăm năm mươi nhóm tấn công dùng địa chỉ thoát của một mạng proxy dân cư lớn tên là IPIDEA.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc. [[week]] Một tờ lịch 7 ô vẽ tay lật lần lượt (V.stagger), chip '1/2026'. [[groups]] Con số lớn đếm lên 'hơn 550 nhóm tấn công' (V.count) bằng chữ động; bên dưới chip nhỏ 'mạng proxy IPIDEA · theo Google'.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "chapter": "Thiết bị bị tuyển thế nào",
+      "narration": "Vậy thiết bị trong nhà bị đưa vào mạng proxy bằng cách nào? Cách thứ nhất: [[sdk]]một bộ thư viện code được gài sẵn trong app. Theo The Register, [[pay]]bên vận hành proxy đôi khi trả tiền cho nhà phát triển app để nhúng bộ thư viện này. [[install]]Ai cài app đó, thiết bị của người ấy gia nhập mạng.",
+      "visual": "Một chiếc điện thoại vẽ tay mở ra như hộp quà. [[sdk]] Bên trong app là nhiều khối lego code, một khối màu --warn nhỏ nhãn 'bộ thư viện proxy' nằm lẫn giữa. [[pay]] Sơ đồ phụ: túi tiền đi từ 'bên vận hành proxy' sang 'nhà phát triển app', đổi lại khối lego --warn được lắp vào app. [[install]] Nhiều điện thoại khác nhau cùng cài app, mỗi máy mọc ra một sợi dây nối về một chấm trung tâm 'mạng proxy'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Cách thứ hai trông tự nguyện hơn: [[earn]]phần mềm mời bạn kiếm tiền từ băng thông còn thừa. [[rent]]Bạn cài vào, mạng nhà bạn được cho thuê. Nhưng [[who]]người thuê là ai, dùng vào việc gì — phía nhà bạn gần như không nhìn thấy được.",
+      "visual": "[[earn]] Một app vẽ tay với nút to 'Kiếm tiền từ băng thông thừa', đồng xu nhỏ rơi lách cách. [[rent]] Ngôi nhà treo biển 'cho thuê cổng' trước cổng; phong bì của người lạ bắt đầu đi qua cổng. [[who]] Hộp đứng trong nhà nhìn ra, nhưng các phong bì đều được bọc kín, nhãn trên phong bì là dấu hỏi; nhãn cam 'không biết ai, làm gì'.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Chuyện này nên gọi là gì? Trên diễn đàn Hacker News, [[hack]]có người gọi thẳng là bị xâm nhập. [[tos]]Có người lại nói đó là một thoả thuận, đã ghi trong điều khoản sử dụng — chỉ là ít ai đọc. [[either]]Nhưng dù gọi tên nào, chủ thiết bị gần như không thấy lưu lượng của mình được dùng vào việc gì.",
+      "visual": "[[hack]] Bên trái: một bong bóng thảo luận vẽ tay 'bị xâm nhập!' với icon warning. [[tos]] Bên phải: một cuộn giấy điều khoản sử dụng dài lê thê lăn xuống đất, một dòng nhỏ xíu ở giữa được kính lúp soi: 'chia sẻ băng thông'. [[either]] Giữa hai bên: Hộp nhìn ra cổng nhà, các phong bì vẫn bọc kín với dấu hỏi.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Cách thứ ba nằm ngay trong thiết bị bạn mua. Cảnh báo của FBI năm 2025 kể tên [[devices]]TV box, máy chiếu, khung ảnh số, màn hình giải trí lắp thêm trên ô tô. Chúng có thể [[pre]]bị cài mã độc từ trước khi tới tay người mua, hoặc [[setup]]bị nhiễm qua những app bắt buộc phải tải lúc cài đặt, từ kho app không chính thức.",
+      "visual": "Một kệ hàng vẽ tay với bốn hộp sản phẩm (không thương hiệu thật). [[devices]] Lần lượt sáng: 'TV box', 'máy chiếu', 'khung ảnh số', 'màn hình ô tô' (V.stagger). [[pre]] Một hộp được mở ra trên dây chuyền: con bọ mã độc đã nằm sẵn bên trong trước khi đóng hộp, nhãn 'cài sẵn trước khi bán'. [[setup]] Màn hình cài đặt của TV box hiện 'Bắt buộc tải app', mũi tên tới một kho app có biển 'không chính thức', con bọ bò theo.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Cài xong, [[connect]]thiết bị lặng lẽ kết nối tới máy chủ điều khiển của mạng proxy. [[relay]]Từ đó, nó nhận lưu lượng của người thuê, rồi chuyển ra Internet bằng địa chỉ nhà bạn. [[quiet]]Trên TV, phim vẫn chiếu bình thường. Bạn không thấy gì khác lạ cả.",
+      "visual": "Mặt cắt ngôi nhà. [[connect]] Từ TV box trên kệ, một sợi dây mảnh màu --warn vươn ra phố, nối tới một toà nhà tối 'máy chủ điều khiển'. [[relay]] Phong bì của người lạ chạy theo dây vào TV box, rồi đi ra cổng nhà với dấu 'địa chỉ nhà bạn' (V.along). [[quiet]] Màn hình TV vẫn chiếu phim vẽ tay, Hộp ngồi xem vui vẻ, không hay biết.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "chapter": "Nhà bạn mất gì",
+      "narration": "Vậy nhà bạn mất gì? Thứ nhất, [[trace]]địa chỉ nhà bạn bị gắn với những việc người khác làm. [[look]]Khi có chuyện, dấu vết dẫn về địa chỉ nhà bạn trước, chứ không phải về người đã thuê. Giống như [[letter]]một lá thư nặc danh gửi đi, mà góc phong bì lại ghi địa chỉ nhà mình.",
+      "visual": "[[trace]] Một phong bì lớn giữa khung, góc 'người gửi' ghi 'địa chỉ nhà bạn', nội dung bên trong bị che đen. [[look]] Một chiếc kính lúp lần theo dấu chân từ phong bì ngược về cổng nhà bạn, dừng lại ở biển số nhà; người lạ thật đứng khuất ở xa, không bị soi. [[letter]] Hộp cầm phong bì, mặt hoảng hốt, dấu chấm than.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Thứ hai, [[pivot]]thiết bị đã bị tuyển có thể trở thành bàn đạp, để tấn công các thiết bị khác trong cùng mạng nhà bạn. Layer3 cũng cảnh báo: [[sdk]]một bộ thư viện proxy bảo mật kém có thể mở đường vào mạng nội bộ, [[move]]rồi lan sang máy khác — như các mạng máy ma từng làm.",
+      "visual": "Mặt cắt ngôi nhà có nhiều thiết bị: laptop, camera, điện thoại, máy in. [[pivot]] TV box nhiễm đỏ, từ đó một mũi tên cong nhảy sang laptop (bàn đạp). [[sdk]] Cổng nhà có một khe hở nhỏ, nhãn 'bộ thư viện bảo mật kém'. [[move]] Vết đỏ lan dần từ TV box sang camera, rồi máy in (V.stagger), nhãn cam 'lan trong mạng nội bộ'.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Thứ ba, [[botnet]]chính những thiết bị đó còn bị đưa vào các mạng máy ma — gọi là botnet. Theo The Register, IPIDEA đã ghi danh một số thiết bị vào cả botnet BadBox hai chấm không. [[kimwolf]]Layer3 dẫn lời hãng Synthient: một botnet khác tên Kimwolf đạt ít nhất hai triệu thiết bị, [[adb]]phần lớn là máy Android để hở cổng gỡ lỗi.",
+      "visual": "[[botnet]] Lùi ra rất xa: hàng nghìn ngôi nhà nhỏ trên bản đồ, mỗi nhà có một chấm đỏ, nối thành mạng lưới về một điểm trung tâm, nhãn 'botnet = mạng máy ma'. [[kimwolf]] Con số đếm lên 'ít nhất 2 triệu thiết bị' (V.count), nhãn nhỏ 'Kimwolf · theo Synthient'. [[adb]] Cận cảnh một thiết bị Android vẽ tay có một cổng nhỏ để mở toang, nhãn 'cổng gỡ lỗi để hở'.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "chapter": "Dẹp được không?",
+      "narration": "Có ai dẹp những mạng này không? Có. Cuối tháng một năm 2026, [[google]]Google công bố triệt phá IPIDEA. [[partners]]Họ phối hợp với Cloudflare, Spur và Lumen, làm tê liệt việc phân giải tên miền của mạng — tức là các thiết bị khó tìm thấy máy chủ điều khiển. [[millions]]Kết quả: số thiết bị mà bên vận hành dùng được giảm đi hàng triệu.",
+      "visual": "Bản đồ mạng lưới botnet từ cảnh 16. [[google]] Thẻ tiêu đề 'Google triệt phá IPIDEA · 1/2026' (chỉ chữ, không logo). [[partners]] Bốn chip chữ 'Google · Cloudflare · Spur · Lumen' xếp hàng, một cây kéo lớn cắt các sợi dây nối về điểm trung tâm (tượng trưng cho việc tên miền điều khiển không còn tìm thấy) (icon cut, V.sfx swish). [[millions]] Rất nhiều chấm đỏ trên bản đồ tắt dần (V.stagger nhanh), nhãn 'giảm hàng triệu thiết bị'.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Nhưng chính Google cũng nói [[notend]]họ chưa thể tuyên bố đã dẹp hoàn toàn. Họ còn lưu ý rằng [[grow]]ngành dịch vụ proxy dân cư đang mở rộng rất nhanh. Dẹp một mạng, sẽ có mạng khác. [[you]]Nên phần tự bảo vệ vẫn nằm ở chính lựa chọn thiết bị và app trong nhà bạn.",
+      "visual": "[[notend]] Trên bản đồ, vài chấm đỏ vẫn còn sáng lẻ tẻ. [[grow]] Ở góc khác của bản đồ, một mạng lưới chấm đỏ mới bắt đầu mọc lên (V.stagger), mũi tên đi lên 'đang mở rộng'. [[you]] Máy quay đẩy về ngôi nhà của Hộp, Hộp đứng trước kệ TV cầm chiếc TV box lên xem xét.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Theo FBI, đây là những dấu hiệu nên để ý: [[sign1]]TV box hãng lạ, quảng cáo đã mở khoá hay xem nội dung miễn phí. [[sign2]]Thiết bị đòi bạn tắt Google Play Protect — lớp kiểm tra app của Android. [[sign3]]App phải tải từ kho không chính thức, và lưu lượng mạng tăng mà không rõ lý do. FBI cũng lưu ý: [[context]]từng dấu hiệu riêng lẻ chưa chứng minh thiết bị bị nhiễm.",
+      "visual": "Một tờ 'danh sách dấu hiệu' vẽ tay ghim trên tường phòng khách, Hộp cầm kính lúp. [[sign1]] Dòng 1: TV box không nhãn hiệu với tem 'miễn phí · đã mở khoá' + icon warning. [[sign2]] Dòng 2: màn hình cài đặt 'Hãy tắt Play Protect' + công tắc gạt về tắt, icon warning. [[sign3]] Dòng 3: kho app 'không chính thức' + biểu đồ lưu lượng mạng nhô cao bất thường. [[context]] Chip nhỏ cuối tờ 'một dấu hiệu chưa chứng minh gì'.",
+      "author_insight": true
+    },
+    {
+      "id": "20",
+      "narration": "Và vài thói quen đáng giữ. [[store]]Chỉ cài app từ kho chính thức. [[bandwidth]]Với app trả tiền cho băng thông thừa, hãy nhớ: bạn đang cho người lạ thuê địa chỉ nhà mình. [[guest]]Thiết bị rẻ không rõ nguồn gốc thì để ở mạng khách, tách khỏi máy tính làm việc. [[update]]Cập nhật phần mềm cho thiết bị, và thấy nghi thì ngắt nó khỏi mạng.",
+      "visual": "Checklist bốn dòng trên bảng trắng, mỗi dòng tick xanh lần lượt. [[store]] Dòng 1: icon kho app chính thức có khiên. [[bandwidth]] Dòng 2: biển 'cho thuê cổng' bị gỡ xuống. [[guest]] Dòng 3: router vẽ tay phát hai mạng — 'mạng nhà' (laptop, điện thoại) và 'mạng khách' (TV box, camera rẻ) — tách bằng một bức tường nhỏ. [[update]] Dòng 4: icon cờ lê 'cập nhật' và phích cắm được rút ra 'ngắt khi nghi'.",
+      "author_insight": false
+    },
+    {
+      "id": "21",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[s1]]Proxy dân cư là khi người lạ đi Internet qua đường mạng nhà một ai đó, mang địa chỉ của nhà đó. [[s2]]Thiết bị bị tuyển qua bộ thư viện gài trong app, phần mềm cho thuê băng thông, hoặc TV box nhiễm sẵn. [[s3]]Cái giá là địa chỉ nhà bạn gắn với việc người khác làm, và mạng nhà bạn bị mở cửa. [[q]]Nhà bạn đang dùng TV box hay thiết bị thông minh nào không rõ hãng không? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Lùi ra toàn cảnh ngôi nhà và con phố. [[s1]] Thẻ 1: phong bì người lạ mang 'địa chỉ nhà bạn'. [[s2]] Thẻ 2: ba icon nhỏ 'app · cho thuê băng thông · TV box'. [[s3]] Thẻ 3: kính lúp soi về cổng nhà + khe hở cổng. [[q]] Ba thẻ dồn lên trên, Hộp chỉ vào ô 'Bình luận: nhà bạn có thiết bị nào không rõ hãng?'.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Proxy dân cư là gì? Khi người lạ đi Internet bằng địa chỉ nhà bạn",
+      "hook": "Người lạ đang dùng *địa chỉ nhà bạn*",
+      "hook_kicker": "proxy dân cư",
+      "hook_narration": "Có người đang đi Internet bằng địa chỉ nhà bạn. Bằng cách nào?",
+      "scenes": [
+        "04",
+        "05",
+        "06"
+      ],
+      "description": "Proxy là máy trung gian gửi giùm yêu cầu. Proxy dân cư dùng chính địa chỉ IP của các hộ gia đình — và đó có thể là nhà bạn."
+    },
+    {
+      "id": "b",
+      "title": "TV box giá rẻ có thể đang chở dữ liệu cho người lạ",
+      "hook": "TV box giá rẻ *chở dữ liệu lạ*",
+      "hook_kicker": "cảnh báo của FBI",
+      "hook_narration": "Chiếc TV box xem phim miễn phí trong nhà bạn có thể đang làm thêm một việc khác.",
+      "scenes": [
+        "12",
+        "13"
+      ],
+      "description": "FBI cảnh báo TV box, máy chiếu, khung ảnh số có thể bị cài mã độc từ trước khi bán hoặc qua app bắt buộc lúc cài đặt — biến mạng nhà bạn thành trạm trung chuyển."
+    }
+  ]
+}

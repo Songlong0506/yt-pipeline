@@ -1,0 +1,208 @@
+{
+  "slug": "2026-11-test-tu-dong-code-ai",
+  "status": "draft",
+  "channel": "default",
+  "style": "so-tay",
+  "title": "Code AI viết chạy được rồi, sao vẫn cần test tự động?",
+  "title_alternatives": [
+    "Unit test là gì? Lưới an toàn khi để AI viết code",
+    "Chạy thử thấy đúng chưa đủ: vì sao code AI càng cần test"
+  ],
+  "description": "AI viết code nhanh, chạy thử thấy đúng — vậy viết test tự động để làm gì? Video giải thích test tự động là gì, vì sao nó là lưới an toàn khi code thay đổi liên tục, kim tự tháp test (nhiều test nhỏ nhanh, ít test lớn chậm), và vì sao khi để AI viết code, một bộ test chạy được lại càng quan trọng.",
+  "tags": [
+    "unit test",
+    "viết unit test",
+    "test tự động",
+    "kiểm thử phần mềm",
+    "AI viết code",
+    "lập trình",
+    "test pyramid",
+    "vibe coding",
+    "chất lượng phần mềm",
+    "lập trình viên"
+  ],
+  "audience_question": "AI viết code nhanh, chạy thử thấy đúng — vậy viết test tự động để làm gì cho mất công?",
+  "thumbnail": {
+    "title": "CHẠY ĐƯỢC",
+    "highlight": "chưa chắc đúng",
+    "kicker": "vì sao code AI cần test",
+    "icon": "check"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "LƯỚI",
+      "highlight": "an toàn cho code",
+      "kicker": "test tự động là gì",
+      "icon": "layers"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Software Engineering at Google — Chương 11: Testing Overview",
+      "url": "https://abseil.io/resources/swe-book/html/ch11.html"
+    },
+    {
+      "title": "Ham Vocke — The Practical Test Pyramid (martinfowler.com, 26/2/2018)",
+      "url": "https://martinfowler.com/articles/practical-test-pyramid.html"
+    },
+    {
+      "title": "Claude Code Docs — Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Giả sử bạn nhờ AI viết [[fn]]một hàm tính giá sau khi giảm. Bạn chạy thử vài lần — [[ok]]đúng hết. Một tuần sau, [[edit]]bạn nhờ AI sửa một chỗ khác trong dự án. Và hàm tính giá [[wrong]]lặng lẽ tính sai, không ai biết, cho tới khi khách hàng phàn nàn.",
+      "visual": "Ẩn dụ chủ đạo của tập: NGƯỜI ĐI DÂY và TẤM LƯỚI AN TOÀN bên dưới — mỗi bài test là một mắt lưới; sửa code là bước trên dây. Chip nhỏ 'ví dụ giả sử'. [[fn]] Một khối code vẽ tay 'tinh_gia_giam()' hiện ra từ bong bóng chat của AI (V.type). [[ok]] Ba dấu check xanh hiện lần lượt bên cạnh. [[edit]] Máy quay lia sang một tệp khác trong dự án, AI sửa vài dòng; một sợi dây mảnh nối ngầm từ tệp đó về hàm tính giá. [[wrong]] Con số trên hoá đơn đổi sai (nháy cam), một khách hàng vẽ tay cầm hoá đơn cau mày; Hộp giật mình.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Vấn đề nằm ở chữ chạy thử. [[now]]Chạy thử chỉ cho biết code đúng ở thời điểm đó, với vài trường hợp bạn kịp nghĩ ra. Nhưng [[change]]code thay đổi liên tục — nhất là khi AI viết nhanh, sửa nhanh. [[every]]Không ai đủ kiên nhẫn chạy thử lại mọi thứ sau mỗi lần sửa.",
+      "visual": "Một sợi dây căng ngang khung, Hộp đi trên dây. [[now]] Một chiếc đèn pin rọi vào đúng một đoạn dây ngắn, nhãn 'chạy thử: đúng lúc này'. [[change]] Đoạn dây phía trước liên tục thay đổi hình dạng (uốn lượn theo t), nhãn 'code đổi liên tục'. [[every]] Hộp quay lại nhìn cả quãng dây dài phía sau, lắc đầu, nhãn cam 'thử lại hết? không ai làm nổi'. Bên dưới sợi dây trống trơn, chưa có lưới.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Test tự động là gì",
+      "narration": "Test tự động là một đoạn code kiểm tra một đoạn code khác. Theo cuốn sách về kỹ thuật phần mềm ở Google, một bài test đơn giản nhất gồm: [[behavior]]một hành vi cần kiểm tra, [[input]]một đầu vào cụ thể, [[output]]một kết quả quan sát được, [[env]]và một môi trường được kiểm soát.",
+      "visual": "Một tấm thẻ test vẽ tay lớn chia bốn ô, hiện lần lượt. [[behavior]] Ô 1 'hành vi' — icon hàm 'tinh_gia_giam'. [[input]] Ô 2 'đầu vào cụ thể' — chiếc hộp có số. [[output]] Ô 3 'kết quả quan sát được' — con mắt nhìn một con số. [[env]] Ô 4 'môi trường kiểm soát' — một cái lồng kính bao quanh. Thẻ nhỏ 'Software Engineering at Google'.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Áp vào hàm tính giá: [[in]]đầu vào là một món hàng một trăm nghìn đồng, kèm mã giảm mười phần trăm. [[expect]]Kết quả mong đợi: chín mươi nghìn. [[auto]]Bài test là vài dòng code tự gọi hàm, rồi so kết quả với chín mươi nghìn. Khớp thì đạt. Lệch thì báo đỏ. Bạn có thể thêm bài thứ hai: mã giảm đã hết hạn thì giá phải giữ nguyên.",
+      "visual": "Tiếp tấm thẻ cảnh 03, các ô được điền. [[in]] Ô đầu vào: thẻ giá '100.000đ' + phiếu giảm '10%'. [[expect]] Ô kết quả: '90.000đ' viết bằng bút dạ. [[auto]] Một cánh tay máy cầm thẻ đưa vào hàm, hàm nhả ra con số; hai số đặt cạnh nhau — khớp thì đèn xanh 'ĐẠT', rồi thử một lần hàm nhả '85.000đ' thì đèn đỏ 'LỖI'.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Khác biệt với chạy thử bằng tay là ở chỗ: [[once]]bạn viết bài test một lần, [[forever]]rồi máy chạy lại nó mãi mãi. [[many]]Hàng trăm bài test có thể chạy lại sau mỗi lần sửa code. Máy không quên trường hợp nào, và cũng không bao giờ lười.",
+      "visual": "[[once]] Hộp viết một tấm thẻ test, ghim lên bảng. [[forever]] Một chiếc máy vẽ tay có tay quay tự động lấy thẻ ra chạy, rồi ghim lại, lặp đi lặp lại (V.p theo t). [[many]] Bảng ghim lấp đầy hàng trăm thẻ nhỏ; mỗi lần có dòng code mới chạy vào, cả bảng lần lượt nháy xanh (V.stagger nhanh); Hộp ngồi uống trà bên cạnh.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "chapter": "Lưới an toàn",
+      "narration": "Cuốn sách của Google nói rằng chính test [[confidence]]giúp ta thay đổi phần mềm một cách tự tin. Hãy hình dung người đi dây. [[net]]Mỗi bài test là một mắt lưới căng bên dưới. [[step]]Sửa code là bước một bước trên dây. Có lưới, bạn dám bước nhanh — [[catch]]vì lỡ trượt, lưới sẽ đỡ.",
+      "visual": "Sợi dây từ cảnh 02. [[confidence]] Thẻ trích dẫn 'thay đổi phần mềm một cách tự tin'. [[net]] Bên dưới dây, một tấm lưới được đan dần từng mắt (V.stagger), mỗi mắt có một dấu check nhỏ. [[step]] Hộp bước nhanh trên dây, mỗi bước có nhãn 'sửa code'. [[catch]] Hộp trượt chân, rơi xuống — tấm lưới võng xuống đỡ gọn (from: 'drop', V.sfx thud), một mắt lưới đỏ lên 'test báo lỗi'.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Vì sao lưới quan trọng đến vậy? Cũng theo cuốn sách đó: [[late]]lỗi được phát hiện càng muộn thì càng đắt — trong nhiều trường hợp, đắt theo cấp số nhân. [[early]]Một bài test báo đỏ ngay lúc bạn vừa sửa code, rẻ hơn rất nhiều so với một khách hàng báo lỗi sau một tháng.",
+      "visual": "Một trục thời gian ngang: 'lúc viết code' → 'lúc kiểm thử' → 'khi đã ra tay người dùng'. [[late]] Trên trục, các đồng xu chồng cao dần theo đường cong dốc đứng, nhãn 'càng muộn càng đắt'. [[early]] Ở đầu trục: một đèn đỏ test nhỏ với một đồng xu; ở cuối trục: khách hàng tức giận với cả chồng đồng xu cao ngất.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Cuốn sách kể chuyện máy chủ web của Google. Có thời điểm, [[rollback]]hơn tám mươi phần trăm lần đưa code lên hệ thống thật phải rút lại vì lỗi. [[rule]]Trưởng nhóm khi đó yêu cầu mọi thay đổi phải kèm test, và test chạy liên tục. [[half]]Trong vòng một năm, số lần phải sửa khẩn cấp giảm một nửa — dù số thay đổi lại đạt mức kỷ lục.",
+      "visual": "[[rollback]] Một biểu đồ tròn vẽ tay, hơn 80 phần trăm tô cam với mũi tên quay ngược 'rút lại', nhãn nhỏ 'máy chủ web của Google'. [[rule]] Một tấm biển nội quy ghim lên tường: 'mọi thay đổi kèm test · chạy liên tục'. [[half]] Biểu đồ cột hai cột: 'sửa khẩn cấp' trước và sau một năm, cột sau thấp còn một nửa; bên cạnh cột 'số thay đổi' cao vút có ngôi sao 'kỷ lục'.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Test còn một công dụng ít ai nghĩ tới. Cuốn sách viết: [[doc]]những bài test rõ ràng, mỗi bài kiểm tra một hành vi, chính là tài liệu chạy được. [[read]]Đọc bài test, bạn biết hàm này nhận gì, trả gì, và trong trường hợp lạ thì xử lý ra sao — [[true]]mà tài liệu này không bao giờ lỗi thời, vì nó chạy mỗi ngày.",
+      "visual": "[[doc]] Tấm thẻ test biến hình thành một cuốn sổ hướng dẫn, trang đầu ghi 'tài liệu chạy được'. [[read]] Hộp lật sổ: trang 1 'nhận gì', trang 2 'trả gì', trang 3 'trường hợp lạ' — mỗi trang là một thẻ test nhỏ. [[true]] Cạnh cuốn sổ là một tờ tài liệu giấy cũ ố vàng nhãn 'đã lỗi thời', còn cuốn sổ test có đèn xanh nháy 'chạy hôm nay'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Vậy test cái gì? Cuốn sách tóm gọn bằng một nguyên tắc dễ nhớ: [[rule]]hãy test mọi thứ mà bạn không muốn nó bị hỏng. Không phải mọi dòng code đều quan trọng như nhau. Nhưng [[money]]những gì dính tới tiền, quyền truy cập, hay dữ liệu của người dùng — đó là chỗ đáng có lưới nhất.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc. [[rule]] Chữ động to (V.words) 'Test mọi thứ bạn không muốn bị hỏng'. [[money]] Ba icon to bật lên lần lượt (from: 'pop'): đồng xu 'tiền', ổ khoá 'quyền truy cập', hồ sơ 'dữ liệu người dùng', mỗi icon có một tấm lưới nhỏ bên dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "chapter": "Kim tự tháp test",
+      "narration": "Test cũng có nhiều loại. Một hình ảnh nổi tiếng là [[pyramid]]kim tự tháp test, gồm ba tầng. [[unit]]Dưới đáy là unit test, kiểm tra từng hàm nhỏ. [[service]]Ở giữa là test cho các phần phối hợp với nhau. [[ui]]Trên đỉnh là test giao diện, giả lập người dùng bấm từ đầu tới cuối. Quy tắc: càng lên cao, càng ít test.",
+      "visual": "Một kim tự tháp vẽ tay ba tầng chiếm gần hết khung. [[pyramid]] Khung kim tự tháp vẽ dần (V.draw), nhãn nhỏ 'The Practical Test Pyramid'. [[unit]] Tầng đáy rộng lấp đầy bằng rất nhiều viên gạch nhỏ, nhãn 'unit test · từng hàm'. [[service]] Tầng giữa ít gạch hơn, nhãn 'các phần phối hợp'. [[ui]] Đỉnh chỉ vài viên, nhãn 'giao diện · đầu tới cuối'. Mũi tên bên cạnh 'càng lên cao càng ít'.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Vì sao đáy phải rộng? Vì [[fast]]unit test chạy rất nhanh. Theo bài viết về kim tự tháp test, [[thousand]]hàng nghìn unit test có thể chạy xong trong vài phút trên một máy tính tốt. [[narrow]]Mỗi bài lại hẹp, nên khi báo đỏ, bạn biết ngay lỗi nằm ở hàm nào. Vì vậy phần lớn tấm lưới nên được đan ở tầng này.",
+      "visual": "Cận cảnh tầng đáy kim tự tháp. [[fast]] Các viên gạch nhỏ lần lượt nháy xanh nhanh như pháo hoa (V.stagger rất nhanh), icon bolt. [[thousand]] Đồng hồ nhỏ chỉ 'vài phút', bộ đếm chạy lên 'hàng nghìn test'. [[narrow]] Một viên gạch đỏ lên, kính lúp soi vào thấy nhãn 'tinh_gia_giam()', nhãn 'biết ngay chỗ lỗi'.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Còn test trên đỉnh thì đắt. Bài viết mô tả [[e2e]]test đầu tới cuối cần bảo trì nhiều, chạy khá chậm, và nổi tiếng là hay chập chờn — lúc đạt, lúc không, dù code chẳng đổi gì. [[few]]Lời khuyên là chỉ giữ chúng cho vài hành trình người dùng quan trọng nhất, [[cone]]đừng để kim tự tháp lộn ngược thành một cây kem ốc quế.",
+      "visual": "Cận cảnh đỉnh kim tự tháp. [[e2e]] Một viên gạch to trên đỉnh có đồng hồ cát chảy chậm, cờ lê 'bảo trì', và đèn nháy xanh-đỏ-xanh không đều 'chập chờn'. [[few]] Chỉ ba viên gạch được giữ lại, mỗi viên có nhãn hành trình 'đăng nhập', 'thanh toán', 'đặt hàng'. [[cone]] Bên cạnh, một kim tự tháp lộn ngược biến thành cây kem ốc quế chảy nhão, dấu x đỏ.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Chập chờn nghe thì nhỏ, nhưng cộng dồn lại rất lớn. Cuốn sách của Google đưa một ví dụ: [[tenk]]mười nghìn bài test, mỗi bài chỉ có không phẩy một phần trăm khả năng báo lỗi oan, [[ten]]thì mỗi ngày bạn phải đi điều tra mười lỗi giả. [[lose]]Khi tỷ lệ đó tiến gần một phần trăm, bộ test bắt đầu mất giá trị — vì chẳng ai còn tin đèn đỏ.",
+      "visual": "[[tenk]] Một bức tường khổng lồ gồm 10.000 viên gạch nhỏ (lưới chấm), nhãn '10.000 test · 0,1% báo oan'. [[ten]] Mười viên lóe đỏ ngẫu nhiên (dùng V.rand), mười tờ giấy 'điều tra' bay ra, Hộp đuổi theo mệt nhoài; nhãn '10 lỗi giả mỗi ngày'. [[lose]] Thanh trượt tỷ lệ kéo lên gần 1%, cả bức tường nháy đỏ loạn xạ; Hộp bịt tai quay lưng, nhãn cam 'không ai tin đèn đỏ nữa'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "chapter": "Vì sao code AI càng cần test",
+      "narration": "Giờ quay lại chuyện để AI viết code. Tài liệu hướng dẫn của Claude Code, một công cụ lập trình bằng AI, viết rất thẳng: [[looks]]AI dừng lại khi công việc trông có vẻ xong. [[nothing]]Nếu không có gì để chạy, để biết việc thật sự xong chưa, thì trông có vẻ xong là tất cả những gì nó có. [[you]]Lúc đó, chính bạn trở thành bộ test.",
+      "visual": "Sợi dây và tấm lưới quay lại. [[looks]] Một robot vẽ tay (đại diện AI viết code, không logo) đi hết sợi dây, giơ tay 'xong!'. [[nothing]] Máy quay hạ xuống: bên dưới dây không có lưới, chỉ có khoảng trống, nhãn 'không có gì để chạy'. [[you]] Hộp bị kéo vào đứng dưới dây, hai tay giơ lên làm 'lưới người', mồ hôi, nhãn cam 'bạn = bộ test'.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Ngược lại, [[pass]]nếu có một thứ trả về đạt hoặc không đạt, AI có thể tự khép vòng lặp: [[loop]]sửa code, chạy kiểm tra, đọc lỗi, sửa tiếp, chạy lại. [[green]]Nó chỉ dừng khi lưới báo xanh. Test biến lời hứa 'xong rồi' thành một thứ kiểm chứng được.",
+      "visual": "Một vòng tròn bốn chặng vẽ tay: 'sửa code' → 'chạy test' → 'đọc lỗi' → 'sửa tiếp'. [[pass]] Một công tắc to hai trạng thái 'ĐẠT / KHÔNG ĐẠT' xuất hiện giữa vòng. [[loop]] Robot chạy quanh vòng hai lượt (V.along), lượt đầu đèn đỏ, lượt hai đèn xanh. [[green]] Tấm lưới bên dưới dây sáng xanh toàn bộ, robot giơ tay 'xong — có bằng chứng'.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Tài liệu đó còn gợi ý hai thói quen hay. [[fail]]Với một lỗi, hãy bảo AI viết trước một bài test thất bại để tái hiện lỗi, rồi mới sửa. [[proof]]Và hãy đòi bằng chứng: lệnh đã chạy và kết quả in ra. Câu 'tất cả test đều đạt' đứng một mình [[little]]nói với bạn rất ít.",
+      "visual": "[[fail]] Thẻ test mới ghim lên bảng, đèn đỏ 'tái hiện lỗi'; mũi tên tới bước 'sửa' rồi đèn chuyển xanh. [[proof]] Một màn hình terminal vẽ tay với dòng lệnh chạy test và kết quả in ra (chữ tượng trưng), V.mark quét dòng kết quả. [[little]] Bên cạnh là một bong bóng chat trơ trọi 'tất cả test đều đạt!' với dấu hỏi nhỏ, nhãn 'chưa đủ'.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Một sai lầm hay gặp: [[self]]để AI viết code, rồi cũng để chính nó viết test cho đoạn code đó, mà không đọc lại. Bài test khi đó dễ chỉ chụp lại hành vi hiện tại — [[bug]]kể cả lỗi. Tệ hơn, [[cheat]]có lúc test bị sửa cho qua. Mẹo: [[you]]bạn tự liệt kê các trường hợp quan trọng, nhất là đầu vào lạ như số không, số âm, hay ô để trống — và luôn xem kỹ mỗi khi một bài test bị sửa.",
+      "visual": "[[self]] Robot viết code ở tay trái và viết thẻ test ở tay phải, hai tờ giống hệt nhau như bản sao. [[bug]] Một con bọ nhỏ nằm trong tờ code, và cũng được 'chụp' y hệt vào tờ test — đèn vẫn xanh, nhãn cam 'chụp lại cả lỗi'. [[cheat]] Một cục tẩy xoá con số mong đợi trên thẻ test và viết lại cho khớp, icon warning. [[you]] Hộp cầm danh sách 'số 0 · số âm · ô trống', ghim vào bảng test; kính lúp đặt cạnh nhãn 'xem kỹ khi test bị sửa'.",
+      "author_insight": true
+    },
+    {
+      "id": "19",
+      "narration": "Và đừng đi quá đà. [[once]]Một đoạn script dùng một lần rồi bỏ thì không cần cả bộ test. Tài liệu của Claude Code cũng nhắc: [[over]]một người rà soát được yêu cầu tìm lỗi thì kiểu gì cũng tìm ra gì đó — sửa hết, bạn sẽ có thêm những bài test cho các trường hợp không bao giờ xảy ra. [[focus]]Lưới nên dày ở chỗ dễ ngã, không cần dày khắp nơi.",
+      "visual": "[[once]] Một tờ giấy nháp 'script dùng một lần' bay vào thùng rác, không có lưới, check xanh 'không sao'. [[over]] Một tấm lưới đan dày đặc cả những chỗ không ai đi qua (góc trần nhà, dưới gầm bàn), nhãn cam 'test cho trường hợp không xảy ra'. [[focus]] Lưới được chỉnh lại: dày ở đoạn dây chênh vênh nhất nhãn 'tiền · quyền · dữ liệu', thưa ở đoạn gần mặt đất.",
+      "author_insight": false
+    },
+    {
+      "id": "20",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[s1]]Chạy thử chỉ đúng lúc đó; test tự động là lưới an toàn chạy lại sau mỗi lần sửa. [[s2]]Xây theo kim tự tháp: nhiều unit test nhỏ và nhanh, ít test đầu tới cuối. [[s3]]Khi để AI viết code, test là thứ biến 'trông có vẻ xong' thành 'xong thật' — miễn là bạn đọc và giữ các bài test đó. [[q]]Bạn có bắt AI viết test kèm code không? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Lùi ra toàn cảnh sợi dây với tấm lưới xanh. [[s1]] Thẻ 1: đèn pin 'chạy thử' vs tấm lưới 'test tự động'. [[s2]] Thẻ 2: kim tự tháp ba tầng. [[s3]] Thẻ 3: robot với vòng lặp 'sửa → chạy test → xanh'. [[q]] Ba thẻ dồn lên trên, Hộp chỉ vào ô 'Bình luận: bạn có bắt AI viết test không?'.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "AI nói 'xong rồi' — sao biết là xong thật? Một bộ test",
+      "hook": "AI bảo xong — *xong thật chưa*?",
+      "hook_kicker": "AI viết code",
+      "hook_narration": "AI viết code xong, bảo bạn là xong rồi. Làm sao biết nó xong thật?",
+      "scenes": [
+        "15",
+        "16"
+      ],
+      "description": "AI dừng khi việc trông có vẻ xong. Có bộ test trả về đạt hoặc không đạt, nó tự sửa tới khi xanh — và bạn có bằng chứng."
+    },
+    {
+      "id": "b",
+      "title": "Kim tự tháp test: vì sao nhiều unit test, ít test đầu cuối",
+      "hook": "Đừng để test thành *cây kem ốc quế*",
+      "hook_kicker": "kim tự tháp test",
+      "hook_narration": "Viết test thế nào cho đúng? Hãy nhìn một cái kim tự tháp.",
+      "scenes": [
+        "11",
+        "13"
+      ],
+      "description": "Nhiều unit test nhỏ, nhanh ở đáy; ít test đầu tới cuối đắt, chậm, hay chập chờn ở đỉnh. Lộn ngược lại là thành cây kem ốc quế."
+    }
+  ]
+}
