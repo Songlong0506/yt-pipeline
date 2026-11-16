@@ -1,128 +1,150 @@
 {
-  "generated": "2026-11-12T22:47:14",
-  "note": "Lựa chọn: 115 mục đã dùng và backlog đã phủ kín agent, RAG, đăng nhập và thanh toán, nên đợt này không đề xuất thêm các mảng đó. Đã tìm tin model tuần 9–12/11 rồi đối chiếu bài đã mở (arXiv, Signal, MDN, Postgres, Fowler, Wikipedia, DataCamp, Ultralytics, Qdrant). Không lấy điểm tự công bố của hãng. Xu hướng chữ tiếng Việt tuần này đã giải thích khá rõ CORS, cầu dao và vòng băm; khoảng trống còn lại là hình động cho cơ chế bên dưới.",
+  "generated": "2026-11-16T10:00:00",
+  "note": "Chạy trên cloud, không có người: chỉ dùng được gợi ý tìm kiếm YouTube và Hacker News; chưa kết nối YouTube API và số liệu kênh nên không có lượt xem — demand tối đa 8 và phần lớn là ước lượng. Tuần này giới kỹ thuật bàn nhiều về an toàn của app làm bằng AI (Lovable), proxy dân cư và thiết bị phụ thuộc cloud; chọn 3 chủ đề thời sự từ đó, còn lại là kiến thức nền theo đúng câu người Việt gõ. Đã bỏ LoRA vì trùng ý với đề xuất ngày 12/11 ('Đổi thói quen của model mà không đụng hàng tỷ số').",
   "topics": [
     {
-      "title": "Mã hoá đầu cuối: khoá đổi mỗi lần gửi",
-      "question": "App nhắn tin nói mã hoá đầu cuối — bên vận hành có đọc được nội dung không, và vì sao mỗi tin lại có khoá mới?",
-      "why_now": "Cụm từ này xuất hiện ở hầu hết app nhắn tin người Việt dùng hằng ngày, nhưng bài tiếng Việt thường dừng ở hình ảnh chiếc hộp khoá.",
-      "angle": "Khác tập tin nhắn tức thì (máy nhận tin khi ứng dụng đang tắt): tập này không nói đường đi của tin, mà nói ai mở được nội dung. Khác tập HTTPS (đường truyền được mã hoá rồi mở ra ở máy chủ): ở đây máy chủ chỉ chuyển bản đã khoá và không giữ khoá riêng. Đặc tả Signal còn cho thấy khoá đổi sau mỗi tin, nên lộ khoá một lúc không mở được tin trước đó hay tin sau đó. Chỉ giải thích cơ chế, không khuyên dùng app nào.",
-      "visual": "Bưu tá chuyển những phong bì đã dán sáp. Mỗi phong bì một con dấu mới; lấy trộm một con dấu thì phong bì cũ và phong bì sau vẫn không mở được.",
-      "insight_hint": "Bạn có từng thấy app báo 'mã hoá đầu cuối' rồi vẫn tự hỏi bên vận hành đọc được không? Bạn muốn video dừng ở chiếc hộp khoá, hay đi tiếp tới chuyện khoá đổi mỗi tin?",
+      "title": "Vibe coding xong app, sao dữ liệu người dùng lộ hết ra ngoài?",
+      "kind": "hot",
+      "question": "Nhờ AI làm app trong một buổi chiều, chạy ngon lành — vậy vì sao người lạ vẫn đọc được dữ liệu của người dùng?",
+      "why_now": "Ngày 14/11 nghiên cứu về hàng chục nghìn app làm bằng Lovable lộ dữ liệu (số hộ chiếu, hơn 200 nghìn tin nhắn) lên top Hacker News.",
+      "angle": "Không đưa tin, mà giải thích cơ chế: app gọi thẳng cơ sở dữ liệu từ trình duyệt, chìa khoá nằm sẵn trong trang, nên 'cửa' duy nhất là luật phân quyền từng dòng (Row Level Security). Quên luật đó là ai cầm chìa cũng mở được.",
+      "visual": "Ngôi nhà có chìa khoá treo ngay cửa: khách nào cũng lấy được chìa, chỉ có ổ khoá từng phòng (luật từng dòng) quyết định ai vào phòng nào.",
+      "insight_hint": "Bạn có từng nhờ AI dựng app có đăng nhập chưa? Bạn kiểm tra quyền truy cập dữ liệu bằng cách nào trước khi cho người khác dùng?",
       "difficulty": "vừa",
       "from_backlog": false,
       "scores": {
         "demand": 8,
-        "gap": 6,
-        "fit": 8,
-        "visual": 9,
-        "evergreen": 9
+        "gap": 8,
+        "fit": 9,
+        "visual": 8,
+        "timely": 9
       },
-      "score_why": "demand: ai dùng app nhắn tin cũng gặp cụm này. gap: bài Proton tiếng Việt đã phân biệt rõ với TLS, nhưng không kể khoá đổi mỗi tin; phần đó nằm ở đặc tả Signal, nên gap không tới mức trống hoàn toàn.",
-      "sources": [
+      "evidence": [
         {
-          "title": "The Double Ratchet Algorithm — Signal",
-          "url": "https://signal.org/docs/specifications/doubleratchet/"
+          "signal": "hn",
+          "text": "Bài 'Lovable apps expose passport details and more than 200K private messages' đạt 981 điểm, 372 bình luận (14/11/2026)",
+          "url": "https://news.ycombinator.com/item?id=50499017"
         },
         {
-          "title": "Mã hóa đầu cuối là gì — Proton",
-          "url": "https://proton.me/vi/learn/encryption/types-of-encryption/what-is-end-to-end"
+          "signal": "autocomplete",
+          "text": "9 gợi ý tìm kiếm YouTube cho “vibe coding”, đứng đầu là “vibe coding là gì”, có cả “vibe coding website”",
+          "url": ""
         }
       ],
-      "total": 78,
+      "score_why": "demand 8: điểm Hacker News cao và người Việt đang gõ 'vibe coding là gì' (chưa có số lượt xem YouTube vì chưa kết nối API nên không lên 9). gap: ước lượng — bài tiếng Việt về vibe coding chủ yếu là hướng dẫn làm, ít nói phân quyền dữ liệu.",
+      "sources": [
+        {
+          "title": "Crissyfield — Lovable research (Common Crawl, 159.041 dự án)",
+          "url": "https://www.crissyfield.de/research/lovable-en/"
+        },
+        {
+          "title": "Hacker News — thảo luận, có trả lời của Lovable về Row-Level Security",
+          "url": "https://news.ycombinator.com/item?id=50499017"
+        }
+      ],
+      "total": 83,
       "state": "new",
       "similar_to": null,
       "id": "t01"
     },
     {
-      "title": "Đổi thói quen của model mà không đụng hàng tỷ số",
-      "question": "Muốn model viết theo một văn phong, có cần cập nhật toàn bộ trọng số không, hay chỉ gắn thêm một mảnh nhỏ?",
-      "why_now": "Người làm sản phẩm AI hay cần vài biến thể của cùng một model; huấn luyện lại cả khối thì không chạy nổi trên máy thường.",
-      "angle": "Khác tập 'RAG hay fine-tune' (chọn cách đưa dữ liệu riêng vào) và khác tập chưng cất (dạy một model khác từ câu trả lời). Ở đây model gốc bị đóng băng; phần học được là hai ma trận nhỏ, xong có thể trộn lại nên lúc chạy không chậm thêm. Bài LoRA lấy ví dụ GPT-3 175 tỷ: số tham số phải học giảm khoảng 10.000 lần, bộ nhớ GPU khoảng 3 lần.",
-      "visual": "Tượng đá đứng yên. Hai miếng nam châm nhỏ dán vào tay tượng; đổi việc là bóc miếng này dán miếng khác, không đục lại tượng.",
-      "insight_hint": "Bạn đã gắn adapter cho model nào chưa? Việc nào chỉ cần đổi giọng văn, việc nào vẫn phải đụng tới dữ liệu tra cứu?",
-      "difficulty": "vừa",
+      "title": "Workflow hay AI agent? n8n tự động hoá khác agent ở chỗ nào",
+      "kind": "evergreen",
+      "question": "Ai cũng dựng 'AI agent' bằng n8n — nhưng cái mình kéo thả có phải agent không, và khi nào cần agent thật?",
+      "angle": "Khác tập 'AI agent khác chatbot' (vòng lặp của agent): tập này so workflow (đường đi vẽ sẵn, AI chỉ là một bước) với agent (AI tự chọn bước tiếp). Lời khuyên theo Anthropic: bắt đầu từ cách đơn giản nhất, chỉ dùng agent khi việc thật sự mở.",
+      "visual": "Đường ray tàu hoả có ghi sẵn ga (workflow) đặt cạnh chiếc xe tự lái chọn đường trên bản đồ (agent).",
+      "insight_hint": "Bạn đã dựng quy trình tự động nào bằng n8n/Make chưa? Có lần nào bạn thấy chỉ cần workflow mà lại cố làm agent không?",
+      "difficulty": "dễ",
       "from_backlog": false,
       "scores": {
         "demand": 8,
-        "gap": 5,
+        "gap": 7,
         "fit": 9,
-        "visual": 9,
-        "evergreen": 9
+        "visual": 8,
+        "evergreen": 8
       },
-      "score_why": "demand: đây là cách phổ biến để tinh chỉnh model lớn, có cả hướng dẫn Hugging Face. gap vừa: tìm thấy bài Viblo đi vào hai ma trận, nên không phải khoảng trống trắng; chưa thấy bản hình động kể chuyện miếng dán.",
-      "sources": [
+      "evidence": [
         {
-          "title": "LoRA: Low-Rank Adaptation of Large Language Models — arXiv",
-          "url": "https://arxiv.org/abs/2106.09685"
-        },
-        {
-          "title": "LoRA conceptual guide — Hugging Face PEFT",
-          "url": "https://huggingface.co/docs/peft/main/en/conceptual_guides/lora"
+          "signal": "autocomplete",
+          "text": "9 gợi ý tìm kiếm YouTube cho “n8n”: “n8n hướng dẫn”, “n8n là gì”, “n8n ai agent”, “n8n zalo”…; “ai agent n8n” cũng nằm trong 9 gợi ý của “AI agent”",
+          "url": ""
         }
       ],
-      "total": 77,
+      "score_why": "demand 8: n8n xuất hiện ở cả hai nhóm gợi ý (chỉ có gợi ý tìm kiếm, tối đa 8). gap: ước lượng — video tiếng Việt về n8n phần lớn là hướng dẫn kéo thả, ít phân biệt workflow với agent.",
+      "sources": [
+        {
+          "title": "Anthropic — Building effective agents",
+          "url": "https://www.anthropic.com/engineering/building-effective-agents"
+        }
+      ],
+      "total": 80,
       "state": "new",
       "similar_to": null,
       "id": "t02"
     },
     {
-      "title": "Tìm một đoạn trong cả triệu mà không so từng cái",
-      "question": "Hàng triệu đoạn tài liệu, làm sao nhảy vài bước tới đoạn giống câu hỏi, thay vì so với tất cả?",
-      "why_now": "Ai vừa làm tìm theo nghĩa đều đụng câu này, sau khi đã hiểu vector là gì và đã chọn chỗ lưu.",
-      "angle": "Khác tập embedding (vector là gì) và khác tập 'Postgres có đủ không' (chọn kho). Tập này là bản đồ nhiều tầng: tầng trên nhảy xa, tầng dưới đi từng bước. Kết quả là gần đúng, không phải lời hứa tìm đủ hàng xóm gần nhất. Kho nhỏ thì so hết còn nhanh hơn.",
-      "visual": "Thư viện nhiều tầng. Người tìm đi cầu thang máy xuống đúng khu, rồi chỉ rà một kệ, không lật từng cuốn trong kho.",
-      "insight_hint": "Kho tài liệu của bạn khoảng bao nhiêu đoạn? Bạn đã thấy lần nào kết quả 'gần đúng' bỏ sót đúng đoạn cần không?",
+      "title": "Facebook bị hack dù đã bật 2 lớp: kẻ gian trộm 'phiên đăng nhập'",
+      "kind": "evergreen",
+      "question": "Đã bật xác thực 2 lớp mà fanpage vẫn bị chiếm — kẻ gian vào bằng cách nào khi không có mã OTP?",
+      "angle": "Khác tập 'Cookie, session và JWT' (giải thích phiên đăng nhập hoạt động ra sao): tập này nói chuyện phiên bị đánh cắp. Mã độc chép cookie sau khi bạn đã đăng nhập, nên 2 lớp không chặn được; và cách trình duyệt đang làm để cookie trộm về là vô dụng (gắn phiên vào thiết bị).",
+      "visual": "Vé vào cổng đã bấm lỗ: kẻ gian không cần đi qua cổng kiểm tra (mật khẩu + OTP), chỉ cần nhặt được tấm vé đã bấm.",
+      "insight_hint": "Bạn hoặc người quen từng mất tài khoản sau khi tải 'file thiết kế', 'phần mềm crack' chưa? Thói quen nào bạn thấy hay dẫn tới mất tài khoản?",
       "difficulty": "vừa",
       "from_backlog": false,
       "scores": {
-        "demand": 7,
-        "gap": 6,
-        "fit": 9,
-        "visual": 9,
+        "demand": 8,
+        "gap": 7,
+        "fit": 8,
+        "visual": 8,
         "evergreen": 8
       },
-      "score_why": "demand: câu hỏi tiếp theo của người đã làm tìm theo nghĩa. gap: có bài tiếng Anh của Qdrant và vài bài tiếng Việt dạng chữ; chưa thấy video đi từ tầng cao xuống tầng thấp rồi nói rõ đây là gần đúng.",
-      "sources": [
+      "evidence": [
         {
-          "title": "Hierarchical Navigable Small World graphs — arXiv",
-          "url": "https://arxiv.org/abs/1603.09320"
-        },
-        {
-          "title": "HNSW Indexing Fundamentals — Qdrant",
-          "url": "https://qdrant.tech/course/essentials/day-2/what-is-hnsw/"
+          "signal": "autocomplete",
+          "text": "9 gợi ý tìm kiếm YouTube cho “facebook bị hack”: “làm sao lấy lại được”, “thì phải làm sao”, “là như thế nào”…",
+          "url": ""
         }
       ],
-      "total": 76,
+      "score_why": "demand 8: nhiều câu gợi ý cho thấy người Việt hay gặp chuyện mất tài khoản (chỉ là gợi ý tìm kiếm, chưa có lượt xem nên tối đa 8). gap: ước lượng — video tiếng Việt chủ yếu hướng dẫn lấy lại tài khoản, ít giải thích vì sao 2 lớp không cứu được.",
+      "sources": [
+        {
+          "title": "Google/Chromium — Fighting cookie theft using device bound sessions (2/4/2024)",
+          "url": "https://blog.google/chromium/fighting-cookie-theft-using-device/"
+        }
+      ],
+      "total": 78,
       "state": "new",
       "similar_to": null,
       "id": "t03"
     },
     {
-      "title": "Hai người sửa một lúc, gộp lại không cần trọng tài",
-      "question": "Hai người cùng gõ một ghi chú, có lúc mất mạng — khi gặp lại, máy gộp thế nào mà không hỏi ai thắng?",
-      "why_now": "Sửa tài liệu nhiều con trỏ đã thành việc hằng ngày, nhưng cơ chế gộp vẫn bị kể như phép màu.",
-      "angle": "Không bầu một máy làm lãnh đạo và cũng không khoá cả dòng như một giao dịch. Mỗi bản sửa được thiết kế để gộp theo thứ tự nào cũng ra cùng một trạng thái. Điểm cần nói thẳng: cùng trạng thái chưa chắc là câu người dùng muốn. Một số trình soạn thảo vẫn đi qua máy chủ để xếp thứ tự thao tác; CRDT là hướng gộp được dù không có trọng tài.",
-      "visual": "Hai người viết vào hai sổ khi tàu mất sóng. Lúc có sóng, từng chữ mang số thứ tự riêng chui vào đúng khe, không ai tẩy sổ của người kia.",
-      "insight_hint": "Bạn đã bị mất một đoạn vì hai người lưu đè cùng một file chưa? Chỗ nào trong sản phẩm của bạn bắt buộc chỉ một người được sửa?",
-      "difficulty": "vừa",
+      "title": "Địa chỉ IP là gì — và vì sao cả nhà dùng chung một IP?",
+      "kind": "evergreen",
+      "question": "Điện thoại, laptop, TV trong nhà đều có IP 192.168…, vậy ra ngoài Internet chúng là ai?",
+      "angle": "Khác tập DNS (tên miền → địa chỉ): tập này nói chính cái địa chỉ, chuyện IPv4 không đủ, dải địa chỉ riêng trong nhà và router 'phiên dịch' (NAT). Nối thẳng với câu người xem gõ 'địa chỉ ip của wifi viettel'.",
+      "visual": "Toà chung cư một số nhà ngoài phố, bên trong mỗi phòng một số phòng; bác bảo vệ (router) ghi sổ thư nào của phòng nào.",
+      "insight_hint": "Bạn từng phải mở cổng (port forward) camera hay máy chơi game chưa? Lỗi mạng nào trong nhà bạn hay gặp nhất?",
+      "difficulty": "dễ",
       "from_backlog": false,
       "scores": {
         "demand": 7,
         "gap": 6,
         "fit": 8,
-        "visual": 10,
-        "evergreen": 9
+        "visual": 9,
+        "evergreen": 10
       },
-      "score_why": "demand: ai dùng tài liệu chung cũng gặp. gap: đã có bài tiếng Việt kể chuyện danh sách mua sắm, nhưng dễ dừng ở 'tự gộp được'; bài gốc nhấn mạnh hội tụ không có nghĩa là kết quả hợp ý.",
+      "evidence": [
+        {
+          "signal": "autocomplete",
+          "text": "9 gợi ý tìm kiếm YouTube cho “địa chỉ ip”: “là gì”, “ipv4”, “ipv6”, “của điện thoại”, “của wifi viettel”…",
+          "url": ""
+        }
+      ],
+      "score_why": "demand 7: nhiều câu gợi ý nhưng phần lớn là bài học trên lớp (ước lượng, chưa có số lượt xem). gap 6: ước lượng — có video bài giảng, ít video hoạt hình nối với mạng nhà.",
       "sources": [
         {
-          "title": "About CRDTs — crdt.tech",
-          "url": "https://crdt.tech/"
-        },
-        {
-          "title": "Conflict-free Replicated Data Types — Preguiça, Baquero, Shapiro",
-          "url": "https://arxiv.org/abs/1805.06358"
+          "title": "RFC 1918 — Address Allocation for Private Internets (2/1996)",
+          "url": "https://www.rfc-editor.org/rfc/rfc1918"
         }
       ],
       "total": 76,
@@ -131,30 +153,33 @@
       "id": "t04"
     },
     {
-      "title": "Lỗi CORS: trình duyệt chặn chữ, server vẫn trả lời",
-      "question": "Gọi API sang tên miền khác thì console báo CORS — request có tới server không, và vì sao trình duyệt giấu nội dung trả về?",
-      "why_now": "Đây là lỗi đầu tiên của hầu hết người mới ghép trang web với API, và thông báo khiến họ tưởng server hỏng.",
-      "angle": "Khác tập HTTPS (mã hoá trên đường) và khác tập cookie (nhớ đăng nhập). Trình duyệt cố tình không đưa chữ trả về cho mã JavaScript ở tên miền khác, trừ khi server đính kèm giấy cho phép. Với kiểu gọi 'lạ', trình duyệt còn gửi một câu hỏi OPTIONS trước, rồi mới gửi yêu cầu thật. Mã trên trang chỉ biết là lỗi, muốn biết lý do phải nhìn console.",
-      "visual": "Bảo vệ toà nhà nhận bưu phẩm hộ, nhưng chỉ đưa thư cho căn hộ nếu phong bì có dấu 'căn này được đọc'. Không có dấu thì thư vẫn tới, người ở trong không thấy.",
-      "insight_hint": "Lần gần nhất bạn gặp CORS, lỗi nằm ở trình duyệt hay ở server thiếu header? API của bạn có đang cho phép mọi tên miền bằng dấu sao không?",
+      "title": "API là gì? Ví dụ dễ hiểu — và vì sao API key phải giữ kín",
+      "kind": "evergreen",
+      "question": "Người ta nói 'gọi API', 'lấy API key' — API là cái gì, và lộ cái key thì sao?",
+      "angle": "Gộp hai câu người xem gõ nhiều nhất ('api là gì ví dụ', 'api key là gì') vào một ví dụ đời thường, và nói thẳng chuyện key là chìa khoá tính tiền: lộ key là người khác dùng bằng tài khoản của bạn.",
+      "visual": "Ổ cắm điện trên tường (API) — cắm thiết bị vào là chạy, không cần đi dây; công tơ điện ghi số theo key của từng nhà.",
+      "insight_hint": "Bạn đã từng lỡ đưa key lên GitHub hay gửi trong nhóm chat chưa? Bạn cất key thế nào trong dự án?",
       "difficulty": "dễ",
       "from_backlog": false,
       "scores": {
         "demand": 8,
         "gap": 4,
-        "fit": 8,
-        "visual": 9,
+        "fit": 9,
+        "visual": 8,
         "evergreen": 10
       },
-      "score_why": "demand: lỗi gặp liên tục khi làm web. gap thấp: MDN, web.dev và nhiều bài Viblo đã giải thích preflight rõ; phần còn thiếu là một hình cho người đang tưởng server chết.",
+      "evidence": [
+        {
+          "signal": "autocomplete",
+          "text": "9 gợi ý tìm kiếm YouTube cho “api là gì”: “api là gì ví dụ”, “api key là gì”, “rest api là gì”, “api gateway là gì”…",
+          "url": ""
+        }
+      ],
+      "score_why": "demand 8: rất nhiều biến thể câu hỏi (chỉ gợi ý tìm kiếm, tối đa 8). gap 4: ước lượng — đây là chủ đề nền, tiếng Việt chắc chắn đã có nhiều video; kênh chỉ khác ở việc gộp chuyện API key.",
       "sources": [
         {
-          "title": "Cross-Origin Resource Sharing (CORS) — MDN",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS"
-        },
-        {
-          "title": "Cross-Origin Resource Sharing — web.dev",
-          "url": "https://web.dev/articles/cross-origin-resource-sharing?hl=vi"
+          "title": "MDN — Introduction to web APIs",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Client-side_APIs/Introduction"
         }
       ],
       "total": 74,
@@ -163,30 +188,43 @@
       "id": "t05"
     },
     {
-      "title": "Vừa bấm lưu, tải lại đã thấy dữ liệu cũ",
-      "question": "Sửa hồ sơ xong, mở lại trang vẫn thấy bản cũ — dữ liệu có mất không, hay mình đang đọc nhầm một bản sao?",
-      "why_now": "Tách máy ghi và máy đọc là cách làm phổ biến khi web đông người, và lỗi này hay bị đổ cho giao diện.",
-      "angle": "Khác tập ACID (một lần chuyển tiền không bị chia đôi) và khác tập bấm thanh toán hai lần (cùng một yêu cầu bị gửi trùng). Ở đây lệnh ghi đã xong trên máy chính; máy đọc nhận nhật ký sau và áp dụng cũng sau, nên câu hỏi tới sớm thì thấy bản cũ. Postgres gọi đó là eventually consistent. Bài Percona nói thêm: kể cả chế độ bán đồng bộ, việc áp nhật ký vẫn trễ, nên đọc cũ vẫn xảy ra.",
-      "visual": "Người ghi chép vào sổ gốc. Máy photocopy ở phòng bên chạy chậm một nhịp. Khách bước vào phòng bên và đọc đúng tờ photocopy cũ.",
-      "insight_hint": "Bạn đã gặp lỗi 'lưu rồi tải lại vẫn cũ' chưa? Đường đọc nào của bạn được phép trễ, đường nào phải thấy ngay việc mình vừa làm?",
-      "difficulty": "dễ",
+      "title": "App VPN miễn phí biến mạng nhà bạn thành 'trạm trung chuyển' cho người lạ",
+      "kind": "hot",
+      "question": "Vì sao có app VPN, TV box giá rẻ cho dùng free — và 'residential proxy' lấy mạng nhà mình để làm gì?",
+      "why_now": "Ngày 4/11 Layer3 công bố phát hiện lưu lượng proxy dân cư đi ra từ mạng của Nhà Trắng; bài lên top Hacker News.",
+      "angle": "Giải thích cơ chế: một bộ thư viện cài kèm app biến thiết bị thành điểm thoát, người thuê đi Internet bằng IP nhà bạn để không bị chặn. Không nêu tên app cụ thể, chỉ nói dấu hiệu chung.",
+      "visual": "Hộp thư nhà bạn bị người lạ mượn làm địa chỉ gửi thư: người nhận chỉ thấy địa chỉ nhà bạn, không thấy người gửi thật.",
+      "insight_hint": "Bạn có dùng app VPN miễn phí hay TV box không rõ hãng không? Bạn kiểm tra thiết bị lạ trong mạng nhà bằng cách nào?",
+      "difficulty": "vừa",
       "from_backlog": false,
       "scores": {
-        "demand": 7,
-        "gap": 6,
+        "demand": 6,
+        "gap": 8,
         "fit": 8,
-        "visual": 9,
-        "evergreen": 9
+        "visual": 8,
+        "timely": 8
       },
-      "score_why": "demand: lỗi kinh điển khi có bản sao đọc. gap: tài liệu Postgres và Percona nói rõ bằng tiếng Anh; tìm thấy bài tiếng Việt nhưng chưa thấy hình động tách 'chưa kịp chép' khỏi 'ghi bị mất'.",
-      "sources": [
+      "evidence": [
         {
-          "title": "Hot Standby — tài liệu PostgreSQL",
-          "url": "https://www.postgresql.org/docs/current/hot-standby.html"
+          "signal": "hn",
+          "text": "Bài 'Residential proxies detected on White House network' đạt 1271 điểm, 437 bình luận (4/11/2026)",
+          "url": "https://news.ycombinator.com/item?id=50371246"
         },
         {
-          "title": "MySQL High Availability: Stale Reads and How to Fix Them — Percona",
-          "url": "https://www.percona.com/blog/mysql-high-availability-stale-reads-and-how-to-fix-them/"
+          "signal": "web",
+          "text": "Layer3: từ 5/10 đến 3/11/2026 đi ra qua mạng này 236 lần, từ 6 địa chỉ, qua 28 dịch vụ proxy",
+          "url": "https://layer3intel.com/blog/residential-proxies-white-house-network"
+        }
+      ],
+      "score_why": "demand 6: nóng ở giới kỹ thuật tiếng Anh, nhưng gợi ý tìm kiếm tiếng Việt cho 'proxy' toàn là mẹo game — người Việt chưa tìm khái niệm này. gap: ước lượng, gần như chưa có video tiếng Việt giải thích.",
+      "sources": [
+        {
+          "title": "Layer3 Intel — Residential proxies on the White House network",
+          "url": "https://layer3intel.com/blog/residential-proxies-white-house-network"
+        },
+        {
+          "title": "Hacker News — thảo luận",
+          "url": "https://news.ycombinator.com/item?id=50371246"
         }
       ],
       "total": 74,
@@ -195,90 +233,113 @@
       "id": "t06"
     },
     {
-      "title": "Duyệt một cụm nháp để chữ ra nhanh, lời không đổi",
-      "question": "Chữ hiện nhanh hơn là vì có một bản nháp được duyệt trong một lượt, hay vì model đích viết khéo hơn?",
-      "why_now": "Các engine phục vụ model (vLLM, llama.cpp và một số engine khác) đã gắn sẵn cơ chế này, người xem thấy tốc độ mà không thấy ai đang nháp.",
-      "angle": "Khác tập 'chữ hiện từng chữ' (hai pha đọc đề và viết) và khác tập chưng cất (model nhỏ học để thay model lớn). Ở đây model nhỏ đoán vài chữ, model lớn chấm cả cụm trong một lượt. Chữ bị gạch thì bỏ đoạn phía sau và viết lại. Bài của Leviathan và cộng sự đo T5-XXL nhanh hơn khoảng 2 đến 3 lần, và phân phối câu trả lời giữ nguyên của model lớn. Trường hợp xấu vẫn không chậm hơn cách viết từng chữ.",
-      "visual": "Thư ký gõ nháp bốn chữ. Biên tập viên đóng một dấu xanh lên cụm đúng, gạch đỏ chữ sai rồi viết đè, đoạn nháp phía sau rơi khỏi bàn.",
-      "insight_hint": "Bạn có bật chế độ nháp trên engine nào chưa? Việc nào chữ dễ đoán (code, tên riêng trong prompt) và việc nào model nhỏ hay bị gạch?",
+      "title": "Python chậm mà sao AI lại chạy bằng Python?",
+      "kind": "evergreen",
+      "question": "Ai cũng nói Python chậm hơn C nhiều lần — vậy sao gần như mọi dự án AI đều viết bằng Python?",
+      "angle": "Python chỉ là 'người điều phối': phần nặng chạy trong thư viện viết sẵn bằng C (NumPy, PyTorch). So vòng lặp Python từng phần tử với một phép tính cả mảng.",
+      "visual": "Quản đốc (Python) chỉ tay ra lệnh, còn dây chuyền máy (code C, GPU) làm hàng triệu sản phẩm một lúc.",
+      "insight_hint": "Bạn từng viết vòng lặp Python chạy mãi không xong rồi đổi sang NumPy chưa? Khi nào bạn thấy Python thật sự là nút thắt?",
       "difficulty": "vừa",
       "from_backlog": false,
       "scores": {
-        "demand": 7,
-        "gap": 5,
+        "demand": 5,
+        "gap": 8,
         "fit": 9,
-        "visual": 9,
-        "evergreen": 8
+        "visual": 7,
+        "evergreen": 9
       },
-      "score_why": "demand: câu hỏi 'vì sao chữ ra nhanh' tăng khi engine bật sẵn cơ chế này. gap vừa: glossary Ultralytics tiếng Việt đã kể đúng vòng nháp và duyệt; thiếu một hình cho người không đọc công thức chấp nhận.",
-      "sources": [
+      "evidence": [
         {
-          "title": "Fast Inference from Transformers via Speculative Decoding — arXiv",
-          "url": "https://arxiv.org/abs/2211.17192"
-        },
-        {
-          "title": "Speculative Decoding — Ultralytics (tiếng Việt)",
-          "url": "https://www.ultralytics.com/vi/glossary/speculative-decoding"
+          "signal": "autocomplete",
+          "text": "“lập trình python” nằm trong 9 gợi ý của “lập trình”; “python chậm” chỉ có 1 gợi ý",
+          "url": ""
         }
       ],
-      "total": 73,
-      "state": "new",
-      "similar_to": null,
-      "id": "t07"
-    },
-    {
-      "title": "Thứ tự từ trong AI nằm ở một phép xoay",
-      "question": "Cơ chế chú ý xét các từ trong cùng một lượt — thứ tự trước sau được gắn vào bằng cách nào?",
-      "why_now": "Tập chú ý đã có người xem, và câu hỏi kế tiếp là vì sao đổi chỗ hai từ thì nghĩa đổi, nếu model nhìn cả câu cùng lúc.",
-      "angle": "Câu hỏi khác hẳn tập chú ý (từ nào đang chỉ từ nào). Bản thân phép chú ý không mang thứ tự. RoPE xoay cặp thành phần của query và key theo vị trí; Eleuther chỉ ra tích của chúng chỉ còn phụ thuộc khoảng cách giữa hai từ. DataCamp tiếng Việt cũng đi từ mã hình sin tới phép xoay, và nhắc đây không phải cách duy nhất (còn ALiBi). Hình để lại là kim đồng hồ, không phải công thức.",
-      "visual": "Mỗi từ là một kim đồng hồ. Từ đứng sau xoay một góc lớn hơn. Góc lệch giữa hai kim chính là khoảng cách của chúng trong câu.",
-      "insight_hint": "Sau tập chú ý, chỗ nào người xem vẫn hỏi 'nó biết thứ tự bằng cách nào'? Bạn muốn video dừng ở kim đồng hồ hay nhắc một câu về giới hạn câu rất dài?",
-      "difficulty": "vừa",
-      "from_backlog": false,
-      "scores": {
-        "demand": 6,
-        "gap": 5,
-        "fit": 10,
-        "visual": 9,
-        "evergreen": 8
-      },
-      "score_why": "demand vừa: ít người tìm đúng tên RoPE, nhưng đây là câu hỏi tự nhiên sau tập chú ý; DataCamp đã có bài tiếng Việt nên có người đang đọc. gap vừa vì bài đó đã giải thích khá đủ bằng chữ.",
+      "score_why": "demand 5: ước lượng — Python được tìm nhiều nhưng câu hỏi 'vì sao chậm mà vẫn dùng' chưa thấy người Việt gõ. gap 8: ước lượng, ít video tiếng Việt giải thích cơ chế này.",
       "sources": [
         {
-          "title": "Rotary Embeddings: A Relative Revolution — EleutherAI",
-          "url": "https://blog.eleuther.ai/rotary-embeddings/"
-        },
-        {
-          "title": "Mã hoá vị trí: Cách Transformers hiểu thứ tự — DataCamp tiếng Việt",
-          "url": "https://www.datacamp.com/vi/blog/positional-encoding-explained"
+          "title": "NumPy — What is NumPy?",
+          "url": "https://numpy.org/doc/stable/user/whatisnumpy.html"
         }
       ],
       "total": 72,
       "state": "new",
       "similar_to": null,
-      "id": "t08"
+      "id": "t07"
     },
     {
-      "title": "Dịch vụ con chết: cầu dao ngắt để cả nhà còn sống",
-      "question": "Một dịch vụ phía sau hết trả lời — aptomat ở giữa ngắt để phần còn lại khỏi kẹt, rồi hé mở thử lại lúc nào?",
-      "why_now": "Hệ thống tách nhiều dịch vụ càng phổ biến thì một chỗ chậm càng dễ làm cạn luồng của chỗ gọi.",
-      "angle": "Khác tập phòng chờ ảo (xếp hàng trước một trang đang quá đông) và khác hộp cát của agent (giới hạn quyền đụng file). Cầu dao đếm lỗi; quá ngưỡng thì ngắt, lời gọi sau trả lỗi ngay, không chờ hết hạn. Một lúc sau nó hé mở để thử vài lời gọi. Fowler mô tả đủ ba trạng thái đóng, ngắt và hé mở từ năm 2014.",
-      "visual": "Aptomat trong nhà. Một phòng chập điện, cần gạt bật xuống. Các phòng khác vẫn sáng. Vài giây sau cần gạt nhích lên để thử một ngọn đèn.",
-      "insight_hint": "Chỗ nào trong hệ thống của bạn, nếu quá thời gian chờ, sẽ kéo theo cả request phía trước? Bạn đã có lần nào thử lại liên tục và làm dịch vụ kia càng chết không?",
-      "difficulty": "dễ",
+      "title": "Mất mạng là đèn 'đơ': nhà thông minh phụ thuộc cloud thế nào?",
+      "kind": "hot",
+      "question": "Vì sao rớt Internet hay hãng đóng cửa là công tắc, cảm biến thông minh trong nhà bỗng vô dụng?",
+      "why_now": "Ngày 10/11 bài 'Smart home devices should work without the internet' lên top Hacker News, kèm nhiều chuyện thiết bị chết theo máy chủ của hãng.",
+      "angle": "Vẽ hai đường đi của một cú bấm: đi vòng qua máy chủ của hãng ở nước ngoài, hoặc đi thẳng trong nhà (Zigbee, MQTT). Giải thích đánh đổi, không khuyên mua hãng nào.",
+      "visual": "Bấm công tắc ở phòng khách mà tín hiệu bay sang tận máy chủ bên kia địa cầu rồi mới quay về bật đèn cách đó 3 mét.",
+      "insight_hint": "Thiết bị thông minh nào trong nhà bạn từng 'đơ' khi rớt mạng? Bạn chọn thiết bị dựa trên điều gì?",
+      "difficulty": "vừa",
       "from_backlog": false,
       "scores": {
         "demand": 7,
-        "gap": 4,
-        "fit": 8,
-        "visual": 9,
-        "evergreen": 9
+        "gap": 7,
+        "fit": 7,
+        "visual": 8,
+        "timely": 6
       },
-      "score_why": "demand: mẫu này nằm trong hầu hết bài thiết kế hệ thống. gap thấp: nhiều bài Viblo đã kể đủ ba trạng thái bằng hình aptomat; video của kênh chỉ hơn ở nhịp hình, không phải vì chưa ai giải thích.",
+      "evidence": [
+        {
+          "signal": "hn",
+          "text": "Bài 'Smart home devices should work without the internet' đạt 1203 điểm, 444 bình luận (10/11/2026)",
+          "url": "https://news.ycombinator.com/item?id=50441707"
+        },
+        {
+          "signal": "autocomplete",
+          "text": "9 gợi ý tìm kiếm YouTube cho “nhà thông minh”, gồm các hãng bán ở Việt Nam và “nhà thông minh esp32”",
+          "url": ""
+        }
+      ],
+      "score_why": "demand 7: có điểm HN và người Việt tìm 'nhà thông minh' theo hãng, nhưng chưa thấy ai hỏi đúng câu 'mất mạng có chạy không' (ước lượng). timely 6: bài gốc từ tháng 10, chỉ mới lên lại HN.",
       "sources": [
         {
-          "title": "Circuit Breaker — Martin Fowler",
-          "url": "https://martinfowler.com/bliki/CircuitBreaker.html"
+          "title": "Do Code That Matters — Home automation overnight success",
+          "url": "https://docodethatmatters.com/home-automation-overnight-success/"
+        },
+        {
+          "title": "Hacker News — thảo luận",
+          "url": "https://news.ycombinator.com/item?id=50441707"
+        }
+      ],
+      "total": 70,
+      "state": "new",
+      "similar_to": null,
+      "id": "t08"
+    },
+    {
+      "title": "Code AI viết chạy được rồi, sao vẫn cần test tự động?",
+      "kind": "evergreen",
+      "question": "AI viết code nhanh, chạy thử thấy đúng — vậy viết test tự động để làm gì cho mất công?",
+      "angle": "Khác tập 'eval' (đo AI trả lời đúng hay sai) và tập CI/CD (dây chuyền): tập này nói chính bài test — lưới an toàn khi sửa code, kim tự tháp test (nhiều test nhỏ nhanh, ít test lớn chậm), và vì sao nó càng cần khi code do AI viết.",
+      "visual": "Người đi dây có lưới bên dưới: mỗi test là một mắt lưới, sửa code là bước trên dây.",
+      "insight_hint": "Bạn có bắt AI viết test kèm code không? Lỗi nào lọt ra ngoài mà một bài test nhỏ đã chặn được?",
+      "difficulty": "dễ",
+      "from_backlog": false,
+      "scores": {
+        "demand": 5,
+        "gap": 7,
+        "fit": 9,
+        "visual": 7,
+        "evergreen": 9
+      },
+      "evidence": [
+        {
+          "signal": "autocomplete",
+          "text": "8 gợi ý tìm kiếm YouTube cho “viết test”, gồm “viết test case”, “viết unit test”; gợi ý cho “unit test” lại toàn là bài tiếng Anh lớp học",
+          "url": ""
+        }
+      ],
+      "score_why": "demand 5: ước lượng — người Việt có tìm 'viết test case' nhưng ít; gợi ý 'unit test' bị lẫn với môn tiếng Anh. gap 7: ước lượng, video tiếng Việt chủ yếu là bài giảng kiểm thử phần mềm.",
+      "sources": [
+        {
+          "title": "Ham Vocke — The Practical Test Pyramid (martinfowler.com, 2018)",
+          "url": "https://martinfowler.com/articles/practical-test-pyramid.html"
         }
       ],
       "total": 70,
@@ -287,33 +348,36 @@
       "id": "t09"
     },
     {
-      "title": "Cắm máy mới, chỉ một cung trên vòng phải dọn",
-      "question": "Cache có bốn máy, thêm máy thứ năm — vì sao không phải dọn gần như toàn bộ khoá sang chỗ mới?",
-      "why_now": "Chia dữ liệu theo số máy là lỗi hay gặp khi hệ thống bắt đầu thêm máy, và cache sẽ miss hàng loạt.",
-      "angle": "Khác tập index (mục lục để tìm một dòng trong một bảng) và khác tập CDN (bản sao đặt gần người xem). Tập này là vòng tròn: khoá và máy cùng nằm trên vòng, khoá thuộc về máy gặp đầu tiên theo chiều kim đồng hồ. Thêm một máy chỉ kéo đi khoảng một phần N số khoá. Máy ảo — nhiều điểm trên vòng cho một máy thật — để một máy hỏng không đổ hết tải lên đúng một máy kế bên.",
-      "visual": "Mặt đồng hồ. Mỗi máy là một vạch. Mỗi khoá chạy theo chiều kim đến vạch gần nhất. Cắm thêm một vạch, chỉ những khoá trong cung đó đổi chỗ.",
-      "insight_hint": "Hệ thống của bạn đang chia dữ liệu bằng phép chia lấy dư theo số máy không? Lần thêm máy gần nhất, tỷ lệ cache miss có nhảy không?",
-      "difficulty": "vừa",
+      "title": "Tìm 1 trong 1 triệu chỉ mất 20 bước: tìm kiếm nhị phân",
+      "kind": "evergreen",
+      "question": "Vì sao tìm một số trong danh sách triệu phần tử lại chỉ cần khoảng 20 lần so — và 'O(log n)' nghĩa là gì?",
+      "angle": "Khác đề xuất cũ về tìm đoạn văn gần nghĩa trong cả triệu đoạn (chỉ mục vector): tập này là nền móng — chia đôi danh sách đã sắp xếp, và cách đếm bước để so sánh thuật toán. Có cả học sinh tìm 'tìm kiếm nhị phân lớp 7'.",
+      "visual": "Trò đoán số 1 đến 1 triệu: mỗi câu 'lớn hơn/nhỏ hơn' xé đôi cuốn sổ, sau 20 lần còn đúng một trang.",
+      "insight_hint": "Bạn hay gặp tìm kiếm nhị phân ở đâu ngoài bài tập (git bisect, tra từ điển)? Lỗi 'lệch một' nào bạn hay mắc?",
+      "difficulty": "dễ",
       "from_backlog": false,
       "scores": {
         "demand": 7,
         "gap": 4,
-        "fit": 8,
+        "fit": 7,
         "visual": 9,
-        "evergreen": 9
+        "evergreen": 10
       },
-      "score_why": "demand: câu kinh điển khi phỏng vấn thiết kế hệ thống và khi cache bắt đầu thêm máy. gap thấp: đã có vài bài tiếng Việt kể đúng vòng băm và nút ảo; điểm còn lại là hình động so với phép chia lấy dư.",
-      "sources": [
+      "evidence": [
         {
-          "title": "Consistent hashing — Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/Consistent_hashing"
-        },
-        {
-          "title": "Consistent Hashing - What It Is and How to Implement It — Arpit Bhayani",
-          "url": "https://arpitbhayani.me/blogs/consistent-hashing"
+          "signal": "autocomplete",
+          "text": "9 gợi ý tìm kiếm YouTube cho “tìm kiếm nhị phân”: “c++”, “python”, “lớp 7”, “cánh diều”, “cây tìm kiếm nhị phân”…",
+          "url": ""
         }
       ],
-      "total": 70,
+      "score_why": "demand 7: ước lượng — có nhu cầu học tập rõ (gợi ý theo lớp, theo sách giáo khoa) nhưng chưa có lượt xem. gap 4: ước lượng, đã có nhiều bài giảng tiếng Việt.",
+      "sources": [
+        {
+          "title": "Wikipedia — Binary search",
+          "url": "https://en.wikipedia.org/wiki/Binary_search"
+        }
+      ],
+      "total": 68,
       "state": "new",
       "similar_to": null,
       "id": "t10"
@@ -323,27 +387,38 @@
     "demand": {
       "weight": 30,
       "label": "Nhu cầu",
-      "help": "Người xem đang tìm/hỏi nhiều, đang được nhắc tới gần đây"
+      "help": "Người xem đang tìm/hỏi nhiều, đang được nhắc tới gần đây",
+      "only": null
     },
     "gap": {
       "weight": 25,
       "label": "Khoảng trống",
-      "help": "Kênh tiếng Việt chưa giải thích kỹ hoặc giải thích sai"
+      "help": "Kênh tiếng Việt chưa giải thích kỹ hoặc giải thích sai",
+      "only": null
     },
     "fit": {
       "weight": 20,
       "label": "Hợp kênh",
-      "help": "Đúng ngách và khán giả trong channel.yaml"
+      "help": "Đúng ngách và khán giả trong channel.yaml",
+      "only": null
     },
     "visual": {
       "weight": 15,
       "label": "Dễ minh hoạ",
-      "help": "Có sơ đồ/luồng/so sánh rõ để dựng bằng hoạt hình code"
+      "help": "Có sơ đồ/luồng/so sánh rõ để dựng bằng hoạt hình code",
+      "only": null
+    },
+    "timely": {
+      "weight": 10,
+      "label": "Thời sự",
+      "help": "Đang nóng ngay lúc này: vừa ra mắt, vừa có sự kiện, lượt tìm đang tăng",
+      "only": "hot"
     },
     "evergreen": {
       "weight": 10,
       "label": "Sống lâu",
-      "help": "Vẫn còn đúng và có người xem sau 1–2 năm"
+      "help": "Vẫn còn đúng và có người xem sau 1–2 năm",
+      "only": "evergreen"
     }
   }
 }
