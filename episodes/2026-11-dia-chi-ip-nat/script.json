@@ -1,0 +1,227 @@
+{
+  "slug": "2026-11-dia-chi-ip-nat",
+  "status": "draft",
+  "channel": "default",
+  "style": "so-tay",
+  "title": "Địa chỉ IP là gì — và vì sao cả nhà dùng chung một IP?",
+  "title_alternatives": [
+    "192.168 là gì? Địa chỉ IP trong nhà và router 'phiên dịch' NAT",
+    "Vì sao cả nhà chung một địa chỉ IP? IPv4, NAT và IPv6 dễ hiểu"
+  ],
+  "description": "Điện thoại, laptop, TV trong nhà đều có địa chỉ 192.168… — nhưng ra Internet thì cả nhà lại chung một địa chỉ. Video giải thích địa chỉ IP là gì, vì sao IPv4 không đủ dùng, dải địa chỉ riêng trong nhà, cách router 'phiên dịch' bằng NAT, vì sao từ ngoài khó gọi vào camera ở nhà, và IPv6 giải quyết chuyện này thế nào.",
+  "tags": [
+    "địa chỉ IP",
+    "địa chỉ ip là gì",
+    "IPv4",
+    "IPv6",
+    "NAT",
+    "router",
+    "mạng máy tính",
+    "mạng máy tính cơ bản",
+    "port forwarding",
+    "wifi"
+  ],
+  "audience_question": "Điện thoại, laptop, TV trong nhà đều có IP 192.168…, vậy ra ngoài Internet chúng là ai?",
+  "thumbnail": {
+    "title": "1 IP",
+    "highlight": "cho cả nhà",
+    "kicker": "router đang phiên dịch",
+    "icon": "layers"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "192.168",
+      "highlight": "là địa chỉ gì?",
+      "kicker": "địa chỉ IP dễ hiểu",
+      "icon": "search"
+    }
+  ],
+  "sources": [
+    {
+      "title": "RFC 791 — Internet Protocol (9/1981)",
+      "url": "https://www.rfc-editor.org/rfc/rfc791"
+    },
+    {
+      "title": "RFC 1918 — Address Allocation for Private Internets (2/1996)",
+      "url": "https://www.rfc-editor.org/rfc/rfc1918"
+    },
+    {
+      "title": "RFC 3022 — Traditional IP Network Address Translator (1/2001)",
+      "url": "https://www.rfc-editor.org/rfc/rfc3022"
+    },
+    {
+      "title": "RFC 6598 — IANA-Reserved IPv4 Prefix for Shared Address Space (4/2012)",
+      "url": "https://www.rfc-editor.org/rfc/rfc6598"
+    },
+    {
+      "title": "RFC 8200 — Internet Protocol, Version 6 (IPv6) Specification (7/2017)",
+      "url": "https://www.rfc-editor.org/rfc/rfc8200"
+    },
+    {
+      "title": "NRO — Free Pool of IPv4 Address Space Depleted (3/2/2011)",
+      "url": "https://www.nro.net/ipv4-free-pool-depleted"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Mở cài đặt Wi-Fi trên điện thoại, bạn thấy một địa chỉ kiểu [[phone]]một chín hai chấm một sáu tám chấm một chấm năm. Laptop thì [[laptop]]một chín hai chấm một sáu tám chấm một chấm bảy. Nhưng vào một trang web kiểm tra địa chỉ của mình, [[same]]cả hai máy lại hiện ra đúng một con số. Chuyện gì đang xảy ra?",
+      "visual": "Ẩn dụ chủ đạo của tập: một KHÁCH SẠN — số nhà ngoài phố là địa chỉ IP công cộng, số phòng bên trong là địa chỉ riêng, LỄ TÂN là router ghi sổ thư đi thư về. Mở đầu: Hộp cầm điện thoại. [[phone]] Màn hình điện thoại vẽ tay hiện '192.168.1.5' (V.type). [[laptop]] Một laptop bên cạnh hiện '192.168.1.7'. [[same]] Hai mũi tên từ hai máy bay tới một trang web 'IP của tôi?', trang trả về cùng một con số tượng trưng 'X.X.X.X' cho cả hai; Hộp gãi đầu, dấu hỏi.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Hiểu được chuyện này, bạn sẽ hiểu luôn [[camera]]vì sao muốn xem camera ở nhà từ xa lại phải cài đặt thêm, [[game]]vì sao trò chơi trực tuyến hay báo lỗi kết nối, và [[ipv6]]vì sao người ta cứ nhắc mãi tới một thứ gọi là IPv6.",
+      "visual": "Ba ô tranh nhỏ xếp hàng ngang, hiện lần lượt. [[camera]] Ô 1: camera vẽ tay trong nhà, Hộp ở xa cầm điện thoại, đường nối đứt đoạn. [[game]] Ô 2: tay cầm chơi game với bong bóng 'lỗi kết nối'. [[ipv6]] Ô 3: chữ 'IPv6' to với dấu hỏi. Máy quay lùi ra cho thấy cả ba ô treo trong sảnh khách sạn.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Địa chỉ IP là gì",
+      "narration": "Trước hết, [[addr]]địa chỉ IP là địa chỉ của một thiết bị trên mạng. Dữ liệu đi trên Internet được chia thành từng gói nhỏ, và [[header]]mỗi gói tin đều ghi hai thứ: địa chỉ người gửi, và địa chỉ người nhận. [[envelope]]Giống hệt một phong bì thư.",
+      "visual": "[[addr]] Một thiết bị vẽ tay (laptop) có tấm biển số nhà gắn bên trên, nhãn 'địa chỉ IP'. [[header]] Một phong bì to giữa khung: góc trái 'người gửi', góc phải 'người nhận', hai ô được V.mark quét bút dạ. [[envelope]] Nhiều phong bì nhỏ bay ra từ laptop thành một dòng chạy sang phải (V.stagger), mỗi phong bì đều có hai ô địa chỉ.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Loại địa chỉ phổ biến nhất là IPv4. Nó gồm [[four]]bốn con số, mỗi số từ không đến hai trăm năm mươi lăm, ngăn bằng dấu chấm. Đặc tả từ năm 1981 quy định [[bits]]mỗi địa chỉ dài ba mươi hai bit. Tính ra, [[total]]cả thế giới chỉ có khoảng bốn phẩy ba tỉ địa chỉ IPv4.",
+      "visual": "[[four]] Địa chỉ '192.168.1.5' to giữa khung, bốn phần tách ra thành bốn ô, dưới mỗi ô ghi '0–255'. [[bits]] Bốn ô biến thành dải 32 ô vuông nhỏ (32 bit), đếm V.count 1→32. [[total]] Dải ô thu nhỏ, bên cạnh hiện con số lớn đếm lên 'khoảng 4,3 tỉ' (V.count), chip nhỏ '2 mũ 32'.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Bốn phẩy ba tỉ nghe thì nhiều. Nhưng [[devices]]hãy đếm số điện thoại, máy tính, TV, camera, đồng hồ trên khắp thế giới. Không đủ. [[empty]]Ngày ba tháng hai năm 2011, tổ chức điều phối tài nguyên số Internet thông báo: kho địa chỉ IPv4 còn trống ở cấp toàn cầu đã cạn.",
+      "visual": "[[devices]] Một chiếc thùng lớn ghi 'IPv4 · 4,3 tỉ', xung quanh là đám đông thiết bị vẽ tay (điện thoại, laptop, TV, camera, đồng hồ) ùn ùn kéo tới, nhiều hơn hẳn số chỗ. [[empty]] Thùng nghiêng, lắc ra hạt cuối cùng rồi trống trơn (V.shake). Chip lịch '3/2/2011' và nhãn nhỏ 'NRO: kho IPv4 toàn cầu đã cạn'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "chapter": "Địa chỉ riêng trong nhà",
+      "narration": "Người ta xoay xở bằng hai cách. Cách thứ nhất là [[private]]địa chỉ riêng. Từ năm 1996, một tài liệu chuẩn của Internet [[ranges]]dành ra ba dải địa chỉ chỉ dùng trong mạng nội bộ: dải bắt đầu bằng mười, dải từ một bảy hai chấm mười sáu, và [[home]]dải một chín hai chấm một sáu tám — chính là dải bạn thấy trong nhà.",
+      "visual": "Sảnh khách sạn vẽ tay, bên trong nhiều cửa phòng. [[private]] Tấm biển 'Địa chỉ riêng — chỉ dùng bên trong' treo ở sảnh. [[ranges]] Ba tấm thẻ phòng xếp dọc: '10.x.x.x', '172.16 – 172.31.x.x', '192.168.x.x', nhãn nhỏ 'RFC 1918 · 1996'. [[home]] Thẻ '192.168.x.x' phóng to, V.mark quét bút dạ, Hộp chỉ vào và gật đầu 'nhà mình đây'.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Điểm hay của địa chỉ riêng: [[reuse]]nhà nào cũng dùng lại được. Nhà bạn có máy một chín hai chấm một sáu tám chấm một chấm năm, [[neighbor]]nhà hàng xóm cũng có — không ai đụng ai. [[room]]Giống như khách sạn nào cũng có phòng hai trăm lẻ năm, vì số phòng chỉ có nghĩa bên trong toà nhà.",
+      "visual": "Hai khách sạn vẽ tay đứng cạnh nhau. [[reuse]] Cả hai cùng sáng lên một cửa phòng mang số '192.168.1.5'. [[neighbor]] Dấu bằng giữa hai cửa phòng, kèm check xanh 'không đụng nhau'. [[room]] Hai tấm biển cửa '205' giống hệt nhau ở hai khách sạn, nhãn 'số phòng chỉ có nghĩa bên trong'.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Tài liệu năm 1996 giải thích lý do: [[save]]để tiết kiệm kho địa chỉ toàn cầu. [[inside]]Rất nhiều máy, như máy tính tiền hay bảng thông tin ở sân bay, không cần ai ở ngoài Internet gọi thẳng tới. [[nouse]]Phí một địa chỉ công cộng cho chúng là không cần thiết.",
+      "visual": "[[save]] Thùng 'IPv4 toàn cầu' từ cảnh 05, có khoá nhỏ 'tiết kiệm'. [[inside]] Bên trong khách sạn: một máy tính tiền vẽ tay và một bảng thông tin chuyến bay, cả hai chỉ nối dây với nhau bên trong toà nhà. [[nouse]] Một đồng xu 'địa chỉ công cộng' định rơi vào máy tính tiền thì bị gạt sang bên, nhãn 'không cần'.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "chapter": "Router phiên dịch: NAT",
+      "narration": "Nhưng phòng hai trăm lẻ năm muốn gửi thư ra ngoài phố thì sao? Đây là lúc [[router]]chiếc router nhà bạn vào vai lễ tân. [[public]]Nhà mạng cấp cho router một địa chỉ công cộng — số nhà của cả khách sạn ngoài phố. Mọi lá thư ra vào đều phải qua quầy lễ tân này.",
+      "visual": "Mặt cắt khách sạn: phòng bên trái, quầy lễ tân ở giữa, con phố Internet bên phải. [[router]] Quầy lễ tân biến thành một chiếc router vẽ tay có râu ăng-ten, Hộp mặc đồng phục lễ tân đứng sau quầy. [[public]] Tấm biển số nhà lớn gắn trên mặt tiền khách sạn, nhãn 'địa chỉ công cộng · do nhà mạng cấp'. Mũi tên từ phòng → quầy → phố.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Cách làm này gọi là NAT — [[nat]]dịch địa chỉ mạng. Điện thoại gửi một yêu cầu tới trang web. [[erase]]Tới router, địa chỉ người gửi trên phong bì bị xoá đi, [[stamp]]thay bằng địa chỉ công cộng của router, kèm một con số nhỏ gọi là cổng.",
+      "visual": "Cận cảnh quầy lễ tân. [[nat]] Chữ 'NAT = dịch địa chỉ mạng' hiện trên bảng của quầy. [[erase]] Một phong bì từ phòng 205 tới quầy; Hộp-lễ tân dùng cục tẩy xoá ô người gửi '192.168.1.5'. [[stamp]] Hộp đóng con dấu mới lên ô người gửi: 'số nhà khách sạn : cổng 40001' (V.sfx), phong bì bay ra phố.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Rồi lễ tân [[book]]ghi vào sổ một dòng: thư đi từ phòng hai trăm lẻ năm, qua cổng này. Tài liệu chuẩn về NAT mô tả đúng như vậy: [[map]]mỗi cặp địa chỉ riêng và cổng riêng được gắn với địa chỉ chung và một cổng riêng của router. [[keep]]Sổ giữ dòng đó cho tới khi cuộc trò chuyện kết thúc.",
+      "visual": "Một cuốn sổ lớn mở trên quầy lễ tân. [[book]] Bút ghi một dòng: 'phòng 192.168.1.5 · cổng 51000 → cổng 40001'. [[map]] Mũi tên hai chiều nối hai nửa dòng, nhãn nhỏ 'RFC 3022'. [[keep]] Dòng chữ sáng, bên cạnh một đồng hồ nhỏ; khi cuộc trò chuyện xong, dòng mờ dần (gợi ý, không cần xoá hẳn trong cảnh này).",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Khi trang web trả lời, [[reply]]thư quay về số nhà khách sạn, ghi đúng cổng đó. [[lookup]]Lễ tân tra sổ, thấy cổng này thuộc phòng hai trăm lẻ năm, [[deliver]]và chuyển thư lên đúng phòng. Laptop gửi cùng lúc thì [[other]]được ghi bằng một cổng khác. Vì vậy trang web chỉ thấy một địa chỉ cho cả nhà.",
+      "visual": "Tiếp cảnh 11. [[reply]] Phong bì trả lời từ phố bay về mặt tiền khách sạn, ô người nhận 'số nhà : cổng 40001'. [[lookup]] Hộp-lễ tân dò ngón tay trên sổ, dòng '40001 → phòng 192.168.1.5' sáng lên. [[deliver]] Phong bì bay lên đúng cửa phòng của điện thoại (V.along). [[other]] Một dòng thứ hai được ghi: 'laptop 192.168.1.7 → cổng 40002', phong bì của laptop bay ra với cùng số nhà nhưng cổng khác.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Tóm lại, [[one]]cả nhà, một địa chỉ ngoài phố. [[ports]]Router phân biệt các máy bằng cổng và cuốn sổ ghi chép. Một địa chỉ công cộng có thể phục vụ [[many]]cả chục thiết bị — nhờ thế mà bốn phẩy ba tỉ địa chỉ vẫn gắng gượng được tới hôm nay.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc. [[one]] Chữ động to (V.words) 'Cả nhà · một địa chỉ'. [[ports]] Bên dưới, một tấm biển số nhà với nhiều mũi tên nhỏ chạy vào các ô cổng 40001, 40002, 40003. [[many]] Hàng chục icon thiết bị nhỏ xếp sau tấm biển (V.stagger nhanh).",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "chapter": "Vì sao từ ngoài khó gọi vào",
+      "narration": "Nhưng cách này có một hệ quả. Tài liệu chuẩn ghi rõ: [[out]]với NAT truyền thống, các cuộc trò chuyện chủ yếu bắt đầu từ bên trong đi ra. Nếu [[stranger]]một lá thư lạ từ ngoài phố gửi tới một cổng chưa có trong sổ, [[drop]]lễ tân không biết đưa lên phòng nào — và thư bị bỏ lại.",
+      "visual": "Mặt tiền khách sạn. [[out]] Nhiều phong bì đi từ trong ra ngoài, mũi tên một chiều 'đi ra', nhãn nhỏ 'RFC 3022'. [[stranger]] Một phong bì lạ (viền nét đứt) từ phố bay tới, ghi 'cổng 8080'. [[drop]] Hộp-lễ tân lật sổ, không thấy dòng nào; phong bì rơi vào thùng 'không rõ người nhận' (from: 'drop').",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Đó là lý do muốn xem camera ở nhà từ xa, [[forward]]người ta phải cài chuyển tiếp cổng: dặn trước với lễ tân rằng thư gửi tới cổng này thì luôn đưa lên phòng camera. Tài liệu chuẩn gọi đó là [[static]]gán cố định cổng cho một máy trong mạng nội bộ. Một cách khác: [[cloud]]camera tự gọi ra một máy chủ trung gian trước — vì thư đi ra thì lễ tân cho qua — rồi bạn đi đường vòng qua đó.",
+      "visual": "[[forward]] Hộp-lễ tân dán một tờ giấy cố định trên quầy: 'cổng 8080 → phòng camera', lá thư lạ lần này được đưa thẳng lên phòng có camera vẽ tay. [[static]] Tờ giấy được ghim bằng đinh ghim to, nhãn 'gán cố định'. [[cloud]] Sơ đồ phụ: camera tự gửi thư ra một toà nhà trung gian trên phố (icon cpu), điện thoại của Hộp ở xa cũng gọi tới toà nhà đó, hai đường gặp nhau.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Còn một lớp nữa. Khi địa chỉ khan hiếm, [[cgn]]nhà mạng cũng có thể đặt thêm một lễ tân của riêng họ, đứng trước nhiều nhà. Năm 2012, một dải địa chỉ đã được dành riêng cho đúng việc này: [[range]]dải bắt đầu bằng một trăm chấm sáu mươi tư. [[double]]Khi đó thư của bạn đi qua hai lần phiên dịch, và gọi từ ngoài vào càng khó hơn.",
+      "visual": "Máy quay lùi xa: nhiều khách sạn nhỏ cùng nối vào một toà nhà lớn hơn ghi 'nhà mạng'. [[cgn]] Toà nhà lớn có quầy lễ tân to hơn, nhãn 'NAT của nhà mạng'. [[range]] Thẻ '100.64.x.x' treo trên đường nối giữa khách sạn và toà nhà lớn, nhãn nhỏ 'RFC 6598 · 2012'. [[double]] Một phong bì đi qua hai quầy, bị đóng dấu hai lần (V.sfx hai tiếng), nhãn cam 'hai lần phiên dịch'.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "chapter": "IPv6: đủ địa chỉ cho mọi thứ",
+      "narration": "Cách xoay xở thứ hai là làm hẳn một hệ địa chỉ mới: IPv6. Đặc tả IPv6 [[bits]]tăng độ dài địa chỉ từ ba mươi hai bit lên một trăm hai mươi tám bit. [[huge]]Số địa chỉ khi đó là một con số có tới ba mươi chín chữ số — đủ cho mọi thiết bị, và còn dư rất nhiều.",
+      "visual": "[[bits]] Dải 32 ô vuông từ cảnh 04 kéo dài ra thành dải 128 ô, chạy ngang hết khung rồi xuống dòng (V.stagger nhanh), nhãn '32 bit → 128 bit'. [[huge]] Một con số dài 39 chữ số chạy ngang khung (chỉ là các chữ số tượng trưng), bên cạnh thùng 'IPv4' nhỏ xíu so với một thùng 'IPv6' khổng lồ.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Với IPv6, [[own]]mỗi thiết bị có thể có địa chỉ công cộng của riêng mình, không cần chung một số nhà. Ngay từ năm 2011, tổ chức điều phối đã kêu gọi: [[must]]triển khai IPv6 giờ là yêu cầu, không còn là lựa chọn. Dù vậy, [[both]]IPv4 cùng NAT vẫn đang chạy song song ở rất nhiều nơi.",
+      "visual": "[[own]] Khu phố mới: mỗi thiết bị là một ngôi nhà nhỏ có biển số riêng, không có quầy lễ tân ở giữa. [[must]] Thẻ trích dẫn 'NRO 2011: IPv6 là yêu cầu, không còn là lựa chọn'. [[both]] Lùi ra: khu khách sạn IPv4 và khu phố IPv6 nằm cạnh nhau, đường xá nối cả hai.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Một hiểu lầm hay gặp: [[leak]]sợ lộ địa chỉ một chín hai chấm một sáu tám. Thật ra nó chỉ có nghĩa bên trong nhà bạn, như số phòng. Hiểu lầm ngược lại: [[firewall]]tưởng NAT là bức tường bảo vệ. Nó chặn thư lạ chỉ như một tác dụng phụ. [[open]]Mỗi lần mở chuyển tiếp cổng là mở một cánh cửa thật — chỉ mở khi cần, và nhớ cập nhật thiết bị phía sau cánh cửa đó.",
+      "visual": "Hai thẻ 'hiểu lầm' kiểu sổ tay. [[leak]] Thẻ 1: tấm biển phòng '192.168.1.5' bị người lạ nhìn thấy — check xanh 'vô hại, chỉ là số phòng'. [[firewall]] Thẻ 2: quầy lễ tân vẽ như bức tường thành, rồi bức tường mờ đi chỉ còn cái quầy; nhãn 'không phải tường lửa'. [[open]] Một cánh cửa mở ra từ phố thẳng vào phòng camera, Hộp đứng canh với cờ lê 'cập nhật', chip cam 'chỉ mở khi cần'.",
+      "author_insight": true
+    },
+    {
+      "id": "20",
+      "narration": "Một mẹo khi camera hay trò chơi báo lỗi kết nối: [[wan]]vào trang quản lý router, xem địa chỉ phía Internet mà router nhận được. [[check]]Nếu nó nằm trong dải riêng, hoặc dải một trăm chấm sáu mươi tư, thì nhà bạn đang đứng sau một lễ tân nữa. [[ask]]Lúc đó, chuyển tiếp cổng ở nhà thôi là chưa đủ.",
+      "visual": "Một trang quản lý router vẽ tay (không logo). [[wan]] Ô 'Địa chỉ phía Internet (WAN)' được V.mark quét. [[check]] Hai chip so sánh: '192.168… / 10… / 100.64…' (cam, 'còn một lễ tân nữa') và 'địa chỉ công cộng' (xanh). [[ask]] Sơ đồ mini hai quầy lễ tân nối tiếp, quầy thứ hai của nhà mạng có dấu hỏi; Hộp gãi đầu.",
+      "author_insight": false
+    },
+    {
+      "id": "21",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[s1]]Địa chỉ IP là địa chỉ ghi trên mỗi gói tin, và IPv4 chỉ có khoảng bốn phẩy ba tỉ cái. [[s2]]Trong nhà dùng địa chỉ riêng, router làm lễ tân, phiên dịch bằng NAT — nên cả nhà chung một địa chỉ. [[s3]]Và IPv6 mở rộng tới mức mỗi thiết bị có địa chỉ riêng. [[q]]Router nhà bạn đang nhận địa chỉ phía Internet dạng nào? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Lùi ra toàn cảnh khách sạn bên khu phố IPv6. [[s1]] Thẻ 1: phong bì có hai ô địa chỉ, '4,3 tỉ'. [[s2]] Thẻ 2: quầy lễ tân + sổ, 'NAT · cả nhà một địa chỉ'. [[s3]] Thẻ 3: dải 128 ô, 'IPv6'. [[q]] Ba thẻ dồn lên trên, Hộp chỉ vào ô 'Bình luận: router nhà bạn nhận địa chỉ gì?'.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Vì sao cả nhà dùng chung một địa chỉ IP? Router làm lễ tân",
+      "hook": "Cả nhà chung *một địa chỉ IP*",
+      "hook_kicker": "mạng máy tính dễ hiểu",
+      "hook_narration": "Điện thoại, laptop, TV trong nhà — ra Internet đều chung một địa chỉ. Router làm thế nào?",
+      "scenes": [
+        "10",
+        "12"
+      ],
+      "description": "Router xoá địa chỉ riêng trên gói tin, thay bằng địa chỉ công cộng kèm một cổng, rồi ghi sổ để chuyển thư trả lời về đúng máy. Đó là NAT."
+    },
+    {
+      "id": "b",
+      "title": "Vì sao xem camera ở nhà từ xa lại khó? NAT và chuyển tiếp cổng",
+      "hook": "Vì sao gọi vào nhà *lại khó*?",
+      "hook_kicker": "camera · NAT",
+      "hook_narration": "Ra ngoài muốn xem camera ở nhà mà mãi không kết nối được. Vì sao?",
+      "scenes": [
+        "14",
+        "15"
+      ],
+      "description": "NAT chỉ biết chuyển thư trả lời cho máy đã gửi đi trước. Thư lạ từ ngoài vào bị bỏ lại — trừ khi bạn cài chuyển tiếp cổng hoặc camera đi vòng qua máy chủ trung gian."
+    }
+  ]
+}
