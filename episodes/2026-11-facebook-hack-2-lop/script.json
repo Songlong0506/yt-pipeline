@@ -1,0 +1,230 @@
+{
+  "slug": "2026-11-facebook-hack-2-lop",
+  "status": "draft",
+  "channel": "default",
+  "style": "so-tay",
+  "title": "Facebook bị hack dù đã bật 2 lớp: kẻ gian trộm 'phiên đăng nhập'",
+  "title_alternatives": [
+    "Bật xác thực 2 lớp mà vẫn mất tài khoản? Kẻ gian không cần mã OTP",
+    "Vì sao mất tài khoản mà không ai hỏi mã OTP: chuyện trộm cookie phiên"
+  ],
+  "description": "Đã bật xác thực 2 lớp mà fanpage vẫn bị chiếm — kẻ gian không cần mật khẩu, không cần mã OTP. Video giải thích cách mã độc đánh cắp 'phiên đăng nhập' (cookie) ngay sau khi bạn đã đăng nhập, vì sao diệt virus xong vẫn chưa an toàn, và cách trình duyệt đang gắn phiên vào thiết bị để cookie bị trộm trở nên vô dụng.",
+  "tags": [
+    "facebook bị hack",
+    "xác thực 2 lớp",
+    "bảo mật tài khoản",
+    "cookie",
+    "phiên đăng nhập",
+    "mã độc",
+    "infostealer",
+    "an toàn thông tin",
+    "fanpage bị hack",
+    "Chrome"
+  ],
+  "audience_question": "Đã bật xác thực 2 lớp mà fanpage vẫn bị chiếm — kẻ gian vào bằng cách nào khi không có mã OTP?",
+  "thumbnail": {
+    "title": "2 LỚP",
+    "highlight": "vẫn mất nick",
+    "kicker": "không cần mã OTP",
+    "icon": "warning"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "TRỘM VÉ",
+      "highlight": "không cần mật khẩu",
+      "kicker": "phiên đăng nhập bị đánh cắp",
+      "icon": "user"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Google/Chromium — Fighting cookie theft using device bound sessions (2/4/2024)",
+      "url": "https://blog.google/chromium/fighting-cookie-theft-using-device/"
+    },
+    {
+      "title": "Google — Protecting cookies with Device Bound Session Credentials (9/4/2026)",
+      "url": "https://blog.google/security/protecting-cookies-with-device-bound-session-credentials/"
+    },
+    {
+      "title": "MITRE ATT&CK — T1539 Steal Web Session Cookie",
+      "url": "https://attack.mitre.org/techniques/T1539/"
+    },
+    {
+      "title": "Unit 42 (Palo Alto Networks) — NodeStealer 2.0 nhắm vào tài khoản Facebook Business (1/8/2023)",
+      "url": "https://unit42.paloaltonetworks.com/nodestealer-2-targets-facebook-business/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Mật khẩu dài, đã bật xác thực hai lớp. Vậy mà [[gone]]một buổi sáng, fanpage của bạn đổi chủ. [[nootp]]Không ai hỏi bạn mã OTP, không có tin nhắn lạ nào gửi về điện thoại. Vậy [[door]]kẻ gian đã vào bằng cửa nào?",
+      "visual": "Ẩn dụ chủ đạo của tập: HỘI CHỢ có cổng soát vé (đăng nhập) và VÒNG TAY vào cửa (cookie phiên). Mở đầu: linh vật Hộp tươi cười trước một trang fanpage vẽ tay, cạnh đó hai ổ khoá 'mật khẩu' và 'mã 2 lớp'. [[gone]] Ảnh đại diện fanpage bị thay bằng hình bóng người lạ nét đứt, V.shake nhẹ; Hộp há hốc. [[nootp]] Điện thoại vẽ tay bên cạnh: màn hình trống, nhãn 'không có mã OTP nào'. [[door]] Máy quay lùi ra: fanpage thực ra nằm trong một hội chợ có hàng rào, dấu hỏi lớn trên cổng 'vào bằng cửa nào?'.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Nhiều người nghĩ bật hai lớp là xong. Đúng là [[block]]hai lớp chặn rất tốt kẻ chỉ biết mật khẩu của bạn. Nhưng [[around]]có một đường đi vòng: không cần qua cổng kiểm tra, mà nhặt lấy thứ bạn nhận được sau khi đã qua cổng.",
+      "visual": "Cổng hội chợ to giữa khung, hai nhân viên soát 'mật khẩu' và 'mã 2 lớp'. [[block]] Một kẻ gian cầm tờ giấy 'mật khẩu' bị chặn lại ở nhân viên thứ hai, dấu x đỏ. [[around]] Máy quay lia vào bên trong hàng rào: một chiếc vòng tay rơi trên đất, một bàn tay lạ thò qua hàng rào nhặt lấy; mũi tên nét đứt vòng qua bên hông cổng.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Vòng tay sau cổng kiểm tra",
+      "narration": "Hãy xem lúc đăng nhập chuyện gì xảy ra. [[pass]]Bạn nhập mật khẩu, [[code]]rồi nhập mã xác thực. [[ok]]Trang web kiểm tra xong, gửi về trình duyệt một mẩu dữ liệu nhỏ gọi là cookie phiên. Cookie đó nhớ giùm trang web rằng: đây là bạn, bạn đã qua cổng rồi.",
+      "visual": "Sơ đồ ngang: Trình duyệt (icon user) ↔ Trang web (icon cpu). [[pass]] Tờ giấy 'mật khẩu' bay từ trình duyệt sang trang web, check xanh. [[code]] Ô mã 6 chữ số bay sang, check xanh thứ hai. [[ok]] Trang web gửi ngược về một chiếc vòng tay vẽ tay nhãn 'cookie phiên', vòng tay đeo vào cổ tay của Hộp; bong bóng nhỏ 'đây là bạn'.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Giống như đi hội chợ. [[gate]]Ở cổng, người ta soát vé của bạn đúng một lần. [[band]]Xong, bạn được đeo một chiếc vòng tay. [[inside]]Từ đó vào gian hàng nào, bạn chỉ cần giơ vòng tay lên — không ai bắt bạn đưa vé lần nữa.",
+      "visual": "Toàn cảnh hội chợ vẽ tay: cổng bên trái, nhiều gian hàng bên phải. [[gate]] Hộp đưa vé ở cổng, nhân viên đóng dấu (V.sfx). [[band]] Vòng tay màu --acc được đeo vào cổ tay Hộp (from: 'pop'). [[inside]] Hộp đi qua ba gian hàng, mỗi gian chỉ giơ vòng tay là được cho qua (check xanh nhỏ ở mỗi gian, V.stagger).",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Trên web cũng vậy. [[click]]Mỗi lần bạn bấm sang trang mới, trình duyệt tự gửi kèm cookie. [[look]]Trang web nhìn cookie là biết bạn, cho qua luôn, không hỏi lại mật khẩu. [[handy]]Rất tiện — và cũng chính là chỗ yếu, vì trang web chỉ nhìn chiếc vòng, không nhìn người đeo.",
+      "visual": "Ba trang web chồng nhau như ba gian hàng. [[click]] Con trỏ bấm sang trang 2, trang 3; mỗi lần bấm, một vòng tay nhỏ bay kèm gói tin tới trang web (V.along). [[look]] Trang web có con mắt vẽ tay nhìn vào vòng tay, bật đèn xanh. [[handy]] Máy quay đẩy cận: con mắt chỉ nhìn vào chiếc vòng, còn người đeo bị che mờ; V.mark quét dòng chữ 'chỉ nhìn chiếc vòng'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "MITRE ATT&CK, một kho kiến thức về các kỹ thuật tấn công, mô tả đúng điều này. [[token]]Sau khi đăng nhập, cookie phiên được dùng như bằng chứng danh tính. [[holder]]Ai cầm được nó có thể vào dịch vụ như chính bạn, mà không cần biết mật khẩu.",
+      "visual": "Thẻ trích dẫn lớn kiểu sổ tay 'MITRE ATT&CK — T1539: trộm cookie phiên'. [[token]] Vòng tay đặt lên một tấm thẻ căn cước vẽ tay (không ảnh người thật), nhãn 'bằng chứng danh tính'. [[holder]] Vòng tay được chuyền sang tay một hình người lạ nét đứt; trang web vẫn bật đèn xanh cho người lạ; nhãn cam 'không cần mật khẩu'.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Cookie nằm ở đâu? Theo MITRE, [[disk]]nó có thể nằm trên ổ đĩa, [[mem]]trong bộ nhớ của trình duyệt, [[net]]hay trong dữ liệu đang truyền qua mạng. Nghĩa là chiếc vòng tay không nằm trên mây — [[home]]nó nằm ngay trong máy của bạn, để trình duyệt dùng lại mỗi lần mở trang.",
+      "visual": "Máy tính xách tay vẽ tay mở toang như ngôi nhà có ba phòng. [[disk]] Phòng 1 'ổ đĩa' có ngăn kéo chứa vòng tay. [[mem]] Phòng 2 'bộ nhớ trình duyệt' có vòng tay lơ lửng (data-float). [[net]] Phòng 3 'đường truyền' có vòng tay chạy trên dây mạng. [[home]] Lùi ra: cả ba phòng sáng lên trong cùng một máy, nhãn 'nằm ngay trong máy bạn'.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "chapter": "Trộm vòng tay",
+      "narration": "Vì sao hai lớp không cứu được? [[gate]]Vì hai lớp nằm ở cổng. [[after]]Còn cookie được phát ra sau cổng. Google viết rõ: [[bypass]]trộm cookie xảy ra sau khi đăng nhập, nên nó đi vòng qua xác thực hai lớp.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc. [[gate]] Chữ động to (V.words) 'Hai lớp nằm ở cổng'. [[after]] Dòng thứ hai 'Cookie nằm sau cổng' với mũi tên chỉ ra phía sau một hình cổng tối giản. [[bypass]] Thẻ trích dẫn 'Google: đi vòng qua xác thực hai lớp' trượt lên (from: 'up'), Hộp gật đầu.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Kẻ gian lấy cookie bằng cách nào? Thường là nhờ [[stealer]]một loại mã độc chuyên đánh cắp thông tin. Theo Google, [[copy]]khi đã vào được máy, nó chép toàn bộ cookie đăng nhập trong các trình duyệt, [[send]]rồi gửi về máy chủ của kẻ gian — nơi tài khoản bị đem bán.",
+      "visual": "Một máy tính xách tay vẽ tay chiếm giữa khung. [[stealer]] Một con bọ nhỏ (vẽ tay, màu --warn) bò vào từ cạnh màn hình, nhãn 'mã độc đánh cắp thông tin'. [[copy]] Con bọ mở ngăn kéo 'trình duyệt', bên trong có nhiều vòng tay; nó chép từng chiếc thành bản sao. [[send]] Các bản sao bay theo đường nét đứt ra một máy chủ tối màu ở góc phải, trên đó có bảng 'bán tài khoản' (V.along).",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Mã độc vào máy bằng cách nào? Phần lớn là lừa người dùng tự cài. Ví dụ, một mã độc tên NodeStealer, được Meta công bố năm 2023. Theo hãng bảo mật Unit 42, [[lure]]kẻ gian đăng mồi là tài liệu kinh doanh, như mẫu bảng tính. [[zip]]Người tải nhận về một file nén từ đường link lưu trữ đám mây, [[exe]]và bên trong là chính mã độc.",
+      "visual": "Một bài đăng mạng xã hội vẽ tay (không logo thật): 'Tặng mẫu bảng tính quản lý quảng cáo'. [[lure]] Bài đăng lấp lánh như mồi câu, một lưỡi câu nhỏ treo dưới. [[zip]] Con trỏ bấm vào link, một file nén (icon hộp có khoá kéo) rơi xuống máy tính (from: 'drop'). [[exe]] File nén mở ra, con bọ mã độc bò ra ngoài; V.sfx thud.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Theo Unit 42, mã độc này [[browsers]]nhắm vào nhiều trình duyệt quen thuộc, có cả Cốc Cốc. [[take]]Nó lấy cookie, lấy mật khẩu đã lưu, và [[biz]]thu thập thông tin tài khoản quảng cáo doanh nghiệp — như trạng thái xác minh hay số dư tiền quảng cáo.",
+      "visual": "[[browsers]] Năm ô trình duyệt vẽ tay chỉ bằng chữ (không logo): 'Chrome', 'Edge', 'Cốc Cốc', 'Brave', 'Firefox', con bọ nhảy qua từng ô. [[take]] Từ mỗi ô rơi ra vòng tay (cookie) và chiếc chìa khoá nhỏ (mật khẩu đã lưu). [[biz]] Một thẻ 'tài khoản quảng cáo' với các ô 'đã xác minh' và 'số dư' được con bọ chụp lại bằng máy ảnh vẽ tay.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Vì sao mục tiêu hay là fanpage và tài khoản quảng cáo? Vì [[value]]chúng có giá trị: có người theo dõi, có tiền quảng cáo nạp sẵn. Google mô tả [[market]]tài khoản bị chiếm thường được đem bán lại. [[you]]Một người bán hàng online bình thường cũng có thể là mục tiêu, không cần phải là người nổi tiếng.",
+      "visual": "[[value]] Thẻ fanpage vẽ tay với hai con số tượng trưng 'người theo dõi' và 'số dư quảng cáo' (không số thật), lấp lánh như món hàng. [[market]] Thẻ đó được đặt lên một quầy chợ đen tối màu có bảng 'bán tài khoản'. [[you]] Máy quay lia sang một gian hàng online nhỏ (bán áo, bán bánh) của một người bình thường, mũi tên ngắm (icon target) chĩa vào.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Có cookie trong tay, mọi chuyện rất đơn giản. [[load]]Kẻ gian nạp cookie đó vào trình duyệt của chúng. [[valid]]Trang web nhìn thấy một chiếc vòng tay hợp lệ, và mở cửa. [[none]]Không mật khẩu, không mã OTP, không tin nhắn nào gửi về điện thoại của bạn.",
+      "visual": "Quay lại hội chợ. [[load]] Hình người lạ đeo bản sao vòng tay vào cổ tay (from: 'pop'). [[valid]] Người lạ giơ tay ở cửa gian hàng 'fanpage của bạn', con mắt của trang web nhìn vòng tay và bật đèn xanh, cửa mở. [[none]] Ba chip gạch ngang lần lượt hiện: 'mật khẩu', 'mã OTP', 'tin nhắn cảnh báo' (data-lint-ignore cho gạch ngang). Điện thoại của Hộp vẫn im lặng.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Điều khó chịu nhất nằm ở đây. Google viết: [[still]]cookie bị trộm vẫn tiếp tục dùng được, [[removed]]kể cả khi mã độc đã bị phát hiện và gỡ khỏi máy. Tức là [[notdone]]diệt virus xong, chưa có nghĩa là tài khoản đã an toàn.",
+      "visual": "Chia đôi khung. [[still]] Phải: người lạ vẫn đeo vòng tay, đi lại trong hội chợ thản nhiên. [[removed]] Trái: máy tính của Hộp — một cây chổi quét con bọ ra khỏi máy, dấu check 'đã diệt'. [[notdone]] Đường kẻ nối giữa hai bên: chiếc vòng tay bản sao vẫn sáng; chip cam lớn 'diệt virus ≠ an toàn'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Khi đã vào được, kẻ gian có thể đi rất xa. Unit 42 ghi nhận một phiên bản của mã độc này [[email]]có thể đổi địa chỉ email của tài khoản doanh nghiệp mà không cần xác minh mật khẩu. [[lock]]Đổi được email là khoá được chủ thật ra ngoài.",
+      "visual": "Một thẻ tài khoản doanh nghiệp vẽ tay lớn. [[email]] Ô 'email' bị tẩy xoá và gõ lại (V.type) thành một địa chỉ lạ dạng 'k***@…', ô nháy cam. [[lock]] Hộp đứng ngoài một cánh cửa vừa đóng sầm (from: 'swing', V.sfx thud), ổ khoá bập vào; Hộp gõ cửa, dấu hỏi.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "chapter": "Gắn vòng tay vào cổ tay",
+      "narration": "Vậy có cách nào làm cho cookie bị trộm trở nên vô dụng không? Có. Google đang triển khai một cơ chế trong trình duyệt Chrome, [[dbsc]]tạm dịch là: thông tin phiên gắn với thiết bị. [[when]]Từ tháng tư năm 2026, cơ chế này có cho người dùng Windows trên Chrome phiên bản một trăm bốn mươi sáu.",
+      "visual": "[[dbsc]] Thẻ tiêu đề 'Phiên gắn với thiết bị' kèm dòng nhỏ 'Device Bound Session Credentials'; vòng tay được vẽ dính liền vào một cổ tay có khoá nhỏ. [[when]] Chip lịch '4/2026 · Chrome 146 · Windows' hiện lên (from: 'pop'), cạnh đó chip mờ 'macOS: sắp tới'.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Cơ chế như sau. [[chip]]Con chip bảo mật trong máy tạo ra một cặp khoá. [[stay]]Khoá bí mật không thể xuất ra khỏi máy. [[short]]Máy chủ chỉ cấp cookie loại ngắn hạn, và muốn được cấp cookie mới, [[prove]]trình duyệt phải chứng minh nó vẫn đang giữ chiếc khoá đó.",
+      "visual": "Cận cảnh bên trong máy tính: một con chip vẽ tay (icon cpu) có ổ khoá. [[chip]] Từ chip sinh ra hai chiếc chìa: một chìa 'công khai' bay sang máy chủ, một chìa 'bí mật' ở lại. [[stay]] Chìa bí mật bị nhốt trong lồng kính gắn chặt vào chip, nhãn 'không xuất ra được'. [[short]] Máy chủ phát vòng tay có đồng hồ cát nhỏ, nhãn 'ngắn hạn'. [[prove]] Trình duyệt giơ chìa bí mật (vẫn trong lồng) cho máy chủ xem, máy chủ gật đầu, phát vòng tay mới.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Giờ thử trộm lại xem. [[steal]]Kẻ gian chép được vòng tay, nhưng [[expire]]nó hết hạn rất nhanh. [[nokey]]Muốn xin vòng mới thì cần chiếc khoá — mà khoá không rời khỏi máy của bạn. Google viết: chép cookie đi sẽ không còn giá trị, [[local]]kẻ gian buộc phải ra tay ngay trên máy nạn nhân, nơi dễ bị phát hiện hơn.",
+      "visual": "Quay lại hội chợ. [[steal]] Con bọ lại chép một vòng tay, người lạ đeo vào. [[expire]] Đồng hồ cát trên vòng tay chảy hết, vòng tay xám lại và đứt rơi xuống. [[nokey]] Người lạ đi tới quầy xin vòng mới, quầy chìa tay đòi 'khoá?' — người lạ trắng tay, dấu x đỏ. [[local]] Mũi tên chỉ về máy tính của Hộp, nhãn 'chỉ còn cách ra tay tại máy', kèm con mắt canh gác.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "narration": "Nhưng đừng vội yên tâm. [[need]]Cơ chế này cần cả trình duyệt lẫn trang web cùng hỗ trợ. [[notall]]Không phải trang nào, máy nào cũng có. [[you]]Nên phần lớn việc giữ vòng tay vẫn nằm ở thói quen của chính bạn.",
+      "visual": "[[need]] Hai mảnh ghép lớn: 'trình duyệt hỗ trợ' và 'trang web hỗ trợ' khớp vào nhau, check xanh. [[notall]] Bên cạnh là một hàng nhiều trang web vẽ tay, chỉ vài trang có huy hiệu ổ khoá, còn lại trống. [[you]] Máy quay đẩy cận vào Hộp đang nhìn chiếc vòng tay trên cổ tay mình, nhãn 'thói quen của bạn'.",
+      "author_insight": false
+    },
+    {
+      "id": "20",
+      "narration": "Phía trang web cũng có cách giảm thiệt hại. MITRE gợi ý: [[short]]cho cookie thời hạn ngắn hơn, để thời gian kẻ gian dùng được bị thu hẹp. [[watch]]Theo dõi những lần đăng nhập bất thường. [[device]]Và chỉ cho đăng nhập từ những thiết bị đáng tin. Mỗi lớp chặn một phần — không lớp nào là đủ một mình.",
+      "visual": "Ba lớp hàng rào xếp lớp quanh hội chợ. [[short]] Lớp 1: vòng tay có đồng hồ cát ngắn lại, nhãn 'thời hạn ngắn'. [[watch]] Lớp 2: tháp canh với con mắt, nhãn 'theo dõi đăng nhập lạ'. [[device]] Lớp 3: cổng chỉ mở cho thiết bị có huy hiệu 'tin cậy'. Chữ nhỏ dưới cùng 'không lớp nào đủ một mình'.",
+      "author_insight": false
+    },
+    {
+      "id": "21",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Một sai lầm hay gặp: [[myth]]coi xác thực hai lớp là tấm khiên tuyệt đối. Thực tế, cửa vào phổ biến là [[bait]]những file tải về từ link lạ — mẫu tài liệu, phần mềm bẻ khoá, công cụ chạy quảng cáo. Mẹo đơn giản: [[stop]]file vừa tải mà đòi chạy một chương trình, hay bảo bạn tắt phần mềm diệt virus, thì dừng lại ngay.",
+      "visual": "Một tấm khiên lớn vẽ tay ghi 'xác thực 2 lớp'. [[myth]] Tấm khiên có một khe hở phía sau, vòng tay lọt qua khe; nhãn 'không tuyệt đối'. [[bait]] Ba mồi câu treo lủng lẳng: 'mẫu tài liệu', 'phần mềm bẻ khoá', 'công cụ quảng cáo'. [[stop]] Biển STOP vẽ tay to (chữ 'DỪNG') bật lên (from: 'drop'), dưới có hai dòng nhỏ 'đòi chạy chương trình', 'đòi tắt diệt virus'.",
+      "author_insight": true
+    },
+    {
+      "id": "22",
+      "narration": "Còn nếu nghi đã dính mã độc, đừng chỉ dọn máy. [[sessions]]Hãy vào mục thiết bị đang đăng nhập, đăng xuất những phiên lạ, [[clean]]rồi đổi mật khẩu từ một máy sạch. Khi trang web huỷ phiên cũ, [[void]]những chiếc vòng tay bị chép cũng mất giá trị theo. [[watch]]Và để ý cảnh báo đăng nhập bất thường, như đăng nhập từ một nơi bạn chưa từng tới.",
+      "visual": "Một danh sách 'thiết bị đang đăng nhập' vẽ tay, 4 dòng. [[sessions]] Hai dòng lạ (vị trí '???') được bấm 'đăng xuất', biến mất (V.hide). [[clean]] Một máy tính khác có huy hiệu 'máy sạch', ô mật khẩu được gõ lại (V.type). [[void]] Ở hội chợ, các vòng tay bản sao đồng loạt xám đi và đứt. [[watch]] Một chuông cảnh báo rung, bong bóng 'đăng nhập lạ từ nơi bạn chưa từng tới'.",
+      "author_insight": false
+    },
+    {
+      "id": "23",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[s1]]Xác thực hai lớp bảo vệ cổng, còn cookie phiên là vòng tay bạn nhận sau cổng. [[s2]]Mã độc chép vòng tay đó, nên kẻ gian vào được mà không cần mã OTP, kể cả khi bạn đã diệt virus. [[s3]]Gắn phiên vào thiết bị làm vòng tay bị trộm vô dụng — nhưng thói quen tải file vẫn là lớp bảo vệ đầu tiên. [[q]]Bạn hay người quen đã từng mất tài khoản kiểu này chưa? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Lùi ra toàn cảnh hội chợ, ba thẻ tóm tắt hiện lần lượt. [[s1]] Thẻ 1: cổng + vòng tay 'cổng ≠ vòng tay'. [[s2]] Thẻ 2: con bọ chép vòng tay, 'không cần OTP'. [[s3]] Thẻ 3: vòng tay dính vào cổ tay có khoá, 'gắn vào thiết bị'. [[q]] Ba thẻ dồn lên trên, Hộp chỉ vào ô 'Bình luận: bạn đã từng gặp chưa?'.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Bật 2 lớp vẫn mất tài khoản? Kẻ gian không cần mã OTP",
+      "hook": "Bật 2 lớp vẫn *mất tài khoản*?",
+      "hook_kicker": "trộm phiên đăng nhập",
+      "hook_narration": "Đã bật xác thực hai lớp mà vẫn mất tài khoản. Kẻ gian không cần mã OTP. Vì sao?",
+      "scenes": [
+        "08",
+        "09",
+        "13"
+      ],
+      "description": "Xác thực hai lớp nằm ở cổng, còn cookie phiên được phát sau cổng. Mã độc chép cookie là kẻ gian vào được như chính bạn."
+    },
+    {
+      "id": "b",
+      "title": "Diệt virus xong chưa phải là xong: cookie bị trộm vẫn dùng được",
+      "hook": "Diệt virus xong *chưa phải là xong*",
+      "hook_kicker": "bảo mật tài khoản",
+      "hook_narration": "Bạn vừa diệt xong mã độc trong máy. Tài khoản đã an toàn chưa? Chưa chắc.",
+      "scenes": [
+        "14",
+        "22"
+      ],
+      "description": "Cookie bị trộm vẫn dùng được sau khi gỡ mã độc. Hãy đăng xuất phiên lạ và đổi mật khẩu từ máy sạch để vòng tay cũ mất giá trị."
+    }
+  ]
+}
