@@ -6,9 +6,8 @@ import common
 from common import (active_style, channel_list, current_channel, DEFAULT_CHANNEL, load_channel, ROOT,
     set_channel_value, STATE, styles, VOICE_ENGINE_LABEL, voice_problem, voice_profile, voice_profiles)
 import costs
-import evals
 
-from . import agents
+from . import agents, aimodels
 
 
 PARALLEL_MAX = 10      # trần an toàn cho studio.claude_parallel
@@ -63,8 +62,8 @@ def settings_state() -> dict:
     c = costs.settings()
     return {"claude_parallel": claude_parallel(), "parallel_max": PARALLEL_MAX,
             "usd_to_vnd": c["usd_to_vnd"], "budget_month_usd": c["budget_month_usd"],
-            "models": agents.task_models(), "model_tasks": agents.MODEL_TASKS, "model_choices": agents.model_choices(),
-            "review_aliases": list(evals.ALIASES), "ai": agents.engine_state(), "voice": voice_state(), "style": style_state(),
+            "models": agents.task_models(), "model_info": agents.task_models_info(), "model_tasks": agents.MODEL_TASKS,
+            "model_options": aimodels.task_options(), "ai": agents.engine_state(), "voice": voice_state(), "style": style_state(),
             "channel": channel_brief(), "channels": channel_list()}
 
 

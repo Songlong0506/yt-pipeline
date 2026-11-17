@@ -28,7 +28,7 @@ import ideas
 import tiktok
 import upload
 
-from . import agents, commands, episodes, evalrun, jobqueue, jobs, locks, resume, schedule, settings
+from . import agents, aimodels, commands, episodes, evalrun, jobqueue, jobs, locks, resume, schedule, settings
 
 
 TOKEN = secrets.token_hex(16)
@@ -171,6 +171,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                                        "engine": agents.engine_state(), "queue": jobqueue.queue_info()})
             if path == "/api/settings":
                 return self.send_json(settings.settings_state())
+            if path == "/api/models":
+                return self.send_json(aimodels.models_state())
             if path == "/api/channels":
                 return self.send_json({"channels": channel_list(), "current": cid})
             if path == "/api/evals":
@@ -304,6 +306,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if parts == ["api", "settings"]:
                 with locks.JOBS_LOCK:
                     return self.send_json(settings.save_settings(data))
+            if parts[:2] == ["api", "models"] and len(parts) == 3:
+                if parts[2] == "save":
+                    return self.send_json(aimodels.save(data))
+                if parts[2] == "delete":
+                    return self.send_json(aimodels.delete(str(data.get("id") or "")))
+                if parts[2] == "test":
+                    return self.send_json(aimodels.test(data))
             if parts == ["api", "evals", "new"]:
                 return self.send_json(evalrun.eval_new(data))
             if parts[:2] == ["api", "eval"] and len(parts) == 4:

@@ -235,9 +235,11 @@ def eval_new(data: dict) -> dict:
         raise ValueError("Tick xác nhận chi phí trước khi bắt đầu")
     if not claude_bin():
         raise ValueError(CLAUDE_MISSING)
-    for m in (data.get("model1"), data.get("model2"), data.get("judge")):
-        if m and not agents.MODEL_RE.match(str(m)):
-            raise ValueError(f"Tên model không hợp lệ: {m}")
+    for m, what in ((data.get("model1"), "Model thứ nhất"), (data.get("model2"), "Model thứ hai"), (data.get("judge"), "Giám khảo")):
+        if m:
+            agents.check_model(m, what)
+            if str(data.get("task")) in agents.VISION_TASKS and m != data.get("judge") and not agents.get_model(m)["vision"]:
+                raise ValueError(f"{what}: {m} không đọc được ảnh — việc này phải xem ảnh chụp cảnh")
     ev = evals.create(str(data.get("task") or ""), data.get("input") or {}, str(data.get("model1") or ""),
                       str(data.get("model2") or ""), str(data.get("judge") or ""))
     eval_kick()
@@ -266,8 +268,8 @@ def eval_stop(eid: str) -> None:
 
 def eval_rejudge(eid: str, judge: str = "") -> None:
     judge = judge.strip()
-    if judge and not agents.MODEL_RE.match(judge):
-        raise ValueError("Tên model giám khảo không hợp lệ")
+    if judge:
+        agents.check_model(judge, "Giám khảo")
 
     def fn(ev: dict) -> None:
         if ev.get("status") in evals.ACTIVE:

@@ -7,6 +7,7 @@
     jobs        việc chạy nền: Job, conflict(), start_job()
     commands    dòng lệnh của các nút lệnh thường + môi trường tiến trình con
     agents      AI chạy việc (Claude Code): model, dòng lệnh, đọc stream-json
+    aimodels    🤖 AI Models: danh sách model cho các ô chọn model (dữ liệu: tools/ai_models.py)
     resume      tiếp tục phiên AI bị ngắt
     jobqueue    hàng chờ chung
     evalrun     🧪 đánh giá model (điều phối)

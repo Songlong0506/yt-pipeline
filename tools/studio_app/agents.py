@@ -7,11 +7,10 @@ from pathlib import Path
 import re
 import time
 
+import ai_models
 import common
 from common import (check_channel, claude_bin, CLAUDE_MISSING, DEFAULT_CHANNEL, load_channel, read_json, STATE,
     write_json)
-import costs
-import evals
 import ideas
 import make_progress
 
@@ -21,62 +20,147 @@ from . import episodes, evalrun, jobs, resume
 ENGINE_FILE = STATE / "studio.json"         # model cho từng việc AI (⚙ Cài đặt)
 
 
-MODEL_RE = re.compile(r"^[\w.:/\-\[\]]{1,80}$")
+MODEL_RE = re.compile(r"^[\w.:/\-\[\]@]{1,80}$")
 
 
-# Model cho từng việc AI (⚙ Cài đặt).
+# Model cho từng việc AI (⚙ Cài đặt). Mỗi việc luôn chạy bằng một model cụ thể trong danh sách 🤖 AI Models
+# (tools/ai_models.py) — không còn "mặc định của Claude Code" (model đó tuỳ máy/tài khoản và có thể tự đổi).
 # review-video là subagent bên trong /make-video: công cụ Agent của Claude Code chỉ nhận tên dòng model (opus/sonnet/…).
 MODEL_TASKS = {"suggest-topics": "Đề xuất chủ đề", "draft-scripts": "Viết kịch bản", "make-video": "Dựng video",
-               "review-video": "Rà soát hình ảnh (subagent trong Dựng video)"}
+               "review-video": "Rà soát hình ảnh (subagent trong Dựng video)", "ask": "Yêu cầu tự do"}
+# việc phải xem ảnh chụp cảnh → model phải đọc được ảnh
+VISION_TASKS = ("make-video", "review-video")
+# chưa chọn → tạm dùng model đầu tiên còn bật thuộc dòng này (review-video: theo model của Dựng video)
+FALLBACK_FAMILY = {"suggest-topics": "opus", "draft-scripts": "opus", "make-video": "opus", "ask": "opus"}
 
 
 TASK_OF = {"claude_ideas": "suggest-topics", "claude_draft": "draft-scripts", "claude_pick": "draft-scripts",
-           "claude_make": "make-video"}
+           "claude_make": "make-video", "claude_ask": "ask"}
 
 
-KNOWN_MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2", "claude-opus-5",
-                "claude-sonnet-5", "claude-opus-4-8", "opus", "sonnet", "haiku", "fable"]
-
-
-def task_models() -> dict:
+def stored_models() -> dict:
+    """Đúng những gì đã lưu trong state/studio.json (có thể trống hoặc là giá trị cũ như "opus")."""
     raw = (read_json(ENGINE_FILE, None) or {}).get("models") or {}
     return {k: str(raw.get(k) or "") for k in MODEL_TASKS}
 
 
+def eligible(task: str, m: dict) -> str:
+    """"" = model dùng được cho việc này; ngược lại là lý do không dùng được."""
+    if not m["active"]:
+        return "đang tắt"
+    if task in VISION_TASKS and not m["vision"]:
+        return "không đọc được ảnh"
+    if task == "review-video" and not m["family"]:
+        return "không thuộc dòng opus/sonnet/haiku/fable (subagent chỉ nhận tên dòng)"
+    return ""
+
+
+def _match(task: str, value: str, models: list[dict]) -> str:
+    """Giá trị đã lưu → id một model dùng được trong danh sách ("" = không khớp). Giá trị cũ dạng tên dòng
+    ("opus", "sonnet"…) khớp với model đầu tiên của dòng đó."""
+    ok = [m for m in models if not eligible(task, m)]
+    if any(m["id"] == value for m in ok):
+        return value
+    fam = value.lower() if value.lower() in ai_models.FAMILIES else ""
+    return next((m["id"] for m in ok if fam and m["family"] == fam), "")
+
+
+def task_models_info() -> dict:
+    """{việc: {"model": id sẽ chạy, "stored": giá trị đã lưu, "note": vì sao khác (chưa chọn / model đã xoá…)}}."""
+    models, raw, out = ai_models.load(), stored_models(), {}
+    for k in MODEL_TASKS:
+        if k == "review-video":
+            continue
+        out[k] = _info(k, raw[k], models, FALLBACK_FAMILY[k])
+    mk = get_model(out["make-video"]["model"])
+    out["review-video"] = _info("review-video", raw["review-video"], models, (mk or {}).get("family") or "sonnet")
+    return {k: out[k] for k in MODEL_TASKS}
+
+
+def _info(task: str, value: str, models: list[dict], fam: str) -> dict:
+    got = _match(task, value, models) if value else ""
+    note = ""
+    if not got:
+        ok = [m for m in models if not eligible(task, m)]
+        got = next((m["id"] for m in ok if m["family"] == fam), "") or next((m["id"] for m in ok), "")
+        note = ("chưa chọn" if not value else f"'{value}' không còn trong danh sách hoặc không dùng được")
+        note += f" — đang tạm dùng {got}" if got else " — chưa có model nào dùng được, thêm ở 🤖 AI Models"
+    elif got != value:
+        note = f"giá trị cũ '{value}' → {got}"
+    return {"model": got, "stored": value, "note": note}
+
+
+def get_model(mid: str) -> dict | None:
+    return ai_models.get(mid) if mid else None
+
+
+def task_models() -> dict:
+    """Model sẽ chạy cho từng việc — luôn là một id cụ thể (hoặc "" khi danh sách không còn model nào dùng được)."""
+    return {k: v["model"] for k, v in task_models_info().items()}
+
+
 def model_for(action: str) -> str:
-    return task_models().get(TASK_OF.get(action, ""), "")
+    task = TASK_OF.get(action, "")
+    if not task:
+        return ""
+    mid = task_models()[task]
+    if not mid:
+        raise ValueError(f"Chưa có model nào dùng được cho việc \"{MODEL_TASKS[task]}\" — thêm hoặc bật một model "
+                         "ở 🤖 AI Models rồi chọn trong ⚙ Cài đặt")
+    return mid
+
+
+def review_family() -> str:
+    """Dòng model cho subagent rà soát — chỉ khi Dựng video chạy bằng gói Claude Code (endpoint riêng: subagent dùng
+    chính model của endpoint, xem ai_models.runner_env)."""
+    return ai_models.family_of(task_models()["review-video"]) or ""
 
 
 def model_choices() -> list[str]:
-    """Gợi ý cho ô chọn model: các model đã biết + model từng chạy trong sổ chi phí."""
-    seen = list(KNOWN_MODELS)
-    try:
-        for e in costs.load()[-400:]:
-            for m in (e.get("models") or {}):
-                if m not in seen and MODEL_RE.match(m) and "haiku-4-5" not in m:
-                    seen.append(m)
-    except (OSError, ValueError):
-        pass
-    return seen
+    """Các model đang bật trong 🤖 AI Models (ô chọn model của 🧪 Đánh giá)."""
+    return [m["id"] for m in ai_models.active()]
+
+
+def check_model(mid: str, what: str = "Model") -> str:
+    """Model phải có trong danh sách 🤖 AI Models và đang bật."""
+    mid = str(mid or "").strip()
+    m = get_model(mid)
+    if not m:
+        raise ValueError(f"{what}: '{mid}' không có trong 🤖 AI Models — thêm model ở đó trước")
+    if not m["active"]:
+        raise ValueError(f"{what}: model '{mid}' đang tắt (🤖 AI Models)")
+    return mid
 
 
 def set_task_models(data: dict) -> dict:
     s = read_json(ENGINE_FILE, None) or {}
-    cur = task_models()
+    cur = stored_models()
+    models = ai_models.load()
     for k, v in (data or {}).items():
         if k not in MODEL_TASKS:
             continue
         v = str(v or "").strip()
-        if v and not MODEL_RE.match(v):
-            raise ValueError(f"{MODEL_TASKS[k]}: tên model không hợp lệ (chỉ chữ, số, . - _ : / [ ])")
-        if k == "review-video" and v:
-            v = evals.alias_of(v) or ""
-            if not v:
-                raise ValueError("Rà soát hình ảnh: chọn một dòng model — opus, sonnet, haiku hoặc fable")
+        if not v:
+            raise ValueError(f"{MODEL_TASKS[k]}: chọn một model")
+        m = next((x for x in models if x["id"] == v), None)
+        if not m:
+            raise ValueError(f"{MODEL_TASKS[k]}: '{v}' không có trong 🤖 AI Models")
+        why = eligible(k, m)
+        if why:
+            raise ValueError(f"{MODEL_TASKS[k]}: {v} {why}")
         cur[k] = v
     s["models"] = cur
     write_json(ENGINE_FILE, s)
     return cur
+
+
+def models_in_use() -> dict:
+    """{id model: [tên việc đang dùng nó]} — cho trang 🤖 AI Models."""
+    out: dict = {}
+    for k, mid in task_models().items():
+        if mid:
+            out.setdefault(mid, []).append(MODEL_TASKS[k].split(" (")[0])
+    return out
 
 
 def engine_state() -> dict:
@@ -144,8 +228,9 @@ RESUME_WARM = 50 * 60    # giây: bộ nhớ đệm lời nhắc của Claude s�
 def make_cmd(ep: str, phase: str, model: str = "", cont: bool = False) -> list[str]:
     """Một giai đoạn của /make-video, chạy trong phiên Claude mới (cont: làm tiếp giai đoạn đang dở theo sổ tay)."""
     line = f"/make-video {ep} phase={phase}" + (" tiếp-tục" if cont else "")
-    if task_models()["review-video"]:
-        line += " review-model=" + task_models()["review-video"]
+    m = get_model(model)
+    if (not m or m["runner"] == "claude-code") and review_family():
+        line += " review-model=" + review_family()
     return claude_base() + (["--model", model] if model else []) + [line]
 
 

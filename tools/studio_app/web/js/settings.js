@@ -15,14 +15,16 @@ async function settingsDialog() {
   const slider = h("input", { type: "range", id: "setPar", min: 1, max, step: 1, value: st.claude_parallel, style: "flex:1",
     oninput: (e) => showHint(+e.target.value) });
   const rate = h("input", { type: "number", id: "setRate", min: 0, step: 100, value: st.usd_to_vnd });
-  // model cho từng việc AI (chỉ khi AI = Claude Code). Rà soát là subagent trong Dựng video → chỉ chọn được dòng model
+  // model cho từng việc AI: chỉ chọn trong danh sách 🤖 AI Models — không còn "mặc định của Claude Code"
   const mIn = {};
   const mRows = Object.entries(st.model_tasks).flatMap(([k, label]) => {
-    mIn[k] = k === "review-video"
-      ? h("select", {}, h("option", { value: "" }, "mặc định của Claude Code"),
-        st.review_aliases.map((a) => h("option", { value: a, selected: st.models[k] === a }, a)))
-      : h("input", { type: "text", list: "setModelList", value: st.models[k] || "", placeholder: "mặc định của Claude Code" });
-    return [h("span", {}, label), mIn[k]];
+    const info = st.model_info[k], opts = st.model_options[k];
+    mIn[k] = h("select", {},
+      info.model ? null : h("option", { value: "", selected: true, disabled: true }, "— chọn model —"),
+      opts.map((o) => h("option", { value: o.id, selected: o.id === info.model, disabled: !!o.why },
+        (o.label !== o.id ? o.label + " (" + o.id + ")" : o.id) + (o.host ? " · " + o.host : "") + (o.why ? " — " + o.why : ""))));
+    const note = info.note ? h("div", { class: "sub", style: "grid-column:2;margin:-2px 0 2px;color:var(--warn)" }, "⚠ " + info.note) : null;
+    return [h("span", {}, label), mIn[k], note];
   });
   const budget = h("input", { type: "number", id: "setBudget", min: 0, step: 1, value: st.budget_month_usd });
   showHint(st.claude_parallel);
@@ -99,14 +101,20 @@ async function settingsDialog() {
     h("label", { class: "f" }, h("span", {}, "Ngân sách mỗi tháng, USD (0 = tắt cảnh báo)"), budget),
     h("p", { class: "sub" }, "Ba mục trên lưu thẳng vào channel.yaml (giữ nguyên chú thích). Có hiệu lực ngay, không cần khởi động lại."),
     h("label", { class: "f", style: "margin:18px 0 0" }, h("span", {}, "Model cho từng việc AI")),
+    Object.values(st.model_info).some((i) => i.note)
+      ? h("p", { class: "sub", style: "margin:2px 0 6px;color:var(--warn)" }, "Các việc có ⚠ chưa lưu model — bấm Lưu để ghi đúng model đang hiện trong ô.") : null,
     h("div", { class: "mgrid" }, mRows),
-    h("datalist", { id: "setModelList" }, st.model_choices.map((m) => h("option", { value: m }))),
-    h("p", { class: "sub" }, "Trống = model mặc định của Claude Code. Phiên dở dang luôn tiếp tục bằng đúng model đã chạy nó. ",
-      "Rà soát hình ảnh là subagent bên trong Dựng video nên chỉ chọn được dòng model (opus = Opus mới nhất…). ",
+    h("p", { class: "sub" }, "Danh sách lấy từ ",
+      h("a", { href: "#models", onclick: (e) => { e.preventDefault(); document.querySelector(".modal").remove(); showModels(); } }, "🤖 AI Models"),
+      " (thêm model, endpoint riêng, giá). Phiên dở dang luôn tiếp tục bằng đúng model đã chạy nó. ",
+      "Rà soát hình ảnh là subagent bên trong Dựng video nên chỉ chọn được model thuộc một dòng (opus/sonnet/haiku/fable); ",
+      "khi Dựng video chạy qua endpoint riêng, subagent dùng chính model đó. ",
       "Chưa biết model nào hợp việc nào? So sánh ở 🧪 Đánh giá. Lưu ở state/studio.json (máy này).")],
     "Lưu", async () => {
       try {
         const models = Object.fromEntries(Object.entries(mIn).map(([k, el]) => [k, el.value.trim()]));
+        const missing = Object.entries(models).filter(([, v]) => !v).map(([k]) => st.model_tasks[k]);
+        if (missing.length) { toast("Chọn model cho: " + missing.join(", ") + " (thêm model ở 🤖 AI Models)", true); return false; }
         const r = await api("/api/settings", { models, claude_parallel: +slider.value, usd_to_vnd: +rate.value || 0, budget_month_usd: +budget.value || 0,
           voice: vSel.value, style: sSel.value });
         PARALLEL = r.claude_parallel;
@@ -116,10 +124,9 @@ async function settingsDialog() {
         ENGINE = r.ai; VOICE = { name: r.voice.current, label: vNew ? vNew.label : r.voice.current };
         renderEngine();
         if (COSTS) COSTS.settings = { ...COSTS.settings, usd_to_vnd: r.usd_to_vnd, budget_month_usd: r.budget_month_usd };
-        const set = Object.entries(r.models).filter(([, v]) => v).map(([k, v]) => r.model_tasks[k].split(" (")[0] + ": " + v);
         toast("Đã lưu" + (voiceChanged ? " · Giọng: " + VOICE.label : "") + (styleChanged ? " · Style: " + STYLE.label : "")
-          + " · chạy song song tối đa " + PARALLEL + " việc" + (set.length ? " · " + set.join(" · ") : ""));
-        if (VIEW === "ideas") renderIdeas(); else if (VIEW === "costs") showCosts();
+          + " · chạy song song tối đa " + PARALLEL + " việc");
+        if (VIEW === "ideas") renderIdeas(); else if (VIEW === "costs") showCosts(); else if (VIEW === "models") loadModels();
         if (styleChanged && CUR && D && !dirty) await loadDetail();   // nháp chưa ghim style hiện theo style mới
       } catch (e) { toast(e.message, true); return false; }
     }, "wide");

@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 
 from common import AGENT_ENV, CHANNEL_ENV, DEFAULT_CHANNEL, load_channel, proxy_env, ROOT, STATE, voice_profiles
+import ai_models
 import evals
 import tiktok
 
@@ -17,7 +18,7 @@ from . import episodes, evalrun
 PY = sys.executable
 
 
-def child_env(engine: str | None = None, ev: dict | None = None, cid: str | None = None) -> dict:
+def child_env(engine: str | None = None, ev: dict | None = None, cid: str | None = None, model: str = "") -> dict:
     env = dict(os.environ)
     env[CHANNEL_ENV] = cid or DEFAULT_CHANNEL      # kênh làm việc của tiến trình con (lệnh, phiên AI và lệnh nó gọi)
     if engine:      # tiến trình AI: upload.py / tiktok.py từ chối đăng thật (common.refuse_if_agent)
@@ -36,6 +37,12 @@ def child_env(engine: str | None = None, ev: dict | None = None, cid: str | None
     env["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] = "1"
     env["BASH_DEFAULT_TIMEOUT_MS"] = env["BASH_MAX_TIMEOUT_MS"] = "21600000"
     env.update(proxy_env())
+    # model chạy qua endpoint riêng (🤖 AI Models): trỏ Claude Code sang endpoint đó (None = bỏ biến)
+    for k, v in ai_models.runner_env(model).items():
+        if v is None:
+            env.pop(k, None)
+        else:
+            env[k] = v
     return env
 
 

@@ -17,6 +17,13 @@ const isActiveEv = (e) => EV_ACTIVE.includes(e.status);
 const famOf = (m) => ["opus", "sonnet", "haiku", "fable"].find((a) => (m || "").toLowerCase().includes(a)) || (m || "").toLowerCase();
 const evRevealed = (e) => !!(e.owner && e.owner.winner) || EVAL_REVEAL.has(e.id);
 const evName = (e, s) => "Bài " + s + (evRevealed(e) ? " · " + e.models[s] : "");
+// ô chọn model: các model đang bật trong 🤖 AI Models
+function modelSelect(value, onchange) {
+  const ids = (EVALS && EVALS.models) || [];
+  return h("select", { onchange },
+    ids.includes(value) ? null : h("option", { value: "", selected: true, disabled: true }, value ? value + " — không còn trong 🤖 AI Models" : "— chọn model —"),
+    ids.map((m) => h("option", { value: m, selected: m === value }, m)));
+}
 const evWin = (e, w) => !w ? "—" : w === "tie" ? "Hoà" : evName(e, w);
 
 async function showEvals() {
@@ -87,8 +94,8 @@ function paintEvalForm() {
         ? "Hai bài dùng chung kịch bản và giọng đọc đã có, cùng viết lại cảnh từ đầu trong bản sao. Tập thật không bị đụng tới."
         : "Hai bài cùng rà soát các cảnh đã dựng của tập này (chế độ chỉ-xem, không sửa)."));
   };
-  const mIn = (k, label) => h("label", {}, h("span", {}, label),
-    h("input", { type: "text", list: "evModelList", value: EVF[k], placeholder: "vd claude-sonnet-5-5", oninput: set(k) }));
+  // model lấy từ 🤖 AI Models (chỉ model đang bật); giá trị cũ không còn trong danh sách → phải chọn lại
+  const mIn = (k, label) => h("label", {}, h("span", {}, label), modelSelect(EVF[k], set(k)));
   const est = h("div", { class: "evest", id: "evEst" }, "Đang ước tính chi phí…");
   $("#evForm").replaceChildren(h("div", { class: "card evform" },
     h("div", { class: "row" }, h("b", {}, "Việc cần đánh giá"), h("div", {},
@@ -99,7 +106,6 @@ function paintEvalForm() {
     h("div", { class: "row" }, h("b", {}, "Model"), h("div", {},
       h("div", { class: "trio" }, mIn("m1", "Model thứ nhất"), mIn("m2", "Model thứ hai"), mIn("judge", "Giám khảo (chấm điểm)")),
       h("div", { id: "evWarn" }))),
-    h("datalist", { id: "evModelList" }, (EVALS.models || []).map((m) => h("option", { value: m }))),
     est,
     h("div", { class: "evgo" },
       h("label", { class: "chk" }, h("input", { type: "checkbox", checked: EVF.confirm, onchange: set("confirm") }),
@@ -142,6 +148,8 @@ async function startEval() {
     input = { topic: pick || { title: EVF.title, question: EVF.question, angle: EVF.angle } };
   } else input = { episode: EVF.episode, preview: EVF.preview };
   try {
+    if (!EVF.m1 || !EVF.m2 || !EVF.judge || ![EVF.m1, EVF.m2, EVF.judge].every((m) => (EVALS.models || []).includes(m)))
+      return toast("Chọn đủ hai model và giám khảo trong danh sách (🤖 AI Models)", true);
     const r = await api("/api/evals/new", { task: t, input, model1: EVF.m1.trim(), model2: EVF.m2.trim(), judge: EVF.judge.trim(), confirm: EVF.confirm });
     EVF.confirm = false;
     toast("🧪 Đã tạo lượt so sánh — hai bài sẽ chạy song song (hoặc vào hàng chờ nếu máy bận)");
@@ -278,7 +286,8 @@ function renderEval() {
 
   const reveal = !(E.owner && E.owner.winner) ? h("button", { class: "btn ghost sm", onclick: () => {
     EVAL_REVEAL.has(E.id) ? EVAL_REVEAL.delete(E.id) : EVAL_REVEAL.add(E.id); renderEval(); } }, EVAL_REVEAL.has(E.id) ? "Ẩn tên model" : "Hiện tên model") : null;
-  const judgeIn = h("input", { type: "text", list: "evModelList2", value: E.judge, style: "width:200px", title: "Model giám khảo cho lần chấm lại" });
+  const judgeIn = modelSelect(E.judge);
+  judgeIn.style.width = "220px"; judgeIn.title = "Model giám khảo cho lần chấm lại";
   const canRejudge = !active && ["A", "B"].some((s) => E.sides[s].state === "done");
   $("#main").replaceChildren(
     h("div", { class: "crumb" }, h("a", { href: "#evals", onclick: (e) => { e.preventDefault(); showEvals(); } }, "← 🧪 Đánh giá")),
@@ -289,7 +298,7 @@ function renderEval() {
         E.error ? h("div", { class: "evwarn" }, "⚠ " + E.error) : null),
       h("div", { style: "display:flex;gap:6px;flex-wrap:wrap;align-items:center" }, reveal,
         active ? h("button", { class: "btn danger", onclick: () => evAct("stop", {}, "Dừng lượt so sánh này? Các phiên AI đang chạy sẽ bị dừng.") }, "■ Dừng") : null,
-        canRejudge ? [judgeIn, h("datalist", { id: "evModelList2" }, ((EVALS && EVALS.models) || []).map((m) => h("option", { value: m }))),
+        canRejudge ? [judgeIn,
           h("button", { class: "btn claude", onclick: () => evAct("rejudge", { judge: judgeIn.value }, "Chấm lại hai bài bằng " + judgeIn.value + "? (2 lượt, tốn thêm chi phí)") }, "↻ Chấm lại")] : null,
         !active ? h("button", { class: "btn ghost danger", onclick: () => evAct("delete", {}, "Xoá lượt so sánh này và toàn bộ bản sao của nó?") }, "Xoá") : null)),
     h("div", { class: "card", style: "margin-top:12px" }, h("div", { class: "sub" }, "Đầu vào chung"), h("div", { class: "notes" }, E.input_text)),
