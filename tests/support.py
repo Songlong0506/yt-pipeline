@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 os.environ["YTP_LOCK_CHECK"] = "1"      # lấy khoá sai thứ tự → lỗi ngay (tools/studio_app/locks.py)
 
+import ai_models  # noqa: E402
 import channel_config  # noqa: E402
 import core  # noqa: E402
 import costs  # noqa: E402
@@ -29,7 +30,7 @@ import narration  # noqa: E402
 import style_config  # noqa: E402
 import voice_config  # noqa: E402
 import studio_app  # noqa: E402
-from studio_app import (agents, commands, episodes, evalrun, jobqueue, jobs, locks, resume, schedule, server,  # noqa: E402
+from studio_app import (agents, aimodels, commands, episodes, evalrun, jobqueue, jobs, locks, resume, schedule, server,  # noqa: E402
                         settings)
 
 FAKE_AI = Path(__file__).with_name("fake_ai.py")
@@ -37,13 +38,13 @@ FAKE_AI = Path(__file__).with_name("fake_ai.py")
 
 class S:
     """Các phần của Xưởng video."""
-    agents, commands, episodes, evalrun, jobqueue, jobs = agents, commands, episodes, evalrun, jobqueue, jobs
+    agents, aimodels, commands, episodes, evalrun, jobqueue, jobs = agents, aimodels, commands, episodes, evalrun, jobqueue, jobs
     locks, resume, schedule, server, settings = locks, resume, schedule, server, settings
 
 
 class C:
     """Phần lõi dùng chung của các tool."""
-    core, channels, episode, text = core, channel_config, episode, narration
+    core, channels, episode, text, models = core, channel_config, episode, narration, ai_models
     voice, styles = voice_config, style_config
 
 
@@ -56,6 +57,7 @@ def _path_patches(tmp: Path) -> list[tuple[object, str, object]]:
         (S.resume, "RESUME_FILE", state / "claude_resume.json"),
         (S.jobqueue, "QUEUE_FILE", state / "job_queue.json"),
         (S.agents, "ENGINE_FILE", state / "studio.json"),
+        (ai_models, "MODELS_FILE", state / "models.json"), (ai_models, "KEYS_FILE", tmp / ".secrets" / "ai_models.json"),
         (S.commands, "proxy_env", lambda: {}),
         (S.settings, "claude_parallel", lambda: 3),
     ]

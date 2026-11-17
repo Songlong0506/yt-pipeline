@@ -237,6 +237,7 @@ Mã thoát 2 của `snap.py` nghĩa là có cảnh báo bố cục — đọc t�
 | `python tools/notify.py "…"` | báo chủ kênh qua Telegram (nếu đã cấu hình) |
 | `python tools/costs.py [--month YYYY-MM]` · `import <log.json>` | sổ chi phí các tác vụ (Studio tự ghi) |
 | `python -m unittest discover -s tests` | chạy bộ test — **bắt buộc sau khi sửa code trong `tools/`** (không phải khi viết kịch bản/cảnh) |
+| (trang 🤖 AI Models) | danh sách model cho ⚙ Cài đặt và 🧪 Đánh giá — `state/models.json`, API key ở `.secrets/ai_models.json`. Mỗi việc AI luôn chạy bằng một model cụ thể trong danh sách (không có "mặc định"); model chạy bằng gói Claude Code hoặc endpoint tương thích Anthropic. Chủ kênh tự quản lý — Claude không tự thêm/sửa |
 | `python tools/evals.py list` | các lượt so sánh model (trang 🧪 Đánh giá; chủ kênh tự tạo vì tốn tiền — Claude không tự tạo) |
 
 `<tập>` có thể là đường dẫn hoặc một phần tên thư mục, ví dụ `rag-90s`.
@@ -263,6 +264,7 @@ episodes/<YYYY-MM-slug>/
   script.json  notes.md  scenes/  voice/ (file thu âm)  build/ (tạm)  output/ (kết quả)  published.json  tiktok.json
   build/PROGRESS.md     sổ tay của lượt dựng (kế hoạch hình ảnh, cảnh đã soát) — các phiên và subagent của /make-video đọc/ghi
 state/schedule.json     các khung giờ đã hẹn đăng
+state/models.json       danh sách model AI (trang 🤖 AI Models; tools/ai_models.py) — máy này
 state/costs.jsonl       sổ chi phí: mỗi dòng một việc (tiền Claude, token, thời gian)
 ```
 

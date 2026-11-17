@@ -26,6 +26,8 @@ state/job_queue.json
 state/render_slots/
 # máy cục bộ — model cho từng việc AI (⚙ Cài đặt)
 state/studio.json
+# máy cục bộ — danh sách model của trang 🤖 AI Models (API key nằm trong .secrets/ai_models.json)
+state/models.json
 state/voice_samples/
 # máy cục bộ — kết quả tìm xu hướng giữ 24 giờ + sổ hạn mức YouTube trong ngày (tools/trends.py)
 state/trends_cache/

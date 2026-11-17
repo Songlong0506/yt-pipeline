@@ -64,13 +64,14 @@ function newChannelDialog() {
     });
 }
 function renderNav() {
-  $("#main").classList.toggle("wide", VIEW === "list" || VIEW === "calendar" || VIEW === "eval");
+  $("#main").classList.toggle("wide", VIEW === "list" || VIEW === "calendar" || VIEW === "eval" || VIEW === "models");
   $("#listEntry").classList.toggle("sel", VIEW === "list" || VIEW === "episode");
   $("#ideasEntry").classList.toggle("sel", VIEW === "ideas");
   $("#costsEntry").classList.toggle("sel", VIEW === "costs");
   $("#evalsEntry").classList.toggle("sel", VIEW === "evals" || VIEW === "eval");
   $("#calEntry").classList.toggle("sel", VIEW === "calendar");
   $("#logsEntry").classList.toggle("sel", VIEW === "logs");
+  $("#modelsEntry").classList.toggle("sel", VIEW === "models");
   $("#epsN").replaceChildren(EPS.length ? h("span", { class: "badge st-draft" }, EPS.length) : "");
 }
 

@@ -46,7 +46,7 @@ class Job:
         self.engine = "claude"                  # AI chạy việc này (Claude Code)
         self.make: MakeProgress | None = None   # tiến độ, chỉ việc "dựng video" mới có
         self.cwd: Path | None = None            # thư mục chạy (None = repo); việc của lượt đánh giá chạy trong bản sao
-        self.model = ""                         # model đã chọn cho việc này ("" = mặc định của Claude Code)
+        self.model = ""                         # model chạy việc này (id trong 🤖 AI Models; "" = việc không phải AI)
         self.eval: dict | None = None           # {"id": lượt đánh giá, "role": A | B | metrics | judge0 | judge1}
         self.result_text = ""                   # câu trả lời cuối của AI (sự kiện result) — bài làm/kết quả chấm
         self.channel = DEFAULT_CHANNEL          # kênh của việc (của tập, hoặc kênh đang chọn lúc bấm) → YTP_CHANNEL
@@ -329,7 +329,8 @@ def _run(job: Job, cmd: list[str], stdin_text: str | None = None) -> int:
     """Chạy một tiến trình con tới khi xong, đưa từng dòng nó in vào nhật ký. Trả về mã thoát (-1 = không chạy được)."""
     try:
         job.proc = subprocess.Popen(
-            cmd, cwd=str(job.cwd or ROOT), env=commands.child_env(job.engine if job.meter else None, job.eval, job.channel),
+            cmd, cwd=str(job.cwd or ROOT), env=commands.child_env(job.engine if job.meter else None, job.eval, job.channel,
+                                                job.model if job.meter else ""),
             text=True, encoding="utf-8", errors="replace",
             stdin=subprocess.PIPE if stdin_text else subprocess.DEVNULL,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=1,

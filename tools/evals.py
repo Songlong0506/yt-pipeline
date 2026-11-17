@@ -32,6 +32,7 @@ import sys
 import time
 from pathlib import Path
 
+import ai_models
 from common import DEFAULT_CHANNEL, EPISODES, ROOT, estimate_seconds, load_channel, read_json, write_json
 from episode_status import APPROVED, DRAFT, status_of
 
@@ -93,14 +94,18 @@ ALIASES = ("opus", "sonnet", "haiku", "fable")
 
 
 def price_of(model: str) -> float | None:
+    """Giá token ra: giá khai báo trong 🤖 AI Models, không có thì theo bảng ước lượng theo dòng model."""
+    own = ai_models.get(model or "")
+    if own and own["price_out"] is not None:
+        return own["price_out"]
     m = (model or "").lower()
     return next((p for k, p in OUT_PRICE if k in m), None)
 
 
 def alias_of(model: str) -> str | None:
-    """Dòng model (opus/sonnet/haiku/fable) — công cụ Agent của Claude Code chỉ nhận tên dòng cho subagent."""
-    m = (model or "").lower()
-    return next((a for a in ALIASES if a in m), None)
+    """Dòng model (opus/sonnet/haiku/fable) — công cụ Agent của Claude Code chỉ nhận tên dòng cho subagent.
+    Model chạy qua endpoint riêng không có dòng (subagent của nó dùng chính model đó)."""
+    return ai_models.family_of(model)
 
 
 def family(model: str) -> str:
