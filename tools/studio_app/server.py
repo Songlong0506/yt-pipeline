@@ -25,10 +25,11 @@ import costs
 import evals
 import export_script
 import ideas
+import runlog
 import tiktok
 import upload
 
-from . import agents, aimodels, commands, episodes, evalrun, jobqueue, jobs, locks, resume, schedule, settings
+from . import agents, aimodels, commands, episodes, evalrun, jobqueue, jobs, locks, resume, runs, schedule, settings
 
 
 TOKEN = secrets.token_hex(16)
@@ -186,6 +187,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return self.send_json(evalrun.eval_detail(path.split("/")[3]))
             if path == "/api/jobs":
                 return self.send_json(jobs.jobs_state())
+            if path == "/api/runs":
+                return self.send_json(runs.runs_state())
+            if path.startswith("/api/run/"):
+                p = path.split("/")      # "", api, run, <lượt>[, call, <n> | download, <events|calls>]
+                if len(p) == 4:
+                    return self.send_json(runs.run_detail(p[3]))
+                if len(p) == 6 and p[4] == "call":
+                    return self.send_json(runs.call_detail(p[3], int(p[5]) if p[5].isdigit() else -1))
+                if len(p) == 6 and p[4] == "download":
+                    body, name = runs.download(p[3], p[5])
+                    return self.send_download(body, name, "application/x-ndjson; charset=utf-8")
             if path == "/api/ideas":
                 h = ideas.load_history()
                 with locks.IDEAS_LOCK:        # load_suggestions có thể ghi lại file
@@ -313,6 +325,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     return self.send_json(aimodels.delete(str(data.get("id") or "")))
                 if parts[2] == "test":
                     return self.send_json(aimodels.test(data))
+                if parts[2] == "cache-test":
+                    return self.send_json(aimodels.cache_test(data))
             if parts == ["api", "evals", "new"]:
                 return self.send_json(evalrun.eval_new(data))
             if parts[:2] == ["api", "eval"] and len(parts) == 4:
@@ -368,6 +382,10 @@ def main() -> None:
     a = ap.parse_args()
     url = f"http://127.0.0.1:{a.port}/"
     threading.Thread(target=resume.auto_resume_loop, daemon=True).start()
+    try:
+        runlog.prune()
+    except OSError:
+        pass
     threading.Thread(target=jobs.tiktok_loop, daemon=True).start()
     threading.Thread(target=jobqueue.queue_loop, daemon=True).start()
     with Server(("127.0.0.1", a.port), Handler) as httpd:

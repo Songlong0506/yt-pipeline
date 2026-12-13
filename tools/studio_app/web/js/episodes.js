@@ -64,7 +64,7 @@ function newChannelDialog() {
     });
 }
 function renderNav() {
-  $("#main").classList.toggle("wide", VIEW === "list" || VIEW === "calendar" || VIEW === "eval" || VIEW === "models");
+  $("#main").classList.toggle("wide", VIEW === "list" || VIEW === "calendar" || VIEW === "eval" || VIEW === "models" || VIEW === "runs");
   $("#listEntry").classList.toggle("sel", VIEW === "list" || VIEW === "episode");
   $("#ideasEntry").classList.toggle("sel", VIEW === "ideas");
   $("#costsEntry").classList.toggle("sel", VIEW === "costs");
@@ -72,6 +72,7 @@ function renderNav() {
   $("#calEntry").classList.toggle("sel", VIEW === "calendar");
   $("#logsEntry").classList.toggle("sel", VIEW === "logs");
   $("#modelsEntry").classList.toggle("sel", VIEW === "models");
+  $("#runsEntry").classList.toggle("sel", VIEW === "runs");
   $("#epsN").replaceChildren(EPS.length ? h("span", { class: "badge st-draft" }, EPS.length) : "");
 }
 

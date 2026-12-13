@@ -58,6 +58,27 @@ const vnd = (v) => { const r = COSTS && COSTS.settings.usd_to_vnd; return r && v
 const money = (v) => usd(v) + (vnd(v) ? " (" + vnd(v) + ")" : "");
 const tok = (n) => !n ? "0 token" : n >= 1e6 ? (n / 1e6).toFixed(1).replace(".", ",") + " triệu token" : n >= 1e3 ? Math.round(n / 1e3) + " nghìn token" : n + " token";
 const dur = (s) => { s = Math.round(s || 0); return s >= 3600 ? Math.floor(s / 3600) + " giờ " + Math.floor(s % 3600 / 60) + " phút" : s >= 60 ? Math.floor(s / 60) + " phút" : s + "s"; };
+// token: 4 loại như sổ chi phí (input = đầu vào không cache). Thanh 4 màu + "x% cached" như nhật ký gọi API
+const TOK_KINDS = [["output", "Đầu ra", "--t-out"], ["input", "Đầu vào (không cache)", "--t-in"], ["cache_write", "Ghi cache", "--t-cw"], ["cache_read", "Đọc cache", "--t-cr"]];
+const tokSum = (t) => TOK_KINDS.reduce((a, [k]) => a + (+((t || {})[k]) || 0), 0);
+const num = (n) => (Math.round(n || 0)).toLocaleString("vi-VN");
+// phần trăm đầu vào đọc từ cache = đọc cache / (đầu vào + đọc cache + ghi cache)
+const cachePct = (t) => { t = t || {}; const inp = (+t.input || 0) + (+t.cache_read || 0) + (+t.cache_write || 0); return inp ? (+t.cache_read || 0) / inp * 100 : 0; };
+function tokBar(t) {
+  const all = tokSum(t) || 1;
+  return h("span", { class: "tokbar", title: TOK_KINDS.map(([k, l]) => l + ": " + num((t || {})[k])).join("\n") },
+    TOK_KINDS.map(([k, , c]) => (t || {})[k] ? h("i", { style: `width:${(t[k] / all * 100).toFixed(2)}%;background:var(${c})` }) : null));
+}
+// ô token: tổng + thanh 4 màu + dòng cache ("x% cached", hoặc "chỉ ghi cache" khi chưa đọc được gì)
+function tokCell(t) {
+  if (!tokSum(t)) return h("span", { class: "sub" }, "—");
+  const p = cachePct(t), w = !(t.cache_read) && t.cache_write;
+  return h("span", { class: "tokcell" }, h("span", { class: "n" }, num(tokSum(t))), tokBar(t),
+    p ? h("span", { class: "c" }, p.toFixed(1).replace(".", ",") + "% đọc cache") : w ? h("span", { class: "c w" }, "chỉ ghi cache") : null);
+}
+const tokLegend = () => h("div", { class: "toklg" }, TOK_KINDS.map(([, l, c]) => h("span", {}, h("i", { style: `background:var(${c})` }), l)));
+const ms = (v) => v == null ? "—" : v >= 1000 ? (v / 1000).toFixed(1).replace(".", ",") + "s" : Math.round(v) + "ms";
+
 // chi phí trung bình một lần của một loại việc — để báo trước khi bấm
 function avgCost(kind) {
   const k = COSTS && COSTS.all.kinds[kind];

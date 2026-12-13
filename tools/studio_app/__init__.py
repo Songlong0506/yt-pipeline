@@ -8,6 +8,7 @@
     commands    dòng lệnh của các nút lệnh thường + môi trường tiến trình con
     agents      AI chạy việc (Claude Code): model, dòng lệnh, đọc stream-json
     aimodels    🤖 AI Models: danh sách model cho các ô chọn model (dữ liệu: tools/ai_models.py)
+    runs        🧾 Nhật ký AI: các việc AI đã chạy và từng lần gọi API (dữ liệu: tools/runlog.py, proxy: tools/llm_proxy.py)
     resume      tiếp tục phiên AI bị ngắt
     jobqueue    hàng chờ chung
     evalrun     🧪 đánh giá model (điều phối)

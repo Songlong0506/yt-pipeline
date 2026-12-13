@@ -16,10 +16,13 @@ import time
 
 import common
 from common import check_channel, DEFAULT_CHANNEL, Episode, load_channel, render_tickets, ROOT
+import ai_models
 import costs
 import evals
+import llm_proxy
 import make_progress
 from make_progress import MakeProgress
+import runlog
 import tiktok
 
 from . import agents, commands, episodes, evalrun, jobqueue, locks, resume, settings
@@ -51,6 +54,10 @@ class Job:
         self.result_text = ""                   # câu trả lời cuối của AI (sự kiện result) — bài làm/kết quả chấm
         self.channel = DEFAULT_CHANNEL          # kênh của việc (của tập, hoặc kênh đang chọn lúc bấm) → YTP_CHANNEL
         self.phase: str | None = None           # dựng video theo giai đoạn (make_progress.PHASES): giai đoạn đang chạy
+        # nhật ký từng lần gọi API (state/runs/<run>/, xem tools/runlog.py) — chỉ việc AI
+        self.run = runlog.new_id(jid) if self.meter else ""
+        self.route: tuple[str, str] | None = None     # (URL, mã tuyến) của proxy nội bộ — mở khi chạy tiến trình AI đầu tiên
+        self.calls = runlog.Stats()             # các lần gọi proxy đã báo về
 
     @property
     def ai(self) -> str:
@@ -64,7 +71,7 @@ class Job:
                 "running": self.code is None, "lines": [] if n0 is None else self.lines[n0:], "n": len(self.lines),
                 "elapsed": round(time.time() - self.started), "cost": self.meter.info() if self.meter else None,
                 "resume_key": self.rkey, "created": self.created, "eval": self.eval, "model": self.model,
-                "channel": self.channel,
+                "channel": self.channel, "run": self.run, "calls": self.calls.info() if self.meter else None,
                 "progress": self.make.info() if self.make and self.code is None else None}
 
     def note_paths(self, ev: dict) -> None:
@@ -86,9 +93,20 @@ class Job:
         else:
             eps = [self.episode] if self.episode else []
         m = self.meter
+        cost = (None if m.cost is None else round(m.cost, 4)) if m else 0.0
+        tokens = m.tokens if m else {}
+        calls = self.calls.info() if m else {"n": 0}
+        extra: dict = {}
+        if calls["n"]:      # có số từ proxy: token của mọi lần gọi (kể cả lần gọi ngầm Claude Code không in ra)
+            tokens = calls["tokens"]
+            extra["calls"] = {"n": calls["n"], "errors": calls["errors"], "ms": calls["ms"]}
+            own = ai_models.get(self.model) if self.model else None
+            if ai_models.priced(own):           # tiền theo giá khai báo trong 🤖 AI Models
+                cost, extra["cost_by"] = round(calls["cost_usd"] or 0.0, 4), "prices"
+            elif own and own["runner"] != "claude-code":
+                cost, extra["unpriced"] = None, True    # endpoint riêng chưa khai giá — Claude Code không biết giá của nó
         costs.record({"kind": costs.kind_of(self.action), "action": self.action, "label": self.label, "episodes": eps,
-                      "cost_usd": (None if m.cost is None else round(m.cost, 4)) if m else 0.0,
-                      "tokens": m.tokens if m else {}, "models": m.models if m else {}, "turns": m.turns if m else 0,
+                      "cost_usd": cost, "tokens": tokens, "models": m.models if m else {}, "turns": m.turns if m else 0,
                       "seconds": round(time.time() - self.started), "code": code, "source": "studio",
                       "session": m.session if m else "", **({"engine": self.engine} if m else {}),
                       # số cộng dồn Claude Code báo cho phiên — lần --resume sau trừ đi để không đếm trùng (costs.Meter)
@@ -96,6 +114,7 @@ class Job:
                       **({"phases": m.runs} if m and any(r.get("phase") for r in m.runs) else {}),
                       **({"channel": self.channel} if self.channel != DEFAULT_CHANNEL else {}),
                       **({"model_set": self.model} if self.model else {}),
+                      **({"run": self.run} if self.run else {}), **extra,
                       **({"eval": self.eval["id"], "role": self.eval["role"], "task": evalrun.eval_task(self.eval["id"])}
                          if self.eval else {})})
 
@@ -328,9 +347,14 @@ def _fail(job: Job, why: str) -> int:
 def _run(job: Job, cmd: list[str], stdin_text: str | None = None) -> int:
     """Chạy một tiến trình con tới khi xong, đưa từng dòng nó in vào nhật ký. Trả về mã thoát (-1 = không chạy được)."""
     try:
+        if job.meter and job.route is None and settings.call_log():
+            try:
+                job.route = llm_proxy.open_route(job.run, job.model, job.calls.add)
+            except OSError as e:
+                job.add(f"⚠ Không mở được proxy ghi nhật ký ({e}) — chạy thẳng, không có số từng lần gọi")
         job.proc = subprocess.Popen(
             cmd, cwd=str(job.cwd or ROOT), env=commands.child_env(job.engine if job.meter else None, job.eval, job.channel,
-                                                job.model if job.meter else ""),
+                                                job.model if job.meter else "", job.route),
             text=True, encoding="utf-8", errors="replace",
             stdin=subprocess.PIPE if stdin_text else subprocess.DEVNULL,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=1,
@@ -340,6 +364,11 @@ def _run(job: Job, cmd: list[str], stdin_text: str | None = None) -> int:
             job.proc.stdin.close()
         with job.proc.stdout:
             for line in job.proc.stdout:
+                if job.run:
+                    try:
+                        runlog.event_line(job.run, line)
+                    except (OSError, ValueError):
+                        pass
                 # việc AI in stream-json: mỗi dòng một sự kiện; dòng không đọc được thì ghi nguyên văn
                 if not (job.meter and line.lstrip().startswith("{") and _ai_event(job, line)):
                     job.add(line)
@@ -400,6 +429,17 @@ def _run_later_phases(job: Job, code: int) -> int:
 
 def _finish(job: Job, code: int) -> None:
     """Việc đã dừng (xong, lỗi hay bị bấm Dừng): ghi sổ chi phí, điểm tiếp tục, trạng thái lượt đánh giá."""
+    if job.route:
+        llm_proxy.close_route(job.route[1])
+    if job.run:
+        calls = job.calls.info()
+        if calls["n"]:
+            job.add(f"🧾 {calls['n']} lần gọi API" + (f" · {calls['errors']} lỗi" if calls["errors"] else "")
+                    + f" · {calls['cache_pct']:.0f}% đầu vào đọc từ cache — xem ở 🧾 Nhật ký AI")
+        try:
+            runlog.prune()
+        except OSError:
+            pass
     if job.meter and not job.meter.done and sum(job.meter.tokens.values()):
         job.add(f"⚠ {job.ai} dừng giữa chừng — chưa có số chốt, đã dùng khoảng {costs.tokens_str(sum(job.meter.tokens.values()))}")
     try:

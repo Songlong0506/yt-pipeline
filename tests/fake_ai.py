@@ -49,6 +49,18 @@ def main() -> int:
                 (ep / "output" / f"{name}.mp4").write_bytes(b"")
         if not (scenario == "make-stall" and phase == "review"):
             done_file.write_text(json.dumps({"done": done + [phase]}), encoding="utf-8")
+    if scenario == "proxy":       # gọi API qua proxy nội bộ như Claude Code (ANTHROPIC_BASE_URL do Xưởng video đặt)
+        import os
+        import urllib.request
+        body = {"model": os.environ.get("ANTHROPIC_MODEL", ""), "max_tokens": 100, "stream": False,
+                "tools": [{"name": "Bash", "description": "chạy lệnh", "input_schema": {"type": "object", "properties": {}}}],
+                "messages": [{"role": "user", "content": "chào"}]}
+        req = urllib.request.Request(os.environ["ANTHROPIC_BASE_URL"] + "/v1/messages", data=json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json",
+                                              "Authorization": "Bearer " + os.environ.get("ANTHROPIC_AUTH_TOKEN", "")})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            msg = json.loads(r.read())
+        emit({"type": "assistant", "session_id": session, "message": msg})
     emit({"type": "assistant", "session_id": session, "message": {
         "id": "m1", "usage": {"input_tokens": 100, "output_tokens": 20},
         "content": [{"type": "text", "text": "Đang làm việc"},

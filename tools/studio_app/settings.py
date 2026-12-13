@@ -20,6 +20,13 @@ def claude_parallel() -> int:
         return 3
 
 
+def call_log() -> bool:
+    """Cho phiên AI đi qua proxy nội bộ để ghi từng lần gọi API (🧾 Nhật ký AI). channel.yaml → studio.call_log, mặc định bật.
+    Tắt thì endpoint chuẩn OpenAI không chạy được."""
+    v = load_channel(DEFAULT_CHANNEL)["studio"].get("call_log", True)
+    return str(v).strip().lower() not in ("false", "0", "no", "off")
+
+
 VOICE_SAMPLES = STATE / "voice_samples"     # voice.py --sample ghi file nghe thử vào đây
 
 

@@ -236,8 +236,9 @@ Mã thoát 2 của `snap.py` nghĩa là có cảnh báo bố cục — đọc t�
 | `python tools/tiktok.py <tập> --dry-run` · `status` | (chỉ trong `/publish-tiktok`, hoặc khi được nhờ) xem kế hoạch / hàng đợi đăng TikTok |
 | `python tools/notify.py "…"` | báo chủ kênh qua Telegram (nếu đã cấu hình) |
 | `python tools/costs.py [--month YYYY-MM]` · `import <log.json>` | sổ chi phí các tác vụ (Studio tự ghi) |
+| (trang 🧾 Nhật ký AI) | từng việc AI và từng lần gọi API của nó: token chốt (đầu vào, đầu ra, ghi/đọc cache), thời gian, lỗi, request/câu trả lời — proxy nội bộ `tools/llm_proxy.py` ghi vào `state/runs/<lượt>/` (`tools/runlog.py`). Tắt bằng `channel.yaml → studio.call_log: false` |
 | `python -m unittest discover -s tests` | chạy bộ test — **bắt buộc sau khi sửa code trong `tools/`** (không phải khi viết kịch bản/cảnh) |
-| (trang 🤖 AI Models) | danh sách model cho ⚙ Cài đặt và 🧪 Đánh giá — `state/models.json`, API key ở `.secrets/ai_models.json`. Mỗi việc AI luôn chạy bằng một model cụ thể trong danh sách (không có "mặc định"); model chạy bằng gói Claude Code hoặc endpoint tương thích Anthropic. Chủ kênh tự quản lý — Claude không tự thêm/sửa |
+| (trang 🤖 AI Models) | danh sách model cho ⚙ Cài đặt và 🧪 Đánh giá — `state/models.json`, API key ở `.secrets/ai_models.json`. Mỗi việc AI luôn chạy bằng một model cụ thể trong danh sách (không có "mặc định"); Endpoint là `claude-code://subscription` (gói Claude Code), URL tương thích Anthropic, hoặc URL chuẩn OpenAI (proxy nội bộ dịch qua lại — `tools/llm_openai.py`). Chủ kênh tự quản lý — Claude không tự thêm/sửa |
 | `python tools/evals.py list` | các lượt so sánh model (trang 🧪 Đánh giá; chủ kênh tự tạo vì tốn tiền — Claude không tự tạo) |
 
 `<tập>` có thể là đường dẫn hoặc một phần tên thư mục, ví dụ `rag-90s`.
@@ -265,7 +266,8 @@ episodes/<YYYY-MM-slug>/
   build/PROGRESS.md     sổ tay của lượt dựng (kế hoạch hình ảnh, cảnh đã soát) — các phiên và subagent của /make-video đọc/ghi
 state/schedule.json     các khung giờ đã hẹn đăng
 state/models.json       danh sách model AI (trang 🤖 AI Models; tools/ai_models.py) — máy này
-state/costs.jsonl       sổ chi phí: mỗi dòng một việc (tiền Claude, token, thời gian)
+state/costs.jsonl       sổ chi phí: mỗi dòng một việc (tiền Claude, token, thời gian); trường "run" = mã lượt trong state/runs/
+state/runs/<lượt>/      nhật ký một việc AI: events.jsonl (stream-json thô) + calls.jsonl (từng lần gọi API, proxy ghi) — giữ 300 lượt
 ```
 
 ## 7. Khi chạy không có người (tác vụ theo lịch)

@@ -167,7 +167,9 @@ async function openJob(id) {
 }
 const jobState = (j) => j.running ? "đang chạy " + fmt(j.elapsed) : j.code === 0 ? "xong" : j.code === 2 ? "có cảnh báo" : "lỗi (mã " + j.code + ")";
 const jobCost = (j) => { const c = j.cost; return !c ? "" : c.final ? "💰 " + money(c.cost_usd) : c.total_tokens ? tok(c.total_tokens) : ""; };
-const jobWhen = (j) => [jobState(j), jobCost(j)].filter(Boolean).join(" · ");
+// số lần gọi API và phần trăm đọc cache (proxy nội bộ báo về trong lúc chạy)
+const jobCalls = (j) => { const c = j.calls; return c && c.n ? c.n + " lần gọi · " + Math.round(c.cache_pct) + "% cache" + (c.errors ? " · " + c.errors + " lỗi" : "") : ""; };
+const jobWhen = (j) => [jobState(j), jobCost(j), jobCalls(j)].filter(Boolean).join(" · ");
 const epName = (ep) => (EPS.find((e) => e.dir === ep) || {}).title || ep;
 // việc này đang ở đâu trên máy render (AI tự gọi render.py nên máy chủ không biết, phải đối chiếu theo tập)
 function renderNote(j) {
@@ -318,6 +320,7 @@ function jobDone(j) {
   const msg = j.code === 0 ? "✓ Xong: " + j.label : j.code === 2 ? "⚠ " + j.label + ": có cảnh báo — xem nhật ký" : "✗ " + j.label + " lỗi (mã " + j.code + ") — xem nhật ký";
   toast(msg, j.code !== 0 && j.code !== 2);
   loadCosts();
+  if (VIEW === "runs") loadRuns();
   if (j.action === "claude_ideas") { loadEpisodes().then(() => VIEW === "ideas" && IDEAS && renderIdeas()); loadIdeas(); if ((j.code === 0 || j.code === 2) && VIEW !== "logs") showIdeas(); return; }
   if (j.action === "claude_pick" || j.action === "claude_draft") {
     loadIdeas();
@@ -357,7 +360,8 @@ function renderJobBar() {
   L("#logTitle").textContent = job ? job.label : LOG_NOTE ? LOG_NOTE.label : "";
   L("#logState").textContent = job ? " · " + jobState(job) : "";
   L("#stopBtn").style.display = job && job.running ? "" : "none";
-  L("#logCost").textContent = cost ? " · " + cost : "";
+  L("#logCost").textContent = [cost, job ? jobCalls(job) : ""].filter(Boolean).map((x) => " · " + x).join("");
+  L("#callsBtn").style.display = job && job.run ? "" : "none";
   L("#resumeBtn").style.display = job && !job.running && job.code !== 0 && (RESUME.entries || {})[job.resume_key] ? "" : "none";
   placeLog();
   renderLogList();

@@ -18,7 +18,9 @@ from . import episodes, evalrun
 PY = sys.executable
 
 
-def child_env(engine: str | None = None, ev: dict | None = None, cid: str | None = None, model: str = "") -> dict:
+def child_env(engine: str | None = None, ev: dict | None = None, cid: str | None = None, model: str = "",
+              route: tuple[str, str] | None = None) -> dict:
+    """Môi trường của tiến trình con. route = (URL, mã tuyến) của proxy nội bộ cho phiên AI (xem jobs._open_route)."""
     env = dict(os.environ)
     env[CHANNEL_ENV] = cid or DEFAULT_CHANNEL      # kênh làm việc của tiến trình con (lệnh, phiên AI và lệnh nó gọi)
     if engine:      # tiến trình AI: upload.py / tiktok.py từ chối đăng thật (common.refuse_if_agent)
@@ -37,8 +39,12 @@ def child_env(engine: str | None = None, ev: dict | None = None, cid: str | None
     env["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] = "1"
     env["BASH_DEFAULT_TIMEOUT_MS"] = env["BASH_MAX_TIMEOUT_MS"] = "21600000"
     env.update(proxy_env())
-    # model chạy qua endpoint riêng (🤖 AI Models): trỏ Claude Code sang endpoint đó (None = bỏ biến)
-    for k, v in ai_models.runner_env(model).items():
+    # model chạy qua endpoint riêng / qua proxy nội bộ (🤖 AI Models): trỏ Claude Code sang đó (None = bỏ biến)
+    if route:       # proxy nội bộ ở 127.0.0.1 — không được đi vòng qua proxy công ty
+        for k in ("NO_PROXY", "no_proxy"):
+            have = [x.strip() for x in env.get(k, "").split(",") if x.strip()]
+            env[k] = ",".join(have + [x for x in ("127.0.0.1", "localhost") if x not in have])
+    for k, v in ai_models.runner_env(model, route).items():
         if v is None:
             env.pop(k, None)
         else:

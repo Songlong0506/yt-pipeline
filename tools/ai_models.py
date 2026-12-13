@@ -2,11 +2,17 @@
 (⚙ Cài đặt → model cho từng việc AI, 🧪 Đánh giá).
 
 Mọi việc AI của xưởng là một phiên Claude Code (`claude -p --model <id>`): model phải tự chạy lệnh, sửa file, xem ảnh,
-dùng skill và subagent. Vì vậy chỉ có hai cách chạy:
+dùng skill và subagent. Ba cách chạy (ô Endpoint trên trang 🤖 AI Models):
 
-    claude-code   gói Claude Code đang đăng nhập trên máy (lệnh `claude`) — model Claude (opus/sonnet/haiku/fable)
-    anthropic     endpoint tương thích Anthropic (Messages API): Claude Code được trỏ sang URL đó bằng
-                  ANTHROPIC_BASE_URL + ANTHROPIC_AUTH_TOKEN. Endpoint chuẩn OpenAI (…/v1/chat/completions) KHÔNG chạy được.
+    claude-code   claude-code://subscription — gói Claude Code đang đăng nhập trên máy (lệnh `claude`), model Claude
+                  (opus/sonnet/haiku/fable)
+    anthropic     URL endpoint tương thích Anthropic (Messages API, vd https://api.deepseek.com/anthropic)
+    openai        URL endpoint chuẩn OpenAI (Chat Completions, vd https://api.openai.com/v1) — Claude Code không nói được
+                  API này nên proxy nội bộ dịch qua lại (tools/llm_openai.py)
+
+Xưởng video trỏ mọi phiên Claude Code qua proxy nội bộ (tools/llm_proxy.py) để ghi từng lần gọi API (🧾 Nhật ký AI);
+key của endpoint chỉ proxy giữ. Tắt proxy (channel.yaml → studio.call_log: false) thì endpoint Anthropic được trỏ thẳng
+bằng ANTHROPIC_BASE_URL + ANTHROPIC_AUTH_TOKEN như trước, còn endpoint OpenAI không chạy được.
 
 Danh sách lưu ở state/models.json (máy này, không lên git). API key lưu riêng ở .secrets/ai_models.json — không bao giờ
 trả về giao diện, chỉ báo đã có key hay chưa.
@@ -24,7 +30,10 @@ KEYS_FILE = ROOT / ".secrets" / "ai_models.json"
 
 FAMILIES = ("opus", "sonnet", "haiku", "fable")
 RUNNERS = {"claude-code": "Gói Claude Code (lệnh claude đang đăng nhập)",
-           "anthropic": "Endpoint tương thích Anthropic"}
+           "anthropic": "Endpoint tương thích Anthropic (Messages API)",
+           "openai": "Endpoint chuẩn OpenAI (Chat Completions)"}
+SUBSCRIPTION = "claude-code://subscription"     # ô Endpoint của model chạy bằng gói Claude Code
+REASONING = ("minimal", "low", "medium", "high", "xhigh")      # reasoning_effort — chỉ endpoint OpenAI
 ID_RE = re.compile(r"^[\w.:/\-\[\]@]{1,80}$")
 
 # Danh sách ban đầu khi chưa có state/models.json. Giá để trống: chủ kênh tự điền nếu muốn ước tính chi phí theo giá riêng.
@@ -44,15 +53,21 @@ def _norm(m: dict) -> dict:
             return None if v in (None, "") else float(v)
         except (TypeError, ValueError):
             return None
+    endpoint = str(m.get("endpoint") or "").strip()
     runner = m.get("runner") if m.get("runner") in RUNNERS else "claude-code"
+    if endpoint.lower().startswith("claude-code://"):
+        runner, endpoint = "claude-code", ""
     fam = str(m.get("family") or "").lower()
     ctx = num("context")
+    reasoning = str(m.get("reasoning") or "").lower()
     return {"id": str(m.get("id") or "").strip(), "label": str(m.get("label") or "").strip(),
             "family": fam if fam in FAMILIES and runner == "claude-code" else "",
-            "runner": runner, "endpoint": str(m.get("endpoint") or "").strip() if runner == "anthropic" else "",
+            "runner": runner, "endpoint": endpoint if runner != "claude-code" else "",
             "context": int(ctx) if ctx else None,
             "price_in": num("price_in"), "price_cached": num("price_cached"), "price_out": num("price_out"),
-            "vision": bool(m.get("vision", True)), "active": bool(m.get("active", True))}
+            "vision": bool(m.get("vision", True)), "active": bool(m.get("active", True)),
+            "reasoning": reasoning if reasoning in REASONING and runner == "openai" else "",
+            "no_cache": bool(m.get("no_cache")) and runner != "openai"}
 
 
 def load() -> list[dict]:
@@ -100,7 +115,13 @@ def key_of(mid: str) -> str:
 def public(m: dict) -> dict:
     """Một mục cho giao diện: không có key, chỉ có has_key."""
     host = urlsplit(m["endpoint"]).netloc if m["endpoint"] else ""
-    return {**m, "has_key": bool(key_of(m["id"])), "host": host, "runner_label": RUNNERS[m["runner"]]}
+    return {**m, "has_key": bool(key_of(m["id"])), "host": host, "runner_label": RUNNERS[m["runner"]],
+            "endpoint_shown": m["endpoint"] or SUBSCRIPTION}
+
+
+def priced(m: dict | None) -> bool:
+    """Đủ ba giá (input, cached input, output) để tự tính tiền từng lần gọi."""
+    return bool(m) and all(m.get(k) is not None for k in ("price_in", "price_cached", "price_out"))
 
 
 # ------------------------------------------------------------------ thêm / sửa / xoá
@@ -110,14 +131,16 @@ def clean(data: dict) -> dict:
         raise ValueError("Nhập Model ID")
     if not ID_RE.match(m["id"]):
         raise ValueError("Model ID chỉ gồm chữ, số và . : / - _ [ ] @")
-    if m["runner"] == "anthropic":
+    if m["runner"] != "claude-code":
         ep = m["endpoint"].rstrip("/")
         u = urlsplit(ep)
         if u.scheme not in ("http", "https") or not u.netloc:
-            raise ValueError("Endpoint phải là URL http(s)://…")
-        if ep.endswith("/v1") or ep.endswith("/chat/completions"):
-            raise ValueError("Endpoint này có vẻ là chuẩn OpenAI (…/v1). Claude Code cần URL gốc của API tương thích "
-                             "Anthropic — nó tự thêm /v1/messages (vd https://api.deepseek.com/anthropic).")
+            raise ValueError(f"Endpoint phải là URL http(s)://… hoặc {SUBSCRIPTION}")
+        if m["runner"] == "openai":
+            ep = ep.removesuffix("/chat/completions")       # dán nhầm cả đường dẫn → giữ URL gốc
+        elif ep.endswith("/v1") or ep.endswith("/chat/completions"):
+            raise ValueError("Endpoint này có vẻ là chuẩn OpenAI (…/v1) — chọn định dạng API \"OpenAI\". Định dạng "
+                             "Anthropic cần URL gốc, Claude Code tự thêm /v1/messages (vd https://api.deepseek.com/anthropic).")
         m["endpoint"] = ep
     for k in ("price_in", "price_cached", "price_out"):
         if m[k] is not None and not 0 <= m[k] <= 10000:
@@ -141,9 +164,9 @@ def save_model(data: dict, original: str = "", api_key: str = "", clear_key: boo
         keys[m["id"]] = keys.pop(original)
     if clear_key or m["runner"] == "claude-code":
         keys.pop(m["id"], None)
-    if api_key.strip() and m["runner"] == "anthropic":
+    if api_key.strip() and m["runner"] != "claude-code":
         keys[m["id"]] = api_key.strip()
-    if m["runner"] == "anthropic" and not keys.get(m["id"]):
+    if m["runner"] != "claude-code" and not keys.get(m["id"]):
         raise ValueError("Endpoint riêng cần API key")
     if idx is None:
         models.append(m)
@@ -175,14 +198,24 @@ def family_of(mid: str) -> str | None:
     return next((a for a in FAMILIES if a in low), None)
 
 
-def runner_env(mid: str) -> dict:
+def runner_env(mid: str, route: tuple[str, str] | None = None) -> dict:
     """Biến môi trường cho phiên Claude Code chạy model này. Giá trị None = xoá biến đó khỏi môi trường.
-    Endpoint riêng: trỏ Claude Code sang URL đó, và cho mọi subagent / việc nền dùng cùng model (endpoint không biết
-    tên claude-sonnet-… của Anthropic)."""
+    route = (URL, mã tuyến) của proxy nội bộ (tools/llm_proxy.py) — có thì mọi lần gọi API đi qua proxy để được ghi lại;
+    endpoint riêng khi đó chỉ nhận mã tuyến, key thật nằm trong proxy.
+    Endpoint riêng: cho mọi subagent / việc nền dùng cùng model (endpoint không biết tên claude-sonnet-… của Anthropic)."""
     m = get(mid) if mid else None
-    if not m or m["runner"] != "anthropic":
-        return {}
-    return {"ANTHROPIC_BASE_URL": m["endpoint"], "ANTHROPIC_AUTH_TOKEN": key_of(mid), "ANTHROPIC_API_KEY": None,
+    env: dict = {}
+    if m and m["no_cache"]:
+        env["DISABLE_PROMPT_CACHING"] = "1"
+    if not m or m["runner"] == "claude-code":
+        if route:
+            env["ANTHROPIC_BASE_URL"] = route[0]
+        return env
+    if not route and m["runner"] == "openai":
+        raise ValueError(f"Model {mid} chạy qua endpoint chuẩn OpenAI — cần proxy nội bộ của Xưởng video "
+                         "(channel.yaml → studio.call_log phải bật)")
+    return {**env, "ANTHROPIC_BASE_URL": route[0] if route else m["endpoint"],
+            "ANTHROPIC_AUTH_TOKEN": route[1] if route else key_of(mid), "ANTHROPIC_API_KEY": None,
             "ANTHROPIC_MODEL": mid, "ANTHROPIC_DEFAULT_OPUS_MODEL": mid, "ANTHROPIC_DEFAULT_SONNET_MODEL": mid,
             "ANTHROPIC_DEFAULT_HAIKU_MODEL": mid, "ANTHROPIC_SMALL_FAST_MODEL": mid, "CLAUDE_CODE_SUBAGENT_MODEL": mid}
 

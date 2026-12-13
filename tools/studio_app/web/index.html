@@ -19,6 +19,7 @@
     <button id="costsEntry" onclick="showCosts()">💰 Chi phí <span id="costsN"></span></button>
     <button id="evalsEntry" onclick="showEvals()" title="So sánh hai model trên cùng một việc, một model khác chấm mù">🧪 Đánh giá <span id="evalsN"></span></button>
     <button id="modelsEntry" onclick="showModels()" title="Các model AI mà Cài đặt và Đánh giá được chọn">🤖 AI Models</button>
+    <button id="runsEntry" onclick="showRuns()" title="Từng việc AI và từng lần gọi API: token, cache, thời gian, lỗi">🧾 Nhật ký AI</button>
     <button id="logsEntry" onclick="showLogs()">📊 Bảng việc <span id="logsN"></span></button>
   </nav>
   <div class="grow"></div>
@@ -35,6 +36,7 @@
   <div class="bar" onclick="toggleLog()">
     <span id="logIcon">▸</span><b id="logTitle"></b>
     <span id="logState" style="color:#9a958c"></span><span id="logCost" class="cost-chip" style="color:#f1c25a"></span>
+    <button class="btn sm" id="callsBtn" style="display:none" title="Từng lần gọi API của việc này" onclick="event.stopPropagation(); openRunCalls(shownJob().run, shownJob().label)">🧾 Lần gọi API</button>
     <button class="btn sm claude" id="resumeBtn" style="display:none" onclick="event.stopPropagation(); resumeJob(shownJob().resume_key)">↻ Tiếp tục phiên</button>
     <button class="btn sm" id="stopBtn" style="display:none" onclick="event.stopPropagation(); stopJob()">■ Dừng</button>
   </div>
@@ -54,6 +56,7 @@
 <script src="/tools/studio_app/web/js/costs.js"></script>
 <script src="/tools/studio_app/web/js/evals.js"></script>
 <script src="/tools/studio_app/web/js/models.js"></script>
+<script src="/tools/studio_app/web/js/runs.js"></script>
 <script src="/tools/studio_app/web/js/settings.js"></script>
 <script src="/tools/studio_app/web/js/jobs.js"></script>
 <script src="/tools/studio_app/web/js/main.js"></script>

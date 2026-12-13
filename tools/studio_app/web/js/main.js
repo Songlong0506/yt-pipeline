@@ -16,6 +16,7 @@ window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault()
   else if (want === "logs") showLogs();
   else if (want === "evals") showEvals();
   else if (want === "models") showModels();
+  else if (want === "runs") showRuns();
   else if (want.startsWith("eval/")) openEval(want.slice(5));
   else if (want && EPS.some((e) => e.dir === want)) select(want); else showList();
 })();

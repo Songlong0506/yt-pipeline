@@ -151,6 +151,8 @@ studio:
                                   # Mỗi việc tốn hạn mức riêng — chạy 3 việc là hết hạn mức nhanh gấp ~3 lần.
   claude_bin: ""                  # đường dẫn lệnh `claude` nếu Xưởng video không tự tìm thấy,
                                   # vd 'C:\Users\ten\.local\bin\claude.exe'. Để trống = tự tìm.
+  call_log: true                  # cho mỗi phiên AI đi qua proxy nội bộ (127.0.0.1) để ghi từng lần gọi API — token chốt,
+                                  # cache, thời gian, lỗi (🧾 Nhật ký AI). Tắt (false) thì model chạy qua endpoint chuẩn OpenAI không chạy được.
 
 # Đề xuất chủ đề (skill /suggest-topics + tools/trends.py). Kết nối số liệu YouTube: README mục 5c.
 ideas:

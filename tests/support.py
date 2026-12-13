@@ -27,11 +27,12 @@ import core  # noqa: E402
 import costs  # noqa: E402
 import episode  # noqa: E402
 import narration  # noqa: E402
+import runlog  # noqa: E402
 import style_config  # noqa: E402
 import voice_config  # noqa: E402
 import studio_app  # noqa: E402
-from studio_app import (agents, aimodels, commands, episodes, evalrun, jobqueue, jobs, locks, resume, schedule, server,  # noqa: E402
-                        settings)
+from studio_app import (agents, aimodels, commands, episodes, evalrun, jobqueue, jobs, locks, resume, runs, schedule,  # noqa: E402
+                        server, settings)
 
 FAKE_AI = Path(__file__).with_name("fake_ai.py")
 
@@ -39,7 +40,7 @@ FAKE_AI = Path(__file__).with_name("fake_ai.py")
 class S:
     """Các phần của Xưởng video."""
     agents, aimodels, commands, episodes, evalrun, jobqueue, jobs = agents, aimodels, commands, episodes, evalrun, jobqueue, jobs
-    locks, resume, schedule, server, settings = locks, resume, schedule, server, settings
+    locks, resume, runs, schedule, server, settings = locks, resume, runs, schedule, server, settings
 
 
 class C:
@@ -53,7 +54,7 @@ def _path_patches(tmp: Path) -> list[tuple[object, str, object]]:
     eps, state = tmp / "episodes", tmp / "state"
     return [
         (channel_config, "EPISODES", eps), (episode, "EPISODES", eps), (S.episodes, "EPISODES", eps), (costs, "EPISODES", eps),
-        (costs, "LEDGER", state / "costs.jsonl"),
+        (costs, "LEDGER", state / "costs.jsonl"), (runlog, "RUNS", state / "runs"),
         (S.resume, "RESUME_FILE", state / "claude_resume.json"),
         (S.jobqueue, "QUEUE_FILE", state / "job_queue.json"),
         (S.agents, "ENGINE_FILE", state / "studio.json"),

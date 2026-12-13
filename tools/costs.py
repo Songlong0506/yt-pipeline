@@ -35,6 +35,17 @@ ACTION_KIND = {"claude_ideas": "ideas", "claude_draft": "script", "claude_pick":
                "claude_make": "video", "claude_ask": "ask", "claude_eval": "eval", "claude_judge": "eval"}
 
 
+TOKEN_KEYS = ("input", "output", "cache_read", "cache_write")
+
+
+def model_of(e: dict) -> str:
+    """Model của một việc trong sổ: model đã chọn cho việc (🤖 AI Models), sổ cũ thì model tốn tiền nhất Claude Code báo."""
+    if e.get("model_set"):
+        return e["model_set"]
+    ms = e.get("models") or {}
+    return max(ms, key=lambda k: ms[k] or 0) if ms else "(không rõ)"
+
+
 def kind_of(action: str) -> str:
     return ACTION_KIND.get(action, "local")
 
@@ -154,18 +165,26 @@ def summarize(entries: list[dict], month: str | None = None) -> dict:
     sel = [e for e in entries if not month or str(e.get("at", "")).startswith(month)]
 
     def bucket() -> dict:
-        return {"cost_usd": 0.0, "runs": 0, "seconds": 0, "tokens": 0}
+        return {"cost_usd": 0.0, "runs": 0, "seconds": 0, "tokens": 0, "tok": dict.fromkeys(TOKEN_KEYS, 0)}
 
     def add(b: dict, e: dict, share: float = 1.0) -> None:
         b["cost_usd"] += float(e.get("cost_usd") or 0) * share
         b["runs"] += 1
         b["seconds"] += int(e.get("seconds") or 0) * share
-        b["tokens"] += int(sum((e.get("tokens") or {}).values()) * share)
+        t = e.get("tokens") or {}
+        b["tokens"] += int(sum(int(t.get(k) or 0) for k in TOKEN_KEYS) * share)
+        for k in TOKEN_KEYS:
+            b["tok"][k] += int(int(t.get(k) or 0) * share)
 
-    total, kinds, eps = bucket(), {k: bucket() for k in KINDS}, {}
+    total, kinds, eps, models = bucket(), {k: bucket() for k in KINDS}, {}, {}
     for e in sel:
         add(total, e)
         add(kinds.setdefault(e.get("kind", "local"), bucket()), e)
+        if e.get("kind", "local") != "local":
+            b = models.setdefault(model_of(e), {**bucket(), "errors": 0, "calls": 0})
+            add(b, e)
+            b["errors"] += 1 if e.get("code") not in (0, 2) else 0
+            b["calls"] += int((e.get("calls") or {}).get("n") or 0)
         names = e.get("episodes") or []
         for name in names:      # việc viết nháp nhiều tập một lúc → chia đều
             b = eps.setdefault(name, {**bucket(), "by_kind": {}})
@@ -176,13 +195,16 @@ def summarize(entries: list[dict], month: str | None = None) -> dict:
         "month": month, "total": rnd(total),
         "kinds": {k: {**rnd(b), "label": KINDS.get(k, k)} for k, b in kinds.items()},
         "episodes": {n: {**rnd(b), "by_kind": {k: round(v, 4) for k, v in b["by_kind"].items()}} for n, b in eps.items()},
-        "unknown": sum(1 for e in sel if e.get("kind") != "local" and e.get("cost_usd") is None),
+        "models": {n: rnd(b) for n, b in models.items()},
+        "unknown": sum(1 for e in sel if e.get("kind") != "local" and e.get("cost_usd") is None and not e.get("unpriced")),
+        "unpriced": sum(1 for e in sel if e.get("unpriced")),
     }
 
 
 def year_summary(entries: list[dict], year: str) -> dict:
     """12 tháng của một năm ('YYYY'): tổng tiền, số việc và tiền theo loại việc của từng tháng."""
-    months = [{"month": f"{year}-{m:02d}", "cost_usd": 0.0, "runs": 0, "by_kind": {}} for m in range(1, 13)]
+    months = [{"month": f"{year}-{m:02d}", "cost_usd": 0.0, "runs": 0, "by_kind": {}, "tok": dict.fromkeys(TOKEN_KEYS, 0)}
+              for m in range(1, 13)]
     for e in entries:
         at = str(e.get("at", ""))
         if not at.startswith(year + "-") or e.get("kind", "local") == "local":
@@ -195,6 +217,8 @@ def year_summary(entries: list[dict], year: str) -> dict:
         b["cost_usd"] += c
         b["runs"] += 1
         b["by_kind"][e.get("kind")] = b["by_kind"].get(e.get("kind"), 0) + c
+        for k in TOKEN_KEYS:
+            b["tok"][k] += int((e.get("tokens") or {}).get(k) or 0)
     for b in months:
         b["cost_usd"] = round(b["cost_usd"], 4)
         b["by_kind"] = {k: round(v, 4) for k, v in b["by_kind"].items()}
