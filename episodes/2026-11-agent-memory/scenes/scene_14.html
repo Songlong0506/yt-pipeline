@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #k { margin-bottom: 1.4vmin; }
+  .row { display: flex; gap: 5vmin; align-items: center; }
+  #cab { width: 62vmin; padding: 3vmin; display: flex; flex-direction: column; gap: 2vmin; }
+  .drw { display: flex; align-items: center; gap: 2vmin; padding: 2.6vmin 2.8vmin; border-radius: 1.6vmin;
+         background: var(--surface2); border: .35vmin solid var(--line); }
+  .drw .dn { font-size: 3.3vmin; font-weight: 800; letter-spacing: .03em; color: var(--dim); }
+  .drw .hd { margin-left: auto; width: 9vmin; height: 1.6vmin; border-radius: 2vmin; background: var(--mute); flex: none; }
+  .drw.on { border-color: var(--acc2); background: color-mix(in srgb, var(--acc2) 13%, var(--surface2)); }
+  .drw.on .dn { color: var(--acc2); }
+  .drw.on .hd { background: var(--acc2); }
+  #detail { width: 56vmin; padding: 4vmin 3.4vmin; display: flex; flex-direction: column; gap: 2.2vmin; align-items: center; text-align: center; position: relative; }
+  #detail .icon { font-size: 8vmin; color: var(--acc2); }
+  #rule { font-size: 3.7vmin; font-weight: 700; line-height: 1.4; }
+  #rule .k { color: var(--acc); font-weight: 800; }
+  #detail .sub { font-size: 3.2vmin; font-weight: 600; color: var(--dim); }
+  #shape { display: flex; align-items: center; gap: 1.2vmin; font-size: 3vmin; font-weight: 800; color: var(--acc3); margin-top: .4vmin; }
+  #shape .icon { color: var(--acc3); font-size: 3.6vmin; }
+  @media (orientation: portrait) {
+    .row { flex-direction: column; gap: 2.6vmin; }
+    #cab, #detail { width: 82vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Ba loại ký ức · mượn ý trí nhớ người</div>
+    <div class="row">
+      <div class="card" id="cab">
+        <div class="drw" id="d1"><div class="dn">KÝ ỨC DỮ KIỆN</div><div class="hd"></div></div>
+        <div class="drw" id="d2"><div class="dn">KÝ ỨC TRẢI NGHIỆM</div><div class="hd"></div></div>
+        <div class="drw on" id="d3"><div class="dn">KÝ ỨC QUY TRÌNH</div><div class="hd"></div></div>
+      </div>
+      <div class="card" id="detail">
+        <i data-icon="check"></i>
+        <div id="rule"><span class="k">NẾU</span> sắp triển khai <span class="k">THÌ</span> chạy kiểm thử trước</div>
+        <div class="sub">quy tắc đã thành nếp</div>
+        <div id="shape"><i data-icon="layers"></i>định hình cách agent hành xử</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const ba = V.cue('ba', 0.35), nep = V.cue('nep', 7.29);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#cab', 0.3, { from: 'right', dist: 4 });
+  V.show('#d1', 0.5, { from: 'fade' });
+  V.show('#d2', 0.6, { from: 'fade' });
+  V.show('#d3', 0.7, { from: 'fade' });
+  // [[ba]] ngăn quy trình sáng + quy tắc nếu-thì
+  const on = V.pulse(ba + 0.6, 1.6);
+  V.$('#d3').style.boxShadow = `0 0 ${6 * on}vmin color-mix(in srgb, var(--acc2) ${50 * on}%, transparent)`;
+  V.show('#detail', 1.0, { from: 'left', dist: 4 });
+  V.show(V.$('#detail .icon'), 1.3, { from: 'pop' });
+  V.show('#rule', 1.7, { from: 'up', dist: 2 });
+  V.show('#detail .sub', 2.6, { from: 'fade' });
+  // [[nep]] định hình cách làm
+  V.show('#shape', nep, { from: 'pop' });
+});
+</script>
+</body>
+</html>

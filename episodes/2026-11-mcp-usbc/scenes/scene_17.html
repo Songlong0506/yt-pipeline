@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #row17 { display: flex; gap: 3.6vmin; align-items: stretch; }
+  .c17 { width: 46vmin; padding: 3.6vmin 3vmin; display: flex; flex-direction: column; align-items: center; gap: 2.4vmin; text-align: center; }
+  .c17 .vis { height: 18vmin; display: grid; place-items: center; }
+  .c17 .ico { position: relative; display: inline-grid; place-items: center; }
+  .c17 .ico > .icon { font-size: 14vmin; }
+  .c17 .t { font-size: 4vmin; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+  #c1 .ico > .icon { color: var(--dim); }
+  #c1 .xb { position: absolute; right: -2.2vmin; bottom: -1vmin; width: 6.4vmin; height: 6.4vmin; border-radius: 50%; background: var(--warn);
+            color: #fff; display: grid; place-items: center; font-size: 3.8vmin; border: .5vmin solid var(--surface); }
+  #port17 { width: 32vmin; }
+  #c2 { border-color: color-mix(in srgb, var(--acc) 60%, transparent); }
+  #c2 .chips { display: flex; gap: 1.4vmin; justify-content: center; }
+  #c2 .chip { font-size: 3vmin; color: var(--acc); }
+  #c3 .ico > .icon { color: var(--acc3); }
+  #c3 .bub { position: absolute; right: -4vmin; top: -2.6vmin; font-size: 6.4vmin; color: var(--acc3); }
+  #c3 .t b { color: var(--acc3); }
+  @media (orientation: portrait) {
+    #row17 { flex-direction: column; gap: 2vh; }
+    .c17 { width: 80vw; flex-direction: row; text-align: left; gap: 5vw; padding: 2.4vh 5vw; }
+    .c17 .vis { height: auto; width: 24vw; flex: none; } .c17 .ico > .icon { font-size: 15vw; }
+    .c17 .t { font-size: 4.6vw; } #port17 { width: 24vw; } #c2 .chips { flex-wrap: wrap; justify-content: flex-start; }
+    #c1 .xb { width: 8vw; height: 8vw; font-size: 5vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="h2 center" id="hd">Một hiểu lầm cần làm rõ</div>
+    <div id="row17">
+      <div class="card c17" id="c1">
+        <div class="vis"><span class="ico"><i data-icon="cpu"></i><span class="xb"><i data-icon="x"></i></span></span></div>
+        <div class="t">MCP <b class="warn">không</b> làm model thông minh hơn</div>
+      </div>
+      <div class="card c17" id="c2">
+        <div class="vis"><svg id="port17" viewBox="0 0 120 60" fill="none"></svg></div>
+        <div class="t">Chỉ là một <b class="acc">chuẩn cắm nối</b></div>
+        <div class="chips"><span class="chip">gọn</span><span class="chip">nhất quán</span></div>
+      </div>
+      <div class="card c17" id="c3">
+        <div class="vis"><span class="ico"><i data-icon="cpu"></i><span class="bub"><i data-icon="sparkle"></i></span></span></div>
+        <div class="t">Suy nghĩ &amp; trả lời <b>vẫn là của model</b></div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.$('#port17').innerHTML = MCP.usbc(60, 30, 84, MCP.HUB);
+V.scene((t) => {
+  const notmagic = V.cue('notmagic', 2.03), justplug = V.cue('justplug', 4.09), think = V.cue('think', 9.01);
+  V.show('#hd', 0.2, { from: 'up' });
+  V.show('#c1', notmagic, { from: 'up' });
+  V.show('#c2', justplug, { from: 'up' });
+  V.show('#c3', think, { from: 'up' });
+  V.$('#c3 .bub').style.opacity = 0.4 + 0.6 * V.pulse(think + 0.3, 1.6);
+});
+</script>
+</body>
+</html>

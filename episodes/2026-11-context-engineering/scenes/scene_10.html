@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .row2 { display: flex; align-items: stretch; gap: 3.4vmin; }
+  .zone { width: 46vmin; padding: 3vmin; display: flex; flex-direction: column; gap: 1.8vmin; }
+  .zone .zh { font-size: 3vmin; font-weight: 800; letter-spacing: .04em; }
+  .zone .zt { font-size: 4.4vmin; font-weight: 800; line-height: 1.15; }
+  .zone .ztag { align-self: flex-start; font-size: 2.9vmin; font-weight: 800; padding: .8vmin 2.2vmin; border-radius: 99vmin; }
+  /* viết chữ */
+  #write { background: color-mix(in srgb, var(--acc) 12%, var(--surface)); border-color: color-mix(in srgb, var(--acc) 55%, transparent); align-items: center; text-align: center; justify-content: center; }
+  #write .icon { font-size: 8vmin; color: var(--acc); }
+  #write .ztag { background: color-mix(in srgb, var(--acc) 20%, var(--surface)); color: var(--acc); align-self: center; }
+  /* lắp ráp (chips) */
+  #asm { position: relative; }
+  #asm .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4vmin; }
+  #asm .mc { display: flex; align-items: center; gap: 1.2vmin; padding: 1.4vmin 1.8vmin; border-radius: 1.2vmin; background: var(--surface2); font-size: 2.9vmin; font-weight: 600; }
+  #asm .mc .icon { color: var(--acc2); font-size: 3.8vmin; flex: none; }
+  #asm .ztag { background: color-mix(in srgb, var(--acc2) 20%, var(--surface)); color: var(--acc2); }
+  /* pipeline (đè lên #asm) */
+  #pipe { position: absolute; inset: 0; padding: 3vmin; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vmin; }
+  #pipe .flow { display: flex; align-items: center; gap: 1.4vmin; }
+  #pipe .node { display: flex; flex-direction: column; align-items: center; gap: .6vmin; font-size: 2.5vmin; font-weight: 700; color: var(--dim); }
+  #pipe .node .icon { font-size: 5.2vmin; color: var(--acc2); }
+  #pipe .valve { width: 6vmin; height: 6vmin; border-radius: 50%; display: grid; place-items: center; font-size: 2.4vmin; font-weight: 800; }
+  #pipe .valve.take { background: color-mix(in srgb, var(--acc2) 20%, var(--surface2)); color: var(--acc2); border: .3vmin solid var(--acc2); }
+  #pipe .valve.drop { background: color-mix(in srgb, var(--warn) 18%, var(--surface2)); color: var(--warn); border: .3vmin solid var(--warn); }
+  #pipe .arr { font-size: 4vmin; color: var(--dim); }
+  #pipe .plbl { font-size: 3.2vmin; font-weight: 800; color: var(--acc2); text-align: center; }
+  @media (orientation: portrait) {
+    .row2 { flex-direction: column; gap: 2.4vmin; }
+    .zone { width: 84vw; }
+    #asm .chips { grid-template-columns: 1fr 1fr; }
+    #pipe .flow { gap: .8vmin; }
+    #pipe .node .icon { font-size: 4.6vmin; }
+  }
+</style>
+</head>
+<body data-duration="14.27">
+  <div class="frame">
+    <div class="h2 center" id="title">Phần lớn là <span class="acc2">lắp ráp</span>, không phải viết chữ</div>
+    <div class="row2">
+      <div class="card zone" id="write">
+        <div class="icon" id="iw"></div>
+        <div class="zt">Chỉ dẫn hệ thống</div>
+        <div class="ztag">≈ viết chữ</div>
+      </div>
+      <div class="card zone" id="asm">
+        <div class="zh dim">4 NHÓM CÒN LẠI</div>
+        <div class="chips">
+          <div class="mc"><i data-icon="chat"></i>Lịch sử</div>
+          <div class="mc"><i data-icon="db"></i>Tài liệu</div>
+          <div class="mc"><i data-icon="cpu"></i>Công cụ</div>
+          <div class="mc"><i data-icon="layers"></i>Bộ nhớ</div>
+        </div>
+        <div class="ztag">lắp ráp</div>
+        <div id="pipe">
+          <div class="flow">
+            <div class="node"><i data-icon="db"></i>nguồn</div>
+            <div class="arr" id="pa1"></div>
+            <div class="valve take">lấy</div>
+            <div class="arr" id="pa2"></div>
+            <div class="node"><i data-icon="layers"></i>cửa sổ</div>
+            <div class="arr" id="pa3"></div>
+            <div class="valve drop">bỏ</div>
+          </div>
+          <div class="plbl">kỹ thuật: dựng một đường ống</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.$('#iw').innerHTML = V.icon('book');
+V.$('#pa1').innerHTML = V.$('#pa2').innerHTML = V.$('#pa3').innerHTML = V.icon('arrow');
+V.scene((t) => {
+  const bon = V.cue('bon', 4.35), ong = V.cue('ong', 8.95);
+  V.show('#title', 0.2, { from: 'up' });
+  V.show('#write', 0.4, { from: 'right', dist: 4 });
+  V.show('#asm', bon, { from: 'left', dist: 4 });
+  // ong: khối "lắp ráp" (chips) đổi thành sơ đồ đường ống — cắt tuần tự
+  const out = V.ease.inOut(V.p(ong, ong + 0.5));
+  const inn = V.ease.inOut(V.p(ong + 0.55, ong + 1.1));
+  const chips = V.$('#asm').querySelectorAll('.chips, .zh, .ztag');
+  chips.forEach((c) => { c.style.opacity = 1 - out; c.style.visibility = out > 0.98 ? 'hidden' : 'visible'; });
+  const pipe = V.$('#pipe');
+  pipe.style.opacity = inn;
+  pipe.style.visibility = inn < 0.02 ? 'hidden' : 'visible';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 4vmin; }
+  .head { text-align: center; }
+  .head .k { font-size: 2.9vmin; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+  .head .h { font-size: 5vmin; font-weight: 800; margin-top: .4vmin; }
+  .table { display: grid; grid-template-columns: 26vmin 34vmin 36vmin; gap: 2vmin; }
+  .th { font-size: 3vmin; font-weight: 700; color: var(--dim); text-align: center; padding-bottom: .4vmin; }
+  .cell { display: flex; align-items: center; justify-content: center; padding: 2.8vmin 2vmin; font-weight: 800; position: relative; }
+  .cell.lv { font-size: 5vmin; }
+  .cell.sz { font-size: 4.2vmin; font-family: var(--mono); color: var(--acc2); }
+  .cell.qa { font-size: 4.4vmin; letter-spacing: .3vmin; }
+  .row-q8 .lv { color: var(--ok); } .row-q6 .lv { color: #e6c86e; } .row-q4 .lv { color: var(--acc); }
+  .star { color: var(--acc); } .star.off { color: var(--mute); }
+  .cell.card.pick { border-color: color-mix(in srgb, var(--acc) 80%, transparent); box-shadow: 0 0 4vmin color-mix(in srgb, var(--acc) 22%, transparent); }
+  #picklabel { font-size: 3.4vmin; font-weight: 800; color: var(--acc); }
+
+  @media (orientation: portrait) {
+    .table { grid-template-columns: 20vw 30vw 32vw; gap: 1.6vmin; }
+    .cell.lv { font-size: 4.4vmin; } .cell.sz { font-size: 3.4vmin; } .cell.qa { font-size: 3.6vmin; }
+    .head .h { font-size: 5.2vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="head"><div class="k">Cùng một model 7 tỉ tham số</div><div class="h">Ba bản phổ biến</div></div>
+      <div class="table" id="table">
+        <div class="th">Mức</div><div class="th">Dung lượng</div><div class="th">Chất lượng</div>
+        <div class="cell lv row-q8" id="r8l">Q8</div>
+        <div class="card cell sz row-q8">~7 GB</div>
+        <div class="card cell qa row-q8"><span class="star">★★★★★</span></div>
+
+        <div class="cell lv row-q6" id="r6l">Q6</div>
+        <div class="card cell sz row-q6">~5,5 GB</div>
+        <div class="card cell qa row-q6"><span class="star">★★★★</span><span class="star off">★</span></div>
+
+        <div class="cell lv row-q4" id="r4l">Q4</div>
+        <div class="card cell sz row-q4">~4,2 GB</div>
+        <div class="card cell qa row-q4"><span class="star">★★★★</span><span class="star off">★</span></div>
+      </div>
+      <div id="picklabel">Q4 — điểm cân bằng đáng chọn nhất</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const q8 = V.cue('q8row', 3.71), q6 = V.cue('q6row', 6.47), q4 = V.cue('q4row', 9.03), pick = V.cue('pick', 11.59);
+  V.show('.head', 0.2, { from: 'up' });
+  V.$$('.th').forEach((el, i) => V.show(el, 0.6 + i * 0.1, { from: 'fade' }));
+  const row = (sel, at) => V.$$(sel).forEach((el, i) => V.show(el, at + i * 0.12, { from: 'right', dist: 5 }));
+  row('.row-q8', q8);
+  row('.row-q6', q6);
+  row('.row-q4', q4);
+  // làm sáng hàng Q4
+  if (V.t >= pick) V.$$('.row-q4.card').forEach((el) => el.classList.add('pick'));
+  else V.$$('.row-q4.card').forEach((el) => el.classList.remove('pick'));
+  V.show('#picklabel', pick + 0.4, { from: 'up' });
+});
+</script>
+</body>
+</html>

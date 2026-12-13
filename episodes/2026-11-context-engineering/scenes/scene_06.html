@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .list { display: flex; flex-direction: column; gap: 2.6vmin; width: 104vmin; }
+  .lim { display: flex; align-items: center; gap: 3vmin; padding: 2.8vmin 3.4vmin; }
+  .lim .badge { flex: none; width: 10vmin; height: 10vmin; border-radius: 50%; display: grid; place-items: center; font-size: 5vmin; font-weight: 900; background: color-mix(in srgb, var(--warn) 16%, var(--surface2)); color: var(--warn); }
+  .lim .tx { display: flex; flex-direction: column; gap: .5vmin; }
+  .lim .tt { font-size: 4.3vmin; font-weight: 700; line-height: 1.15; }
+  .lim .ss { font-size: 3vmin; font-weight: 500; color: var(--dim); }
+  .lim .hint { margin-left: auto; font-size: 5.6vmin; color: var(--warn); opacity: .8; flex: none; }
+  #src { font-size: 2.6vmin; font-weight: 600; color: var(--mute); align-self: flex-end; }
+  @media (orientation: portrait) {
+    .list { width: 88vw; gap: 2vmin; }
+    .lim .badge { width: 9vmin; height: 9vmin; font-size: 4.4vmin; }
+    .lim .tt { font-size: 4.2vmin; }
+    .lim .ss { display: none; }
+    .lim .hint { display: none; }
+  }
+</style>
+</head>
+<body data-duration="14.17">
+  <div class="frame">
+    <div class="h2" id="title">Nhưng prompt khéo <span class="warn">có trần</span></div>
+    <div class="list">
+      <div class="card lim" id="l1">
+        <div class="badge">1</div>
+        <div class="tx"><div class="tt">Không nhét hết vào một prompt</div><div class="ss">cái gì liên quan cũng dồn vào một câu hỏi — không vừa</div></div>
+        <i class="hint" data-icon="warning"></i>
+      </div>
+      <div class="card lim" id="l2">
+        <div class="badge">2</div>
+        <div class="tx"><div class="tt">Không tự nhớ lượt trước</div><div class="ss">mỗi lần gọi là một lần mới, trừ khi có ai lưu lại rồi đưa vào</div></div>
+        <i class="hint" data-icon="clock"></i>
+      </div>
+      <div class="card lim" id="l3">
+        <div class="badge">3</div>
+        <div class="tx"><div class="tt">Không thể dán tay mỗi lần</div><div class="ss">không ai ngồi cấp ngữ cảnh thủ công cho mọi lượt hỏi</div></div>
+        <i class="hint" data-icon="docs"></i>
+      </div>
+    </div>
+    <div id="src">theo Decodo</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const mot = V.cue('mot', 2.00), hai = V.cue('hai', 5.33), ba = V.cue('ba', 10.13);
+  V.show('#title', 0.2, { from: 'up' });
+  V.show('#l1', mot, { from: 'left', dist: 5 });
+  V.show('#l2', hai, { from: 'left', dist: 5 });
+  V.show('#l3', ba, { from: 'left', dist: 5 });
+  V.show('#src', ba + 0.8, { from: 'fade' });
+});
+</script>
+</body>
+</html>

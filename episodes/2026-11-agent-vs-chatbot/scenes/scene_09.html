@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #looplbl { position: absolute; font-family: var(--head); font-weight: 800; font-size: 3vmin; color: var(--acc); white-space: nowrap; }
+  .scard { position: absolute; background: var(--surface); border: .4vmin solid var(--stroke);
+           border-radius: 1.4vmin; box-shadow: var(--shadow, none); padding: 1.8vmin 2.2vmin; width: 44vmin;
+           box-sizing: border-box; }
+  .scard .ttl { font-family: var(--head); font-weight: 800; font-size: 4vmin; display: flex; align-items: center; gap: 1.2vmin; }
+  .scard.l .ttl { color: var(--acc); } .scard.r .ttl { color: var(--acc2); }
+  .scard .ttl svg { width: 5vmin; height: 5vmin; }
+  .scard .icons { display: flex; gap: 1.4vmin; margin: 1.2vmin 0 .6vmin; }
+  .scard .icons svg { width: 5vmin; height: 5vmin; color: var(--acc); }
+  .scard .note { font-size: 3vmin; color: var(--dim); }
+  .scard .memo { font-family: var(--font); font-size: 2.9vmin; color: var(--ink); background: var(--surface2);
+                 border-radius: .8vmin; padding: .6vmin 1.2vmin; display: inline-block; margin: 1vmin 0 .4vmin; }
+  #hop { width: 16vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="looplbl">VÒNG LẶP</div>
+  <div class="scard l" id="cong">
+    <div class="ttl"><i data-icon="bolt"></i>CÔNG CỤ</div>
+    <div class="icons"><i data-icon="db"></i><i data-icon="search"></i><i data-icon="chat"></i></div>
+    <div class="note">tay chân — chạm vào thế giới thật</div>
+  </div>
+  <div class="scard r" id="bo">
+    <div class="ttl"><i data-icon="layers"></i>BỘ NHỚ</div>
+    <div class="memo">đang ở bước 2/3</div>
+    <div class="note">nhớ đã thấy gì · tránh quay vòng · <b>có tập riêng</b></div>
+  </div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const cx = 80, cy = 30, r = 12;
+const loop = M.mk('g', {}, svg);
+M.mk('circle', { cx, cy, r, fill: 'none', stroke: M.INK, 'stroke-width': 0.4, 'stroke-dasharray': '1.6 2.4', opacity: 0.4 }, loop);
+M.mk('path', { d: M.arcPath(cx, cy, r, -74, 226), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, loop);
+loop.appendChild(M.arcHead(svg, cx, cy, r, 226, { color: 'var(--acc)', sw: 1.6, size: 3.2 }));
+loop.id = 'loop';
+// đường nối loop → hai thẻ
+const cL = M.arrow(svg, cx - 6, cy + 6, 44, 50, { color: M.INK, sw: 0.7 }); cL.g.id = 'cL';
+const cR = M.arrow(svg, cx + 6, cy + 6, 116, 50, { color: M.INK, sw: 0.7 }); cR.g.id = 'cR';
+
+M.place('#looplbl', cx, cy + r + 5);
+M.place('#cong', 38, 60); M.place('#bo', 122, 60); M.place('#hop', 80, 86);
+
+V.scene((t) => {
+  const cong = V.cue('cong', 2.76), bo = V.cue('bo', 8.40);
+
+  V.show('#loop', 0.3, { from: 'scale', dur: 0.6 });
+  V.show('#looplbl', 0.6, { from: 'up', dist: 2 });
+
+  V.draw('#cL', cong - 0.3, 0.4);
+  V.show('#cong', cong, { from: 'left', dist: 5 });
+
+  V.draw('#cR', bo - 0.3, 0.4);
+  V.show('#bo', bo, { from: 'right', dist: 5 });
+
+  V.show('#hop', 0.8, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [cong, 'happy'], [bo, 'happy']],
+    arm: [[0, 'down'], [cong, 'pointLeft'], [bo, 'point']],
+    look: [[0, 'up'], [cong, 'left'], [bo, 'right']],
+  });
+
+  V.camera([
+    { at: 0, on: '#loop', zoom: 1.15 },
+    { at: cong, on: '#cong', zoom: 1.08, dur: 0.8 },
+    { at: bo, on: '#bo', zoom: 1.08, dur: 0.8 },
+    { at: bo + 2.4, zoom: 1.0, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

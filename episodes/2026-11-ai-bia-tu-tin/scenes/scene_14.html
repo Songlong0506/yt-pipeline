@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; gap: 3.4vmin; align-items: center; width: 100%; }
+  .tiphead { display: flex; align-items: center; gap: 2.2vmin; }
+  .tipno { font-size: 3.2vmin; font-weight: 900; letter-spacing: .08em; color: #2b1405; background: var(--acc);
+           padding: 1vmin 2.6vmin; border-radius: 99vmin; }
+  .tiptitle { font-size: 5vmin; font-weight: 800; }
+  #ans { width: 104vmin; background: #1b2140; border: .3vmin solid var(--line); border-radius: 2.2vmin;
+         padding: 3.2vmin 3.6vmin; display: flex; flex-direction: column; gap: 2.4vmin; }
+  .line { display: flex; align-items: center; gap: 1.8vmin; font-size: 4.2vmin; font-weight: 600; line-height: 1.35; }
+  .line .bar { flex: 1; }
+  .cite { font-size: 3vmin; font-weight: 800; color: var(--acc2); background: color-mix(in srgb, var(--acc2) 20%, var(--surface));
+          border: .25vmin solid var(--acc2); border-radius: 1vmin; padding: .4vmin 1.6vmin; white-space: nowrap; }
+  .line.bad { background: color-mix(in srgb, var(--warn) 14%, transparent); border-radius: 1.2vmin; padding: 1vmin 1.6vmin; margin: -1vmin -1.6vmin; }
+  .flag { font-size: 3vmin; font-weight: 800; color: var(--warn); background: color-mix(in srgb, var(--warn) 18%, var(--surface));
+          border: .25vmin solid var(--warn); border-radius: 1vmin; padding: .4vmin 1.6vmin; white-space: nowrap; }
+  @media (orientation: portrait) {
+    #ans { width: 84vw; }
+    .tiptitle { font-size: 5.4vmin; }
+    .line { font-size: 4.4vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="tiphead" id="th">
+        <span class="tipno">MẸO 2</span>
+        <span class="tiptitle">Bắt nó dẫn nguồn</span>
+      </div>
+      <div id="ans">
+        <div class="line" id="l1"><span class="bar">Chính sách nghỉ phép là 12 ngày.</span><span class="cite" id="c1">[1]</span></div>
+        <div class="line" id="l2"><span class="bar">Được chuyển phép sang năm sau.</span><span class="cite" id="c2">[2]</span></div>
+        <div class="line bad" id="l3"><span class="bar">Có thưởng thêm 3 ngày dịp lễ.</span><span class="flag" id="f3">đáng ngờ · không nguồn</span></div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const tip2 = V.cue('tip2', 0.35), cite = V.cue('cite', 2.65), nosource = V.cue('nosource', 5.89);
+  V.show('#th', 0.2, { from: 'up' });
+  V.show('#ans', Math.max(tip2, 0.4), { from: 'up' });
+  V.show('#c1', cite, { from: 'pop', dur: 0.35 });
+  V.show('#c2', cite + 0.3, { from: 'pop', dur: 0.35 });
+  V.show('#f3', nosource, { from: 'pop', dur: 0.4 });
+  V.$('#l3').style.opacity = 0.4 + 0.6 * V.p(nosource - 0.1, nosource + 0.3);
+});
+</script>
+</body>
+</html>

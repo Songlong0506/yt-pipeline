@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .note { font-family: var(--head); font-size: 4vmin; padding: .9vmin 2vmin; white-space: nowrap;
+          background: #fff8ec; color: #2a241d; border: .3vmin solid var(--stroke); border-radius: .6vmin; box-shadow: var(--shadow, none); }
+  #seeLbl { background: #e7e3ff; }
+  .bad { background: #ffd9df !important; } .bad .icon { color: var(--warn); }
+  .good { background: #d7f0df !important; } .good .icon { color: var(--ok); }
+  #rowLbl1, #rowLbl2 { font-size: 3.6vmin; font-weight: 700; white-space: nowrap; }
+  #rowLbl1 { color: var(--warn); } #rowLbl2 { color: var(--ok); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="note" id="seeLbl">bỗng "thấy" con thỏ</div>
+  <div id="rowLbl1">một phát đoán ngay</div>
+  <div id="rowLbl2">nhiều bước nhỏ</div>
+  <div class="note bad" id="badLbl"><i data-icon="x"></i>nhập nhằng</div>
+  <div class="note good" id="goodLbl"><i data-icon="check"></i>sắc nét</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+
+// --- đám mây/nhiễu + con thỏ hiện trong đó ---
+const gCloud = M.mk('g', {}, svg);
+const ccx = 60, ccy = 38;
+const cloud = M.mk('g', {}, gCloud);
+[[ -16, 2, 11], [-4, -6, 13], [10, -4, 12], [18, 4, 10], [2, 8, 14] ].forEach(([dx, dy, r]) =>
+  M.mk('circle', { cx: ccx + dx, cy: ccy + dy, r, fill: 'color-mix(in srgb, var(--dim) 30%, var(--surface))', stroke: M.INK, 'stroke-width': 0.5 }, cloud));
+// con thỏ (nét vẽ tay) — vẽ dần bằng V.draw
+function rabbit(parent, cx, cy, s, color) {
+  const g = M.mk('g', {}, parent);
+  const P = (d, extra = {}) => M.mk('path', Object.assign({ d, fill: 'none', stroke: color, 'stroke-width': 1.1 / s, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, extra), g);
+  const earL = P('M-5 -8 C -8 -20, -4 -24, -3 -12');
+  const earR = P('M2 -9 C 2 -22, 6 -24, 5 -11');
+  const head = P('M-6 -9 C -11 -4, -9 4, -2 5 C 6 6, 9 -2, 5 -8 C 2 -11, -3 -12, -6 -9 Z');
+  const body = P('M-3 4 C -13 6, -14 20, -2 21 C 10 22, 11 9, 4 5');
+  const eye = M.mk('circle', { cx: -1, cy: -3, r: 1.1 / s, fill: color }, g);
+  g.setAttribute('transform', `translate(${cx} ${cy}) scale(${s})`);
+  return { g, strokes: [head, earL, earR, body], eye };
+}
+const rb = rabbit(gCloud, ccx, ccy - 1, 1.15, 'var(--acc3)');
+rb.strokes.forEach(s => s.style.opacity = 0);
+rb.eye.style.opacity = 0;
+
+// --- so sánh: một phát (mờ) vs nhiều bước (sắc) ---
+const gCmp = M.mk('g', {}, svg);
+gCmp.style.opacity = 0;
+// hàng 1: một phát → thỏ mờ
+M.arrow(gCmp, 40, 28, 64, 28, { color: 'var(--warn)', sw: 1 });
+const r1 = rabbit(gCmp, 80, 28, 0.9, 'var(--warn)');
+r1.g.style.filter = 'blur(1.3vmin)';
+// hàng 2: nhiều bước nhỏ → thỏ sắc
+for (let i = 0; i < 4; i++) M.arrow(gCmp, 34 + i * 11, 58, 34 + i * 11 + 9, 58, { color: 'var(--ok)', sw: 0.8 });
+const r2 = rabbit(gCmp, 86, 58, 0.95, 'var(--ok)');
+
+M.place('#seeLbl', 92, 24);
+M.place('#rowLbl1', 20, 22);
+M.place('#rowLbl2', 18, 52);
+M.place('#badLbl', 104, 40);
+M.place('#goodLbl', 110, 70);
+
+V.scene((t) => {
+  const cloud_ = V.cue('cloud', 2.26), fill = V.cue('fill', 5.31), step = V.cue('step', 11.52);
+
+  V.show(cloud, 0.3, { from: 'drop', dur: 0.8 });
+
+  // [[cloud]] le lói hình thỏ trong mây
+  V.show('#seeLbl', cloud_ + 0.2, step - 0.4, { from: 'pop' });
+
+  // [[fill]] vẽ tay nối thành con thỏ
+  rb.strokes.forEach((s, i) => V.draw(s, fill + i * 0.6, 0.7));
+  rb.eye.style.opacity = V.ease.out(V.p(fill + 2.6, fill + 3)).toFixed(3);
+  if (V.p(fill, fill + 0.1) > 0 && V.p(fill, fill + 0.1) < 1) V.sfx('pen', fill, 0.4);
+
+  // [[step]] chuyển sang so sánh
+  const toCmp = V.ease.inOut(V.p(step - 0.2, step + 0.5));
+  gCloud.style.opacity = (1 - toCmp).toFixed(3);
+  gCmp.style.opacity = toCmp.toFixed(3);
+  V.show('#rowLbl1', step + 0.3, { from: 'left', dist: 8 });
+  V.show('#badLbl', step + 1.0, { from: 'pop' });
+  V.show('#rowLbl2', step + 2.2, { from: 'left', dist: 8 });
+  V.show('#goodLbl', step + 3.2, { from: 'pop' });
+
+  V.camera([
+    { at: 0, on: [-6, -4], zoom: 1.12 },
+    { at: fill, on: [-6, -4], zoom: 1.18, dur: 1.0 },
+    { at: step, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

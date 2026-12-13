@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; gap: 7vmin; align-items: center; justify-content: center; }
+  .side { display: flex; flex-direction: column; gap: 2.4vmin; align-items: center; }
+  .cap { font-size: 3.4vmin; font-weight: 700; color: var(--dim); text-align: center; max-width: 46vmin; }
+  #slot { width: 40vmin; height: 20vmin; border: .6vmin dashed var(--acc2); border-radius: 2vmin;
+          display: grid; place-items: center; position: relative; }
+  #piece { font-size: 7vmin; font-weight: 900; font-family: var(--mono); color: var(--acc2);
+           background: color-mix(in srgb, var(--acc2) 16%, var(--surface)); border: .3vmin solid var(--acc2);
+           border-radius: 1.6vmin; padding: 1vmin 3vmin; }
+  #divider { width: .3vmin; height: 46vmin; background: var(--line); }
+  .ledger { display: flex; flex-direction: column; gap: 2.4vmin; }
+  .lrow { display: flex; align-items: center; gap: 2.4vmin; }
+  .lrow .name { width: 22vmin; font-size: 4.2vmin; font-weight: 800; }
+  .stars { display: flex; gap: 1vmin; font-size: 5vmin; }
+  .stars .s { color: var(--acc); }
+  .stars .e { color: var(--mute); }
+  .lrow.guess .name { color: var(--acc); }
+  .lrow.silent .name { color: var(--dim); }
+  @media (orientation: portrait) {
+    .layout { flex-direction: column; gap: 4vmin; }
+    #divider { width: 60vw; height: .3vmin; }
+    .lrow .name { width: 32vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="layout">
+      <div class="side" id="pside">
+        <div id="slot"><div id="piece">15–09</div></div>
+        <div class="cap">Ngày tháng nghe hợp lý → <b>trông giống đáp án đúng</b></div>
+      </div>
+      <div id="divider"></div>
+      <div class="side" id="eside">
+        <div class="ledger">
+          <div class="lrow guess" id="lg">
+            <div class="name">Đoán</div>
+            <div class="stars"><span class="s">★</span><span class="s">★</span><span class="s">★</span><span class="s">★</span></div>
+          </div>
+          <div class="lrow silent" id="ls">
+            <div class="name">Im lặng</div>
+            <div class="stars"><span class="e">–</span><span class="e">–</span><span class="e">–</span><span class="e">–</span></div>
+          </div>
+        </div>
+        <div class="cap">Lúc luyện: đoán được <b>thưởng</b>, im lặng thì không</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const plausible = V.cue('plausible', 2.18), earned = V.cue('earned', 5.66);
+  V.show('#slot', 0.4, { from: 'fade' });
+  // mảnh ngày tháng rơi khít vào ô
+  V.show('#piece', plausible, { from: 'down', dist: 8, dur: 0.5 });
+  V.show('#pside .cap', plausible + 0.5, { from: 'fade' });
+  V.show('#divider', earned - 0.2, { from: 'fade' });
+  V.show('#lg', earned, { from: 'right' });
+  V.show('#ls', earned + 0.3, { from: 'right' });
+  V.show('#eside .cap', earned + 0.8, { from: 'fade' });
+});
+</script>
+</body>
+</html>

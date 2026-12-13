@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 20vmin; }
+  #say { font-size: 4vmin; }
+  #cnt { font-family: var(--head); font-size: 10vmin; color: var(--acc2); white-space: nowrap; text-align: center; min-width: 40vmin; }
+  #stamp { font-family: var(--head); font-size: 6vmin; color: var(--warn); border: .5vmin solid var(--warn); border-radius: 1vmin;
+           padding: .2vmin 2vmin; rotate: -12deg; background: color-mix(in srgb, var(--surface) 70%, transparent); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl" id="say">“Git cũng lưu thay đổi mà?”</div>
+  <div class="lbl acc" id="dl">Δ chỉ cất phần khác</div>
+  <div id="cnt">22 KB</div>
+  <div class="chp dim" id="src">ví dụ trong sách Pro Git</div>
+  <div id="stamp" data-lint-ignore>kho</div>
+  <div class="lbl big acc2" id="model">mô hình bạn làm việc = ảnh chụp</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const BX = 84, BY = 60;
+const wrap = G.mk('g', {}, svg);
+wrap.style.transformBox = 'view-box'; wrap.style.transformOrigin = '0 0';
+const box = G.mk('g', {}, wrap);
+const tan = 'color-mix(in srgb, var(--acc) 38%, var(--surface))';
+G.mk('rect', { x: BX - 20, y: BY - 12, width: 40, height: 6, fill: 'color-mix(in srgb, var(--acc) 55%, var(--stroke))', stroke: G.INK, 'stroke-width': 0.6 }, box);
+// đồ vật bay vào thùng (nằm giữa mặt sau và mặt trước)
+const items = G.mk('g', {}, box);
+const objs = [
+  [(g) => G.blobShape(g, 72, 22, 3.6)], [(g) => G.commitShape(g, 80, 16, 3.6)], [(g) => G.treeShape(g, 90, 19, 4)],
+  [(g) => G.blobShape(g, 97, 24, 3.6)], [(g) => G.blobShape(g, 84, 27, 3.6)],
+].map(([fn]) => { const g = G.mk('g', {}, items); fn(g); return g; });
+const front = G.mk('g', {}, box);
+G.mk('rect', { x: BX - 20, y: BY - 12, width: 40, height: 26, rx: 0.8, fill: tan, stroke: G.INK, 'stroke-width': 0.8 }, front);
+G.mk('line', { x1: BX, y1: BY - 12, x2: BX, y2: BY - 4, stroke: G.INK, 'stroke-width': 0.4, 'stroke-dasharray': '1 0.8' }, front);
+G.text(front, BX, BY + 4, 'packfile', { font: 'var(--mono)', size: 4.6, weight: 700 });
+const flaps = [-1, 1].map((sd) => {
+  const g = G.mk('g', {}, box);
+  const x0 = BX, x1 = BX + sd * 20;
+  G.mk('polygon', { points: `${x0},${BY - 12} ${x1},${BY - 12} ${x1 + sd * 5},${BY - 22} ${x0 + sd * 3},${BY - 21}`, fill: tan, stroke: G.INK, 'stroke-width': 0.6, 'stroke-linejoin': 'round' }, g);
+  g.style.transformBox = 'view-box'; g.style.transformOrigin = `0px ${BY - 12}px`;
+  return g;
+});
+// hai bản gần giống nhau: một bản co lại thành mảnh Δ
+const pair = G.mk('g', {}, svg);
+const bA = G.blobShape(pair, 74, 25, 6.5);
+const bB = G.mk('rect', { x: 94 - 6.5, y: 25 - 6.5, width: 13, height: 13, rx: 1, fill: 'var(--acc2)', stroke: G.INK, 'stroke-width': 0.6 }, pair);
+const dT = G.text(pair, 94, 25, 'Δ', { font: 'var(--mono)', size: 4.2, weight: 800, fill: 'var(--acc)' });
+// tấm ảnh nổi lên phía trước
+const ph = G.photo(svg, 100, 38, 1.6, { cap: '3f9c2e' });
+
+G.place('#say', 40, 36); G.place('#hop', 20, 64);
+G.place('#dl', 112, 13);
+G.place('#cnt', 133, 42); G.place('#src', 133, 55);
+G.place('#stamp', 46, 42);
+G.place('#model', 100, 74);
+
+V.scene((t) => {
+  const pack = V.cue('pack', 4.21), delta = V.cue('delta', 6.89), bytes = V.cue('bytes', 10.53), trick = V.cue('trick', 14.98);
+  const dung = V.wordAt('Đúng', 2.9);
+
+  V.show('#hop', 0.1, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'think'], [dung, 'neutral'], [pack, 'happy'], [bytes, 'surprised'], [trick, 'aha']],
+    arm: [[0, 'think'], [pack, 'point'], [bytes, 'raise'], [trick, 'point']],
+    look: [[0, 'up'], [pack, 'right'], [delta, [0.8, -0.7]]],
+    talk: [0.2, dung],
+  });
+  V.show('#say', 0.4, pack - 0.2, { from: 'pop' });
+  V.show(box, 0.6, { from: 'pop' });
+  V.stagger(objs, 1.2, 0.18, { from: 'pop', sfx: false });
+
+  // [[pack]] các đồ vật bay vào thùng, nắp đóng lại
+  objs.forEach((g, i) => {
+    const p = V.ease.in(V.p(pack + i * 0.16, pack + 0.5 + i * 0.16));
+    G.shift(g, 0, 38 * p);
+    if (p >= 1) V.sfx('thud', pack + 0.5 + i * 0.16, 0.25);
+  });
+  const shut = V.ease.inOut(V.p(pack + 1.4, pack + 1.9));
+  flaps.forEach((f) => f.setAttribute('transform', `scale(1 ${(1 - 1.25 * shut).toFixed(3)})`));
+  if (t >= pack + 1.4) V.sfx('click', pack + 1.85, 0.4);
+
+  // [[delta]] hai bản gần giống: một bản chỉ còn phần khác biệt
+  V.show(pair, delta - 0.2, trick, { from: 'pop' });
+  const sq = V.ease.inOut(V.p(delta + 0.7, delta + 1.3));
+  const w = 13 + 5 * sq, h = 13 - 8.5 * sq;
+  bB.setAttribute('x', (94 - w / 2).toFixed(2)); bB.setAttribute('y', (25 - h / 2).toFixed(2));
+  bB.setAttribute('width', w.toFixed(2)); bB.setAttribute('height', h.toFixed(2));
+  bB.style.fill = sq > 0.5 ? 'var(--surface)' : '';
+  dT.style.opacity = sq > 0.7 ? 1 : 0;
+  V.show('#dl', delta + 1.2, trick, { from: 'pop' });
+
+  // [[bytes]] 22 KB → 9 byte
+  V.show('#cnt', bytes - 0.1, trick, { from: 'zoom' });
+  V.count('#cnt', 22044, 9, bytes + 1.0, 2.0, (v) => (v >= 1000 ? Math.round(v / 1000) + ' KB' : Math.round(v) + ' byte'));
+  V.show('#src', bytes + 0.8, trick, { from: 'up' });
+
+  // [[trick]] thùng lùi về phía sau (mẹo cất kho), ảnh chụp nổi lên phía trước
+  const back = V.ease.inOut(V.p(trick, trick + 0.9));
+  const k = 1 - 0.4 * back;
+  wrap.setAttribute('transform', `translate(${(BX - 38 * back).toFixed(2)} ${(BY - 16 * back).toFixed(2)}) scale(${k.toFixed(3)}) translate(${-BX} ${-BY})`);
+  wrap.style.opacity = (1 - 0.45 * back).toFixed(3);
+  V.show('#stamp', trick + 0.8, { from: 'zoom', dur: 0.35, sfx: 'thud' });
+  V.show(ph.g, trick + 0.5, { from: 'fade', dist: 8 });
+  V.show('#model', trick + 1.1, { from: 'swing' });
+
+  V.camera([
+    { at: 0, zoom: 1.08 },
+    { at: pack - 0.2, on: [4, 4], zoom: 1.2, strength: 1 },
+    { at: delta - 0.1, on: [4, -20], zoom: 1.35, strength: 1, dur: 0.9 },
+    { at: bytes - 0.2, on: [30, -8], zoom: 1.15, strength: 1, dur: 0.9 },
+    { at: trick, zoom: 1, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

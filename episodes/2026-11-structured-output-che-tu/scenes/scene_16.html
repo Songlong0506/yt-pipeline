@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #q { font-family: var(--head); font-size: 7vmin; }
+  #chip { font-size: 3.5vmin; }
+  #lL, #lR { font-size: 4.2vmin; }
+  #why { font-size: 5vmin; }
+  #hop { width: 36vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="paper" id="q">Paris ở nước nào?</div>
+  <div class="note" id="chip">một model nhỏ · thí nghiệm 2024</div>
+  <div class="note a1" id="lL">chỉ cho viết thường</div>
+  <div class="note a2" id="lR">cho viết hoa đầu từ</div>
+  <div class="note a1" id="why">ép lối viết lạ → trượt đáp án</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+T.place('#q', 80, 15);
+T.place('#chip', 128, 8);
+T.place('#lL', 42, 28);
+T.place('#lR', 118, 28);
+T.place('#why', 46, 67);
+T.place('#hop', 80, 50);
+
+const LX = [18, 42, 66], RX = [94, 118, 142], Y = 44;
+const low = ['france', 'spain', 'italy'], up = ['France', 'Spain', 'Italy'];
+const gl = T.mk('g', { id: 'gl' }, svg), gr = T.mk('g', { id: 'gr' }, svg);
+const lowB = low.map((w, i) => T.brick(gl, LX[i], Y, w, { w: 22, h: 11.5, size: 4.6 }));
+const upB = up.map((w, i) => T.brick(gr, RX[i], Y, w, { w: 22, h: 11.5, size: 4.6 }));
+
+function mark(parent, x, y, ok) {
+  const g = T.mk('g', {}, parent);
+  T.mk('circle', { cx: x, cy: y, r: 4.6, fill: ok ? 'var(--ok)' : 'var(--warn)', stroke: T.INK, 'stroke-width': 0.8 }, g);
+  T.mk('path', { d: ok ? `M${x - 2.4} ${y + 0.2} l1.8 2 l3.4 -4` : `M${x - 2} ${y - 2} l4 4 m0 -4 l-4 4`, stroke: 'var(--surface)', 'stroke-width': 1.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' }, g);
+  return g;
+}
+const mL = mark(svg, LX[1] + 10.5, Y - 6.4, false); mL.id = 'mL';
+const mR = mark(svg, RX[0] + 10.5, Y - 6.4, true); mR.id = 'mR';
+
+// đường đi tự nhiên (nét đứt) bị khuôn bẻ sang đáp án khác
+const nat = T.mk('path', { d: 'M18 80 C 50 80, 80 80, 138 80', fill: 'none', stroke: 'var(--dim)', 'stroke-width': 1, 'stroke-dasharray': '2.6 2.4', 'stroke-linecap': 'round' }, svg);
+const bent = T.arrow(svg, 18, 80, 142, 56, { color: 'var(--warn)', sw: 1.3, curve: -10, curveX: 12 });
+const moldBar = T.mk('rect', { id: 'mb', x: 70, y: 70, width: 16, height: 14, rx: 1.4, fill: T.PURPLE, stroke: T.INK, 'stroke-width': 0.9 }, svg);
+
+V.scene((t) => {
+  const exp = V.cue('exp', 3.22), wrong = V.cue('wrong', 10.79), why = V.cue('why', 14.9);
+  const fr = V.wordAt('France', wrong + 2.6, { after: wrong });
+
+  V.show('#hop', 0.15, exp - 0.25, { from: 'drop', dist: 2 });
+  V.mascot('#hop', { mood: [[0, 'neutral'], [1, 'think']], arm: [[0, 'down'], [1, 'think']], look: 'up', talk: [0.3, exp - 0.3] });
+
+  // [[exp]] câu hỏi + ba ô viết thường
+  V.show('#q', exp, { from: 'drop', dist: 2.2 });
+  V.show('#chip', exp + 0.7, { from: 'swing' });
+  V.show('#gl', exp + 1, { from: 'up' });
+  V.show('#lL', exp + 1.3, { from: 'swing' });
+  lowB.forEach((b, i) => { b.fill('var(--surface)'); });
+
+  // [[wrong]] model chọn spain
+  const hitL = t >= wrong + 0.35;
+  lowB[1].fill(hitL ? T.RED : 'var(--surface)');
+  V.show('#mL', wrong + 0.35, { from: 'pop', sfx: 'boop' });
+
+  // cùng câu đó, viết hoa → France
+  V.show('#gr', fr - 1.1, { from: 'up' });
+  V.show('#lR', fr - 0.85, { from: 'swing' });
+  const hitR = t >= fr;
+  upB[0].fill(hitR ? T.TEAL : 'var(--surface)');
+  V.show('#mR', fr, { from: 'pop', sfx: 'ding' });
+
+  // [[why]] đường bị bẻ lệch
+  V.show('#mb', why - 0.1, { from: 'pop' });
+  V.draw(nat, why + 0.15, 0.7);
+  T.drawArrow(bent, why + 0.7, 0.8);
+  V.show('#why', why + 1.5, { from: 'zoom', dur: 0.35 });
+
+  V.camera([
+    { at: 0, on: [0, 2], zoom: 1.1 },
+    { at: exp, on: [-32, -4], zoom: 1.1, dur: 0.8 },
+    { at: wrong, on: [-34, 2], zoom: 1.22, dur: 0.7 },
+    { at: fr - 1, on: [34, 2], zoom: 1.14, dur: 0.8 },
+    { at: why, zoom: 1, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

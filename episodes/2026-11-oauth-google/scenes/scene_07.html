@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #hop { width: 20vmin; }
+  .lab { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-family: var(--head);
+         font-size: 3.4vmin; padding: .9vmin 2vmin; border-radius: .7vmin; background: var(--surface);
+         border: .3vmin solid var(--stroke); box-shadow: var(--shadow, none); }
+  #gLab { background: #cfe0ff; font-weight: 800; }
+  #aLab { background: #ffe58a; font-weight: 800; }
+  #sign { position: absolute; transform: translate(-50%, -50%); white-space: nowrap;
+          font-size: 3.4vmin; font-weight: 700; padding: 1.4vmin 2.6vmin; border-radius: 1.2vmin 1.2vmin 1.2vmin .4vmin; }
+  #sign .acc2 { font-weight: 800; }
+  #wait { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 1.2vmin;
+          font-size: 3.2vmin; font-weight: 700; color: var(--dim); }
+  #wait .icon { font-size: 4vmin; }
+  @media (orientation: portrait) { #hop { width: 24vmin; } #sign { font-size: 4vmin; } }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="lab" id="aLab">Ứng dụng</div>
+  <div class="lab" id="gLab">Google</div>
+  <div class="card sign" id="sign">Xin: <span class="acc2">xem tên + email</span></div>
+  <div id="wait"><i data-icon="clock"></i>đang chờ</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = M.art();
+const aBase = P ? [26, 52] : [30, 66];
+const G = P ? { cx: 64, base: 132, w: 48, h: 32 } : { cx: 124, base: 58, w: 46, h: 30 };
+const booth = M.booth(svg, aBase[0], aBase[1], P ? 28 : 26, P ? 26 : 28, { color: 'var(--acc)' });
+booth.group.id = 'booth';
+const goog = M.google(svg, G.cx, G.base, G.w, G.h);
+goog.group.id = 'goog';
+
+// đường đi từ Ứng dụng sang Google
+const boxStart = P ? [26, 70] : [44, 58];
+const boxEnd = P ? [50, 112] : [100, 54];
+const arc = P ? 20 : -22;
+const arr = M.arrow(svg, boxStart[0], boxStart[1] - 2, boxEnd[0], boxEnd[1] - 2, { bend: arc, color: 'var(--acc)', width: 0.8 });
+arr.group.id = 'arr';
+
+M.place('#aLab', aBase[0], aBase[1] + (P ? 7 : 8));
+M.place('#gLab', G.cx, G.base + (P ? 7 : 7));
+
+const bez = (p, a, b, bend) => {
+  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+  const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
+  const qx = mx + (-dy / len) * bend, qy = my + (dx / len) * bend;
+  return [(1 - p) ** 2 * a[0] + 2 * (1 - p) * p * qx + p * p * b[0],
+          (1 - p) ** 2 * a[1] + 2 * (1 - p) * p * qy + p * p * b[1]];
+};
+
+V.scene((t) => {
+  const say = V.cue('say', 3.86), send = V.cue('send', 6.65), out = V.cue('out', 10.35);
+
+  V.show('#booth', 0.3, { from: 'up' });
+  V.show('#aLab', 0.6, { from: 'pop' });
+  V.show('#goog', 0.5, { from: 'up' });
+  V.show('#gLab', 0.8, { from: 'pop' });
+  V.show('#hop', 0.5, { from: 'drop' });
+
+  // [[say]] Ứng dụng giơ tấm bảng xin phép
+  V.show('#sign', say, { from: 'pop' });
+
+  // [[send]] Hộp + tấm bảng trượt sang Google theo mũi tên cong
+  V.show('#arr', send - 0.3, out + 0.2, { from: 'fade' });
+  V.draw(arr.line, send - 0.3, 0.5);
+  const mv = V.ease.inOut(V.p(send, send + 1.3));
+  const pos = bez(mv, boxStart, boxEnd, arc);
+  M.place('#hop', pos[0], pos[1]);
+  M.place('#sign', pos[0], pos[1] - (P ? 14 : 15));
+  if (mv > 0.02 && mv < 0.98) V.sfx('swish', send, 0.4);
+
+  // [[out]] Ứng dụng mờ đi, hiện "đang chờ"
+  const fade = V.ease.inOut(V.p(out, out + 0.5));
+  V.$('#booth').style.opacity = (1 - 0.6 * fade).toFixed(3);
+  V.$('#aLab').style.opacity = (1 - 0.6 * fade).toFixed(3);
+  M.place('#wait', aBase[0], aBase[1] - (P ? 16 : 20));
+  V.show('#wait', out, { from: 'fade' });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [say, 'think'], [send, 'neutral'], [out, 'happy']],
+    look: [[0, 'left'], [send, 'right']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.06 },
+    { at: say, on: '#booth', zoom: 1.2, dur: 0.8 },
+    { at: send, zoom: 1.0, dur: 0.9 },
+    { at: out, on: '#goog', zoom: 1.15, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

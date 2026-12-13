@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .meterwrap { display: flex; align-items: center; gap: 2vmin; }
+  .side { display: flex; flex-direction: column; align-items: center; gap: 1.4vmin; width: 30vmin; }
+  .side .icon { font-size: 5vmin; }
+  .side.inn .icon { color: var(--acc2); }
+  .side.outt .icon { color: var(--acc); }
+  .side .lbl { font-size: 3vmin; font-weight: 800; letter-spacing: .04em; }
+  .side.inn .lbl { color: var(--acc2); }
+  .side.outt .lbl { color: var(--acc); }
+  .side .desc { font-size: 2.7vmin; color: var(--dim); font-weight: 600; text-align: center; }
+  #meter { width: 54vmin; display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+  .half { padding: 3vmin; display: flex; align-items: center; justify-content: space-between; }
+  .half .ht { font-size: 3vmin; font-weight: 800; }
+  .half .hv { font-family: var(--mono); font-size: 5vmin; font-weight: 800; }
+  .half.inn { background: color-mix(in srgb, var(--acc2) 14%, var(--surface)); }
+  .half.inn .ht, .half.inn .hv { color: var(--acc2); }
+  .half.outt { background: color-mix(in srgb, var(--acc) 14%, var(--surface)); border-top: .3vmin solid var(--line); }
+  .half.outt .ht, .half.outt .hv { color: var(--acc); }
+  #total { display: flex; align-items: baseline; gap: 2vmin; padding: 2.4vmin 4vmin; font-size: 3.4vmin; font-weight: 700; }
+  #total b { font-family: var(--mono); font-size: 5vmin; color: var(--ink); }
+  .fin { font-size: 5vmin; color: var(--mute); }
+  .fin.inn { color: var(--acc2); }
+  .fin.outt { color: var(--acc); }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker">Tính tiền theo token</div>
+    <div class="meterwrap">
+      <div class="side inn" id="sIn">
+        <i data-icon="arrow"></i>
+        <div class="lbl">TOKEN VÀO</div>
+        <div class="desc">câu hỏi + tài liệu<br>bạn gửi lên</div>
+      </div>
+      <div class="card" id="meter">
+        <div class="half inn"><span class="ht">Vào</span><span class="hv" id="vIn">0</span></div>
+        <div class="half outt"><span class="ht">Ra</span><span class="hv" id="vOut">0</span></div>
+      </div>
+      <div class="side outt" id="sOut">
+        <i data-icon="arrow"></i>
+        <div class="lbl">TOKEN RA</div>
+        <div class="desc">chữ model sinh ra<br>để trả lời</div>
+      </div>
+    </div>
+    <div class="card" id="total">Mỗi lần gọi, cả hai đều lên đồng hồ:&nbsp;<b id="tv">0</b>&nbsp;token</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const chia = V.cue('chia', 3.54), vao = V.cue('vao', 4.96), ra = V.cue('ra', 7.64);
+  V.show('.kicker', 0.2, { from: 'fade' });
+  V.show('#meter', 0.5, { from: 'up' });
+  // [[chia]] mặt đồng hồ chia hai nửa (nhấn nửa trên/dưới)
+  if (V.pulse(chia, 0.6) > 0) V.$('#meter').style.transform = `scale(${1 + 0.03 * V.pulse(chia, 0.6)})`;
+  // [[vao]] token vào
+  V.show('#sIn', vao, { from: 'right' });
+  const pin = V.ease.out(V.p(vao, vao + 1.4));
+  V.$('#vIn').textContent = Math.round(1240 * pin).toLocaleString('vi-VN');
+  // [[ra]] token ra
+  V.show('#sOut', ra, { from: 'left' });
+  const pout = V.ease.out(V.p(ra, ra + 1.4));
+  V.$('#vOut').textContent = Math.round(430 * pout).toLocaleString('vi-VN');
+  // tổng cộng dồn
+  V.show('#total', ra + 1.2, { from: 'up' });
+  V.$('#tv').textContent = Math.round(1240 * pin + 430 * pout).toLocaleString('vi-VN');
+});
+</script>
+</body>
+</html>

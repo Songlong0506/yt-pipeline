@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: grid; grid-template-columns: 54vmin 10vmin 40vmin; gap: 3vmin; align-items: center; width: 100%; }
+  #conn { display: flex; flex-direction: column; align-items: center; gap: .6vmin; color: var(--dim); }
+  #conn .icon { width: 7vmin; height: 7vmin; color: var(--acc2); }
+  #conn .lbl { font-size: 2.5vmin; font-weight: 700; white-space: nowrap; }
+  #tbl { padding: 2.4vmin; display: flex; flex-direction: column; gap: 0.8vmin; }
+  #tbl .hdr { display: grid; grid-template-columns: 1fr 1fr; gap: 2vmin; padding: 0 2vmin 1vmin; }
+  #tbl .hdr span { font-size: 2.9vmin; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+  #tbl .hdr .c-ten.on { color: var(--acc); }
+  #tbl .hdr .c-ns.on { color: var(--acc2); }
+  .trow { display: grid; grid-template-columns: 1fr 1fr; gap: 2vmin; padding: 1vmin 2vmin; border-radius: 1.2vmin; font-size: 3.4vmin; }
+  .trow .nm { font-weight: 700; }
+  .trow .ns { font-family: var(--mono); color: var(--dim); }
+  #xtag { display: flex; align-items: center; gap: 1.2vmin; font-size: 3.2vmin; font-weight: 700; color: var(--warn); margin-top: 1vmin; }
+  #xtag .icon { width: 4.2vmin; height: 4.2vmin; }
+  .idxcol { display: flex; flex-direction: column; gap: 2vmin; }
+  .idx { padding: 1.8vmin 2.4vmin; display: flex; flex-direction: column; gap: .6vmin; position: relative; }
+  .idx .it { font-size: 2.8vmin; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+  .idx .mini { font-family: var(--mono); font-size: 2.8vmin; color: var(--dim); }
+  .idx.a { border-color: color-mix(in srgb, var(--acc2) 65%, transparent); }
+  .idx.a .it { color: var(--acc2); }
+  .idx.b { border-color: color-mix(in srgb, var(--acc) 65%, transparent); }
+  .idx.b .it { color: var(--acc); }
+  .idx.c { border-color: color-mix(in srgb, var(--acc3) 65%, transparent); }
+  .idx.c .it { color: var(--acc3); }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Một bảng — nhiều index</div>
+    <div class="layout">
+      <div>
+        <div class="card" id="tbl">
+          <div class="hdr"><span class="c-ten">Tên ↓</span><span class="c-ns">Ngày sinh</span></div>
+        </div>
+        <div id="xtag" style="opacity:0"><i data-icon="x"></i>Hỏi theo ngày sinh: không tra nhanh được</div>
+      </div>
+      <div id="conn" style="opacity:0">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6 5 12l6 6"/></svg>
+        <div class="lbl">con trỏ → dòng</div>
+      </div>
+      <div class="idxcol">
+        <div class="card idx a" id="idx1"><div class="it">Index: ngày sinh</div><div class="mini">1990 · 1993 · 1997 · 2001</div></div>
+        <div class="card idx b" id="idx2"><div class="it">Index: email</div><div class="mini">a@… · h@… · l@… · m@…</div></div>
+        <div class="card idx c" id="idx3"><div class="it">Index: mã KH</div><div class="mini">KH001 · KH002 · KH003</div></div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const NS = ['1997', '2001', '1990', '1993', '1985']; // ngày sinh (năm) — không theo thứ tự
+const rows = ROWS_SORTED.slice(0, 5).map((r, i) => {
+  const el = document.createElement('div');
+  el.className = 'trow';
+  el.innerHTML = `<span class="nm">${r.name}</span><span class="ns">${NS[i]}</span>`;
+  V.$('#tbl').appendChild(el);
+  return el;
+});
+V.scene((t) => {
+  const oneway = V.cue('oneway', 4.57), fail = V.cue('fail', 8.97),
+        sep = V.cue('sep', 10.97), multi = V.cue('multi', 13.57);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#tbl', 0.3, { from: 'up' });
+  V.stagger(rows, 0.5, 0.1, { from: 'right', dist: 3 });
+
+  // xếp theo tên: cột Tên sáng
+  if (t >= oneway) V.$('.c-ten').classList.add('on'); else V.$('.c-ten').classList.remove('on');
+
+  // hỏi theo ngày sinh → cột ngày sinh sáng nhưng lộn xộn, x
+  const scramble = t >= fail && t < sep;
+  if (t >= fail) V.$('.c-ns').classList.add('on'); else V.$('.c-ns').classList.remove('on');
+  rows.forEach((el, i) => {
+    const ns = el.querySelector('.ns');
+    if (scramble) { const w = V.pulse(fail + 0.1 + (i % 3) * 0.12, 0.6); ns.style.color = w > 0.1 ? 'var(--warn)' : 'var(--dim)'; }
+    else ns.style.color = '';
+  });
+  V.show('#xtag', fail + 0.3, sep, { from: 'fade' });
+
+  // index riêng theo ngày sinh (đã sắp xếp), rồi thêm email, mã KH
+  V.show('#conn', sep + 0.2, { from: 'fade' });
+  V.show('#idx1', sep, { from: 'left', dist: 4 });
+  V.show('#idx2', multi, { from: 'left', dist: 4 });
+  V.show('#idx3', multi + 0.25, { from: 'left', dist: 4 });
+});
+</script>
+</body>
+</html>

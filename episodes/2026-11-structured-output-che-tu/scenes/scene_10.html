@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #sch { font-family: var(--mono); font-weight: 600; font-size: 3.6vmin; line-height: 1.5; }
+  #sch b { font-family: var(--head); font-weight: 400; font-size: 4.4vmin; color: var(--acc3); display: block; }
+  #hop { width: 21vmin; }
+  #hat { position: absolute; width: 15vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="paper" id="sch"><b>schema</b>ho_ten: chuỗi<br>ngay_sinh: chuỗi</div>
+  <div class="note a3" id="lg">biên dịch thành luật ngữ pháp</div>
+  <div class="note a1" id="n1">lần đầu: đúc khuôn</div>
+  <div class="note a2" id="n2">lần sau: dùng lại</div>
+  <div class="mascot" id="hop"></div>
+  <svg id="hat" viewBox="0 0 60 30"><path d="M6 25 H54 V20 H50 C50 8 40 3 30 3 C20 3 10 8 10 20 H6 Z" fill="var(--mark)" stroke="var(--stroke)" stroke-width="2.4" stroke-linejoin="round"/></svg>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+T.place('#sch', 28, 30);
+T.place('#lg', 80, 8.6);
+T.place('#n1', 37, 83);
+T.place('#n2', 122, 83);
+T.place('#hop', 80, 68);
+T.place('#hat', 80, 59.4);
+
+// máy đúc khuôn
+const mc = T.machine(svg, 80, 31, 42, 33);
+mc.id = 'mc';
+function gear(x, y, r) {
+  const g = T.classic(T.mk('g', {}, mc.inner));
+  for (let k = 0; k < 8; k++) {
+    const a = k * 45 * Math.PI / 180;
+    T.mk('line', { x1: r * 0.8 * Math.cos(a), y1: r * 0.8 * Math.sin(a), x2: (r + 1.6) * Math.cos(a), y2: (r + 1.6) * Math.sin(a), stroke: T.INK, 'stroke-width': 2, 'stroke-linecap': 'round' }, g);
+  }
+  T.mk('circle', { cx: 0, cy: 0, r, fill: 'var(--surface2)', stroke: T.INK, 'stroke-width': 0.9 }, g);
+  T.mk('circle', { cx: 0, cy: 0, r: r * 0.28, fill: 'var(--acc)', stroke: T.INK, 'stroke-width': 0.6 }, g);
+  return [g, x, y];
+}
+const gears = [gear(-9, 2, 7.5), gear(8.5, 2, 5.5)];
+const inA = T.arrow(svg, 47, 31, 58, 31, { sw: 1.1 });
+const outA = T.arrow(svg, 102, 31, 112, 31, { sw: 1.1 });
+
+// tấm khuôn nhả ra
+const mo = T.mold(svg, 134, 30, 40, 32, { slot: '{ " " : " " }', size: 3.2, slotH: 8, slotY: -8 });
+mo.id = 'mo';
+['"ho_ten": chuỗi', '"ngay_sinh": chuỗi'].forEach((s, i) => T.text(mo.__inner, 0, 2.6 + i * 6.2, s, { size: 2.9, font: 'var(--mono)', weight: 600 }));
+
+// đồng hồ cát: lần đầu
+const hg = T.hourglass(svg, 37, 67, 1.5);
+hg.id = 'hg';
+
+// giá treo khuôn: lần sau
+const sh = T.mk('g', { id: 'sh' }, svg);
+T.line(sh, 106, 58, 138, 58, { sw: 1.4 });
+T.line(sh, 110, 58, 110, 53, { sw: 1.2 });
+T.line(sh, 134, 58, 134, 53, { sw: 1.2 });
+[114, 130].forEach((x) => { T.line(sh, x, 58, x, 62, { sw: 0.8 }); });
+const m1 = T.mold(sh, 114, 70, 14, 16, { slot: null });
+const m2 = T.mold(sh, 130, 70, 14, 16, { slot: null });
+m1.id = 'm1';
+
+V.scene((t) => {
+  const schema = V.cue('schema', 1.61), compile = V.cue('compile', 6.11), first = V.cue('first', 10.06);
+  const later = V.wordAt('sau', first + 3, { after: first });
+
+  V.show('#mc', 0.1, { from: 'pop' });
+  V.show('#hop', 0.3, { from: 'drop', dist: 2 });
+  V.show('#hat', 0.3, { from: 'drop', dist: 2, sfx: false });
+
+  // [[schema]] tờ bản vẽ đưa vào máy
+  const sc = document.getElementById('sch');
+  V.show(sc, schema, compile + 0.85, { from: 'swing', outDur: 0.3 });
+  const mv = V.ease.inOut((t - compile) / 0.85);
+  sc.style.left = ((28 + mv * 44) / T.W * 100) + '%';
+  T.drawArrow(inA, schema + 0.6, 0.35);
+  inA.style.opacity = 1 - V.p(compile + 0.8, compile + 1.1);
+
+  // [[compile]] máy chạy, nhả ra tấm khuôn
+  const run = V.clamp((t - compile) / 0.3) * (1 - V.p(compile + 2.4, compile + 2.8));
+  const rot = (t - compile) * 260 * (t >= compile ? 1 : 0) * (t < compile + 2.8 ? 1 : 1);
+  gears.forEach(([g, x, y], i) => g.setAttribute('transform', `translate(${x} ${y}) rotate(${(i ? -rot * 1.3 : rot).toFixed(1)})`));
+  mc.lamp.setAttribute('fill', run > 0.2 ? 'var(--acc)' : 'var(--acc2)');
+  V.sfx('rise', compile + 0.2, 0.4);
+  const outAt = compile + 1.3;
+  const op = V.ease.outSoft((t - outAt) / 0.7);
+  mo.__inner.setAttribute('transform', `translate(${V.lerp(100, 134, V.clamp(op))} 30)`);
+  V.show('#mo', outAt, { from: 'fade', dur: 0.2 });
+  T.drawArrow(outA, outAt + 0.6, 0.3);
+  V.sfx('ding', outAt + 0.55, 0.5);
+  V.show('#lg', compile + 0.5, { from: 'swing' });
+
+  // [[first]] lần đầu chờ lâu · lần sau dùng lại
+  V.show('#hg', first, { from: 'pop' });
+  V.show('#n1', first + 0.4, { from: 'swing' });
+  const flip = V.ease.inOut(((t - first - 0.6) % 1.4) / 0.5);
+  hg.__inner.setAttribute('transform', `translate(37 67) scale(1.5) rotate(${t >= first + 0.6 ? flip * 180 : 0})`);
+  V.show('#sh', later - 0.15, { from: 'up' });
+  V.show('#n2', later + 0.25, { from: 'swing' });
+
+  V.mascot('#hop', {
+    mood: [[0, 'happy'], [compile, 'think'], [outAt + 0.6, 'aha'], [first, 'think'], [later, 'happy']],
+    arm: [[0, 'pointLeft'], [compile, 'raise'], [first, 'pointLeft'], [later, 'point']],
+    look: [[0, 'left'], [compile, 'up'], [outAt, 'right'], [first, 'left'], [later, 'right']],
+  });
+
+  V.camera([
+    { at: 0, on: [-6, -8], zoom: 1.08 },
+    { at: schema, on: [-22, -10], zoom: 1.14, dur: 0.8 },
+    { at: compile, on: [10, -10], zoom: 1.12, dur: 0.8 },
+    { at: first, on: [-10, 6], zoom: 1.04, dur: 0.8 },
+    { at: later, zoom: 1, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

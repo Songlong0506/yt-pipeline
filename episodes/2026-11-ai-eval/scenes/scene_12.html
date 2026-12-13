@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; align-items: stretch; gap: 4vmin; }
+  .card { display: flex; flex-direction: column; }
+  #agreeC { width: 72vmin; padding: 3.2vmin; gap: 3vmin; justify-content: center; }
+  #agreeC .ct { font-size: 3.2vmin; font-weight: 800; color: var(--dim); }
+  .barrow { display: flex; flex-direction: column; gap: 1.2vmin; }
+  .barrow .bl { font-size: 3.2vmin; font-weight: 700; display: flex; align-items: center; gap: 1.2vmin; }
+  .barrow .bl .icon { font-size: 3.6vmin; }
+  .brack { display: flex; align-items: center; gap: 2vmin; }
+  .track { flex: 1; height: 4.2vmin; background: var(--surface2); border-radius: 1.2vmin; overflow: hidden; }
+  .fill { height: 100%; border-radius: 1.2vmin; width: 0; }
+  .num { font-size: 4.2vmin; font-weight: 900; width: 20vmin; text-align: right; }
+  #b1 .fill { background: var(--acc2); } #b1 .num { color: var(--acc2); }
+  #b2 .fill { background: var(--dim); } #b2 .num { color: var(--dim); font-size: 3.4vmin; }
+  #b1 .bl .icon { color: var(--acc2); } #b2 .bl .icon { color: var(--dim); }
+  #scaleC { flex: 1; padding: 3.2vmin; gap: 2.4vmin; justify-content: center; align-items: center; }
+  #scaleC .st { font-size: 3.2vmin; font-weight: 800; color: var(--acc3); }
+  #stream { display: flex; gap: 1.2vmin; align-items: center; }
+  #stream .q { width: 3.2vmin; height: 4.4vmin; border-radius: .8vmin; background: var(--surface2); }
+  #scaleC .judge { font-size: 7vmin; color: var(--acc3); }
+  #scaleC .big { font-size: 5vmin; font-weight: 900; color: var(--acc2); }
+  #scaleC .time { font-size: 3.4vmin; font-weight: 700; color: var(--dim); display: flex; align-items: center; gap: 1.2vmin; }
+  @media (orientation: portrait) {
+    .layout { flex-direction: column; gap: 2.4vmin; }
+    #agreeC { width: 84vw; }
+    .num { width: 16vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="layout">
+      <div class="card" id="agreeC">
+        <div class="ct">Độ khớp khi chấm</div>
+        <div class="barrow" id="b1">
+          <div class="bl"><i data-icon="cpu"></i>Máy chấm ↔ Người chấm</div>
+          <div class="brack"><div class="track"><div class="fill" id="f1"></div></div><div class="num" id="n1">0%</div></div>
+        </div>
+        <div class="barrow" id="b2">
+          <div class="bl"><i data-icon="user"></i>Người chấm ↔ Người chấm</div>
+          <div class="brack"><div class="track"><div class="fill" id="f2"></div></div><div class="num">thấp hơn</div></div>
+        </div>
+      </div>
+      <div class="card" id="scaleC">
+        <div class="st">Lại chấm rất nhanh</div>
+        <div id="stream"></div>
+        <i data-icon="cpu" class="judge"></i>
+        <div class="big">hàng nghìn ca</div>
+        <div class="time"><i data-icon="clock"></i>chỉ trong vài phút</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.$('#stream').innerHTML = Array.from({ length: 9 }, (_, i) => `<div class="q" id="q${i}"></div>`).join('');
+V.scene((t) => {
+  const agree = V.cue('agree', 2.59), better = V.cue('better', 7.09), scale = V.cue('scale', 9.51);
+  V.show('#b1', agree, { from: 'up', dist: 3 });
+  V.$('#f1').style.width = (85 * V.ease.out(V.p(agree + 0.3, agree + 1.6))) + '%';
+  V.count('#n1', 0, 85, agree + 0.3, 1.3, (v) => Math.round(v) + '%');
+  V.show('#b2', better, { from: 'up', dist: 3 });
+  V.$('#f2').style.width = (62 * V.ease.out(V.p(better + 0.3, better + 1.2))) + '%';
+  V.show('#scaleC', scale - 0.3, { from: 'left', dist: 4 });
+  // dòng câu hỏi chạy nhanh qua giám khảo
+  V.$$('#stream .q').forEach((q, i) => V.show(q, scale + 0.2 + i * 0.08, { from: 'right', dist: 2, dur: 0.3 }));
+  V.show('#scaleC .big', scale + 1.1, { from: 'pop', dur: 0.4 });
+  V.show('#scaleC .time', scale + 1.6, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 3vmin; width: 100%; }
+  #warnbar { display: flex; align-items: center; gap: 1.6vmin; padding: 1.8vmin 3vmin;
+             border: .35vmin solid var(--warn); border-radius: 2vmin; background: color-mix(in srgb, var(--warn) 14%, var(--bg)); }
+  #warnbar .icon { color: var(--warn); font-size: 4.4vmin; }
+  #warnbar .tx { font-size: 4.2vmin; font-weight: 800; color: var(--warn); }
+  .layout { display: grid; grid-template-columns: 64vmin 1fr; gap: 5vmin; align-items: center; width: 100%; }
+  svg#plot { width: 100%; height: 56vmin; overflow: visible; }
+  .axis { stroke: var(--line); stroke-width: 0.4; }
+  .sents { display: flex; flex-direction: column; gap: 2.4vmin; }
+  .sent { font-size: 4vmin; font-weight: 600; padding: 2vmin 2.8vmin; }
+  .sh { background: linear-gradient(transparent 60%, color-mix(in srgb, var(--dim) 45%, transparent) 60%); padding: 0 .1em; }
+  .hot { color: var(--warn); font-weight: 800; }
+  .cold { color: var(--acc3); font-weight: 800; }
+  @media (orientation: portrait) {
+    .layout { grid-template-columns: 1fr; gap: 2.6vmin; }
+    svg#plot { height: 30vh; }
+    .sent { font-size: 4.2vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div id="warnbar"><i data-icon="warning"></i><span class="tx">Gần về số ≠ đúng về nghĩa</span></div>
+      <div class="layout">
+        <svg id="plot" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+          <line class="axis" x1="6" y1="92" x2="94" y2="92"></line>
+          <line class="axis" x1="10" y1="6" x2="10" y2="96"></line>
+        </svg>
+        <div class="sents">
+          <div class="card sent" id="s1">“trời hôm nay <span class="sh">rất</span> <span class="hot">nóng</span>”</div>
+          <div class="card sent" id="s2">“trời hôm nay <span class="sh">rất</span> <span class="cold">lạnh</span>”</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = V.$('#plot');
+const H = { x: 46, y: 46 }, L = { x: 58, y: 52 };
+const ring = mkSVG('ellipse', { cx: (H.x + L.x) / 2, cy: (H.y + L.y) / 2, rx: 13, ry: 10, fill: 'none', stroke: 'var(--dim)', 'stroke-width': 0.7, 'stroke-dasharray': '2 1.4' });
+const dH = mkSVG('circle', { cx: H.x, cy: H.y, r: 3, fill: 'var(--warn)', stroke: 'var(--bg)', 'stroke-width': 0.9 });
+const dL = mkSVG('circle', { cx: L.x, cy: L.y, r: 3, fill: 'var(--acc3)', stroke: 'var(--bg)', 'stroke-width': 0.9 });
+const lH = mkSVG('text', { x: H.x - 3, y: H.y - 4, 'text-anchor': 'end', fill: 'var(--warn)', 'font-size': 4.2, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, sans-serif' }); lH.textContent = 'nóng';
+const lL = mkSVG('text', { x: L.x + 3, y: L.y + 6, 'text-anchor': 'start', fill: 'var(--acc3)', 'font-size': 4.2, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, sans-serif' }); lL.textContent = 'lạnh';
+// mũi tên hai đầu đỏ giữa hai chấm
+const dbl = mkSVG('line', { x1: H.x, y1: H.y, x2: L.x, y2: L.y, stroke: 'var(--warn)', 'stroke-width': 1 });
+const ang = Math.atan2(L.y - H.y, L.x - H.x);
+const ah = (cx, cy, dir) => mkSVG('polygon', { points: `${cx},${cy} ${cx - 3.2 * Math.cos(ang - 0.4) * dir},${cy - 3.2 * Math.sin(ang - 0.4) * dir} ${cx - 3.2 * Math.cos(ang + 0.4) * dir},${cy - 3.2 * Math.sin(ang + 0.4) * dir}`, fill: 'var(--warn)' });
+const headL = ah(L.x, L.y, 1), headH = ah(H.x, H.y, -1);
+const oppo = mkSVG('text', { x: (H.x + L.x) / 2, y: (H.y + L.y) / 2 + 20, 'text-anchor': 'middle', fill: 'var(--warn)', 'font-size': 4, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, sans-serif' }); oppo.textContent = 'nghĩa ngược nhau';
+svg.append(ring, dbl, headL, headH, dH, dL, lH, lL, oppo);
+
+V.scene((t) => {
+  const gms = V.cue('ganmasai', 3.49), tr = V.cue('traied', 5.42), nc = V.cue('ngucanh', 8.88), ng = V.cue('nguoc', 11.0);
+  V.show('#warnbar', gms, { from: 'down' });
+  // hai chấm nóng/lạnh sát nhau + vòng
+  const sH = V.show(dH, tr, { from: 'pop' }); lH.style.opacity = V.clamp((V.t - tr - 0.1) / 0.5);
+  const sL = V.show(dL, tr + 0.3, { from: 'pop' }); lL.style.opacity = V.clamp((V.t - tr - 0.4) / 0.5);
+  V.show(ring, tr + 0.6, { from: 'scale' });
+  // hai câu ví dụ
+  V.show('#s1', nc, { from: 'right', dist: 4 });
+  V.show('#s2', nc + 0.3, { from: 'right', dist: 4 });
+  // mũi tên hai đầu đỏ + nhãn
+  V.draw(dbl, ng, 0.4);
+  const hop = V.clamp((V.t - ng - 0.3) / 0.4);
+  headL.style.opacity = headH.style.opacity = hop;
+  oppo.style.opacity = V.clamp((V.t - ng - 0.4) / 0.5);
+});
+</script>
+</body>
+</html>

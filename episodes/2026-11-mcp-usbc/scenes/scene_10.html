@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #scene10 { position: relative; width: 112vmin; height: 64vmin; }
+  .lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+  .gnode { position: absolute; translate: -50% -50%; width: 10vmin; height: 10vmin; z-index: 2;
+           border-radius: 2.2vmin; display: grid; place-items: center; background: var(--surface);
+           border: .35vmin solid color-mix(in srgb, var(--nc) 70%, transparent); color: var(--nc); font-size: 5.4vmin; }
+  #hub { position: absolute; left: 50%; top: 44%; translate: -50% -50%; white-space: nowrap; z-index: 3;
+         width: 20vmin; height: 20vmin; border-radius: 3vmin; display: grid; place-items: center;
+         background: color-mix(in srgb, var(--acc) 20%, var(--surface2)); border: .5vmin solid var(--acc);
+         font-size: 5.6vmin; font-weight: 900; color: var(--acc); box-shadow: 0 0 6vmin color-mix(in srgb, var(--acc) 24%, transparent); }
+  #anyLbl { position: absolute; left: 50%; top: 10%; translate: -50% -50%; white-space: nowrap; z-index: 3;
+            font-size: 3.4vmin; font-weight: 800; }
+  #anyLbl .acc { color: var(--acc); }
+  #nw { position: absolute; left: 50%; top: 90%; translate: -50% -50%; white-space: nowrap; z-index: 3;
+        display: inline-flex; align-items: center; gap: 1.4vmin; }
+  #nw .pill { font-size: 3.2vmin; font-weight: 700; color: var(--dim); position: relative; }
+  #nw .slash { position: absolute; left: -4%; top: 50%; width: 108%; height: .5vmin; background: var(--warn);
+               transform-origin: left center; }
+  #nw .ok { color: var(--ok); font-weight: 800; font-size: 3.4vmin; display: inline-flex; align-items: center; gap: .8vmin; }
+  @media (orientation: portrait) {
+    #scene10 { width: 82vw; height: 58vh; }
+    .gnode { width: 14vw; height: 14vw; font-size: 7.5vw; }
+    #hub { width: 26vw; height: 26vw; font-size: 7.5vw; }
+    #anyLbl { font-size: 4.2vw; top: 6%; }
+    #nw { top: 88%; flex-direction: column; } #nw .pill { font-size: 3.8vw; } #nw .ok { font-size: 4vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="scene10">
+      <div id="hub">MCP</div>
+      <div id="anyLbl">app <span class="acc">bất kỳ</span> → công cụ <span class="acc">bất kỳ</span></div>
+      <div id="nw">
+        <span class="pill">viết kết nối riêng từng cặp<span class="slash" data-lint-ignore></span></span>
+        <span class="ok"></span>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const host = V.$('#scene10');
+const g = MCP.grid2(host,
+  [{ icon: 'chat' }, { icon: 'cpu' }, { icon: 'sparkle' }],
+  [{ icon: 'db' }, { icon: 'search' }, { icon: 'doc' }],
+  { top: 24, bot: 76 });
+V.$('#nw .ok').innerHTML = V.icon('check') + 'không cần nữa';
+// dây gọn về trụ MCP
+const toHub = (arr) => arr.map((p) => {
+  const ln = MCP.mk('line', { x1: p.x, y1: p.y, x2: 50, y2: 44, stroke: MCP.HUB, 'stroke-width': 0.6, 'stroke-opacity': 0.85 });
+  g.svg.appendChild(ln);
+  return ln;
+});
+const starLines = [...toHub(g.apps), ...toHub(g.tools)];
+// đường sáng: app trên-trái → MCP → công cụ dưới-phải
+const a0 = g.apps[0], t2 = g.tools[2];
+const hip = MCP.mk('path', { id: 'hip', d: `M ${a0.x} ${a0.y} L 50 44 L ${t2.x} ${t2.y}`,
+  stroke: MCP.HUB, 'stroke-width': 1.1, fill: 'none', 'stroke-opacity': 0 });
+g.svg.appendChild(hip);
+const dot = MCP.mk('circle', { r: 1.8, fill: 'var(--acc2)', opacity: 0 });
+g.svg.appendChild(dot);
+
+V.scene((t) => {
+  const clean = V.cue('clean', 1.50), any = V.cue('any', 5.12), nowrite = V.cue('nowrite', 7.85);
+  // ngôi sao sạch: node + dây về trụ
+  V.show('#hub', clean - 0.3, { from: 'pop', dur: 0.5 });
+  V.stagger(g.apps.map((a) => a.el), clean - 0.3, 0.1, { from: 'pop', dur: 0.4 });
+  V.stagger(g.tools.map((p) => p.el), clean - 0.1, 0.1, { from: 'pop', dur: 0.4 });
+  starLines.forEach((ln, i) => V.draw(ln, clean + i * 0.08, 0.5));
+
+  // đường sáng chạy app → MCP → công cụ
+  V.show('#anyLbl', any, { from: 'up' });
+  hip.style.strokeOpacity = V.clamp(V.p(any, any + 0.3)) * (1 - V.p(nowrite + 0.5, nowrite + 1.2));
+  const p = V.ease.inOut(V.p(any + 0.2, any + 2.0));
+  V.along(dot, hip, p);
+  dot.setAttribute('r', (1.8 + 0.6 * V.pulse(any + 0.2 + p * 1.8, 2.0)).toFixed(2));
+
+  // không cần viết tích hợp riêng
+  V.show('#nw', nowrite, { from: 'up' });
+  const s = V.ease.out(V.p(nowrite + 0.3, nowrite + 0.9));
+  V.$('#nw .slash').style.transform = `scaleX(${s})`;
+});
+</script>
+</body>
+</html>

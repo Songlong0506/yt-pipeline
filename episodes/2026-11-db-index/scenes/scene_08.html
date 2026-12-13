@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .stack { display: flex; flex-direction: column; align-items: center; gap: 4vmin; width: 100%; }
+  #prompt { font-size: 4.4vmin; font-weight: 700; text-align: center; }
+  #prompt b { color: var(--acc); }
+  #numline { position: relative; width: 84vmin; height: 20vmin; }
+  .track { position: absolute; left: 0; right: 0; top: 7vmin; height: 5vmin; border-radius: 1.2vmin;
+           background: color-mix(in srgb, var(--acc2) 26%, var(--surface2)); border: .3vmin solid var(--line); }
+  .half { position: absolute; top: 7vmin; height: 5vmin; border-radius: 1.2vmin; }
+  #keep { left: 0; width: 49%; background: color-mix(in srgb, var(--acc) 55%, transparent); opacity: 0; }
+  #drop { left: 50%; width: 50%; background: color-mix(in srgb, var(--warn) 30%, transparent); opacity: 0; }
+  .tick { position: absolute; top: 13vmin; translate: -50% 0; font-size: 3vmin; font-weight: 700; color: var(--dim); }
+  #marker { position: absolute; left: 50%; top: 4vmin; height: 11vmin; width: .6vmin; translate: -50% 0; background: var(--acc); }
+  #mval { position: absolute; left: 50%; top: 0; translate: -50% 0; font-size: 3.6vmin; font-weight: 900; color: var(--acc); }
+  #bubble { font-size: 4.6vmin; font-weight: 800; color: var(--warn); }
+  #remain { font-size: 4vmin; font-weight: 800; color: var(--acc); }
+  @media (orientation: portrait) {
+    #numline { width: 72vw; }
+    #prompt { font-size: 5vmin; }
+    #bubble { font-size: 5.4vmin; }
+    #remain { font-size: 4.6vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Cây B-tree: trò đoán số</div>
+    <div class="stack">
+      <div id="prompt">Mình nghĩ một số từ <b>1 đến 100</b>. Đoán xem?</div>
+      <div id="numline">
+        <div class="track"></div>
+        <div class="half" id="keep"></div>
+        <div class="half" id="drop"></div>
+        <div id="marker"></div>
+        <div id="mval">50</div>
+        <div class="tick" style="left:0">1</div>
+        <div class="tick" style="left:25%">25</div>
+        <div class="tick" style="left:50%">50</div>
+        <div class="tick" style="left:75%">75</div>
+        <div class="tick" style="left:100%">100</div>
+      </div>
+      <div id="bubble" style="opacity:0">Đoán 50 → “nhỏ hơn”</div>
+      <div id="remain" style="opacity:0">✂ còn một nửa: 1 đến 49</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const guess = V.cue('guess', 3.47), fifty = V.cue('fifty', 7.13), cut = V.cue('cut', 9.70);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#prompt', 0.3, { from: 'up' });
+  V.show('#numline', guess, { from: 'up' });
+
+  // đoán 50 → "nhỏ hơn"
+  V.show('#marker', fifty, { from: 'fade' });
+  V.show('#mval', fifty, { from: 'down', dist: 2 });
+  V.show('#bubble', fifty + 0.2, { from: 'pop' });
+
+  // bỏ nửa trên: 50-100 mờ xẹp, 1-49 sáng
+  const c = V.clamp((t - cut) / 0.5);
+  V.$('#drop').style.opacity = c;
+  V.$('#drop').style.scale = `1 ${1 - 0.55 * c}`;
+  V.$('#keep').style.opacity = c;
+  V.show('#remain', cut + 0.2, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

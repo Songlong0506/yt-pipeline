@@ -1,0 +1,165 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .stp { position: absolute; font-size: 3.2vmin; font-weight: 800; color: var(--dim); white-space: nowrap; }
+  .stp.on { color: var(--ink); }
+  .bub .ch { display: inline-block; margin: .8vmin .5vmin 0; padding: .3vmin 1.2vmin; border-radius: .8vmin; font-size: 3.2vmin;
+             border: .25vmin solid var(--stroke); background: color-mix(in srgb, var(--acc3) 16%, var(--surface)); }
+  .bub .ch.pick { background: color-mix(in srgb, var(--acc2) 30%, var(--surface)); }
+  #tHS { font-size: 5.4vmin; }
+  #b1, #b2 { font-size: 4.2vmin; }
+  #b1 .ch, #b2 .ch { font-size: 3.6vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="tag sm" id="tB">Trình duyệt</div>
+  <div class="tag sm" id="tS">Máy chủ</div>
+  <div class="stp" id="l0">chào</div>
+  <div class="stp" id="l1">chứng chỉ</div>
+  <div class="stp" id="l2">kiểm tra</div>
+  <div class="stp" id="l3">chốt chìa</div>
+  <div class="stp" id="l4">xác nhận</div>
+  <div class="tag acc lg" id="tHS">bắt tay TLS</div>
+  <div class="bub" id="b1" style="text-align:center">Chào! Tôi dùng được:<br><span class="ch">kiểu 1</span><span class="ch">kiểu 2</span><span class="ch">kiểu 3</span></div>
+  <div class="bub" id="b2" style="text-align:center">Chọn kiểu này<br><span class="ch pick">kiểu 2</span> + chứng chỉ</div>
+  <svg id="ov"></svg>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = S.art();
+const ov = S.layer('ov');
+const st = S.stage(svg, ov, { spy: false });
+// thanh tiến trình 5 nấc
+const NX = [24, 52, 80, 108, 136], NY = 11;
+const bar = S.mk('g', { id: 'bar' }, svg);
+S.mk('line', { x1: NX[0], y1: NY, x2: NX[4], y2: NY, stroke: S.tint('var(--ink)', 18, 'var(--bg)'), 'stroke-width': 2.4, 'stroke-linecap': 'round' }, bar);
+const fill = S.mk('line', { x1: NX[0], y1: NY, x2: NX[0], y2: NY, stroke: 'var(--acc2)', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, bar);
+const nodes = NX.map((x, i) => {
+  const c = S.mk('circle', { cx: x, cy: NY, r: 3.3, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.6 }, bar);
+  const tx = S.mk('text', { x, y: NY + 1.1, 'text-anchor': 'middle', 'font-size': 3.1, 'font-weight': 800, fill: 'var(--ink)' }, bar);
+  tx.textContent = i + 1;
+  return c;
+});
+// hai bàn tay bắt nhau
+const hands = S.mk('g', { id: 'hands' }, svg);
+const handL = S.free(S.mk('g', {}, hands)), handR = S.free(S.mk('g', {}, hands));
+const mitt = (g, s) => {
+  S.mk('rect', { x: s < 0 ? -17 : 6, y: -3.4, width: 11, height: 6.8, rx: 1.4, fill: s < 0 ? 'var(--acc3)' : 'var(--acc)', stroke: S.INK, 'stroke-width': 0.6 }, g);
+  S.mk('path', { d: s < 0 ? 'M-6.5 -4.2 q5.5 -1.6 7.6 1.6 q1 2.6 -1.1 4.8 h-6.5 Z' : 'M6.5 -4.2 q-5.5 -1.6 -7.6 1.6 q-1 2.6 1.1 4.8 h6.5 Z', fill: '#f4c99c', stroke: S.INK, 'stroke-width': 0.6 }, g);
+};
+mitt(handL, -1); mitt(handR, 1);
+const hands2 = hands.cloneNode(true); hands2.id = 'hands2'; svg.appendChild(hands2);
+hands2.children[0].setAttribute('transform', 'translate(78.3 44) scale(1.5)'); hands2.children[1].setAttribute('transform', 'translate(81.7 44) scale(1.5)');
+// chứng chỉ nhỏ bay từ máy chủ
+const certM = S.free(S.mk('g', {}, ov));
+S.cert(certM, 0, 0, 16, 11);
+S.seal(certM, 4.4, 2.2, 2.4);
+S.wrap(certM, 'cert');
+// kính lúp của Hộp + dấu check
+const lens = S.mk('g', { id: 'lens' }, ov);
+S.mk('line', { x1: 63, y1: 61, x2: 58, y2: 66, stroke: S.INK, 'stroke-width': 1.4, 'stroke-linecap': 'round' }, lens);
+S.mk('circle', { cx: 66, cy: 58, r: 4.6, fill: 'rgba(200,235,255,.35)', stroke: S.INK, 'stroke-width': 1 }, lens);
+const ok = S.check(ov, 80, 44, 3.6); S.wrap(ok, 'ok');
+// ngôi sao → chìa ở hai đầu
+const sL = S.star(svg, 20, 36, 3.6); S.wrap(sL, 'sL');
+const sR = S.star(svg, 142, 24, 3.6); S.wrap(sR, 'sR');
+const kL = S.key(svg, 13, 36, 12, 'var(--acc2)'); S.wrap(kL, 'kL');
+const kR = S.key(svg, 135, 24, 12, 'var(--acc2)'); S.wrap(kR, 'kR');
+// hai phong bì xác nhận
+const env = (id) => {
+  const g = S.free(S.mk('g', {}, ov));
+  S.mk('rect', { x: -5, y: -3.4, width: 10, height: 6.8, rx: 0.6, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.5 }, g);
+  S.mk('path', { d: 'M-5 -3.4 L0 0.6 L5 -3.4', fill: 'none', stroke: S.INK, 'stroke-width': 0.5 }, g);
+  S.mk('circle', { cx: 0, cy: 0.8, r: 1.5, fill: 'var(--acc2)', stroke: S.INK, 'stroke-width': 0.35 }, g);
+  S.wrap(g, id);
+  return g;
+};
+const e1 = env('e1'), e2 = env('e2');
+
+NX.forEach((x, i) => S.place('#l' + i, x, NY + 7));
+S.place('#tHS', 80, 33);
+S.place('#b1', 52, 38);
+S.place('#b2', 108, 38);
+
+V.scene((t) => {
+  const hs = V.cue('hs', 1.65), hello = V.cue('hello', 4.99), reply = V.cue('reply', 7.61), check = V.cue('check', 10.42), keys = V.cue('keys', 11.9), fin = V.cue('fin', 14.5);
+  const steps = [hello, reply, check, keys, fin];
+
+  V.show('#hop', 0.1, { from: 'drop' });
+  V.show('#lap', 0.2, { from: 'up' });
+  V.show('#srv', 0.2, { from: 'up' });
+  V.show('#road', 0.1, { from: 'fade' });
+  V.show('#tB', 0.4, { from: 'swing' });
+  V.show('#tS', 0.5, { from: 'swing' });
+  S.blink(st.srv, t);
+
+  // [[hs]] hai bàn tay chạm nhau + thanh tiến trình
+  V.show('#hands', hs - 0.1, hello - 0.3, { from: 'fade' });
+  const meet = V.ease.outBack(V.p(hs, hs + 0.6));
+  handL.setAttribute('transform', `translate(${V.lerp(46, 78.3, meet).toFixed(2)} 50) scale(1.5)`);
+  handR.setAttribute('transform', `translate(${V.lerp(114, 81.7, meet).toFixed(2)} 50) scale(1.5)`);
+  if (V.p(hs + 0.5, hs + 0.55) > 0) V.sfx('click', hs + 0.55, 0.5);
+  V.show('#tHS', hs + 0.4, hello - 0.3, { from: 'pop' });
+  V.show('#bar', hs + 0.6, { from: 'down' });
+  NX.forEach((_, i) => V.show('#l' + i, hs + 0.8 + i * 0.1, { from: 'fade' }));
+  // tiến độ: mỗi nấc sáng lên đúng lúc
+  let reached = -1;
+  steps.forEach((s, i) => { if (t >= s) reached = i; });
+  const seg = reached < 0 ? 0 : reached;
+  const prog = reached < 0 ? 0 : V.lerp(NX[Math.max(0, seg - 1)], NX[seg], V.ease.out(V.p(steps[seg], steps[seg] + 0.5)));
+  fill.setAttribute('x2', (reached < 0 ? NX[0] : prog).toFixed(2));
+  nodes.forEach((c, i) => {
+    const on = t >= steps[i] + 0.3;
+    c.setAttribute('fill', on ? S.tint('var(--acc2)', 60, S.PAPER) : S.PAPER);
+    V.$('#l' + i).classList.toggle('on', on);
+  });
+  steps.forEach((s) => V.sfx('tick', s + 0.3, 0.4));
+
+  // [[hello]] bong bóng của trình duyệt
+  V.show('#b1', hello, reply + 1.4, { from: 'pop' });
+  // [[reply]] máy chủ đáp + chứng chỉ
+  V.show('#b2', reply, check - 0.2, { from: 'pop' });
+  const cp = V.ease.inOut(V.p(reply + 0.8, check - 0.1));
+  certM.setAttribute('transform', `translate(${V.lerp(132, 80, cp).toFixed(2)} ${V.lerp(54, 56, cp).toFixed(2)})`);
+  V.show('#cert', reply + 0.6, keys + 0.6, { from: 'pop' });
+  // [[check]] kính lúp soi, dấu check
+  V.show('#lens', check, keys + 0.4, { from: 'left', dist: 6 });
+  V.show('#ok', check + 0.7, keys + 0.6, { from: 'pop', sfx: 'ding' });
+  // [[keys]] ngôi sao ở hai đầu → hai chìa
+  V.show('#sL', keys, keys + 1.2, { from: 'pop' });
+  V.show('#sR', keys + 0.1, keys + 1.2, { from: 'pop' });
+  V.show('#kL', keys + 1.3, { from: 'pop' });
+  V.show('#kR', keys + 1.4, { from: 'pop', sfx: false });
+  // [[fin]] hai phong bì xác nhận đi ngược chiều
+  const ep = V.ease.inOut(V.p(fin + 0.2, fin + 1.8));
+  e1.setAttribute('transform', `translate(${V.lerp(44, 124, ep).toFixed(2)} 66)`);
+  e2.setAttribute('transform', `translate(${V.lerp(124, 44, ep).toFixed(2)} 58)`);
+  V.show('#e1', fin, { from: 'pop' });
+  V.show('#e2', fin + 0.1, { from: 'pop', sfx: false });
+  V.show('#hands2', fin + 2.0, { from: 'pop' });
+  V.sfx('ding', fin + 2.0, 0.5);
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [hs + 0.5, 'happy'], [check, 'think'], [check + 0.8, 'happy'], [fin + 2.0, 'aha']],
+    look: [[0, 'right'], [hs, 'up'], [hello, 'right']],
+    arm: [[0, 'down'], [hs, 'wave'], [hello - 0.3, 'point'], [reply, 'down'], [check, 'point'], [keys, 'down']],
+    talk: [hello, reply],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: hs, on: S.vm(80, 40), zoom: 1.15, strength: 0.6 },
+    { at: hello, zoom: 1, dur: 0.8 },
+    { at: check, on: S.vm(74, 54), zoom: 1.25, dur: 0.8 },
+    { at: keys + 0.8, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

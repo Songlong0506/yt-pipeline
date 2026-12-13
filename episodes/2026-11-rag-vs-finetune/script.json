@@ -1,0 +1,154 @@
+{
+  "slug": "2026-11-rag-vs-finetune",
+  "status": "rendered",
+  "theme": "paper",
+  "title": "RAG hay fine-tune: khi nào dùng cái nào?",
+  "title_alternatives": [
+    "Muốn AI dùng dữ liệu riêng: RAG hay train lại?",
+    "RAG hay fine-tune? Một câu hỏi là biết chọn cái nào"
+  ],
+  "description": "Muốn AI dùng dữ liệu riêng của bạn thì nên RAG hay fine-tune? Đây là cây quyết định đơn giản: RAG khi cần đổi KIẾN THỨC (dữ kiện hay đổi, cần trích nguồn), fine-tune khi cần đổi HÀNH VI (giọng, định dạng) — và vì sao thực tế thường dùng cả hai.",
+  "tags": [
+    "RAG",
+    "fine-tuning",
+    "fine-tune",
+    "AI",
+    "LLM",
+    "Retrieval-Augmented Generation",
+    "LoRA",
+    "lập trình AI",
+    "dữ liệu riêng"
+  ],
+  "audience_question": "Muốn AI dùng dữ liệu riêng của mình thì nên RAG hay huấn luyện lại?",
+  "thumbnail": {
+    "title": "RAG?",
+    "highlight": "hay fine-tune",
+    "kicker": "Chọn đúng cái nào",
+    "icon": "target"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "1 câu",
+      "highlight": "là biết chọn",
+      "kicker": "RAG hay fine-tune",
+      "icon": "layers"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Winder.AI — RAG vs Fine-Tuning: A 2026 Decision Framework",
+      "url": "https://winder.ai/rag-vs-fine-tuning-2026-decision-framework/"
+    },
+    {
+      "title": "MetaCTO — RAG vs Fine-Tuning vs Other LLM Techniques: Choosing the Right Approach",
+      "url": "https://www.metacto.com/blogs/rag-vs-fine-tuning-vs-other-llm-techniques-choosing-the-right-approach"
+    },
+    {
+      "title": "Ovadia et al. (2024) — Fine-Tuning or Retrieval? Comparing Knowledge Injection in LLMs",
+      "url": "https://arxiv.org/abs/2312.05934"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn có một đống tài liệu riêng: sổ tay nội bộ, dữ liệu sản phẩm, quy định công ty. Bạn muốn AI trả lời dựa trên chúng. Câu hỏi đầu tiên ai cũng vấp: [[rag]]dùng RAG, [[ft]]hay huấn luyện lại model, gọi là fine-tune? [[waste]]Chọn nhầm là đổ cả tiền lẫn công vào một hướng sai.",
+      "visual": "Giữa khung: một chồng tài liệu có nhãn 'Dữ liệu riêng của bạn'. Ở cue rag: nhánh trái mọc ra thẻ 'RAG'. Ở cue ft: nhánh phải mọc ra thẻ 'Fine-tune'. Bố cục gợi ngã ba đường. Ở cue waste: một đồng xu và một đồng hồ rơi vào thùng rác mờ phía dưới."
+    },
+    {
+      "id": "02",
+      "chapter": "Vấn đề",
+      "narration": "Sai lầm hay gặp nhất là thế này. Thấy AI trả lời sai về tài liệu của mình, nhiều người [[jump]]lập tức nghĩ đến fine-tune, nhồi hết tài liệu vào để 'dạy' lại model. Nghe thì hợp lý, nhưng thường sai hướng. [[money]]Bạn tốn tiền và thời gian train. Tài liệu vừa cập nhật thì câu trả lời đã [[old]]cũ ngay. Và khi ai đó hỏi 'câu này lấy ở đâu ra', [[cite]]model chẳng chỉ được nguồn nào.",
+      "visual": "Người dùng kéo một chồng tài liệu nhồi vào khối 'Model' đang quay tròn (train). Ở cue money: thẻ đỏ 'tốn tiền + thời gian'. Ở cue old: tài liệu mới dán nhãn 'đã cập nhật' nhưng model vẫn hiện số cũ, icon clock. Ở cue cite: bong bóng câu trả lời có dấu hỏi 'nguồn?' với icon x đỏ."
+    },
+    {
+      "id": "03",
+      "chapter": "Một câu hỏi quyết định",
+      "narration": "Thực ra cả video này gói gọn trong một câu hỏi. Trước khi chọn công cụ, hãy tự hỏi: [[what]]'Lỗi của mình thuộc loại nào?' Có hai loại rất khác nhau. Một là sai ở [[know]]KIẾN THỨC, tức dữ kiện, con số, nội dung trong tài liệu. Hai là sai ở [[behave]]HÀNH VI, tức giọng điệu, cách trình bày, định dạng câu trả lời. Phân biệt được hai cái này là bạn gần như đã chọn đúng.",
+      "visual": "Câu hỏi to ở giữa: 'Lỗi của bạn thuộc loại nào?'. Tách thành hai cột. Ở cue know: cột trái 'KIẾN THỨC' (icon book, màu acc2) kèm ví dụ nhỏ 'dữ kiện, con số'. Ở cue behave: cột phải 'HÀNH VI' (icon sparkle, màu acc3) kèm 'giọng, định dạng'."
+    },
+    {
+      "id": "04",
+      "chapter": "Nhánh 1 — đổi kiến thức",
+      "narration": "Bắt đầu nhánh một: bạn cần đổi KIẾN THỨC. Dấu hiệu rất rõ. Model [[wrong]]trả lời sai hoặc thiếu dữ kiện trong tài liệu của bạn. Hoặc dữ kiện đó [[change]]thay đổi liên tục: bảng giá, chính sách, tồn kho. Hoặc bạn [[source]]cần câu trả lời chỉ rõ trích từ trang nào, tài liệu nào. Gặp bất kỳ dấu hiệu nào, câu trả lời là [[rag]]RAG: cho model tra tài liệu ngay lúc trả lời, thay vì bắt nó học thuộc.",
+      "visual": "Đi theo nhánh trái của cây. Ba ô điều kiện sáng lần lượt: 'sai/thiếu dữ kiện' (wrong, icon x), 'dữ kiện hay đổi' (change, icon clock), 'cần trích nguồn' (source, icon doc). Ba mũi tên gộp lại chỉ vào thẻ lớn 'RAG' màu acc2, kèm dòng nhỏ 'tra tài liệu lúc trả lời'."
+    },
+    {
+      "id": "05",
+      "narration": "Một ví dụ gần gũi. Công ty bạn làm chatbot trả lời quy định nội bộ: nghỉ phép, công tác phí, bảo hiểm. [[month]]Mấy quy định này tháng nào cũng có thể sửa. Nếu fine-tune, [[retrain]]mỗi lần sửa lại phải train lại, vừa chậm vừa tốn. Với RAG, [[edit]]bạn chỉ cập nhật file quy định, và câu trả lời kèm luôn 'trích điều mấy, trang mấy'. Rõ ràng đây là bài toán kiến thức.",
+      "visual": "Khung chat hỏi 'Nghỉ phép năm được mấy ngày?'. Ở cue month: tờ quy định có con dấu 'cập nhật hằng tháng'. Ở cue retrain: nhánh fine-tune hiện vòng xoay 'train lại' chậm chạp, màu dim. Ở cue edit: nhánh RAG chỉ cần sửa một dòng trong file, câu trả lời hiện kèm chip '§4.2, trang 7'."
+    },
+    {
+      "id": "06",
+      "narration": "Vì sao đừng fine-tune để nhồi dữ kiện? Một nghiên cứu năm 2024 so thẳng hai cách nạp kiến thức mới cho model. Kết quả: [[rag_win]]RAG ăn đứt fine-tune, cả với kiến thức cũ lẫn kiến thức hoàn toàn mới. Lý do: fine-tune giỏi dạy model cách nói, chứ không giỏi nhét dữ kiện mới vào đầu nó. Model fine-tune xong vẫn [[bluff]]bịa rất tự tin về thứ nó chưa học, chỉ khác là giờ nó bịa đúng giọng của bạn. Nghe còn nguy hiểm hơn.",
+      "visual": "Biểu đồ hai cột: 'RAG' cao (acc2), 'Fine-tune' thấp (dim), nhãn 'nạp kiến thức mới' — hiện ở cue rag_win, kèm nguồn nhỏ 'Ovadia et al. 2024'. Ở cue bluff: khung chat, model trả lời rất mượt nhưng con dấu đỏ 'SAI' đóng xuống đè lên câu trả lời."
+    },
+    {
+      "id": "07",
+      "chapter": "Nhánh 2 — đổi hành vi",
+      "narration": "Sang nhánh hai: bạn cần đổi HÀNH VI. Đặc điểm là dữ kiện [[right]]model trả lời đã đúng rồi, chỉ cách trình bày chưa ổn. Ví dụ nó [[tone]]trả lời đúng nhưng giọng lộn xộn, lúc trang trọng lúc suồng sã. Hoặc bạn cần đầu ra [[format]]theo đúng một khuôn cố định để hệ thống khác đọc được. Mấy việc này nhắc trong prompt mãi vẫn trượt. Lúc đó fine-tune [[ft]]mới đáng: nó khóa hành vi vào bên trong model.",
+      "visual": "Đi theo nhánh phải của cây. Ô 'dữ kiện đã đúng' có check xanh. Ở cue tone: thẻ 'giọng lúc trang trọng, lúc suồng sã' nhấp nhô. Ở cue format: một khối JSON méo mó tự nắn thẳng lại ngay ngắn. Mũi tên gộp vào thẻ lớn 'Fine-tune' màu acc3, kèm hình ổ khóa."
+    },
+    {
+      "id": "08",
+      "narration": "Ví dụ cho nhánh này. Bạn muốn bot luôn trả lời theo đúng một mẫu: [[sum]]một dòng tóm tắt, rồi [[steps]]ba gạch đầu dòng, cuối cùng [[json]]một khối JSON để phần mềm khác đọc. Nhắc trong prompt thì lúc được lúc không. [[lock]]Fine-tune vài trăm ví dụ mẫu là model giữ đúng khuôn mọi lần. Để ý: ở đây ta không dạy nó dữ kiện mới, chỉ dạy nó cách trình bày.",
+      "visual": "Bên trái: ba câu trả lời lộn xộn, mỗi câu một kiểu (prompt nhắc mãi). Ở cue sum/steps/json: khuôn mẫu chuẩn dựng dần — dòng tóm tắt, 3 bullet, khối JSON. Ở cue lock: ổ khóa đóng lại, cả ba câu trả lời sau đó đều đúng khuôn. Nhấn 'cùng dữ kiện, khác cách trình bày'."
+    },
+    {
+      "id": "09",
+      "chapter": "Bảng so sánh",
+      "narration": "Giờ xếp hai cái cạnh nhau cho dễ nhớ. [[update]]Muốn cập nhật: RAG chỉ cần sửa lại tài liệu là xong; fine-tune phải train lại model từ đầu. [[src]]Trích nguồn: RAG chỉ thẳng được đoạn làm căn cứ; fine-tune thì chịu. [[cost]]Chi phí: RAG rẻ và nhanh lúc dựng; fine-tune tốn nhất ở khâu chuẩn bị dữ liệu, làm sạch và gắn nhãn vài trăm ví dụ có khi mất cả tuần.",
+      "visual": "Bảng ba hàng, hai cột (RAG màu acc2 | Fine-tune màu acc3). Hàng hiện theo cue: 'Cập nhật' → RAG 'sửa tài liệu' ✓ / FT 'train lại'. 'Trích nguồn' → RAG ✓ / FT ✗. 'Chi phí' → RAG 'rẻ, nhanh lúc dựng' / FT 'tốn chuẩn bị dữ liệu'. Mỗi ô một dòng ngắn, không quá 6 chữ."
+    },
+    {
+      "id": "10",
+      "chapter": "Kinh nghiệm thực tế",
+      "author_insight": true,
+      "narration": "Một mẹo rút ra từ kinh nghiệm chung của giới làm AI. Gần như luôn nên [[first]]thử RAG trước. Nó rẻ hơn, dựng nhanh hơn, và quan trọng là cho bạn thấy ngay vấn đề thật nằm ở đâu. Rất nhiều lúc, chỉ cần truy xuất tài liệu tốt hơn một chút là xong, chẳng cần fine-tune. [[only]]Chỉ nên fine-tune khi lỗi còn lại đúng là hành vi: giọng, định dạng. Còn [[notknow]]lấy fine-tune để chữa cái thiếu kiến thức thì gần như chắc chắn tốn tiền mà vẫn hỏng.",
+      "visual": "Danh sách ba dòng hiện lần lượt: ✓ 'Thử RAG trước — rẻ, nhanh' (first), ✓ 'Fine-tune khi lỗi là hành vi' (only), ✗ 'Fine-tune để nhồi dữ kiện' (notknow, mờ và gạch ngang). Nền dịu, cảm giác một lời khuyên đúc kết."
+    },
+    {
+      "id": "11",
+      "chapter": "Vì sao thường dùng cả hai",
+      "narration": "Vậy chọn một trong hai là xong? Thực tế, nhiều hệ thống dùng [[both]]cả hai cùng lúc. Vì sao? Vì bạn thường muốn hai thứ một lúc. Vừa muốn [[fresh]]dữ kiện luôn mới nhất, đó là việc của RAG. Vừa muốn [[lock]]giọng và định dạng nhất quán trong mọi câu trả lời, đó là việc của fine-tune. Ghép lại, người ta gọi là hệ lai, hay hybrid.",
+      "visual": "Sơ đồ hai tầng. Ở cue fresh: tầng dưới 'KIẾN THỨC · RAG' (acc2) có mũi tên tài liệu chảy vào. Ở cue lock: tầng trên 'HÀNH VI · Fine-tune' (acc3) hình ổ khóa. Ở cue both (đặt đầu): hai tầng ghép lại thành một khối 'Hệ lai', dữ liệu chảy xuyên qua cả hai tầng rồi ra câu trả lời."
+    },
+    {
+      "id": "12",
+      "narration": "Cách làm thường thấy đi theo đúng thứ tự. [[s1]]Một: dựng RAG trước, cho chạy được và đúng dữ kiện đã. [[s2]]Hai: xem còn lỗi gì sót lại, thường là lệch định dạng hoặc giọng chưa chuẩn. [[s3]]Ba: lúc đó mới fine-tune một model nhỏ để vá đúng mấy lỗi hành vi đó, rồi cho nó chạy ngay bên trong pipeline RAG. Dữ kiện tươi từ RAG, hành vi chuẩn từ fine-tune.",
+      "visual": "Ba bước nối bằng mũi tên hiện lần lượt: '1. RAG chạy trước' → '2. Soi lỗi còn lại' (kính lúp) → '3. Fine-tune model nhỏ vá lỗi hành vi'. Ở bước 3, một khối nhỏ 'model fine-tune' được lồng vào bên trong sơ đồ RAG để thấy nó nằm trong cùng một pipeline."
+    },
+    {
+      "id": "13",
+      "chapter": "Tóm tắt",
+      "narration": "Gói lại trong một câu cho bạn dễ nhớ. Cần đổi [[k]]KIẾN THỨC thì chọn RAG. Cần đổi [[b]]HÀNH VI thì chọn fine-tune. Cần cả hai thì [[two]]dùng cả hai. Thế là xong cây quyết định. Còn bạn, đang định cho AI đọc dữ liệu riêng để làm việc gì? [[cta]]Kể mình nghe ở phần bình luận nhé, mình sẽ gợi ý nên đi hướng nào.",
+      "visual": "Cây quyết định rút gọn hiện lại từng dòng: 'Kiến thức → RAG' (k, acc2), 'Hành vi → Fine-tune' (b, acc3), 'Cả hai → Hệ lai' (two, acc). Cuối cùng nút 'Để lại bình luận' trượt lên ở cue cta."
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Khi nào nên dùng RAG cho dữ liệu riêng?",
+      "hook": "Khi nào dùng *RAG*?",
+      "hook_kicker": "Dữ liệu riêng của bạn",
+      "hook_narration": "Khi nào nên chọn RAG cho dữ liệu riêng của bạn?",
+      "scenes": [
+        "04",
+        "05"
+      ],
+      "description": "RAG dành cho bài toán KIẾN THỨC: dữ kiện hay đổi, cần trích nguồn. Ví dụ chatbot quy định nội bộ."
+    },
+    {
+      "id": "b",
+      "title": "Khi nào nên fine-tune thay vì RAG?",
+      "hook": "Khi nào dùng *fine-tune*?",
+      "hook_kicker": "Đổi hành vi, không đổi dữ kiện",
+      "hook_narration": "Khi nào thì fine-tune mới là lựa chọn đúng?",
+      "scenes": [
+        "07",
+        "08"
+      ],
+      "description": "Fine-tune dành cho bài toán HÀNH VI: giọng điệu, định dạng cố định. Dữ kiện đã đúng, chỉ cách trình bày chưa ổn."
+    }
+  ]
+}

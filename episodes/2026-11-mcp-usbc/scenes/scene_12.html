@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #scene12 { display: flex; align-items: stretch; justify-content: center; gap: 4vmin; }
+  .col { width: 52vmin; display: flex; flex-direction: column; gap: 2vmin; }
+  .col .ch { font-size: 3.8vmin; font-weight: 800; text-align: center; }
+  #lc .ch { color: var(--dim); } #rc .ch { color: var(--acc2); }
+  .card { padding: 2.8vmin 3vmin; }
+  .rowline { display: flex; align-items: center; gap: 2vmin; }
+  .rowline .icon { font-size: 6vmin; flex: none; }
+  .rowline .tx { font-size: 3.2vmin; font-weight: 600; line-height: 1.4; }
+  #lc .icon { color: var(--dim); }
+  .tag { align-self: center; font-weight: 800; }
+  #lc .tag { color: var(--dim); }
+  .cat { background: var(--surface2); border-radius: 1.6vmin; padding: 2vmin; border: .3vmin solid color-mix(in srgb, var(--acc2) 55%, transparent); }
+  .cat .h { font-size: 3vmin; font-weight: 800; color: var(--acc2); margin-bottom: 1vmin; }
+  .cat .it { font-size: 3vmin; font-weight: 600; line-height: 1.7; }
+  .cat .it b { color: var(--acc2); }
+  #disc { display: flex; align-items: center; gap: 1.6vmin; justify-content: center; }
+  #disc .icon { font-size: 5.6vmin; color: var(--acc3); }
+  #disc .ok { color: var(--ok); font-weight: 800; font-size: 3.4vmin; display: inline-flex; align-items: center; gap: .8vmin; }
+  @media (orientation: portrait) {
+    #scene12 { flex-direction: column; gap: 2vh; }
+    .col { width: 76vw; gap: 1.2vh; }
+    .col .ch { font-size: 4.6vw; }
+    .rowline .icon { font-size: 9vw; } .rowline .tx { font-size: 3.6vw; }
+    .cat .h, .cat .it { font-size: 3.6vw; } #disc .ok { font-size: 4vw; } #disc .icon { font-size: 8vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="scene12">
+      <div class="col" id="lc">
+        <div class="ch">API thường</div>
+        <div class="card">
+          <div class="rowline"><i class="icon" data-icon="book"></i><div class="tx">Lập trình viên đọc tài liệu dày, rồi gọi đúng cách</div></div>
+        </div>
+        <div class="pill tag">gọi thủ công</div>
+      </div>
+      <div class="col" id="rc">
+        <div class="ch">MCP Server</div>
+        <div class="card cat" id="cat">
+          <div class="h">Danh mục — tự mô tả</div>
+          <div class="it"><b>tool:</b> tra cứu, gửi mail<br><b>resource:</b> tệp, bản ghi<br><b>prompt:</b> mẫu dựng sẵn</div>
+        </div>
+        <div id="disc"><i class="icon" data-icon="cpu"></i><span class="ok"></span></div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.$('#disc .ok').innerHTML = V.icon('check') + 'AI tự khám phá';
+V.scene((t) => {
+  const api = V.cue('api', 3.80), selfdesc = V.cue('selfdesc', 7.44), discover = V.cue('discover', 9.93);
+  V.show('#lc .ch', api - 0.2, { from: 'fade' });
+  V.show('#lc .card', api, { from: 'up' });
+  V.show('#lc .tag', api + 0.8, { from: 'pop' });
+  V.show('#rc .ch', selfdesc - 0.2, { from: 'fade' });
+  V.show('#cat', selfdesc, { from: 'up' });
+  V.show('#disc', discover, { from: 'up' });
+});
+</script>
+</body>
+</html>

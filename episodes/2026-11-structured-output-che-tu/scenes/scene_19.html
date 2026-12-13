@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .tip { font-family: var(--head); font-size: 4.3vmin; white-space: nowrap; text-align: center; line-height: 1.12; }
+  .badge { font-family: var(--head); font-size: 6.4vmin; color: var(--spot-ink); width: 9vmin; height: 9vmin; border-radius: 50%; background: var(--acc);
+           border: .4vmin solid var(--stroke); display: flex; align-items: center; justify-content: center; }
+  #nl { font-family: var(--mono); font-weight: 700; font-size: 4vmin; }
+  #hs { font-size: 3.5vmin; text-align: center; }
+  #jb { font-family: var(--mono); font-weight: 700; font-size: 3.4vmin; }
+  #hop { width: 17vmin; }
+  #msg { font-size: 3.3vmin; }
+  .st { font-size: 4.2vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="badge" id="b1">1</div><div class="badge" id="b2">2</div><div class="badge" id="b3">3</div>
+  <div class="tip" id="t1">cho lối thoát</div>
+  <div class="tip" id="t2">kiểm tra nghiệp vụ</div>
+  <div class="tip" id="t3">nghĩ trước,<br>đóng khuôn sau</div>
+  <div class="paper" id="nl">null</div>
+  <div class="paper" id="hs">Hồ sơ<br>1990</div>
+  <div class="json" id="jb">{ ngay_sinh }</div>
+  <div class="note st a2" id="s1">nghĩ tự do</div>
+  <div class="note st a3" id="s2">đóng khuôn</div>
+  <div class="paper" id="msg">không có thông tin</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+const beltY = 75;
+const bl = T.belt(svg, 4, 156, beltY, { h: 6.8, legs: false });
+bl.g.id = 'belt';
+const COL = [31, 82, 133];
+T.place('#b1', COL[0], 12); T.place('#b2', COL[1], 12); T.place('#b3', COL[2], 12);
+T.place('#t1', COL[0], 22); T.place('#t2', COL[1], 22); T.place('#t3', COL[2], 25);
+T.place('#hop', 13, 58);
+T.place('#hs', COL[1] - 19, 42);
+T.place('#jb', COL[1] + 15, 42);
+
+// ① khuôn có thêm khe null
+const m1 = T.mold(svg, COL[0] + 5, 47, 34, 32, { slot: null });
+m1.id = 'm1';
+T.mk('rect', { x: -12, y: -10, width: 24, height: 7, rx: 1, fill: 'var(--bg2)', stroke: T.INK, 'stroke-width': 0.8 }, m1.__inner);
+T.text(m1.__inner, 0, -6.4, '"…"', { size: 3.2, font: 'var(--mono)', weight: 700, fill: 'var(--acc3)' });
+const nullSlot = T.mk('rect', { x: -8.5, y: 2, width: 17, height: 9, rx: 1, fill: 'var(--bg2)', stroke: 'var(--acc2)', 'stroke-width': 1.3, opacity: 0 }, m1.__inner);
+T.place('#nl', COL[0] + 5, 53.5);
+
+// ② trạm so sánh
+const cmp = T.arrow(svg, COL[1] - 10, 42, COL[1] - 2, 42, { sw: 1.1 });
+const chk = T.mk('g', { id: 'chk' }, svg);
+T.mk('circle', { cx: COL[1], cy: 58, r: 7, fill: 'var(--ok)', stroke: T.INK, 'stroke-width': 1 }, chk);
+T.mk('path', { d: `M${COL[1] - 3.4} ${58.2} l2.5 2.8 l4.8 -5.6`, stroke: 'var(--surface)', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' }, chk);
+
+// ③ hai chặng
+T.place('#s1', COL[2], 46);
+T.place('#s2', COL[2], 66);
+const stepA = T.arrow(svg, COL[2], 50.5, COL[2], 61, { sw: 1.3 });
+
+V.scene((t) => {
+  const exit = V.cue('exit', 1.44), verify = V.cue('verify', 7.11), split = V.cue('split', 11.7);
+  V.show('#belt', 0.05, { from: 'fade' });
+  bl.set(t * 5);
+  // Hộp rời khung khi máy quay sang mẹo 2, quay lại lúc lùi toàn cảnh
+  if (t < split + 1.5) V.show('#hop', 0.25, verify - 0.2, { from: 'drop', dist: 2 });
+  else V.show('#hop', split + 1.6, { from: 'drop', dist: 2 });
+  V.show('#m1', 0.3, { from: 'pop' });
+
+  // [[exit]] mở khe null, thả mảnh giấy vào
+  V.show('#b1', exit - 0.05, { from: 'pop' });
+  V.show('#t1', exit + 0.2, { from: 'swing' });
+  nullSlot.setAttribute('opacity', V.clamp((t - exit - 0.8) * 3));
+  V.show('#nl', exit + 0.95, { from: 'pop' });
+  const msg = document.getElementById('msg');
+  const mAt = exit + 2.6;
+  V.show(msg, mAt - 0.5, mAt + 0.95, { from: 'pop', outDur: 0.25 });
+  const mp = V.ease.inOut((t - mAt) / 0.85);
+  msg.style.left = (V.lerp(21, COL[0] + 5, mp) / T.W * 100) + '%';
+  msg.style.top = (V.lerp(38, 53, mp) / T.H * 100) + '%';
+  V.sfx('ding', mAt + 0.85, 0.5);
+
+  // [[verify]] đối chiếu với hồ sơ
+  V.show('#b2', verify - 0.05, { from: 'pop' });
+  V.show('#t2', verify + 0.2, { from: 'swing' });
+  V.show('#hs', verify + 0.35, { from: 'pop' });
+  V.show('#jb', verify + 0.55, { from: 'pop' });
+  T.drawArrow(cmp, verify + 0.95, 0.35);
+  V.show('#chk', verify + 1.9, { from: 'pop', sfx: 'ding' });
+
+  // [[split]] tách hai chặng
+  V.show('#b3', split - 0.05, { from: 'pop' });
+  V.show('#t3', split + 0.2, { from: 'swing' });
+  V.show('#s1', split + 0.5, { from: 'pop' });
+  T.drawArrow(stepA, split + 0.95, 0.35);
+  V.show('#s2', split + 1.3, { from: 'pop' });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [exit, 'think'], [mAt + 0.8, 'happy'], [split + 1.5, 'aha']],
+    arm: [[0, 'down'], [mAt - 0.4, 'point'], [verify, 'down'], [split + 1.5, 'raise']],
+    look: [[0, 'right']],
+  });
+
+  V.camera([
+    { at: 0, on: [-40, 0], zoom: 1.16 },
+    { at: verify, on: [3, 0], zoom: 1.2, dur: 0.8 },
+    { at: split, on: [46, 2], zoom: 1.18, dur: 0.8 },
+    { at: split + 2.3, zoom: 1, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

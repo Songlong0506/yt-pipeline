@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #hop { width: 20vmin; }
+  #addr { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 1.6vmin;
+          font-size: 3.6vmin; font-weight: 700; padding: 1.2vmin 3vmin; border-radius: 99vmin; white-space: nowrap; }
+  #addr .lk { width: 3.4vmin; height: 3.4vmin; border-radius: .6vmin; background: var(--ok); flex: none;
+              display: flex; align-items: center; justify-content: center; }
+  #addr .lk .icon { color: var(--surface); font-size: 2.6vmin; }
+  #addr .dom { font-family: var(--mono); }
+  #pw { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; gap: .8vmin; align-items: flex-start;
+        padding: 1.6vmin 2.4vmin; }
+  #pw .lab { font-size: 3.4vmin; font-weight: 700; color: var(--dim); }
+  #pw .dots { font-size: 5vmin; letter-spacing: .4vmin; color: var(--acc); min-height: 5vmin; min-width: 24vmin; }
+  #appLab { position: absolute; transform: translate(-50%, -50%); font-family: var(--head); font-size: 3.2vmin; white-space: nowrap;
+            padding: .8vmin 1.8vmin; border-radius: .6vmin; background: #ffe58a; color: #2a241d; border: .3vmin solid var(--stroke); box-shadow: var(--shadow, none); }
+  #stayLab { position: absolute; transform: translate(-50%, -50%); font-family: var(--head); font-size: 3.2vmin; white-space: nowrap; color: var(--acc3); }
+  @media (orientation: portrait) { #hop { width: 24vmin; } #addr { font-size: 4vmin; } #pw .dots { min-width: 30vmin; } }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="card" id="addr"><span class="lk"><i data-icon="check"></i></span><span class="dom">google.com</span></div>
+  <div class="card" id="pw"><div class="lab">Mật khẩu</div><div class="dots" id="dots"></div></div>
+  <div id="appLab">Ứng dụng</div>
+  <div id="stayLab">ở yên trong két</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = M.art();
+const G = P ? { cx: 45, base: 104, w: 80, h: 60 } : { cx: 62, base: 80, w: 70, h: 54 };
+const goog = M.google(svg, G.cx, G.base, G.w, G.h);
+goog.group.id = 'goog';
+// két sắt + chìa "mật khẩu" bên trong
+const vw = G.w * 0.26, vh = G.h * 0.4;
+const vaultPos = [G.cx + (P ? 20 : 18), G.base - G.h * 0.62];
+const vault = M.vault(svg, vaultPos[0] - vw / 2, vaultPos[1], vw, vh);
+vault.group.id = 'vault';
+const keyG = M.key(svg, vaultPos[0], vaultPos[1] + vh / 2, vw * 0.5, 'var(--acc)');
+keyG.id = 'keyG';
+keyG.setAttribute('data-float', '');
+
+// mũi tên bị chặn: từ ô mật khẩu sang Ứng dụng
+const appPos = P ? [72, 40] : [128, 34];
+const pwPos = P ? [45, 56] : [60, 40];
+const arr = M.arrow(svg, pwPos[0] + (P ? 8 : 12), pwPos[1], appPos[0] - (P ? 5 : 8), appPos[1] + 3, { bend: P ? -6 : -8, color: 'var(--warn)', width: 0.8 });
+arr.group.id = 'arr';
+const blockX = M.cross(svg, (pwPos[0] + appPos[0]) / 2 + (P ? 2 : 2), (pwPos[1] + appPos[1]) / 2, P ? 6 : 6);
+blockX.id = 'blockX';
+
+M.place('#hop', G.cx - (P ? 20 : 20), G.base - (P ? 12 : 14));
+M.place('#addr', G.cx, P ? 28 : 12);
+M.place('#pw', ...pwPos);
+M.place('#appLab', ...appPos);
+M.place('#stayLab', vaultPos[0], vaultPos[1] + vh + 3);
+
+V.scene((t) => {
+  const page = V.cue('page', 2.52), type = V.cue('type', 5.35), only = V.cue('only', 7.72), stay = V.cue('stay', 10.29);
+
+  V.show('#goog', 0.3, { from: 'up' });
+  V.show('#hop', 0.6, { from: 'drop' });
+
+  // [[page]] thanh địa chỉ google.com + ổ khoá xanh
+  V.show('#addr', page, { from: 'drop' });
+
+  // [[type]] gõ mật khẩu ngay tại Google
+  V.show('#pw', type - 0.3, { from: 'pop' });
+  V.type('#dots', '••••••••', type, 9);
+
+  // [[only]] mũi tên sang Ứng dụng bị chặn
+  V.show('#appLab', only - 0.4, { from: 'fade' });
+  V.show('#arr', only, { from: 'fade' });
+  V.draw(arr.line, only, 0.4);
+  V.show('#blockX', only + 0.4, { from: 'pop' });
+
+  // [[stay]] két + chìa mật khẩu ở yên
+  V.show('#vault', 1.0, { from: 'fade' });
+  V.show('#keyG', stay, { from: 'pop' });
+  V.show('#stayLab', stay + 0.4, { from: 'swing' });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [page, 'think'], [type, 'happy'], [only, 'neutral'], [stay, 'happy']],
+    look: [[0, 'up'], [type, 'up'], [only, 'right'], [stay, 'right']],
+    talk: [type, type + 2.4],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.08 },
+    { at: page, on: '#addr', zoom: 1.15, dur: 0.8 },
+    { at: type, on: '#pw', zoom: 1.22, dur: 0.8 },
+    { at: only, zoom: 1.05, dur: 0.8 },
+    { at: stay, on: '#vault', zoom: 1.25, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

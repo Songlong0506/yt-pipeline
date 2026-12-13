@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #full { font-size: 4.6vmin; }
+  #seen { font-size: 4.6vmin; }
+  #q { font-family: var(--head); font-size: 10vmin; line-height: 1; color: var(--acc3); }
+  #iso { font-size: 3.8vmin; }
+  @media (orientation: portrait) {
+    #full, #seen { font-size: 5vmin; }
+    #iso { font-size: 4.2vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="chp acc3" id="iso">như xếp hàng lần lượt</div>
+  <div class="lbl warn" id="full">Hết chỗ</div>
+  <div class="lbl acc3" id="seen">chưa chốt = chưa thấy</div>
+  <div id="q">?</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = G.art();
+const L = P ? {
+  car: [15, 30, 5], gate: [45, 90], start: [[28, 106], [62, 106]], line: [[45, 100], [45, 110]], through: [45, 78], block: [45, 96],
+  full: [72, 97], iso: [45, 24], panel: [45, 54], peek: [72, 60], seen: [45, 82], q: [80, 46],
+} : {
+  car: [60, 21, 8], gate: [46, 46], start: [[14, 34], [14, 58]], line: [[34, 46], [21, 46]], through: [60, 46], block: [38, 46],
+  full: [30, 29], iso: [104, 10], panel: [72, 46], peek: [104, 52], seen: [80, 76], q: [112, 34],
+};
+const world = G.mk('g', {}, svg);
+const car = G.train(world, L.car[0], L.car[1], { rows: L.car[2] });
+const seatTxt = G.text(world, car.sx, car.sy + 0.2, '12A', { font: 'var(--mono)', size: 3.4, weight: 700, fill: 'var(--acc2)' });
+car.seat.style.fill = 'color-mix(in srgb, var(--acc2) 20%, var(--surface))';
+// cửa xoay: mỗi lần chỉ cho một người qua
+const gate = G.mk('g', {}, world);
+const [gx, gy] = L.gate;
+if (P) G.mk('rect', { x: gx - 16, y: gy - 1.2, width: 7, height: 2.4, rx: 0.8, fill: G.INK }, gate), G.mk('rect', { x: gx + 9, y: gy - 1.2, width: 7, height: 2.4, rx: 0.8, fill: G.INK }, gate);
+else G.mk('rect', { x: gx - 1.2, y: gy - 16, width: 2.4, height: 7, rx: 0.8, fill: G.INK }, gate), G.mk('rect', { x: gx - 1.2, y: gy + 9, width: 2.4, height: 7, rx: 0.8, fill: G.INK }, gate);
+const arms = G.mk('g', {}, gate);
+arms.style.transformBox = 'view-box'; arms.style.transformOrigin = '0 0';
+[0, 120, 240].forEach((a) => G.mk('line', { x1: gx, y1: gy, x2: gx + Math.cos(a * Math.PI / 180) * 8, y2: gy + Math.sin(a * Math.PI / 180) * 8, stroke: 'var(--acc3)', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, arms));
+G.mk('circle', { cx: gx, cy: gy, r: 2, fill: 'var(--acc3)', stroke: G.INK, 'stroke-width': 0.5 }, gate);
+const u1 = G.user(world, 0, 0, 1.4, 'var(--acc)');
+const u2 = G.user(world, 0, 0, 1.4, 'var(--acc3)');
+const okSeat = G.badge(world, car.sx + 5.5, car.sy - 4.5, 3, 'ok');
+const lk = G.lock(world, car.sx, car.sy + 8.5, 0.9);
+// cảnh phụ: thùng đang dở bọc kính mờ, người khác ghé nhìn
+const panel = G.mk('g', {}, svg);
+const [px, py] = L.panel;
+const pb = G.box(panel, px, py, P ? 0.85 : 0.8);
+G.mk('rect', { x: px - 22, y: py - 20, width: 44, height: 38, rx: 3, fill: 'color-mix(in srgb, var(--surface) 72%, transparent)', stroke: G.INK, 'stroke-width': 0.7 }, panel);
+[[-14, -12], [-4, -16], [8, -6]].forEach(([dx, dy]) => G.mk('line', { x1: px + dx, y1: py + dy, x2: px + dx + 8, y2: py + dy + 8, stroke: 'var(--surface)', 'stroke-width': 1.4, 'stroke-linecap': 'round' }, panel));
+const peek = G.user(panel, L.peek[0], L.peek[1], 1.5, 'var(--acc2)');
+void pb;
+G.place('#full', ...L.full); G.place('#seen', ...L.seen); G.place('#q', ...L.q); G.place('#iso', ...L.iso);
+
+function at(u, x, y, s = 1.4) { G.setLocal(u.L, x, y, s); }
+const mix = (a, b, k) => [V.lerp(a[0], b[0], k), V.lerp(a[1], b[1], k)];
+
+V.scene((t) => {
+  const queue = V.cue('queue', 3.22), first = V.cue('first', 5.3), second = V.cue('second', 6.82), hid = V.cue('hidden', 9.29);
+
+  V.show(u1.g, 0.2, { from: 'pop' });
+  V.show(u2.g, 0.3, { from: 'pop', sfx: false });
+  // chạy cùng lúc → [[queue]] xếp hàng trước cửa xoay
+  const run = V.ease.out(V.p(0.3, 2.2)), q = V.ease.inOut(V.p(queue, queue + 0.8));
+  const bob = (o) => (q < 1 ? Math.abs(Math.sin(t * 8 + o)) * -0.8 : 0);
+  const s1 = mix(L.start[0], mix(L.start[0], L.line[0], 0.35), run), s2 = mix(L.start[1], mix(L.start[1], L.line[1], 0.35), run);
+  let p1 = mix(s1, L.line[0], q), p2 = mix(s2, L.line[1], q);
+  V.show('#iso', queue + 0.5, hid - 0.2, { from: 'down' });
+  // [[first]] người thứ nhất qua cửa, lấy ghế 12A
+  const g1 = V.ease.inOut(V.p(first, first + 0.7));
+  const toSeat = V.ease.inOut(V.p(first + 0.7, first + 1.3));
+  p1 = mix(mix(p1, L.through, g1), [car.sx, car.sy], toSeat);
+  at(u1, p1[0], p1[1] + bob(0), 1.4 - 0.6 * toSeat);
+  u1.g.style.opacity = t >= 0.2 ? (1 - V.p(first + 1.1, first + 1.4)).toFixed(3) : 0;
+  if (t >= first + 1.3) { car.seat.style.fill = 'color-mix(in srgb, var(--ok) 30%, var(--surface))'; seatTxt.style.fill = 'var(--ok)'; }
+  V.show(okSeat, first + 1.3, { from: 'pop', sfx: 'ding' });
+  // [[second]] người thứ hai đến sau: hết chỗ
+  const g2 = V.ease.outSoft(V.p(second, second + 0.6));
+  p2 = mix(p2, L.block, g2);
+  at(u2, p2[0], p2[1] + bob(1.3));
+  V.show(lk.g, second + 0.3, { from: 'pop' });
+  V.show('#full', second + 0.6, hid - 0.2, { from: 'swing' });
+  const spin = 120 * V.ease.inOut(V.p(first + 0.1, first + 0.6)) + 30 * V.ease.out(V.p(second + 0.4, second + 0.6)) * (1 - V.ease.inOut(V.p(second + 0.6, second + 0.9)));
+  arms.setAttribute('transform', `rotate(${spin.toFixed(1)} ${gx} ${gy})`);
+  if (t >= first + 0.1) V.sfx('click', first + 0.1, 0.5);
+  if (t >= second + 0.5) V.sfx('thud', second + 0.5, 0.4);
+
+  // [[hidden]] việc đang dở thì giao dịch khác không nhìn thấy
+  world.style.opacity = (1 - 0.82 * V.ease.inOut(V.p(hid - 0.2, hid + 0.3))).toFixed(3);
+  V.show(panel, hid, { from: 'zoom', dur: 0.45 });
+  V.show('#q', hid + 0.8, { from: 'pop' });
+  V.show('#seen', hid + 1.3, { from: 'up' });
+
+  V.camera(P ? [
+    { at: 0, on: [0, 16], zoom: 1.1, strength: 1 },
+    { at: first + 0.4, zoom: 1.0, dur: 0.9 },
+  ] : [
+    { at: 0, on: [-40, 0], zoom: 1.2, strength: 1 },
+    { at: first + 0.5, on: [-14, -4], zoom: 1.08, strength: 1, dur: 1.0 },
+    { at: hid - 0.2, zoom: 1.0, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

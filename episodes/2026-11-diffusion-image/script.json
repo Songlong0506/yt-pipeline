@@ -1,0 +1,181 @@
+{
+  "slug": "2026-11-diffusion-image",
+  "status": "published",
+  "title": "AI vẽ ảnh bằng cách nào? Từ nhiễu thành tranh",
+  "title_alternatives": [
+    "Diffusion là gì? Cách AI vẽ ảnh từ một màn hình nhiễu",
+    "Gõ một câu ra bức ảnh — máy 'vẽ' từ đâu?"
+  ],
+  "description": "Gõ một câu mà ra bức ảnh — máy 'vẽ' từ đâu, chẳng lẽ ghép ảnh có sẵn? Video giải thích diffusion bằng hình: máy học cách 'phá' ảnh bằng nhiễu, rồi làm ngược — bắt đầu từ một màn hình toàn nhiễu, qua 20–30 bước bóc dần nhiễu theo câu mô tả cho tới khi hiện ra con mèo. Kèm vì sao cùng một prompt lại ra ảnh khác nhau (seed) và mẹo viết prompt bớt 'hên xui'.",
+  "tags": [
+    "diffusion",
+    "AI vẽ ảnh",
+    "Stable Diffusion",
+    "text to image",
+    "AI",
+    "sinh ảnh bằng AI",
+    "prompt ảnh",
+    "seed",
+    "học máy",
+    "generative AI"
+  ],
+  "audience_question": "Gõ một câu mà ra bức ảnh — máy 'vẽ' từ đâu, chẳng lẽ ghép ảnh có sẵn?",
+  "thumbnail": {
+    "title": "Mèo?",
+    "highlight": "từ nhiễu thành tranh",
+    "kicker": "AI vẽ ảnh kiểu gì",
+    "icon": "sparkle"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "20 bước",
+      "highlight": "nhiễu → con mèo",
+      "kicker": "Diffusion là gì",
+      "icon": "layers"
+    }
+  ],
+  "sources": [
+    {
+      "title": "ExplainX — How Diffusion Image Generation Works",
+      "url": "https://www.explainx.ai/blog/how-diffusion-image-generation-works"
+    },
+    {
+      "title": "AI Weekly — Diffusion Models Explained",
+      "url": "https://aiweekly.co/learning-ai/generative-ai/diffusion-models-explained"
+    },
+    {
+      "title": "Stable Diffusion Art — How does Stable Diffusion work?",
+      "url": "https://stable-diffusion-art.com/how-stable-diffusion-work/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn gõ một câu: [[prompt]]'một con mèo đội mũ phi hành gia'. Vài giây sau, [[image]]một bức ảnh chưa ai từng chụp hiện ra, chi tiết tới từng sợi lông. Máy lấy ảnh đó ở đâu? [[collage]]Chẳng lẽ nó lục một kho khổng lồ rồi cắt dán ảnh mèo có sẵn? Câu trả lời lạ hơn bạn nghĩ nhiều: [[noise]]nó bắt đầu từ một màn hình đầy nhiễu, chẳng có hình thù gì cả.",
+      "visual": "Theme paper. [[prompt]] Một ô nhập chữ ở trên, gõ dòng 'một con mèo đội mũ phi hành gia' (V.type). Linh vật Hộp đứng cạnh, nhìn chờ đợi. [[image]] Một khung ảnh hiện ra bên dưới với con mèo vẽ SVG — Hộp bật nắp 'aha'. [[collage]] Hiện mờ vài ô ảnh nhỏ bị kéo dấu x gạch chéo (ý: KHÔNG phải cắt dán). [[noise]] Khung ảnh chuyển thành một ô tĩnh điện/hạt nhiễu lấm tấm, chữ to 'bắt đầu từ nhiễu?' — Hộp ngớ người.",
+      "author_insight": false,
+      "transition": "zoom"
+    },
+    {
+      "id": "02",
+      "narration": "Hiểu lầm hay gặp nhất là máy giấu sẵn một kho ảnh khổng lồ, hễ bạn gõ là nó tìm rồi cắt dán. [[nostore]]Nhưng model không cất bức ảnh nào trong người cả — bản thân nó nhỏ hơn kho ảnh từng học rất nhiều lần, chẳng có chỗ để nhét. [[rule]]Thứ nó giữ lại là các quy luật: lông mèo trông thế nào, bầu trời chiều ra sao, ánh sáng đổ bóng kiểu gì. [[trick]]Vậy chỉ từ mớ quy luật đó, làm sao nặn ra một bức ảnh cụ thể? Bí mật nằm ở một mẹo huấn luyện nghe hơi ngược đời.",
+      "visual": "[[nostore]] Một 'ổ cứng' vẽ SVG mở ra, bên trong RỖNG — vài ô ảnh mờ bay ra ngoài rồi tan, dấu x 'không lưu ảnh'. [[rule]] Thay vào đó hiện các thẻ quy luật nhỏ: 'lông mèo', 'bầu trời', 'ánh sáng' — như các mảnh kiến thức. [[trick]] Màn hình thu lại, hiện chữ lớn 'mẹo ngược đời' với dấu chấm hỏi, Hộp nghiêng đầu tò mò.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Dạy máy bằng cách phá ảnh",
+      "narration": "Bắt đầu từ lúc dạy máy — và đây chính là phần ngược đời. Lấy một [[photo]]ảnh mèo thật, rõ nét. [[add1]]Rắc lên một ít nhiễu — kiểu hạt tuyết lấm tấm trên màn hình tivi cũ. Ảnh chỉ hơi mờ đi, vẫn nhận ra con mèo. [[add2]]Rồi rắc thêm một lớp nữa, lại một lớp nữa. Mỗi bước, ảnh lại nhiễu thêm một chút, con mèo mờ dần sau màn hạt.",
+      "visual": "[[photo]] Một bức ảnh mèo (SVG) thật to, rõ nét, chiếm hơn nửa khung, nhãn 'ảnh gốc'. [[add1]] Một lớp hạt lấm tấm phủ lên, ảnh mờ nhẹ (dùng opacity lớp nhiễu tăng dần theo cue). [[add2]] Thêm hai lớp nhiễu nữa, ảnh mèo mờ dần rõ rệt; một thanh 'độ nhiễu' ở mép tăng lên theo từng bước.",
+      "author_insight": false,
+      "transition": "cut"
+    },
+    {
+      "id": "04",
+      "narration": "Cứ thế [[many]]qua rất nhiều bước — trong thực tế thường khoảng một nghìn — [[snow]]bức ảnh biến thành nhiễu hoàn toàn. Chỉ còn hạt tuyết thuần tuý, chẳng còn chút dấu vết con mèo nào nữa. [[pure]]Nghe thì vô nghĩa, nhưng đây mới là phần hay: giờ ta có nguyên một chuỗi, từ ảnh rõ nét trượt dần tới nhiễu đặc, và biết chính xác mỗi bước đã thêm vào bao nhiêu nhiễu.",
+      "visual": "[[many]] Ảnh mèo mờ từ cảnh trước tiếp tục nhiễu thêm; con số bước đếm nhanh lên '~1000' (V.count). [[snow]] Khung thành ô tĩnh điện hoàn toàn, không còn hình mèo; nhãn 'nhiễu hoàn toàn'. [[pure]] Thu nhỏ lại thành một dải băng chuyền ngang: bên trái ảnh rõ → sang phải mờ dần → cuối là nhiễu, mỗi nấc ghi 'đã thêm nhiễu'.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Giờ tới mẹo chính. [[ask]]Đưa máy một bức ảnh đang nhiễu và bắt nó đoán một câu duy nhất: [[guess]]'phần nhiễu vừa rắc vào nằm ở đâu, trông thế nào?'. Việc này có cái hay: vì ta tự tay thêm nhiễu nên biết sẵn đáp án, [[free]]mỗi bức ảnh cho ra vô số bài tập chấm điểm được ngay, không cần ai ngồi dán nhãn. [[repeat]]Làm đi làm lại hàng triệu lần, với hàng triệu ảnh, máy dần cực giỏi một việc: [[skill]]nhìn một ảnh nhiễu và chỉ ra đâu là nhiễu, đâu là hình thật bên dưới.",
+      "visual": "[[ask]] Một ảnh nhiễu đưa vào 'bộ não' máy (icon cpu/khối máy). [[guess]] Máy tô sáng phần hạt nhiễu và tách nó ra thành một lớp riêng bay sang bên, nhãn 'đây là nhiễu'. [[free]] Một bức ảnh gốc toả ra nhiều cặp 'ảnh nhiễu → đáp án nhiễu', nhãn 'vô số bài tập miễn phí'. [[repeat]] Nhiều cặp chạy qua máy liên tục như băng chuyền, bộ đếm 'triệu lần' nhảy. [[skill]] Máy hiện huy hiệu/đồng hồ kỹ năng đầy dần, chữ 'giỏi tách nhiễu khỏi hình'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "chapter": "Làm ngược để vẽ",
+      "narration": "Khi máy đã tách được nhiễu, ta làm ngược lại toàn bộ. [[start]]Bắt đầu từ một màn hình nhiễu ngẫu nhiên hoàn toàn — chưa có gì cả. [[predict]]Máy nhìn vào và đoán: trong đám hỗn độn này, phần nào đang là nhiễu. [[peel]]Rồi nó bóc bớt đúng phần nhiễu đó đi. Sau lần đầu, ảnh vẫn mờ tịt — nhưng đã le lói vài mảng sáng tối, như sương bắt đầu tan.",
+      "visual": "[[start]] Màn hình tĩnh điện toàn nhiễu, nhãn 'bước 0: nhiễu ngẫu nhiên'. Hộp cầm 'kính lúp' nhìn vào. [[predict]] Lớp nhiễu được tô nhấn (quét sáng) như máy đang 'nhìn ra'. [[peel]] Một lớp hạt bị lột ra bay đi; ô ảnh lộ vài mảng loang sáng-tối lờ mờ, nhãn 'bước 1'.",
+      "author_insight": false,
+      "transition": "cut"
+    },
+    {
+      "id": "07",
+      "narration": "Rồi lặp lại đúng động tác ấy. [[again]]Đoán nhiễu, bóc bớt. Đoán nhiễu, bóc bớt. Mỗi vòng, ảnh lại rõ thêm một nấc. [[emerge]]Qua chừng hai mươi tới ba mươi bước, từ đám hạt vô nghĩa ban đầu, [[cat]]một con mèo hiện dần ra — bố cục lớn trước, rồi tới hình khối, cuối cùng mới là chi tiết lông và mắt.",
+      "visual": "Băng chuyền các khung: [[again]] vài khung liên tiếp, mỗi khung bớt nhiễu một chút, bộ đếm bước 5, 10, 15… [[emerge]] Hình con mèo loang dần từ mờ sang rõ qua các khung. [[cat]] Khung cuối: con mèo rõ nét, nhãn các giai đoạn 'bố cục → hình khối → chi tiết'. Hộp bật nắp 'aha'.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Nghe hơi giống trò nhìn mây đoán hình. [[cloud]]Bạn ngước lên một đám mây lộn xộn và bỗng 'thấy' một con thỏ. [[fill]]Não bạn tự lấp những phần còn thiếu cho khớp với con thỏ. Diffusion làm đúng kiểu đó — đoán xem trong nhiễu đang 'ẩn' hình gì. [[step]]Khác ở chỗ nó không chốt ngay một phát. Nó kiên nhẫn sửa từng bước nhỏ: bước đầu chỉ dựng mảng sáng tối lớn, các bước sau mới gọt dần chi tiết, nên kết quả sắc nét chứ không nhập nhằng.",
+      "visual": "[[cloud]] Một đám mây/đám nhiễu SVG, bên cạnh hiện nét mờ của con thỏ chồng lên (data-lint-ignore cho chồng lấn). [[fill]] Vài nét vẽ tay tự nối thêm cho thành hình thỏ hoàn chỉnh. [[step]] So sánh: 'một phát đoán ngay' (gạch bỏ) đối lại 'nhiều bước nhỏ' (dấu check) — dãy mũi tên nhỏ nối nhau.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "chapter": "Câu chữ lái ngòi bút",
+      "narration": "Nhưng khoan — vì sao lại ra con mèo, chứ không phải con chó hay cái cây? [[where]]Câu mô tả bạn gõ vào đi đâu trong quá trình này? [[guide]]Điều quan trọng: nó không chỉ được đưa vào lúc đầu rồi bỏ đó. Câu chữ ngồi cạnh máy ở [[every]]mọi bước bóc nhiễu, liên tục nhắc cùng một điều: 'nhớ nhé, phần đoán phải nghiêng về phía con mèo đội mũ'.",
+      "visual": "[[where]] Ô prompt 'một con mèo…' ở trên, dấu hỏi 'đi đâu?'. [[guide]] Mũi tên từ ô prompt không chỉ vào mỗi bước đầu mà rẽ nhánh. [[every]] Dọc theo dãy các bước bóc nhiễu (như cảnh 07), mỗi bước đều có một mũi tên nhỏ từ prompt chỉ vào, nhãn lặp 'nghiêng về: mèo'. Hộp giơ tay chỉ.",
+      "author_insight": false,
+      "transition": "cut"
+    },
+    {
+      "id": "10",
+      "narration": "Máy làm việc đó bằng một mẹo khá khéo. [[two]]Ở mỗi bước, nó đoán nhiễu hai lần: một lần có đọc câu mô tả, một lần giả vờ như chẳng có câu nào. [[gap]]Khoảng chênh giữa hai lần đoán đó chính là phần 'do câu chữ tạo ra' — tức là riêng câu mô tả đã kéo bức ảnh đi đâu. [[push]]Máy đẩy mạnh thêm theo đúng khoảng chênh ấy. Nhờ vậy ảnh bám sát ý bạn hơn, thay vì để máy vẽ tuỳ hứng theo mớ nhiễu.",
+      "visual": "[[two]] Hai bản sao máy đoán xếp trên dưới: trên 'có đọc prompt', dưới 'không prompt', mỗi bên cho một ước lượng nhiễu hơi khác. [[gap]] Vẽ một mũi tên hiệu giữa hai kết quả, nhãn 'phần do câu chữ'. [[push]] Mũi tên đó được kéo dài ra, ảnh kết quả nghiêng rõ về 'mèo đội mũ', dấu check.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Và có một núm chỉnh thú vị ngay chỗ này: [[strength]]độ bám câu chữ — chỉnh xem đẩy mạnh theo câu mô tả tới đâu. [[low]]Vặn thấp, máy được tự do sáng tạo, ảnh mềm mại nhưng dễ lạc đề — có khi quên luôn cái mũ phi hành gia. [[high]]Vặn cao, máy bám sát từng chữ, nhưng kéo quá tay thì ảnh gắt màu, cháy sáng, chi tiết méo mó. [[sweet]]Thường để ở mức vừa phải, không thấp quá cũng không cao quá, là cân bằng nhất.",
+      "visual": "[[strength]] Một núm xoay/thanh trượt lớn giữa khung, nhãn 'độ bám câu chữ'. [[low]] Kéo về trái: ảnh mèo đẹp nhưng thiếu mũ, nhãn 'tự do, dễ lạc đề'. [[high]] Kéo về phải: ảnh mèo đội mũ nhưng màu cháy/méo, nhãn 'bám sát, dễ gắt'. [[sweet]] Núm về giữa vùng xanh 'vừa phải', ảnh cân đối, dấu check. (ví dụ minh hoạ, không in số cụ thể)",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "chapter": "Vì sao mỗi lần một khác",
+      "narration": "Đây là chỗ nhiều người thấy khó hiểu: cùng một câu lệnh, [[diff]]sao hai lần bấm lại ra hai ảnh khác nhau? Mấu chốt là [[seed]]đám nhiễu khởi đầu — gọi là seed. Mỗi lần, máy bắt đầu từ một màn nhiễu ngẫu nhiên khác, nên con đường bóc nhiễu dẫn tới một bức khác. [[fix]]Giữ nguyên seed và mọi thiết lập, bạn sẽ ra lại đúng bức cũ. Mẹo thực dụng: [[tip]]muốn chỉnh dần một ảnh ưng ý thì khoá seed lại rồi mới sửa câu chữ; tả càng cụ thể — chủ thể, bối cảnh, ánh sáng — càng bớt hên xui; và đừng vặn độ bám quá cao kẻo ảnh cháy.",
+      "visual": "[[diff]] Cùng ô prompt, hai khung kết quả cạnh nhau: hai con mèo khác tư thế/màu, nhãn 'cùng câu, khác ảnh'. [[seed]] Truy về nguồn: hai đám nhiễu khởi đầu khác nhau, mỗi đám gắn thẻ số 'seed 42', 'seed 77'. [[fix]] Khoá một ổ khoá lên 'seed 42'; bấm lại hai lần → ra đúng một ảnh, dấu check 'lặp lại được'. [[tip]] Bảng mẹo gọn 3 dòng: 'khoá seed để chỉnh dần', 'tả cụ thể: chủ thể·bối cảnh·ánh sáng', 'độ bám vừa phải'. Hộp gật gù.",
+      "author_insight": true,
+      "min_duration": 0
+    },
+    {
+      "id": "13",
+      "chapter": "Vẽ trên bản nháp thu nhỏ",
+      "narration": "Một câu hỏi rất thực tế: bóc nhiễu mấy chục lần trên một bức ảnh to thì chẳng phải nặng kinh khủng sao? [[trick2]]Đúng vậy, nên các model hiện nay có thêm một mẹo nữa để chạy cho nhanh. [[small]]Chúng không bóc nhiễu trực tiếp trên từng điểm ảnh của bức lớn, mà làm trên một bản nháp nén nhỏ hơn hàng chục lần — giữ đủ ý nghĩa, bỏ bớt chi tiết thừa. [[expand]]Bóc nhiễu xong trên bản nháp đó rồi mới giải nén thành ảnh đầy đủ. Nhờ vậy, cả quá trình gói gọn trong vài giây.",
+      "visual": "[[trick2]] Một ảnh lớn đầy điểm ảnh (lưới pixel to) với biểu tượng 'nặng/đồng hồ quay'. [[small]] Ảnh co lại thành một ô lưới nhỏ xíu 'bản nháp nén', các bước bóc nhiễu diễn ra gọn trên ô nhỏ này (nhanh). [[expand]] Ô nhỏ phóng to bung ra thành ảnh mèo đầy đủ, nhãn 'giải nén'. Đồng hồ hiện '~vài giây'.",
+      "author_insight": false,
+      "transition": "cut"
+    },
+    {
+      "id": "14",
+      "narration": "Quay lại hiểu lầm ban đầu cho thật rõ. [[nocollage]]Máy không hề ghép ảnh có sẵn. [[born]]Mỗi bức sinh ra từ một đám nhiễu riêng, qua từng bước bóc nhiễu theo đúng câu chữ của bạn. [[new]]Vì thế nó mới vẽ được 'mèo đội mũ phi hành gia' — thứ gần như chẳng có sẵn trong kho ảnh nào. Nó không chép, mà nặn ra một bức mới tinh.",
+      "visual": "[[nocollage]] Nhắc lại các ô ảnh cắt dán từ cảnh 01 với dấu x to, gạch bỏ. [[born]] Thay bằng dòng chảy: nhiễu → (các bước) → ảnh mèo, một mạch liền. [[new]] Con mèo đội mũ phi hành gia hiện trọn vẹn, lấp lánh (V.sfx ding), nhãn 'ảnh mới hoàn toàn'. Hộp bật nắp thích thú.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[r1]]Máy học bằng cách thêm nhiễu vào ảnh, rồi tập đoán phần nhiễu đó. [[r2]]Để vẽ, nó làm ngược: bắt đầu từ nhiễu, bóc dần qua hai, ba chục bước theo câu bạn mô tả. [[r3]]Và seed — đám nhiễu đầu tiên — là lý do mỗi lần bấm lại ra một ảnh khác. [[q]]Bạn muốn mình mổ xẻ công cụ vẽ ảnh nào tiếp theo? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Ba thẻ hiện lần lượt. [[r1]] Thẻ 1: ảnh → nhiễu, icon 'học đoán nhiễu'. [[r2]] Thẻ 2: nhiễu → mèo qua dãy bước, '20–30 bước'. [[r3]] Thẻ 3: hai seed khác → hai ảnh khác. [[q]] Ba thẻ dồn lên, bên dưới ô 'Bình luận: công cụ vẽ ảnh nào tiếp theo?' con trỏ nhấp nháy. Hộp vẫy tay chào.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "AI vẽ ảnh từ một màn hình nhiễu — diffusion trong 50 giây",
+      "hook": "Mèo hiện ra từ *màn hình nhiễu*",
+      "hook_kicker": "AI vẽ ảnh kiểu gì",
+      "hook_narration": "AI vẽ ảnh bắt đầu từ đâu? Từ một màn hình toàn nhiễu.",
+      "scenes": [
+        "06",
+        "07"
+      ],
+      "description": "Diffusion không ghép ảnh có sẵn. Nó bắt đầu từ nhiễu ngẫu nhiên rồi bóc dần qua 20–30 bước cho tới khi hiện ra con mèo — như nhìn mây đoán hình, nhưng kiên nhẫn từng bước."
+    },
+    {
+      "id": "b",
+      "title": "Vì sao cùng một prompt lại ra ảnh khác nhau?",
+      "hook": "Cùng câu lệnh, *ảnh vẫn khác*?",
+      "hook_kicker": "Mẹo prompt ảnh",
+      "hook_narration": "Cùng một câu lệnh, vì sao hai lần ra hai ảnh khác hẳn?",
+      "scenes": [
+        "12"
+      ],
+      "description": "Mỗi lần sinh ảnh bắt đầu từ một đám nhiễu ngẫu nhiên khác nhau — gọi là seed. Khoá seed lại thì ra lại đúng bức cũ; tả cụ thể và để độ bám câu chữ vừa phải để bớt 'hên xui'."
+    }
+  ]
+}

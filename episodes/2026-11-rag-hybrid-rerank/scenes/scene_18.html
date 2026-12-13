@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .bubble { font-family: var(--head); font-size: 3.6vmin; white-space: nowrap; padding: 1.2vmin 2vmin;
+            background: var(--surface); border: .35vmin solid var(--stroke); border-radius: 2.2vmin 2.2vmin 2.2vmin .6vmin; box-shadow: var(--shadow, none); }
+  .pipe { font-size: 2.9vmin; font-weight: 700; white-space: nowrap; padding: .5vmin 1.4vmin; border-radius: .8vmin;
+          border: .3vmin solid var(--stroke); background: var(--surface); }
+  .pk { color: var(--acc); } .pv { color: var(--acc3); } .pr { color: var(--acc2); }
+  .rowlab { font-size: 2.9vmin; font-weight: 700; white-space: nowrap; }
+  #jump { font-size: 3vmin; font-weight: 800; color: var(--acc2); white-space: nowrap;
+          padding: .6vmin 1.6vmin; border-radius: 1vmin; border: .4vmin solid var(--acc2); background: color-mix(in srgb, var(--acc2) 18%, var(--surface)); box-shadow: var(--shadow, none); }
+  #ok { font-family: var(--head); font-size: 4.8vmin; font-weight: 800; color: var(--acc2); white-space: nowrap; }
+  #hop { width: 22vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="bubble" id="q">reset lỗi TS-999?</div>
+  <div class="pipe pk" id="pK">từ khoá</div>
+  <div class="pipe pv" id="pV">vector</div>
+  <div class="pipe pr" id="pR">xếp lại</div>
+  <div class="rowlab dim" id="r1">Mã lỗi là gì?</div>
+  <div id="jump">Reset TS-999</div>
+  <div id="ok"><i data-icon="check"></i> đúng, kèm đúng nguồn</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// khung chat
+const chat = M.mk('rect', { x: 8, y: 12, width: 58, height: 26, rx: 3,
+  fill: 'color-mix(in srgb, var(--acc) 5%, var(--surface))', stroke: M.INK, 'stroke-width': 0.6 }, svg); chat.id = 'chat';
+// mũi tên pipeline K/V → R
+const pa1 = M.arrow(svg, 28, 52, 40, 52, 'var(--dim)', 0.5); pa1.id = 'pa1';
+const pa2 = M.arrow(svg, 28, 60, 40, 56, 'var(--dim)', 0.5); pa2.id = 'pa2';
+const pa3 = M.arrow(svg, 54, 54, 66, 54, 'var(--acc2)', 0.6); pa3.id = 'pa3';
+// danh sách kết quả 8 hàng
+const list = M.rankList(svg, 96, 12, 8, { w: 54, rowH: 5.6, gap: 1.1 });
+list.g.id = 'list';
+const row1 = list.rows[0], row8 = list.rows[7];
+
+M.place('#q', 34, 22);
+M.place('#pK', 20, 52);
+M.place('#pV', 20, 60);
+M.place('#pR', 48, 54);
+M.place('#r1', 118, row1.cy);
+M.place('#ok', 36, 76);
+M.place('#hop', 20, 80);
+// vị trí jump: bắt đầu ở hàng 8, nhảy lên hàng 1
+const jx = (row8.textX + row8.x + row8.w) / 2;
+
+V.scene((t) => {
+  const now = V.cue('now', 2.50), add = V.cue('add', 7.36), rerank = V.cue('rerank', 10.31), fixed = V.cue('fixed', 13.80);
+
+  V.show('#chat', 0.2, { from: 'up' });
+  V.show('#q', 0.6, { from: 'pop' });
+  V.show('#hop', 0.5, { from: 'drop' });
+
+  // [[now]] từ khoá bắt TS-999
+  V.show('#pK', now, { from: 'left' });
+  V.draw('#pa1', now + 0.3, 0.3);
+  // [[add]] vector góp thêm
+  V.show('#pV', add, { from: 'left' });
+  V.draw('#pa2', add + 0.3, 0.3);
+  V.show('#pR', add + 0.6, { from: 'pop' });
+  V.draw('#pa3', add + 0.9, 0.3);
+  // danh sách hiện
+  V.show('#list', now + 0.3, { from: 'right', dur: 0.6 });
+  V.show('#r1', now + 0.8, rerank + 0.1, { from: 'fade' });
+
+  // [[rerank]] Reset TS-999 nhảy từ hạng 8 lên hạng 1
+  const jp = V.ease.inOut(V.p(rerank, rerank + 1.0));
+  const jy = row8.cy + (row1.cy - row8.cy) * jp;
+  M.place('#jump', jx, jy);
+  V.show('#jump', rerank - 0.3, { from: 'fade' });
+  if (t >= rerank) V.sfx('rise', rerank, 0.5);
+  // hàng 1 cũ mờ đi khi jump chiếm chỗ
+  row1.g.style.opacity = (1 - 0.7 * jp).toFixed(3);
+
+  // [[fixed]] câu trả lời đúng + ✓
+  V.show('#ok', fixed, { from: 'drop', dur: 0.55 });
+
+  V.mascot('#hop', {
+    mood: [[0, 'think'], [now, 'neutral'], [rerank, 'happy'], [fixed, 'aha']],
+    arm: [[0, 'think'], [rerank, 'point'], [fixed, 'raise']],
+    look: [[0, 'up'], [now, 'right'], [fixed, 'up']],
+  });
+
+  V.camera([
+    { at: 0, on: '#chat', zoom: 1.2 },
+    { at: add, on: '#pR', zoom: 1.2, dur: 0.9 },
+    { at: rerank, on: '#list', zoom: 1.15, dur: 0.9 },
+    { at: fixed, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

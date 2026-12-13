@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; align-items: center; gap: 3.5vmin; }
+  .deckwrap { position: relative; width: 54vmin; flex: none; }
+  .deckwrap .back { position: absolute; inset: 0; border-radius: 2.4vmin; background: var(--surface); border: .25vmin solid var(--line); }
+  .deckwrap .back.b1 { transform: translate(2.2vmin, 2.2vmin); }
+  .deckwrap .back.b2 { transform: translate(4.4vmin, 4.4vmin); }
+  #deck { position: relative; padding: 3vmin; display: flex; flex-direction: column; gap: 1.8vmin; }
+  #deck .dt { font-size: 3.2vmin; font-weight: 800; color: var(--acc); display: flex; align-items: center; gap: 1.2vmin; }
+  .caserow { display: flex; gap: 1.4vmin; font-size: 3.2vmin; font-weight: 600; line-height: 1.35; }
+  .caserow .lab { flex: none; font-weight: 800; }
+  #qrow .lab { color: var(--ink); }
+  #grow .lab { color: var(--acc2); }
+  #grow { color: var(--acc2); }
+  .arr { font-size: 5vmin; color: var(--dim); flex: none; }
+  #ai { width: 24vmin; height: 24vmin; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vmin; }
+  #ai .icon { font-size: 9vmin; color: var(--acc3); }
+  #ai .albl { font-size: 2.9vmin; font-weight: 700; color: var(--dim); }
+  #cmp { width: 52vmin; flex: none; padding: 2.8vmin; display: flex; flex-direction: column; gap: 1.6vmin; }
+  .cline { display: flex; align-items: center; gap: 1.4vmin; font-size: 3vmin; font-weight: 600; padding: 1.4vmin 2vmin; border-radius: 1.2vmin; background: var(--surface2); }
+  .cline .tag { flex: none; font-size: 2.6vmin; font-weight: 800; }
+  .cline.ans .tag { color: var(--acc); }
+  .cline.gold .tag { color: var(--acc2); }
+  #cmp .vs { text-align: center; font-size: 2.8vmin; font-weight: 800; color: var(--dim); }
+  @media (orientation: portrait) {
+    .layout { flex-direction: column; gap: 2.4vmin; }
+    .deckwrap { width: 82vw; }
+    .arr { transform: rotate(90deg); }
+    #cmp { width: 82vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Bước 1 · Bộ đề kiểm tra</div>
+    <div class="layout">
+      <div class="deckwrap" id="deckwrap">
+        <div class="back b2"></div>
+        <div class="back b1"></div>
+        <div class="card" id="deck">
+          <div class="dt"><i data-icon="docs"></i>Một ca test</div>
+          <div class="caserow" id="qrow"><span class="lab">Câu hỏi:</span><span>Đổi trả hàng trong bao lâu?</span></div>
+          <div class="caserow" id="grow"><span class="lab">Đáp án mẫu:</span><span>14 ngày, hàng còn tem.</span></div>
+        </div>
+      </div>
+      <i data-icon="arrow" class="arr" id="arr1"></i>
+      <div class="card" id="ai"><i data-icon="cpu"></i><div class="albl">Hệ thống AI</div></div>
+      <i data-icon="arrow" class="arr" id="arr2"></i>
+      <div class="card" id="cmp">
+        <div class="cline ans"><span class="tag">Trả lời</span><span>Bạn có 14 ngày để đổi trả.</span></div>
+        <div class="vs">so với</div>
+        <div class="cline gold"><span class="tag">Đáp án mẫu</span><span>14 ngày, hàng còn tem.</span></div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const step1 = V.cue('step1', 1.63), pair = V.cue('pair', 4.26), run = V.cue('run', 7.55);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#deckwrap', step1, { from: 'up' });
+  V.show('#qrow', pair, { from: 'right', dist: 3 });
+  V.show('#grow', pair + 0.6, { from: 'right', dist: 3 });
+  V.show('#arr1', run, { from: 'fade' });
+  V.show('#ai', run + 0.2, { from: 'pop', dur: 0.5 });
+  V.show('#arr2', run + 0.6, { from: 'fade' });
+  V.show('#cmp', run + 0.9, { from: 'left', dist: 4 });
+});
+</script>
+</body>
+</html>

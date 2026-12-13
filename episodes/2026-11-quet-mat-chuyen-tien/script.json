@@ -1,0 +1,288 @@
+{
+  "slug": "2026-11-quet-mat-chuyen-tien",
+  "status": "draft",
+  "title": "Chuyển tiền phải quét mặt: app so khuôn mặt bạn với cái gì?",
+  "title_alternatives": [
+    "Áp căn cước vào điện thoại rồi quay mặt: ba trạm kiểm soát bạn không thấy",
+    "Ảnh in, video giả có qua được bước quét mặt của app ngân hàng?"
+  ],
+  "description": "Chuyển trên mười triệu đồng, app ngân hàng bắt bạn quay mặt — lần đầu còn phải áp căn cước vào lưng điện thoại. Video giải thích ba câu hỏi app trả lời liên tiếp: con chip có phải thật không (con dấu số của cơ quan cấp thẻ, chống sửa và chống chép), mặt bạn có khớp ảnh trong chip không (so một-một), và có phải người sống đang đứng trước camera thật không (chống ảnh in, video phát lại và video giả bơm thẳng vào app). Video chỉ giải thích cơ chế, không hướng dẫn thao tác trên ứng dụng cụ thể nào.",
+  "tags": [
+    "sinh trắc học",
+    "xác thực khuôn mặt",
+    "căn cước gắn chip",
+    "NFC",
+    "eKYC",
+    "liveness detection",
+    "chống giả mạo khuôn mặt",
+    "deepfake",
+    "chuyển tiền 10 triệu",
+    "Thông tư 50/2024",
+    "bảo mật ngân hàng",
+    "lừa đảo quét mặt",
+    "công nghệ"
+  ],
+  "audience_question": "Áp căn cước vào lưng điện thoại rồi quay mặt — app đọc được gì từ con chip, và ảnh hay video giả có qua mặt được không?",
+  "thumbnail": {
+    "title": "3 TRẠM",
+    "highlight": "app so mặt bạn với gì?",
+    "kicker": "chip căn cước · khớp mặt · người sống",
+    "icon": "user"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "GIẢ?",
+      "highlight": "ảnh in, video có lọt qua?",
+      "kicker": "quét mặt chuyển tiền giải thích bằng hình",
+      "icon": "warning"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Thông tư 50/2024/TT-NHNN — Điều 11: các hình thức xác nhận (khớp đúng sinh trắc học, PAD, tỷ lệ sai)",
+      "url": "https://thuvienphapluat.vn/van-ban/Tien-te-Ngan-hang/Thong-tu-50-2024-TT-NHNN-an-toan-bao-mat-cung-cap-dich-vu-truc-tuyen-nganh-Ngan-hang-327954.aspx?anchor=dieu_11"
+    },
+    {
+      "title": "Thông tư 77/2025/TT-NHNN sửa đổi Thông tư 50/2024 (Công báo Chính phủ, 31/12/2025)",
+      "url": "https://congbao.chinhphu.vn/van-ban/thong-tu-so-77-2025-tt-nhnn-468555.htm"
+    },
+    {
+      "title": "Thông tư 77/2025/TT-NHNN — Điều 12: Điều khoản thi hành",
+      "url": "https://vanban.org/van-ban/thong-tu-77-2025-tt-nhnn-sua-doi-50-2024-tt-nhnn-thong-doc-ngan-hang-nha-nuoc/dieu-12"
+    },
+    {
+      "title": "Quyết định 2345/QĐ-NHNN năm 2023 — giải pháp an toàn, bảo mật trong thanh toán trực tuyến",
+      "url": "https://thuvienphapluat.vn/van-ban/Tien-te-Ngan-hang/Quyet-dinh-2345-QD-NHNN-2023-giai-phap-bao-mat-thanh-toan-truc-tuyen-va-the-ngan-hang-591895.aspx"
+    },
+    {
+      "title": "Hiệp hội Ngân hàng Việt Nam — NHNN hướng dẫn một số nội dung triển khai Quyết định 2345",
+      "url": "https://vnba.org.vn/vi/ngan-hang-nha-nuoc-huong-dan-mot-so-noi-dung-trien-khai-quyet-dinh-2345-qd-nhnn-14656.htm"
+    },
+    {
+      "title": "Công an tỉnh Lâm Đồng — Các quy định mới tạo bước đột phá trong phòng, chống lừa đảo công nghệ cao (9/7/2026)",
+      "url": "https://congan.lamdong.gov.vn/cac-quy-dinh-moi-tao-buoc-dot-pha-trong-phong-chong-lua-dao-cong-nghe-cao-N7880.aspx"
+    },
+    {
+      "title": "Luật Căn cước 2023 — Điều 23: trình tự, thủ tục cấp thẻ căn cước",
+      "url": "https://vanban.org/van-ban/luat-can-cuoc-2023-26-2023-qh15/dieu-23"
+    },
+    {
+      "title": "Cổng TTĐT Chính phủ — Từ 1/7, mẫu thẻ căn cước có những đặc điểm gì (mã hoá thông tin trong chip)",
+      "url": "https://xaydungchinhsach.chinhphu.vn/tu-1-7-mau-the-can-cuoc-mau-giay-chung-nhan-can-cuoc-co-nhung-dac-diem-gi-119240623064056645.htm"
+    },
+    {
+      "title": "Cổng TTĐT Chính phủ — Hướng dẫn cài đặt sinh trắc học trên ứng dụng ngân hàng",
+      "url": "https://xaydungchinhsach.chinhphu.vn/huong-dan-cai-dat-sinh-trac-hoc-tren-ung-dung-ngan-hang-119240630230745915.htm"
+    },
+    {
+      "title": "ICAO Doc 9303 Part 11 — Security Mechanisms for MRTDs (Passive / Active / Chip Authentication)",
+      "url": "https://www.icao.int/sites/default/files/publications/DocSeries/9303_p11_cons_en.pdf"
+    },
+    {
+      "title": "Doc9303.com — Active and Chip Authentication explained",
+      "url": "https://www.doc9303.com/active-and-chip-authentication/"
+    },
+    {
+      "title": "AU10TIX — NFC Identity Verification: How Chip Reading Works (8/2026)",
+      "url": "https://www.au10tix.com/blog/nfc-identity-verification/"
+    },
+    {
+      "title": "VMG — VMG eID: xác thực chữ ký số của Bộ Công an trên thẻ căn cước (tài liệu giải pháp)",
+      "url": "https://ekyc.vmgmedia.vn/uploads/vmg-eid-new.pdf"
+    },
+    {
+      "title": "VNPT eKYC IDCheck — xác minh thông tin thẻ chip với RAR-C06",
+      "url": "https://vnptai.io/ekyc/vi/solution-idcheck"
+    },
+    {
+      "title": "Mike Nguyen — AI in Action, ch. 240: Face Verification, Liveness, and Presentation-Attack Detection (2026)",
+      "url": "https://mikenguyen13.github.io/ai_in_action/601-face-verification-liveness-pad.html"
+    },
+    {
+      "title": "Thanh Niên — Cảnh giác xác thực sinh trắc giả mạo (15/7/2024)",
+      "url": "https://thanhnien.vn/canh-giac-xac-thuc-sinh-trac-gia-mao-185240714221706887.htm"
+    },
+    {
+      "title": "CafeF (nguồn: Công an tỉnh Đồng Tháp) — Chiêu lừa đảo sinh trắc học từ camera điện thoại (27/8/2026)",
+      "url": "https://cafef.vn/cong-an-chi-ro-chieu-lua-dao-sinh-trac-hoc-tu-camera-dien-thoai-chiem-doat-tien-trong-tai-khoan-ngan-hang-188260826064207325.chn"
+    },
+    {
+      "title": "VietnamPlus — Từ 1/7, nhiều giao dịch doanh nghiệp yêu cầu xác thực khuôn mặt (1/7/2026)",
+      "url": "https://www.vietnamplus.vn/tu-17-nhieu-giao-dich-doanh-nghiep-phai-xac-thuc-khuon-mat-post1121545.vnp"
+    },
+    {
+      "title": "Phụ nữ Việt Nam — 'Quét mặt nhận quà': thủ đoạn mới để chiếm tài khoản ngân hàng (cảnh báo của Cục An ninh mạng, 8/11/2026)",
+      "url": "https://phunuvietnam.vn/quet-mat-nhan-qua-thu-doan-moi-de-chiem-tai-khoan-ngan-hang-238261108152555266.htm"
+    },
+    {
+      "title": "Công an tỉnh Cà Mau — Cảnh giác với thủ đoạn thu thập dữ liệu sinh trắc học để lừa đảo (9/7/2026)",
+      "url": "https://congan.camau.gov.vn/ch26/1347.prt"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn [[send]]chuyển mười lăm triệu cho người nhà. App bắt bạn [[face]]quay mặt vào camera. Lần đầu cài đặt, còn phải [[card]]áp căn cước vào lưng điện thoại. Con chip đó nói gì với app? Và [[fake]]một tấm ảnh, hay một video giả, có lọt qua được không?",
+      "visual": "Hình chính: một chiếc điện thoại to nét run tay giữa khung, màn hình là app ngân hàng chung chung (không logo). Linh vật Hộp đứng cạnh. [[send]] Trên màn hình gõ dần dòng 'Chuyển 15.000.000 đ → Mẹ' (V.type, chip 'ví dụ minh hoạ'), nút 'Chuyển' sáng lên. [[face]] Màn hình đổi thành khung oval quét mặt có viền chấm; Hộp ghé mặt vào, khung oval vẽ dần quanh mặt Hộp (V.draw). [[card]] Máy quay lia xuống: một tấm thẻ căn cước vẽ tay chung chung (không quốc huy, ảnh là khuôn mặt nét que, có biểu tượng chip) bay vào áp lên lưng điện thoại (from: 'drop', tiếng thud), vài vòng sóng NFC toả ra từ chỗ tiếp xúc. [[fake]] Lùi ra: một bàn tay găng đen từ mép khung giơ một tấm ảnh in khuôn mặt nét que, bên cạnh là một màn hình nhỏ đang phát video; cả hai chĩa vào camera; dấu hỏi lớn rơi xuống giữa (V.shake nhẹ), Hộp tròn mắt.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Nhiều người nghĩ quét mặt là [[one]]một bước duy nhất: thấy giống mặt là cho qua. Thật ra app đang trả lời [[three]]ba câu hỏi tách bạch. [[q1]]Thẻ có phải thẻ thật? [[q2]]Mặt có khớp với chủ thẻ? Và [[q3]]có phải người sống đang đứng trước camera? Trượt một câu là dừng.",
+      "visual": "Ẩn dụ chủ đạo của cả tập (vẽ trong shared.js): một con đường nằm ngang chạy qua ba trạm gác nối tiếp, mỗi trạm có chòi nhỏ, thanh chắn sơn sọc và biển hiệu trên nóc. Hộp đứng đầu đường, ôm tấm thẻ căn cước. [[one]] Thoạt đầu chỉ có một cánh cổng đơn ghi 'giống mặt?' (nét đứt, mờ) — ý nghĩ sai. [[three]] Cánh cổng mờ tan đi, ba trạm gác lần lượt trồi lên dọc con đường (V.stagger, from: 'drop', tiếng thud nhẹ). [[q1]] Biển trạm một: icon con dấu + nhãn 'Thẻ thật?'. [[q2]] Biển trạm hai: hai khuôn mặt nét que chồng lên nhau + nhãn 'Mặt khớp?'. [[q3]] Biển trạm ba: một đường nhịp tim + nhãn 'Người sống?'. Cuối câu: thanh chắn của cả ba trạm cùng hạ xuống (tiếng click), chip 'trượt một trạm là dừng'.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Trạm một: chip có thật không",
+      "narration": "Trạm thứ nhất: [[chip]]con chip. Lúc bạn làm căn cước, công an [[capture]]chụp ảnh mặt, lấy vân tay và mống mắt. Ảnh mặt, cùng [[info]]họ tên, số định danh, ngày sinh, được ghi vào chip theo chuẩn của hộ chiếu điện tử. Còn [[locked]]vân tay, mống mắt được khoá bằng thuật toán riêng của cơ quan cấp thẻ.",
+      "visual": "Máy quay đẩy cận trạm một. Hình chính: con chip vàng vẽ tay khổng lồ chiếm giữa khung, bên trong chia thành các ngăn kéo nhỏ như tủ hồ sơ. [[chip]] Chip phóng to từ tấm thẻ (from: 'zoom'). [[capture]] Bên trái hiện quầy làm thẻ vẽ tay: máy ảnh nhỏ nháy flash (tiếng click), icon dấu vân tay, icon con mắt — ba thứ bay vào chip theo đường cong. [[info]] Ba ngăn kéo mở ra lần lượt (V.stagger): 'ảnh mặt' (khuôn mặt nét que), 'họ tên · số định danh · ngày sinh'; nhãn nhỏ 'chuẩn hộ chiếu điện tử (ICAO)'. [[locked]] Hai ngăn 'vân tay' và 'mống mắt' đóng sập, ổ khoá đóng lên (tiếng click), nhãn 'khoá riêng của cơ quan cấp thẻ' màu --acc3.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Nhưng chip không nói chuyện với bất kỳ ai. Vì thế app bắt bạn [[photo]]chụp hai mặt thẻ trước. Trên thẻ có [[mrz]]một dải chữ in cho máy đọc, chứa số thẻ, ngày sinh, ngày hết hạn. App [[key]]ghép chúng thành chìa khoá để mở chip. Rồi bạn [[tap]]áp thẻ vào lưng máy, giữ yên vài giây. [[nocard]]Không cầm thẻ trong tay thì không có chìa.",
+      "visual": "Tấm thẻ căn cước vẽ tay to giữa khung (mặt sau), con chip ở góc. [[photo]] Khung camera của điện thoại lướt qua thẻ, tiếng click chụp, viền khung nháy. [[mrz]] Máy quay đẩy cận dải chữ in ở mép thẻ: chuỗi ký tự kiểu 'IDVNM…<<<' (chip 'minh hoạ, không phải số thật'); ba đoạn được V.mark tô lần lượt: 'số thẻ', 'ngày sinh', 'ngày hết hạn'. [[key]] Ba đoạn chữ bay ra, xoắn vào nhau thành một chiếc chìa khoá vẽ tay (tiếng pop). [[tap]] Chìa cắm vào ổ khoá trên con chip, thẻ áp lên lưng điện thoại, vòng sóng NFC toả ra, thanh tiến độ 'đang đọc chip' chạy (V.p). [[nocard]] Cảnh phụ góc phải: bàn tay găng đen cầm điện thoại trống không, chĩa vào khoảng không; ổ khoá chip vẫn đóng, dấu x (data-lint-ignore).",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Mở được chip, app đọc ra ảnh mặt và thông tin. Nhưng lỡ ai đó [[edit]]sửa ảnh trong chip thì sao? Toàn bộ dữ liệu đã được cơ quan cấp thẻ [[seal]]ký số, như đóng một con dấu toán học. App [[verify]]kiểm con dấu đó. Sửa dù chỉ một điểm ảnh, [[broken]]dấu sẽ không khớp nữa. Muốn đóng dấu mới, phải có [[privkey]]khoá bí mật của cơ quan cấp thẻ.",
+      "visual": "Cảnh cận, bố cục khác: một tờ hồ sơ lớn rút ra từ chip, có ảnh mặt nét que và ba dòng thông tin; góc dưới là con dấu tròn đỏ vẽ tay 'cơ quan cấp thẻ'. [[edit]] Bàn tay găng đen cầm bút tẩy chà lên ảnh, khuôn mặt nét que bị đổi kiểu tóc. [[seal]] Lùi về trước lúc sửa: con dấu đập xuống tờ hồ sơ gốc (from: 'drop', tiếng thud, V.shake). [[verify]] Hộp cầm kính lúp soi con dấu; từ con dấu toả ra các đường mảnh nối tới từng ô dữ liệu. [[broken]] Chuyển sang tờ đã bị sửa: đường nối tới ô ảnh đứt, con dấu nứt đôi chuyển màu --warn, nhãn 'dấu không khớp' (data-lint-ignore). [[privkey]] Một chiếc két sắt nhỏ có chìa khoá vàng bên trong, khoá kín, nhãn 'khoá bí mật — chỉ cơ quan cấp thẻ giữ'; bàn tay găng đen gõ vào két, không mở được.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Còn một kẽ hở: [[copy]]chép y nguyên dữ liệu thật sang một con chip khác. Dữ liệu không bị sửa, nên con dấu vẫn đúng. Để chặn, chip thật [[inner]]giữ một khoá riêng không bao giờ rời khỏi chip. App [[challenge]]gửi một câu đố ngẫu nhiên, chip thật [[sign]]ký vào câu trả lời. [[clone]]Chip chép không có khoá đó, nên chịu.",
+      "visual": "Hai con chip đặt cạnh nhau giữa khung: trái 'chip thật', phải 'chip chép' (viền nét đứt). [[copy]] Từ chip thật, các ngăn dữ liệu được sao chép bay sang chip phải (tiếng swish), con dấu đỏ cũng được chép theo — chip 'con dấu vẫn đúng'. [[inner]] Máy quay đẩy cận chip thật: trong lõi có một chiếc chìa nhỏ phát sáng màu --acc2, bị gắn chặt bằng xích; nhãn 'khoá riêng, không rời chip'. [[challenge]] Hộp (đóng vai app) giơ một tấm thẻ câu đố ghi chuỗi ngẫu nhiên '7F3A…' (chip 'minh hoạ') đưa cho cả hai chip. [[sign]] Chip thật dùng chìa đóng một dấu nhỏ lên thẻ câu đố, dấu check (tiếng ding). [[clone]] Chip chép lục lọi, lõi trống rỗng, trả lại thẻ trống; dấu x lớn, nhãn 'chép được dữ liệu, không chép được khoá'.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Nhiều giải pháp đọc thẻ còn [[send]]gửi chữ ký của chip về hệ thống của Bộ Công an để đối chiếu, rồi [[ok]]nhận lại xác nhận thẻ thật. Qua trạm một, app biết chắc: [[result]]thẻ là thật, ảnh trong chip đúng là ảnh cơ quan cấp thẻ đã ghi. Nhưng [[but]]thẻ thật chưa chắc đang nằm trong tay chủ thẻ.",
+      "visual": "Lùi ra toàn cảnh con đường ba trạm, Hộp đang đứng ở trạm một. [[send]] Từ chòi trạm một, một phong bì nhỏ có hình con dấu bay theo đường cong nét đứt lên một toà nhà chung chung góc trên phải (mái phẳng, biển 'hệ thống đối chiếu' — không quốc huy, không logo). [[ok]] Phong bì quay về mang dấu check xanh (tiếng ding). [[result]] Thanh chắn trạm một nâng lên (tiếng click), biển trạm sáng màu --ok, chip 'thẻ thật · không sửa · không chép'. [[but]] Máy quay lia sang: một bàn tay găng đen đang cầm chính tấm thẻ thật đó đứng ở đầu đường; thanh chắn trạm một vẫn mở cho hắn — nhãn 'thẻ thật, sai người?' màu --warn; Hộp quay lại ngơ ngác.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "chapter": "Trạm hai: mặt có khớp không",
+      "narration": "Trạm thứ hai: [[two]]hai khuôn mặt. Một là ảnh trong chip, một là mặt bạn lúc này. Máy không so từng điểm ảnh. Nó [[vec]]biến mỗi khuôn mặt thành một dãy vài trăm con số, giống cách embedding biến chữ thành số. [[near]]Cùng một người, hai dãy số nằm gần nhau. [[far]]Khác người thì nằm xa.",
+      "visual": "Máy quay đẩy cận trạm hai. Hình chính: hai khung ảnh lớn đặt cạnh nhau — trái 'ảnh trong chip' (mặt nét que tóc ngắn), phải 'camera lúc này' (cùng mặt đó, hơi nghiêng, đang cười). [[two]] Hai khung bật lên (from: 'swing'). [[vec]] Mỗi khuôn mặt bị chiếc phễu nhỏ hút vào, nhả ra một dải số dài '0.12 −0.48 0.77 …' (V.type nhanh, chip 'minh hoạ'). [[near]] Bên dưới, một mặt phẳng toạ độ vẽ tay: hai chấm màu --acc2 rơi xuống sát nhau, vòng tròn nhỏ bao quanh, nhãn 'cùng người → gần'. [[far]] Một khuôn mặt thứ ba (đeo kính, tóc dài) hiện ở góc, chấm của nó rơi xa hẳn, nét đứt đo khoảng cách dài, nhãn 'khác người → xa'.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Đây là phép so [[oneone]]một-một: mặt bạn chỉ so với đúng một ảnh, của đúng người bạn xưng là. Không phải [[many]]dò tìm bạn giữa hàng triệu người. Máy tính ra [[score]]một điểm độ giống, rồi đặt cạnh [[line]]một vạch ngưỡng. Trên vạch là khớp, dưới vạch là không.",
+      "visual": "Bố cục chia đôi. [[oneone]] Bên trái: một khuôn mặt nối một sợi dây duy nhất tới một ảnh duy nhất, nhãn 'một-một'. [[many]] Bên phải hiện một bức tường lưới hàng trăm khuôn mặt nét que nhỏ li ti, một kính lúp lướt qua — rồi cả bức tường bị gạch chéo mờ đi, nhãn 'không phải dò một-nhiều' (data-lint-ignore). [[score]] Bên trái phóng to lên giữa khung: một nhiệt kế đứng thật to, cột màu --acc2 dâng lên tới '0.82' (V.count, chip 'minh hoạ'). [[line]] Một vạch ngang nét đậm cắt ngang nhiệt kế ở mức '0.6', nhãn 'ngưỡng'; cột vượt vạch → dấu check (tiếng ding); một cột thứ hai của người lạ dâng tới '0.31', dừng dưới vạch → dấu x.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Vạch ngưỡng là một phép đánh đổi. [[high]]Đặt cao quá, chính chủ bị từ chối oan. [[low]]Đặt thấp quá, người lạ lọt qua. Quy định của Ngân hàng Nhà nước chốt cả hai đầu: [[fr]]từ chối nhầm chính chủ dưới năm phần trăm, và [[fa]]nhận nhầm người lạ dưới một phần mười nghìn.",
+      "visual": "Nhiệt kế ngưỡng ở giữa khung, vạch ngưỡng giờ là một thanh trượt có tay cầm. [[high]] Tay Hộp kéo vạch lên cao: chính Hộp (cột 0.82) rớt dưới vạch, dấu x, Hộp buồn thiu; nhãn 'chính chủ bị từ chối'. [[low]] Kéo vạch xuống thấp: cột người lạ (0.31) vượt vạch, một bóng mũ lưỡi trai chui qua thanh chắn trạm hai; nhãn 'người lạ lọt qua' màu --warn. [[fr]] Vạch trở về giữa; một bảng nhỏ hiện dòng 1: 'từ chối nhầm chính chủ < 5%' với 100 ô vuông nhỏ, 5 ô tô màu (V.stagger). [[fa]] Dòng 2: 'nhận nhầm người lạ < 0,01%' kèm hình minh hoạ 'dưới 1 trong 10.000'; chip 'Thông tư 50/2024/TT-NHNN'.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Bạn không phải áp thẻ mỗi lần chuyển tiền. [[setup]]Lúc cài đặt, ngân hàng so mặt bạn với ảnh trong chip. Khớp thì [[store]]lưu lại dữ liệu khuôn mặt đã kiểm tra. [[each]]Những lần sau, mặt bạn được so với bản lưu đó. Khác hẳn [[faceid]]mở khoá bằng khuôn mặt trên điện thoại: cái đó chỉ so với mặt lưu trong chính chiếc máy.",
+      "visual": "Bố cục dòng thời gian ngang hai chặng. [[setup]] Chặng 1 'lần cài đặt': thẻ áp lưng điện thoại, ảnh từ chip và mặt Hộp được so (hai khung ảnh nhỏ, dấu bằng, dấu check). [[store]] Một tấm thẻ hồ sơ 'mặt đã kiểm tra' bay vào một ngăn tủ trong toà nhà ngân hàng chung chung (không logo) ở bên phải (tiếng pop). [[each]] Chặng 2 'mỗi lần chuyển tiền': chỉ còn mặt Hộp trước camera, mũi tên đi thẳng tới ngăn tủ ngân hàng, dấu check; tấm thẻ căn cước nằm yên trong ví, nhãn 'không cần áp thẻ'. [[faceid]] Cảnh phụ góc dưới trái: điện thoại có icon ổ khoá mở bằng mặt, mũi tên vòng tròn quay về chính chiếc máy (không đi ra ngoài), nhãn 'mở khoá máy: so với mặt lưu trong máy'; nét gạch phân cách với ngân hàng.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "chapter": "Trạm ba: có phải người sống",
+      "narration": "Trạm thứ ba khó nhất. Trạm hai chỉ hỏi: [[like]]mặt này có giống không. Nó không hỏi [[where]]mặt này từ đâu ra. Một [[print]]tấm ảnh in của chính chủ thì giống y hệt. Một [[replay]]video quay lén, phát trên màn hình khác, cũng vậy. Giống, [[alive]]chưa chắc là sống.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc, chữ động to (V.words). [[like]] Chữ to 'Giống?' rơi xuống (from: 'drop'), dấu check nhỏ bên cạnh. [[where]] Chữ 'Từ đâu ra?' trượt vào bên dưới, dấu hỏi lắc lư (V.pulse). [[print]] Một tấm ảnh in khuôn mặt nét que (góc giấy hơi quăn) bay vào chĩa trước khung oval quét mặt, khung oval vẫn bật dấu check xanh. [[replay]] Một màn hình nhỏ phát video khuôn mặt (có nút play) bay vào, cũng được dấu check. [[alive]] Hai dấu check chuyển màu --warn, toàn bộ dồn lên trên; dòng chữ lớn nhất cảnh hiện ra 'Giống ≠ Sống' với V.mark quét dưới chữ 'Sống'.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Nên trạm ba là [[pad]]trạm phát hiện giả mạo. Cách thứ nhất: [[look]]soi thật kỹ, không bắt bạn làm gì. Ảnh in thì [[flat]]phẳng, không có chiều sâu. Màn hình phát lại có [[moire]]vân sọc và lưới điểm ảnh. Da người thật còn [[pulse]]đổi màu rất khẽ theo nhịp tim, thứ giấy và màn hình không có.",
+      "visual": "Máy quay đẩy cận trạm ba: chòi gác có một chiếc máy dò to như máy soi hành lý, ống kính tròn, màn hình hiển thị. Biển 'người sống?'. [[pad]] Máy dò bật đèn (tiếng boop), nhãn 'phát hiện giả mạo'. [[look]] Ống kính quét một tia sáng ngang qua khuôn mặt đặt trước nó. [[flat]] Tấm ảnh in đi qua: màn hình máy dò hiện hình nghiêng của nó là một đường thẳng mỏng dẹt, so với khuôn mặt thật có mũi, má nhô ra (hai hình nghiêng cạnh nhau); nhãn 'phẳng'. [[moire]] Màn hình phát video đi qua: máy dò phóng to thấy vân sọc gợn sóng và lưới ô vuông li ti; nhãn 'vân sọc màn hình'. [[pulse]] Mặt Hộp đi qua: trên màn hình máy dò hiện đường nhịp tim nhấp nhô theo t, má Hộp ửng màu nhẹ theo nhịp; dấu check màu --ok.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Cách thứ hai: [[ask]]ra đề bắt bạn làm. [[turn]]Quay đầu sang trái, chớp mắt. Có hệ thống còn [[flash]]nháy màn hình thành một chuỗi màu ngẫu nhiên, rồi xem ánh màu hắt lên mặt có đúng thứ tự không. Đề [[random]]mới ra mỗi lần. Video quay sẵn không thể biết trước mà diễn theo.",
+      "visual": "Hình chính: điện thoại to giữa khung, khung oval quét mặt với mặt Hộp bên trong. [[ask]] Một tờ đề thi nhỏ trượt lên trên màn hình: 'Đề số 1'. [[turn]] Mũi tên cong '← quay trái' hiện, Hộp quay đầu sang trái; rồi icon con mắt 'chớp mắt', Hộp nhắm mở mắt (V.mascot mood theo t). [[flash]] Viền màn hình điện thoại đổi màu lần lượt theo chuỗi ô: --acc, --acc2, --acc3, --acc (bốn ô màu xếp hàng ngang phía trên như dãy mã), và mặt Hộp hắt ánh màu tương ứng (lớp phủ mờ đổi màu theo t). [[random]] Bên phải: một màn hình phát video quay sẵn đặt trước camera — video hắt màu theo thứ tự cũ (--acc2, --acc, --acc3…), dãy ô so sánh lệch nhau, ô không khớp chuyển --warn, dấu x lớn (tiếng thud); nhãn 'đề mới mỗi lần'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Quy định bắt buộc ngân hàng phải có [[must]]trạm phát hiện giả mạo, chống ảnh, video và mặt nạ ba chiều. Giải pháp đó phải được [[cert]]một phòng thí nghiệm sinh trắc học có công nhận quốc tế cấp chứng nhận. Tháng bảy năm hai nghìn hai mươi tư, từng có [[clip]]clip dùng ảnh tĩnh mà vẫn qua. Ngân hàng Nhà nước giải thích: [[off]]vài ngân hàng quá tải nên tạm tắt trạm này.",
+      "visual": "Trạm ba ở giữa khung. [[must]] Một cuốn sổ luật vẽ tay mở ra bên trái, ba dòng hiện lần lượt với icon: 'ảnh', 'video', 'mặt nạ 3D' — mỗi dòng có dấu check; chip 'Thông tư 50/2024/TT-NHNN'. [[cert]] Một tấm giấy chứng nhận có dải ruy băng và con dấu tròn 'phòng thí nghiệm được công nhận' được dán lên chòi trạm ba (tiếng pop). [[clip]] Lùi lại dòng thời gian: một nhãn lịch '7/2024' lật xuống; một tấm ảnh in đi qua trạm ba, thanh chắn vẫn mở. [[off]] Máy quay đẩy cận: công tắc nguồn của máy dò đang ở vị trí 'tắt', đèn tối; nhãn 'quá tải → tạm tắt' màu --warn; rồi công tắc bật lại (tiếng click), đèn sáng, ảnh in bị chặn — chip 'bật lại thì ảnh tĩnh không qua'.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Nhưng kẻ gian giờ không giơ ảnh trước camera nữa. Chúng [[back]]đi cửa sau. Trên điện thoại [[root]]đã bị bẻ khoá, hoặc dính mã độc, phần mềm lạ [[block]]chặn hình thật từ camera. Rồi nó [[inject]]bơm thẳng video dựng sẵn vào app. Không có tờ giấy hay màn hình nào để soi. Video đó [[deep]]có thể là deepfake.",
+      "visual": "Bố cục cắt ngang bên trong điện thoại (như bản vẽ kỹ thuật): bên trái là ống kính camera, ở giữa là một đường ống dẫn hình nối tới khung 'app ngân hàng' bên phải; máy dò trạm ba đứng canh trước ống kính. [[back]] Máy quay lia xuống mặt sau điện thoại: một cánh cửa nhỏ hé mở ở vỏ máy, nhãn 'cửa sau'. [[root]] Ổ khoá của hệ điều hành bị bẻ gãy (from: 'swing', tiếng thud), một con bọ mã độc bò vào. [[block]] Con bọ đóng một cái van chặn đường ống từ camera (dấu x trên đoạn ống, data-lint-ignore); máy dò trước ống kính vẫn đứng đó nhưng không còn gì đi qua nó. [[inject]] Bàn tay găng đen cắm một ống phụ từ cửa sau thẳng vào giữa đường ống, bơm vào một cuộn phim khuôn mặt dựng sẵn (tiếng swish), cuộn phim chạy vào app, app hiện mặt người. [[deep]] Khung hình trong cuộn phim gợn méo nhẹ ở viền mặt, nhãn 'video giả (deepfake)' màu --warn.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Vì thế trạm ba không chỉ soi khuôn mặt, mà [[device]]soi cả chiếc điện thoại. App kiểm tra [[rooted]]máy có bị bẻ khoá không, bản thân app có bị sửa không. Đề ngẫu nhiên [[fresh]]phải được trả lời ngay, trong một khoảng rất ngắn. Và [[limit]]quét sai quá số lần ngân hàng đặt, tối đa mười lần, là bị khoá.",
+      "visual": "Cùng bản vẽ cắt ngang điện thoại của cảnh 16. [[device]] Máy dò trạm ba lùi ra, đổi ống kính thành chiếc đèn soi lớn chiếu toàn bộ điện thoại; nhãn 'soi cả chiếc máy'. [[rooted]] Đèn soi dừng ở ổ khoá bị bẻ: biển báo đỏ 'máy đã bẻ khoá' bật lên; rồi soi tới khung app: dấu niêm phong của app nguyên vẹn hay rách — vẽ một dấu niêm rách (data-lint-ignore), nhãn 'app bị sửa?'. [[fresh]] Một đồng hồ đếm ngược nhỏ gắn lên tờ đề thi của cảnh 14, kim chạy nhanh; cuộn phim dựng sẵn tới muộn, dấu x. [[limit]] Lùi ra: bộ đếm '1, 2, 3 … 10' lần quét sai nhảy lên (V.count), tới 10 thì một ổ khoá lớn rơi xuống thanh chắn trạm ba (from: 'drop', V.shake), chip 'tối đa 10 lần sai — Thông tư 50/2024'.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Giờ là phần thực tế. Lỗi hay gặp nhất: [[nfc]]app báo không đọc được chip. Mỗi điện thoại đặt [[antenna]]ăng-ten đọc ở một chỗ khác nhau, nên phải áp đúng chỗ và [[still]]giữ yên vài giây. Máy [[nonfc]]không có NFC thì quy định có đường khác: [[alt]]xác thực qua tài khoản định danh điện tử, hoặc ra quầy giao dịch.",
+      "visual": "Hình chính: ba điện thoại vẽ tay nhìn từ mặt lưng, xếp hàng ngang, mỗi chiếc có một vòng tròn nét đứt đánh dấu vị trí ăng-ten khác nhau (gần camera, giữa thân, gần đáy). [[nfc]] Trên chiếc giữa hiện thông báo 'Không đọc được chip' màu --warn, Hộp gãi đầu. [[antenna]] Ba vòng ăng-ten sáng lần lượt (V.stagger), nhãn 'mỗi máy một chỗ'. [[still]] Tấm thẻ trượt trên lưng máy, khi chip nằm trùng vòng ăng-ten thì dừng lại, thanh tiến độ chạy đầy; một chiếc đồng hồ cát nhỏ 'giữ yên vài giây'. [[nonfc]] Chiếc máy thứ tư (đơn giản hơn) hiện ra, biểu tượng NFC bị gạch. [[alt]] Hai mũi tên rẽ nhánh từ nó: một tới icon điện thoại có huy hiệu 'định danh điện tử', một tới quầy giao dịch vẽ tay có nhân viên nét que; chip 'theo hướng dẫn của Ngân hàng Nhà nước'.",
+      "author_insight": true
+    },
+    {
+      "id": "19",
+      "narration": "Lỗi thứ hai: [[noface]]app không nhận mặt, dù đúng là bạn. Nghiên cứu của Viện Tiêu chuẩn và Công nghệ Mỹ cho thấy [[dark]]ảnh thiếu sáng là một lý do lớn khiến máy từ chối nhầm chính chủ. Đó là [[price]]cái giá của vạch ngưỡng an toàn: [[retry]]thà bắt bạn quét lại, còn hơn cho người lạ qua.",
+      "visual": "Điện thoại to giữa khung, khung oval quét mặt; Hộp đứng trước. [[noface]] Thông báo 'Không xác thực được khuôn mặt' hiện ra, Hộp ngơ ngác chỉ vào mình. [[dark]] Ánh sáng trong cảnh tối dần (lớp phủ tối theo t), khuôn mặt Hộp trong oval chìm vào bóng; nhiệt kế độ giống nhỏ bên cạnh tụt xuống dưới vạch ngưỡng; chip 'NIST: thiếu sáng → từ chối nhầm'. [[price]] Nhiệt kế phóng to, vạch ngưỡng nằm cao, nhãn 'ngưỡng an toàn'. [[retry]] Một chiếc cân vẽ tay: đĩa trái 'quét lại một lần' nhẹ tênh, đĩa phải 'người lạ lọt qua' nặng trĩu chạm đáy; một ngọn đèn bật sáng, Hộp quét lại, dấu check.",
+      "author_insight": true
+    },
+    {
+      "id": "20",
+      "narration": "Điều quan trọng nhất: quét mặt giống như [[sign]]ký tên cho một giao dịch. Ai [[help]]nhờ bạn quét mặt giúp, hay mời [[gift]]quét mặt nhận quà trên máy của họ, là đang xin chữ ký đó. Cục An ninh mạng đã cảnh báo đúng thủ đoạn này: [[newdev]]khuôn mặt bị dùng để đăng nhập tài khoản ngân hàng của nạn nhân trên một máy mới.",
+      "visual": "Hình chính: một tờ giấy lớn 'Đồng ý giao dịch' với ô chữ ký; trong ô chữ ký là một khung oval nhỏ có khuôn mặt nét que thay cho chữ ký. [[sign]] Khuôn mặt tự vẽ vào ô như nét bút (V.draw, tiếng bút). [[help]] Bên phải: một người lạ đội mũ lưỡi trai chìa điện thoại của hắn về phía Hộp, bong bóng lời 'quét mặt giúp mình với'. [[gift]] Một hộp quà thắt nơ nhảy ra cạnh điện thoại, bong bóng 'quét mặt nhận quà'; nhưng dưới hộp quà là tờ 'Đồng ý giao dịch' lấp ló. [[newdev]] Máy quay lùi ra: từ điện thoại của người lạ, mũi tên tới toà nhà ngân hàng chung chung, nhãn 'đăng nhập trên máy mới'; chip 'Cục An ninh mạng cảnh báo, 8/11/2026'. Hộp khoanh tay lùi lại, nắp hộp đóng chặt.",
+      "author_insight": true
+    },
+    {
+      "id": "21",
+      "narration": "Và nhớ một khác biệt: [[pw]]mật khẩu lộ thì đổi được. [[face]]Khuôn mặt thì không. Công an gọi dữ liệu sinh trắc học là thứ [[forever]]gần như không thể thay đổi nếu bị lộ. Nên ba trạm kiểm soát chỉ đáng tin khi [[own]]chính bạn chủ động quét, trên app chính thức, cho giao dịch bạn đang làm.",
+      "visual": "Bố cục so sánh hai cột. [[pw]] Cột trái: một ổ khoá mật mã có dòng '••••••', bị lộ (bóng găng đen nhìn trộm) → một tay vặn đổi thành mật mã mới, dấu check, nhãn 'đổi được'. [[face]] Cột phải: khuôn mặt Hộp; một nút 'Đổi khuôn mặt' bấm vào không phản ứng, dấu x (tiếng boop). [[forever]] Một con dấu 'không thay được' đóng xuống cột phải (data-lint-ignore); chip 'Công an tỉnh Cà Mau'. [[own]] Lùi ra toàn cảnh con đường ba trạm: Hộp tự cầm điện thoại của mình đi qua cả ba trạm, ba thanh chắn lần lượt nâng lên (V.stagger, tiếng click), nhãn dưới chân 'chính bạn · app chính thức · giao dịch của bạn'.",
+      "author_insight": true
+    },
+    {
+      "id": "22",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại. [[r1]]Trạm một kiểm con dấu của cơ quan cấp thẻ: chip thật, không bị sửa, không bị chép. [[r2]]Trạm hai so một-một mặt bạn với ảnh trong chip. [[r3]]Trạm ba hỏi: có phải người sống, qua đúng camera thật. [[q]]Bạn từng bị app báo không đọc được chip, hay bị người lạ nhờ quét mặt chưa? Kể mình nghe dưới phần bình luận nhé.",
+      "visual": "Lùi ra toàn cảnh ẩn dụ: con đường với ba trạm gác, Hộp đứng ở cuối đường cầm thẻ căn cước. [[r1]] Biển trạm một sáng, thẻ tóm tắt dán phía trên: con dấu + 'chip thật · không sửa · không chép'. [[r2]] Biển trạm hai sáng: hai mặt chồng nhau + 'so một-một với ảnh trong chip'. [[r3]] Biển trạm ba sáng: đường nhịp tim + 'người sống · camera thật'. [[q]] Ba thẻ dồn lên trên, bên dưới hiện ô bình luận 'Bạn từng bị báo không đọc được chip, hay bị nhờ quét mặt chưa?' với con trỏ nhấp nháy; Hộp vẫy tay.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Áp căn cước vào điện thoại: sao app biết chip không bị làm giả?",
+      "hook": "Chip căn cước *giả được không*?",
+      "hook_kicker": "Trạm kiểm soát đầu tiên khi quét mặt",
+      "hook_narration": "Áp căn cước vào điện thoại, app đọc ảnh mặt từ con chip. Sao nó biết chip đó không bị làm giả?",
+      "scenes": [
+        "05",
+        "06"
+      ],
+      "description": "Dữ liệu trong chip căn cước được cơ quan cấp thẻ ký số như một con dấu toán học: sửa một điểm ảnh là dấu không khớp. Còn chép nguyên sang chip khác thì vấp câu đố ngẫu nhiên mà chỉ chip thật ký được."
+    },
+    {
+      "id": "b",
+      "title": "Ảnh in hay video quay lén có qua được bước quét mặt không?",
+      "hook": "Ảnh in có *qua mặt* được app?",
+      "hook_kicker": "Giống chưa chắc là sống",
+      "hook_narration": "Giơ một tấm ảnh in của chính chủ trước camera, app ngân hàng có cho qua không?",
+      "scenes": [
+        "12",
+        "14"
+      ],
+      "description": "So khuôn mặt chỉ trả lời câu 'có giống không' — tấm ảnh in hay video quay lén đều giống. Vì vậy app còn ra đề ngẫu nhiên mỗi lần: quay đầu, chớp mắt, nháy màn hình theo chuỗi màu, thứ video quay sẵn không thể biết trước."
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: grid; grid-template-columns: 24vmin 56vmin; gap: 6vmin; align-items: center; justify-content: center; width: 100%; }
+  #book { width: 24vmin; height: 24vmin; color: var(--acc); }
+  .right { display: flex; flex-direction: column; gap: 2.4vmin; align-items: center; }
+  #toc { width: 56vmin; padding: 2.8vmin 3.4vmin; display: flex; flex-direction: column; gap: 1.6vmin; }
+  #toc .ttl { font-size: 2.9vmin; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+  .entry { display: flex; align-items: baseline; gap: 1vmin; font-size: 3.6vmin; font-weight: 600; }
+  .entry .w { white-space: nowrap; }
+  .entry .dots { flex: 1; border-bottom: .3vmin dotted var(--mute); transform: translateY(-.6vmin); }
+  .entry .pg { font-family: var(--mono); color: var(--acc2); font-weight: 700; }
+  .entry.hot { color: var(--acc); }
+  .entry.hot .pg { color: var(--acc); }
+  #jumpwrap { display: flex; align-items: center; gap: 2.2vmin; }
+  #jarrow { width: 7vmin; height: 7vmin; color: var(--acc); }
+  #pagecard { padding: 2.2vmin 3vmin; display: flex; flex-direction: column; gap: .8vmin; align-items: center; min-width: 30vmin; }
+  #pagecard .pgnum { font-size: 3vmin; color: var(--dim); font-weight: 700; }
+  #pagecard .rowdata { font-size: 3.6vmin; font-weight: 700; }
+  #pagecard .rowdata b { color: var(--acc2); }
+  #label { font-size: 4.2vmin; font-weight: 800; }
+  #label b { color: var(--acc); }
+  @media (orientation: portrait) {
+    .layout { grid-template-columns: 1fr; gap: 2.6vmin; justify-items: center; }
+    #book { width: 18vmin; height: 18vmin; }
+    #toc { width: 86vw; gap: 1.4vmin; }
+    .entry { font-size: 4vmin; }
+    #pagecard { width: 86vw; }
+    #label { font-size: 4.6vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Index là mục lục</div>
+    <div class="layout">
+      <svg id="book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/>
+      </svg>
+      <div class="right">
+        <div class="card" id="toc">
+          <div class="ttl">Mục lục</div>
+          <div class="entry" id="e1"><span class="w">Bảo hiểm</span><span class="dots"></span><span class="pg">23</span></div>
+          <div class="entry" id="e2"><span class="w">Lương</span><span class="dots"></span><span class="pg">76</span></div>
+          <div class="entry" id="e3"><span class="w">Nghỉ phép</span><span class="dots"></span><span class="pg">142</span></div>
+          <div class="entry" id="e4"><span class="w">Thưởng</span><span class="dots"></span><span class="pg">180</span></div>
+        </div>
+        <div id="jumpwrap">
+          <svg id="jarrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+          <div class="card" id="pagecard">
+            <div class="pgnum">Trang 142</div>
+            <div class="rowdata" id="rowdata">“Nghỉ phép: <b>14 ngày</b> mỗi năm”</div>
+          </div>
+        </div>
+        <div id="label">Index = <b>mục lục</b> của bảng</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const book = V.cue('book', 1.28), toc = V.cue('toc', 5.17),
+        jump = V.cue('jump', 8.74), isindex = V.cue('isindex', 11.15);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#book', book, { from: 'pop' });
+  V.show('#toc', toc, { from: 'up' });
+  V.stagger(['#e1', '#e2', '#e3', '#e4'].map(V.$), toc + 0.2, 0.18, { from: 'right', dist: 3 });
+
+  // tra thẳng: tô sáng "Nghỉ phép" rồi mũi tên tới trang
+  if (t >= jump) V.$('#e3').classList.add('hot'); else V.$('#e3').classList.remove('hot');
+  V.show('#jumpwrap', jump, { from: 'fade' });
+  V.show('#jarrow', jump + 0.1, { from: 'right', dist: 4 });
+  V.show('#pagecard', jump + 0.3, { from: 'left', dist: 4 });
+
+  // trang biến thành hàng dữ liệu + nhãn
+  const morph = V.clamp((t - isindex) / 0.6);
+  V.$('#pagecard').style.borderColor = `color-mix(in srgb, var(--acc2) ${60 * morph}%, var(--line))`;
+  V.show('#label', isindex + 0.2, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

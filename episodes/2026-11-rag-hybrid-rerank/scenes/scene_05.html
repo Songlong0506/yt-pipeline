@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .maplbl { font-family: var(--head); font-size: 3vmin; font-weight: 700; color: var(--acc3); white-space: nowrap; }
+  .dotlbl { font-size: 3.2vmin; font-weight: 800; white-space: nowrap; }
+  #stat { font-family: var(--head); font-size: 4.4vmin; font-weight: 800; color: var(--ink); white-space: nowrap;
+          padding: 1.2vmin 2.6vmin; border: .45vmin solid var(--warn); border-radius: 1.4vmin; background: var(--surface); box-shadow: var(--shadow, none); }
+  #stat b { color: var(--warn); font-size: 5.4vmin; }
+  #src { font-size: 2.9vmin; color: var(--dim); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="maplbl" id="ml">không gian vector</div>
+  <div class="dotlbl acc" id="lq">chấm “TS-999”</div>
+  <div class="dotlbl acc" id="lwrong">“Mã lỗi là gì?”</div>
+  <div class="dotlbl acc2" id="lright">“Reset TS-999”</div>
+  <div id="stat"><b>hơn 30%</b> câu hỏi hỏng = mã / tên riêng</div>
+  <div id="src">nguồn: tổng hợp RAG tài liệu</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const box = { x: 16, y: 8, w: 104, h: 66 };
+const map = M.vmap(svg, box);
+map.g.id = 'map';
+const rnd = V.rand(7);
+for (let i = 0; i < 26; i++) {
+  const x = box.x + 8 + rnd() * (box.w - 16), y = box.y + 8 + rnd() * (box.h - 16);
+  map.dot(x, y, 'var(--acc3)', 1.1).setAttribute('fill-opacity', 0.26);
+}
+// vùng "chung chung" mờ ở giữa
+const cloud = map.cloud(64, 40, 'var(--dim)', 16, 12); cloud.id = 'cloud';
+cloud.setAttribute('fill-opacity', 0.14);
+// đoạn sai (gần, cam) và đoạn đúng (xa, ngọc)
+const dWrong = map.dot(74, 36, 'var(--acc)', 2.3); dWrong.id = 'dWrong';
+const dRight = map.dot(104, 66, 'var(--acc2)', 2.3); dRight.id = 'dRight';
+// chấm truy vấn rơi từ trên xuống vùng chung chung
+const dq = M.mk('circle', { cx: 62, cy: 40, r: 2.6, fill: 'var(--acc)', stroke: M.INK, 'stroke-width': 0.3 }, svg);
+dq.id = 'dq';
+// đường đo: đoạn sai gần hơn đoạn đúng
+const mWrong = M.arrow(svg, 62, 40, 74, 36, 'var(--acc)', 0.5); mWrong.id = 'mWrong';
+const mRight = M.arrow(svg, 62, 40, 104, 66, 'var(--acc2)', 0.5); mRight.id = 'mRight';
+
+M.place('#ml', 40, 12);
+M.place('#lq', 50, 46);
+M.place('#lwrong', 86, 31);
+M.place('#lright', 104, 72);
+M.place('#stat', 80, 81);
+M.place('#src', 80, 87);
+
+V.scene((t) => {
+  const land = V.cue('land', 1.05), beat = V.cue('beat', 3.99), stat = V.cue('stat', 8.51);
+
+  V.show('#map', 0.1, { from: 'scale', dur: 0.6 });
+  V.show('#ml', 0.4, { from: 'fade' });
+  V.show('#cloud', land - 0.2, { from: 'fade' });
+
+  // [[land]] chấm TS-999 rơi vào vùng chung chung
+  const fall = V.ease.out(V.p(land, land + 0.7));
+  dq.setAttribute('cy', (18 + (40 - 18) * fall).toFixed(2));
+  dq.style.opacity = V.p(land - 0.1, land) > 0 ? 1 : 0;
+  if (t >= land) V.sfx('thud', land + 0.7, 0.5);
+  V.show('#lq', land + 0.6, { from: 'up' });
+
+  // [[beat]] đoạn sai gần hơn đoạn đúng
+  V.show('#dWrong', beat, { from: 'pop' });
+  V.draw('#mWrong', beat + 0.2, 0.4);
+  V.show('#lwrong', beat + 0.3, { from: 'up' });
+  V.show('#dRight', beat + 1.0, { from: 'pop' });
+  V.draw('#mRight', beat + 1.2, 0.5);
+  V.show('#lright', beat + 1.3, { from: 'up' });
+
+  // [[stat]] chip số lớn
+  V.show('#stat', stat, { from: 'drop', dur: 0.55 });
+  V.show('#src', stat + 0.4, { from: 'fade' });
+
+  V.camera([
+    { at: 0, on: '#map', zoom: 1.08 },
+    { at: land, on: '#cloud', zoom: 1.3, dur: 0.9 },
+    { at: beat, on: [6, -4], zoom: 1.2, dur: 0.9 },
+    { at: stat, on: '#stat', zoom: 1.2, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

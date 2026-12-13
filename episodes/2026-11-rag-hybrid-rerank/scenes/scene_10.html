@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .col { width: 42vmin; padding: 2.4vmin 2.6vmin; }
+  .col .ttl { font-family: var(--head); font-size: 4.6vmin; font-weight: 800; margin-bottom: 1.6vmin; }
+  .col .row { display: flex; align-items: center; gap: 1.4vmin; font-size: 3.4vmin; font-weight: 600; line-height: 1.5; }
+  .col .row .icon { width: 4vmin; height: 4vmin; flex: none; }
+  .yes { color: var(--ok); }
+  .no { color: var(--warn); }
+  #colV .ttl { color: var(--acc3); }
+  #colK .ttl { color: var(--acc); }
+  #combo { width: 56vmin; padding: 2.8vmin 3.2vmin; }
+  #combo .ttl { font-family: var(--head); font-size: 5.4vmin; font-weight: 800; color: var(--ink); margin-bottom: 1.4vmin; }
+  #combo .sub { font-size: 3vmin; font-weight: 600; color: var(--dim); }
+  #combo .row { display: flex; align-items: center; gap: 1.4vmin; font-size: 3.6vmin; font-weight: 700; color: var(--ok); line-height: 1.55; }
+  #combo .row .icon { width: 4.2vmin; height: 4.2vmin; color: var(--ok); }
+  #hop { width: 24vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="card col" id="colV">
+    <div class="ttl">Vector</div>
+    <div class="row yes"><i data-icon="check"></i> hiểu nghĩa</div>
+    <div class="row no"><i data-icon="x"></i> mã, tên riêng</div>
+  </div>
+  <div class="card col" id="colK">
+    <div class="ttl">Từ khoá</div>
+    <div class="row yes"><i data-icon="check"></i> mã, tên riêng</div>
+    <div class="row no"><i data-icon="x"></i> hiểu nghĩa</div>
+  </div>
+  <div class="card glow-acc" id="combo">
+    <div class="ttl">Tìm kết hợp</div>
+    <div class="sub">hybrid search</div>
+    <div class="row"><i data-icon="check"></i> hiểu nghĩa</div>
+    <div class="row"><i data-icon="check"></i> mã, tên riêng</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+M.place('#colV', 40, 42);
+M.place('#colK', 120, 42);
+M.place('#combo', 80, 44);
+M.place('#hop', 80, 80);
+
+V.scene((t) => {
+  const comp = V.cue('comp', 1.31), v = V.cue('v', 3.57), k = V.cue('k', 6.39), idea = V.cue('idea', 9.21);
+
+  // [[comp]]/[[v]]/[[k]] hai cột so sánh
+  V.show('#colV', v - 0.4, idea - 0.2, { from: 'right' });
+  V.show('#colK', k - 0.4, idea - 0.2, { from: 'left' });
+
+  // [[idea]] gộp thành một thẻ lớn
+  V.show('#combo', idea, { from: 'pop', dur: 0.6 });
+
+  V.show('#hop', 0.4, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [v, 'think'], [idea, 'aha']],
+    arm: [[0, 'down'], [v, 'pointLeft'], [k, 'point'], [idea, 'raise']],
+    look: [[0, 'center'], [v, 'left'], [k, 'right'], [idea, 'up']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: v, on: '#colV', zoom: 1.2, dur: 0.8 },
+    { at: k, on: '#colK', zoom: 1.2, dur: 0.8 },
+    { at: idea, on: '#combo', zoom: 1.15, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

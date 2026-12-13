@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .demo { display: flex; align-items: center; gap: 6vmin; }
+  .panel { width: 52vmin; display: flex; flex-direction: column; gap: 2.2vmin; }
+  .cap { font-size: 3.4vmin; font-weight: 800; }
+  /* ngân sách chú ý */
+  #budget { height: 7vmin; border-radius: 1.4vmin; background: var(--surface2); border: .3vmin solid var(--line); overflow: hidden; }
+  #budfill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--acc), var(--acc2)); }
+  #window { padding: 2vmin; border-radius: 1.6vmin; border: .35vmin solid var(--line); background: var(--surface); display: grid; grid-template-columns: repeat(10, 1fr); gap: .8vmin; min-height: 16vmin; align-content: start; }
+  .tok { aspect-ratio: 1; border-radius: .5vmin; background: color-mix(in srgb, var(--acc3) 55%, var(--surface2)); }
+  #winlbl { font-size: 2.8vmin; color: var(--dim); font-weight: 600; }
+  /* biểu đồ context rot */
+  svg#chart { width: 54vmin; height: 46vmin; overflow: visible; }
+  .axis { stroke: var(--line); stroke-width: .5; }
+  .axlbl { fill: var(--dim); font-size: 3.6px; font-weight: 600; font-family: var(--font); }
+  #curve { fill: none; stroke: var(--warn); stroke-width: 2; stroke-linecap: round; }
+  #chartttl { fill: var(--warn); font-size: 4.4px; font-weight: 800; font-family: var(--font); }
+  @media (orientation: portrait) {
+    .demo { flex-direction: column; gap: 2.4vmin; }
+    .panel { width: 84vw; gap: 1.6vmin; }
+    svg#chart { width: 84vw; height: 22vh; }
+    #window { grid-template-columns: repeat(14, 1fr); min-height: 0; gap: .6vmin; }
+    .cap { font-size: 4vmin; }
+    #winlbl { font-size: 3vmin; }
+  }
+</style>
+</head>
+<body data-duration="14.70">
+  <div class="frame">
+    <div class="demo">
+      <div class="panel">
+        <div class="cap">Ngân sách <span class="acc">chú ý</span></div>
+        <div id="budget"><div id="budfill"></div></div>
+        <div id="winlbl">cạn dần theo mỗi token thêm vào</div>
+        <div id="window"></div>
+      </div>
+      <svg id="chart" viewBox="0 0 60 50">
+        <line class="axis" x1="8" y1="4" x2="8" y2="42"/>
+        <line class="axis" x1="8" y1="42" x2="56" y2="42"/>
+        <text class="axlbl" x="2" y="24" transform="rotate(-90 2 24)">độ nhớ chính xác</text>
+        <text class="axlbl" x="24" y="48">số token →</text>
+        <path id="curve" d="M9 9 C 22 11, 30 20, 38 30 S 50 40, 55 41"/>
+        <text id="chartttl" x="26" y="14">context rot</text>
+        <text class="axlbl" x="26" y="19">(Anthropic)</text>
+      </svg>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+// tạo sẵn các ô token trong cửa sổ
+const win = V.$('#window');
+const NTOK = 60;
+for (let i = 0; i < NTOK; i++) { const d = document.createElement('div'); d.className = 'tok'; win.appendChild(d); }
+const toks = V.$$('#window .tok');
+V.scene((t) => {
+  const ngan = V.cue('ngan', 3.08), rot = V.cue('rot', 7.64);
+  V.show('.panel', 0.3, { from: 'up' });
+  // token đổ vào cửa sổ → ngân sách chú ý vơi dần
+  const fillP = V.ease.inOut(V.p(ngan, ngan + 3.2));
+  const nShown = Math.round(fillP * NTOK);
+  toks.forEach((d, i) => { d.style.opacity = i < nShown ? 1 : 0; });
+  V.$('#budfill').style.width = V.lerp(100, 26, fillP) + '%';
+  // biểu đồ context rot vẽ dần
+  V.show('#chart', 1.0, { from: 'fade' });
+  V.draw('#curve', rot, 1.6);
+  const tp = V.ease.out(V.p(rot + 0.3, rot + 1.0));
+  V.$('#chartttl').style.opacity = tp;
+  V.$$('.axlbl')[2].style.opacity = tp;
+});
+</script>
+</body>
+</html>

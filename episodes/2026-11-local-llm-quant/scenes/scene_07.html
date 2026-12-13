@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .rows { display: flex; flex-direction: column; gap: 2.8vmin; }
+  .r2 { display: flex; align-items: center; gap: 3vmin; padding: 2.4vmin 3.4vmin; }
+  .r2 .lab { width: 20vmin; font-size: 3.4vmin; font-weight: 700; }
+  .r2 .box { display: flex; flex-direction: column; align-items: center; gap: 1vmin; }
+  .r2 .thumb { border-radius: 1.2vmin; overflow: hidden; display: grid; place-items: center; background: var(--surface2); }
+  .r2 .big  { width: 20vmin; height: 13vmin; }
+  .r2 .small { width: 13vmin; height: 9vmin; }
+  .r2 .sz { font-family: var(--mono); font-size: 2.8vmin; font-weight: 700; }
+  .r2 .sz.before { color: var(--dim); }
+  .r2 .sz.after { color: var(--acc2); }
+  .r2 .arr { font-size: 4.4vmin; color: var(--acc3); }
+  .wave { display: flex; align-items: center; gap: .5vmin; height: 100%; }
+  .wave i { width: .8vmin; background: var(--acc3); border-radius: .4vmin; }
+  .mp3 { font-family: var(--mono); font-size: 3.6vmin; font-weight: 800; color: var(--acc3); }
+  .mdl { font-size: 3.4vmin; font-weight: 800; }
+  .mdl.m16 { color: var(--dim); } .mdl.mq4 { color: var(--acc); }
+  #banner { margin-top: .6vmin; }
+  .pill.big { font-size: 3.6vmin; padding: 1.6vmin 3.4vmin; }
+  .pill.big b { color: var(--acc2); }
+
+  @media (orientation: portrait) {
+    .r2 { gap: 2vmin; padding: 2vmin 2.4vmin; }
+    .r2 .lab { width: 24vw; font-size: 3.4vmin; }
+    .r2 .big { width: 22vw; height: 12vmin; }
+    .r2 .small { width: 15vw; height: 9vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="rows">
+      <div class="card r2" id="r-jpg">
+        <div class="lab">Ảnh</div>
+        <div class="box"><div class="thumb big" id="img1"></div><div class="sz before">4 MB</div></div>
+        <div class="arr"><i data-icon="arrow"></i></div>
+        <div class="box"><div class="thumb small" id="img2"></div><div class="sz after">0,4 MB · JPG</div></div>
+      </div>
+
+      <div class="card r2" id="r-mp3">
+        <div class="lab">Nhạc</div>
+        <div class="box"><div class="thumb big"><div class="wave" id="wave"></div></div><div class="sz before">40 MB</div></div>
+        <div class="arr"><i data-icon="arrow"></i></div>
+        <div class="box"><div class="thumb small"><span class="mp3">MP3</span></div><div class="sz after">4 MB</div></div>
+      </div>
+
+      <div class="card r2" id="r-mdl">
+        <div class="lab acc">Model AI</div>
+        <div class="box"><div class="thumb big"><span class="mdl m16">16-bit</span></div><div class="sz before">14 GB</div></div>
+        <div class="arr"><i data-icon="arrow"></i></div>
+        <div class="box"><div class="thumb small"><span class="mdl mq4">Q4</span></div><div class="sz after">~4 GB</div></div>
+      </div>
+    </div>
+    <div id="banner"><div class="pill big">Cùng một cách: bỏ phần dư, <b>giữ phần quan trọng nhất</b></div></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+// ảnh nhỏ tự vẽ (mặt trời + núi) để hai ô trông y hệt nhau
+const PIC = '<svg viewBox="0 0 40 26" width="100%" height="100%" preserveAspectRatio="none">' +
+  '<rect width="40" height="26" fill="#1b2140"/><circle cx="30" cy="8" r="4" fill="#ff8a3d"/>' +
+  '<path d="M0 26 L13 12 L22 20 L30 11 L40 22 L40 26 Z" fill="#5ad1c4"/></svg>';
+V.$('#img1').innerHTML = PIC; V.$('#img2').innerHTML = PIC;
+// cột sóng âm
+const seed = V.rand(5);
+V.$('#wave').innerHTML = Array.from({ length: 14 }, () => `<i style="height:${20 + seed() * 70}%"></i>`).join('');
+
+V.scene((t) => {
+  const jpg = V.cue('jpg', 3.11), mp3 = V.cue('mp3', 7.66), same = V.cue('same', 10.68);
+  V.show('#r-jpg', jpg, { from: 'right', dist: 6 });
+  V.show('#r-mp3', mp3, { from: 'right', dist: 6 });
+  V.show('#r-mdl', same, { from: 'right', dist: 6 });
+  V.show('#banner', same + 1.0, { from: 'up' });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 19vmin; }
+  .cd { position: absolute; display: flex; align-items: center; gap: 2vmin; width: 80vmin; padding: 1.6vmin 2.2vmin;
+        background: var(--surface); border: .35vmin solid var(--stroke); border-radius: 1.2vmin; box-shadow: var(--shadow, none);
+        font-family: var(--head); font-size: 4vmin; line-height: 1.2; color: var(--ink); white-space: nowrap; }
+  .cd .n { flex: none; width: 6vmin; height: 6vmin; border-radius: 50%; display: grid; place-items: center;
+           background: var(--acc); color: var(--surface); font-family: var(--font); font-weight: 800; font-size: 3.6vmin; }
+  .cd .ic { flex: none; width: 5vmin; height: 5vmin; color: var(--acc3); }
+  .cd .ic svg { width: 100%; height: 100%; }
+  .acid span { display: inline-block; font-family: var(--mono); font-weight: 700; color: var(--acc); margin-right: .6vmin; }
+  #cm { border-color: var(--acc3); gap: 1.6vmin; }
+  #cm .av { flex: none; width: 5.4vmin; height: 5.4vmin; border-radius: 50%; background: color-mix(in srgb, var(--acc3) 30%, var(--surface)); border: .3vmin solid var(--stroke); }
+  #cm .cur { display: inline-block; width: .5vmin; height: 4.4vmin; background: var(--ink); vertical-align: middle; margin-left: .4vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="cd" id="c1"><span class="n">1</span>Một khối: xong hết, hoặc quay lui hết</div>
+  <div class="cd" id="c2"><span class="n">2</span><span class="acid"><span>A</span><span>C</span><span>I</span><span>D</span></span>= bốn lời hứa</div>
+  <div class="cd" id="c3"><span class="n">3</span>Bọc đủ bước · coi chừng mức cô lập<span class="ic"><i data-icon="warning"></i></span></div>
+  <div class="cd" id="cm"><span class="av"></span><span id="cmt">Bạn từng gặp dữ liệu lệch chưa?</span><span class="cur" id="cur"></span></div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const an = G.safe(svg, 22, 38, 0.72, { name: 'An', value: 500000, nameSize: 6 });
+const binh = G.safe(svg, 58, 38, 0.72, { name: 'Bình', value: 700000, nameSize: 6 });
+an.bal.style.fill = 'var(--warn)'; binh.bal.style.fill = 'var(--acc2)';
+const bx = G.box(svg, 32, 66, 0.55);
+const ok = G.badge(svg, 44, 55, 3, 'ok');
+G.place('#c1', 115, 22);
+G.place('#c2', 115, 39);
+G.place('#c3', 115, 56);
+G.place('#cm', 115, 73);
+G.place('#hop', 60, 68);
+
+V.scene((t) => {
+  const r1 = V.cue('r1', 1.49), r2 = V.cue('r2', 5.14), r3 = V.cue('r3', 9.7), q = V.cue('q', 14.25);
+
+  V.show(an.g, 0.1, { from: 'fade', sfx: false });
+  V.show(binh.g, 0.1, { from: 'fade', sfx: false });
+  V.show(bx.g, 0.2, { from: 'pop' });
+  V.show('#hop', 0.4, { from: 'right' });
+  // [[r1]] một khối
+  V.show('#c1', r1, { from: 'swing' });
+  bx.lid(V.pulse(r1 + 0.2, 0.8));
+  V.show(ok, r1 + 0.9, { from: 'pop', sfx: 'ding' });
+  // [[r2]] bốn chữ ACID
+  V.show('#c2', r2, { from: 'swing' });
+  V.stagger('#c2 .acid span', r2 + 0.9, 0.5, { from: 'drop', sfx: false });
+  for (let i = 0; i < 4; i++) if (t >= r2 + 0.9 + i * 0.5) V.sfx('pop', r2 + 0.9 + i * 0.5, 0.35);
+  // [[r3]] bọc đủ, coi chừng mức cô lập
+  V.show('#c3', r3, { from: 'swing' });
+  // [[q]] ô bình luận
+  V.show('#cm', q, { from: 'up' });
+  const typed = V.type('#cmt', 'Bạn từng gặp dữ liệu lệch chưa?', q + 0.4, 22, { cursor: false });
+  V.$('#cur').style.opacity = t >= q && Math.floor(t * 2.2) % 2 === 0 ? 1 : (typed > 0 && typed < 1 ? 1 : 0);
+
+  bx.look(t < r1 ? 0 : 1, t < q ? 0 : 0.6);
+  V.mascot('#hop', {
+    mood: [[0, 'happy'], [r2 + 0.9, 'aha'], [r3, 'think'], [q, 'happy']],
+    arm: [[0, 'down'], [r1, 'point'], [r3, 'down'], [q + 0.2, 'wave']],
+    look: [[0, 'right']],
+  });
+
+  V.camera([
+    { at: 0, on: [-40, 0], zoom: 1.2, strength: 1 },
+    { at: r1 - 0.3, zoom: 1.0, dur: 1.2 },
+    { at: q - 0.2, on: [10, 6], zoom: 1.04, strength: 1 },
+  ]);
+});
+</script>
+</body>
+</html>

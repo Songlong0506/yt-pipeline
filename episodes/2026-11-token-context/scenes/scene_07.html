@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .kicker.top { color: var(--dim); }
+  .flow { display: flex; align-items: center; gap: 4vmin; }
+  .box { padding: 3vmin 3.6vmin; display: flex; flex-direction: column; align-items: center; gap: 1.2vmin; min-width: 30vmin; }
+  .box .big { font-size: 6.4vmin; font-weight: 900; font-family: var(--mono); }
+  .box .cap { font-size: 3vmin; font-weight: 700; color: var(--dim); }
+  #b1 .big { color: var(--acc2); }
+  #b2 .big { color: var(--ink); }
+  #b3 .big { color: var(--acc); font-size: 5.4vmin; }
+  #b3 .icon { font-size: 7vmin; color: var(--acc); }
+  .arr { color: var(--mute); font-size: 5vmin; }
+  .cards3 { display: flex; gap: 3vmin; }
+  .item3 { width: 36vmin; padding: 2.8vmin; display: flex; flex-direction: column; align-items: center; gap: 1.4vmin; }
+  .item3 .icon { font-size: 6vmin; color: var(--acc3); }
+  .item3 .nm { font-size: 3.4vmin; font-weight: 700; }
+  .item3 .tk { font-family: var(--mono); font-size: 4vmin; font-weight: 800; color: var(--acc); }
+  .item3 .tk small { font-size: 2.6vmin; color: var(--dim); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker top">Một nghìn token là bao nhiêu?</div>
+    <div class="flow">
+      <div class="card box" id="b1"><div class="big">1.000</div><div class="cap">token tiếng Anh</div></div>
+      <div class="arr" id="a1">→</div>
+      <div class="card box" id="b2"><div class="big">≈ 750</div><div class="cap">từ</div></div>
+      <div class="arr" id="a2">→</div>
+      <div class="card box" id="b3"><i data-icon="docs"></i><div class="big">1,5 trang</div><div class="cap">giấy</div></div>
+    </div>
+    <div class="cards3" id="cards3">
+      <div class="card item3"><i data-icon="chat"></i><div class="nm">Một email</div><div class="tk" id="t1">0 <small>token</small></div></div>
+      <div class="card item3"><i data-icon="cpu"></i><div class="nm">Một đoạn code</div><div class="tk" id="t2">0 <small>token</small></div></div>
+      <div class="card item3"><i data-icon="doc"></i><div class="nm">Tài liệu ngắn</div><div class="tk" id="t3">0 <small>token</small></div></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const setTk = (el, v) => { V.$(el).innerHTML = Math.round(v).toLocaleString('vi-VN') + ' <small>token</small>'; };
+V.scene((t) => {
+  const nghin = V.cue('nghin', 2.06), trang = V.cue('trang', 4.34), nhanh = V.cue('nhanh', 9.29);
+  V.show('.kicker.top', 0.2, { from: 'fade' });
+  V.show('#b1', nghin, { from: 'pop' });
+  V.show('#a1', nghin + 0.5, { from: 'fade' });
+  V.show('#b2', nghin + 0.7, { from: 'pop' });
+  // [[trang]] gập thành trang giấy
+  V.show('#a2', trang, { from: 'fade' });
+  V.show('#b3', trang + 0.2, { from: 'pop' });
+  // [[nhanh]] ba thứ quen thuộc ngốn vài nghìn token
+  const items = V.$$('.item3');
+  items.forEach((el, i) => V.show(el, nhanh + i * 0.35, { from: 'up' }));
+  const targets = [1800, 2600, 3400];
+  [['#t1', 0], ['#t2', 1], ['#t3', 2]].forEach(([id, i]) => {
+    const at = nhanh + i * 0.35 + 0.2;
+    const p = V.ease.out(V.p(at, at + 1.3));
+    setTk(id, targets[i] * p);
+  });
+});
+</script>
+</body>
+</html>

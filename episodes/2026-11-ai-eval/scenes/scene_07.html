@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .frame { gap: 4.5vmin; }
+  #match { display: flex; align-items: center; gap: 3vmin; }
+  .mcard { width: 44vmin; padding: 2.6vmin 3vmin; display: flex; flex-direction: column; gap: 1vmin; }
+  .mcard .lab { font-size: 2.7vmin; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  .mcard .val { font-size: 3.4vmin; font-weight: 600; }
+  .mcard.ans .lab { color: var(--acc); }
+  .mcard.gold .lab { color: var(--acc2); }
+  #eq { font-size: 7vmin; font-weight: 900; color: var(--ok); flex: none; }
+  #codeicon { position: absolute; }
+  .chips { display: flex; gap: 2.4vmin; }
+  .gchip { display: flex; align-items: center; gap: 1.2vmin; font-size: 3.3vmin; font-weight: 700; padding: 1.4vmin 2.6vmin; border-radius: 1.4vmin; background: var(--surface2); border: .25vmin solid var(--line); }
+  .gchip .icon { color: var(--ok); font-size: 3.6vmin; }
+  .exs { display: flex; gap: 2.4vmin; }
+  .ex { width: 40vmin; padding: 2.2vmin 2.6vmin; display: flex; align-items: center; gap: 1.6vmin; font-size: 3.2vmin; font-weight: 600; }
+  .ex .icon { flex: none; color: var(--ok); font-size: 4vmin; }
+  .ex b { color: var(--acc2); font-weight: 800; }
+  @media (orientation: portrait) {
+    #match { flex-direction: column; gap: 1.8vmin; }
+    .mcard { width: 82vw; }
+    .chips { flex-direction: column; gap: 1.4vmin; align-items: center; }
+    .exs { flex-direction: column; gap: 1.6vmin; }
+    .ex { width: 82vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Bước 2 · Chấm bằng code</div>
+    <div id="match">
+      <div class="card mcard ans"><div class="lab">Câu trả lời</div><div class="val">loại: tích cực</div></div>
+      <div id="eq">=</div>
+      <div class="card mcard gold"><div class="lab">Đáp án mẫu</div><div class="val">loại: tích cực</div></div>
+    </div>
+    <div class="chips">
+      <div class="gchip" id="g1"><i data-icon="bolt"></i>nhanh</div>
+      <div class="gchip" id="g2"><i data-icon="check"></i>khách quan</div>
+      <div class="gchip" id="g3"><i data-icon="clock"></i>chạy lại vẫn vậy</div>
+    </div>
+    <div class="exs">
+      <div class="card ex" id="e1"><i data-icon="check"></i><div>Phân loại <b>(tốt/xấu)</b></div></div>
+      <div class="card ex" id="e2"><i data-icon="check"></i><div>Trích xuất <b>(ngày, số)</b></div></div>
+      <div class="card ex" id="e3"><i data-icon="check"></i><div>Đúng khuôn <b>(JSON)</b></div></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const code = V.cue('code', 1.97), good = V.cue('good', 5.59), fit = V.cue('fit', 9.01);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#match .ans', code, { from: 'right', dist: 3 });
+  V.show('#eq', code + 0.4, { from: 'pop', dur: 0.5 });
+  V.show('#match .gold', code + 0.6, { from: 'left', dist: 3 });
+  V.show('#g1', good, { from: 'up', dist: 3 });
+  V.show('#g2', good + 0.4, { from: 'up', dist: 3 });
+  V.show('#g3', good + 0.8, { from: 'up', dist: 3 });
+  V.show('#e1', fit, { from: 'pop', dur: 0.45 });
+  V.show('#e2', fit + 0.4, { from: 'pop', dur: 0.45 });
+  V.show('#e3', fit + 0.8, { from: 'pop', dur: 0.45 });
+});
+</script>
+</body>
+</html>

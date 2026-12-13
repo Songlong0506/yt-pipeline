@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #scene8 { position: relative; width: 118vmin; height: 66vmin; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 2.6vmin; }
+  #ttl { font-size: 4vmin; font-weight: 800; }
+  #ttl .acc { color: var(--acc); }
+  .compare { display: flex; gap: 4vmin; align-items: stretch; }
+  .cmp { width: 48vmin; height: 44vmin; position: relative; display: flex; flex-direction: column; }
+  .cmp .ch { font-size: 3.4vmin; font-weight: 800; text-align: center; margin-bottom: 1vmin; }
+  .cmp .area { position: relative; flex: 1; }
+  .lsvg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cap { position: absolute; left: 50%; bottom: -0.2vmin; translate: -50%; font-size: 2.7vmin;
+         font-weight: 700; white-space: nowrap; }
+  #lc .ch { color: var(--warn); } #lc .cap { color: var(--warn); }
+  #rc .ch { color: var(--acc2); } #rc .cap { color: var(--acc2); }
+  .port { position: absolute; left: 50%; top: 46%; translate: -50% -50%; width: 24vmin; }
+  .dev { position: absolute; translate: -50% -50%; white-space: nowrap; z-index: 2; font-size: 2.6vmin; font-weight: 700;
+         padding: .6vmin 1.4vmin; border-radius: 1vmin; background: var(--surface2); border: .25vmin solid var(--acc2); color: var(--ink); }
+  #check { display: flex; align-items: center; gap: 1.4vmin; font-size: 3.4vmin; font-weight: 800; color: var(--ok); }
+  #check .icon { font-size: 4.4vmin; }
+  @media (orientation: portrait) {
+    #scene8 { width: 82vw; height: 56vh; gap: 1.6vh; }
+    #ttl { font-size: 4.6vw; text-align: center; }
+    .compare { flex-direction: column; gap: 1.8vh; }
+    .cmp { width: 72vw; height: 18vh; }
+    .cmp .ch { font-size: 4vw; margin-bottom: 0; }
+    .cap { display: none; } .dev { font-size: 3vw; } .port { width: 30vw; }
+    #check { font-size: 3.6vw; text-align: center; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="scene8">
+      <div id="ttl">MCP = <span class="acc">cổng USB-C</span> cho AI</div>
+      <div class="compare">
+        <div class="cmp" id="lc">
+          <div class="ch">Ngày xưa</div>
+          <div class="area">
+            <svg class="lsvg" id="oldsvg" viewBox="0 0 100 100" fill="none"></svg>
+            <div class="cap">mỗi thiết bị một loại dây</div>
+          </div>
+        </div>
+        <div class="cmp" id="rc">
+          <div class="ch">USB-C</div>
+          <div class="area">
+            <svg class="lsvg" id="rlines" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none"></svg>
+            <svg class="port" id="portsvg" viewBox="0 0 120 60" fill="none"></svg>
+            <div class="dev" id="d1" style="left:50%;top:14%">màn hình</div>
+            <div class="dev" id="d2" style="left:84%;top:46%">sạc</div>
+            <div class="dev" id="d3" style="left:50%;top:80%">ổ cứng</div>
+            <div class="dev" id="d4" style="left:16%;top:46%">chuột</div>
+            <div class="cap">một cổng — cắm được tất cả</div>
+          </div>
+        </div>
+      </div>
+      <div id="check"></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+// cổng USB-C cho card phải
+V.$('#portsvg').innerHTML = MCP.usbc(60, 30, 80, MCP.HUB);
+V.$('#check').innerHTML = V.icon('check') + 'Làm một lần, cắm được khắp nơi';
+
+// card trái: nhiều đầu cắm cũ khác kiểu + dây rối
+const old = V.$('#oldsvg');
+old.innerHTML =
+  `<g id="o1"><circle cx="28" cy="30" r="9" stroke="var(--dim)" stroke-width="2.4"/><line x1="28" y1="39" x2="28" y2="52" stroke="var(--dim)" stroke-width="2"/></g>
+   <g id="o2"><rect x="58" y="22" width="24" height="13" rx="1.5" stroke="var(--acc3)" stroke-width="2.4"/><line x1="70" y1="35" x2="70" y2="50" stroke="var(--acc3)" stroke-width="2"/></g>
+   <g id="o3"><polygon points="20,66 40,66 35,80 25,80" stroke="var(--acc)" stroke-width="2.4"/><line x1="30" y1="66" x2="30" y2="54" stroke="var(--acc)" stroke-width="2"/></g>
+   <g id="o4"><rect x="58" y="68" width="20" height="9" rx="4.5" stroke="var(--warn)" stroke-width="2.4"/><line x1="68" y1="68" x2="68" y2="54" stroke="var(--warn)" stroke-width="2"/></g>
+   <path id="tangle" d="M28 52 C 50 58, 50 48, 70 50 C 55 60, 40 50, 30 54 C 48 62, 60 56, 68 54"
+         stroke="var(--warn)" stroke-width="1.6" stroke-opacity="0.8"/>`;
+old.querySelectorAll('g').forEach((g) => { g.style.transformBox = 'fill-box'; g.style.transformOrigin = 'center'; });
+
+// card phải: dây từ thiết bị về cổng
+const rl = V.$('#rlines');
+const DEV = [{ x: 50, y: 14 }, { x: 84, y: 46 }, { x: 50, y: 80 }, { x: 16, y: 46 }];
+const rlEls = DEV.map((d) => {
+  const ln = MCP.mk('line', { x1: d.x, y1: d.y, x2: 50, y2: 46, stroke: MCP.TOOL, 'stroke-width': 0.7, 'stroke-opacity': 0.85 });
+  rl.appendChild(ln);
+  return ln;
+});
+
+V.scene((t) => {
+  const port = V.cue('port', 2.79), before = V.cue('before', 4.22), after = V.cue('after', 7.29), once = V.cue('once', 11.39);
+  V.show('#ttl', port, { from: 'up' });
+  // ngày xưa: các đầu cắm cũ hiện lần lượt + rối
+  V.show('#lc', before - 0.2, { from: 'up' });
+  V.stagger(old.querySelectorAll('#o1,#o2,#o3,#o4'), before, 0.18, { from: 'pop', dur: 0.4 });
+  V.draw('#tangle', before + 0.8, 1.0);
+  // USB-C: cổng + thiết bị cắm vào
+  V.show('#rc', after - 0.2, { from: 'up' });
+  V.show('#portsvg', after, { from: 'pop', dur: 0.4 });
+  ['#d1', '#d2', '#d3', '#d4'].forEach((s, i) => {
+    V.show(s, after + 0.5 + i * 0.4, { from: 'pop', dur: 0.35 });
+    V.draw(rlEls[i], after + 0.5 + i * 0.4, 0.4);
+  });
+  // once: dây chuyển xanh + check
+  const g = V.ease.inOut(V.p(once, once + 0.5));
+  rlEls.forEach((ln) => ln.setAttribute('stroke', g > 0.5 ? 'var(--ok)' : MCP.TOOL));
+  V.show('#check', once, { from: 'up' });
+});
+</script>
+</body>
+</html>

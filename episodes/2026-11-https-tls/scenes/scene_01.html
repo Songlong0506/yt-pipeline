@@ -1,0 +1,111 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 28vmin; }
+  #q1, #q2 { font-size: 6.6vmin; }
+  #url { font-size: 3.1vmin; }
+  #url .dim { color: var(--dim); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="url" id="url"><span class="dim">https://</span>nganhang-vidu…</div>
+  <div class="tag sm" id="wifiTag">wifi miễn phí</div>
+  <div class="tag lg acc2" id="q1">giấu gì?</div>
+  <div class="tag lg warn" id="q2">không hứa gì?</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = S.art();
+const cafe = S.mk('g', { id: 'cafe' }, svg);
+// đèn thả trần
+S.mk('line', { x1: 52, y1: 0, x2: 52, y2: 12, stroke: S.INK, 'stroke-width': 0.5 }, cafe);
+S.mk('path', { d: 'M45 18 Q52 9 59 18 Z', fill: 'var(--acc)', stroke: S.INK, 'stroke-width': 0.6 }, cafe);
+S.mk('ellipse', { cx: 52, cy: 18.6, rx: 2.2, ry: 1, fill: '#ffe08a', stroke: S.INK, 'stroke-width': 0.4 }, cafe);
+// cây cảnh
+S.mk('path', { d: 'M141 70 l2 10 h8 l2 -10 Z', fill: S.WOOD, stroke: S.INK, 'stroke-width': 0.6 }, cafe);
+[[-6, -12], [-2, -16], [3, -15], [6, -10]].forEach(([dx, dy]) => S.mk('path', { d: `M147 70 q${dx * 0.3} ${dy * 0.6} ${dx} ${dy}`, fill: 'none', stroke: 'var(--ok)', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, cafe));
+// bàn
+S.mk('rect', { x: 24, y: 70, width: 106, height: 3, rx: 1, fill: S.WOOD, stroke: S.INK, 'stroke-width': 0.7 }, cafe);
+S.mk('path', { d: 'M34 73 L32 86 M120 73 L122 86', stroke: S.INK, 'stroke-width': 1.2, 'stroke-linecap': 'round' }, cafe);
+// ly cà phê
+S.mk('path', { d: 'M56 62 h8 l-1 8 h-6 Z', fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.6 }, cafe);
+S.mk('path', { d: 'M64 64 q3 0 2.4 2.4 q-.6 1.6 -2.8 1.2', fill: 'none', stroke: S.INK, 'stroke-width': 0.6 }, cafe);
+const steam = [0, 1].map((i) => S.mk('path', { d: `M${58.6 + i * 2.6} 60 q-1 -2 0 -4 q1 -2 0 -4`, fill: 'none', stroke: 'var(--dim)', 'stroke-width': 0.5, 'stroke-linecap': 'round' }, cafe));
+// laptop to giữa khung
+const lap = S.laptop(cafe, 96, 70, 58);
+// wifi treo trần
+const WX = 126, WY = 13;
+const wifi = S.mk('g', { id: 'wifi' }, svg);
+S.mk('line', { x1: WX, y1: 0, x2: WX, y2: WY - 4, stroke: S.INK, 'stroke-width': 0.5 }, wifi);
+S.mk('circle', { cx: WX, cy: WY + 4, r: 1.3, fill: 'var(--acc2)', stroke: S.INK, 'stroke-width': 0.4 }, wifi);
+const arcs = [4, 7.5, 11].map((r) => S.mk('path', { d: `M${WX - r * 0.8} ${WY + 4 - r * 0.6} A${r} ${r} 0 0 1 ${WX + r * 0.8} ${WY + 4 - r * 0.6}`, fill: 'none', stroke: 'var(--acc2)', 'stroke-width': 1.2, 'stroke-linecap': 'round' }, wifi));
+// sóng chạy xuống laptop
+const waves = [0, 1, 2].map(() => S.mk('path', { d: 'M-3 0 A4 4 0 0 0 3 0', fill: 'none', stroke: 'var(--acc2)', 'stroke-width': 0.8, 'stroke-linecap': 'round' }, svg));
+// ổ khoá nhỏ trên thanh địa chỉ
+const b = lap.bar;
+const lk = S.padlock(svg, b.x + b.h * 0.75, b.y + b.h / 2 + 0.3, b.h * 0.5, 'var(--acc2)');
+const lkW = S.wrap(lk.g, 'lk');
+// ổ khoá to ở cuối cảnh
+const big = S.padlock(svg, 80, 50, 36, 'var(--acc2)');
+const bigW = S.wrap(big.g, 'big');
+
+S.place('#hop', 38, 54.5);
+S.place('#url', b.x + b.h * 1.35 + 20.5, b.y + b.h / 2);
+S.place('#wifiTag', 104, 9);
+S.place('#q1', 38, 24);
+S.place('#q2', 124, 24);
+
+V.scene((t) => {
+  const wf = V.cue('wifi', 1.23), lock = V.cue('lock', 4.56), what = V.cue('what', 7.36);
+
+  V.show('#hop', 0.2, { from: 'drop' });
+  V.show('#url', 0.5, { from: 'fade' });
+  steam.forEach((s, i) => s.setAttribute('opacity', (0.35 + 0.35 * Math.sin(t * 2 + i * 1.7)).toFixed(2)));
+
+  // [[wifi]] cục phát wifi toả sóng xuống laptop
+  V.show('#wifi', wf - 0.2, { from: 'drop', dist: 3 });
+  arcs.forEach((a, i) => V.draw(a, wf + 0.3 + i * 0.15, 0.35));
+  V.show('#wifiTag', wf + 0.5, { from: 'swing' });
+  waves.forEach((w, i) => {
+    const ph = ((t - wf - 0.5) * 0.7 + i / 3) % 1;
+    const on = t > wf + 0.5 && t < what;
+    const x = V.lerp(WX, 104, ph), y = V.lerp(WY + 8, b.y - 4, ph);
+    w.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${(1 + ph * 0.8).toFixed(2)})`);
+    w.setAttribute('opacity', on ? (Math.sin(ph * Math.PI) * 0.9).toFixed(2) : 0);
+  });
+
+  // [[lock]] ổ khoá nhỏ bật lên cạnh địa chỉ
+  V.show('#lk', lock + 0.2, { from: 'pop' });
+
+  // [[what]] ổ khoá phóng to choán khung, quán cà phê mờ đi
+  const dimP = V.ease.inOut(V.p(what - 0.1, what + 0.5));
+  V.$('#cafe').style.opacity = (1 - 0.82 * dimP).toFixed(3);
+  V.$('#wifi').style.opacity = (1 - 0.82 * dimP).toFixed(3);
+  V.$('#wifiTag').style.visibility = dimP > 0.5 ? 'hidden' : '';
+  V.$('#url').style.visibility = dimP > 0.5 ? 'hidden' : '';
+  V.$('#lk').style.visibility = dimP > 0.5 ? 'hidden' : '';
+  V.show('#big', what, { from: 'zoom' });
+  V.show('#q1', what + 0.9, { from: 'swing' });
+  V.show('#q2', what + 1.5, { from: 'swing' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [lock + 0.5, 'happy'], [what, 'surprised'], [what + 1.4, 'confused']],
+    look: [[0, 'right'], [wf, 'up'], [lock, 'right'], [what + 1.4, [0.6, -0.6]]],
+    arm: [[0, 'down'], [lock + 0.6, 'raise'], [lock + 1.6, 'down'], [what + 1.4, 'shrug']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: wf, on: '#wifi', zoom: 1.12, strength: 0.4 },
+    { at: lock, on: '#url', zoom: 1.75, dur: 1 },
+    { at: what, zoom: 1, dur: 0.6 },
+  ]);
+});
+</script>
+</body>
+</html>

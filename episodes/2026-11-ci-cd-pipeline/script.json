@@ -1,0 +1,250 @@
+{
+  "slug": "2026-11-ci-cd-pipeline",
+  "status": "draft",
+  "title": "CI/CD là gì? Dây chuyền tự động đưa code từ máy bạn ra sản phẩm",
+  "title_alternatives": [
+    "Push code xong thì chuyện gì xảy ra? CI/CD bằng hình băng chuyền",
+    "CI, Continuous Delivery, Continuous Deployment: khác nhau ở một cái nút"
+  ],
+  "description": "Người ta hay nói 'đẩy code là tự chạy test rồi lên production' — nhưng cái dây chuyền đó gồm những chặng gì, và ai bấm nút? Video vẽ CI/CD thành một băng chuyền nhà máy: mỗi cú push đặt một kiện hàng lên băng, đi qua trạm build, test, quét bảo mật; trạm nào báo đỏ là dừng băng. Rồi phân biệt rõ Continuous Integration, Continuous Delivery và Continuous Deployment — khác nhau ở đúng một cái nút.",
+  "tags": [
+    "CI/CD",
+    "CI CD là gì",
+    "continuous integration",
+    "continuous delivery",
+    "continuous deployment",
+    "deployment pipeline",
+    "GitHub Actions",
+    "DevOps",
+    "automated testing",
+    "canary release",
+    "lập trình",
+    "kỹ sư phần mềm"
+  ],
+  "audience_question": "Mọi người nói 'đẩy code là tự chạy test rồi lên production' — cái dây chuyền đó gồm những chặng gì, ai bấm nút?",
+  "thumbnail": {
+    "title": "CI/CD",
+    "highlight": "ai bấm nút?",
+    "kicker": "Dây chuyền đưa code ra sản phẩm",
+    "icon": "rocket"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "ĐÈN ĐỎ",
+      "highlight": "là dừng cả băng",
+      "kicker": "CI/CD dễ hiểu",
+      "icon": "warning"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Martin Fowler — Continuous Integration (bản viết lại 2023)",
+      "url": "https://martinfowler.com/articles/continuousIntegration.html"
+    },
+    {
+      "title": "Martin Fowler — Continuous Delivery (bliki)",
+      "url": "https://martinfowler.com/bliki/ContinuousDelivery.html"
+    },
+    {
+      "title": "Martin Fowler — Deployment Pipeline (bliki)",
+      "url": "https://martinfowler.com/bliki/DeploymentPipeline.html"
+    },
+    {
+      "title": "Martin Fowler — Continuous Integration Certification (ba câu hỏi của Jez Humble)",
+      "url": "https://martinfowler.com/bliki/ContinuousIntegrationCertification.html"
+    },
+    {
+      "title": "Jez Humble — What is Continuous Delivery? (continuousdelivery.com)",
+      "url": "https://continuousdelivery.com/"
+    },
+    {
+      "title": "AWS — What is Continuous Delivery? (Delivery vs. Deployment)",
+      "url": "https://aws.amazon.com/devops/continuous-delivery/"
+    },
+    {
+      "title": "GitHub Docs — Understanding GitHub Actions",
+      "url": "https://docs.github.com/en/actions/get-started/understand-github-actions"
+    },
+    {
+      "title": "GitHub Docs — About protected branches (Require status checks before merging)",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
+    },
+    {
+      "title": "GitHub Docs — Managing environments for deployment (Required reviewers)",
+      "url": "https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment"
+    },
+    {
+      "title": "GitHub Docs — Push protection (secret scanning)",
+      "url": "https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection"
+    },
+    {
+      "title": "Lean Enterprise Institute — Andon (Lean Lexicon)",
+      "url": "https://www.lean.org/lexicon-terms/andon/"
+    },
+    {
+      "title": "Vercel — What is a CI/CD pipeline?",
+      "url": "https://vercel.com/i/ci-cd-pipeline"
+    },
+    {
+      "title": "CodeAnt AI — What Is a CI/CD Pipeline? Process and Best Practices (2026)",
+      "url": "https://codeant.ai/blogs/what-is-a-ci-cd-pipeline-requirements-development-process-and-best-practices"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Giả sử bạn gõ [[push]]git push, rồi đi pha cà phê. Quay lại, [[live]]tính năng mới đã chạy trên web thật. Trong lúc đó, ai đã [[who]]build, ai chạy test, ai bấm nút cho lên production? Câu trả lời là [[belt]]một dây chuyền tự động, tên là CI CD.",
+      "visual": "Ẩn dụ chủ đạo của tập được giới thiệu. [[push]] Linh vật Hộp ngồi trước laptop SVG to ở bên trái, ô terminal gõ ra 'git push' (V.type); một kiện hàng carton nhỏ dán nhãn '</>' bật ra khỏi laptop (from: 'pop'). Hộp cầm cốc cà phê bỏ đi (trượt ra khỏi khung). [[live]] Bên phải, một cửa hàng nhỏ có biển 'production' sáng đèn, trên cửa kính hiện huy hiệu 'tính năng mới' + dấu check (from: 'drop'). [[who]] Giữa laptop và cửa hàng là khoảng trống; ba dấu hỏi to lần lượt bật lên với nhãn 'build?', 'test?', 'bấm nút?'. Hộp quay lại, ngơ ngác. [[belt]] Ba dấu hỏi tan đi, một băng chuyền dài vẽ dần (V.draw) nối laptop với cửa hàng, con lăn bắt đầu quay; chữ viết tay 'CI/CD' đóng lên băng (V.shake nhẹ). Máy quay: bắt đầu cận laptop, lia sang cửa hàng, lùi ra toàn cảnh khi băng chuyền hiện ra.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "chapter": "Trước khi có dây chuyền",
+      "narration": "Thử nhìn lại thời chưa có dây chuyền. Mỗi người [[solo]]code riêng trên máy mình, hàng tuần liền. Tới lúc ghép lại, [[merge]]lỗi bật ra chồng lên lỗi. Martin Fowler là một tác giả lớn về phần mềm. Ông kể, những năm tám mươi, có dự án [[months]]mất mấy tháng chỉ để ghép code. Người ta gọi đó là [[hell]]địa ngục tích hợp.",
+      "visual": "Bố cục khác cảnh 01: không có băng chuyền. [[solo]] Ba Hộp ngồi ở ba bàn tách rời, mỗi Hộp ôm một khối code riêng; lịch tường bên trên lật nhanh các tuần 'tuần 1, tuần 2, tuần 3'. [[merge]] Ba khối code bị đẩy vào giữa và va vào nhau (V.shake); các dấu x đỏ (--warn) bật ra, chồng lên nhau ngày càng nhiều (V.stagger, from: 'drop'). [[months]] Lịch tường đổi sang đếm tháng (V.count 1 → 3), kèm chip nhỏ 'Martin Fowler kể: thập niên 1980'. [[hell]] Máy quay đẩy cận đống lỗi, nhãn viết tay to 'địa ngục tích hợp' (integration hell) với V.mark quét màu --warn; ba Hộp ôm đầu.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Ghép xong rồi, đưa lên production cũng [[manual]]làm bằng tay, theo trí nhớ của một người. [[forget]]Lỡ quên một bước là sự cố. Ngày nay, nhiều người nghe CI CD và nghĩ [[tool]]đó là tên một công cụ. Thật ra nó là [[practice]]một cách làm việc; công cụ chỉ giúp tự động hoá. Còn chữ CD [[two]]mang tới hai nghĩa khác nhau.",
+      "visual": "[[manual]] Một Hộp ôm kiện hàng '</>' đi bộ tới cửa hàng 'production', tay cầm tờ giấy nhớ viết tay 'bước 1… bước 7'. [[forget]] Tờ giấy bay mất một dòng (dòng 'bước 4' rơi xuống), cửa hàng nhấp nháy đèn --warn, icon warning bật lên (V.shake). [[tool]] Cắt sang bên phải: một bong bóng suy nghĩ chứa một hộp công cụ (cờ lê) dán nhãn 'CI/CD = công cụ?'. [[practice]] Bong bóng bị gạch chéo bằng bút dạ; thay vào đó là một tờ quy trình có 3 dòng 'gộp thường xuyên · tự kiểm tra · sửa ngay khi đỏ', hộp công cụ thu nhỏ thành chip 'chỉ giúp tự động'. [[two]] Chữ 'CD' to ở giữa tách làm hai bản sao trượt sang hai bên, mỗi bản có dấu hỏi nhỏ: 'Delivery?' và 'Deployment?'.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "chapter": "Băng chuyền chạy",
+      "narration": "Giờ hãy hình dung một băng chuyền nhà máy. Mỗi lần bạn [[push]]push code, một kiện hàng được đặt lên đầu băng. Một dịch vụ CI, như GitHub Actions hay Jenkins, [[watch]]canh sẵn ở đó. Bản vẽ của dây chuyền là [[yaml]]một file cấu hình, nằm ngay trong kho code. Muốn [[edit]]sửa dây chuyền cũng phải commit, như sửa code.",
+      "visual": "Hình chính: băng chuyền lớn chạy ngang khung (SVG trong shared.js, dùng lại cả tập), đầu băng bên trái, các trạm phía phải còn che bằng tấm bạt mờ. [[push]] Một kiện hàng carton '</>' rơi xuống đầu băng (from: 'drop'), con lăn quay, V.sfx('thud'). [[watch]] Một chòi canh nhỏ ở đầu băng có đèn quét, nhãn 'dịch vụ CI' và hai chip chữ thường 'GitHub Actions', 'Jenkins' (chỉ chữ, KHÔNG vẽ logo). [[yaml]] Máy quay đẩy cận vào bảng ghim cạnh chòi: một tờ bản vẽ có các dòng code kiểu YAML 'on: push', 'jobs: build, test' (font .code), nhãn đường dẫn '.github/workflows/ci.yml'. [[edit]] Một cây bút sửa một dòng trên bản vẽ, ngay lập tức chính tờ bản vẽ được đóng gói thành kiện hàng '</>' và đặt lên băng; nhãn 'pipeline as code'.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Mỗi lần chạy, GitHub Actions [[fresh]]dựng một máy ảo mới tinh, chưa cài gì. Nhờ vậy, lỗi kiểu 'máy tôi chạy được mà' lộ ra ngay. Trạm đầu tiên là [[build]]build: tải thư viện, biên dịch code. Kết quả là [[artifact]]một gói thành phẩm, gọi là artifact. Thiếu thư viện, hay [[fail]]code không biên dịch được? Băng dừng ngay tại đây.",
+      "visual": "Cảnh cận trạm 1. [[fresh]] Bên cạnh băng, một chiếc máy tính trống trơn được 'mở hộp' (nắp hộp bật ra, from: 'pop'), nhãn 'máy ảo mới tinh'; một bong bóng nhỏ 'máy tôi chạy được mà…' bị đèn soi rọi vào, rung nhẹ. [[build]] Tấm bạt trên trạm đầu tiên kéo lên: một cỗ máy ép có biển 'BUILD'; kiện hàng chạy vào, các mảnh 'thư viện' (khối nhỏ màu --acc3) rơi vào máy, bánh răng quay. [[artifact]] Ở cửa ra, kiện hàng đã được dán băng keo, bọc màng, đóng dấu 'artifact' (V.mark). [[fail]] Tua sang một kiện hàng khác: máy ép kẹt, khói nhỏ, đèn trên nóc trạm chuyển đỏ, băng dừng (V.shake), nhãn 'không biên dịch được: dừng băng'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "chapter": "Các trạm kiểm tra",
+      "narration": "Trạm thứ hai là [[test]]test. Test thường được xếp như một kim tự tháp. Đáy là [[unit]]unit test: rất nhiều, mỗi cái thử một hàm nhỏ, chạy trong vài giây. Giữa là [[integ]]test tích hợp: thử các phần ghép với nhau, như code nói chuyện với database. Đỉnh là [[e2e]]vài test đầu cuối, đóng vai người dùng bấm thật. Rẻ và nhanh chạy trước, đắt và chậm chạy sau.",
+      "visual": "Hình chính: kim tự tháp ba tầng thật to chiếm giữa khung, đặt cạnh trạm 2 'TEST' trên băng chuyền (băng thu nhỏ ở dưới). [[test]] Tấm bạt trạm 2 kéo lên, kiện hàng artifact chạy vào; kim tự tháp mọc lên phía trên trạm. [[unit]] Tầng đáy rộng sáng --acc2, chứa hàng chục ô vuông nhỏ (V.stagger nhanh), chip 'nhiều · vài giây'. [[integ]] Tầng giữa sáng: hai khối 'code' và 'database' nối bằng dây, chip 'ít hơn · chậm hơn'. [[e2e]] Đỉnh nhọn sáng: Hộp nhỏ cầm con trỏ chuột bấm vào một nút giả lập trang web, chip 'vài cái · chậm nhất'. Cuối cảnh: một mũi tên dọc bên cạnh kim tự tháp từ đáy lên đỉnh, nhãn hai đầu 'rẻ, nhanh' (đáy) và 'đắt, chậm' (đỉnh). Máy quay: bắt đầu cận đáy, lia dần lên đỉnh, lùi ra.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Có một trạm chuyên soi những thứ test không thấy. [[lint]]Linter bắt code viết ẩu, sai quy ước của nhóm. [[deps]]Máy quét thư viện báo những gói có lỗ hổng bảo mật đã biết. Và [[secret]]máy quét bí mật tìm mật khẩu hay khoá API lỡ dán vào code. GitHub còn có tính năng [[block]]chặn luôn cú push chứa khoá bí mật, trước khi nó vào kho.",
+      "visual": "Hình chính: trạm 3 là một cổng soi kiểu máy chiếu X-quang ở sân bay, kiện hàng đi qua và lộ 'ruột' bên trong trên màn hình lớn. [[lint]] Màn hình soi hiện vài dòng code, một dòng thụt lề lệch bị khoanh tròn bằng bút dạ, chip 'linter'. [[deps]] Bên trong kiện hàng, một khối thư viện nhỏ có icon warning sáng --warn, chip 'gói có lỗ hổng đã biết'. [[secret]] Một mảnh giấy ghi 'API_KEY = sk-…' (chuỗi giả, che bớt) phát sáng --acc, chip 'khoá bí mật lỡ dán'. [[block]] Máy quay lia về đầu băng: một thanh chắn đập xuống chặn kiện hàng ngay trước khi lên băng (from: 'drop', V.shake), nhãn 'chặn ngay lúc push'. Cảnh nằm trong Short b — bản dọc xếp cổng soi trên, màn hình soi giữa, thanh chắn dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Ở nhà máy Toyota, công nhân thấy lỗi thì [[rope]]kéo một sợi dây. [[lamp]]Đèn báo bật sáng, và dây chuyền dừng ở cuối trạm. Lỗi [[nopass]]không được chuyền sang trạm sau. CI làm đúng như vậy. Một trạm [[red]]báo đỏ là kiện hàng bị chặn lại. Kho code còn có thể cài [[lock]]không cho gộp vào nhánh chính khi kiểm tra chưa xanh.",
+      "visual": "Cảnh đổi nhịp, cận cảnh và chuyển động lớn. [[rope]] Một sợi dây thừng treo dọc từ trần xuống cạnh băng chuyền; bàn tay của Hộp kéo mạnh (from: 'swing'). [[lamp]] Một chiếc đèn tín hiệu treo trên cao chuyển từ xanh (--ok) sang đỏ (--warn), V.sfx('ding'); nhãn nhỏ 'andon = đèn (tiếng Nhật)'; con lăn băng chuyền chậm lại và dừng (V.shake nhẹ). [[nopass]] Kiện hàng lỗi đứng yên ở mép trạm, một vạch kẻ 'dừng ở cuối trạm' hiện ra dưới chân; trạm kế tiếp phía sau mờ đi, chip 'không chuyền lỗi đi tiếp'. [[red]] Chuyển sang băng chuyền code của tập (match về ẩn dụ chính): trạm TEST đèn đỏ, kiện hàng '</>' bị kẹp lại. [[lock]] Một cánh cổng có biển 'nhánh chính (main)' đóng sập, ổ khoá đỏ, nhãn 'kiểm tra chưa xanh = không cho gộp'. Cảnh nằm trong Short b — bản dọc cho sợi dây và đèn ở trên, băng chuyền và cổng ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Băng đã dừng thì [[fix]]sửa nó là việc gấp nhất. Kent Beck, người đặt ra CI, nói: không ai có việc nào ưu tiên hơn sửa build. Không sửa nhanh được thì [[revert]]hoàn tác commit vừa rồi, quay về bản xanh gần nhất. Và băng phải [[fast]]chạy nhanh: lời khuyên kinh điển là build trong khoảng mười phút. Test chậm hơn thì [[later]]dời ra một chặng sau.",
+      "visual": "[[fix]] Băng chuyền đứng yên với đèn đỏ; Hộp đội mũ bảo hộ chạy tới với cờ lê, nhãn viết tay trích dẫn: 'Không ai có việc ưu tiên hơn sửa build — Kent Beck'. [[revert]] Một tua cuộn băng hình quay ngược: kiện hàng lỗi trượt lùi ra khỏi băng, đèn trở về xanh; chip 'revert = quay về bản xanh gần nhất'. [[fast]] Một đồng hồ bấm giờ to cạnh băng, kim chạy tới mốc '10 phút' được tô --acc2 (V.count 0 → 10), chip 'commit build'. [[later]] Máy quay lùi ra: phía sau dây chuyền chính có một băng thứ hai dài hơn, chạy chậm hơn (đồng hồ ghi 'có thể vài giờ'), nhãn 'test chậm: chặng sau'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Test ngày càng nhiều, làm sao giữ được mười phút? Mẹo thứ nhất: [[parallel]]chạy song song. Băng chuyền tách thành nhiều làn, mỗi làn một nhóm test. Tổng thời gian [[slowest]]chỉ bằng làn chậm nhất, chứ không phải cộng dồn tất cả. Mẹo thứ hai: [[cache]]giữ lại thư viện đã tải từ lần trước, khỏi tải lại mỗi lần chạy.",
+      "visual": "[[parallel]] Băng chuyền chính tách thành bốn làn song song xếp chồng theo chiều dọc (V.stagger, from: 'right'), mỗi làn một nhóm test có nhãn 'nhóm 1…4' và một thanh tiến độ riêng. [[slowest]] Bốn thanh tiến độ chạy cùng lúc với độ dài khác nhau; làn dài nhất được khoanh bút dạ, chip 'thời gian = làn chậm nhất'. Bên cạnh là phương án cũ mờ hơn: bốn đoạn nối đuôi nhau thành một thanh rất dài, chip 'cộng dồn'. [[cache]] Máy quay lia về đầu băng: một kệ kho nhỏ 'cache' chứa sẵn các khối thư viện (màu --acc3); khối thư viện được bốc từ kệ đặt thẳng vào máy build thay vì chở từ xa tới, chip 'khỏi tải lại'.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "chapter": "CI và hai chữ CD",
+      "narration": "Giờ tới phần hay bị nhầm nhất. [[ci]]CI là Continuous Integration, tích hợp liên tục. Cả nhóm [[daily]]gộp code vào nhánh chính thường xuyên, ít nhất mỗi ngày một lần. Mỗi lần gộp, băng chuyền [[auto]]tự build và test. Mục tiêu là [[early]]phát hiện xung đột khi nó còn nhỏ, chứ không phải đợi vài tuần.",
+      "visual": "Hình chính: một dòng sông chính nằm ngang (nhánh chính 'main') với nhiều nhánh suối ngắn nhập vào. [[ci]] Chữ to 'CI = Continuous Integration' viết tay ở trên, dưới là 'tích hợp liên tục'. [[daily]] Ba Hộp ở ba bờ, mỗi Hộp thả một kiện hàng nhỏ xuôi theo nhánh suối ngắn nhập vào sông; một tờ lịch nhỏ có dấu tick 'mỗi ngày'. [[auto]] Ngay chỗ nhập dòng là băng chuyền thu nhỏ với hai trạm 'build', 'test' đèn xanh nháy lên mỗi khi có kiện hàng nhập. [[early]] Hai bên so sánh: trái là hai mảnh ghép nhỏ khớp lại dễ dàng (nhãn 'xung đột nhỏ, sửa vài phút'), phải là hai khối khổng lồ va nhau tung tóe (nhãn 'để vài tuần: rất khó gỡ', màu --warn).",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Chữ CD thứ nhất là [[delivery]]Continuous Delivery, chuyển giao liên tục. Mọi thay đổi qua hết các trạm đều thành [[ready]]một kiện hàng sẵn sàng giao. Nó được thử trước ở [[staging]]staging, một môi trường giống thật nhất có thể. Nhưng lên production thì [[button]]vẫn có một người bấm nút. Khi nào giao trở thành quyết định kinh doanh, không còn là chuyện kỹ thuật.",
+      "visual": "Hình chính: cuối băng chuyền có thêm hai khu: 'staging' (phòng trưng bày, tường kẻ ô) và 'production' (cửa hàng). Giữa hai khu là một cái bục có nút bấm tròn to màu --acc. [[delivery]] Chữ 'CD #1: Continuous Delivery' viết tay, dưới là 'chuyển giao liên tục'. [[ready]] Kiện hàng đi ra khỏi trạm cuối, được gắn huy hiệu 'sẵn sàng giao' + dấu check, dừng ở khu chờ. [[staging]] Kiện hàng vào phòng trưng bày 'staging', Hộp nhỏ cầm kính lúp soi, chip 'giống thật nhất có thể'. [[button]] Máy quay đẩy cận cái nút: một bàn tay người (vẽ đơn giản, không phải người thật) đặt hờ trên nút, rồi bấm xuống (V.pulse), cửa production mở, V.sfx('ding'); chip nhỏ 'GitHub: required reviewers'. Cảnh nằm trong Short a — bản dọc xếp băng chuyền trên, staging giữa, nút và cửa hàng dưới. Khung cuối khớp với khung đầu của cảnh 13 (match cut).",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Chữ CD thứ hai là [[deploy]]Continuous Deployment, triển khai liên tục. Ở đây [[nobutton]]không còn cái nút nào. Thay đổi nào qua hết các trạm là [[auto]]tự lên production, có khi nhiều lần mỗi ngày. Đổi lại, các trạm phải [[strong]]đủ chặt: test sâu, có giám sát, có đường lui. Và muốn làm Deployment, bạn [[first]]phải làm được Delivery trước.",
+      "visual": "Mở đầu bằng đúng khung cuối của cảnh 12 (cùng băng chuyền, staging, nút, cửa hàng). [[deploy]] Chữ 'CD #2: Continuous Deployment' viết tay thay chỗ chữ cũ, dưới là 'triển khai liên tục'. [[nobutton]] Cái bục có nút bị nhấc khỏi khung (to: 'up'), chỗ đó băng chuyền nối thẳng vào cửa production. [[auto]] Ba kiện hàng nối đuôi chạy thẳng vào cửa hàng, bộ đếm 'lần triển khai hôm nay' tăng 1, 2, 3 (V.count). [[strong]] Ba trạm phía trước sáng viền --acc2 với ba chip 'test sâu', 'giám sát', 'đường lui'. [[first]] Máy quay lùi ra: hai bậc thang, bậc dưới 'Delivery', bậc trên 'Deployment', Hộp bước lên bậc dưới trước. Cảnh nằm trong Short a — bản dọc giữ bố cục cảnh 12.",
+      "author_insight": false,
+      "transition": "cut"
+    },
+    {
+      "id": "14",
+      "narration": "Vậy, ai bấm nút? Với [[q1]]CI: không ai cả, cú push của bạn chính là tín hiệu. Với [[q2]]Delivery: một người bấm nút cuối cùng, ví dụ trưởng nhóm. Với [[q3]]Deployment: không ai bấm. Nhưng [[rules]]con người vẫn ở đó. Họ là người đặt luật cho từng trạm.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> (nền màu đặc). Chữ động to 'Ai bấm nút?' bật từng từ (V.words, sync). Bên dưới ba cột lớn, mỗi cột một icon to. [[q1]] Cột 'CI': icon con trỏ gõ 'git push' tự phát sáng, chip 'không ai — push là tín hiệu'. [[q2]] Cột 'Delivery': một bàn tay bấm nút tròn, chip 'một người bấm'. [[q3]] Cột 'Deployment': nút bị gạch chéo, chip 'không ai bấm'. [[rules]] Hộp bật nắp 'aha', tay cầm một cuốn sổ luật 'luật của từng trạm' đặt lên trên cả ba cột; V.sfx('ding').",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "chapter": "Cuối băng chuyền",
+      "narration": "Ở cuối băng có một luật quan trọng: [[once]]đóng gói một lần, dùng mọi nơi. Đúng kiện hàng đã thử ở staging [[same]]sẽ được đưa lên production, không build lại. Vì nếu [[rebuild]]build lại, bạn đang giao một kiện hàng chưa ai kiểm. Bao nhiêu trạm kiểm tra phía trước [[wasted]]coi như bỏ đi.",
+      "visual": "Hình chính: kiện hàng artifact to giữa khung, có một mã số nhỏ in trên thân 'v1.4.2 · #a3f9' (ví dụ minh hoạ). [[once]] Con dấu 'đóng gói 1 lần' đập lên kiện hàng (V.shake nhẹ). [[same]] Kiện hàng trượt từ phòng 'staging' sang cửa 'production'; mã số trên thân được khoanh bút dạ ở cả hai nơi, chip 'cùng một kiện'. [[rebuild]] Tua sang phương án sai (khung bên phải, viền nét đứt): kiện hàng bị bóc ra, đóng gói lại thành kiện mới mã '#77c1' màu khác, nhãn 'chưa ai kiểm' (--warn). [[wasted]] Phía sau, các trạm build, test, quét bảo mật mờ dần xám đi, chip 'kiểm tra vô ích'.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Lên production cũng không cần dồn một lần. Kiểu [[canary]]canary cho một phần nhỏ người dùng dùng bản mới trước. Kiểu [[bluegreen]]blue green giữ hai môi trường, bản cũ vẫn chạy để chuyển về khi cần. Martin Fowler kể một nhà bán lẻ [[staged]]cho nhân viên dùng trước, rồi tới nhóm khách mời, rồi mới tới mọi người.",
+      "visual": "Hình chính: cửa hàng 'production' vẽ to, phía trước là đám đông người dùng (icon user nhỏ xếp lưới). [[canary]] Một chú chim hoàng yến nhỏ (canary) bay vào; vài icon user ở góc lưới đổi màu --acc2 'bản mới', phần còn lại vẫn màu cũ. [[bluegreen]] Cửa hàng tách thành hai gian cạnh nhau, 'xanh lam' và 'xanh lá'; một cần gạt ở giữa chuyển luồng người từ gian này sang gian kia (from: 'swing'). [[staged]] Ba vòng tròn đồng tâm lan dần ra: 'nhân viên' → 'khách mời' → 'mọi người' (mỗi vòng hiện ở một mốc), chip 'ví dụ Martin Fowler kể'.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Hàng đã lên kệ, nhưng dây chuyền vẫn chưa xong việc. [[watch]]Hệ thống giám sát theo dõi tỉ lệ lỗi và tốc độ phản hồi, ngay sau mỗi lần triển khai. Lỗi [[spike]]vọt lên quá ngưỡng? Dây chuyền có thể [[rollback]]tự quay về bản cũ, vì kiện hàng cũ vẫn được giữ. Rồi [[learn]]lỗi lọt qua đó nên trở thành một test mới ở trạm đầu.",
+      "visual": "Hình chính: cửa hàng 'production' bên trái, bên phải là một màn hình theo dõi lớn có hai biểu đồ đường 'tỉ lệ lỗi' và 'tốc độ phản hồi', một vạch dọc đánh dấu 'lần triển khai'. [[watch]] Hai đường biểu đồ vẽ dần (V.draw) chạy ngang, phẳng và yên. [[spike]] Ngay sau vạch triển khai, đường 'tỉ lệ lỗi' vọt lên vượt đường ngưỡng nét đứt (--warn), đèn báo trên màn hình nháy đỏ, V.shake nhẹ. [[rollback]] Từ kho phía sau, kiện hàng bản cũ (mã khác) trượt trở lại cửa hàng, mũi tên vòng quay ngược; đường lỗi rơi về mức cũ. [[learn]] Máy quay lia về đầu băng chuyền: một ô test mới (nhãn 'test cho lỗi vừa rồi') được gắn vào trạm TEST, V.sfx('ding').",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Muốn biết đội mình có CI thật không? Jez Humble, đồng tác giả cuốn sách Continuous Delivery, hay hỏi khán giả ba câu. [[a1]]Cả nhóm có gộp vào nhánh chính ít nhất mỗi ngày không? [[a2]]Mỗi lần gộp có tự build và test không? [[a3]]Build đỏ có thường xanh lại trong mười phút không? Nhiều đội có công cụ CI, nhưng [[theater]]đã rớt ngay câu đầu.",
+      "visual": "Hình chính: một khán phòng nhỏ đầy Hộp (8–10 Hộp xếp hàng ghế), tất cả đang giơ tay. Trên sân khấu là tấm bảng 'Bài kiểm tra CI'. [[a1]] Thẻ câu 1 'gộp vào main mỗi ngày?' bật lên; hơn một nửa số Hộp hạ tay xuống (V.stagger). [[a2]] Thẻ câu 2 'mỗi lần gộp tự build + test?'; thêm vài Hộp hạ tay. [[a3]] Thẻ câu 3 'đỏ thì xanh lại trong 10 phút?'; chỉ còn 1–2 Hộp giơ tay, được rọi đèn sân khấu. [[theater]] Máy quay đẩy cận một Hộp đã hạ tay nhưng vẫn ôm hộp công cụ ghi 'công cụ CI', nhãn 'có công cụ ≠ có CI'. Ghi chú dựng: số tay hạ là minh hoạ theo mô tả 'hơn một nửa' của Fowler, không phải số liệu đo.",
+      "author_insight": true
+    },
+    {
+      "id": "19",
+      "narration": "Sai lầm hay gặp nhất là [[flaky]]test chập chờn: lúc xanh lúc đỏ, dù code không đổi. Cả nhóm quen [[rerun]]bấm chạy lại tới khi xanh, và băng chuyền hết đáng tin. Gặp test như vậy, hãy [[quarantine]]tách riêng ra rồi sửa ngay. Mẹo thứ hai: [[small]]dựng từ nhỏ. Đầu tiên chỉ build mỗi lần push. Rồi thêm test, chặn gộp, staging. Tự động lên production để sau cùng.",
+      "visual": "[[flaky]] Trên băng chuyền, đèn trạm TEST nhấp nháy xanh–đỏ–xanh–đỏ trong khi kiện hàng vẫn y nguyên (nhãn 'code không đổi'), chip 'test chập chờn (flaky)'. [[rerun]] Hộp bấm liên tục nút 'chạy lại' (bộ đếm 1, 2, 3, 4), tới khi đèn xanh thì Hộp nhún vai; dấu check xanh của trạm bị nứt, nhãn 'xanh nhưng không đáng tin' (--warn). [[quarantine]] Test chập chờn (một ô nhỏ có mặt méo) bị gắp ra bỏ vào lồng kính riêng 'cách ly', đèn trạm ổn định xanh. [[small]] Máy quay lùi ra: một cầu thang 5 bậc dựng dần từ dưới lên (V.stagger): 'build mỗi push' → 'thêm test' → 'chặn gộp khi đỏ' → 'staging' → 'tự lên production'; Hộp đứng ở bậc 1.",
+      "author_insight": true
+    },
+    {
+      "id": "20",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại. [[r1]]CI: mỗi cú push đưa code lên băng chuyền, qua build, test, quét bảo mật; trạm nào đỏ là dừng. [[r2]]Continuous Delivery: luôn có kiện hàng sẵn sàng, một người bấm nút giao. [[r3]]Continuous Deployment: bỏ nút, qua hết các trạm là tự lên. [[q]]Còn bạn, trạm nào từng chặn một lỗi trước khi nó lên production? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Máy quay lùi ra toàn cảnh dây chuyền của cả tập: laptop → băng chuyền với các trạm build, test, quét bảo mật → staging → nút → production. [[r1]] Đoạn băng và các trạm sáng lần lượt, đèn một trạm nháy đỏ rồi xanh, nhãn 'CI'. [[r2]] Khu staging và cái nút sáng lên, nhãn 'Delivery: một người bấm'. [[r3]] Cái nút mờ đi, băng nối thẳng vào cửa hàng, nhãn 'Deployment: tự lên'. [[q]] Hộp bật nắp, cầm ô bình luận 'Trạm nào từng cứu bạn?' với con trỏ nhấp nháy.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Continuous Delivery và Continuous Deployment khác nhau ở một cái nút",
+      "hook": "Hai chữ CD khác nhau ở *một cái nút*",
+      "hook_kicker": "CI/CD giải thích nhanh",
+      "hook_narration": "CI CD có tới hai chữ CD. Và chúng khác nhau ở đúng một cái nút.",
+      "scenes": [
+        "12",
+        "13"
+      ],
+      "description": "Continuous Delivery: mọi thay đổi qua hết các trạm kiểm tra đều sẵn sàng giao, nhưng một người bấm nút cho lên production. Continuous Deployment: bỏ cái nút, qua hết các trạm là tự lên."
+    },
+    {
+      "id": "b",
+      "title": "Vì sao một trạm báo đỏ là cả dây chuyền code phải dừng?",
+      "hook": "Trạm đỏ là *dừng cả băng*",
+      "hook_kicker": "CI/CD giải thích nhanh",
+      "hook_narration": "Một khoá bí mật lỡ dán vào code. Dây chuyền CI chặn nó thế nào?",
+      "scenes": [
+        "07",
+        "08"
+      ],
+      "description": "Trạm quét bảo mật trong CI tìm thư viện có lỗ hổng và khoá bí mật lỡ dán vào code. Giống sợi dây andon ở nhà máy Toyota: trạm nào báo đỏ, kiện hàng bị chặn, không được gộp vào nhánh chính."
+    }
+  ]
+}

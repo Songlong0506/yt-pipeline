@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; gap: 3.4vmin; align-items: center; width: 100%; }
+  #glow { font-size: 4vmin; font-weight: 800; padding: 1.8vmin 3.6vmin; border-radius: 1.8vmin;
+          background: color-mix(in srgb, var(--acc) 14%, var(--surface)); border: .35vmin solid var(--acc); color: var(--acc); }
+  .grid5 { display: flex; gap: 2.4vmin; flex-wrap: wrap; justify-content: center; position: relative; }
+  .kind { width: 34vmin; background: var(--surface); border: .3vmin solid var(--line); border-radius: 2vmin;
+          padding: 2.4vmin; display: flex; align-items: center; gap: 2vmin; position: relative; }
+  .kind .ic { font-size: 5vmin; color: var(--acc2); flex: none; }
+  .kind .t { font-size: 3.7vmin; font-weight: 700; }
+  .kind .ring { position: absolute; inset: -.8vmin; border-radius: 2.4vmin; border: .5vmin solid var(--warn); }
+  .kind .warn { position: absolute; top: -3vmin; right: -1vmin; font-size: 2.8vmin; font-weight: 800; color: #2b0d14;
+                background: var(--warn); padding: .4vmin 1.6vmin; border-radius: 99vmin; white-space: nowrap; }
+  .kind .chk { position: absolute; top: -2.4vmin; right: -2.4vmin; width: 5.6vmin; height: 5.6vmin; border-radius: 50%;
+               background: var(--ok); color: #0d2b12; display: grid; place-items: center; font-size: 3.4vmin; font-weight: 900; }
+  #tip { font-size: 4vmin; font-weight: 800; text-align: center; }
+  #tip b { color: var(--acc2); }
+  @media (orientation: portrait) {
+    .kind { width: 80vw; }
+    #glow { font-size: 4.6vmin; }
+    #tip { font-size: 4.6vmin; max-width: 82vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="kicker" id="k">Kinh nghiệm thực tế</div>
+      <div id="glow">Khi câu hỏi “trông có đáp án cụ thể” mà nó không chắc</div>
+      <div class="grid5">
+        <div class="kind" id="k1"><i class="ic" data-icon="user"></i><span class="t">Tên riêng</span><span class="chk" id="v1" data-lint-ignore>✓</span></div>
+        <div class="kind" id="k2"><i class="ic" data-icon="target"></i><span class="t">Con số thống kê</span>
+          <span class="ring" id="ring" data-lint-ignore></span><span class="warn" id="warn" data-lint-ignore>nghe rất chuẩn</span>
+          <span class="chk" id="v2" data-lint-ignore>✓</span></div>
+        <div class="kind" id="k3"><i class="ic" data-icon="layers"></i><span class="t">Phiên bản thư viện</span><span class="chk" id="v3" data-lint-ignore>✓</span></div>
+        <div class="kind" id="k4"><i class="ic" data-icon="cpu"></i><span class="t">Tên hàm API</span><span class="chk" id="v4" data-lint-ignore>✓</span></div>
+        <div class="kind" id="k5"><i class="ic" data-icon="book"></i><span class="t">Nội dung điều luật</span><span class="chk" id="v5" data-lint-ignore>✓</span></div>
+      </div>
+      <div id="tip">Luôn bắt <b>dẫn nguồn</b> và <b>tự tra lại</b> trước khi dùng</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const specific = V.cue('specific', 1.87), list = V.cue('list', 4.92), mistake = V.cue('mistake', 11.04), fix = V.cue('fix', 15.42);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#glow', specific, { from: 'pop', dur: 0.5 });
+  const cards = ['#k1', '#k2', '#k3', '#k4', '#k5'];
+  cards.forEach((c, i) => V.show(c, list + i * 0.5, { from: 'up', dur: 0.4 }));
+  // sai lầm: khoanh thẻ "con số" + nhãn cảnh báo
+  V.show('#ring', mistake, { from: 'fade', dur: 0.4 });
+  V.show('#warn', mistake + 0.2, { from: 'pop', dur: 0.4 });
+  // kính lúp lướt qua → gắn chip "đã kiểm" cho từng thẻ
+  V.$('#ring').style.opacity = V.$('#ring').style.opacity * (1 - V.p(fix, fix + 0.4));
+  V.$('#warn').style.opacity = V.$('#warn').style.opacity * (1 - V.p(fix, fix + 0.4));
+  ['#v1', '#v2', '#v3', '#v4', '#v5'].forEach((v, i) => V.show(v, fix + i * 0.35, { from: 'pop', dur: 0.3 }));
+  V.show('#tip', fix + 1.9, { from: 'up' });
+});
+</script>
+</body>
+</html>

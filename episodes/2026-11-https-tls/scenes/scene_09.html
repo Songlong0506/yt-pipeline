@@ -1,0 +1,137 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #tM { font-family: var(--head); font-size: 7.4vmin; padding: 1vmin 3vmin; }
+  #tM .mark { --mark: color-mix(in srgb, var(--warn) 38%, transparent); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="tag sm" id="tB">Trình duyệt</div>
+  <div class="tag sm" id="tS">Máy chủ</div>
+  <div class="tag warn sm" id="tFake">ổ khoá giả</div>
+  <div class="tag warn sm" id="tCopy">chép bí mật</div>
+  <div class="tag" id="tM"><span class="mark" id="mk">tấn công người đứng giữa</span></div>
+  <svg id="ov"></svg>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = S.art();
+const shade = S.mk('rect', { x: 0, y: 0, width: 160, height: 90, fill: 'color-mix(in srgb, var(--ink) 9%, transparent)' }, svg);
+svg.insertBefore(shade, svg.firstChild);
+const ov = S.layer('ov');
+const st = S.stage(svg, ov);
+const spy = st.spy;
+spy.glass.style.display = 'none';
+const CW = 14, CY = 62;
+
+// ổ khoá cam thật: bay từ máy chủ, bị chộp
+const realM = S.free(S.mk('g', {}, ov));
+const real = S.padlock(realM, 0, 0, 7, 'var(--acc)', { open: 1 });
+S.wrap(realM, 'real');
+// ổ khoá giả màu đỏ có vết xước
+const fakeM = S.free(S.mk('g', {}, ov));
+const fake = S.padlock(fakeM, 0, 0, 7, 'var(--warn)', { open: 1 });
+S.mk('path', { d: 'M-2.6 -1.6 l1.6 1.2 l-0.6 1 l1.4 0.9', fill: 'none', stroke: S.INK, 'stroke-width': 0.35 }, fake.g);
+S.wrap(fakeM, 'fake');
+// hộp gỗ có ngôi sao
+const boxM = S.free(S.mk('g', {}, ov));
+const box = S.crate(boxM, 0, 0, CW);
+const starIn = S.free(S.mk('g', {}, boxM)); S.star(starIn, 0, 0, 3);
+boxM.insertBefore(starIn, boxM.firstChild);
+S.wrap(boxM, 'box');
+ov.appendChild(realM.parentNode); ov.appendChild(fakeM.parentNode);
+// bản sao ngôi sao trong tay Kẻ Rình
+const sc = S.star(ov, 97, 44, 3.4); S.wrap(sc, 'sc');
+// mũi tên chuyển tiếp + mặt cười ở hai đầu
+const ar1 = S.arrow(svg, 42, 48, 60, 46, { bend: -6, color: 'var(--warn)', width: 0.8 });
+const ar2 = S.arrow(svg, 100, 46, 124, 50, { bend: -6, color: 'var(--warn)', width: 0.8 });
+const smile = S.mk('g', { id: 'smile' }, svg);
+S.mk('circle', { cx: 142, cy: 22, r: 4.6, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.6 }, smile);
+S.mk('path', { d: 'M139.8 23 q2.2 2.4 4.4 0', fill: 'none', stroke: S.INK, 'stroke-width': 0.6, 'stroke-linecap': 'round' }, smile);
+[140.3, 143.7].forEach((x) => S.mk('circle', { cx: x, cy: 20.8, r: 0.55, fill: S.INK }, smile));
+
+S.place('#tFake', 52, 34);
+S.place('#tCopy', 110, 34);
+S.place('#tM', 80, 13);
+
+V.scene((t) => {
+  const swap = V.cue('swap', 1.91), relay = V.cue('relay', 7.62), mitm = V.cue('mitm', 12.29);
+  const lockIt = V.wordAt('khoá', swap + 3.9, { after: swap, n: 3 });
+  const nobody = V.wordAt('hai', relay + 2.8, { after: relay + 1 });
+
+  V.show('#hop', 0.1, { from: 'drop' });
+  V.show('#lap', 0.2, { from: 'up' });
+  V.show('#srv', 0.2, { from: 'up' });
+  V.show('#road', 0.1, { from: 'fade' });
+  V.show('#spy', 0.4, { from: 'up', dist: 6 });
+  V.show('#tB', 0.5, { from: 'swing' });
+  V.show('#tS', 0.6, { from: 'swing' });
+  S.blink(st.srv, t);
+
+  // vị trí hộp gỗ
+  const bx = S.track([[0, 44], [relay, 44], [relay + 0.7, 66], [relay + 2.7, 66], [relay + 3.6, 118]], t);
+  boxM.setAttribute('transform', `translate(${bx.toFixed(2)} ${CY})`);
+  const lockAt = [bx, CY + CW * 0.22];
+
+  // [[swap]] ổ khoá thật bay tới, bị chộp giấu ra sau lưng
+  const r1 = V.ease.inOut(V.p(swap, swap + 0.9)), r2 = V.ease.inOut(V.p(swap + 0.9, swap + 1.3));
+  let rx = V.lerp(134, 94, r1), ry = V.lerp(40, 50, r1) - Math.sin(r1 * Math.PI) * 6;
+  rx = V.lerp(rx, 86, r2); ry = V.lerp(ry, 56, r2);
+  const back = V.ease.inOut(V.p(relay + 1.9, relay + 2.4));
+  rx = V.lerp(rx, lockAt[0], back); ry = V.lerp(ry, lockAt[1], back);
+  realM.setAttribute('transform', `translate(${rx.toFixed(2)} ${ry.toFixed(2)})`);
+  V.show('#real', swap - 0.1, { from: 'pop' });
+  V.$('#real').style.opacity = (1 - V.p(swap + 0.95, swap + 1.25) + back).toFixed(2);
+  real.setOpen(1 - V.ease.inOut(V.p(relay + 2.4, relay + 2.6)));
+  if (V.p(relay + 2.55, relay + 2.6) > 0) V.sfx('click', relay + 2.6, 0.7);
+
+  // ổ khoá giả đưa cho Hộp, Hộp khoá hộp bằng ổ giả
+  const f1 = V.ease.inOut(V.p(swap + 2.0, swap + 3.0));
+  const onBox = V.ease.inOut(V.p(lockIt - 0.2, lockIt + 0.3));
+  let fx = V.lerp(62, 36, f1), fy = V.lerp(50, 48, f1);
+  fx = V.lerp(fx, lockAt[0], onBox); fy = V.lerp(fy, lockAt[1], onBox);
+  const drop = V.p(relay + 1.0, relay + 1.4);
+  fakeM.setAttribute('transform', `translate(${(fx - drop * 6).toFixed(2)} ${(fy + drop * 10).toFixed(2)}) rotate(${(drop * -60).toFixed(1)})`);
+  V.show('#fake', swap + 1.4, relay + 1.3, { from: 'pop' });
+  V.show('#tFake', swap + 1.7, lockIt + 0.5, { from: 'swing' });
+  fake.setOpen(1 - V.ease.inOut(V.p(lockIt + 0.35, lockIt + 0.55)) + V.ease.outBack(V.p(relay + 0.8, relay + 1.0)));
+  if (V.p(lockIt + 0.5, lockIt + 0.55) > 0) V.sfx('click', lockIt + 0.55, 0.7);
+  V.show('#box', lockIt - 0.8, { from: 'pop', sfx: false });
+
+  // [[relay]] hắn mở ra, chép ngôi sao, khoá lại bằng ổ thật rồi chuyển tiếp
+  S.lidOpen(box, 1 - V.ease.inOut(V.p(lockIt - 0.5, lockIt - 0.2)) + V.ease.outBack(V.p(relay + 1.0, relay + 1.3)) - V.ease.inOut(V.p(relay + 1.9, relay + 2.2)));
+  starIn.setAttribute('transform', `translate(0 ${(-4 * V.ease.out(V.p(relay + 1.1, relay + 1.4)) * (1 - V.p(relay + 1.8, relay + 2.0)) - 1).toFixed(2)})`);
+  V.show('#sc', relay + 1.4, { from: 'pop' });
+  V.show('#tCopy', relay + 1.6, mitm - 0.2, { from: 'swing' });
+  V.draw(ar1.line, nobody - 0.3, 0.5); V.show(ar1.head, nobody + 0.2, { from: 'pop', sfx: false });
+  V.draw(ar2.line, nobody + 0.1, 0.5); V.show(ar2.head, nobody + 0.6, { from: 'pop', sfx: false });
+  V.show('#smile', nobody + 0.4, { from: 'pop' });
+
+  // [[mitm]] nhãn to + rung máy
+  V.show('#tM', mitm, { from: 'zoom' });
+  V.mark('#mk', mitm + 0.5, 0.7);
+  V.shake(mitm + 0.15, 0.7, 0.45, { sfx: false });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [swap + 2.8, 'happy'], [nobody, 'happy'], [mitm + 0.4, 'surprised']],
+    look: [[0, 'right'], [swap, [0.8, -0.4]]],
+    arm: [[0, 'down'], [swap + 2.6, 'point'], [lockIt + 0.8, 'down']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.03 },
+    { at: swap, on: S.vm(96, 50), zoom: 1.35, dur: 0.9 },
+    { at: swap + 2.0, on: S.vm(54, 52), zoom: 1.3, dur: 1 },
+    { at: relay + 0.4, on: S.vm(80, 52), zoom: 1.3, dur: 0.9 },
+    { at: nobody - 0.4, zoom: 1, dur: 1 },
+  ]);
+});
+</script>
+</body>
+</html>

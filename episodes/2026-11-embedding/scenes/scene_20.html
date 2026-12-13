@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: grid; grid-template-columns: 66vmin 1fr; gap: 6vmin; align-items: center; width: 100%; }
+  .tips { display: flex; flex-direction: column; gap: 2.6vmin; }
+  .tips .ti { font-size: 3vmin; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+  .tip { display: flex; align-items: center; gap: 2vmin; padding: 2.2vmin 2.8vmin; font-size: 3.9vmin; font-weight: 700; }
+  .tip .icon { color: var(--ok); font-size: 4.4vmin; flex: none; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 3vmin; }
+  .col { padding: 2.8vmin; display: flex; flex-direction: column; gap: 1.6vmin; }
+  .col .ch { display: flex; align-items: center; gap: 1.2vmin; font-size: 3.8vmin; font-weight: 800; }
+  .col.good { border-color: color-mix(in srgb, var(--ok) 70%, transparent); }
+  .col.good .ch { color: var(--ok); }
+  .col.bad { opacity: .72; border-color: color-mix(in srgb, var(--warn) 55%, transparent); }
+  .col.bad .ch { color: var(--warn); }
+  .col .it { font-size: 3.2vmin; font-weight: 600; line-height: 1.35; }
+  .col .ch .icon { font-size: 4vmin; }
+  @media (orientation: portrait) {
+    .layout { grid-template-columns: 1fr; gap: 3vmin; }
+    .tip { font-size: 4vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="layout">
+      <div class="tips">
+        <div class="ti">Dùng embedding cho chắc</div>
+        <div class="card tip" id="t1"><i data-icon="check"></i>Xếp hạng lại kết quả</div>
+        <div class="card tip" id="t2"><i data-icon="check"></i>Ghép thêm tìm kiếm từ khoá</div>
+        <div class="card tip" id="t3"><i data-icon="check"></i>Đọc lại vài kết quả đầu bằng mắt</div>
+      </div>
+      <div class="compare" id="cmp">
+        <div class="card col good" id="good">
+          <div class="ch"><i data-icon="check"></i>Hợp</div>
+          <div class="it">Tìm theo ý</div>
+          <div class="it">Gom nhóm chủ đề</div>
+          <div class="it">Gợi ý nội dung liên quan</div>
+        </div>
+        <div class="card col bad" id="bad">
+          <div class="ch"><i data-icon="warning"></i>Không hợp</div>
+          <div class="it">Tra mã sản phẩm</div>
+          <div class="it">Số hợp đồng, tên riêng</div>
+          <div class="it">Khớp chính xác tuyệt đối</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const meo1 = V.cue('meo1', 2.52), meo2 = V.cue('meo2', 4.89), docmat = V.cue('docmat', 9.07), khong = V.cue('khong', 13.87);
+  V.show('.tips .ti', 0.3, { from: 'fade' });
+  V.show('#t1', meo1, { from: 'right', dist: 4 });
+  V.show('#t2', meo2, { from: 'right', dist: 4 });
+  V.show('#t3', docmat, { from: 'right', dist: 4 });
+  V.show('#good', khong, { from: 'up' });
+  V.show('#bad', khong + 0.4, { from: 'up' });
+});
+</script>
+</body>
+</html>

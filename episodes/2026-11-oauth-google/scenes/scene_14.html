@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #hop { width: 20vmin; }
+  .tag { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-family: var(--head); font-size: 3.4vmin;
+         padding: .8vmin 2vmin; border-radius: .7vmin; background: #ffe58a; color: #2a241d; border: .3vmin solid var(--stroke); box-shadow: var(--shadow, none); font-weight: 800; }
+  #tkLab { position: absolute; transform: translate(-50%, -50%); font-size: 3.2vmin; font-weight: 800; color: var(--acc2); white-space: nowrap; }
+  #expLab { position: absolute; transform: translate(-50%, -50%); font-size: 3.2vmin; font-weight: 700; color: var(--acc); white-space: nowrap; }
+  #cutLab { position: absolute; transform: translate(-50%, -50%); font-family: var(--head); font-size: 3.6vmin; font-weight: 800; color: var(--warn); white-space: nowrap; }
+  #safeLab { position: absolute; transform: translate(-50%, -50%); font-size: 3.2vmin; font-weight: 700; color: var(--acc3); white-space: nowrap; }
+  .settings { position: absolute; transform: translate(-50%, -50%); width: 44vmin; display: flex; flex-direction: column; gap: 1.8vmin; padding: 2.6vmin; }
+  .settings .sh { font-size: 3.4vmin; font-weight: 800; }
+  .settings .srow { display: flex; align-items: center; gap: 1.4vmin; font-size: 3vmin; font-weight: 600; }
+  .settings .srow .av { width: 5vmin; height: 5vmin; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center;
+                        background: color-mix(in srgb, var(--acc2) 20%, var(--surface)); border: .28vmin solid var(--stroke); }
+  .settings .srow .av .icon { color: var(--acc2); }
+  .settings .revoke { text-align: center; font-size: 3.2vmin; font-weight: 800; color: var(--surface); background: var(--warn);
+                      border-radius: 1.2vmin; padding: 1.2vmin; }
+  @media (orientation: portrait) { #hop { width: 24vmin; } }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="tag" id="appTag">Ứng dụng</div>
+  <div id="tkLab">chỉ xem email</div>
+  <div id="expLab">sắp hết hạn</div>
+  <div id="cutLab">vé bị cắt</div>
+  <div id="safeLab">mật khẩu còn nguyên</div>
+  <div class="card settings" id="settings">
+    <div class="sh">Quyền ứng dụng</div>
+    <div class="srow"><span class="av"><i data-icon="sparkle"></i></span>App chỉnh ảnh</div>
+    <div class="revoke" id="revoke">Gỡ quyền</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = M.art();
+const boothBase = P ? [30, 54] : [34, 56];
+const booth = M.booth(svg, boothBase[0], boothBase[1], P ? 30 : 30, P ? 30 : 34, { color: 'var(--acc)' });
+booth.group.id = 'booth';
+const crack = M.mk('path', { d: `M${boothBase[0]} ${boothBase[1] - (P?26:30)} l-3 7 l4 3 l-5 6 l3 5`, fill: 'none', stroke: 'var(--warn)', 'stroke-width': 0.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+crack.id = 'crack';
+
+// ổ khoá mật khẩu còn nguyên (nhắc)
+const lockC = P ? [70, 30] : [136, 26];
+const lock = M.lock(svg, lockC[0], lockC[1], P ? 16 : 16, 'var(--acc3)');
+lock.id = 'lock';
+
+// tấm vé gồm hai nửa (để xé đôi ở [[cut]])
+const tc = P ? [45, 86] : [50, 70], tw = P ? 26 : 26, th = P ? 15 : 15;
+const boothTop = [boothBase[0], boothBase[1] - (P ? 16 : 20)];
+const ticketG = M.mk('g', {}, svg); ticketG.id = 'ticketG';
+function half(side) {
+  const g = M.mk('g', {}, ticketG);
+  const x = side < 0 ? tc[0] - tw / 2 : tc[0], w = tw / 2;
+  g.__cx = tc[0]; g.__cy = tc[1];
+  M.mk('rect', { x, y: tc[1] - th / 2, width: w, height: th, rx: side < 0 ? '1.2' : '0', fill: 'color-mix(in srgb, var(--acc2) 26%, #fffaf0)', stroke: 'var(--stroke)', 'stroke-width': 0.6 }, g);
+  [0.36, 0.56, 0.74].forEach((fy) => M.mk('line', { x1: x + w * 0.16, y1: tc[1] - th / 2 + th * fy, x2: x + w * 0.84, y2: tc[1] - th / 2 + th * fy, stroke: 'var(--acc2)', 'stroke-width': 0.6, 'stroke-linecap': 'round' }, g));
+  g.setAttribute('data-lint-ignore', '');
+  return g;
+}
+const hL = half(-1), hR = half(1);
+
+const hgC = P ? [64, 86] : [68, 70];
+const hg = M.hourglass(svg, hgC[0], hgC[1], P ? 8 : 8, 'var(--acc)');
+hg.group.id = 'hg';
+hg.top.style.scale = '1 0.12'; hg.bot.style.scale = '1 0.9';
+
+const L = P
+  ? { hop: [72, 74], settings: [45, 48], tkLab: [45, 76], exp: [64, 76], cut: [45, 100], safe: [70, 42] }
+  : { hop: [120, 66], settings: [108, 42], tkLab: [50, 60], exp: [68, 60], cut: [50, 82], safe: [136, 38] };
+M.place('#hop', ...L.hop);
+M.place('#settings', ...L.settings);
+M.place('#appTag', boothBase[0], boothBase[1] - (P ? 36 : 42));
+M.place('#tkLab', ...L.tkLab);
+M.place('#expLab', ...L.exp);
+M.place('#cutLab', ...L.cut);
+M.place('#safeLab', ...L.safe);
+
+V.scene((t) => {
+  const hack = V.cue('hack', 1.61), small = V.cue('small', 4.17), cut = V.cue('cut', 7.22);
+
+  V.show('#booth', 0.3, cut - 0.3, { from: 'up' });
+  V.show('#appTag', 0.6, cut - 0.3, { from: 'pop' });
+  V.show('#lock', 0.8, { from: 'fade' });
+  V.show('#safeLab', 1.0, { from: 'fade' });
+
+  // [[hack]] ô cửa hàng nứt + rung, tấm vé rơi ra
+  V.draw('#crack', hack, 0.5);
+  V.show('#crack', hack, cut - 0.3, { from: 'fade' });
+  if (V.p(hack, hack + 0.1) > 0) V.shake(hack + 0.2, 1.0);
+  V.show('#ticketG', hack + 0.4, { from: 'fade' });
+  const fall = V.ease.in(V.p(hack + 0.5, hack + 1.5));
+  const cutP = V.ease.outBack(V.p(cut + 0.2, cut + 0.8));
+  // rơi xuống (chỉ tới [[cut]] mới xé), hai nửa đi chung
+  const fx = (boothTop[0] - tc[0]) * (1 - fall), fy = (boothTop[1] - tc[1]) * (1 - fall);
+  M.shift(ticketG, fx, fy, fall * 20 * (1 - cutP));
+
+  // [[small]] nhãn "chỉ xem email" + đồng hồ cát gần cạn
+  V.show('#tkLab', small, { from: 'swing' });
+  V.show('#hg', small + 0.3, { from: 'pop' });
+  V.show('#expLab', small + 0.6, { from: 'fade' });
+
+  // [[cut]] mở cài đặt, bấm "Gỡ quyền" → vé xé đôi
+  V.show('#settings', cut, { from: 'drop' });
+  const rp = V.pulse(cut + 0.9, 0.7);
+  V.$('#revoke').style.boxShadow = rp > 0.05 ? `0 0 ${(2 + 4 * rp).toFixed(2)}vmin var(--warn)` : '';
+  if (rp > 0.5) V.sfx('click', cut + 0.9, 0.6);
+  // xé đôi sau khi bấm
+  const tear = V.ease.outBack(V.p(cut + 1.2, cut + 1.9));
+  M.shift(hL, -6 * tear, 2 * tear, -16 * tear);
+  M.shift(hR, 6 * tear, 2 * tear, 16 * tear);
+  if (V.p(cut + 1.2, cut + 1.3) > 0) V.sfx('swish', cut + 1.2, 0.5);
+  V.show('#cutLab', cut + 1.4, { from: 'pop' });
+
+  V.show('#hop', cut - 0.2, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [small, 'think'], [cut, 'neutral'], [cut + 1.3, 'happy']],
+    look: [[0, 'left'], [cut, 'left']],
+    arm: [[0, 'down'], [cut + 0.6, 'pointLeft']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.08 },
+    { at: hack, on: '#booth', zoom: 1.2, dur: 0.6 },
+    { at: small, on: '#ticketG', zoom: 1.3, dur: 0.8 },
+    { at: cut, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

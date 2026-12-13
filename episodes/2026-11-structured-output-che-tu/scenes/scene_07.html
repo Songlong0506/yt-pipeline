@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 23vmin; }
+  #ngoan { font-size: 4.2vmin; white-space: normal; text-align: center; line-height: 1.15; display: block; }
+  #kicker-j { font-size: 4.2vmin; }
+  @media (orientation: portrait) { #hop { width: 19vmin; } #ngoan { font-size: 4.4vmin; white-space: nowrap; } #kicker-j { font-size: 4.2vmin; } }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="note a3" id="kicker-j">JSON phải mở bằng {</div>
+  <div class="note a1" id="ngoan">không ngoan hơn —<br class="hide-portrait"> chỉ là hết cửa</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = T.art();
+const L = P ? {
+  dir: 'h', x: [25, 25, 25, 25], y: [26, 39, 52, 65], w: 20, len: 40, sz: 5.2, hh: 10.5,
+  moldY: 75, moldX: 45, moldW: 76, moldH: 8.5, slotX: 25, belt: [8, 82, 100], hop: [71, 90], ngoan: [45, 107], kj: [37, 86],
+  beltY: 100,
+} : {
+  dir: 'v', x: [54, 78, 102, 126], y: [46, 46, 46, 46], w: 20, len: 26, sz: 6, hh: 12,
+  moldY: 60, moldX: 90, moldW: 96, moldH: 8.5, slotX: 126, belt: [8, 152, 77], hop: [22, 57], ngoan: [26, 25], kj: [90, 8],
+  beltY: 77,
+};
+const BY = L.beltY - 5.8; // tâm gạch khi nằm trên băng
+
+const bl = T.belt(svg, L.belt[0], L.belt[1], L.belt[2], { h: 7, legs: false });
+bl.g.id = 'belt';
+
+T.place('#hop', ...L.hop);
+T.place('#ngoan', ...L.ngoan);
+T.place('#kicker-j', ...L.kj);
+
+// thanh khuôn có đúng một khe mở ở cột '{'
+const m = T.mk('g', { id: 'mold' }, svg);
+T.mk('rect', { x: L.moldX - L.moldW / 2 + 0.9, y: L.moldY - L.moldH / 2 + 1.1, width: L.moldW, height: L.moldH, rx: 2, fill: T.INK }, m);
+T.mk('rect', { x: L.moldX - L.moldW / 2, y: L.moldY - L.moldH / 2, width: L.moldW, height: L.moldH, rx: 2, fill: T.PURPLE, stroke: T.INK, 'stroke-width': 1 }, m);
+const slotW = L.w + 3;
+T.mk('rect', { x: L.slotX - slotW / 2, y: L.moldY - L.moldH / 2 - 0.5, width: slotW, height: L.moldH + 1, rx: 1, fill: 'var(--bg2)', stroke: T.INK, 'stroke-width': 0.9 }, m);
+
+const LBL = ['Dạ', 'Đây', 'Chắc', '{'];
+const SC = [0.95, 0.62, 0.44, 0.3];
+const rack = T.mk('g', { id: 'rack' }, svg);
+const cands = LBL.map((w, i) => T.cand(rack, L.x[i], L.y[i], w, { dir: L.dir, w: L.w, len: L.len, size: L.sz, h: L.hh, fill: i === 3 ? T.TEAL : 'var(--surface)' }));
+
+// gạch '{' rơi qua khe
+const fall = T.brick(svg, L.slotX, L.y[3], '{', { w: L.w, h: L.hh, size: L.sz, fill: T.TEAL });
+fall.id = 'fall';
+
+const glow = T.mk('rect', { x: L.x[3] - L.w / 2 - 1.6, y: L.y[3] - L.hh / 2 - 1.6, width: L.w + 3.2, height: L.hh + 3.2, rx: 2.4, fill: 'none', stroke: 'var(--acc2)', 'stroke-width': 1.3, opacity: 0 }, svg);
+
+V.scene((t) => {
+  const start = V.cue('start', 1.48), shut = V.cue('shut', 6.77), only = V.cue('only', 9.23), gone = V.cue('gone', 13.95);
+  const must = V.wordAt('bắt', start + 3, { after: start });
+
+  V.show('#rack', 0.1, { from: 'up' });
+  V.show('#mold', 0.35, { from: 'fade' });
+  V.show('#belt', 0.2, { from: 'fade' });
+  bl.set(t * 5);
+
+  // [[start]] thanh điểm bung, 'Dạ' cao nhất
+  const scoreAt = [start, start + 0.15, start + 0.3, start + 0.45];
+  const lidAt = [shut, shut + 0.55, shut + 1.1];
+  cands.forEach((c, i) => {
+    let s = SC[i] * Math.max(0, V.ease.outBack((t - scoreAt[i]) / 0.55));
+    let lp = 0;
+    if (i < 3) {
+      lp = T.slam(lidAt[i]);
+      s *= 1 - V.ease.inOut((t - lidAt[i] - 0.2) / 0.3);
+    }
+    if (i === 3) s *= 1 - V.p(only + 1.25, only + 1.55);
+    c.set(s, lp);
+  });
+  V.sfx('rise', start, 0.35);
+  V.show('#kicker-j', must - 0.05, shut, { from: 'swing' });
+
+  // [[only]] ngoặc nhọn sáng lên, rơi qua khe xuống băng
+  const gl = t >= only ? 0.6 + 0.4 * Math.sin((t - only) * 7) : 0;
+  glow.setAttribute('opacity', t < only + 2.4 ? gl : 0);
+  const fallAt = only + 1.25;
+  const fp = V.ease.in((t - fallAt) / 0.42);
+  fall.at(L.slotX, V.lerp(L.y[3], BY, fp));
+  fall.style.opacity = t >= fallAt ? 1 : 0;
+  cands[3].brick.style.opacity = t >= fallAt ? 0 : 1;
+  V.sfx('whoosh', fallAt, 0.35);
+  V.sfx('ding', fallAt + 0.45, 0.5);
+
+  // [[gone]] nhãn chốt
+  V.show('#ngoan', gone + 0.4, { from: 'zoom', dur: 0.35 });
+
+  V.show('#hop', 0.25, { from: 'drop', dist: 2 });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [start, 'happy'], [shut, 'surprised'], [only, 'think'], [gone, 'confused']],
+    arm: P ? [[0, 'down'], [start, 'pointLeft'], [shut, 'raise'], [only, 'down'], [gone, 'shrug']]
+           : [[0, 'down'], [start, 'point'], [shut, 'raise'], [only, 'point'], [gone, 'shrug']],
+    look: P ? [[0, 'left'], [shut, 'up'], [only, 'left'], [gone, 'up']] : [[0, 'right'], [shut, 'up'], [only, 'right'], [gone, 'up']],
+  });
+
+  V.camera(P ? [
+    { at: 0, zoom: 1 },
+    { at: shut, on: [0, 3], zoom: 1.06, dur: 0.7 },
+    { at: only + 1, on: [-3, 5], zoom: 1.06, dur: 0.7 },
+  ] : [
+    { at: 0, on: [8, -4], zoom: 1.04 },
+    { at: start, on: [-8, -8], zoom: 1.22, dur: 0.8 },
+    { at: shut, on: [8, -4], zoom: 1.08, dur: 0.6 },
+    { at: only, on: [34, 0], zoom: 1.28, dur: 0.7 },
+    { at: gone, zoom: 1, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

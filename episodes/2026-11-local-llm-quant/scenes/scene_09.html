@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .cols { display: flex; gap: 6vmin; align-items: stretch; }
+  .col2 { width: 54vmin; display: flex; flex-direction: column; gap: 2.8vmin; padding: 3.4vmin; }
+  .col2 .head { display: flex; align-items: center; gap: 1.6vmin; font-size: 4.4vmin; font-weight: 800; }
+  .col2 .head .badge { width: 7vmin; height: 7vmin; border-radius: 50%; display: grid; place-items: center; font-size: 4vmin; }
+  #lose .head { color: var(--warn); } #lose .badge { background: color-mix(in srgb, var(--warn) 20%, var(--surface2)); color: var(--warn); }
+  #keep .head { color: var(--acc2); } #keep .badge { background: color-mix(in srgb, var(--acc2) 20%, var(--surface2)); color: var(--acc2); }
+  .numchg { font-family: var(--mono); font-size: 5.2vmin; font-weight: 700; display: flex; align-items: center; gap: 2vmin; justify-content: center; }
+  .numchg .o { color: var(--dim); } .numchg .arr { color: var(--acc3); font-size: 4vmin; } .numchg .n { color: var(--warn); }
+  .cap { font-size: 3.1vmin; font-weight: 600; color: var(--dim); text-align: center; }
+  .chart { width: 100%; height: 30vmin; }
+  .g0 { fill: none; stroke: var(--dim); stroke-width: 1.6; stroke-dasharray: 2.4 2; }
+  .gq { fill: none; stroke: var(--acc2); stroke-width: 2.2; }
+  .leg { display: flex; gap: 3vmin; justify-content: center; font-size: 2.7vmin; font-weight: 600; }
+  .leg .d { color: var(--dim); } .leg .q { color: var(--acc2); }
+  #why { margin-top: .4vmin; }
+  #why .pill { font-size: 3.4vmin; padding: 1.4vmin 3vmin; } #why .pill b { color: var(--acc2); }
+
+  @media (orientation: portrait) {
+    .cols { flex-direction: column; gap: 3vmin; }
+    .col2 { width: 82vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="cols">
+      <div class="card col2" id="lose">
+        <div class="head"><span class="badge"><i data-icon="x"></i></span>Mất gì?</div>
+        <div class="numchg"><span class="o">0,07321</span><span class="arr"><i data-icon="arrow"></i></span><span class="n">0,07</span></div>
+        <div class="cap">chỉ mất độ chính xác lẻ<br>của từng con số</div>
+      </div>
+      <div class="card col2" id="keep">
+        <div class="head"><span class="badge"><i data-icon="check"></i></span>Giữ gì?</div>
+        <svg class="chart" viewBox="0 0 100 44" preserveAspectRatio="none">
+          <path class="g0" id="g0" d="M3 34 Q 22 4 38 26 T 70 18 T 98 10"></path>
+          <path class="gq" id="gq" d="M3 36 Q 22 7 38 24 T 70 21 T 98 13"></path>
+        </svg>
+        <div class="leg"><span class="d">— bản gốc</span><span class="q">— bản Q4</span></div>
+      </div>
+    </div>
+    <div id="why"><div class="pill">Model chỉ cần <b>đúng xu hướng</b> là trả lời tốt</div></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const lose = V.cue('lose', 2.11), keep = V.cue('keep', 5.23), why = V.cue('why', 8.36);
+  V.show('#lose', lose, { from: 'up' });
+  V.show('#keep', keep, { from: 'up' });
+  V.draw('#g0', keep + 0.3, 1.0);
+  V.draw('#gq', keep + 0.7, 1.0);
+  V.show('#why', why, { from: 'up' });
+});
+</script>
+</body>
+</html>

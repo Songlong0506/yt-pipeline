@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .frame { gap: 4vmin; }
+  .kicker { color: var(--acc); }
+  #c1 { font-size: 5.4vmin; font-weight: 800; text-align: center; line-height: 1.25; }
+  #c1 .acc3 { color: var(--acc3); }
+  #c1 .strike { position: relative; color: var(--dim); white-space: nowrap; }
+  #c1 .strike .ln { position: absolute; left: -2%; top: 54%; height: .7vmin; width: 104%; background: var(--warn); border-radius: 1vmin; transform-origin: left center; }
+  .block { display: flex; flex-direction: column; align-items: center; gap: 1.8vmin; }
+  .blbl { font-size: 3vmin; font-weight: 700; color: var(--dim); }
+  .chips { display: flex; gap: 2vmin; flex-wrap: wrap; justify-content: center; }
+  .kchip { font-size: 3.1vmin; font-weight: 700; padding: 1.1vmin 2.6vmin; border-radius: 99vmin;
+           background: color-mix(in srgb, var(--warn) 16%, var(--surface2)); color: var(--warn); border: .25vmin solid color-mix(in srgb, var(--warn) 45%, transparent); }
+  .okpill { display: inline-flex; align-items: center; gap: 1vmin; font-size: 3.1vmin; font-weight: 700; padding: 1.1vmin 2.6vmin; border-radius: 99vmin;
+            background: color-mix(in srgb, var(--ok) 15%, var(--surface2)); color: var(--ok); border: .25vmin solid color-mix(in srgb, var(--ok) 45%, transparent); }
+  .okpill .icon { width: 3.4vmin; height: 3.4vmin; }
+  #cta { display: flex; flex-direction: column; align-items: center; gap: 2vmin; margin-top: 1vmin; }
+  #qtext { font-size: 3.6vmin; font-weight: 700; text-align: center; }
+  #qtext .acc { color: var(--acc); }
+  #btn { display: inline-flex; align-items: center; gap: 1.6vmin; font-size: 3.8vmin; font-weight: 800; padding: 1.8vmin 3.6vmin;
+         border-radius: 99vmin; background: var(--acc); color: #140a0e; box-shadow: 0 1vmin 4vmin color-mix(in srgb, var(--acc) 30%, transparent); }
+  #btn .icon { width: 4.6vmin; height: 4.6vmin; }
+  @media (orientation: portrait) {
+    #c1 { font-size: 6vmin; }
+    .chips { flex-direction: column; }
+    .blbl { font-size: 3.4vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker">Tóm lại</div>
+    <div id="c1">Agent vỡ vì <span class="acc3">NGỮ CẢNH</span>,<br>không phải <span class="strike">câu lệnh<span class="ln" id="sln"></span></span></div>
+    <div class="block" id="b2">
+      <div class="blbl">Bốn kiểu ngữ cảnh hỏng</div>
+      <div class="chips">
+        <div class="kchip k">Nhiễm độc</div><div class="kchip k">Phân tâm</div><div class="kchip k">Rối</div><div class="kchip k">Xung đột</div>
+      </div>
+    </div>
+    <div class="block" id="b3">
+      <div class="blbl">Giữ cho nó tỉnh</div>
+      <div class="chips">
+        <div class="okpill p"><i data-icon="check"></i>Thu gọn ngữ cảnh</div>
+        <div class="okpill p"><i data-icon="check"></i>Bớt công cụ</div>
+        <div class="okpill p"><i data-icon="check"></i>Một mạch liền</div>
+      </div>
+    </div>
+    <div id="cta">
+      <div id="qtext">Bạn từng ghép agent và nó <span class="acc">vỡ ở đâu</span>?</div>
+      <div id="btn"><i data-icon="chat"></i>Để lại bình luận</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const c1 = V.cue('c1', 1.46), c2 = V.cue('c2', 4.20), c3 = V.cue('c3', 7.46), q = V.cue('q', 11.63);
+  V.show('.kicker', 0.2, { from: 'fade' });
+  V.show('#c1', c1, { from: 'up' });
+  V.$('#sln').style.transform = `scaleX(${V.ease.out(V.p(c1 + 0.6, c1 + 1.2))})`;
+  V.show('#b2 .blbl', c2, { from: 'fade' });
+  V.$$('#b2 .k').forEach((c, i) => V.show(c, c2 + 0.2 + i * 0.3, { from: 'pop' }));
+  V.show('#b3 .blbl', c3, { from: 'fade' });
+  V.$$('#b3 .p').forEach((p, i) => V.show(p, c3 + 0.2 + i * 0.35, { from: 'pop' }));
+  V.show('#qtext', q, { from: 'up' });
+  // nút bình luận: một transform duy nhất (nảy vào rồi nhún nhẹ)
+  const btn = V.$('#btn');
+  const ap = V.ease.outBack(V.p(q + 0.4, q + 0.95));
+  btn.style.opacity = V.clamp(V.p(q + 0.4, q + 0.7));
+  btn.style.visibility = V.t >= q + 0.4 ? 'visible' : 'hidden';
+  const b = V.pulse(q + 1.2, 0.8);
+  const sc = (ap <= 0 ? 0.6 : 0.6 + 0.4 * ap) + b * 0.04;
+  btn.style.transform = `translateY(${-b * 1.4}vmin) scale(${sc})`;
+});
+</script>
+</body>
+</html>

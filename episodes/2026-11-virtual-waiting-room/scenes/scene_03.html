@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 18vmin; }
+  #cnt b { font-family: var(--mono); font-weight: 800; color: var(--acc); }
+  #t10 { font-family: var(--mono); font-weight: 800; }
+  #t10 .icon { font-size: 3.6vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="note" id="yl">yêu cầu / giây</div>
+  <div class="ex" id="ex">ví dụ minh hoạ</div>
+  <div class="note" id="x0">9:59</div>
+  <div class="chp acc" id="t10"><i data-icon="clock"></i>10:00:00</div>
+  <div class="lbl acc2" id="avgl">trung bình: hơn 3.000 yêu cầu/giây</div>
+  <div class="lbl acc" id="peakl">ai cũng canh đúng giây này</div>
+  <div class="lbl" id="cnt"><b id="cn">0</b> người · 1 phút</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = Q.art();
+// trục biểu đồ
+const axes = Q.mk('path', { d: 'M22 8 V50 H150', fill: 'none', stroke: Q.INK, 'stroke-width': 0.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+const tick10 = Q.mk('line', { x1: 124, y1: 8, x2: 124, y2: 50, stroke: 'var(--acc)', 'stroke-width': 0.4, 'stroke-dasharray': '1.4 1.2' }, svg);
+// đường trung bình (ngọc) và đường thật (cam)
+const avgLine = Q.mk('path', { d: 'M22 36 H150', fill: 'none', stroke: 'var(--acc2)', 'stroke-width': 1.1, 'stroke-linecap': 'round' }, svg);
+let d = 'M22 46';
+const R = V.rand(5);
+for (let x = 26; x <= 116; x += 4) d += ` L${x} ${(45.5 - (x - 22) * 0.025 + (R() - 0.5) * 1.6).toFixed(2)}`;
+d += ' C119 44 121.5 30 124 9 C125.5 18 128 26 134 29 C140 31 145 32 150 32.5';
+const real = Q.mk('path', { d, fill: 'none', stroke: 'var(--acc)', 'stroke-width': 1.3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+// mặt đất + cổng
+Q.mk('line', { x1: 4, y1: 80.5, x2: 156, y2: 80.5, stroke: Q.INK, 'stroke-width': 0.6, 'stroke-linecap': 'round' }, svg);
+const gate = Q.mk('g', {}, svg);
+Q.mk('rect', { x: 98, y: 62, width: 2.2, height: 18.5, fill: Q.C.wood, stroke: Q.INK, 'stroke-width': 0.5 }, gate);
+Q.mk('rect', { x: 110, y: 62, width: 2.2, height: 18.5, fill: Q.C.wood, stroke: Q.INK, 'stroke-width': 0.5 }, gate);
+Q.mk('path', { d: 'M95.5 63 L105 57 L114.5 63 Z', fill: Q.C.wood, stroke: Q.INK, 'stroke-width': 0.5, 'stroke-linejoin': 'round' }, gate);
+// dòng người đổ vào cổng
+const N = 34;
+const people = [];
+const RR = V.rand(9);
+for (let i = 0; i < N; i++) people.push({ p: Q.person(svg, -20, 72, 1, Q.C.crowd), y: 73 + (i % 3) * 3 + RR() * 1.5, sp: 24 + RR() * 6 });
+people.sort((a, b) => a.y - b.y).forEach((q) => svg.appendChild(q.p.g));
+
+Q.place('#yl', 32, 6.5);
+Q.place('#ex', 140, 18);
+Q.place('#x0', 23, 53.5);
+Q.place('#t10', 124, 54.5);
+Q.place('#avgl', 62, 30);
+Q.place('#peakl', 96, 15);
+Q.place('#cnt', 52, 62);
+Q.place('#hop', 140, 70);
+
+V.scene((t) => {
+  const before = V.cue('before', 2.54), avg = V.cue('avg', 5.41), spike = V.cue('spike', 7.77);
+  const canh = V.wordAt('canh', 10.3);
+
+  V.draw(axes, 0.1, 0.8);
+  V.show('#yl', 0.5, { from: 'fade' });
+  V.show('#x0', 0.6, { from: 'fade' });
+  V.show('#ex', 0.8, { from: 'swing' });
+  V.show(gate, 0.3, { from: 'drop', dur: 0.6, sfx: false });
+  // [[before]] đám đông đổ vào cổng
+  people.forEach((q, i) => {
+    const s = (t - before) * q.sp - i * 3.6;
+    const x = -8 + s;
+    const vis = s > 0 && x < 103;
+    q.p.at(x, q.y - Math.abs(Math.sin(t * 10 + i)) * 0.8);
+    Q.op(q.p.g, vis ? Math.min(1, (103 - x) / 4) : 0);
+  });
+  V.show('#cnt', before + 0.1, { from: 'pop' });
+  V.count('#cn', 0, 200000, before + 0.2, 1.4, Q.fmt);
+  // [[avg]] đường trung bình phẳng
+  V.draw(avgLine, avg, 0.8);
+  V.show('#avgl', avg + 0.4, { from: 'up' });
+  // [[spike]] đường thật vọt lên mũi nhọn đúng 10:00
+  V.draw(real, spike - 0.5, 1.4, V.ease.inOut);
+  V.sfx('rise', spike + 0.3, 0.6);
+  V.draw(tick10, spike + 0.5, 0.4);
+  V.show('#t10', spike + 0.7, { from: 'pop' });
+  V.show('#peakl', canh - 0.2, { from: 'swing' });
+  V.shake(spike + 0.75, 0.6);
+
+  V.show('#hop', 0.2, { from: 'up', dist: 6 });
+  V.mascot('#hop', {
+    mood: [[0, 'think'], [before + 0.3, 'neutral'], [spike + 0.7, 'surprised']],
+    arm: [[0, 'think'], [before + 0.3, 'down'], [spike + 0.75, 'raise']],
+    look: [[0, 'up'], [before + 0.3, 'left'], [avg, 'up'], [spike + 0.5, [-0.6, -1]]],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.03 },
+    { at: before - 0.2, on: [-24, 18], zoom: 1.12, dur: 0.9 },
+    { at: avg - 0.2, on: [-10, -10], zoom: 1.05, dur: 0.9 },
+    { at: spike + 0.3, on: [20, -6], zoom: 1.1, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #bm25 { display: flex; align-items: center; gap: 1.4vmin; font-family: var(--head); font-size: 4.6vmin; font-weight: 800;
+          color: var(--acc); white-space: nowrap; padding: 1vmin 2.6vmin; border: .45vmin solid var(--acc); border-radius: 1.4vmin;
+          background: var(--surface); box-shadow: var(--shadow, none); }
+  #bm25 .icon { width: 5vmin; height: 5vmin; }
+  #doc { width: 54vmin; padding: 3vmin 3.4vmin; font-size: 3.6vmin; line-height: 1.9; font-weight: 600; }
+  #doc .ln { color: var(--dim); }
+  #doc .hot { color: var(--ink); font-weight: 800; }
+  .mark.hit { --mark: var(--mark); }
+  #vlane { font-size: 3.2vmin; font-weight: 700; color: var(--dim); white-space: nowrap; }
+  #ok { display: flex; align-items: center; gap: 1vmin; font-size: 4vmin; font-weight: 800; color: var(--acc2); white-space: nowrap; }
+  @media (orientation: portrait) {
+    #doc { width: 70vmin; font-size: 4.2vmin; }
+    #bm25 { font-size: 5vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="vlane"><i data-icon="x"></i> Vector vừa trượt</div>
+  <div id="bm25"><i data-icon="search"></i> BM25 · tìm từ khoá</div>
+  <div class="card" id="doc">
+    <div class="ln">Mục 4. Xử lý sự cố</div>
+    <div class="hot">Để reset lỗi <span class="mark hit" id="hit">TS-999</span>:</div>
+    <div class="ln">giữ nút nguồn 10 giây…</div>
+  </div>
+  <div id="ok"><i data-icon="check"></i> khớp đúng chuỗi chữ</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = M.art();
+const L = P ? { vlane: [45, 26], bm25: [45, 40], doc: [45, 74], ok: [45, 102], lens: [66, 68, 11] }
+           : { vlane: [28, 20], bm25: [48, 30], doc: [92, 54], ok: [120, 30], lens: [112, 62, 13] };
+// kính lúp lớn quét trên trang tài liệu
+const lens = M.lens(svg, L.lens[0], L.lens[1], L.lens[2], 'var(--acc)'); lens.id = 'lens';
+
+M.place('#vlane', ...L.vlane);
+M.place('#bm25', ...L.bm25);
+M.place('#doc', ...L.doc);
+M.place('#ok', ...L.ok);
+
+V.scene((t) => {
+  const bm25 = V.cue('bm25', 3.83), string = V.cue('string', 7.28), hit = V.cue('hit', 10.73);
+
+  V.show('#vlane', 0.3, { from: 'left' });
+  // [[bm25]] đường tìm thứ hai sáng lên
+  V.show('#bm25', bm25, { from: 'drop', dur: 0.55 });
+  // [[string]] trang tài liệu hiện ra, kính lúp quét
+  V.show('#doc', string, { from: 'up', dur: 0.6 });
+  V.show('#lens', string + 0.3, { from: 'pop', sfx: 'swish' });
+  // kính lúp quét ngang nhẹ
+  if (t >= string + 0.3) {
+    const sweep = Math.sin((t - string) * 1.6) * (P ? 7 : 9);
+    M.shift(lens, sweep, 0);
+  }
+  // [[hit]] bút dạ quét vàng cụm TS-999 + ✓
+  V.mark('#hit', hit, 0.5);
+  V.show('#ok', hit + 0.5, { from: 'pop' });
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: bm25, on: '#bm25', zoom: 1.2, dur: 0.8 },
+    { at: string, on: '#doc', zoom: P ? 1.15 : 1.25, dur: 0.9 },
+    { at: hit, on: '#hit', zoom: P ? 1.2 : 1.35, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

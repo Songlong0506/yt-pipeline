@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #js { font-size: 6.4vmin; padding: 2.6vmin 4vmin; }
+  #comma { display: inline-block; }
+  #rej { font-size: 9vmin; rotate: -9deg; }
+  #robo-lb { font-size: 3.8vmin; }
+</style>
+</head>
+<body>
+  <div class="json" id="js">{
+  <span class="k" id="kh">"ho_ten"</span>: <span class="s" id="vh">"Minh"</span>,
+  <span class="k">"ngay_sinh"</span>: <span class="s">"…"</span><span class="e" id="comma">,</span>
+}</div>
+  <svg id="art"></svg>
+  <div class="note a1" id="l1">ngoặc nhọn</div>
+  <div class="note a3" id="l2">tên trường</div>
+  <div class="note a2" id="l3">giá trị</div>
+  <div class="note" id="robo-lb">trình đọc JSON</div>
+  <div class="stamp" id="rej" data-lint-ignore>TỪ CHỐI</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+T.place('#js', 62, 47);
+T.place('#l1', 22, 16);
+T.place('#l2', 50, 13);
+T.place('#l3', 88, 13);
+T.place('#robo-lb', 133, 78);
+T.place('#rej', 62, 47);
+
+const a1 = T.arrow(svg, 23, 20.5, 30, 31, { color: 'var(--acc)' });
+const a2 = T.arrow(svg, 50, 17.5, 50, 38, { color: 'var(--acc3)' });
+const a3 = T.arrow(svg, 87, 17.5, 81, 38, { color: 'var(--acc2)' });
+const ring = T.mk('circle', { cx: 93, cy: 51.5, r: 5.5, fill: 'none', stroke: 'var(--warn)', 'stroke-width': 1.2, opacity: 0 }, svg);
+
+// robot gác cổng đeo kính
+const [rb, ri] = T.holder(svg, 133, 46, 1);
+rb.id = 'robot';
+T.line(ri, 0, -22, 0, -17, { sw: 1 });
+T.mk('circle', { cx: 0, cy: -23, r: 2, fill: 'var(--acc)', stroke: T.INK, 'stroke-width': 0.7 }, ri);
+T.mk('rect', { x: -15, y: -17, width: 30, height: 22, rx: 4, fill: 'var(--surface)', stroke: T.INK, 'stroke-width': 1.1 }, ri);
+const eyes = [-6.5, 6.5].map((ex) => {
+  T.mk('circle', { cx: ex, cy: -8, r: 5, fill: 'var(--bg2)', stroke: T.INK, 'stroke-width': 1 }, ri);
+  return T.mk('circle', { cx: ex, cy: -8, r: 1.8, fill: T.INK }, ri);
+});
+T.line(ri, -1.5, -8, 1.5, -8, { sw: 1 });
+const mouth = T.mk('path', { d: 'M-6 0 H6', stroke: T.INK, 'stroke-width': 1, 'stroke-linecap': 'round', fill: 'none' }, ri);
+T.mk('rect', { x: -12, y: 7, width: 24, height: 16, rx: 3, fill: 'var(--surface2)', stroke: T.INK, 'stroke-width': 1 }, ri);
+const lamp = T.mk('circle', { cx: 0, cy: 15, r: 3, fill: 'var(--acc2)', stroke: T.INK, 'stroke-width': 0.7 }, ri);
+
+// kính lúp soi từng dấu
+const mag = T.magnifier(svg, 30, 42, 1.25);
+mag.id = 'mag';
+
+V.scene((t) => {
+  const json = V.cue('json', 0.88), strict = V.cue('strict', 6.03), one = V.cue('one', 7.91);
+
+  V.show('#js', json - 0.5, { from: 'pop' });
+  // [[json]] nhãn dán lần lượt theo lời "ngoặc nhọn, tên trường, giá trị"
+  const b1 = V.wordAt('ngoặc', json + 2.5, { after: json }), b2 = V.wordAt('tên', b1 + 0.8, { after: json }), b3 = V.wordAt('giá', b2 + 0.8, { after: json });
+  V.show('#l1', b1, one + 0.2, { from: 'swing' });
+  T.drawArrow(a1, b1 + 0.15, 0.3);
+  V.show('#l2', b2, one + 0.2, { from: 'swing' });
+  T.drawArrow(a2, b2 + 0.15, 0.3);
+  V.show('#l3', b3, one + 0.2, { from: 'swing' });
+  T.drawArrow(a3, b3 + 0.15, 0.3);
+  [a1, a2, a3].forEach((a) => { a.style.opacity = 1 - V.p(one, one + 0.3); });
+
+  // [[strict]] robot xuất hiện, kính lúp lướt qua
+  V.show('#robot', strict - 0.2, { from: 'drop', dist: 2 });
+  V.show('#robo-lb', strict + 0.25, { from: 'swing' });
+  const sw = V.ease.inOut((t - strict) / (one - strict));
+  mag.at(30 + sw * 48, 40 + Math.sin(sw * 9) * 7 + sw * 8);
+  V.show('#mag', strict + 0.1, one + 1.4, { from: 'fade', dur: 0.25 });
+  const pu = sw < 1 ? -1 + 2 * ((Math.sin(t * 3) + 1) / 2) : -1;
+  eyes.forEach((e, i) => e.setAttribute('cx', (i ? 6.5 : -6.5) + pu * 2.2));
+
+  // [[one]] dấu phẩy thừa bật lên, đóng dấu từ chối
+  const pop = V.ease.outBack((t - one) / 0.35);
+  const c = document.getElementById('comma');
+  c.style.opacity = t >= one ? 1 : 0;
+  c.style.scale = 1 + (t >= one ? (1 - V.clamp(pop)) * 2 + V.pulse(one + 0.5, 0.8) * 0.6 : 0);
+  V.sfx('pop', one, 0.6);
+  V.show('#rej', one + 1.5, { from: 'zoom', dur: 0.3 });
+  V.shake(one + 1.65, 1.1);
+  ring.setAttribute('opacity', t >= one ? V.clamp((t - one) * 4) * (1 - V.p(one + 1.4, one + 1.7)) : 0);
+  const bad = t >= one + 0.5;
+  lamp.setAttribute('fill', bad ? 'var(--warn)' : 'var(--acc2)');
+  mouth.setAttribute('d', bad ? 'M-6 3 Q0 -3 6 3' : 'M-6 0 H6');
+
+  V.camera([
+    { at: 0, on: '#js', zoom: 1.1 },
+    { at: strict - 0.2, on: [6, 0], zoom: 1.03, dur: 0.8 },
+    { at: one, on: [22, 3], zoom: 1.3, dur: 0.6 },
+    { at: one + 1.4, zoom: 1, dur: 0.5 },
+  ]);
+});
+</script>
+</body>
+</html>

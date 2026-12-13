@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #k { margin-bottom: 1.6vmin; }
+  .cmp { display: flex; gap: 3vmin; align-items: stretch; }
+  .side { width: 46vmin; padding: 2.6vmin 2.8vmin; display: flex; flex-direction: column; align-items: center; gap: 1.4vmin; text-align: center; }
+  .side .tt { font-size: 3.8vmin; font-weight: 800; }
+  .side svg { width: 100%; height: 24vmin; overflow: visible; }
+  .side svg text { font-family: "Be Vietnam Pro", sans-serif; }
+  #left { border-color: color-mix(in srgb, var(--warn) 50%, var(--line)); }
+  #right { border-color: color-mix(in srgb, var(--acc2) 55%, var(--line)); }
+  #cost { margin-top: 2.2vmin; padding: 2.4vmin 3.4vmin; display: flex; align-items: center; gap: 3vmin; }
+  #cost .lbl { font-size: 3vmin; font-weight: 700; }
+  #cost svg { width: 70vmin; height: 20vmin; overflow: visible; }
+  #cost svg text { font-family: "Be Vietnam Pro", sans-serif; }
+  @media (orientation: portrait) {
+    #k { display: none; }
+    .cmp { flex-direction: column; gap: 1.6vmin; }
+    .side { width: 84vw; flex-direction: row; justify-content: flex-start; gap: 3vmin; padding: 1.8vmin 3.4vmin; }
+    .side .tt { font-size: 4.2vmin; text-align: left; }
+    .side svg { width: 26vw; height: 10vh; flex: none; }
+    #cost { width: 84vw; padding: 1.8vmin 3vmin; }
+    #cost svg { width: 56vw; height: 12vh; }
+    #cost .lbl { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Vì thế người ta tách riêng cái tủ</div>
+    <div class="cmp">
+      <div class="card side" id="left">
+        <div class="tt warn">Nhồi cả lịch sử</div>
+        <svg viewBox="0 0 70 50" preserveAspectRatio="xMidYMid meet">
+          <rect x="4" y="4" width="62" height="42" rx="3" fill="color-mix(in srgb, var(--warn) 10%, var(--surface))" stroke="var(--warn)" stroke-width="1.4"/>
+          <g id="badpile"></g>
+        </svg>
+      </div>
+      <div class="card side" id="right">
+        <div class="tt acc2">Chỉ lấy mẩu liên quan</div>
+        <svg viewBox="0 0 70 50" preserveAspectRatio="xMidYMid meet" id="gsvg"></svg>
+      </div>
+    </div>
+    <div class="card" id="cost">
+      <span class="lbl">Chi phí</span>
+      <svg viewBox="0 0 120 46" preserveAspectRatio="xMidYMid meet">
+        <line x1="10" y1="40" x2="114" y2="40" stroke="var(--line)" stroke-width="1"/>
+        <path id="costup" d="M14 38 L54 8" fill="none" stroke="var(--warn)" stroke-width="2.4" stroke-linecap="round"/>
+        <path id="costuph" d="M48 7 L55 7 L55 14" fill="none" stroke="var(--warn)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="34" y="46" text-anchor="middle" fill="var(--warn)" font-size="5" font-weight="700">theo độ dài</text>
+        <path id="costflat" d="M66 36 L112 34" fill="none" stroke="var(--acc2)" stroke-width="2.4" stroke-linecap="round"/>
+        <text x="90" y="46" text-anchor="middle" fill="var(--acc2)" font-size="5" font-weight="700">theo độ liên quan</text>
+      </svg>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const mk = MEM.mk;
+// đống giấy chật kín (bên trái, xấu)
+const bad = V.$('#badpile');
+const rnd = V.rand(9);
+const badP = [];
+for (let i = 0; i < 9; i++) {
+  const px = 8 + rnd() * 48, py = 7 + rnd() * 30;
+  const g = mk("g", {}, bad);
+  g.setAttribute("transform", `rotate(${(rnd() * 40 - 20).toFixed(1)} ${px + 6} ${py + 7})`);
+  mk("rect", { x: px, y: py, width: 12, height: 15, rx: 1, fill: "#f3efe6", "fill-opacity": 0.85 }, g);
+  badP.push(g);
+}
+// bàn gọn + vài hồ sơ ngọc (bên phải, tốt)
+const gsvg = V.$('#gsvg');
+const glow = mk("ellipse", { cx: 35, cy: 30, rx: 22, ry: 12, fill: "var(--acc2)", "fill-opacity": 0.12 }, gsvg);
+const dk = MEM.desk(gsvg, 35, 38, { papers: 0, w: 46, color: "var(--acc2)" });
+const gfiles = [MEM.sheet(gsvg, 24, 16, 12, 16, "var(--acc2)"), MEM.sheet(gsvg, 40, 18, 12, 16, "var(--acc2)")];
+
+V.scene((t) => {
+  const thay = V.cue('thay', 2.14), rut2 = V.cue('rut2', 4.65), theo = V.cue('theo', 6.62);
+  V.show('#k', 0.1, { from: 'fade' });
+  // [[thay]] nhồi cả lịch sử
+  V.show('#left', thay, { from: 'up' });
+  V.stagger(badP, thay + 0.3, 0.06, { from: 'pop', dur: 0.3 });
+  // [[rut2]] chỉ lấy mẩu liên quan
+  V.show('#right', rut2, { from: 'up' });
+  V.show(dk.surface, rut2 + 0.3, { from: 'up', dist: 2 });
+  V.show(dk.legs[0], rut2 + 0.3, { from: 'fade' });
+  V.show(dk.legs[1], rut2 + 0.3, { from: 'fade' });
+  V.show(gfiles[0], rut2 + 0.5, { from: 'pop' });
+  V.show(gfiles[1], rut2 + 0.7, { from: 'pop' });
+  // [[theo]] hai thanh chi phí
+  V.show('#cost', theo, { from: 'up' });
+  V.draw('#costup', theo + 0.4, 0.6);
+  V.draw('#costuph', theo + 0.8, 0.2);
+  V.draw('#costflat', theo + 1.1, 0.5);
+});
+</script>
+</body>
+</html>

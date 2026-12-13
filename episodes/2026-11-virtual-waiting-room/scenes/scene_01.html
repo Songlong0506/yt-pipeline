@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 20vmin; }
+  #q { font-family: var(--head); font-size: 16vmin; line-height: 1; color: var(--acc); }
+  #sErr .icon { color: var(--warn); }
+  #sQ .icon { color: var(--acc2); }
+  #sErr .t1 { color: var(--warn); }
+  #open { font-size: 4.4vmin; }
+  #hh { font-family: var(--mono); font-weight: 800; font-size: 4.4vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="phone" id="ph"><div class="notch"></div>
+    <div class="scr" id="sErr"><i data-icon="warning"></i><div class="t1">Lỗi —<br>thử lại sau</div><div class="t2">trang không tải được</div></div>
+    <div class="scr" id="sQ"><i data-icon="clock"></i><div class="t1">Bạn đang trong hàng chờ</div>
+      <div class="bar"><i></i></div><div class="t2">Phía trước bạn:<br>1.000+ người</div></div>
+  </div>
+  <div class="chp acc" id="open">MỞ BÁN</div>
+  <div class="lbl sm" id="hh">10:00</div>
+  <div class="lbl acc3" id="more">thêm máy chủ?</div>
+  <div class="mascot" id="hop"></div>
+  <div id="q">?</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = Q.art();
+// mặt đất
+Q.mk('line', { x1: 4, y1: 80.5, x2: 156, y2: 80.5, stroke: Q.INK, 'stroke-width': 0.6, 'stroke-linecap': 'round' }, svg);
+// quầy bán vé (phải)
+const shop = Q.shop(svg, 133, 80, 0.8);
+// cổng ngoài có mái che
+const gate = Q.mk('g', {}, svg);
+Q.mk('rect', { x: 50, y: 58, width: 2.4, height: 22.5, fill: Q.C.wood, stroke: Q.INK, 'stroke-width': 0.5 }, gate);
+Q.mk('rect', { x: 63.6, y: 58, width: 2.4, height: 22.5, fill: Q.C.wood, stroke: Q.INK, 'stroke-width': 0.5 }, gate);
+Q.mk('path', { d: 'M47 59 L58 52.5 L69 59 Z', fill: Q.C.wood, stroke: Q.INK, 'stroke-width': 0.55, 'stroke-linejoin': 'round' }, gate);
+// đám đông (trái)
+const crowd = Q.crowd(svg, 26, 72, 38, 14, 28, 11, 1.1);
+// đồng hồ treo tường
+const clk = Q.clock(svg, 26, 26, 9.5, 'var(--acc)');
+// tủ máy chủ có dấu "+"
+const srv = Q.server(svg, 100, 80, 0.85, { load: 0.3 });
+const plus = Q.mk('g', {}, svg);
+const plusIn = Q.mk('g', {}, plus);
+Q.mk('circle', { cx: 100, cy: 49.5, r: 3.2, fill: 'var(--acc3)', stroke: Q.INK, 'stroke-width': 0.5 }, plusIn);
+Q.mk('path', { d: 'M98.2 49.5 H101.8 M100 47.7 V51.3', stroke: 'var(--surface)', 'stroke-width': 0.9, 'stroke-linecap': 'round' }, plusIn);
+
+Q.place('#ph', 80, 35);
+Q.place('#hop', 80, 69);
+Q.place('#open', 127, 41);
+Q.place('#hh', 26, 42);
+Q.place('#more', 101, 41.5);
+Q.place('#q', 82, 46);
+
+V.scene((t) => {
+  const open = V.cue('open', 1.04), err = V.cue('err', 3.47), queue = V.cue('queue', 5.71), ask = V.cue('ask', 8.11);
+
+  V.show(svg.querySelector('line'), 0, { from: 'fade', dur: 0.3 });
+  // đồng hồ: 9:59 → 10:00 đúng lúc mở bán
+  const tick = V.ease.outBack(V.p(open - 0.2, open + 0.15));
+  clk.set(-1 / 60 + tick / 60, 10 / 12);
+  V.show('#hh', open, { from: 'pop', sfx: false });
+  V.sfx('ding', open, 0.6);
+  V.show('#open', open + 0.15, { from: 'drop', dur: 0.6, sfx: false });
+  // đám đông ùa về phía cổng
+  crowd.forEach((c, i) => {
+    const go = V.ease.inOut(V.p(open + 0.1 + c.r * 0.6, open + 1.6 + c.r * 0.6));
+    const hop = Math.abs(Math.sin(t * 9 + i)) * 0.9 * (go > 0 && go < 1 ? 1 : 0.25);
+    const dest = 38 + (c.bx - 26) * 0.45;   // dồn ứ trước cổng, không lọt qua
+    c.p.at(V.lerp(c.bx, dest, go), c.by - hop);
+  });
+
+  // [[err]] điện thoại: trang trắng báo lỗi
+  V.show('#ph', err - 0.25, ask - 0.1, { from: 'zoom', dur: 0.45 });
+  V.show('#sErr', err - 0.1, queue - 0.1, { from: 'fade', dur: 0.2 });
+  V.shake(err + 0.15, 0.6);
+  // [[queue]] đổi thành trang hàng chờ
+  V.show('#sQ', queue, { from: 'up', dur: 0.4 });
+  V.$('#sQ .bar i').style.width = (4 + 3 * V.ease.out(V.p(queue + 0.3, queue + 2))).toFixed(1) + '%';
+
+  // [[ask]] lùi ra: dấu hỏi + tủ máy chủ có dấu "+"
+  V.show('#q', ask, { from: 'pop' });
+  V.show(srv.g, ask + 0.25, { from: 'right', dist: 8 });
+  V.show(plus, ask + 0.6, { from: 'pop', sfx: false });
+  plusIn.style.opacity = t > ask + 0.9 ? (0.55 + 0.45 * Math.cos((t - ask - 0.9) * 7)).toFixed(3) : 1;
+  V.show('#more', ask + 0.7, { from: 'swing' });
+
+  V.show('#hop', 0.1, { from: 'up', dist: 6 });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [open, 'happy'], [err + 0.1, 'surprised'], [queue + 0.2, 'sad'], [ask, 'confused']],
+    arm: [[0, 'down'], [open, 'raise'], [err, 'down'], [ask + 0.2, 'think']],
+    look: [[0, 'left'], [open + 0.4, 'up'], [ask + 0.2, 'right']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: open - 0.3, on: [-30, 6], zoom: 1.12, dur: 0.8 },
+    { at: err - 0.3, on: '#ph', zoom: 1.28, dur: 0.7 },
+    { at: ask, on: [10, 8], zoom: 1.12, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

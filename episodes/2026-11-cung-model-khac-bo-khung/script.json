@@ -1,0 +1,307 @@
+{
+  "slug": "2026-11-cung-model-khac-bo-khung",
+  "status": "draft",
+  "title": "Cùng một model, sao công cụ này code giỏi hơn công cụ kia?",
+  "title_alternatives": [
+    "Cursor, Claude Code, Codex: cùng model, khác nhau ở đâu?",
+    "Agent = Model + Bộ khung: cùng động cơ, sao xe chạy khác nhau?"
+  ],
+  "description": "Cursor, Claude Code, Codex có khi dùng chung một model, vậy kết quả khác nhau là do đâu? Video mở từng món trong 'bộ khung' (harness) bao quanh model: cắt bớt kết quả công cụ cũ, thử lại đúng loại lỗi, và cảm biến như test, linter. Có số liệu từ nghiên cứu chỉ đổi bộ khung, kèm giới hạn của chúng, và phần nào trong bộ khung là do chính bạn xây.",
+  "tags": [
+    "AI agent",
+    "harness engineering",
+    "bộ khung agent",
+    "coding agent",
+    "Cursor",
+    "Claude Code",
+    "Codex",
+    "AGENTS.md",
+    "test và linter",
+    "lập trình với AI"
+  ],
+  "audience_question": "Cursor, Claude Code, Codex có khi dùng chung một model — vậy kết quả khác nhau là do đâu?",
+  "thumbnail": {
+    "title": "KHUNG",
+    "highlight": "mới là chỗ khác nhau",
+    "kicker": "Cùng model, khác kết quả",
+    "icon": "layers"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "CÙNG AI",
+      "highlight": "sao kết quả khác?",
+      "kicker": "Agent = Model + Bộ khung",
+      "icon": "cpu"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Sydney Lewis (2026) — Same Model, Different Harness: Different Coding-Agent Results (arXiv 2608.26218)",
+      "url": "https://arxiv.org/abs/2608.26218"
+    },
+    {
+      "title": "Birgitta Böckeler — Harness engineering for coding agent users (martinfowler.com)",
+      "url": "https://martinfowler.com/articles/harness-engineering.html"
+    },
+    {
+      "title": "LangChain — Improving Deep Agents with harness engineering",
+      "url": "https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering"
+    },
+    {
+      "title": "Endor Labs — GPT-5.5 sets a new code security record with Cursor, not Codex",
+      "url": "https://endorlabs.com/learn/gpt-5-5-sets-a-new-code-security-record-with-cursor-not-codex-in-agent-security-league"
+    },
+    {
+      "title": "Endor Labs — Claude Fable 5, take two: same model, different harness",
+      "url": "https://www.endorlabs.com/learn/claude-fable-5-take-two-same-model-different-harness-and-a-very-different-result"
+    },
+    {
+      "title": "Cursor — Continually improving our agent harness",
+      "url": "https://cursor.com/blog/continually-improving-agent-harness"
+    },
+    {
+      "title": "Cursor — Improving Cursor's agent for OpenAI Codex models",
+      "url": "https://cursor.com/blog/codex-model-harness"
+    },
+    {
+      "title": "Anthropic — Effective harnesses for long-running agents",
+      "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+    },
+    {
+      "title": "Claude API docs — Context editing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+    },
+    {
+      "title": "Claude Code docs — Error reference (Automatic retries)",
+      "url": "https://code.claude.com/docs/en/errors.md"
+    },
+    {
+      "title": "Mitchell Hashimoto — My AI adoption journey",
+      "url": "https://mitchellh.com/writing/my-ai-adoption-journey"
+    },
+    {
+      "title": "Tessl — Harness engineering (inner/outer harness)",
+      "url": "https://tessl.io/patterns/agentic-development-workflow/harness-engineering/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Cùng một model GPT năm chấm năm, cùng một bộ bài tập code. [[cursor]]Chạy trong Cursor, hơn tám mươi bảy phần trăm số bài chạy đúng. [[codex]]Chạy trong Codex, chỉ hơn sáu mươi mốt phần trăm. [[hoi]]Động cơ y hệt nhau. Vậy khoảng chênh đó từ đâu ra?",
+      "visual": "Ẩn dụ chủ đạo ngay từ đầu. Một khối động cơ vẽ SVG to giữa khung, nhãn 'GPT-5.5'. [[cursor]] động cơ nhân đôi, bản trái trượt sang trái, phía trên hiện cột điểm đếm lên 87%, nhãn chữ thường 'Cursor'. [[codex]] bản phải, cột đếm lên 61%, nhãn 'Codex'. Không dùng logo hãng, chỉ chữ. [[hoi]] hai động cơ khớp lại làm một với dấu '=', linh vật Hộp thò ra gãi đầu, dấu hỏi to bật lên giữa khoảng cách của hai cột.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "02",
+      "narration": "Bạn có thể đã gặp chuyện này với agent, tức AI tự làm nhiều bước thay bạn. [[mot]]Cursor chạy được model Claude, Claude Code cũng vậy. [[hai]]Cursor chạy được GPT, Codex cũng vậy. [[sai]]Thế mà agent làm hỏng việc là ta đổ cho model, rồi chờ model mới. [[nua]]Nhưng model chỉ là một nửa câu chuyện.",
+      "visual": "Bảng ghép đôi to như sơ đồ dây nối. [[mot]] thẻ model 'Claude' bên trái, hai dây nối sang hai nhãn chữ 'Cursor' và 'Claude Code'. [[hai]] thẻ 'GPT', hai dây nối sang 'Cursor' và 'Codex'. [[sai]] Hộp giận dữ chỉ tay vào thẻ model, nhãn 'lỗi của model?', một đồng hồ cát 'chờ model mới'. [[nua]] thẻ model bị tách làm đôi bằng một đường cắt, nửa còn lại là bóng mờ dấu hỏi.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "03",
+      "chapter": "Agent = Model + Bộ khung",
+      "narration": "Có một công thức rất gọn: [[ct]]agent bằng model cộng harness. Tạm dịch harness là [[khung]]bộ khung. [[dn]]Bài viết trên trang của Martin Fowler định nghĩa: bộ khung là mọi thứ trong agent, [[tru]]trừ chính model. Model là động cơ. Bộ khung là cả chiếc xe còn lại.",
+      "visual": "Công thức chiếm nửa trên khung, chữ viết tay to. [[ct]] hiện dần 'AGENT = MODEL + HARNESS'. [[khung]] chữ HARNESS lật thành 'BỘ KHUNG', tô --acc. [[dn]] nửa dưới: một chiếc xe nét run tay to, các bộ phận (vô lăng, phanh, đồng hồ, kính) lần lượt hiện đường viền. [[tru]] khoang máy sáng --acc2 với nhãn 'MODEL = động cơ', phần còn lại sáng --acc với nhãn 'BỘ KHUNG = cả chiếc xe'. Bố cục dọc: công thức trên, xe dưới.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "04",
+      "narration": "Hình dung thế này. [[dc]]Hai động cơ giống hệt, cùng một xưởng. [[xe1]]Một cái lắp vào khung trần: không vô lăng, không phanh, không đồng hồ. [[xe2]]Cái kia lắp vào xe đủ đồ. [[dua]]Thả cả hai ra đường. Xe đầu lao khỏi đường ngay khúc cua đầu tiên. Cùng động cơ, nhưng chỉ một xe tới đích.",
+      "visual": "Cảnh toàn, đường đua vẽ SVG uốn lượn. [[dc]] Hộp bê hai động cơ giống hệt đặt xuống. [[xe1]] động cơ thứ nhất rơi (from drop) vào một khung sắt trần. [[xe2]] động cơ thứ hai vào chiếc xe đầy đủ. [[dua]] máy quay lùi ra toàn cảnh: xe trần lao thẳng khỏi khúc cua, V.shake, khói bốc lên; xe đủ đồ ôm cua rồi chạy về vạch đích có cờ. Đây là ẩn dụ dùng lại cả tập.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "05",
+      "narration": "Vòng lặp làm rồi quan sát của agent, mình đã kể ở một tập trước. Hôm nay mình mở những thứ bọc quanh vòng lặp đó. [[mon]]Ba món chính: cắt bớt kết quả cũ, thử lại khi lỗi, và cảm biến. [[tiep]]Nhưng trước hết, phải xem bộ khung có thật sự tạo ra khác biệt không.",
+      "visual": "Chiếc xe trần đặt giữa gara, một vòng tròn mũi tên nhỏ (vòng lặp) đặt trong khoang lái, nhãn 'đã có tập riêng'. [[mon]] Hộp đẩy xe đồ nghề vào: ba món hiện lần lượt với nhãn: cần gạt nước 'cắt kết quả cũ', bộ cứu xe 'thử lại khi lỗi', đèn cảm biến 'test, linter'. [[tiep]] một chiếc kính lúp to quét qua xe, nhãn 'có thật không?'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "06",
+      "chapter": "Có thật là do bộ khung?",
+      "narration": "Con số lúc đầu đến từ [[endor]]bảng xếp hạng của Endor Labs, một hãng bảo mật, công bố tháng tư năm nay. Cùng model, cùng tuần chạy, [[lech]]hai công cụ cách nhau hơn hai mươi lăm điểm. [[nhung]]Nhưng đây mới là so sánh hai sản phẩm. Chính họ cũng chỉ đoán nguyên nhân, chưa tách được từng yếu tố.",
+      "visual": "Bảng điểm vẽ tay kiểu bảng xếp hạng thể thao. [[endor]] nhãn chữ 'Bảng xếp hạng Endor Labs · 4/2026', hai hàng 'Cursor + GPT-5.5' và 'Codex + GPT-5.5'. [[lech]] hai thanh ngang chạy tới 87,2 và 61,5, một ngoặc đo khoảng chênh '25,7 điểm' bật ra. [[nhung]] con dấu 'CHƯA TÁCH ĐƯỢC NGUYÊN NHÂN' đóng chéo lên bảng (data-lint-ignore), Hộp nghiêng đầu nghi ngờ.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "07",
+      "narration": "Muốn chắc hơn, phải giữ yên mọi thứ và chỉ đổi một phần. [[lc]]Đầu năm nay, LangChain sửa agent của chính họ, [[gm]]giữ nguyên model. [[so]]Trên bộ đề Terminal Bench, điểm tăng từ năm mươi hai phẩy tám lên sáu mươi sáu phẩy năm. [[chi]]Chỉ sửa phần bộ khung.",
+      "visual": "Động cơ khoá chặt bằng một ổ khoá lớn giữa khung, nhãn 'giữ nguyên'. [[lc]] nhãn chữ 'LangChain · 2/2026'. [[gm]] ổ khoá đóng 'cạch', nhãn 'GPT-5.2-Codex'. [[so]] đồng hồ tốc độ lớn bên phải, kim quay từ 52,8 lên 66,5, số đếm chạy (V.count), nhãn 'Terminal Bench 2.0'. [[chi]] xung quanh động cơ, các mảnh khung lắp vào sáng lên --acc, nhãn 'chỉ sửa bộ khung'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "08",
+      "narration": "Tháng tám năm nay, một nghiên cứu kiểm tra chuyện này [[tn]]một cách bài bản: cùng model, cùng một trăm sáu mươi chín bài sửa lỗi. [[chat]]Cửa sổ ngữ cảnh, tức lượng chữ model đọc được mỗi lượt, bị ép rất chật. [[kq]]Chỉ đổi bộ khung, số bài giải trọn vẹn tăng từ bốn mươi ba [[len]]lên bảy mươi hai. Cùng bộ khung đó, không chỉnh lại, cũng giúp ba model khác tốt lên.",
+      "visual": "Thí nghiệm hai làn. [[tn]] một động cơ duy nhất, hai làn đường kẻ ống nghiệm, nhãn '169 bài · cùng model'. [[chat]] hai bức tường ép lại thành một ô cửa hẹp, nhãn 'cửa sổ ≈ 20 nghìn token'. [[kq]] làn trái xếp 43 ô vuông xanh. [[len]] làn phải xếp dần tới 72 ô, số 43 → 72 to ở giữa. Dòng dưới cùng: ba động cơ nhỏ khác kiểu, mỗi cái một mũi tên đi lên. Khung dọc: hai làn xếp chồng trên dưới.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "09",
+      "narration": "Đừng vội kết luận model không quan trọng. [[rong]]Cũng nghiên cứu đó, khi nới cửa sổ thật rộng, hai trong ba bộ đề gần như hoà. Một trăm lẻ hai bài so với một trăm lẻ một. [[nho]]Họ cũng chỉ thử model mở, chạy trên máy, nén bốn bit. [[tg]]Và tác giả chính là người viết ra bộ khung đó. Nên hiểu đúng: chỗ càng chật, bộ khung càng tạo khác biệt.",
+      "visual": "Ba tấm thẻ 'lưu ý' ghim lên bảng. [[rong]] hai bức tường ở cảnh trước trượt mở rộng, hai cột 102 và 101 cao gần bằng nhau, dấu '≈'. [[nho]] thẻ 'model mở · chạy trên máy · nén 4 bit', icon cpu, nhãn 'chưa thử model lớn trên cloud'. [[tg]] thẻ 'tác giả = người viết bộ khung', icon user. Chốt: một thanh trượt 'càng chật' → 'bộ khung càng có giá trị', Hộp gật đầu.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "10",
+      "chapter": "Món 1: Cắt bớt kết quả cũ",
+      "narration": "Món đầu tiên nằm ở tầm nhìn. [[doc]]Mỗi lần agent đọc file hay chạy test, kết quả lại chui vào ngữ cảnh. [[day]]Giống kính xe bám bùn, mỗi lượt dày thêm một lớp. [[het]]Trong thí nghiệm vừa rồi, nhóm gửi nguyên lịch sử sẽ dừng hẳn khi hết chỗ, kể cả bản vá còn dở.",
+      "visual": "Cận cảnh kính chắn gió chiếm gần hết khung, nhìn từ trong xe, nhãn 'cửa sổ ngữ cảnh'. [[doc]] các tờ giấy nhỏ 'đọc file', 'kết quả test', 'log' bay vào dán lên kính. [[day]] lớp bùn dày dần theo từng tờ, con đường phía trước mờ đi. [[het]] kính kín đặc, đèn báo đỏ 'HẾT CHỖ', xe khựng lại (V.shake), bên cạnh mảnh giấy 'bản vá dở'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "11",
+      "narration": "Giờ gắn cần gạt nước. [[nua]]Khi ngữ cảnh đầy tới một nửa, bộ khung bắt đầu dọn. [[bon]]Bốn kết quả mới nhất giữ nguyên. [[cu]]Kết quả càng cũ càng bị rút ngắn, chỉ còn phần đầu, phần cuối, ở giữa là một dấu lược bỏ. [[ban]]Lịch sử đầy đủ vẫn lưu riêng. Chỉ bản gửi cho model là gọn đi.",
+      "visual": "Cùng kính xe của cảnh trước. Hộp gắn một cần gạt nước lớn. [[nua]] thanh đo bên cạnh kính chạm vạch '50%', cần gạt bắt đầu quét. [[bon]] bốn tờ giấy mới nhất giữ nguyên, viền --acc2, nhãn '4 kết quả mới'. [[cu]] các tờ cũ hơn co lại theo tầng, mỗi tờ còn đầu, đuôi, giữa là '[…]'. [[ban]] một ngăn kéo bên dưới nhận bản đầy đủ, nhãn 'lưu riêng'; đường phía trước nhìn rõ trở lại.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "12",
+      "narration": "Đây không phải mẹo riêng của một nghiên cứu. [[api]]API của Claude có sẵn chế độ xoá kết quả công cụ cũ nhất, thay bằng một dòng báo đã lược. [[doi]]Nhưng cắt là có đánh đổi. [[mat]]Cắt quá tay, agent có thể mất đúng chi tiết nó đang cần. [[van]]Với việc dài nhiều phiên, Anthropic cũng nói thẳng: chỉ nén ngữ cảnh là chưa đủ.",
+      "visual": "Một cái cân lớn giữa khung. [[api]] đĩa trái: chồng kết quả cũ, tờ cũ nhất bị thay bằng thẻ nhỏ 'đã lược bỏ', nhãn 'Claude API: context editing'. [[doi]] đĩa phải hiện, cân rung. [[mat]] một mảnh giấy nhỏ có dấu sao 'chi tiết cần' rơi vào thùng rác, Hộp hốt hoảng với theo. [[van]] nhãn trích 'nén ngữ cảnh: chưa đủ', Anthropic chỉ là chữ thường, không logo.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "13",
+      "chapter": "Món 2: Thử lại khi lỗi",
+      "narration": "Món thứ hai: xử lý khi có lỗi. Lỗi có hai loại khác hẳn nhau. [[mang]]Loại một là lỗi đường truyền: server quá tải, mất mạng. Như xe chết máy, [[de]]đề lại là xong. Claude Code tự thử lại tới mười lần, [[gian]]chờ giãn dần sau mỗi lần. [[khong]]Nhưng nếu model đã gọi xong công cụ, nó không gửi lại, vì việc đó có thể chạy hai lần.",
+      "visual": "Xe dừng trên đường, nắp máy bốc khói nhẹ. [[mang]] bong bóng 'server quá tải', 'mất mạng', nhãn 'LOẠI 1: lỗi đường truyền'. [[de]] chìa khoá vặn, biểu tượng đề máy, đếm '1…2…3'. [[gian]] một trục thời gian với các khoảng chờ dài dần giữa những lần thử. [[khong]] hình công cụ đã gọi với dấu ✓, một thanh chắn hạ xuống trước mũi tên 'gửi lại', nhãn 'tránh chạy hai lần'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "14",
+      "narration": "Loại hai mới khó: [[sai]]lỗi do chính cách làm của agent. Bánh xe quay tít trong bùn. [[lai]]Nó sửa một chút, chạy, vẫn đỏ, lại sửa một chút. [[muoi]]LangChain ghi nhận có lúc agent thử biến thể của cùng một cách sai hơn mười lần. [[them]]Thử lại kiểu này chỉ tốn thêm tiền.",
+      "visual": "Cận cảnh bánh xe to giữa vũng bùn. [[sai]] nhãn 'LOẠI 2: sai cách làm'. [[lai]] bánh xe quay, bùn bắn tung (V.rand), chu kỳ ba ô 'sửa → chạy → đỏ' lặp quanh bánh. [[muoi]] bộ đếm số lần nhảy tới '10+'. [[them]] đồng xu rơi rào rào vào vũng bùn, nhãn 'tốn token, không tiến'. Hộp chống cằm chán nản.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "15",
+      "narration": "Bộ khung xử lý bằng một bộ đếm rất đơn giản. [[dem]]Cùng một lệnh thất bại lặp lại, cùng một thông báo lỗi, đọc đi đọc lại mà không sửa gì. [[bao]]Phát hiện ra, nó nhắn model: cách này vẫn ra lỗi đó, thử cách khác đi. [[ko]]Không cần gọi thêm AI để xét. [[han]]Chỉ có điều, nếu model tin mình đúng, nó vẫn có thể đi tiếp đường cũ.",
+      "visual": "Bánh xe trong bùn, Hộp lắp một hộp nhỏ 'bộ đếm' cạnh trục bánh. [[dem]] ba dấu tick bật lần lượt: 'cùng lệnh hỏng', 'cùng thông báo lỗi', 'đọc mãi không sửa'. [[bao]] mẩu giấy từ bộ đếm bay vào khoang lái: 'Cách này vẫn lỗi. Thử cách khác.', bánh xe xoay hướng. [[ko]] nhãn 'chỉ là luật đếm, không gọi AI', icon cpu bị gạch. [[han]] xe vẫn trượt về vệt bùn cũ, dấu hỏi, nhãn 'model vẫn có thể cố chấp'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "16",
+      "chapter": "Món 3: Cảm biến",
+      "narration": "Món thứ ba trị một tật rất hay gặp. [[viet]]Agent viết xong code, [[doc]]tự đọc lại, thấy ổn, rồi báo xong. [[chua]]Mà chưa hề chạy test. LangChain gặp đúng kiểu thất bại này. [[an]]Anthropic cũng thấy model tuyên bố hoàn thành quá sớm. Xe dừng giữa đồng rồi báo: đã tới nơi.",
+      "visual": "Cảnh hài, đổi nhịp: xe đứng giữa cánh đồng trống. [[viet]] Hộp gõ một tờ code. [[doc]] Hộp cầm tờ code đọc, gật gù, nhãn 'trông ổn đấy', dấu ✓ tự vẽ. [[chua]] một nút 'CHẠY TEST' to, phủ bụi và mạng nhện, chưa ai bấm. [[an]] xe dừng hẳn, bảng 'ĐÃ TỚI NƠI' dựng giữa đồng, cột cờ đích ở tít phía xa. Khung dọc: nút test ở giữa, bảng ở dưới.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "17",
+      "narration": "Cảm biến sinh ra cho việc này. [[sau]]Nó quan sát sau khi agent làm, để agent tự sửa. [[test]]Test chạy thử xem code có đúng không. [[lint]]Linter đọc code và chỉ ra chỗ sai quy tắc, không cần chạy. [[chac]]Chúng nhanh, và cùng một code thì ra cùng một kết quả. Agent có cái để dựa, thay vì tự khen mình.",
+      "visual": "Taplô xe chiếm phần lớn khung, các đèn báo tròn to. [[sau]] một mũi tên từ 'code vừa viết' đi vào taplô, rồi vòng về 'agent'. [[test]] đèn 'TEST' đỏ, sau đó xanh, kèm dòng 'chạy thử'. [[lint]] đèn 'LINTER' vàng, kính lúp quét qua dòng code, nhãn 'không cần chạy'. [[chac]] hai lần chạy ra đúng cùng đèn, nhãn 'cùng code → cùng kết quả', Hộp bật nắp 'aha'. Khung dọc: các đèn xếp dọc.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "18",
+      "narration": "Có cảm biến chưa đủ, [[nhac]]phải buộc agent nhìn vào nó. [[tool]]Cursor kể: đưa công cụ đọc lỗi linter cho Codex, nó vẫn không chịu gọi đều. [[dan]]Phải thêm một dòng dặn thẳng: sửa xong thì kiểm tra linter. [[chan]]LangChain thì chặn agent ngay lúc sắp dừng, nhắc nó đối chiếu lại với yêu cầu ban đầu.",
+      "visual": "Taplô đèn sáng, người lái (Hộp) nhìn đi chỗ khác. [[nhac]] nhãn 'có đèn ≠ có nhìn'. [[tool]] công cụ 'đọc lỗi linter' đặt trên ghế phụ, phủ bụi. [[dan]] tờ giấy nhắc dán thẳng lên vô lăng: 'Sửa xong → kiểm tra linter', Hộp quay lại nhìn đèn. [[chan]] cuối đường, một barie hạ trước vạch 'DỪNG', nhãn 'đối chiếu với yêu cầu chưa?'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "19",
+      "narration": "Nhưng đừng tin tuyệt đối vào đèn xanh. [[sai]]Cảm biến khó bắt được việc hiểu sai yêu cầu, [[thua]]hay làm thừa tính năng không ai cần. [[ban]]Bạn không nói rõ mình muốn gì, thì không cảm biến nào biết code đúng hay sai. Phần mô tả đúng việc vẫn là của bạn.",
+      "visual": "Taplô đèn xanh toàn bộ, nhưng ngoài kính xe là con đường sai hướng. [[sai]] bản đồ nhỏ với điểm đến khác điểm yêu cầu, nhãn 'hiểu sai yêu cầu'. [[thua]] nóc xe chất thêm cánh gió, đèn pha lố, nhãn 'làm thừa'. [[ban]] bàn tay người viết (icon user) cầm tờ 'mô tả việc cần làm', nhãn 'phần này của bạn'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "20",
+      "chapter": "Vô lăng và bệ máy",
+      "narration": "Cảm biến nhìn lại sau khi làm. [[vl]]Vô lăng thì lái trước khi làm: đó là file hướng dẫn bạn đặt sẵn trong dự án. [[mit]]Lập trình viên Mitchell Hashimoto có một cách viết đáng học. [[dong]]Mỗi dòng trong file đều bắt nguồn từ một lỗi agent từng mắc. [[het]]Theo Hashimoto, cách đó gần như dẹp hết những lỗi kiểu ấy.",
+      "visual": "Hộp lắp một vô lăng thật to vào giữa khung. [[vl]] tấm 'file hướng dẫn' (chip chữ AGENTS.md, CLAUDE.md) cắm vào trục vô lăng, nhãn 'lái TRƯỚC khi làm', đối diện nhãn nhỏ 'cảm biến: nhìn SAU khi làm'. [[mit]] nhãn chữ 'Mitchell Hashimoto'; không vẽ chân dung người thật. [[dong]] tờ danh sách, mỗi dòng nối một mũi tên về một vết xe cũ có dấu x đỏ. [[het]] các vết x đỏ mờ dần.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "21",
+      "narration": "Giờ quay lại câu hỏi đầu video. [[khop]]Cùng một động cơ, mỗi xưởng lắp một kiểu. Cursor cho model của OpenAI sửa code bằng bản vá, [[thay]]model của Anthropic bằng thay chuỗi, đúng định dạng mỗi model được huấn luyện. [[ba]]Khi thử bỏ phần model tự ghi chú giữa các bước, điểm trên bộ đo nội bộ của Cursor tụt ba mươi phần trăm.",
+      "visual": "Cận khoang máy, nhìn từ trên xuống. [[khop]] một động cơ, hai bệ máy khác kiểu chờ sẵn. [[thay]] bệ trái ghi 'bản vá (patch)' cho model OpenAI, bệ phải 'thay chuỗi' cho model Anthropic, mỗi bệ khớp đúng chân máy. [[ba]] một ống nối nhỏ 'ghi chú giữa các bước' bị rút ra, đồng hồ bộ đo tụt xuống, nhãn '−30% · bộ đo nội bộ Cursor'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "22",
+      "narration": "Lắp đủ lại nào. [[a]]Gạt nước giữ tầm nhìn, bộ cứu xe gỡ bánh khỏi bùn. [[b]]Cảm biến báo khi đi sai, vô lăng giữ đúng hướng. [[c]]Còn phanh, tức quyền hạn và hộp cát, mình đã có tập riêng. [[d]]Cùng động cơ đó, giờ xe về tới đích.",
+      "visual": "Cảnh đổi nhịp, <body data-look=\"spot\">, nền màu đặc. Chiếc xe to giữa khung, Hộp lần lượt gắn bộ phận, mỗi món rơi xuống (from drop) kèm tiếng pop. [[a]] cần gạt, bộ cứu xe. [[b]] đèn taplô, vô lăng. [[c]] phanh, kèm nhãn nhỏ 'có tập riêng'. [[d]] xe phóng qua vạch đích, cờ bay, V.sfx('ding'), chiếc khung trần bốc khói còn nằm ở xa.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "23",
+      "chapter": "Phần nào là của bạn",
+      "narration": "Bộ khung chia làm hai phần. [[trong]]Phần trong do hãng làm: vòng lặp, cách quản ngữ cảnh, cách thử lại. Chọn công cụ là chọn luôn phần này. [[ngoai]]Phần ngoài do bạn quản: file hướng dẫn, test, linter, quy tắc của dự án. [[don]]Đổi công cụ chỉ đổi phần trong. Test và linter vẫn nằm trong dự án của bạn.",
+      "visual": "Mặt cắt chiếc xe. [[trong]] khoang trong sáng --acc3 với nhãn 'BÊN TRONG · hãng làm', chip 'vòng lặp', 'ngữ cảnh', 'thử lại'. [[ngoai]] lớp vỏ ngoài sáng --acc với nhãn 'BÊN NGOÀI · bạn quản', chip 'file hướng dẫn', 'test', 'linter'. [[don]] phần trong trượt ra đổi sang phần trong khác, lớp ngoài và thùng đồ của Hộp vẫn nguyên vị trí.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "24",
+      "chapter": "Góc nhìn thực tế",
+      "author_insight": true,
+      "narration": "Sai lầm hay gặp nhất: agent làm hỏng là đổi model ngay. [[hoi]]Thử hỏi một câu khác trước: cảm biến nào lẽ ra đã bắt được lỗi này? [[them]]Nếu lỗi lặp lại, biến nó thành một dòng hướng dẫn, hoặc tốt hơn là một phép kiểm tra tự động. [[nguyen]]Dòng chữ thì agent có thể bỏ qua. Kiểm tra tự động thì lần nào cũng chạy.",
+      "visual": "Hộp cầm catalogue 'model mới' định vứt động cơ đi. [[hoi]] một bàn tay giữ lại, bong bóng to: 'Cảm biến nào lẽ ra bắt được?'. [[them]] vết x đỏ biến thành hai lựa chọn: một tờ dòng hướng dẫn và một đèn cảm biến mới, đèn to hơn. [[nguyen]] tờ giấy bị gió thổi bay khỏi vô lăng, trong khi đèn cảm biến vẫn sáng đều, nhãn 'chạy mọi lần'.",
+      "min_duration": 0
+    },
+    {
+      "id": "25",
+      "author_insight": true,
+      "narration": "Nhưng đừng dựng cả hệ thống cho một việc nhỏ làm một lần. [[ton]]Bộ khung cũng có giá: trong nghiên cứu kia, bản có bộ khung tốn nhiều lượt gọi và thời gian hơn. [[cu]]Nhớ rà lại định kỳ, vì model mới có thể không cần những cái nạng cũ. [[so]]Muốn so công cụ, đem chính việc của bạn chạy vài lần. Một lần chưa nói lên gì, vì kết quả luôn dao động.",
+      "visual": "Ba thẻ lời khuyên trên bảng ghim, hình to hơn chữ. [[ton]] chiếc xe đạp nhỏ chở cả đống thiết bị, bên cạnh đồng hồ và đồng xu nhích lên, nhãn 'bộ khung có giá'. [[cu]] một cái nạng cũ dựng cạnh xe, Hộp cầm lên soi, nhãn 'còn cần không?'. [[so]] ba lần chạy trên 'việc của bạn', ba cột cao thấp khác nhau, nhãn 'chạy vài lần'.",
+      "min_duration": 0
+    },
+    {
+      "id": "26",
+      "chapter": "Tóm tắt",
+      "narration": "Gom lại. [[ct]]Agent bằng model cộng bộ khung. [[ba]]Cắt bớt kết quả cũ để còn chỗ nghĩ, thử lại đúng loại lỗi, và gắn cảm biến để agent tự biết sai. [[ban]]Model thì bạn đi thuê. Bộ khung thì bạn góp phần xây. [[hoi]]Bạn đã đổi công cụ mà giữ nguyên model bao giờ chưa, và thấy khác ở đâu? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Toàn cảnh xe ở vạch đích, máy quay lùi ra. [[ct]] công thức 'AGENT = MODEL + BỘ KHUNG' hiện trên trời. [[ba]] ba bộ phận sáng lần lượt với chip: 'cắt kết quả cũ', 'thử lại đúng lỗi', 'cảm biến'. [[ban]] Hộp ôm động cơ nhãn 'thuê', tay kia cầm cờ-lê nhãn 'bạn xây'. [[hoi]] bong bóng câu hỏi to, nút 'Bình luận' sáng lên.",
+      "author_insight": false,
+      "min_duration": 0
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Cùng model mà kết quả khác xa: do bộ khung",
+      "hook": "Cùng động cơ, *khác xe*",
+      "hook_kicker": "Agent = Model + Bộ khung",
+      "hook_narration": "Cùng một model, sao công cụ này giỏi hơn công cụ kia?",
+      "scenes": [
+        "03",
+        "08"
+      ],
+      "description": "Agent bằng model cộng bộ khung (harness). Một nghiên cứu tháng 8/2026 giữ nguyên model, chỉ đổi bộ khung trong điều kiện ngữ cảnh rất chật: số bài giải trọn tăng từ 43 lên 72 trên 169 bài. Khi nới rộng ngữ cảnh, khoảng cách gần như biến mất — xem bản đầy đủ để biết vì sao."
+    },
+    {
+      "id": "b",
+      "title": "Agent báo xong mà chưa hề chạy test",
+      "hook": "Agent báo xong mà *chưa chạy test*",
+      "hook_kicker": "Tật hay gặp của coding agent",
+      "hook_narration": "Vì sao agent báo xong mà code vẫn hỏng?",
+      "scenes": [
+        "16",
+        "17"
+      ],
+      "description": "Agent viết xong, tự đọc lại, thấy ổn rồi báo xong mà chưa chạy test. Thứ trị tật này là cảm biến: test, linter — quan sát sau khi agent làm để nó tự sửa."
+    }
+  ]
+}

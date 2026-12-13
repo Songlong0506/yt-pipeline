@@ -1,0 +1,206 @@
+{
+  "slug": "2026-11-db-index",
+  "status": "rendered",
+  "theme": "dark",
+  "title": "Index cơ sở dữ liệu: vì sao thêm một dòng mà nhanh gấp trăm lần",
+  "title_alternatives": [
+    "Truy vấn chậm? Thêm một index và chuyện xảy ra bên dưới",
+    "Index là gì? Mục lục của cơ sở dữ liệu, giải thích bằng cây B-tree"
+  ],
+  "description": "Truy vấn đang ì ạch, thêm đúng một dòng tạo index là nhanh vọt — nó làm gì bên dưới? Video giải thích index như mục lục của cuốn sách: không index thì máy quét toàn bảng (lật từng trang), có index là tra thẳng. Hiểu cây B-tree qua trò đoán số, vì sao index tìm được cả một khoảng, và vì sao index cũng có giá: ghi chậm hơn và tốn thêm chỗ.",
+  "tags": [
+    "database index",
+    "index cơ sở dữ liệu",
+    "B-tree",
+    "cây B-tree",
+    "full table scan",
+    "quét toàn bảng",
+    "tối ưu truy vấn",
+    "SQL",
+    "cơ sở dữ liệu",
+    "lập trình"
+  ],
+  "audience_question": "Truy vấn chậm, thêm một 'index' là nhanh vọt — nó làm gì bên dưới?",
+  "pronounce": {
+    "B-tree": "bee tree",
+    "EXPLAIN": "explain"
+  },
+  "thumbnail": {
+    "title": "INDEX",
+    "highlight": "nhanh gấp trăm lần",
+    "kicker": "chỉ thêm một dòng",
+    "icon": "search"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "1.000.000",
+      "highlight": "còn vài bước",
+      "kicker": "Cây B-tree làm gì?",
+      "icon": "layers"
+    }
+  ],
+  "sources": [
+    {
+      "title": "use-the-index-luke.com — The B-Tree (anatomy of an index)",
+      "url": "https://use-the-index-luke.com/sql/anatomy/the-tree"
+    },
+    {
+      "title": "Wikipedia — Database index",
+      "url": "https://en.wikipedia.org/wiki/Database_index"
+    },
+    {
+      "title": "DEV Community — Database Indexing, B-Trees, and Query Optimization (2026)",
+      "url": "https://dev.to/kaushikcoderpy/database-indexing-b-trees-and-query-optimization-2026-248h"
+    },
+    {
+      "title": "Hussein Nasser — Index Seek vs Index Scan in Database Systems",
+      "url": "https://medium.com/@hnasr/index-seek-vs-index-scan-in-database-systems-641c2ac811fc"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn có một bảng dữ liệu [[big]]một triệu dòng. Một câu truy vấn tìm kiếm chạy mãi không xong, người dùng ngồi chờ. Rồi ai đó thêm đúng [[one]]một dòng lệnh — tạo index — và lần sau nó trả về [[fast]]trong chớp mắt. Chỉ một dòng, mà nhanh gấp hàng trăm lần. Index đã làm gì ở bên dưới? Hôm nay mình mổ xẻ nó.",
+      "visual": "Nền tối. [[big]] Một bảng dữ liệu nhiều hàng, góc ghi con số đếm lên '1.000.000 dòng', bên cạnh một vòng xoay 'đang chạy…' quay chậm. [[one]] Hiện một dòng lệnh gõ ra: 'CREATE INDEX …' (hiệu ứng gõ chữ), sáng màu --acc. [[fast]] Vòng xoay biến thành dấu check xanh, một con số thời gian tụt mạnh (ví dụ 3,2 giây xuống 0,02 giây), kèm pill 'nhanh gấp ~100 lần'.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "chapter": "Vấn đề: quét toàn bảng",
+      "narration": "Để hiểu, mình xem cách máy tìm khi [[noindex]]chưa có index. Bạn hỏi: ai tên 'Lan'? Máy [[nowhere]]không hề biết Lan nằm ở dòng nào cả. Nó chỉ có một cách: [[scan]]đọc từ dòng đầu tới dòng cuối, so từng cái một. Cách làm này có tên riêng: [[name]]quét toàn bảng.",
+      "visual": "Một bảng dữ liệu (cột 'tên', 'email') khoảng 8 hàng thấy được. [[noindex]] Góc trên gắn nhãn đỏ 'chưa có index'. [[nowhere]] Một dấu hỏi đi lướt mơ hồ trên bảng. [[scan]] Một thanh sáng quét lần lượt từng hàng từ trên xuống (mỗi hàng sáng rồi tắt), vài hàng hiện dấu x 'không khớp'. [[name]] Nhãn lớn ở dưới: 'Quét toàn bảng (full table scan)'.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Tám dòng thì nhanh thôi. Nhưng [[million]]một triệu dòng thì sao? Máy có thể phải lật qua [[allrows]]gần hết cả triệu dòng, dù Lan nằm ngay đầu hay tận cuối. [[grow]]Bảng càng lớn càng chậm — gấp đôi dữ liệu là gần gấp đôi thời gian. [[why]]Đây chính là lý do truy vấn ì ạch dần khi dữ liệu phình to.",
+      "visual": "[[million]] Bảng thu nhỏ thành một cột dài hun hút, con số đếm nhanh lên '1.000.000'. [[allrows]] Thanh quét chạy dọc mãi không thấy đáy, một đồng hồ bên cạnh quay tích tắc. [[grow]] Biểu đồ đường thẳng đi lên: trục ngang 'số dòng', trục dọc 'thời gian', đường tuyến tính dốc lên, nhãn 'càng lớn càng chậm'. [[why]] Chữ 'O(n) — quét tuyến tính' hiện mờ bên cạnh.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Và chuyện không dừng ở một lần. Một trang web, [[each]]mỗi lượt người dùng mở ra là một truy vấn. [[many]]Trăm người vào cùng lúc là trăm lần quét toàn bảng chồng lên nhau. [[choke]]Máy chủ nghẽn, trang quay vòng vòng, ai cũng than chậm. Một câu truy vấn tưởng nhỏ hoá ra là nút thắt.",
+      "visual": "[[each]] Một icon người dùng gửi một mũi tên 'truy vấn' vào khối 'máy chủ', bên trong lại hiện thanh quét toàn bảng. [[many]] Hàng loạt icon người dùng xuất hiện, nhiều mũi tên truy vấn bắn vào cùng lúc. [[choke]] Khối máy chủ chuyển đỏ, một vòng xoay 'đang tải' to ở giữa, các icon người dùng hiện mặt chờ sốt ruột; nhãn 'nút thắt'.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "chapter": "Index là mục lục",
+      "narration": "Giờ nghĩ tới một cuốn [[book]]sách dày. Muốn tìm một từ, bạn đâu đọc lại từ trang một? Bạn lật ra [[toc]]mục lục cuối sách — các từ đã xếp theo vần, mỗi từ kèm số trang. [[jump]]Tra thẳng tới đúng trang. Index trong cơ sở dữ liệu [[isindex]]chính là cái mục lục đó: một chỗ tra riêng, để khỏi phải đọc hết cả cuốn.",
+      "visual": "[[book]] Một cuốn sách dày vẽ bằng SVG hiện ra. [[toc]] Mở ra trang mục lục: danh sách từ xếp A đến Z, mỗi dòng 'từ … số trang'. [[jump]] Một từ được tô sáng, mũi tên bay thẳng tới một trang mang số tương ứng. [[isindex]] Trang biến thành một hàng của bảng dữ liệu; nhãn to: 'Index = mục lục của bảng'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Hay gần gũi hơn: cuốn [[phone]]danh bạ điện thoại. Tên người xếp sẵn theo bảng chữ cái. Cần tìm 'Lan', [[direct]]bạn mở thẳng tới vần L — chẳng ai dò danh bạ từ trang đầu bao giờ. [[secret]]Bí quyết nằm ở đúng chỗ này: dữ liệu đã được [[sorted]]sắp xếp sẵn. Có thứ tự thì mới tra nhanh được.",
+      "visual": "[[phone]] Một cuốn danh bạ, các dòng 'Tên — số điện thoại'. [[direct]] Ngón tay/mũi tên nhảy thẳng tới cụm chữ 'L', bỏ qua A đến K mờ đi. [[secret]] Khung nhấn mạnh viền --acc. [[sorted]] Các dòng tự sắp lại đúng thứ tự A đến Z với hiệu ứng trượt vào chỗ; nhãn 'đã sắp xếp'.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Có người hỏi: vậy xếp luôn cả bảng cho gọn, cần gì index? Được chứ, nhưng [[oneway]]một bảng chỉ xếp được theo một kiểu thôi. Xếp theo tên thì tra tên nhanh, mà tra theo [[fail]]ngày sinh lại chịu. Nên index là một [[sep]]cấu trúc riêng, xếp sẵn theo đúng cột bạn cần. [[multi]]Mỗi cột hay tra có thể có index riêng của nó.",
+      "visual": "[[oneway]] Bảng dữ liệu xếp theo cột 'tên' (A→Z), nhãn 'xếp theo tên'. [[fail]] Khi hỏi theo cột 'ngày sinh', bảng lộn xộn, dấu x 'không tra nhanh được'. [[sep]] Một khối nhỏ tách ra bên cạnh bảng, ghi 'Index theo ngày sinh' đã sắp xếp riêng, mũi tên con trỏ nối về bảng. [[multi]] Thêm 1–2 khối index nữa ('theo email', 'theo mã KH'), mỗi khối một màu nhấn.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "chapter": "Cây B-tree: trò đoán số",
+      "narration": "Nhưng sắp xếp xong rồi, máy tra thế nào cho nhanh? Chơi thử trò [[guess]]đoán số. Mình nghĩ một số từ một đến một trăm, bạn phải đoán ra. [[fifty]]Bạn đoán năm mươi, mình nói 'nhỏ hơn'. Thế là bạn [[cut]]bỏ ngay một nửa phía trên — chỉ còn từ một đến bốn mươi chín để dò.",
+      "visual": "[[guess]] Một dải số 1 đến 100 nằm ngang. [[fifty]] Con trỏ chỉ vào 50, hiện bong bóng 'nhỏ hơn'. [[cut]] Nửa phải (50 đến 100) mờ đi và xẹp xuống, chỉ còn dải 1 đến 49 sáng, kèm chữ 'còn một nửa'.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Đoán tiếp hai mươi lăm — mình nói 'lớn hơn'. Lại bỏ nửa dưới. [[each]]Cứ mỗi lần đoán, phạm vi còn lại một nửa. Chỉ [[seven]]khoảng bảy lần đoán là ra số trong một trăm. [[million]]Một triệu số thì sao? Vẫn chỉ cỡ hai mươi lần. Index tra cứu theo đúng kiểu [[narrow]]thu hẹp dần như vậy — mỗi bước gạt đi một phần lớn.",
+      "visual": "[[each]] Dải số liên tục bị cắt đôi, mỗi bước còn một nửa, hiện dãy 100 → 50 → 25 → 12 co lại. [[seven]] Một bộ đếm 'số lần đoán' dừng ở '7 lần / 100'. [[million]] Con số nền đổi thành '1.000.000', bộ đếm nhảy tới '~20 lần'. [[narrow]] Mũi tên hội tụ về một điểm duy nhất, nhãn 'thu hẹp dần'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Cấu trúc làm được điều đó gọi là cây [[btree]]B-tree. Hình dung một cái cây lộn ngược. Trên cùng là [[root]]một nút gốc — nó chỉ bạn nên rẽ về hướng nào. Đi xuống gặp các [[branch]]nút nhánh, lại chỉ tiếp. Cuối cùng tới [[leaf]]lớp lá: nơi ghi giá trị đã sắp xếp, kèm con trỏ tới đúng dòng dữ liệu thật.",
+      "visual": "Cây vẽ từ trên xuống. [[btree]] Tiêu đề nhỏ 'Cây B-tree'. [[root]] Một ô 'gốc' ở đỉnh sáng lên, ví dụ ghi 'nhỏ hơn M | lớn hơn M'. [[branch]] Hai đến ba tầng ô 'nhánh' hiện ra bên dưới, nối bằng đường. [[leaf]] Hàng 'lá' dưới cùng, mỗi lá ghi một giá trị (tên) kèm icon mũi tên nhỏ trỏ sang một hàng bảng dữ liệu bên phải (con trỏ tới dòng thật).",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Có một chỗ còn lợi hơn cả trò đoán số. Đoán số chỉ chia đôi, còn [[fan]]mỗi nút B-tree rẽ cả trăm nhánh một lúc. Nên [[plus]]thêm một tầng là chứa được gấp khoảng trăm lần dữ liệu. [[few]]Chỉ bốn, năm tầng đã phủ hàng triệu dòng. Tìm một dòng vì thế chỉ mất [[steps]]vài bước nhảy, thay vì cả triệu.",
+      "visual": "[[fan]] Một nút tỏa ra rất nhiều nhánh (vẽ khoảng chục nhánh, nhãn '≈ hàng trăm'). [[plus]] Công thức nhỏ: 'thêm 1 tầng ≈ × 100 dữ liệu'. [[few]] Cây 4 đến 5 tầng, bên cạnh ghi '4–5 tầng → hàng triệu dòng'. [[steps]] Một đường sáng chạy từ gốc, qua vài nút, tới đúng một lá — đếm '3–4 bước'; đối chiếu nhãn mờ 'thay vì 1.000.000'.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "chapter": "Không chỉ tìm một dòng",
+      "narration": "Index còn giỏi thêm một việc. Các lá ở tầng dưới cùng [[linked]]nối với nhau theo đúng thứ tự, như một sợi dây xâu hạt. Nên khi bạn hỏi [[range]]'mọi đơn hàng từ ngày một tới ngày mười', máy nhảy tới điểm đầu, [[walk]]rồi chạy dọc sợi dây nhặt đúng khoảng cần. [[sortfree]]Muốn kết quả xếp sẵn theo thứ tự cũng có luôn, khỏi sắp lại.",
+      "visual": "[[linked]] Hàng lá dưới cùng của cây nối nhau bằng một đường ngang hai chiều (như chuỗi hạt), các giá trị tăng dần. [[range]] Một khoảng 'ngày 1 → ngày 10' được tô sáng trên chuỗi. [[walk]] Một điểm sáng nhảy tới đầu khoảng rồi trượt dọc nhặt từng lá trong khoảng (đổi màu --acc2). [[sortfree]] Kết quả gom lại đã xếp thứ tự, nhãn 'đã sắp sẵn'.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "chapter": "Nhanh cỡ nào",
+      "narration": "Đặt hai cách cạnh nhau cho rõ. [[left]]Không index: quét toàn bảng, máy phải đọc hàng [[manypages]]chục nghìn trang dữ liệu. [[right]]Có index: đi theo cây, chỉ chạm [[fewpages]]vài trang là tới nơi. [[timers]]Đồng hồ bên trái quay mãi; bên phải xong trong tích tắc. Con số là ví dụ minh hoạ, nhưng khoảng cách thì có thật.",
+      "visual": "Hai cột song song. [[left]] Trái: nhãn 'Không index', bảng dài. [[manypages]] Chồng trang giấy đếm lên '~50.000 trang', đồng hồ quay nhanh liên tục. [[right]] Phải: nhãn 'Có index (B-tree)', hình cây nhỏ. [[fewpages]] Chỉ '~4 trang' sáng lên, đường đi gọn. [[timers]] Hai đồng hồ: trái vẫn quay, phải dừng phắt với dấu check; chip góc 'ví dụ minh hoạ'.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "chapter": "Khi index chịu thua",
+      "narration": "Nhưng index không phải lúc nào cũng cứu được. Nó chỉ nhanh khi câu hỏi [[match]]khớp với thứ tự đã xếp. Tìm tên [[prefix]]bắt đầu bằng 'La' thì nhanh — y như tra danh bạ. Nhưng tìm tên [[middle]]chứa chữ 'an' ở khúc giữa thì chịu: danh bạ đâu có xếp theo khúc giữa. [[back]]Lúc đó máy lại quay về quét toàn bảng, dù cột vẫn có index.",
+      "visual": "[[match]] Cuốn danh bạ quen thuộc từ cảnh trước, nhãn 'xếp theo chữ cái đầu'. [[prefix]] Gõ 'La…', mũi tên nhảy thẳng tới cụm 'La', dấu check xanh 'nhanh'. [[middle]] Gõ '…an…' (chữ 'an' nằm giữa), con trỏ lúng túng, các vần rải khắp nơi sáng lên lộn xộn. [[back]] Thanh quét toàn bảng đỏ chạy lại từ đầu, nhãn 'rơi về quét toàn bảng', icon index mờ đi với dấu x nhỏ.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "chapter": "Index cũng có giá",
+      "narration": "Nghe hay vậy, sao không index mọi cột cho chắc ăn? Vì index [[notfree]]không miễn phí. Nó là một [[copy]]bản sao đã sắp xếp của cột, nằm riêng ra. Cho nên nó [[space]]chiếm thêm dung lượng lưu trữ. Bảng càng gắn nhiều index, [[disk]]ổ đĩa càng phình to thêm.",
+      "visual": "[[notfree]] Một thẻ 'Index' với dấu giá tiền mờ, gạch ý 'không miễn phí'. [[copy]] Bên cạnh bảng gốc, hiện một khối 'bản sao đã sắp xếp' tách riêng, mũi tên 'con trỏ' nối về bảng. [[space]] Một thanh dung lượng ổ đĩa. [[disk]] Thêm 2 đến 3 thẻ index nữa, thanh dung lượng dâng cao rõ rệt, nhãn 'tốn thêm chỗ'.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Quan trọng hơn là lúc ghi. Mỗi khi bạn [[write]]thêm, sửa hay xoá một dòng, máy phải cập nhật [[both]]cả bảng lẫn mọi index cho khớp lại — index nào cũng phải xếp đúng chỗ. [[slow]]Nên index giúp đọc nhanh, nhưng đổi lại làm ghi chậm hơn. [[trade]]Đó là một sự đánh đổi, không phải phép màu.",
+      "visual": "[[write]] Một dòng lệnh 'INSERT' (thêm một hàng) hiện ra, icon bút. [[both]] Hàng mới rơi vào bảng, đồng thời 3 thẻ index bên cạnh đều nhấp nháy 'cập nhật', mỗi cái tốn một nhịp. [[slow]] Một đồng hồ nhỏ cho 'ghi' nhích chậm hơn. [[trade]] Một cái cân hai đĩa: 'Đọc nhanh' (nặng, xanh) và 'Ghi chậm + tốn chỗ' (nhẹ, cam), nhãn 'đánh đổi'.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "chapter": "Dùng sao cho đúng",
+      "narration": "Vậy dùng index sao cho đáng? Nguyên tắc gọn: [[match]]index cho những cột bạn hay tìm kiếm hoặc lọc — như mã khách hàng, email, ngày tháng. [[avoid]]Đừng rải index lên mọi cột, hay lên bảng ghi liên tục mà ít khi đọc — khi đó cái giá ghi chậm lớn hơn lợi ích. [[check]]Và trước khi thêm, hãy xem truy vấn thật sự chậm ở đâu: hầu hết cơ sở dữ liệu có lệnh EXPLAIN — nghĩa là 'giải thích' — cho bạn thấy nó đang quét toàn bảng hay đã dùng index.",
+      "visual": "Danh sách kiểu checklist. [[match]] Dòng xanh có dấu check: 'Cột hay tìm / lọc: mã KH, email, ngày'. [[avoid]] Hai dòng cam có dấu x: 'Index mọi cột', 'Bảng ghi liên tục, ít đọc'. [[check]] Phía dưới mô phỏng kết quả lệnh EXPLAIN: một dòng đỏ 'Seq Scan (quét toàn bảng)' đổi thành dòng xanh 'Index Scan (đã dùng index)'. Nhãn 'EXPLAIN = xem trước khi thêm'.",
+      "author_insight": true
+    },
+    {
+      "id": "18",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[r1]]Không index, máy quét toàn bảng — chậm dần theo lượng dữ liệu. [[r2]]Index là một mục lục đã sắp xếp, dựng thành cây B-tree, nên tra tới đúng dòng chỉ trong vài bước. [[r3]]Đổi lại, nó tốn chỗ và làm ghi chậm hơn — nên chỉ index những cột đáng index. [[q]]Bạn từng gặp truy vấn nào chậm phát bực chưa, và đã xử lý thế nào? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Ba thẻ tóm tắt hiện lần lượt. [[r1]] Thẻ 1: icon bảng + thanh quét, chữ 'Quét toàn bảng = chậm dần'. [[r2]] Thẻ 2: icon cây B-tree nhỏ, chữ 'Mục lục → vài bước'. [[r3]] Thẻ 3: cái cân, chữ 'Đọc nhanh / ghi chậm, tốn chỗ'. [[q]] Ba thẻ dồn lên, bên dưới hiện ô bình luận 'Truy vấn nào từng làm bạn phát bực?' với con trỏ nhấp nháy.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Vì sao truy vấn chậm? Quét toàn bảng vs index trong 50 giây",
+      "hook": "Tìm trong *1 triệu dòng* kiểu gì?",
+      "hook_kicker": "Index giải thích nhanh",
+      "hook_narration": "Vì sao có index thì truy vấn nhanh gấp trăm lần? Tất cả nằm ở một thứ: thứ tự.",
+      "scenes": [
+        "02",
+        "05"
+      ],
+      "description": "Không index, máy phải quét toàn bảng — đọc từng dòng, càng lớn càng chậm. Index giống mục lục cuốn sách: dữ liệu xếp sẵn nên tra thẳng tới nơi."
+    },
+    {
+      "id": "b",
+      "title": "Cây B-tree là gì? Hiểu bằng trò đoán số trong 45 giây",
+      "hook": "Tìm 1 số trong 1 triệu — *20 lần đoán*",
+      "hook_kicker": "B-tree giải thích nhanh",
+      "hook_narration": "Vì sao index tìm một dòng trong cả triệu chỉ mất vài bước? Chơi thử trò đoán số.",
+      "scenes": [
+        "08",
+        "09"
+      ],
+      "description": "Mỗi lần đoán cắt đôi phạm vi, bảy lần là ra số trong 100. Cây B-tree còn rẽ cả trăm nhánh mỗi nút, nên vài tầng đã phủ hàng triệu dòng."
+    }
+  ]
+}

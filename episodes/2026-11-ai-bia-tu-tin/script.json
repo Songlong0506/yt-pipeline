@@ -1,0 +1,196 @@
+{
+  "slug": "2026-11-ai-bia-tu-tin",
+  "status": "rendered",
+  "theme": "dark",
+  "title": "Vì sao AI tự tin mà vẫn bịa — và cách bắt nó nói 'không biết'",
+  "title_alternatives": [
+    "AI bịa rất tự tin? Đây là lý do thật và cách khắc phục",
+    "Vì sao AI đoán bừa thay vì nói 'không biết'"
+  ],
+  "description": "AI trả lời sai nhưng vẫn chắc như đinh đóng cột. Vì sao? Video này giải thích gốc rễ: model được dạy để đoán chứ không được dạy để im lặng — giống thi trắc nghiệm không trừ điểm. Kèm 3 mẹo đặt câu hỏi để bắt AI nói 'mình không biết'.",
+  "tags": [
+    "ảo giác AI",
+    "hallucination",
+    "AI bịa",
+    "LLM",
+    "model ngôn ngữ",
+    "OpenAI",
+    "mẹo dùng AI",
+    "prompt",
+    "ChatGPT"
+  ],
+  "audience_question": "Tại sao model trả lời sai một cách chắc nịch thay vì thừa nhận không biết?",
+  "thumbnail": {
+    "title": "Tự tin",
+    "highlight": "mà vẫn bịa",
+    "kicker": "Vì sao AI",
+    "icon": "warning"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "Bịa?",
+      "highlight": "vì được dạy đoán",
+      "kicker": "AI quá tự tin",
+      "icon": "target"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Kalai, Nachum, Vempala, Zhang — Why Language Models Hallucinate (OpenAI, 2025)",
+      "url": "https://arxiv.org/abs/2509.04664"
+    },
+    {
+      "title": "OpenAI — Why language models hallucinate",
+      "url": "https://openai.com/index/why-language-models-hallucinate/"
+    },
+    {
+      "title": "InfoQ — OpenAI Says Models Are Rewarded for Guessing, Driving Hallucinations",
+      "url": "https://www.infoq.com/news/2025/10/openai-llm-hallucinations/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn hỏi AI tên một hàm trong thư viện, hay một con số thống kê. Nó trả lời [[confident]]ngay lập tức, chắc như đinh đóng cột. Câu trả lời gọn gàng, nghe rất thuyết phục… nhưng [[wrong]]hoàn toàn sai. Lạ ở chỗ: nó không hề cố lừa bạn. [[why]]Nó chỉ đang làm đúng thứ nó được dạy.",
+      "visual": "Khung chat: câu hỏi ngắn → AI gõ ra câu trả lời kèm con số/giọng quả quyết. [[confident]] câu trả lời hiện với dấu chấm than tự tin. [[wrong]] con dấu SAI đỏ đóng xuống. [[why]] khung chat mờ đi, dấu hỏi lớn 'vì sao?' hiện giữa khung.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Điều nguy hiểm là giọng tự tin đó [[same]]giống hệt lúc nó trả lời đúng. Không có cái cờ đỏ nào báo 'chỗ này mình đoán'. [[trust]]Thế là bạn tin, chép vào bài, vào code, rồi mới phát hiện sai. Hiện tượng này có tên: [[hallu]]ảo giác, tiếng Anh là hallucination — model bịa ra thông tin nghe hợp lý nhưng không có thật.",
+      "visual": "Hai bong bóng trả lời trông y hệt nhau cạnh nhau, cùng giọng tự tin. [[same]] cả hai cùng kiểu chữ, cùng độ đậm. [[trust]] một cái gắn ✓ xanh, một cái gắn ✗ đỏ — nhưng nhìn ngoài không phân biệt được. [[hallu]] nhãn lớn 'Ảo giác (hallucination)' + dòng nhỏ 'thông tin nghe hợp lý nhưng sai'.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Một ví dụ quen với dân lập trình: bạn nhờ AI viết code, nó [[call]]gọi ra một hàm nghe rất hợp lý trong thư viện. Tên đẹp, cú pháp chuẩn chỉnh. [[notexist]]Chỉ có điều, hàm đó không hề tồn tại. Nó ghép từ những mảnh từng thấy thành một thứ trông y như thật.",
+      "visual": "Một khối code ngắn. [[call]] một dòng gọi hàm 'data.quick_merge(...)' được tô sáng, trông rất hợp lệ. [[notexist]] báo lỗi đỏ 'hàm không tồn tại' bật lên dưới dòng đó; nhãn 'ghép từ các mảnh từng thấy'.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Mà chú ý nhé: chuyện này khác với kiểu AI bịa về tài liệu riêng của bạn. [[rag]]Vụ kia là vì nó chưa từng được đọc tài liệu của bạn. [[here]]Còn ở đây, nó bịa ngay trên cả kiến thức phổ thông. Gốc rễ nằm sâu hơn — ở chính cách nó được luyện ra.",
+      "visual": "Hai thẻ cạnh nhau. [[rag]] thẻ trái 'Bịa về tài liệu riêng → vì chưa đọc tài liệu' (ghi chú nhỏ: xem tập RAG). [[here]] thẻ phải sáng hơn 'Bịa kiến thức chung → vì cách huấn luyện' với nhãn 'tập này'.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "chapter": "Vì sao model đoán bừa",
+      "narration": "Để hiểu vì sao, hãy nhìn cách model học. Mô hình ngôn ngữ được luyện bằng đúng một việc: [[predict]]đọc một đoạn rồi đoán từ tiếp theo. Ví dụ 'Thủ đô Việt Nam là…' thì đoán 'Hà Nội'. Nó làm vậy [[count]]hàng tỉ lần trên cả núi văn bản. [[never]]Nhưng chưa một lần nào nó được dạy cách nói 'mình không biết'.",
+      "visual": "Một câu bị khuyết từ cuối: 'Thủ đô Việt Nam là ___'. [[predict]] model điền 'Hà Nội', mũi tên 'đoán từ tiếp theo'. [[count]] bộ đếm nhảy nhanh lên 'hàng tỉ lần'. [[never]] một thẻ 'mình không biết' hiện ra rồi bị gạch chéo mờ — nhãn 'chưa từng được dạy'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Luyện xong, người ta chấm điểm model bằng các bài kiểm tra chuẩn, gọi là benchmark. [[binary]]Phần lớn chấm theo kiểu đúng-sai thẳng thừng. [[right]]Trả lời trúng thì được điểm. [[blank]]Còn nói 'mình không chắc' hay 'không biết' thì không được gì cả — bị tính y như bỏ trống.",
+      "visual": "Một tờ 'bài kiểm tra' (benchmark) với các câu hỏi. [[binary]] mỗi câu chỉ có hai ô: Đúng / Sai. [[right]] ô Đúng sáng xanh, +1 điểm. [[blank]] dòng 'không biết' nhận ô xám, 0 điểm, trông thiệt thòi.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "chapter": "Giống thi trắc nghiệm",
+      "narration": "Bạn thấy nó giống gì chưa? Y hệt một kỳ thi trắc nghiệm không trừ điểm. [[t1]]Khoanh đúng: được một điểm. [[t2]]Bỏ trống: không điểm. [[t3]]Khoanh sai: cũng chỉ mất đúng câu đó thôi, chứ không bị phạt thêm gì.",
+      "visual": "Bảng điểm ba dòng hiện lần lượt — ẩn dụ chủ đạo của tập. [[t1]] 'Đoán đúng  +1' (xanh ngọc). [[t2]] 'Bỏ trống  0' (xám). [[t3]] 'Đoán sai  0' (cam, KHÔNG phải số âm). Tiêu đề bảng: 'Cách chấm điểm'.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Vậy với một học sinh tinh ranh, nước đi khôn nhất là gì? [[always]]Luôn luôn khoanh, không bao giờ bỏ trống. Vì bỏ trống thì chắc chắn mất điểm, còn đoán thì vẫn còn cơ may. [[habit]]Model cũng thế. Lặp lại hàng triệu lần, nó hình thành một thói quen ăn sâu: đừng bao giờ im lặng, cứ đưa ra một đáp án.",
+      "visual": "Hai nhánh lựa chọn từ bảng điểm cũ. [[always]] nhánh 'Bỏ trống → 0 chắc chắn' mờ đi; nhánh 'Đoán → có thể +1' sáng lên, được khoanh tròn. [[habit]] mũi tên dẫn tới một tấm nhãn 'Thói quen: luôn đoán'.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Và đây là hệ quả quan trọng nhất: [[split]]độ tự tin của model tách rời khỏi độ đúng. [[bars]]Nó luôn sinh ra câu chữ trôi chảy, giọng chắc nịch như nhau — dù thật sự biết hay chỉ đang đoán. [[neq]]Nên nhớ: giọng tự tin cao không hề bảo đảm câu trả lời đúng.",
+      "visual": "Hai thanh đo đặt cạnh nhau. [[split]] thanh 'Độ tự tin' luôn đầy kịch, màu cam. [[bars]] thanh 'Độ đúng' lúc cao lúc thấp, màu ngọc — rõ ràng không khớp nhau. [[neq]] dấu '≠' lớn giữa hai thanh.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "chapter": "Một ví dụ có thật",
+      "narration": "Nghe lý thuyết vậy, giờ xem một ví dụ có thật. Trong nghiên cứu của OpenAI năm 2025, họ hỏi model ngày sinh của một người. [[tell]]Thậm chí dặn kèm: 'chỉ trả lời nếu bạn thật sự chắc chắn'. [[three]]Kết quả: các model mạnh nhất vẫn đưa ra ba ngày khác nhau. [[allwrong]]Và cả ba đều sai.",
+      "visual": "Thẻ câu hỏi 'Ngày sinh (DD-MM)?'. [[tell]] dòng chỉ dẫn 'chỉ trả lời nếu chắc chắn' hiện phía dưới. [[three]] ba bong bóng đáp án bật ra với ba ngày khác nhau. [[allwrong]] cả ba đóng dấu ✗ đỏ. Góc dưới: chip nguồn 'OpenAI 2025'.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Vì sao nó phớt lờ cả lời dặn? [[plausible]]Vì với model, một ngày tháng nghe hợp lý trông vẫn 'giống một đáp án đúng'. [[earned]]Và suốt quá trình luyện, đưa ra đáp án kiểu đó từng được thưởng điểm nhiều hơn hẳn so với im lặng. Thói quen thắng cả lời nhắc.",
+      "visual": "[[plausible]] một ngày tháng có hình dạng vừa khít lọt vào ô 'đáp án', trông rất 'đúng chuẩn'. [[earned]] bên cạnh hiện lịch sử nhỏ: mỗi lần 'đoán' nhận một ngôi sao thưởng, còn 'im lặng' thì trống trơn.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Vậy sửa từ gốc được không? Chính nhóm nghiên cứu đề xuất: [[penalty]]đổi cách chấm điểm. Đoán sai thì bị trừ điểm, còn mạnh dạn nói 'không biết' thì không bị phạt. [[rational]]Khi đó, im lặng lúc không chắc mới là nước đi khôn. [[butyou]]Nhưng người dùng như bạn không chỉnh được khâu huấn luyện. Nên ta xoay sang thứ bạn kiểm soát được: cách đặt câu hỏi.",
+      "visual": "Bảng điểm cũ được sửa lại. [[penalty]] dòng 'Đoán sai' đổi từ 0 thành '−1' (đỏ). [[rational]] dòng 'Không biết  0' sáng lên, được tick 'ổn'. [[butyou]] ổ khoá trên nhãn 'khâu huấn luyện'; mũi tên chuyển sang nhãn mở 'cách đặt câu hỏi'.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "chapter": "Cách bắt nó nói 'không biết'",
+      "narration": "[[tip1]]Mẹo một: cho phép nó im lặng. Hãy ghi thẳng trong câu hỏi một dòng như: [[quote]]'Nếu không chắc, hãy nói không biết, đừng đoán'. Nghe đơn giản, nhưng nó mở cho model một lối thoát mà mặc định nó không có.",
+      "visual": "Badge 'Mẹo 1'. [[tip1]] khung prompt trống hiện ra. [[quote]] câu 'Nếu không chắc, hãy nói \"không biết\", đừng đoán.' được gõ vào và tô sáng bằng màu nhấn.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "[[tip2]]Mẹo hai: bắt nó dẫn nguồn. Yêu cầu nó [[cite]]'trích đúng câu trong tài liệu' hoặc 'chỉ được dùng thông tin mình cung cấp'. [[nosource]]Khi không có nguồn thật nào để dẫn, chỗ bịa sẽ tự lộ ra — hoặc nó buộc phải nói là không tìm thấy.",
+      "visual": "Badge 'Mẹo 2'. [[tip2]] một câu trả lời hiện ra. [[cite]] các chip trích dẫn [1][2] gắn vào từng câu. [[nosource]] một câu không gắn được nguồn bị tô vàng cảnh báo 'đáng ngờ'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "[[tip3]]Mẹo ba: bắt nó tách phần chắc và phần đoán. Hỏi thẳng: [[sure]]'phần nào bạn chắc, phần nào đang suy đoán?'. [[level]]Khi buộc phải tự gắn nhãn mức tự tin cho từng ý, câu trả lời dễ kiểm tra hơn hẳn, và bạn biết ngay chỗ nào cần soi kỹ.",
+      "visual": "Badge 'Mẹo 3'. [[tip3]] một câu trả lời được xẻ thành hai cột. [[sure]] cột 'Chắc chắn' (xanh) và cột 'Suy đoán' (cam). [[level]] mỗi dòng gắn nhãn mức tự tin 'cao / thấp'.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Nhưng phải nhớ một điều: mẹo chỉ giúp [[reduce]]giảm bịa, chứ không xoá sạch. Nhớ ví dụ ngày sinh chứ? Dặn kỹ rồi nó vẫn sai. [[verify]]Nên với việc quan trọng, hãy tự kiểm chứng lại, hoặc đưa thẳng tài liệu đúng cho nó bằng RAG — cách mình đã nói ở một tập khác.",
+      "visual": "[[reduce]] một thanh 'tỉ lệ bịa' tụt xuống nhưng dừng lại trước vạch 0, không chạm đáy. [[verify]] hai icon hiện ra: kính lúp 'tự kiểm chứng' và thẻ 'RAG — đưa tài liệu cho AI' (nhắc tới tập RAG).",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "chapter": "Kinh nghiệm thực tế",
+      "author_insight": true,
+      "narration": "Model bịa tự tin nhất khi câu hỏi [[specific]]trông như có một đáp án cụ thể mà nó lại không nắm chắc. [[list]]Hay gặp nhất là: tên riêng, con số thống kê, phiên bản thư viện, tên hàm trong thư viện, hay nội dung một điều luật. [[mistake]]Sai lầm phổ biến là tin ngay những chi tiết 'nghe rất chuẩn', chỉ vì chúng được viết trơn tru. [[fix]]Với đúng những loại thông tin này, hãy luôn bắt nó dẫn nguồn và tự tra lại trước khi dùng.",
+      "visual": "[[specific]] một ô 'đáp án cụ thể' phát sáng. [[list]] danh sách icon hiện lần lượt: tên riêng, con số, phiên bản, tên hàm API, điều luật. [[mistake]] một chi tiết 'nghe chuẩn' được khoanh với dấu cảnh báo. [[fix]] kính lúp lướt qua và gắn chip 'đã kiểm' màu xanh."
+    },
+    {
+      "id": "18",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[r1]]Một: model được dạy để đoán, không được dạy để im lặng — như thi trắc nghiệm không trừ điểm. [[r2]]Hai: tự tin không đồng nghĩa với đúng. [[r3]]Ba: muốn nó thành thật hơn, hãy cho phép nói 'không biết' và bắt dẫn nguồn. [[cta]]Còn bạn, từng bị AI bịa tự tin nhất ở câu hỏi nào? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Ba icon tóm tắt hiện lần lượt. [[r1]] icon 'đoán' + đồng hồ huấn luyện. [[r2]] hai thanh 'tự tin ≠ đúng'. [[r3]] khung prompt với chữ 'không biết' + chip nguồn. [[cta]] nút 'Để lại bình luận' hiện lên.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Vì sao AI đoán bừa mà vẫn tự tin? Chuyện bài thi trắc nghiệm",
+      "hook": "AI bịa vì nó *được dạy đoán*",
+      "hook_kicker": "Giải thích nhanh",
+      "hook_narration": "Vì sao AI đoán bừa mà vẫn tự tin? Tất cả nằm ở cách chấm điểm.",
+      "scenes": [
+        "07",
+        "08",
+        "09"
+      ],
+      "description": "Model giống học sinh thi trắc nghiệm không trừ điểm: bỏ trống chắc chắn mất điểm, đoán thì còn cơ may — nên nó luôn đoán. Hệ quả: tự tin tách rời đúng sai."
+    },
+    {
+      "id": "b",
+      "title": "3 mẹo bắt AI nói 'không biết' thay vì bịa",
+      "hook": "3 mẹo bắt AI nói *'không biết'*",
+      "hook_kicker": "Mẹo dùng AI",
+      "hook_narration": "Ba mẹo đặt câu hỏi để AI bớt bịa và chịu nói 'không biết'.",
+      "scenes": [
+        "13",
+        "14",
+        "15"
+      ],
+      "description": "Ba mẹo prompt giảm bịa: cho phép nói 'không biết', bắt dẫn nguồn, và tách phần chắc với phần suy đoán."
+    }
+  ]
+}

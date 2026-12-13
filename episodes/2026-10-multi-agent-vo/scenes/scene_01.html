@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .stagewrap { position: relative; width: 120vmin; height: 46vmin; }
+  /* .slot giữ vị trí (translateY), .agent để V.show điều khiển transform — không giành nhau */
+  .slot { position: absolute; width: 24vmin; top: 50%; transform: translateY(-50%); }
+  .agent { position: relative; padding: 2.8vmin 2vmin;
+           border-radius: 2.4vmin; background: var(--surface); border: .35vmin solid color-mix(in srgb, var(--acc) 55%, var(--line));
+           display: flex; flex-direction: column; align-items: center; gap: 1.2vmin; }
+  .ag-ic { font-size: 6vmin; color: var(--acc); display: grid; place-items: center; }
+  .ag-ic .icon { width: 1em; height: 1em; }
+  .ag-nm { font-size: 2.9vmin; font-weight: 700; }
+  .badge { position: absolute; top: -2.4vmin; right: -2vmin; background: var(--warn); color: #140a0e;
+           font-size: 2.6vmin; font-weight: 800; padding: .3vmin 1.6vmin; border-radius: 99vmin; }
+  svg#wire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #culprit { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #culprit .h1 { max-width: 112vmin; }
+  .strike { position: relative; white-space: nowrap; }
+  .strike .ln { position: absolute; left: -2%; top: 52%; height: .7vmin; width: 104%; background: var(--warn); border-radius: 1vmin; transform-origin: left center; }
+  @media (orientation: portrait) {
+    .stagewrap { width: 86vw; height: 70vh; }
+    .slot { width: 46vw; top: auto; transform: none; }
+    svg#wire { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="stagewrap">
+      <svg id="wire" viewBox="0 0 120 46" preserveAspectRatio="none">
+        <g stroke="var(--dim)" stroke-width=".5" fill="none" stroke-linecap="round">
+          <path id="w1" d="M28 23 H47"/>
+          <path id="w2" d="M72 23 H91"/>
+        </g>
+        <g fill="var(--dim)" id="heads">
+          <path d="M47 23 l-2.4 -1.4 v2.8 z"/>
+          <path d="M91 23 l-2.4 -1.4 v2.8 z"/>
+        </g>
+        <g fill="none" stroke="var(--warn)" stroke-width=".7" stroke-linecap="round">
+          <path id="t1" d="M29 23 C31 10 37 10 36 23 S41 36 42 23 S46 12 47 21"/>
+          <path id="t2" d="M73 23 C75 36 81 36 80 23 S85 10 86 23 S90 34 91 25"/>
+        </g>
+      </svg>
+      <div class="slot" style="left:4vmin"><div class="agent" id="a1"><span class="ag-ic"></span><div class="ag-nm">Agent 1</div><div class="badge" id="b1">sai</div></div></div>
+      <div class="slot" style="left:48vmin"><div class="agent" id="a2"><span class="ag-ic"></span><div class="ag-nm">Agent 2</div></div></div>
+      <div class="slot" style="left:92vmin"><div class="agent" id="a3"><span class="ag-ic"></span><div class="ag-nm">Agent 3</div><div class="badge" id="b3">sai</div></div></div>
+    </div>
+    <div id="culprit"><div class="h1">Lỗi <span class="warn">KHÔNG</span> ở <span class="strike">câu lệnh<span class="ln" id="sln"></span></span></div></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.$$('.ag-ic').forEach(e => e.innerHTML = V.icon('cpu'));
+V.scene((t) => {
+  const chaos = V.cue('chaos', 5.29), culprit = V.cue('culprit', 10.24);
+  V.show('#a1', 0.2, { from: 'pop' });
+  V.show('#a2', 0.5, { from: 'pop' });
+  V.show('#a3', 0.8, { from: 'pop' });
+  // nối mượt lúc đầu
+  V.draw('#w1', 1.1, 0.5); V.draw('#w2', 1.4, 0.5);
+  V.$('#heads').style.opacity = V.p(1.3, 1.7);
+  // chaos: dây nối rối lại, hai agent đỏ
+  const chaosP = V.p(chaos, chaos + 0.7);
+  V.$('#w1').style.stroke = `color-mix(in srgb, var(--warn) ${chaosP*100}%, var(--dim))`;
+  V.$('#w2').style.stroke = `color-mix(in srgb, var(--warn) ${chaosP*100}%, var(--dim))`;
+  // dây thẳng mờ dần, thay bằng dây rối
+  V.$('#w1').style.opacity = V.$('#w2').style.opacity = 1 - 0.75 * V.p(chaos + 0.3, chaos + 0.9);
+  V.draw('#t1', chaos, 0.8); V.draw('#t2', chaos + 0.25, 0.8);
+  [['#a1','#b1'],['#a3','#b3']].forEach(([a,b],i) => {
+    const on = V.p(chaos + 0.15 + i*0.25, chaos + 0.5 + i*0.25);
+    V.$(a).style.borderColor = `color-mix(in srgb, var(--warn) ${on*100}%, color-mix(in srgb, var(--acc) 55%, var(--line)))`;
+    V.$(a).querySelector('.ag-ic').style.color = `color-mix(in srgb, var(--warn) ${on*100}%, var(--acc))`;
+    V.show(b, chaos + 0.15 + i*0.25, { from: 'pop', dur: 0.35 });
+  });
+  // culprit: nửa trên mờ đi, câu kết luận trồi lên
+  const cp = V.p(culprit - 0.1, culprit + 0.5);
+  V.$('.stagewrap').style.opacity = 1 - 0.82 * cp;
+  V.show('#culprit', culprit, { from: 'up', dist: 6 });
+  V.$('#sln').style.transform = `scaleX(${V.ease.out(V.p(culprit + 0.5, culprit + 1.1))})`;
+});
+</script>
+</body>
+</html>

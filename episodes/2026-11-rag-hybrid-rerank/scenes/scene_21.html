@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .flbl { font-family: var(--head); font-size: 3.8vmin; font-weight: 800; white-space: nowrap; }
+  .fsub { font-size: 2.9vmin; font-weight: 700; color: var(--dim); white-space: nowrap; }
+  #cheapL { color: var(--acc3); } #expL { color: var(--acc); }
+  #btn { display: flex; align-items: center; gap: 1.4vmin; font-family: var(--head); font-size: 4.2vmin; font-weight: 800;
+         color: var(--acc2); white-space: nowrap; padding: 1.4vmin 3vmin; border: .5vmin solid var(--acc2); border-radius: 1.6vmin;
+         background: color-mix(in srgb, var(--acc2) 12%, var(--surface)); box-shadow: var(--shadow, none); }
+  #btn .icon { width: 5vmin; height: 5vmin; }
+  #ask { font-family: var(--head); font-size: 4vmin; font-weight: 800; white-space: nowrap; }
+  #hop { width: 24vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="flbl acc3" id="cheapL">rộng · rẻ</div>
+  <div class="fsub" id="cheapS">tìm nhanh trước</div>
+  <div class="flbl acc" id="expL">hẹp · đắt</div>
+  <div class="fsub" id="expS">chấm kỹ sau</div>
+  <div id="ask">RAG của bạn hay trượt ở đâu?</div>
+  <div id="btn"><i data-icon="chat"></i> Để lại bình luận</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// phễu: rộng bên trái (rẻ) → hẹp bên phải (đắt)
+const funnel = M.mk('path', { d: 'M20 18 L96 36 L96 50 L20 68 Z',
+  fill: 'color-mix(in srgb, var(--acc3) 12%, var(--surface))', stroke: M.INK, 'stroke-width': 0.8 }, svg);
+funnel.id = 'funnel';
+// đoạn hẹp đắt (cam) ở miệng ra
+const neck = M.mk('rect', { x: 96, y: 36, width: 20, height: 14, rx: 1.5,
+  fill: 'color-mix(in srgb, var(--acc) 16%, var(--surface))', stroke: 'var(--acc)', 'stroke-width': 0.9 }, svg);
+neck.id = 'neck';
+const outArr = M.arrow(svg, 116, 43, 128, 43, 'var(--acc2)', 0.7); outArr.id = 'outArr';
+
+M.place('#cheapL', 42, 30);
+M.place('#cheapS', 42, 56);
+M.place('#expL', 106, 24);
+M.place('#expS', 106, 62);
+M.place('#ask', 70, 80);
+M.place('#btn', 95, 80);
+M.place('#hop', 135, 62);
+
+V.scene((t) => {
+  const cheap = V.cue('cheap', 1.38), exp = V.cue('exp', 2.40), ask = V.cue('ask', 4.65), cta = V.cue('cta', 7.19);
+
+  V.show('#funnel', 0.3, { from: 'scale', dur: 0.6 });
+  // [[cheap]] rộng · rẻ
+  V.show('#cheapL', cheap, { from: 'up' });
+  V.show('#cheapS', cheap + 0.3, { from: 'fade' });
+  // [[exp]] hẹp · đắt
+  V.show('#neck', exp, { from: 'pop' });
+  V.show('#expL', exp + 0.2, { from: 'up' });
+  V.show('#expS', exp + 0.4, { from: 'fade' });
+  V.draw('#outArr', exp + 0.6, 0.3);
+
+  // [[ask]] câu hỏi cho người xem (phễu lùi lên trên, nhường chỗ)
+  V.show('#ask', ask, cta, { from: 'up' });
+  // [[cta]] nút bình luận + mascot chỉ tay
+  V.show('#btn', cta, { from: 'drop', dur: 0.55 });
+
+  V.show('#hop', 0.5, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [exp, 'think'], [cta, 'happy']],
+    arm: [[0, 'down'], [cta, 'pointLeft']],
+    look: [[0, 'left'], [ask, 'down'], [cta, 'down']],
+  });
+
+  V.camera([
+    { at: 0, on: '#funnel', zoom: 1.15 },
+    { at: exp, on: '#neck', zoom: 1.3, dur: 0.9 },
+    { at: ask, zoom: 1.0, dur: 0.9 },
+    { at: cta, on: '#btn', zoom: 1.15, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

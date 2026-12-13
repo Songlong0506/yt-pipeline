@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #k { margin-bottom: 1vmin; }
+  svg#hero { width: 138vmin; height: 70vmin; overflow: visible; }
+  svg#hero text { font-family: "Be Vietnam Pro", sans-serif; }
+  #khopill { font-size: 3.6vmin; margin-top: 2vmin; gap: 1.2vmin; border-color: color-mix(in srgb, var(--acc2) 60%, transparent); }
+  #khopill .icon { color: var(--acc2); font-size: 4.6vmin; }
+  @media (orientation: portrait) { svg#hero { width: 92vw; height: 56vh; } #khopill { font-size: 4vmin; } }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Bộ nhớ dài hạn · cái tủ</div>
+    <svg id="hero" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="pill" id="khopill"><i data-icon="db"></i>Kho lưu <b class="acc2" style="margin-left:.4vmin">nằm ngoài model</b></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = V.$('#hero');
+const mk = MEM.mk;
+// tủ nổi bật ở giữa
+const cab = MEM.cabinet(svg, 76, 12, 48, 84, 3);
+const gCab = mk("rect", { x: 72, y: 8, width: 56, height: 92, rx: 6, fill: "var(--acc2)", "fill-opacity": 0 }, svg);
+svg.insertBefore(gCab, cab.group);
+
+// bàn phiên cũ, mờ, bị dọn trắng ở xa bên trái
+const deskG = mk("g", { opacity: 0.32 }, svg);
+MEM.desk(deskG, 28, 86, { papers: 0 });
+const lblOld = mk("text", { x: 28, y: 64, "text-anchor": "middle", fill: "var(--dim)",
+  "font-size": 4.6, "font-weight": 700 }, deskG);
+lblOld.textContent = "phiên cũ đã dọn";
+
+// dòng thời gian
+const tl = mk("g", {}, svg);
+const tline = mk("path", { d: "M18 112 L176 112", fill: "none", stroke: "var(--dim)",
+  "stroke-width": 1.6, "stroke-linecap": "round" }, tl);
+mk("path", { d: "M170 108 L178 112 L170 116", fill: "none", stroke: "var(--dim)",
+  "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round" }, tl);
+const tk1 = mk("text", { x: 60, y: 108, "text-anchor": "middle", fill: "var(--ink)", "font-size": 4.6, "font-weight": 700 }, tl);
+tk1.textContent = "tuần sau";
+const tk2 = mk("text", { x: 130, y: 108, "text-anchor": "middle", fill: "var(--ink)", "font-size": 4.6, "font-weight": 700 }, tl);
+tk2.textContent = "tháng sau";
+
+// nhãn "vẫn còn nguyên" cạnh tủ
+const keep = mk("text", { x: 150, y: 54, "text-anchor": "middle", fill: "var(--ok)", "font-size": 5.2, "font-weight": 800 }, svg);
+keep.textContent = "vẫn còn nguyên";
+
+V.scene((t) => {
+  const kho = V.cue('kho', 1.51), con = V.cue('con', 5.64), tuan = V.cue('tuan', 8.94);
+  V.show('#k', 0.1, { from: 'fade' });
+  // [[kho]] tủ hiện + nhãn
+  V.show(cab.body, kho, { from: 'scale' });
+  V.stagger(cab.drawers.map(d => d.g), kho + 0.2, 0.12, { from: 'scale' });
+  gCab.style.opacity = 0.08 + 0.12 * V.pulse(kho + 0.2, 1.8);
+  V.show('#khopill', kho + 0.4, { from: 'up' });
+  // [[con]] bàn phiên cũ đã dọn ở xa
+  V.show(deskG, con, { from: 'fade' });
+  // [[tuan]] dòng thời gian chạy qua, tủ không đổi
+  V.draw(tline, tuan, 0.7);
+  V.show(tk1, tuan + 0.5, { from: 'fade' });
+  V.show(tk2, tuan + 1.0, { from: 'fade' });
+  V.show(keep, tuan + 1.3, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

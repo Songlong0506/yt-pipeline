@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; gap: 6vmin; align-items: flex-start; }
+  #prompt { width: 68vmin; padding: 3vmin; display: flex; flex-direction: column; gap: 1.8vmin; }
+  #prompt .hd { font-size: 3vmin; font-weight: 800; color: var(--dim); letter-spacing: .08em; }
+  .blk { padding: 1.8vmin 2.4vmin; border-radius: 1.2vmin; font-size: 3.2vmin; font-weight: 700;
+         background: var(--surface2); border: .3vmin solid var(--line); overflow: hidden; }
+  .blk.key { background: color-mix(in srgb, var(--acc) 18%, var(--surface)); color: var(--acc); border-color: var(--acc); }
+  .blk.junk { color: var(--dim); }
+  .blk.remind { background: color-mix(in srgb, var(--acc) 18%, var(--surface)); color: var(--acc); border-color: var(--acc); }
+  .blk.q { background: #1b2140; color: var(--acc3); border-color: color-mix(in srgb, var(--acc3) 55%, var(--line)); }
+  .blk .strike { display: inline-block; position: relative; }
+  .tips { display: flex; flex-direction: column; gap: 2.4vmin; width: 48vmin; }
+  .tip { display: flex; align-items: flex-start; gap: 2vmin; font-size: 3.4vmin; font-weight: 700; }
+  .tip .n { flex: none; width: 5.4vmin; height: 5.4vmin; border-radius: 50%; display: grid; place-items: center;
+            background: color-mix(in srgb, var(--acc) 20%, var(--surface2)); color: var(--acc); font-weight: 900; font-size: 3vmin; }
+  .tip .tx { line-height: 1.3; }
+  .tip .tx small { display: block; font-size: 2.7vmin; font-weight: 600; color: var(--dim); margin-top: .4vmin; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker">Kinh nghiệm thực tế</div>
+    <div class="layout">
+      <div class="card" id="prompt">
+        <div class="hd">PHẦN NHẬP (PROMPT)</div>
+        <div class="blk key" id="pTop">★ Thông tin quan trọng nhất</div>
+        <div class="blk" id="docA">Tài liệu liên quan</div>
+        <div class="blk junk" id="junk1">Tài liệu không liên quan</div>
+        <div class="blk junk" id="junk2">Tài liệu không liên quan</div>
+        <div class="blk key" id="pBot">★ Nhắc lại thông tin quan trọng</div>
+        <div class="blk remind" id="remind">⟳ Nhắc lại yêu cầu</div>
+        <div class="blk q" id="q">❓ Câu hỏi của bạn</div>
+      </div>
+      <div class="tips">
+        <div class="tip" id="t1"><span class="n">1</span><span class="tx">Đặt thông tin quan trọng ở <span class="acc">đầu và cuối</span><small>đừng nhồi rồi tin AI đọc hết từng chữ</small></span></div>
+        <div class="tip" id="t2"><span class="n">2</span><span class="tx">Cắt bớt tài liệu không liên quan<small>ít mà đúng hơn nhiều mà loãng</small></span></div>
+        <div class="tip" id="t3"><span class="n">3</span><span class="tx">Nhắc lại yêu cầu <span class="acc">ngay trước câu hỏi</span><small>phần cuối luôn được chú ý hơn</small></span></div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+// pBot & remind bắt đầu thu gọn (max-height 0), nở ra khi được nhắc tới
+function reveal(id, at, dur = 0.5) {
+  const el = V.$(id);
+  const p = V.ease.out(V.p(at, at + dur));
+  el.style.maxHeight = (p * 12) + 'vmin';
+  el.style.opacity = p;
+  el.style.marginTop = p < 0.02 ? '-1.8vmin' : '0';
+  el.style.paddingTop = (1.8 * Math.max(p, 0.001)) + 'vmin';
+  el.style.paddingBottom = (1.8 * Math.max(p, 0.001)) + 'vmin';
+}
+V.scene((t) => {
+  const dau4 = V.cue('dau4', 5.98), bot = V.cue('bot', 9.44), nhac = V.cue('nhac', 12.94);
+  V.show('.kicker', 0.2, { from: 'fade' });
+  // dựng prompt ban đầu (chưa có pBot, remind)
+  ['#pTop', '#docA', '#junk1', '#junk2', '#q'].forEach((id, i) => V.show(id, 0.5 + i * 0.22, { from: 'up' }));
+  reveal('#pBot', dau4); reveal('#remind', nhac);
+
+  // [[dau4]] tip 1: quan trọng ở đầu & cuối
+  V.show('#t1', dau4, { from: 'left' });
+  if (V.pulse(dau4 + 0.3, 0.8) > 0) { const s = 1 + 0.04 * V.pulse(dau4 + 0.3, 0.8); V.$('#pTop').style.transform = `scale(${s})`; }
+
+  // [[bot]] tip 2: cắt tài liệu thừa — junk collapse & biến mất
+  V.show('#t2', bot, { from: 'left' });
+  [ '#junk1', '#junk2' ].forEach((id, i) => {
+    const el = V.$(id);
+    const p = V.ease.inOut(V.p(bot + i * 0.3, bot + i * 0.3 + 0.7));
+    el.style.opacity = 1 - p;
+    el.style.maxHeight = (1 - p) * 10 + 'vmin';
+    el.style.paddingTop = (1 - p) * 1.8 + 'vmin';
+    el.style.paddingBottom = (1 - p) * 1.8 + 'vmin';
+    el.style.marginTop = p > 0.98 ? '-1.8vmin' : '0';
+    el.style.transform = `translateX(${p * 8}vmin)`;
+  });
+
+  // [[nhac]] tip 3: nhắc lại yêu cầu
+  V.show('#t3', nhac, { from: 'left' });
+});
+</script>
+</body>
+</html>

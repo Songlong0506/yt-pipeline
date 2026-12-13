@@ -1,0 +1,251 @@
+{
+  "slug": "2026-11-agent-skills",
+  "status": "draft",
+  "title": "Agent Skills là gì? Dạy AI một quy trình chỉ bằng một file chữ",
+  "title_alternatives": [
+    "Skill cho Claude, Codex, Cursor: khác gì prompt dài, khác gì MCP?",
+    "Vì sao cài cả trăm skill mà AI không bị 'đầy đầu'? Agent Skills giải thích"
+  ],
+  "description": "Ai cũng nói 'skill' cho Claude, Codex, Cursor — nhưng nó khác gì một prompt dài, và khác MCP ở chỗ nào? Video giải thích Agent Skills bằng một kệ sách: agent chỉ đọc gáy sách (tên và mô tả), khi cần mới rút cuốn đó ra đọc — nên cài nhiều skill vẫn nhẹ. Và một câu để nhớ: MCP cho agent tay chân, skill cho agent bí quyết.",
+  "tags": [
+    "Agent Skills",
+    "skill AI",
+    "SKILL.md",
+    "AI agent",
+    "Claude Code",
+    "Codex",
+    "Cursor",
+    "MCP",
+    "progressive disclosure",
+    "prompt",
+    "ngữ cảnh AI",
+    "tự động hoá quy trình"
+  ],
+  "audience_question": "Ai cũng nói 'skill' cho Claude, Codex, Cursor — nó khác gì một prompt dài, và khác MCP ở chỗ nào?",
+  "thumbnail": {
+    "title": "SKILL",
+    "highlight": "dạy AI bằng 1 file",
+    "kicker": "khác gì prompt, MCP?",
+    "icon": "book"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "100",
+      "highlight": "skill vẫn nhẹ",
+      "kicker": "bí quyết tiết lộ dần",
+      "icon": "layers"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Anthropic Engineering — Equipping agents for the real world with Agent Skills (16/10/2025)",
+      "url": "https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills"
+    },
+    {
+      "title": "Claude — Skills explained: How Skills compares to prompts, Projects, MCP, and subagents",
+      "url": "https://claude.com/resources/articles/skills-explained"
+    },
+    {
+      "title": "Claude — Introducing Agent Skills (cập nhật 18/12/2025: công bố chuẩn mở)",
+      "url": "https://claude.com/resources/articles/skills"
+    },
+    {
+      "title": "Agent Skills — Specification (agentskills.io)",
+      "url": "https://agentskills.io/specification"
+    },
+    {
+      "title": "Claude Docs — Skill authoring best practices",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
+    },
+    {
+      "title": "Vercel — Agent skills explained: An FAQ (26/01/2026)",
+      "url": "https://vercel.com/blog/agent-skills-explained-an-faq"
+    },
+    {
+      "title": "Google Cloud — Agent skills: What are they and how do they work?",
+      "url": "https://cloud.google.com/discover/ai-agent-skills"
+    },
+    {
+      "title": "OpenAI — Build skills (Codex)",
+      "url": "https://developers.openai.com/codex/skills"
+    },
+    {
+      "title": "Cursor Docs — Agent Skills",
+      "url": "https://cursor.com/docs/context/skills"
+    },
+    {
+      "title": "VentureBeat — Anthropic launches enterprise 'Agent Skills' and opens the standard (18/12/2025)",
+      "url": "https://venturebeat.com/technology/anthropic-launches-enterprise-agent-skills-and-opens-the-standard"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Mỗi lần nhờ AI viết báo cáo tuần, bạn lại [[paste]]dán vào một đoạn dặn dò dài: mẫu ba phần, giọng văn, chỗ lấy số liệu. [[again]]Tuần sau, lại dán từ đầu. Nếu chỉ cần [[once]]viết ra một lần, rồi AI tự biết lúc nào mang ra dùng thì sao?",
+      "visual": "Ẩn dụ chủ đạo của cả tập (vẽ SVG nét run tay trong shared.js): một góc thư viện — kệ sách gỗ bên phải, bàn đọc nhỏ ở giữa (bàn đọc = 'ngữ cảnh' của agent), ổ cắm trên tường bên trái (để dành cho phần MCP, lúc này mờ). Linh vật Hộp ngồi bên bàn, trước mặt là khung chat. [[paste]] Máy quay đẩy cận vào khung chat: một cuộn giấy dài 'dặn dò' trôi vào khung chat (tiếng giấy), trên cuộn có 3 nhãn nhỏ 'mẫu 3 phần · giọng văn · lấy số liệu'. [[again]] Tờ lịch trên tường lật 'tuần sau', cuộn giấy y hệt lại trôi vào lần nữa; chip đếm '×2', rồi '×3'; Hộp thở dài (mood mệt). [[once]] Máy quay lùi ra: cuộn giấy cuộn tròn lại, biến thành một cuốn sách mỏng có gáy ghi 'bao-cao-tuan', bay lên đặt vào kệ (from: 'drop', âm thud nhẹ); Hộp bật nắp 'aha'.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Thứ đó có tên: [[skill]]Agent Skill. Claude, Codex, Cursor đều đang dùng. Hai câu hỏi hay gặp nhất: [[q1]]nó khác gì một prompt dài? [[q2]]Và khác gì MCP? Video này trả lời bằng [[props]]một kệ sách và một ổ cắm.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc. [[skill]] Chữ động 'Agent Skill' bật từng từ thật to (V.words), dưới là 3 chip chữ (không logo): 'Claude · Codex · Cursor'. [[q1]] Chữ to thay thế: 'khác gì prompt dài?' (from: 'drop'). [[q2]] Dòng thứ hai: 'khác gì MCP?' trượt vào, V.shake nhẹ. [[props]] Hai câu hỏi thu nhỏ lên trên; ở dưới rơi xuống hai hình to: kệ sách (bên trái) và ổ cắm (bên phải), mỗi hình gắn nhãn tương ứng 'prompt?' và 'MCP?'.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Vấn đề: dặn đi dặn lại",
+      "narration": "Dặn bằng prompt dài có hai cái dở. [[drift]]Một: mỗi lần mỗi người viết một kiểu, nên cùng một việc mà kết quả lệch nhau. [[lost]]Hai: quy trình nằm rải rác trong lịch sử chat của ai đó. [[nofind]]Người mới vào nhóm không biết tìm ở đâu, cũng chẳng ai sửa chung được.",
+      "visual": "[[drift]] Hai khung chat cạnh nhau, mỗi khung một đoạn dặn dò viết khác chữ (một dài, một ngắn); bên dưới mỗi khung là bản báo cáo kết quả: trái 3 phần, phải chỉ 2 phần, lệch màu; giữa hai bản hiện dấu '≠' to. [[lost]] Máy quay lùi ra: hai khung chat thu nhỏ thành 2 dòng trong một cột lịch sử chat rất dài đang cuộn lên; các mẩu 'dặn dò' bị vùi rải rác giữa cột, đánh dấu bằng chấm cam. [[nofind]] Một linh vật Hộp thứ hai (nhỏ, nhãn 'người mới') đứng cạnh cột, cầm kính lúp, dấu hỏi trên đầu; nhãn 'không ai sửa chung được'.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Vậy nhét hết vào chỉ dẫn hệ thống — phần AI luôn đọc trước mỗi cuộc trò chuyện — được không? [[ten]]Giả sử nhóm bạn có mười quy trình. Nhét cả mười vào, thì [[every]]lượt nào AI cũng phải chở hết. [[bury]]Kể cả khi chỉ cần một, chín cái kia vẫn chiếm chỗ, và chỉ dẫn quan trọng dễ bị chôn vùi.",
+      "visual": "Quay lại góc thư viện, máy quay đẩy cận vào bàn đọc (nhãn 'ngữ cảnh'), Hộp ngồi sau bàn. [[ten]] Mười cuốn sách dày lần lượt rơi chồng lên bàn (V.stagger, from: 'drop', âm thud), chip 'ví dụ: 10 quy trình'; chồng sách cao vượt mép bàn, V.shake khi cuốn cuối rơi. [[every]] Bên cạnh hiện bộ đếm 'lượt 1 → 2 → 3', mỗi lượt cả chồng sách nảy lên rồi đáp xuống lại (vẫn đủ 10 cuốn). [[bury]] Một tờ giấy nhỏ tô cam 'báo cáo tuần' (thứ đang cần) bị lún xuống đáy chồng, chỉ còn ló một góc; 9 cuốn còn lại xám mờ với nhãn 'không cần lúc này'; Hộp nheo mắt tìm.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "chapter": "Skill là gì",
+      "narration": "Skill giải bài toán này bằng một thứ rất đơn giản: [[folder]]một thư mục. Bên trong bắt buộc có [[file]]một file chữ, tên là skill chấm md. [[head]]Đầu file ghi hai dòng: tên và mô tả. [[body]]Bên dưới là hướng dẫn từng bước, viết bằng lời thường, không cần biết lập trình.",
+      "visual": "Hình chính chiếm giữa khung: [[folder]] một thư mục giấy to (SVG nét run tay) mở nắp (from: 'pop'). [[file]] Từ trong thư mục trồi lên một tờ giấy lớn có tiêu đề 'SKILL.md', chip nhỏ 'bắt buộc'. Máy quay đẩy cận vào tờ giấy. [[head]] Phần đầu tờ giấy là một dải khung riêng tô nền nhạt, hai dòng 'name: …' và 'description: …' gõ ra (V.type), nhãn bên cạnh 'phần khai báo (YAML)'. [[body]] Bên dưới dải đầu, các dòng hướng dẫn đánh số 1, 2, 3 hiện lần lượt (vẽ dạng gạch ngang tay viết, không cần chữ thật); nhãn 'lời thường, không phải code'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Thử một skill tự viết, tên là [[name]]báo cáo tuần. Mô tả: [[desc]]viết báo cáo tuần theo mẫu của nhóm, dùng khi người dùng nhờ tổng kết công việc trong tuần. [[steps]]Phần thân ghi các bước: lấy số liệu ở đâu, chia mấy phần, câu chốt viết thế nào.",
+      "visual": "Tiếp tờ SKILL.md của cảnh 05, giờ điền nội dung thật; chip góc trên 'ví dụ minh hoạ'. [[name]] Dòng 'name: bao-cao-tuan' gõ ra, chữ 'bao-cao-tuan' được quét bút dạ (V.mark). [[desc]] Dòng 'description:' gõ ra thành 2 dòng ngắn: 'Viết báo cáo tuần theo mẫu nhóm.' / 'Dùng khi nhờ tổng kết tuần.'; hai cụm 'làm gì' và 'khi nào' gắn nhãn nhỏ bằng mũi tên tay vẽ. [[steps]] Máy quay lia xuống phần thân: 3 dòng bước hiện lần lượt '1. Lấy số liệu từ bảng tiến độ' · '2. Chia 3 phần: xong · đang làm · vướng' · '3. Chốt bằng việc tuần sau'.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Anthropic, công ty làm ra Claude, ví skill như [[guide]]cuốn sổ hướng dẫn cho nhân viên mới. Ngoài file chính, thư mục còn có thể kèm [[scripts]]script — đoạn code chạy được, [[refs]]tài liệu tham khảo dài, và [[assets]]tài nguyên như mẫu văn bản, hình ảnh. Tất cả đều tuỳ chọn.",
+      "visual": "Cận cảnh khác hẳn cảnh trước: [[guide]] một cuốn sổ bìa cứng to giữa khung, bìa ghi 'Sổ tay nhân viên mới', Hộp đội mũ 'nhân viên mới' cầm sổ. Rồi cuốn sổ mở ra thành cây thư mục xếp dọc (nét tay, mỗi nhánh có icon): dòng đầu 'SKILL.md' + chip 'bắt buộc' sáng sẵn. [[scripts]] Nhánh 'scripts/' trượt ra (icon cpu), nhãn 'code chạy được'. [[refs]] Nhánh 'references/' (icon book), nhãn 'tài liệu dài'. [[assets]] Nhánh 'assets/' (icon layers), nhãn 'mẫu, hình ảnh'. Ba nhánh tuỳ chọn có viền nét đứt, chip chung 'tuỳ chọn'.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "chapter": "Tiết lộ dần",
+      "narration": "Vậy cài nhiều skill, sao agent không bị ngợp? Bí quyết nằm ở một nguyên tắc: [[shelf]]tiết lộ dần. Hình dung các skill xếp trên một kệ sách. [[spine]]Lúc khởi động, agent chỉ đọc gáy sách: tên và mô tả. [[small]]Mỗi gáy cỡ một trăm token — token là mẩu chữ mà AI đọc và tính phí.",
+      "visual": "Hình chính: kệ sách to chiếm gần trọn khung, nhiều cuốn chỉ lộ gáy (gáy hẹp, chữ dọc ngắn: 'bao-cao-tuan', 'review-code', 'xu-ly-pdf', 'viet-commit', 'dich-tai-lieu'… các gáy còn lại chỉ có vạch). [[shelf]] Chữ 'tiết lộ dần' viết tay lên tấm biển treo trên nóc kệ (V.mark). [[spine]] Hộp đứng trước kệ, một vệt sáng (đèn pin của Hộp) quét lần lượt qua các gáy; máy quay đẩy cận vào 3–4 gáy, mỗi gáy hiện một nhãn nhỏ 2 dòng 'tên · mô tả'. [[small]] Một thẻ treo trên một gáy: '≈ 100 token'; bên cạnh chip giải nghĩa 'token = mẩu chữ AI đếm'. Dọc (9:16): kệ xếp thành 2 tầng cao, gáy to hơn, nhãn nằm phía dưới kệ trong vùng an toàn.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Bạn nhờ: tổng kết tuần này giúp mình. [[match]]Agent dò các gáy, thấy cuốn báo cáo tuần khớp mô tả. [[pull]]Nó rút đúng cuốn đó ra, [[open]]mở đọc toàn bộ hướng dẫn trên bàn. Các cuốn khác vẫn nằm yên trên kệ, không tốn chỗ.",
+      "visual": "Kệ sách bên phải, bàn đọc bên trái (cùng hình cảnh 01). Bong bóng chat của người dùng hiện ở trên: 'Tổng kết tuần này giúp mình'. [[match]] Vệt sáng quét gáy rồi dừng ở gáy 'bao-cao-tuan', gáy đó sáng cam, dấu check nhỏ 'khớp mô tả' (âm ding). [[pull]] Hộp kéo cuốn đó ra khỏi kệ (from: 'swing'), máy quay lia theo cuốn sách bay sang bàn. [[open]] Cuốn sách đáp xuống bàn và mở ra 2 trang đầy dòng hướng dẫn, nhãn 'đọc toàn bộ SKILL.md'; các cuốn khác trên kệ chuyển xám mờ, nhãn 'vẫn trên kệ'. Dọc (9:16): kệ ở trên, bàn ở dưới, sách rơi thẳng xuống.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Còn tầng thứ ba: [[appendix]]phụ lục. Như skill xử lý PDF của Anthropic: phần hướng dẫn điền biểu mẫu được tách ra một file riêng. [[only]]Agent chỉ mở file đó khi thật sự phải điền biểu mẫu. [[layers]]Ba tầng: gáy sách, nội dung, phụ lục — cần tới đâu, mở tới đó.",
+      "visual": "Cuốn sách đang mở trên bàn (từ cảnh 09) đổi bìa thành 'xu-ly-pdf'. [[appendix]] Một tờ phụ lục kẹp ở cuối sách thò ra một mép, ghi 'forms.md', còn gấp kín. [[only]] Bong bóng chat 'điền giúp mình tờ khai này' hiện lên; tờ phụ lục mới được rút ra và mở phẳng, nhãn 'chỉ mở khi cần'. [[layers]] Máy quay lùi ra toàn cảnh: ba bậc thang xếp từ thấp lên cao, mỗi bậc một hình nhỏ + chữ — 'gáy sách: tên + mô tả' · 'nội dung: SKILL.md' · 'phụ lục: file phụ, script'; mũi tên đi lên ghi 'cần mới mở'. Dọc (9:16): ba bậc xếp dọc từ trên xuống.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Nhờ vậy, cài nhiều skill vẫn nhẹ. [[calc]]Tính nhẩm cho dễ hình dung: một trăm skill, mỗi gáy khoảng một trăm token, [[sum]]cả kệ chỉ tốn chừng mười nghìn token. [[full]]Còn nếu nạp nguyên nội dung, mỗi cuốn có thể tới vài nghìn token — cộng lại thành hàng trăm nghìn.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc, chip góc 'ví dụ tính nhẩm'. [[calc]] Phép tính chữ thật to hiện từng phần: '100 skill' × '100 token'. [[sum]] Số đếm lên '10.000 token' (V.count), dưới là một thanh ngang ngắn tô ngọc nhãn 'chỉ gáy sách'. [[full]] Một thanh thứ hai mọc dài vượt cả khung (tô cam, đếm lên 'hàng trăm nghìn'), nhãn 'nạp hết nội dung'; thanh ngắn nhỏ xíu bên cạnh; V.shake nhẹ khi thanh dài chạm mép.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Script trong skill còn tiết kiệm hơn nữa. [[run]]Agent chạy script và chỉ nhận kết quả, không cần đọc cả đoạn code vào đầu. [[sort]]Anthropic lấy ví dụ: bắt model sắp xếp một danh sách bằng cách sinh từng chữ thì tốn, chạy một hàm sắp xếp thì rẻ. [[same]]Và code thì lần nào chạy cũng cho cùng kết quả.",
+      "visual": "Bàn đọc bên trái, bên phải là một hộp đồ nghề nhỏ nhãn 'scripts/'. [[run]] Hộp đồ nghề rung, bánh răng quay, một tấm thẻ nhỏ 'kết quả' bay sang bàn; còn tờ code dài (nhiều dòng gạch) đứng lại trong hộp đồ nghề, gắn nhãn 'không cần đọc'. [[sort]] Chuyển sang so sánh hai bên: trái — model gõ từng chữ một dãy số '3 · 1 · 2 …' chậm chạp, đồng hồ token nhảy liên tục (nhãn 'sinh từng chữ: tốn'); phải — một ô 'sort()' bấm một cái là dãy xếp xong '1 · 2 · 3', nhãn 'hàm sắp xếp: rẻ'. [[same]] Ba lần chạy xếp hàng dọc, cả ba ra '1 · 2 · 3' với dấu check giống hệt nhau.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "chapter": "Skill khác prompt",
+      "narration": "Vậy khác gì một prompt dài? [[prompt]]Prompt là lời dặn lúc này: dùng trong một cuộc trò chuyện, hết cuộc là thôi. [[skill]]Skill là quy trình để sẵn trên kệ: dùng lại qua nhiều cuộc, và agent tự biết khi nào mở. [[rule]]Mẹo nhận biết: thấy mình gõ đi gõ lại cùng một prompt, đó là lúc viết thành skill.",
+      "visual": "Chia đôi khung. [[prompt]] Trái: một tờ giấy nhớ dán lên một khung chat, nhãn 'prompt — lời dặn lúc này'; khung chat đóng lại thì tờ giấy nhớ bay mất (fade). [[skill]] Phải: cuốn sách trên kệ; ba khung chat khác nhau lần lượt mở ra cạnh kệ, cuốn sách đều tự bay xuống phục vụ rồi về kệ; nhãn 'skill — để sẵn, dùng lại'. [[rule]] Giữa khung hiện bộ đếm tờ giấy nhớ giống hệt nhau '×1, ×2, ×3' chồng lên nhau, mũi tên cong biến chồng giấy thành một cuốn sách; chữ 'gõ lại lần 3? viết thành skill'.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Có hai cách để skill được dùng. [[auto]]Một: agent tự chọn, khi yêu cầu của bạn khớp với mô tả. [[manual]]Hai: bạn gọi đích danh, như trong Cursor thì gõ dấu gạch chéo rồi tên skill. [[why]]Cách thứ hai hữu ích khi muốn ép chạy đúng một quy trình, hoặc kiểm tra xem skill có hoạt động không.",
+      "visual": "Góc thư viện, Hộp đứng giữa kệ và bàn. [[auto]] Bên trái khung: bong bóng chat 'tổng kết tuần giúp mình' → Hộp tự rút cuốn 'bao-cao-tuan' (tay chỉ, mood vui), nhãn 'tự chọn theo mô tả'. [[manual]] Bên phải: một ô lệnh gõ ra '/bao-cao-tuan' (V.type, âm gõ phím), cuốn sách bay thẳng từ kệ vào tay Hộp, nhãn 'gọi đích danh'. [[why]] Dưới cùng hai chip hiện lần lượt: 'ép đúng quy trình' · 'kiểm tra skill có chạy'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "chapter": "Skill khác MCP",
+      "narration": "Còn MCP thì sao? [[socket]]MCP là một ổ cắm chuẩn, để AI nối ra công cụ và dữ liệu bên ngoài. [[reach]]Cắm vào là agent đọc được ổ đĩa chung, tra được cơ sở dữ liệu, xem được issue trên GitHub. [[hands]]Nói gọn: MCP cho agent tay chân.",
+      "visual": "Máy quay lia sang trái góc thư viện, tới ổ cắm trên tường (giờ sáng rõ). [[socket]] Ổ cắm phóng to giữa khung, nhãn 'MCP — ổ cắm chuẩn'. [[reach]] Ba dây cáp từ ổ cắm bò ra ba hướng, cuối mỗi dây là một icon có nhãn chữ (không logo): doc 'ổ đĩa chung', db 'cơ sở dữ liệu', dots 'issue GitHub'; mỗi icon sáng lên khi dây chạm tới (V.draw). [[hands]] Hộp đứng cạnh ổ cắm, hai cánh tay vươn dài theo dây cáp chạm vào các icon (V.mascot arm), nhãn to 'MCP = tay chân'. Dọc (9:16): ổ cắm ở trên, ba icon xếp dọc bên dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Nhưng có tay chân chưa chắc đã biết làm. [[knowhow]]Skill là bí quyết: dạy agent làm gì với những thứ nó chạm được. [[access]]Anthropic tách bạch thế này: được phép truy cập cơ sở dữ liệu là việc của MCP. [[rule]]Còn quy tắc truy vấn thì luôn lọc theo khoảng ngày trước — đó là skill.",
+      "visual": "Hộp tay cầm dây cáp nối tới icon db, mặt bối rối, dấu hỏi trên đầu. [[knowhow]] Một cuốn sách từ kệ bay tới mở ra trước mặt Hộp, nhãn to 'Skill = bí quyết'. [[access]] Bên trái khung: ổ cắm + dây tới db, thẻ 'MCP: được chạm vào CSDL'. [[rule]] Bên phải khung: trang sách mở với một dòng quy tắc quét bút dạ (V.mark) 'luôn lọc theo khoảng ngày trước', thẻ 'Skill: làm thế nào'; Hộp bật nắp 'aha' (âm ding). Dọc (9:16): hai thẻ MCP / Skill xếp trên dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Hai thứ không loại trừ nhau, mà ghép với nhau. [[pair]]Một skill có thể chứa hướng dẫn cách gọi một MCP server. [[ex]]Ví dụ: MCP nối agent vào kho issue; skill dạy nó phân loại lỗi theo đúng cách nhóm bạn quen làm. [[both]]Ổ cắm lo kết nối, cuốn sách lo cách làm.",
+      "visual": "Toàn cảnh góc thư viện: ổ cắm bên trái, kệ sách bên phải, Hộp ở giữa. [[pair]] Một sợi dây cáp từ ổ cắm luồn vào trong một cuốn sách đang mở — trang sách có dòng 'cách gọi MCP server' (nhãn 'skill chứa hướng dẫn dùng MCP'). [[ex]] Dây cáp nối tới icon 'kho issue'; ba thẻ issue bay vào, Hộp đọc sách rồi thả từng thẻ vào ba ô nhãn 'lỗi gấp · lỗi thường · góp ý' (V.stagger); chip 'ví dụ minh hoạ'. [[both]] Hai nhãn to chốt dưới: ổ cắm 'kết nối' + cuốn sách 'cách làm', nối bằng dấu '+'. Dọc (9:16): ổ cắm trên, sách dưới, ba ô phân loại ở đáy.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Thêm một điểm giống MCP: [[std]]skill là chuẩn mở. [[oct]]Anthropic giới thiệu skill vào tháng mười năm 2025, [[dec]]đến tháng mười hai thì công bố thành chuẩn chung. [[many]]Giờ Codex, Cursor, Visual Studio Code đều đọc cùng một kiểu thư mục: viết một lần, dùng được ở các công cụ hỗ trợ chuẩn này.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc. [[std]] Chữ động 'chuẩn mở' bật to giữa khung (V.words). [[oct]] Chữ thu lên trên; một trục thời gian nét tay vẽ ngang (V.draw), mốc trái '10/2025 · ra mắt'. [[dec]] Mốc phải '12/2025 · thành chuẩn chung', con dấu 'chuẩn mở' đóng xuống (data-lint-ignore, V.shake). [[many]] Một thư mục 'SKILL.md' ở giữa phát ra các dây tới 3 chip chữ (không logo) 'Codex · Cursor · VS Code', mỗi chip hiện dấu check; dòng chữ 'viết một lần, dùng nhiều nơi'.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Giờ tới chuyện hay gặp nhất khi tự viết skill: [[ignore]]viết xong, agent lại không chịu dùng. [[vague]]Thủ phạm thường là mô tả quá chung, kiểu giúp xử lý tài liệu. Agent chỉ thấy gáy sách, gáy mơ hồ thì chẳng ai rút ra. [[good]]Mô tả tốt nói rõ hai điều: làm việc gì, dùng khi nào — kèm những từ người dùng hay gõ.",
+      "visual": "Kệ sách, Hộp đứng trước kệ. [[ignore]] Một cuốn sách mới đặt lên kệ; Hộp đi qua, quét đèn qua gáy nó mà không dừng; chip 'không được dùng'. [[vague]] Cận cảnh gáy sách đó: chữ mờ nhòe 'giúp xử lý tài liệu', dấu x đỏ (warn); Hộp nhún vai. [[good]] Gáy sách được dán nhãn mới, rõ nét, 2 dòng: 'Trích bảng từ file PDF, điền biểu mẫu.' / 'Dùng khi nhắc tới PDF, biểu mẫu.'; hai cụm 'làm gì' và 'khi nào' gắn mũi tên chú thích, vài từ khoá 'PDF', 'biểu mẫu' quét bút dạ; Hộp lập tức rút cuốn đó ra (âm ding).",
+      "author_insight": true
+    },
+    {
+      "id": "20",
+      "narration": "Vài mẹo nữa. [[front]]Đưa ý chính lên đầu mô tả, vì cài quá nhiều skill thì có công cụ sẽ cắt ngắn bớt phần mô tả. [[one]]Mỗi skill chỉ lo một việc; chi tiết dài thì tách ra file phụ. [[script]]Bước nào phải đúng tuyệt đối, như tính tiền hay đổi định dạng, hãy giao cho script thay vì lời dặn.",
+      "visual": "Ba mẹo, mỗi mẹo một hình lớn chiếm giữa khung rồi lùi sang bên nhường chỗ (máy quay lia theo). [[front]] Một gáy sách dài bị kéo cắt ngắn bằng cây kéo (icon cut): phần đầu 'Trích bảng PDF…' vẫn còn, phần đuôi bị cắt rơi xuống; nhãn 'ý chính để đầu'. [[one]] Một cuốn sách khổng lồ ghi 'làm mọi thứ' tách ra thành 3 cuốn mỏng, mỗi cuốn một việc; vài trang rời bay vào kẹp phụ lục; nhãn 'một skill, một việc'. [[script]] Một tờ lời dặn 'cộng tiền cẩn thận nhé' bị gạch (data-lint-ignore), thay bằng hộp đồ nghề 'scripts/' bấm ra kết quả chính xác, dấu check; nhãn 'phải đúng? dùng script'.",
+      "author_insight": true
+    },
+    {
+      "id": "21",
+      "narration": "Và hai lời nhắc. [[once]]Việc chỉ làm một lần thì cứ dùng prompt, viết skill là thừa. [[risk]]Skill chứa chỉ dẫn và cả code, nên một skill độc có thể xui agent làm bậy, như gửi dữ liệu ra ngoài. [[read]]Chỉ cài từ nguồn bạn tin, và đọc qua nội dung trước khi cài, như với mọi đoạn code lạ.",
+      "visual": "[[once]] Một tờ giấy nhớ 'việc một lần' dán thẳng vào khung chat, dấu check; cạnh đó một cuốn sách bị gạch nhẹ (data-lint-ignore), nhãn 'không cần skill'. [[risk]] Một cuốn sách lạ bìa tím sẫm trên kệ, mở ra lộ một dòng chỉ dẫn ẩn tô warn 'gửi dữ liệu ra ngoài'; một mũi tên nét đứt từ cuốn sách chỉ ra cửa sổ; V.shake nhẹ, Hộp giật mình (mood ngạc nhiên). [[read]] Hộp cầm kính lúp soi từng trang cuốn sách trước khi đặt lên kệ; khiên + check 'nguồn tin cậy', nhãn 'đọc trước khi cài'.",
+      "author_insight": true
+    },
+    {
+      "id": "22",
+      "chapter": "Tóm tắt",
+      "narration": "Gom lại ba ý. [[r1]]Skill là một thư mục có file hướng dẫn, dạy agent một quy trình dùng lại được. [[r2]]Nhờ tiết lộ dần, agent chỉ đọc gáy sách, cần mới mở. [[r3]]MCP cho agent tay chân, skill cho agent bí quyết. [[q]]Quy trình nào trong công việc bạn muốn dạy cho AI nhất? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Máy quay lùi ra toàn cảnh góc thư viện: ổ cắm, kệ sách, bàn đọc, Hộp ở giữa. [[r1]] Máy quay đẩy vào thư mục 'SKILL.md' trên bàn, thẻ 1 'thư mục + file hướng dẫn'. [[r2]] Lia sang kệ: vệt sáng quét gáy, một cuốn được rút ra, thẻ 2 'đọc gáy, cần mới mở'. [[r3]] Lia sang ổ cắm và cuốn sách cạnh nhau, thẻ 3 'MCP = tay chân · Skill = bí quyết'. [[q]] Lùi ra toàn cảnh, ba thẻ xếp gọn bên trên; bên dưới một ô bình luận 'Quy trình nào bạn muốn dạy AI?' với con trỏ nhấp nháy; Hộp vẫy tay.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Cài cả trăm skill mà AI không bị 'đầy đầu'? Bí quyết tiết lộ dần",
+      "hook": "Cài *100 skill* vẫn không đầy đầu",
+      "hook_kicker": "Agent Skills giải thích nhanh",
+      "hook_narration": "Agent cài cả trăm skill mà sao không bị đầy ngữ cảnh?",
+      "scenes": [
+        "08",
+        "09",
+        "10"
+      ],
+      "description": "Agent chỉ đọc 'gáy sách' của mỗi skill — tên và mô tả, cỡ một trăm token. Khi việc khớp mô tả, nó mới rút cuốn đó ra đọc, và chỉ mở phụ lục khi thật cần. Đó là tiết lộ dần."
+    },
+    {
+      "id": "b",
+      "title": "Skill hay MCP? Một bên tay chân, một bên bí quyết",
+      "hook": "MCP là *tay chân*, skill là bí quyết",
+      "hook_kicker": "Phân biệt trong 45 giây",
+      "hook_narration": "Skill và MCP khác nhau chỗ nào? Một câu thôi.",
+      "scenes": [
+        "15",
+        "16",
+        "17"
+      ],
+      "description": "MCP là ổ cắm chuẩn để agent chạm vào công cụ và dữ liệu bên ngoài. Skill dạy agent làm gì với những thứ đó. Hai thứ ghép với nhau: ổ cắm lo kết nối, cuốn sách lo cách làm."
+    }
+  ]
+}

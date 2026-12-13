@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .stagebox { position: relative; width: 108vmin; height: 60vmin; display: grid; place-items: center; }
+  /* đồ thị token */
+  #graphwrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.6vmin; }
+  svg#graph { width: 92vmin; height: 44vmin; overflow: visible; }
+  #graph .edge { stroke: var(--acc3); stroke-width: .5; }
+  #graph .node { fill: var(--acc2); }
+  #gchip { font-size: 3.6vmin; font-weight: 800; padding: 1.2vmin 3vmin; border-radius: 99vmin; background: color-mix(in srgb, var(--acc3) 18%, var(--surface)); color: var(--acc3); border: .3vmin solid color-mix(in srgb, var(--acc3) 50%, transparent); }
+  /* so sánh cửa sổ */
+  #compare { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6vmin; }
+  .win { border-radius: 2vmin; border: .4vmin solid var(--line); background: linear-gradient(180deg, color-mix(in srgb, var(--acc2) 10%, var(--surface)) 0%, var(--surface) 22%, #0a0c11 50%, var(--surface) 78%, color-mix(in srgb, var(--acc2) 10%, var(--surface)) 100%); position: relative; display: grid; place-items: center; }
+  .win .wl { position: absolute; top: 1.6vmin; font-size: 2.8vmin; font-weight: 700; color: var(--dim); }
+  .win .mid { font-size: 2.7vmin; color: var(--warn); font-weight: 700; }
+  #wsmall { width: 26vmin; height: 34vmin; }
+  #wbig { width: 46vmin; height: 44vmin; }
+  #verdict { position: absolute; bottom: 1vmin; display: flex; align-items: center; gap: 1.6vmin; font-size: 3.6vmin; font-weight: 800; }
+  #verdict .icon { color: var(--warn); font-size: 5vmin; }
+  #verdict .strike { text-decoration: line-through; text-decoration-color: var(--warn); text-decoration-thickness: .5vmin; color: var(--dim); }
+  @media (orientation: portrait) {
+    .stagebox { width: 90vw; height: 66vh; }
+    svg#graph { width: 86vw; }
+    #compare { gap: 3vmin; }
+    #wsmall { width: 24vw; height: 26vh; }
+    #wbig { width: 44vw; height: 32vh; }
+    #verdict { font-size: 4vmin; }
+  }
+</style>
+</head>
+<body data-duration="15.80">
+  <div class="frame">
+    <div class="stagebox">
+      <div id="graphwrap">
+        <svg id="graph" viewBox="0 0 100 50"></svg>
+        <div id="gchip">n token → ~ n² mối liên hệ</div>
+      </div>
+      <div id="compare">
+        <div class="win" id="wsmall"><div class="wl">cửa sổ nhỏ</div><div class="mid">giữa vẫn mờ</div></div>
+        <div class="win" id="wbig"><div class="wl">cửa sổ khổng lồ</div><div class="mid">giữa vẫn mờ</div></div>
+        <div id="verdict"><i data-icon="x"></i><span class="strike">to hơn = nhớ tốt hơn</span></div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+// dựng đồ thị token: 6 chấm + mọi cạnh nối từng cặp
+const g = V.$('#graph');
+const NS = 'http://www.w3.org/2000/svg';
+const pts = [[14,16],[32,10],[50,14],[68,9],[84,18],[50,38]];
+const edges = [];
+for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+  const l = document.createElementNS(NS, 'line');
+  l.setAttribute('x1', pts[i][0]); l.setAttribute('y1', pts[i][1]);
+  l.setAttribute('x2', pts[j][0]); l.setAttribute('y2', pts[j][1]);
+  l.setAttribute('class', 'edge');
+  g.appendChild(l); edges.push(l);
+}
+const nodes = pts.map((p) => {
+  const c = document.createElementNS(NS, 'circle');
+  c.setAttribute('cx', p[0]); c.setAttribute('cy', p[1]); c.setAttribute('r', 2.4);
+  c.setAttribute('class', 'node'); g.appendChild(c); return c;
+});
+V.scene((t) => {
+  const cap = V.cue('cap', 2.31), gian = V.cue('gian', 6.80), vuot = V.cue('vuot', 9.73);
+  // chấm token hiện ra
+  nodes.forEach((n, i) => { n.style.opacity = V.ease.out(V.p(0.4 + i * 0.18, 1.0 + i * 0.18)); });
+  // cạnh nối từng cặp vẽ dần ở "cap"
+  edges.forEach((e, i) => { e.style.opacity = 0.9 * V.ease.out(V.p(cap + i * 0.03, cap + 0.5 + i * 0.03)); });
+  V.show('#gchip', cap + 0.6, { from: 'pop' });
+  // "gian": chú ý kéo giãn mỏng — cạnh nhạt và mảnh dần
+  const stretch = V.ease.inOut(V.p(gian, gian + 1.4));
+  edges.forEach((e) => { e.style.strokeWidth = V.lerp(0.5, 0.18, stretch); e.style.opacity *= (1 - 0.72 * stretch); });
+  // "vuot": cắt sang so sánh hai cửa sổ
+  const out = V.ease.inOut(V.p(vuot, vuot + 0.5));
+  const inn = V.ease.inOut(V.p(vuot + 0.55, vuot + 1.1));
+  const gw = V.$('#graphwrap');
+  gw.style.opacity = 1 - out; gw.style.visibility = out > 0.98 ? 'hidden' : 'visible';
+  const cmp = V.$('#compare');
+  cmp.style.opacity = inn; cmp.style.visibility = inn < 0.02 ? 'hidden' : 'visible';
+  V.show('#wsmall', vuot + 0.6, { from: 'up', dist: 3 });
+  V.show('#wbig', vuot + 0.9, { from: 'up', dist: 3 });
+  V.show('#verdict', vuot + 1.6, { from: 'pop' });
+});
+</script>
+</body>
+</html>

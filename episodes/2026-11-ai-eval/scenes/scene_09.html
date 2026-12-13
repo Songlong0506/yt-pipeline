@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; align-items: center; gap: 4vmin; }
+  .ins { display: flex; flex-direction: column; gap: 2vmin; }
+  .inc { width: 46vmin; padding: 1.8vmin 2.4vmin; display: flex; align-items: center; gap: 1.6vmin; font-size: 3.2vmin; font-weight: 700; }
+  .inc .icon { flex: none; font-size: 4vmin; }
+  #in1 .icon { color: var(--acc); }
+  #in2 .icon { color: var(--ink); }
+  #in3 .icon { color: var(--acc2); }
+  .arr { font-size: 4.6vmin; color: var(--dim); flex: none; }
+  #judge { position: relative; width: 30vmin; height: 30vmin; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2vmin; }
+  #judge .cap { width: 13vmin; height: 3.4vmin; background: var(--acc3); clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%); margin-bottom: -.6vmin; }
+  #judge .cpu { font-size: 10vmin; color: var(--acc3); }
+  #judge .jl { font-size: 2.9vmin; font-weight: 800; color: var(--acc3); text-align: center; }
+  #vcard { width: 52vmin; flex: none; padding: 2.8vmin; display: flex; flex-direction: column; gap: 1.6vmin; }
+  #vcard .verd { display: flex; align-items: center; gap: 1.6vmin; font-size: 4.6vmin; font-weight: 900; color: var(--ok); }
+  #vcard .verd .icon { font-size: 5vmin; }
+  #vcard .reason { font-size: 3.1vmin; font-weight: 600; line-height: 1.4; }
+  #vcard .reason b { color: var(--acc); }
+  @media (orientation: portrait) {
+    .layout { flex-direction: column; gap: 2.2vmin; }
+    .ins { gap: 1.4vmin; }
+    .inc { width: 80vw; }
+    .arr { transform: rotate(90deg); }
+    #vcard { width: 84vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker hide-portrait" id="k">Bước 3 · LLM chấm bài (LLM-as-judge)</div>
+    <div class="layout">
+      <div class="ins">
+        <div class="card inc" id="in1"><i data-icon="chat"></i>Câu hỏi</div>
+        <div class="card inc" id="in2"><i data-icon="doc"></i>Câu trả lời cần chấm</div>
+        <div class="card inc" id="in3"><i data-icon="book"></i>Tiêu chí chấm</div>
+      </div>
+      <i data-icon="arrow" class="arr" id="arr1"></i>
+      <div class="card" id="judge">
+        <div class="cap"></div>
+        <i data-icon="cpu" class="cpu"></i>
+        <div class="jl">Giám khảo (LLM)</div>
+      </div>
+      <i data-icon="arrow" class="arr" id="arr2"></i>
+      <div class="card glow-acc" id="vcard">
+        <div class="verd"><i data-icon="check"></i>Đạt · 8/10</div>
+        <div class="reason"><b>Lý do:</b> bám đúng tài liệu, nhưng còn thiếu một điều kiện.</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const judge = V.cue('judge', 1.64), how = V.cue('how', 6.14), verdict = V.cue('verdict', 10.15);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#judge', judge, { from: 'pop', dur: 0.5 });
+  V.show('#in1', how, { from: 'right', dist: 3 });
+  V.show('#in2', how + 0.4, { from: 'right', dist: 3 });
+  V.show('#in3', how + 0.8, { from: 'right', dist: 3 });
+  V.show('#arr1', how + 1.0, { from: 'fade' });
+  // judge "suy nghĩ" khi nhận đủ đầu vào
+  const glow = V.pulse(verdict - 0.6, 1.2);
+  V.$('#judge').style.boxShadow = `0 0 ${8 * glow}vmin color-mix(in srgb, var(--acc3) ${55 * glow}%, transparent)`;
+  V.show('#arr2', verdict, { from: 'fade' });
+  V.show('#vcard', verdict + 0.2, { from: 'left', dist: 4 });
+});
+</script>
+</body>
+</html>

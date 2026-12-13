@@ -1,0 +1,96 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #tFast .icon { width: 1em; height: 1em; vertical-align: -.15em; color: var(--acc); margin-right: .4vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="tag sm" id="tB">Trình duyệt</div>
+  <div class="tag sm" id="tS">Máy chủ</div>
+  <div class="tag sm warn" id="tSpy">kẻ nghe lén</div>
+  <div class="tag lg acc2" id="tSym">chìa giống nhau = đối xứng</div>
+  <div class="tag" id="tFast"><i data-icon="bolt"></i>rất nhanh</div>
+  <svg id="ov"></svg>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = S.art();
+const ov = S.layer('ov');
+const st = S.stage(svg, ov);
+const spy = st.spy;
+// hộp gỗ + lá thư
+const CX = 50, CY = 54;
+const env = S.mk('g', { id: 'env' }, svg);
+S.mk('rect', { x: CX - 5, y: CY - 8, width: 10, height: 7, rx: 0.6, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.5 }, env);
+S.mk('path', { d: `M${CX - 5} ${CY - 8} L${CX} ${CY - 4} L${CX + 5} ${CY - 8}`, fill: 'none', stroke: S.INK, 'stroke-width': 0.5 }, env);
+const box = S.crate(svg, CX, CY, 16);
+box.g.id = 'box';
+const boxLock = S.padlock(svg, CX, CY + 3.6, 4.4, 'var(--acc2)');
+boxLock.g.id = 'boxLock';
+// hai chìa giống nhau
+const k1 = S.key(svg, 12, 30, 18, 'var(--acc2)'); const k1w = S.wrap(k1, 'k1');
+const k2 = S.key(svg, 134, 24, 18, 'var(--acc2)'); const k2w = S.wrap(k2, 'k2');
+// đường quét của kính lúp
+const beam = S.mk('path', { id: 'beam', d: '', fill: 'color-mix(in srgb, #ffe9a8 40%, transparent)', stroke: 'none' }, svg);
+
+S.place('#tSym', 80, 14);
+S.place('#tFast', 80, 27);
+
+V.scene((t) => {
+  const spyT = V.cue('spy', 3.51), boxT = V.cue('box', 6.51), twin = V.cue('twin', 8.55);
+  const fast = V.wordAt('nhanh', twin + 3.5, { after: twin });
+
+  V.show('#hop', 0.2, { from: 'drop' });
+  V.show('#lap', 0.4, { from: 'up' });
+  V.show('#srv', 0.5, { from: 'up' });
+  V.show('#road', 0.3, { from: 'fade' });
+  V.show('#tB', 0.8, { from: 'swing' });
+  V.show('#tS', 1.0, { from: 'swing' });
+  V.show('#spy', 1.4, { from: 'up', dist: 6 });
+  V.show('#tSpy', 1.8, { from: 'swing' });
+  S.blink(st.srv, t);
+
+  // [[spy]] kính lúp quét qua con đường
+  const sw = V.p(spyT, spyT + 3.2);
+  const ang = sw > 0 && sw < 1 ? Math.sin(sw * Math.PI * 2) : 0;
+  S.shift(spy.glass, ang * -10, -3 * Math.sin(sw * Math.PI));
+  const [gx, gy] = spy.glassAt;
+  const bx = gx + ang * -10, by = gy - 3 * Math.sin(sw * Math.PI);
+  V.$('#beam').setAttribute('d', sw > 0 && sw < 1 ? `M${bx - 2} ${by + 3} L${bx - 9} 76 L${bx + 9} 76 L${bx + 2} ${by + 3} Z` : '');
+
+  // [[box]] lá thư rơi vào hộp, nắp đóng, khoá lại
+  V.show('#box', boxT - 0.1, { from: 'pop' });
+  V.show('#env', boxT + 0.2, boxT + 0.95, { from: 'drop', dist: 4 });
+  S.lidOpen(box, 1 - V.ease.inOut(V.p(boxT + 1.0, boxT + 1.4)));
+  if (V.p(boxT + 1.35, boxT + 1.4) > 0) V.sfx('thud', boxT + 1.4, 0.4);
+  V.show('#boxLock', boxT + 1.5, { from: 'pop' });
+  if (V.p(boxT + 1.75, boxT + 1.8) > 0) V.sfx('click', boxT + 1.8, 0.6);
+
+  // [[twin]] hai chìa giống hệt ở hai đầu
+  V.show('#k1', twin + 0.3, { from: 'pop' });
+  V.show('#k2', twin + 0.6, { from: 'pop' });
+  V.show('#tSym', twin + 0.9, { from: 'swing' });
+  V.show('#tFast', fast - 0.1, { from: 'pop' });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [spyT + 0.3, 'surprised'], [spyT + 1.4, 'think'], [boxT, 'happy'], [fast, 'aha']],
+    look: [[0, 'right'], [boxT, [0.8, -0.3]], [twin + 0.3, 'up']],
+    arm: [[0, 'down'], [boxT - 0.2, 'point'], [twin, 'raise'], [twin + 1.2, 'down']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.03 },
+    { at: spyT, on: '#spy', zoom: 1.5, dur: 0.8 },
+    { at: boxT, on: S.vm(40, 54), zoom: 1.4, dur: 0.9 },
+    { at: twin, zoom: 1, dur: 1 },
+  ]);
+});
+</script>
+</body>
+</html>

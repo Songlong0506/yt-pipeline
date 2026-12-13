@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 2.2vmin; width: 100%; }
+  svg#plot { width: 70vmin; height: 60vmin; overflow: visible; }
+  .axis { stroke: var(--line); stroke-width: 0.5; }
+  #formula { padding: 2vmin 3.4vmin; font-size: 4.2vmin; font-weight: 800; text-align: center; }
+  #formula .o { color: var(--acc); } #formula .q { color: var(--acc2); }
+  @media (orientation: portrait) {
+    svg#plot { width: 86vw; height: 44vh; }
+    #formula { font-size: 4.6vmin; max-width: 86vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="kicker" id="k">Phép toán với nghĩa</div>
+      <svg id="plot" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+        <line class="axis" x1="12" y1="90" x2="96" y2="90"></line>
+        <line class="axis" x1="12" y1="90" x2="12" y2="8"></line>
+      </svg>
+      <div id="formula" class="card"><span class="o">vua − đàn ông + đàn bà</span> ≈ <span class="q">nữ hoàng</span></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = V.$('#plot');
+const P = ANALOGY.pts;
+const node = {};
+for (const [k, p] of Object.entries(P)) {
+  const g = mkSVG('g', {});
+  const d = mkSVG('circle', { cx: p.x, cy: p.y, r: 2.8, fill: p.c, stroke: 'var(--bg)', 'stroke-width': 0.9 });
+  const ylab = (k === 'dan_ba' || k === 'nu_hoang') ? p.y - 4.5 : p.y + 6;
+  const tx = mkSVG('text', { x: p.x, y: ylab, 'text-anchor': 'middle', fill: p.c, 'font-size': 4, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, sans-serif' });
+  tx.textContent = p.t; g.append(d, tx); svg.appendChild(g); node[k] = { g, d, tx };
+}
+// mũi tên tham chiếu đàn ông → đàn bà (mờ)
+const refarr = mkSVG('line', { x1: P.dan_ong.x, y1: P.dan_ong.y - 3, x2: P.dan_ba.x, y2: P.dan_ba.y + 3, stroke: 'var(--acc3)', 'stroke-width': 0.6, 'stroke-dasharray': '1.6 1.2', 'stroke-opacity': 0.6 });
+svg.appendChild(refarr);
+// phép tịnh tiến từ vua: hai đoạn
+const midY = (P.vua.y + P.nu_hoang.y) / 2;
+const seg1 = mkSVG('line', { x1: P.vua.x, y1: P.vua.y - 3, x2: P.vua.x, y2: midY, stroke: 'var(--acc)', 'stroke-width': 1 });
+const seg2 = mkSVG('line', { x1: P.vua.x, y1: midY, x2: P.nu_hoang.x, y2: P.nu_hoang.y + 3.2, stroke: 'var(--acc)', 'stroke-width': 1 });
+const head = mkSVG('polygon', { points: `${P.nu_hoang.x - 2.4},${P.nu_hoang.y + 5} ${P.nu_hoang.x + 2.4},${P.nu_hoang.y + 5} ${P.nu_hoang.x},${P.nu_hoang.y + 2.2}`, fill: 'var(--acc)' });
+const lbl1 = mkSVG('text', { x: P.vua.x + 4, y: (P.vua.y + midY) / 2, 'text-anchor': 'start', fill: 'var(--acc)', 'font-size': 3.6, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, sans-serif' }); lbl1.textContent = '− đàn ông';
+const lbl2 = mkSVG('text', { x: P.vua.x + 4, y: (midY + P.nu_hoang.y) / 2, 'text-anchor': 'start', fill: 'var(--acc)', 'font-size': 3.6, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, sans-serif' }); lbl2.textContent = '+ đàn bà';
+const ring = mkSVG('circle', { cx: P.nu_hoang.x, cy: P.nu_hoang.y, r: 6.5, fill: 'none', stroke: 'var(--acc2)', 'stroke-width': 0.8, 'stroke-dasharray': '1.8 1.2' });
+const chk = mkSVG('text', { x: P.nu_hoang.x + 10, y: P.nu_hoang.y + 2, 'text-anchor': 'start', fill: 'var(--ok)', 'font-size': 5.5, 'font-weight': 900, 'font-family': 'Be Vietnam Pro, sans-serif' }); chk.textContent = '✓';
+svg.append(seg1, seg2, head, lbl1, lbl2, ring, chk);
+
+V.scene((t) => {
+  const vua = V.cue('vua', 3.06), cong = V.cue('cong', 5.22), nuh = V.cue('nuhoang', 7.39), bn = V.cue('labatngo', 10.46);
+  V.show('#k', 0.1, { from: 'fade' });
+  // các từ hiện sớm; nữ hoàng mờ hơn
+  V.show(node.dan_ong.g, 0.4, { from: 'pop' });
+  V.show(node.dan_ba.g, 0.6, { from: 'pop' });
+  V.show(node.vua.g, 0.8, { from: 'pop' });
+  const sq = V.show(node.nu_hoang.g, 1.0, { from: 'pop' }); node.nu_hoang.g.style.opacity = sq * (V.t < nuh ? 0.4 : 1);
+  refarr.style.opacity = V.clamp((V.t - 1.2) / 0.6) * 0.6;
+  // nhấn vua + bước 1
+  node.vua.d.setAttribute('r', 2.8 + 1.4 * V.pulse(vua, 0.7));
+  V.draw(seg1, vua, 0.5); lbl1.style.opacity = V.clamp((V.t - vua - 0.2) / 0.5);
+  // bước 2
+  V.draw(seg2, cong, 0.5); lbl2.style.opacity = V.clamp((V.t - cong - 0.2) / 0.5);
+  head.style.opacity = V.clamp((V.t - cong - 0.4) / 0.4);
+  // kết quả: vòng + check
+  V.show(ring, nuh, { from: 'scale' });
+  chk.style.opacity = V.clamp((V.t - nuh - 0.3) / 0.4);
+  // công thức
+  V.show('#formula', bn, { from: 'up' });
+});
+</script>
+</body>
+</html>

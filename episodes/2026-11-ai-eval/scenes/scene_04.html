@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; align-items: center; gap: 5vmin; }
+  #board { width: 60vmin; padding: 3.2vmin; position: relative; display: flex; flex-direction: column; gap: 2vmin; }
+  #board .ttl { font-size: 3vmin; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+  .brow { display: flex; align-items: center; gap: 2vmin; }
+  .brow .nm { width: 15vmin; font-size: 3.2vmin; font-weight: 700; }
+  .brow .track { flex: 1; height: 3.4vmin; background: var(--surface2); border-radius: 1vmin; overflow: hidden; }
+  .brow .bar { height: 100%; border-radius: 1vmin; background: var(--acc3); }
+  #glass { position: absolute; inset: 0; border-radius: 2.4vmin; background: rgba(13,15,20,.78);
+           border: .35vmin dashed var(--warn); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vmin; padding: 3vmin; }
+  #glass .gw { font-size: 4vmin; font-weight: 800; color: var(--warn); display: flex; align-items: center; gap: 1.4vmin; }
+  #glass .gi { display: flex; gap: 3vmin; color: var(--dim); font-size: 3vmin; font-weight: 600; }
+  #glass .gi span { display: flex; align-items: center; gap: 1vmin; }
+  #glass .gi .icon { font-size: 4vmin; color: var(--dim); }
+  #arrow { font-size: 6vmin; color: var(--acc); flex: none; }
+  #yours { width: 54vmin; padding: 3.2vmin; display: flex; flex-direction: column; gap: 2.2vmin; }
+  #yours .yt { font-size: 4vmin; font-weight: 800; color: var(--acc); }
+  #yours .parts { display: flex; flex-direction: column; gap: 1.6vmin; }
+  #yours .part { display: flex; align-items: center; gap: 1.6vmin; font-size: 3.5vmin; font-weight: 700; padding: 1.6vmin 2.2vmin; border-radius: 1.4vmin; background: var(--surface2); }
+  #yours .part .icon { color: var(--acc2); font-size: 4.4vmin; }
+  #meas { font-size: 3vmin; font-weight: 800; color: var(--acc); text-align: center; }
+  @media (orientation: portrait) {
+    .layout { flex-direction: column; gap: 2.4vmin; }
+    #board { width: 84vw; }
+    #yours { width: 84vw; }
+    #arrow { transform: rotate(90deg); }
+    .brow .nm { font-size: 3.4vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="layout">
+      <div class="card" id="board">
+        <div class="ttl">Benchmark · bài thi chung</div>
+        <div class="brow"><div class="nm">Model A</div><div class="track"><div class="bar" style="width:88%"></div></div></div>
+        <div class="brow"><div class="nm">Model B</div><div class="track"><div class="bar" style="width:74%"></div></div></div>
+        <div class="brow"><div class="nm">Model C</div><div class="track"><div class="bar" style="width:63%"></div></div></div>
+        <div class="brow"><div class="nm">Model D</div><div class="track"><div class="bar" style="width:51%"></div></div></div>
+        <div id="glass" data-lint-ignore>
+          <div class="gw"><i data-icon="x"></i>Không nhìn thấy</div>
+          <div class="gi"><span><i data-icon="docs"></i>kho tài liệu</span><span><i data-icon="chat"></i>prompt của bạn</span></div>
+        </div>
+      </div>
+      <i data-icon="arrow" id="arrow"></i>
+      <div class="col" style="align-items:center;gap:2vmin">
+        <div class="card" id="yours">
+          <div class="yt">Hệ thống của bạn</div>
+          <div class="parts">
+            <div class="part"><i data-icon="chat"></i>Prompt</div>
+            <div class="part"><i data-icon="search"></i>Truy xuất tài liệu</div>
+            <div class="part"><i data-icon="cpu"></i>Công cụ</div>
+          </div>
+        </div>
+        <div id="meas">↑ đo chính cái này</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const bench = V.cue('bench', 3.24), cant = V.cue('cant', 6.30), yours = V.cue('yours', 9.32);
+  V.show('#board', bench, { from: 'up' });
+  // glass che bảng xếp hạng
+  V.show('#glass', cant, { from: 'fade', dur: 0.5 });
+  V.show('#arrow', yours, { from: 'fade' });
+  V.show('#yours', yours, { from: 'left', dist: 4 });
+  V.show('#meas', yours + 1.2, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .row { font-family: var(--head); font-weight: 700; font-size: 3.5vmin; white-space: nowrap;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: 1vmin;
+         padding: 1vmin 2vmin; box-shadow: var(--shadow, none); display: flex; align-items: center; gap: 1.4vmin; }
+  .row b { color: var(--acc); }
+  .row .arr { color: var(--dim); font-weight: 400; }
+  .row .res { color: var(--ok); display: inline-flex; align-items: center; gap: .6vmin; }
+  .row .res svg { width: 3.4vmin; height: 3.4vmin; stroke-width: 2.4; }
+  .caplbl { font-family: var(--head); font-weight: 700; font-size: 3vmin; color: var(--dim); text-align: center; white-space: nowrap; }
+  #done { font-family: var(--head); font-weight: 800; font-size: 4.4vmin; color: var(--ok); text-align: center; white-space: nowrap; }
+  @media (orientation: portrait) {
+    .row { font-size: 4vmin; } .caplbl { font-size: 3.4vmin; } #done { font-size: 5vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="caplbl" id="looplbl">VÒNG LẶP đang chạy</div>
+  <div class="row" id="r0"><b>tra đơn</b><span class="arr">→</span><span class="res">còn hạn<i data-icon="check"></i></span></div>
+  <div class="row" id="r1"><b>tạo nhãn</b><span class="arr">→</span><span class="res">tạo xong<i data-icon="check"></i></span></div>
+  <div class="row" id="r2"><b>gửi email</b><span class="arr">→</span><span class="res">đã gửi<i data-icon="check"></i></span></div>
+  <div id="done">✓ xong việc</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const port = V.portrait;
+const cx = port ? 45 : 40, cy = port ? 36 : 44, r = port ? 17 : 20;
+
+// vòng nền + mũi tên vòng (chiều kim đồng hồ)
+const base = M.mk('circle', { cx, cy, r, fill: 'none', stroke: M.INK, 'stroke-width': 0.4,
+  'stroke-dasharray': '1.6 2.4', opacity: 0.4 }, svg);
+const loopArc = M.mk('path', { d: M.arcPath(cx, cy, r, -78, 222), fill: 'none',
+  stroke: 'var(--acc)', 'stroke-width': 1.5, 'stroke-linecap': 'round' }, svg);
+loopArc.id = 'loopArc';
+const head = M.arcHead(svg, cx, cy, r, 222, { color: 'var(--acc)', sw: 1.5, size: 3.6 });
+head.id = 'loophead';
+// đường tròn ẩn để dắt điểm chạy
+const track = M.mk('path', { d: `M ${cx-r} ${cy} A ${r} ${r} 0 1 1 ${cx+r} ${cy} A ${r} ${r} 0 1 1 ${cx-r} ${cy}`,
+  fill: 'none', stroke: 'none' }, svg);
+const dot = M.mk('circle', { cx: cx, cy: cy - r, r: 2.6, fill: 'var(--acc)', stroke: M.INK, 'stroke-width': 0.6 }, svg);
+dot.id = 'dot';
+
+M.place('#looplbl', cx, cy + r + 7);
+if (port) {
+  M.place('#r0', 45, 70); M.place('#r1', 45, 87); M.place('#r2', 45, 104);
+  M.place('#done', cx, cy);
+} else {
+  M.place('#r0', 110, 26); M.place('#r1', 110, 45); M.place('#r2', 110, 64);
+  M.place('#done', cx, cy);
+}
+
+V.scene((t) => {
+  const tra = V.cue('tra', 2.54), tao = V.cue('tao', 5.34),
+        gui = V.cue('gui', 7.97), xong = V.cue('xong', 10.41);
+  const lap = (xong - tra) / 3;
+
+  V.show(base, tra - 0.4, { from: 'scale', dur: 0.5 });
+  V.draw('#loopArc', tra - 0.3, 0.6);
+  V.show('#loophead', tra + 0.3, { from: 'fade' });
+  V.show('#looplbl', tra - 0.1, { from: 'up', dist: 2 });
+
+  // điểm chạy quanh vòng trong lúc agent làm việc
+  if (t >= tra && t < xong) {
+    const p = ((t - tra) / lap) % 1;
+    V.along('#dot', track, p);
+    V.show('#dot', tra, { from: 'fade', dur: 0.2 });
+  } else {
+    document.getElementById('dot').style.opacity = 0;
+  }
+
+  // mỗi lap xong → một dòng kết quả
+  V.show('#r0', tra, { from: 'left', dist: 4 });
+  V.show('#r1', tao, { from: 'left', dist: 4 });
+  V.show('#r2', gui, { from: 'left', dist: 4 });
+  V.sfx('ding', tra + 1.9, 0.4); V.sfx('ding', tao + 1.9, 0.4); V.sfx('ding', gui + 1.6, 0.4);
+
+  // xong việc
+  V.show('#done', xong, { from: 'pop' });
+  V.sfx('rise', xong, 0.5);
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: tra, on: port ? '#looplbl' : '#dot', zoom: 1.18, dur: 0.8 },
+    { at: tao, on: '#r1', zoom: 1.12, dur: 0.9 },
+    { at: xong, zoom: 1, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

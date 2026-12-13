@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .flow { display: flex; flex-direction: column; align-items: center; gap: 1.6vmin; width: 92vmin; }
+  .step { width: 100%; padding: 2.2vmin 3vmin; display: flex; align-items: center; gap: 2vmin; position: relative; }
+  .step .icon { font-size: 5.2vmin; flex: none; }
+  .step .tx { font-size: 3.5vmin; font-weight: 600; line-height: 1.3; }
+  #s1 { }
+  #s1 .icon { color: var(--dim); }
+  #stamp { position: absolute; right: 3vmin; top: 50%; transform: translateY(-50%) rotate(-8deg); border: .4vmin solid var(--mute); color: var(--mute); font-size: 2.6vmin; font-weight: 800; padding: .6vmin 1.6vmin; border-radius: 1vmin; letter-spacing: .06em; opacity: .7; }
+  .dArr { font-size: 4vmin; color: var(--dim); line-height: .6; }
+  #s2 { justify-content: center; background: color-mix(in srgb, var(--acc) 14%, var(--surface)); border-color: color-mix(in srgb, var(--acc) 55%, transparent); }
+  #s2 .q { font-size: 5vmin; font-weight: 900; color: var(--acc); letter-spacing: .01em; }
+  .acts { display: flex; gap: 2.4vmin; width: 100%; }
+  .act { flex: 1; padding: 2vmin 2.4vmin; border-radius: 1.6vmin; display: flex; align-items: center; gap: 1.6vmin; font-size: 3.3vmin; font-weight: 700; }
+  .act .icon { font-size: 4.4vmin; flex: none; }
+  .act.add { background: color-mix(in srgb, var(--ok) 13%, var(--surface)); border: .3vmin solid color-mix(in srgb, var(--ok) 50%, transparent); }
+  .act.add .icon { color: var(--ok); }
+  .act.rm { background: color-mix(in srgb, var(--warn) 12%, var(--surface)); border: .3vmin solid color-mix(in srgb, var(--warn) 45%, transparent); }
+  .act.rm .icon { color: var(--warn); }
+  .act.rm .tt { text-decoration: line-through; text-decoration-color: var(--warn); }
+  #s4 { background: var(--surface2); }
+  #s4 .icon { color: var(--acc3); }
+  #s4 .tx b { color: var(--acc3); }
+  @media (orientation: portrait) {
+    .flow { width: 86vw; }
+    .acts { flex-direction: column; gap: 1.4vmin; }
+    #s2 .q { font-size: 5.4vmin; text-align: center; }
+    #stamp { position: static; transform: rotate(-6deg); margin-left: auto; }
+  }
+</style>
+</head>
+<body data-duration="23.27">
+  <div class="frame">
+    <div class="col center" id="head" style="align-items:center; gap:.8vmin">
+      <div class="kicker">Kinh nghiệm thực tế</div>
+      <div class="h3">Đổi một thói quen khi đầu ra kém</div>
+    </div>
+    <div class="flow">
+      <div class="card step" id="s1"><i data-icon="chat"></i><div class="tx">Lao vào sửa câu hỏi: thêm “hãy”, “chi tiết”, đổi giọng…</div><div id="stamp" data-lint-ignore>thói quen cũ</div></div>
+      <div class="dArr" id="a1">↓</div>
+      <div class="card step" id="s2"><div class="q">MODEL ĐANG THIẾU GÌ?</div></div>
+      <div class="acts">
+        <div class="act add" id="s3a"><i data-icon="check"></i><div class="tt">Thêm dữ kiện còn thiếu</div></div>
+        <div class="act rm" id="s3b"><i data-icon="x"></i><div class="tt">Bỏ tài liệu thừa đang làm loãng</div></div>
+      </div>
+      <div class="dArr" id="a2">↓</div>
+      <div class="card step" id="s4"><i data-icon="target"></i><div class="tx">Chỉ chỉnh prompt khi <b>thông tin đã đủ</b> mà model vẫn hiểu sai ý hoặc sai định dạng</div></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const sai = V.cue('sai', 2.46), hoi = V.cue('hoi', 7.91), them = V.cue('them', 10.99), khi = V.cue('khi', 16.61);
+  V.show('#head', 0.2, { from: 'up' });
+  V.show('#s1', sai, { from: 'up', dist: 3 });
+  V.show('#stamp', sai + 0.8, { from: 'pop' });
+  V.show('#a1', hoi - 0.3, { from: 'fade' });
+  V.show('#s2', hoi, { from: 'pop' });
+  V.show('#s3a', them, { from: 'right', dist: 4 });
+  V.show('#s3b', them + 0.6, { from: 'left', dist: 4 });
+  V.show('#a2', khi - 0.3, { from: 'fade' });
+  V.show('#s4', khi, { from: 'up', dist: 3 });
+});
+</script>
+</body>
+</html>

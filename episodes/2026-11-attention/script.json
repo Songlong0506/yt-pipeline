@@ -1,0 +1,200 @@
+{
+  "slug": "2026-11-attention",
+  "status": "published",
+  "title": "Cơ chế 'chú ý': AI hiểu cả câu bằng cách nào?",
+  "title_alternatives": [
+    "Vì sao AI biết 'nó' chỉ con mèo chứ không phải cái cây?",
+    "Attention: cách AI nối các từ để hiểu nghĩa cả câu"
+  ],
+  "description": "Vì sao AI biết 'nó' trong câu đang chỉ con vật chứ không phải cái cây? Video dựng cơ chế 'chú ý' (attention) như một lớp học: mỗi từ vừa 'hỏi' (query) vừa 'treo bảng tên' (key) và giữ 'nội dung' (value). Từ nào liên quan thì nối dây đậm hơn. Bạn sẽ thấy 'nó' nối về 'con mèo' để gỡ nhập nhằng, nhiều 'đầu chú ý' vẽ bằng nhiều lớp màu, và vì sao máy đọc được cả câu cùng lúc.",
+  "tags": [
+    "attention",
+    "self-attention",
+    "cơ chế chú ý",
+    "transformer",
+    "query key value",
+    "AI",
+    "LLM",
+    "cách AI hiểu ngôn ngữ",
+    "học máy",
+    "lập trình AI"
+  ],
+  "audience_question": "Vì sao AI biết 'nó' trong câu đang chỉ con vật chứ không phải cái cây — nó đọc cả câu kiểu gì?",
+  "thumbnail": {
+    "title": "'nó'",
+    "highlight": "= con mèo?",
+    "kicker": "Cơ chế chú ý",
+    "icon": "target"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "chú ý",
+      "highlight": "nối từ nào?",
+      "kicker": "AI đọc cả câu",
+      "icon": "layers"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Jay Alammar — The Illustrated Transformer",
+      "url": "https://jalammar.github.io/illustrated-transformer/"
+    },
+    {
+      "title": "DataCamp — How Transformers Work",
+      "url": "https://www.datacamp.com/tutorial/how-transformers-work"
+    },
+    {
+      "title": "Forbes — A Visual Model Of Self-Attention (John Werner, 2026)",
+      "url": "https://www.forbes.com/sites/johnwerner/2026/01/09/a-visual-model-of-self-attention-transformers-work-differently-now/"
+    },
+    {
+      "title": "Vaswani et al. (2017) — Attention Is All You Need",
+      "url": "https://arxiv.org/abs/1706.03762"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Đọc câu này: [[cau]]'Con mèo không trèo lên cái cây vì nó quá mệt'. Chữ [[no]]'nó' ở đây chỉ ai? [[meo]]Con mèo, hay [[cay]]cái cây? Bạn hiểu ngay là con mèo, gần như không cần nghĩ. [[hoi]]Nhưng máy thì dựa vào đâu để biết? Câu trả lời nằm ở một cơ chế tên là chú ý.",
+      "visual": "Một câu nằm ngang giữa khung, mỗi từ là một thẻ chữ xếp thành hàng như học sinh. [[cau]]cả câu hiện ra từng thẻ một. [[no]]thẻ 'nó' phóng to, viền cam, nảy nhẹ. [[meo]]thẻ 'mèo' sáng lên, một dấu hỏi mảnh nối tới 'nó'. [[cay]]thẻ 'cây' cũng sáng, dấu hỏi thứ hai nối tới 'nó' — hai lựa chọn cạnh tranh. [[hoi]]hai dấu hỏi mờ đi, chữ 'chú ý' (attention) thật to trồi lên che cả câu. Linh vật Hộp nghiêng đầu khó hiểu ở góc.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "chapter": "Vì sao phải đọc cả câu",
+      "narration": "Nghĩa của một từ [[phuthuoc]]phụ thuộc vào những từ quanh nó. Chữ 'nó' tự thân [[rong]]rỗng tuếch, chẳng chỉ gì cả. Phải nhìn [[cacau]]cả câu mới biết nó bám vào đâu. Đổi đúng một chữ ở cuối thôi, [[doi]]câu trả lời đã khác hẳn.",
+      "visual": "Thẻ 'nó' đứng một mình giữa khung. [[phuthuoc]]các thẻ từ khác bay vào đứng hai bên tạo lại câu. [[rong]]thẻ 'nó' bị tô màu xám, nhãn 'tự nó: không rõ nghĩa'. [[cacau]]một khung bao lấy toàn bộ câu, nhãn 'phải xét cả câu'. [[doi]]chữ cuối 'mệt' lật thành 'cao', mũi tên chú ý từ 'nó' bật từ 'mèo' nhảy sang 'cây'. Hiệu ứng lật thẻ.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Mô hình đời trước đọc [[trai]]từ trái sang phải, từng chữ một, như đọc dò theo ngón tay. Tới cuối câu, [[quen]]nó dễ quên mất đầu câu có gì. Quan hệ giữa hai từ ở xa nhau [[tuot]]thế là tuột mất. Ta cần một cách để [[cungluc]]mọi từ nhìn thấy nhau cùng một lúc.",
+      "visual": "[[trai]]một con trỏ chạy lần lượt qua từng thẻ từ, trái sang phải, để lại vệt mờ phía sau. [[quen]]các thẻ đầu câu mờ dần thành xám khi con trỏ đi xa, nhãn 'đã quên'. [[tuot]]một sợi dây định nối 'nó' về 'mèo' bị đứt giữa chừng, icon cảnh báo. [[cungluc]]màn hình sáng bừng, tất cả các thẻ cùng sáng một lúc, các đường nối mảnh loé lên giữa mọi cặp từ.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Chuyện này không chỉ là lý thuyết. [[dich]]Một câu dịch sai đại từ là nghĩa đảo lộn hẳn. [[chatbot]]Một trợ lý ảo hiểu nhầm 'cái đó' trỏ về đâu là trả lời lạc đề ngay. [[cang]]Mà câu càng dài, các mối quan hệ càng chằng chịt, càng dễ lẫn. [[nendo]]Nên bài toán 'từ nào liên quan tới từ nào' là việc máy phải giải trước tiên, trước cả khi hiểu nghĩa.",
+      "visual": "[[dich]]một câu tiếng Việt ở trên, bản dịch ở dưới với đại từ dịch sai được khoanh đỏ, nhãn 'dịch sai nghĩa'. [[chatbot]]khung chat: người dùng hỏi có chữ 'cái đó', bot trả lời lạc đề, mặt bot bối rối. [[cang]]một câu rất dài trải ngang, nhiều sợi dây mảnh rối vào nhau như mớ chỉ. [[nendo]]mớ chỉ rối được gỡ thẳng lại thành vài sợi rõ ràng, nhãn 'từ nào liên quan từ nào?'. Linh vật Hộp gãi đầu rồi gật gù.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "chapter": "Lớp học của các từ",
+      "narration": "Hãy hình dung cả câu là [[lophoc]]một lớp học. [[hocsinh]]Mỗi từ là một học sinh ngồi trong lớp. Để hiểu rõ nghĩa của mình, [[batco]]mỗi học sinh được phép quay sang hỏi [[cacban]]tất cả các bạn còn lại cùng lúc: 'ai trong các bạn liên quan tới tôi?'. Đó chính là tinh thần của chú ý.",
+      "visual": "Chuyển cảnh wipe sang bối cảnh lớp học vẽ bằng SVG. [[lophoc]]khung một lớp học đơn giản, bàn ghế nét tay. [[hocsinh]]mỗi thẻ từ của câu biến thành một học sinh hình hộp (giống linh vật Hộp) ngồi vào bàn, đầu mỗi bạn dán nhãn một từ: Con, mèo, cây, nó, mệt... [[batco]]học sinh 'nó' giơ tay. [[cacban]]từ 'nó' toả ra nhiều tia mảnh nối tới tất cả bạn khác cùng lúc, nhãn 'ai liên quan tới tôi?'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Việc hỏi đáp này có luật rõ ràng. Mỗi từ mang theo [[cauhoi]]một câu hỏi, gọi là query. Query của 'nó' đại khái là: [[timgi]]'tôi là đại từ, tôi đang thay cho danh từ nào?'. Nó cầm câu hỏi đó [[dira]]đi dò khắp lớp, tìm xem bạn nào hợp với mình nhất.",
+      "visual": "Cận cảnh học sinh 'nó'. [[cauhoi]]một bong bóng thoại hình dấu hỏi bật ra trên đầu, nhãn 'query = câu hỏi'. [[timgi]]trong bong bóng hiện dòng chữ 'mình thay cho danh từ nào?'. [[dira]]bong bóng query tách ra thành một thẻ nhỏ, trượt lần lượt qua trước mặt các bạn khác như đang dò hỏi. Máy quay đẩy cận vào 'nó' rồi lia theo thẻ query.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Mỗi học sinh khác cũng treo sẵn [[bangten]]một tấm bảng tên, gọi là key. Key cho biết [[chaomoi]]'tôi trả lời được loại câu hỏi gì'. Bảng tên của 'mèo' ghi: [[danhtu]]'tôi là một danh từ, một con vật'. Phía sau mỗi bảng tên là [[noidung]]nội dung thật của từ, gọi là value — thứ sẽ được lấy ra để dùng.",
+      "visual": "Lia máy sang các học sinh còn lại. [[bangten]]mỗi bạn đeo trước ngực một tấm bảng tên, nhãn 'key = bảng tên'. [[chaomoi]]các bảng tên khẽ sáng khi thẻ query lướt qua. [[danhtu]]bảng tên của 'mèo' phóng to, ghi 'danh từ · con vật'. [[noidung]]lật bảng tên của 'mèo' ra sau lộ một cuốn sổ nhỏ, nhãn 'value = nội dung', bên trong có icon con mèo.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "chapter": "Nối dây chú ý",
+      "narration": "Giờ ghép câu hỏi query với từng bảng tên key. [[khop]]Càng khớp nhau, sợi dây nối giữa hai từ càng đậm. Query 'tôi thay cho danh từ nào' của 'nó' [[dam]]khớp mạnh với bảng tên con vật của 'mèo'. [[tong]]Máy cộng mọi mức khớp lại cho tròn một trăm phần trăm, rồi chia phần cho từng từ. Mức khớp đó gọi là trọng số chú ý.",
+      "visual": "Học sinh 'nó' ở giữa, thẻ query phát ra. [[khop]]các sợi dây nối từ 'nó' tới từng bạn, độ đậm khác nhau tuỳ mức khớp. [[dam]]sợi dây 'nó'→'mèo' đậm lên rõ rệt, màu cam; các dây khác mảnh và mờ. [[tong]]một vòng tròn tỉ lệ (như biểu đồ tròn) hiện bên cạnh: 'mèo 80%, cây 8%, còn lại ít', tổng 100%, nhãn 'trọng số chú ý (softmax)'. Âm 'ding' ở lúc dây 'mèo' đậm lên.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Trọng số quyết định lấy bao nhiêu nội dung từ mỗi bạn. [[trom]]Dây đậm thì lấy nhiều value, dây mảnh thì lấy chút xíu, dây gần như không có thì gần như bỏ qua. [[tron]]Máy trộn tất cả lại theo đúng tỉ lệ đó. Kết quả là một 'bản hiểu mới' cho chữ 'nó', [[pha]]đã pha đậm phần nghĩa của con mèo. Chữ trên giấy vẫn là 'nó', nhưng trong đầu máy, nghĩa thì đã rõ.",
+      "visual": "[[trom]]từ mỗi bạn, một dòng nội dung (value) chảy theo sợi dây về phía 'nó'; dây đậm cho dòng to, dây mảnh cho dòng nhỏ. [[tron]]các dòng đổ vào một cái phễu trước mặt 'nó', trộn lại, phần của 'mèo' chiếm chủ yếu. [[pha]]học sinh 'nó' ôm một thẻ mới: chữ 'nó' kèm icon con mèo mờ bên trong, nhãn ''nó' đã mang nghĩa con mèo'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Thế là câu nhập nhằng được gỡ. [[giai]]Dấu hỏi trên đầu 'nó' thành dấu tích. Điều hay là [[khongday]]không ai dạy máy luật ngữ pháp bằng tay cả. [[tudo]]Nó tự học từ hàng núi văn bản rằng đại từ thường bám vào danh từ hợp nghĩa nhất ở gần đó.",
+      "visual": "[[giai]]dấu hỏi ban đầu trên đầu 'nó' biến thành dấu tích xanh, con dấu 'đã gỡ nhập nhằng' đóng xuống, âm 'ding'. [[khongday]]một bàn tay gõ luật ngữ pháp bị gạch chéo. [[tudo]]chồng sách và trang web xếp cao đổ vào một khối 'model', rồi sợi dây 'nó'→'mèo' tự sáng lên, nhãn 'tự học từ dữ liệu'.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Giờ thử đổi một chữ: [[sua]]'…vì nó quá cao'. Cùng câu đó, nhưng [[caobong]]'cao' lại hợp với cái cây hơn con mèo. Query của 'nó' lập tức [[nhay]]khớp mạnh sang 'cây'. Sợi dây đậm [[chuyen]]chuyển hẳn mục tiêu. Máy không học thuộc câu nào cả — nó tính lại mức khớp cho mỗi câu mới.",
+      "visual": "Vẫn lớp học, câu phía trên. [[sua]]chữ cuối 'mệt' lật thành 'cao', hiệu ứng lật thẻ, âm 'click'. [[caobong]]một tia mảnh nối 'cao' với 'cây' sáng lên, nhãn ''cao' hợp cây'. [[nhay]]thẻ query của 'nó' quét lại khắp lớp. [[chuyen]]sợi dây đậm từ 'nó' rời khỏi 'mèo', trượt sang nối vào 'cây'; icon trên ngực 'nó' đổi từ con mèo thành cái cây. Máy quay rung nhẹ lúc dây chuyển.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "chapter": "Nhiều đầu chú ý",
+      "narration": "Một câu còn nhiều kiểu quan hệ cùng lúc. [[ailam]]Ai làm gì, [[aibo]]cái gì bổ nghĩa cho cái gì, [[daitu]]đại từ thay cho ai. Nên máy không chỉ chú ý một kiểu. Nó chạy [[nhieu]]nhiều lớp chú ý song song, mỗi lớp soi một kiểu quan hệ riêng. Người ta gọi là nhiều đầu chú ý.",
+      "visual": "Lớp học nhìn từ trên xuống. [[ailam]]một lớp dây màu cam nối chủ ngữ với động từ ('mèo'→'trèo'). [[aibo]]một lớp dây màu ngọc nối tính từ với danh từ ('cao'→'cây'). [[daitu]]một lớp dây màu tím nối đại từ với danh từ ('nó'→'mèo'). [[nhieu]]ba lớp dây chồng lên nhau cùng hiện, mỗi lớp một màu, nhãn 'nhiều đầu chú ý (multi-head)'. Mỗi màu bật lên lần lượt rồi cùng sáng.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Mỗi đầu như [[kinh]]một cặp kính soi riêng một loại quan hệ. [[daunay]]Đầu này chuyên tìm chủ ngữ của động từ. [[daukia]]Đầu kia chuyên gỡ đại từ. [[gop]]Cuối cùng máy gộp kết quả của tất cả các đầu lại, để hiểu câu từ nhiều góc cùng lúc. Bài báo gốc về transformer dùng tám đầu như vậy.",
+      "visual": "[[kinh]]ba cặp kính màu (cam, ngọc, tím) xếp chồng, mỗi cặp nhìn ra một lớp dây tương ứng. [[daunay]]cặp kính cam phóng to: chỉ thấy dây chủ ngữ–động từ. [[daukia]]cặp kính tím phóng to: chỉ thấy dây đại từ–danh từ. [[gop]]ba lớp dây trượt chồng khít lên nhau thành một bức tranh quan hệ đầy đủ, nhãn 'gộp 8 đầu'. Máy quay lùi ra toàn cảnh câu.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "chapter": "Đọc cả câu cùng lúc",
+      "narration": "Đây là điểm mạnh nhất: [[tatca]]mọi từ hỏi và đáp lẫn nhau trong cùng một bước. [[khongtuan]]Không phải đọc lần lượt rồi quên như kiểu cũ. Nhờ vậy hai từ [[xanhau]]nằm cách xa nhau trong câu dài vẫn nối thẳng được với nhau. [[dongthoi]]Cả câu được soi cùng một lúc, như trải phẳng ra trước mắt.",
+      "visual": "[[tatca]]toàn bộ học sinh trong lớp đồng loạt giơ tay, các tia query bắn ra cùng lúc, lưới dây nối chằng chịt sáng lên. [[khongtuan]]đặt cạnh một ô nhỏ 'kiểu cũ: đọc lần lượt' với con trỏ chậm chạp — ô này mờ đi. [[xanhau]]một từ đầu câu và một từ cuối câu nối thẳng bằng dây đậm vắt qua cả câu. [[dongthoi]]máy quay lùi ra, cả câu trải phẳng, toàn bộ lưới dây hiện rõ trong một khung.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Chú ý này chính là trái tim của [[trans]]kiến trúc transformer, nền của hầu hết AI ngôn ngữ hôm nay, từ trợ lý chat tới công cụ dịch. [[embed]]Nếu bạn đã xem tập embedding, thì query, key và value đều sinh ra từ embedding của từng từ. [[xep]]Xếp chồng nhiều lớp chú ý lên nhau, mỗi lớp lại gỡ thêm một tầng quan hệ, máy hiểu câu càng lúc càng sâu.",
+      "visual": "[[trans]]một khối lớn nhãn 'Transformer' hiện ra, bên trong lấp ló lớp dây chú ý vừa dựng. [[embed]]một thẻ nhỏ 'Xem tập: Embedding là gì' trượt vào góc, mũi tên từ 'embedding' trỏ vào ba hộp query/key/value. [[xep]]nhiều lớp chú ý xếp chồng lên nhau thành chồng cao, mỗi lớp làm câu rõ nghĩa thêm, một thanh 'độ hiểu' dâng lên.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "chapter": "Kinh nghiệm thực tế",
+      "author_insight": true,
+      "narration": "Hiểu điều này giúp bạn viết prompt tốt hơn. Trong một prompt dài, model cũng [[nhplam]]có thể nối dây chú ý nhầm chỗ. [[daitumo]]Những chữ mơ hồ như 'nó', 'cái đó', 'việc này' là thủ phạm hay gặp nhất. [[xacau]]Khi từ cần trỏ và đại từ nằm cách nhau quá xa, sợi dây dễ bám sai sang một danh từ ở gần hơn.",
+      "visual": "Một khung prompt dài nhiều dòng chữ. [[nhplam]]vài sợi dây chú ý vẽ chồng lên văn bản, một sợi nối sai chỗ tô đỏ, icon cảnh báo. [[daitumo]]các chữ 'nó', 'cái đó', 'việc này' trong prompt được tô vàng nổi bật. [[xacau]]một đại từ ở cuối prompt có dây bám nhầm vào danh từ gần nó thay vì danh từ đúng ở xa đầu prompt, nhãn 'bám sai vì ở xa'. Linh vật Hộp cau mày chỉ vào sợi dây đỏ.",
+      "min_duration": 0
+    },
+    {
+      "id": "17",
+      "narration": "Vài mẹo gỡ. [[meo1]]Câu ngắn, mỗi câu một ý, để các từ liên quan nằm gần nhau. [[meo2]]Thay đại từ mơ hồ bằng danh từ cụ thể: viết thẳng 'con mèo', đừng viết 'nó'. [[meo3]]Đặt chỉ dẫn quan trọng ngay cạnh phần nội dung mà nó áp dụng, đừng để đầu một đằng cuối một nẻo. Càng ít nhập nhằng, máy càng ít đoán sai.",
+      "visual": "Danh sách mẹo hiện lần lượt, mỗi dòng kèm hình nhỏ. [[meo1]]dòng '✓ câu ngắn, một ý' kèm hai thẻ từ sát nhau nối dây ngắn. [[meo2]]dòng '✓ thay 'nó' bằng 'con mèo'' kèm chữ 'nó' gạch đi, 'con mèo' thế vào. [[meo3]]dòng '✓ chỉ dẫn đặt gần nội dung' kèm hai khối tô cùng màu kéo lại cạnh nhau. Cả ba dòng cùng đóng khung, nhãn 'viết cho máy bớt đoán'.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại trong một hình. [[b1]]Mỗi từ vừa hỏi bằng query, vừa treo bảng tên key và giữ nội dung value. [[b2]]Từ nào khớp thì nối dây đậm hơn — đó là trọng số chú ý. [[b3]]Nhờ vậy 'nó' biết trỏ về con mèo, và cả câu được hiểu cùng một lúc. [[cta]]Bạn từng thấy AI hiểu nhầm 'nó' trỏ về đâu trong prompt của mình chưa? Kể cho mình ở phần bình luận nhé.",
+      "visual": "Ba biểu tượng hiện lần lượt nối bằng mũi tên. [[b1]]một học sinh từ với ba nhãn: query (dấu hỏi), key (bảng tên), value (cuốn sổ). [[b2]]hai học sinh nối dây đậm, nhãn 'trọng số chú ý'. [[b3]]thẻ 'nó' ôm icon con mèo, cả câu sáng đều với lưới dây. [[cta]]cuối cùng nút 'Để lại bình luận' trồi lên giữa khung, linh vật Hộp bật nắp 'aha'.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Vì sao AI biết 'nó' chỉ con mèo chứ không phải cái cây?",
+      "hook": "'nó' chỉ con mèo hay *cái cây*?",
+      "hook_kicker": "Cơ chế chú ý",
+      "hook_narration": "Đổi đúng một chữ, 'nó' trỏ sang chỗ khác. Xem AI xử lý thế nào.",
+      "scenes": [
+        "09",
+        "11"
+      ],
+      "description": "Trong câu 'Con mèo không trèo lên cái cây vì nó quá mệt', AI nối chữ 'nó' về 'con mèo' bằng cơ chế chú ý. Đổi 'mệt' thành 'cao', sợi dây lập tức chuyển sang 'cái cây'."
+    },
+    {
+      "id": "b",
+      "title": "Attention là gì? Cả câu như một lớp học",
+      "hook": "Mỗi từ là *một học sinh*",
+      "hook_kicker": "Attention trong 50 giây",
+      "hook_narration": "Cách AI hiểu cả câu, hình dung như một lớp học hỏi đáp nhau.",
+      "scenes": [
+        "06",
+        "08"
+      ],
+      "description": "Cơ chế chú ý hình dung như lớp học: mỗi từ 'hỏi' bằng query, mỗi từ treo 'bảng tên' key. Khớp nhau thì nối dây đậm hơn — đó là trọng số chú ý."
+    }
+  ]
+}

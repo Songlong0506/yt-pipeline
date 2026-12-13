@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 4vmin; width: 118vmin; }
+  .k { font-size: 3vmin; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+  .cards { display: flex; gap: 3vmin; }
+  .sc { width: 36vmin; display: flex; flex-direction: column; align-items: center; gap: 2vmin; padding: 3.4vmin 3vmin; text-align: center; }
+  .sc .num { width: 9vmin; height: 9vmin; border-radius: 50%; display: grid; place-items: center; font-size: 5vmin; font-weight: 900; color: var(--bg); }
+  .sc:nth-child(1) .num { background: var(--acc); } .sc:nth-child(2) .num { background: var(--acc2); } .sc:nth-child(3) .num { background: var(--acc3); }
+  .sc .tx { font-size: 3.6vmin; font-weight: 700; line-height: 1.35; }
+  .sc .tx b { color: var(--acc); } .sc:nth-child(2) .tx b { color: var(--acc2); } .sc:nth-child(3) .tx b { color: var(--acc3); }
+  #cta { display: flex; flex-direction: column; align-items: center; gap: 2vmin; margin-top: 1vmin; }
+  #cta .q { font-size: 4vmin; font-weight: 800; text-align: center; text-wrap: balance; }
+  #cta .btn { display: flex; align-items: center; gap: 1.6vmin; padding: 2vmin 4vmin; border-radius: 99vmin;
+              background: var(--acc); color: var(--bg); font-size: 3.8vmin; font-weight: 800; }
+
+  @media (orientation: portrait) {
+    .wrap { width: 88vw; }
+    .cards { flex-direction: column; } .sc { width: 100%; flex-direction: row; text-align: left; }
+    .sc .tx { font-size: 3.8vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="k">Tóm lại trong ba ý</div>
+      <div class="cards">
+        <div class="card sc" id="c1"><div class="num">1</div><div class="tx"><b>16-bit → 4-bit</b>: model nhẹ đi mà gần như không mất chất</div></div>
+        <div class="card sc" id="c2"><div class="num">2</div><div class="tx"><b>Q8</b> an toàn · <b>Q4</b> cân bằng · thấp hơn = rủi ro</div></div>
+        <div class="card sc" id="c3"><div class="num">3</div><div class="tx">RAM ≈ <b>số tỉ × 0,6</b>, nhớ chừa <b>30%</b> trống</div></div>
+      </div>
+      <div id="cta">
+        <div class="q">Bạn chạy model nào, ở bản quant bao nhiêu?</div>
+        <div class="btn"><i data-icon="chat"></i>Kể mình nghe ở bình luận</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const s1 = V.cue('s1', 1.61), s2 = V.cue('s2', 6.61), s3 = V.cue('s3', 10.41), cta = V.cue('cta', 15.41);
+  V.show('.k', 0.2, { from: 'fade' });
+  V.show('#c1', s1, { from: 'up', dist: 6 });
+  V.show('#c2', s2, { from: 'up', dist: 6 });
+  V.show('#c3', s3, { from: 'up', dist: 6 });
+  V.show('#cta .q', cta, { from: 'up' });
+  V.show('#cta .btn', cta + 0.4, { from: 'pop' });
+});
+</script>
+</body>
+</html>

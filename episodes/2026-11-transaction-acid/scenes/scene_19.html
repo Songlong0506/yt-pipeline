@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #code { width: 80vmin; font-size: 4.3vmin; padding-top: 1.4vmin; }
+  #code .ln { min-height: 1.6em; }
+  #code .fn { font-family: var(--font); font-size: 3.2vmin; font-weight: 700; color: var(--dim); border-bottom: .3vmin solid var(--line); margin-bottom: 1vmin; }
+  #code .w { color: var(--warn); font-weight: 700; }
+  .miss { display: inline-block; color: var(--warn); font-weight: 700; border: .45vmin dashed var(--warn); border-radius: 1.2vmin; padding: 0 1.4vmin; line-height: 1.35; }
+  #hop { width: 24vmin; }
+  #book { position: absolute; width: 10vmin; height: 10vmin; color: var(--acc3); }
+  #book svg { width: 100%; height: 100%; }
+  #docs { font-size: 4.2vmin; }
+  .lib { font-size: 4vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="sheet" id="code"><div class="fn">chuyen_tien.sql</div><div class="ln" id="l0"><span class="miss" id="m0">BEGIN; ?</span></div><div class="ln" id="l1"></div><div class="ln"></div><div class="ln"></div><div class="ln" id="l4"></div><div class="ln"></div><div class="ln"></div><div class="ln" id="l7"><span class="miss" id="m7">COMMIT; ?</span></div></div>
+  <div class="chp ok lib" id="libA">có thư viện tự mở giúp</div>
+  <div class="chp warn lib" id="libB">có thư viện thì không</div>
+  <div class="mascot" id="hop"></div>
+  <div id="book"><i data-icon="book"></i></div>
+  <div class="lbl acc3" id="docs">đọc tài liệu<br>thư viện của bạn</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const LINES = [
+  null,
+  '<span class="k">UPDATE</span> tai_khoan',
+  '  <span class="k">SET</span> so_du = so_du <span class="w">-</span> 500000',
+  "  <span class=\"k\">WHERE</span> ten = <span class=\"s\">'An'</span>;",
+  '<span class="k">UPDATE</span> tai_khoan',
+  '  <span class="k">SET</span> so_du = so_du <span class="s">+</span> 500000',
+  "  <span class=\"k\">WHERE</span> ten = <span class=\"s\">'Bình'</span>;",
+  null,
+];
+const lnEls = V.$$('#code .ln');
+LINES.forEach((h, i) => { if (h) lnEls[i].innerHTML = h; });
+G.place('#code', 43, 46);
+// toạ độ SVG (y) của giữa một dòng code — theo bố cục, không bị máy quay ảnh hưởng
+const code = V.$('#code');
+const lineY = (i) => {
+  const ln = lnEls[i];
+  const px = code.offsetTop - code.offsetHeight / 2 + ln.offsetTop + ln.offsetHeight / 2;
+  return px / innerHeight * G.H;
+};
+const yA = (lineY(1) + lineY(3)) / 2, yB = (lineY(4) + lineY(6)) / 2;
+// mỗi câu lệnh lẻ tự thành một gói riêng
+const brA = G.mk('path', { d: `M83 ${lineY(1) - 2.6} h2 V${lineY(3) + 2.6} h-2`, fill: 'none', stroke: 'var(--acc)', 'stroke-width': 0.7, 'stroke-linejoin': 'round' }, svg);
+const brB = G.mk('path', { d: `M83 ${lineY(4) - 2.6} h2 V${lineY(6) + 2.6} h-2`, fill: 'none', stroke: 'var(--acc)', 'stroke-width': 0.7, 'stroke-linejoin': 'round' }, svg);
+const bA = G.box(svg, 95, yA + 1, 0.36);
+const bB = G.box(svg, 95, yB + 1, 0.36);
+const okA = G.badge(svg, 102, yA - 5, 2.6, 'ok');
+const zap = G.bolt(svg, 96, (yA + yB) / 2 + 2, 0.55);
+const an = G.safe(svg, 118, 36, 0.62, { name: 'An', value: 1000000, size: 4.6, nameSize: 6 });
+const binh = G.safe(svg, 143, 36, 0.62, { name: 'Bình', value: 200000, size: 4.6, nameSize: 6 });
+const lost = G.stamp(svg, 'MẤT', { size: 5.4, sub: '500.000' });
+lost.at(130.5, 55, -8);
+
+G.place('#libA', 124, 67);
+G.place('#libB', 124, 75.5);
+G.place('#hop', 99, 69);
+G.place('#book', 113, 64);
+G.place('#docs', 136, 72);
+
+V.scene((t) => {
+  const fg = V.cue('forgot', 2.63), au = V.cue('auto', 5.89), two = V.cue('two', 9.88), dc = V.cue('docs', 15.62);
+  const lib = V.wordAt('thư', 13.2, { after: two + 1 });
+
+  V.show('#code', 0.1, { from: 'drop' });
+  V.show(an.g, 0.5, { from: 'pop', sfx: false });
+  V.show(binh.g, 0.6, { from: 'pop', sfx: false });
+  // [[forgot]] chỗ đáng lẽ là BEGIN / COMMIT bị khoanh đỏ
+  V.show('#m0', fg, { from: 'pop', sfx: 'pen' });
+  V.show('#m7', fg + 0.7, { from: 'pop', sfx: false });
+  // [[auto]] mỗi câu UPDATE tự bị bọc thành một thùng riêng
+  V.show(brA, au, { from: 'fade' });
+  V.show(bA.g, au + 0.15, { from: 'drop' });
+  V.show(brB, au + 0.8, { from: 'fade' });
+  V.show(bB.g, au + 0.95, two + 0.3, { from: 'drop', outDur: 0.5 });
+  // gói một tự chốt ngay
+  V.show(okA, au + 1.6, { from: 'pop', sfx: 'ding' });
+  if (t < au + 1.6) an.set(1000000);
+  else { V.count(an.bal, 1000000, 500000, au + 1.6, 0.6, G.fmt, { sfx: false }); an.bal.style.fill = 'var(--warn)'; }
+
+  // [[two]] sét đánh giữa hai gói: gói hai mất, Bình vẫn 200.000
+  V.show(zap.g, two, two + 0.6, { from: 'drop', dur: 0.15, sfx: 'thud' });
+  if (t >= two) V.shake(two + 0.05, 0.8);
+  bB.look(t >= two ? 0 : -1, t >= two ? 1 : 0);
+  V.show(lost.g, two + 1.0, { from: 'zoom', dur: 0.3 });
+
+  // có thư viện tự mở giao dịch, có thư viện không
+  V.show('#libA', lib, dc - 0.2, { from: 'right' });
+  V.show('#libB', lib + 0.9, dc - 0.2, { from: 'right' });
+  // [[docs]] Hộp mở sách
+  V.show('#hop', dc - 0.2, { from: 'drop' });
+  V.show('#book', dc + 0.2, { from: 'pop' });
+  V.show('#docs', dc + 0.5, { from: 'up' });
+  V.mascot('#hop', {
+    mood: [[0, 'think'], [dc + 0.3, 'happy']],
+    arm: [[0, 'down'], [dc + 0.1, 'point']],
+    look: [[0, 'right']],
+  });
+
+  V.camera([
+    { at: 0, on: [-38, 0], zoom: 1.12, strength: 1 },
+    { at: au - 0.3, on: [-8, 0], zoom: 1.06, strength: 1 },
+    { at: two - 0.2, on: [24, -4], zoom: 1.12, strength: 1 },
+    { at: lib - 0.2, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

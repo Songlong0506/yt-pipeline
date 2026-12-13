@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; align-items: center; gap: 4vmin; }
+  #tbl { padding: 2.8vmin 3vmin; display: flex; flex-direction: column; gap: 1.4vmin; }
+  .trow { display: grid; grid-template-columns: 30vmin 20vmin 20vmin; gap: 1.6vmin; align-items: center; }
+  .trow.head { font-size: 2.9vmin; font-weight: 800; color: var(--dim); }
+  .trow.head .h { display: flex; align-items: center; gap: 1vmin; justify-content: center; }
+  .trow.head .h.hu { color: var(--acc); } .trow.head .h.hm { color: var(--acc3); }
+  .trow .ca { font-size: 3.1vmin; font-weight: 700; }
+  .cell { justify-self: center; font-size: 3.6vmin; }
+  .cell.pass { color: var(--ok); } .cell.fail { color: var(--warn); }
+  .trow.data { padding: 1vmin 1.4vmin; border-radius: 1.2vmin; }
+  .trow.data.diff { background: color-mix(in srgb, var(--warn) 16%, transparent); border: .25vmin solid color-mix(in srgb, var(--warn) 55%, transparent); }
+  #side { display: flex; flex-direction: column; gap: 2.6vmin; align-items: flex-start; }
+  #gapnote { display: flex; align-items: center; gap: 1.6vmin; font-size: 3.1vmin; font-weight: 700; color: var(--warn); }
+  #gapnote .icon { font-size: 4.4vmin; }
+  #trust { display: flex; flex-direction: column; gap: .8vmin; padding: 2.4vmin 3vmin; align-items: center; }
+  #trust .pct { font-size: 6vmin; font-weight: 900; color: var(--acc2); }
+  #trust .lb { font-size: 3vmin; font-weight: 800; color: var(--ok); }
+  @media (orientation: portrait) {
+    .layout { flex-direction: column; gap: 2.4vmin; }
+    .trow { grid-template-columns: 1fr 1fr 1fr; gap: 1vmin; }
+    .trow .ca { font-size: 3.2vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="layout">
+      <div class="card" id="tbl">
+        <div class="trow head">
+          <div>Ca test</div>
+          <div class="h hu"><i data-icon="user"></i>Người</div>
+          <div class="h hm"><i data-icon="cpu"></i>Máy</div>
+        </div>
+        <div class="trow data" id="d1"><div class="ca">Ca 1</div><div class="cell pass" id="u1">✓</div><div class="cell pass" id="m1">✓</div></div>
+        <div class="trow data diff" id="d2"><div class="ca">Ca 2</div><div class="cell pass" id="u2">✓</div><div class="cell fail" id="m2">✗</div></div>
+        <div class="trow data" id="d3"><div class="ca">Ca 3</div><div class="cell fail" id="u3">✗</div><div class="cell fail" id="m3">✗</div></div>
+        <div class="trow data" id="d4"><div class="ca">Ca 4</div><div class="cell pass" id="u4">✓</div><div class="cell pass" id="m4">✓</div></div>
+      </div>
+      <div id="side">
+        <div id="gapnote"><i data-icon="search"></i>bất đồng → rubric mơ hồ → viết lại</div>
+        <div class="card glow-acc" id="trust">
+          <div class="pct">88%</div>
+          <div class="lb">độ khớp = mức tin cậy</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const check = V.cue('check', 2.10), hand = V.cue('hand', 4.21), gap = V.cue('gap', 8.05), trust = V.cue('trust', 12.91);
+  V.show('#tbl', 0.2, { from: 'up' });
+  // cấu trúc bảng + nhãn ca hiện ở check; ẩn các ô điểm tới khi điền
+  ['#d1', '#d2', '#d3', '#d4'].forEach((d, i) => V.show(d, check + i * 0.25, { from: 'right', dist: 3 }));
+  ['u1','u2','u3','u4'].forEach((id, i) => V.show('#' + id, hand + i * 0.3, { from: 'pop', dur: 0.35 }));
+  ['m1','m2','m3','m4'].forEach((id, i) => V.show('#' + id, hand + 1.6 + i * 0.3, { from: 'pop', dur: 0.35 }));
+  // hàng bất đồng nhấn đỏ khi soi
+  const glow = V.pulse(gap, 1.4);
+  V.$('#d2').style.boxShadow = `0 0 ${6 * glow}vmin color-mix(in srgb, var(--warn) ${60 * glow}%, transparent)`;
+  V.show('#gapnote', gap, { from: 'left', dist: 3 });
+  V.show('#trust', trust, { from: 'up' });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+{
+  "slug": "2026-11-dns-tra-ten-mien",
+  "status": "draft",
+  "title": "Gõ tên miền là ra web: DNS tra 'danh bạ Internet' thế nào?",
+  "title_alternatives": [
+    "Đổi server rồi mà vẫn thấy web cũ? Chuyện DNS và thời hạn TTL",
+    "DNS là gì? Theo chân một câu hỏi từ máy bạn tới máy chủ gốc"
+  ],
+  "description": "Bạn gõ một cái tên, máy tính làm sao biết server ở đâu? Video theo chân một câu hỏi DNS: máy bạn nhờ người tra hộ, người tra hộ hỏi máy chủ gốc, gốc chỉ sang đuôi .vn, .vn chỉ sang máy chủ của tên miền. Và điểm nhấn thực tế: bộ nhớ đệm cùng thời hạn TTL — lý do tra lần sau nhanh, cũng là lý do sửa DNS xong phải chờ.",
+  "tags": [
+    "DNS",
+    "tên miền",
+    "hệ thống tên miền",
+    "DNS là gì",
+    "TTL",
+    "DNS cache",
+    "bộ nhớ đệm",
+    "resolver",
+    "máy chủ gốc",
+    "root server",
+    "nameserver",
+    "trỏ tên miền",
+    "chuyển server",
+    "DNS propagation",
+    "nslookup",
+    "mạng máy tính",
+    "lập trình web",
+    "công nghệ"
+  ],
+  "audience_question": "Mình gõ một cái tên, máy tính làm sao biết server ở đâu — và vì sao đổi tên miền sang server mới lại phải chờ cả tiếng mới thấy?",
+  "thumbnail": {
+    "title": "DNS",
+    "highlight": "danh bạ Internet",
+    "kicker": "Gõ một cái tên, máy tìm server thế nào?",
+    "icon": "search"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "TTL",
+      "highlight": "vì sao phải chờ?",
+      "kicker": "Đổi server rồi mà vẫn thấy web cũ",
+      "icon": "clock"
+    }
+  ],
+  "sources": [
+    {
+      "title": "What is DNS? How DNS works (Cloudflare Learning Center)",
+      "url": "https://www.cloudflare.com/learning/dns/what-is-dns/"
+    },
+    {
+      "title": "DNS server types (Cloudflare Learning Center)",
+      "url": "https://www.cloudflare.com/learning/dns/dns-server-types/"
+    },
+    {
+      "title": "DNS là gì? Nguyên lý hoạt động của DNS (KAI Networks)",
+      "url": "https://kainetworks.vn/dns-la-gi-nguyen-ly-hoat-dong-cua-dns/"
+    },
+    {
+      "title": "RFC 1034 — Domain Names: Concepts and Facilities (P. Mockapetris, 11/1987)",
+      "url": "https://www.rfc-editor.org/rfc/rfc1034.txt"
+    },
+    {
+      "title": "RFC 1035 — Domain Names: Implementation and Specification (P. Mockapetris, 11/1987)",
+      "url": "https://www.rfc-editor.org/rfc/rfc1035.txt"
+    },
+    {
+      "title": "RFC 2308 — Negative Caching of DNS Queries (DNS NCACHE)",
+      "url": "https://www.rfc-editor.org/rfc/rfc2308.txt"
+    },
+    {
+      "title": "Root Servers (root-servers.org)",
+      "url": "https://root-servers.org/"
+    },
+    {
+      "title": ".vn Top-Level Domain — Root Zone Database (IANA)",
+      "url": "https://www.iana.org/domains/root/db/vn.html"
+    },
+    {
+      "title": "Time to Live (TTL) — Cloudflare DNS docs",
+      "url": "https://developers.cloudflare.com/dns/manage-dns-records/reference/ttl/"
+    },
+    {
+      "title": "What is time-to-live (TTL)? (Cloudflare Learning Center)",
+      "url": "https://www.cloudflare.com/learning/cdn/glossary/time-to-live-ttl/"
+    },
+    {
+      "title": "DNS A record (Cloudflare Learning Center)",
+      "url": "https://www.cloudflare.com/learning/dns/dns-records/dns-a-record/"
+    },
+    {
+      "title": "Making Route 53 the DNS service for a domain that's in use (Amazon Route 53 Developer Guide)",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/migrate-dns-domain-in-use.html"
+    },
+    {
+      "title": "ipconfig (Microsoft Learn — Windows Commands)",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig"
+    },
+    {
+      "title": "Flush Cache — Google Public DNS",
+      "url": "https://developers.google.com/speed/public-dns/cache"
+    },
+    {
+      "title": "Purge Cache — Cloudflare 1.1.1.1",
+      "url": "https://one.one.one.one/purge-cache/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn gõ [[type]]tiembanh.vn rồi bấm Enter. [[page]]Trang hiện ra gần như ngay. Nhưng máy tính không tìm đường bằng tên. [[num]]Nó cần một dãy số, gọi là địa chỉ IP. [[ask]]Vậy ai đã đổi cái tên thành dãy số, trong chớp mắt?",
+      "visual": "Hình chính: một thanh địa chỉ trình duyệt khổng lồ vẽ nét tay chạy ngang khung, linh vật Hộp đứng dưới cầm bàn phím. [[type]] Chữ 'tiembanh.vn' được gõ dần vào thanh (V.type, âm gõ phím), góc dưới chú thích nhỏ cố định 'tên miền minh hoạ'. Hộp nhấn phím Enter to (V.sfx click). [[page]] Bên dưới thanh bật 'pop' một trang web tiệm bánh tự vẽ (ổ bánh, mái hiên sọc), Hộp mood vui. [[num]] Máy quay đẩy cận: chữ 'tiembanh.vn' rung nhẹ rồi tách ra, phía sau lộ một dãy số 'IP: 203.0.113.10' màu --acc2 (dải IP dành cho tài liệu), nhãn 'máy chỉ hiểu số'. [[ask]] Giữa chữ và số hiện một chiếc hộp kín có dấu hỏi to; Hộp nghiêng đầu ngạc nhiên.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "chapter": "Vấn đề",
+      "narration": "Còn một chuyện bực mình hơn. Bạn [[move]]vừa chuyển web sang server mới. [[split]]Người này đã thấy trang mới. Người kia vẫn thấy trang cũ, cả tiếng sau mới đổi. [[same]]Cùng một cái tên, sao mỗi người được dẫn tới một nơi? Câu trả lời nằm ở [[trip]]chuyến đi của một câu hỏi.",
+      "visual": "[[move]] Hộp bê một thùng hàng nhãn 'web tiệm bánh' từ ngôi nhà cũ (nhãn 'server cũ', xám) sang ngôi nhà mới (nhãn 'server mới', --acc2), from: 'swing'. [[split]] Khung chia đôi (khung dọc: trên/dưới): bên trái một Hộp nhỏ viền xanh nhìn điện thoại thấy trang mới (dấu check), bên phải một Hộp nhỏ viền cam vẫn thấy trang cũ màu xám (con dấu 'TRANG CŨ' màu --warn, data-lint-ignore); đồng hồ treo tường bên phải quay một vòng nhãn 'một tiếng sau…'. [[same]] Cả hai điện thoại cùng hiện chữ 'tiembanh.vn' nhưng hai mũi tên chỉ về hai ngôi nhà khác nhau; dấu hỏi to giữa khung, V.shake nhẹ. [[trip]] Một phong bì nhãn 'tiembanh.vn ở đâu?' bay vào giữa khung, đóng dấu 'chuyến đi bắt đầu' — báo trước ẩn dụ bưu tá.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Tên miền dành cho người nhớ. [[ip]]Địa chỉ IP dành cho máy tìm đường, giống như số nhà. Hệt [[phone]]danh bạ điện thoại: bạn bấm tên Mẹ, máy gọi đi một dãy số. [[dns]]DNS, tức hệ thống tên miền, là cuốn danh bạ của cả Internet. Có điều, [[huge]]cuốn danh bạ này vô cùng lớn, và thay đổi từng ngày.",
+      "visual": "Hình chính: một chiếc điện thoại to giữa khung. [[ip]] Bên trái chữ 'tiembanh.vn' (nhãn 'cho người nhớ'), bên phải một ngôi nhà có biển số '203.0.113.10' (nhãn 'cho máy tìm đường'), mũi tên --acc nối hai bên. [[phone]] Màn hình điện thoại mở danh bạ: dòng 'Mẹ' được ngón tay chạm, bên cạnh trượt ra dãy số điện thoại (số minh hoạ 09xx…), V.sfx click. [[dns]] Chiếc điện thoại 'biến hình' thành cuốn danh bạ dày nhãn 'DNS · hệ thống tên miền', dòng đầu 'tiembanh.vn → 203.0.113.10' được V.mark quét bút dạ. [[huge]] Cuốn danh bạ phình to, các trang lật nhanh liên tục, những dòng mới bật thêm và dòng cũ bị gạch sửa; Hộp ôm đầu (mood mệt).",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Thuở đầu, [[one]]cả mạng dùng chung đúng một file danh bạ. Một trung tâm giữ file, [[copy]]mọi máy tải bản mới về. Máy càng nhiều, [[jam]]trung tâm càng nghẹt. Ai đổi địa chỉ cũng [[wait]]phải chờ trung tâm sửa hộ. Tới năm 1987, [[rfc]]cách làm mới được chốt thành tiêu chuẩn: chia danh bạ ra, mỗi nơi tự giữ phần của mình.",
+      "visual": "Cảnh đổi nhịp `data-look=\"spot\"` (nền màu đặc), phong cách tờ giấy cũ. [[one]] Một tờ giấy to duy nhất 'drop' xuống giữa khung, tiêu đề 'HOSTS.TXT' (font .code), trên đó vài dòng 'tên → số'. [[copy]] Từ tờ giấy, các bản sao nhỏ bay ra tới hàng chục máy tính vẽ tay xếp vòng quanh (V.stagger). [[jam]] Số máy tăng vọt, các mũi tên dày đặc dồn vào một toà nhà nhỏ nhãn 'trung tâm', toà nhà rung (V.shake), khói bốc. [[wait]] Một Hộp nhỏ cầm tờ 'đổi địa chỉ' đứng xếp hàng dài trước toà nhà, đồng hồ cát chảy. [[rfc]] Tờ giấy duy nhất bị xé thành nhiều mảnh, mỗi mảnh bay về một nơi khác nhau; chú thích nhỏ 'RFC 1034 · 1035 · 11/1987', chữ động 'chia ra · mỗi nơi giữ phần mình' (V.words).",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "chapter": "Cây tên miền",
+      "narration": "Danh bạ Internet là [[tree]]một cái cây khổng lồ, mọc ngược, gốc ở trên. Đọc tên miền [[rtl]]từ phải sang trái là đi từ gốc xuống ngọn. Sau đuôi .vn còn [[dot]]một dấu chấm ẩn: đó là gốc. [[vn]]Đuôi .vn là một cành lớn. [[shop]]tiembanh là cành con mọc trên cành .vn. [[www]]Còn www là chiếc lá.",
+      "visual": "Ẩn dụ chủ đạo lần đầu xuất hiện (dựng trong shared.js, tái dùng cả tập): cây tên miền mọc ngược, nét run tay, màu --acc3 tím — gốc tròn ở đỉnh khung, các cành toả xuống. [[tree]] Cây vẽ dần từ trên xuống (V.draw), các cành phụ 'com', 'org', 'jp' mờ ở hai bên. [[rtl]] Ở chân khung, chữ to 'www.tiembanh.vn.' hiện ra; một mũi tên --acc chạy từ phải sang trái dưới chữ, nhãn 'đọc từ phải sang trái'. [[dot]] Máy quay đẩy cận vào dấu chấm cuối cùng: nó phát sáng và bay lên gắn vào gốc cây, nhãn 'gốc (root)'. [[vn]] Chữ 'vn' bay lên gắn vào cành lớn, nhãn 'đuôi .vn'. [[shop]] Chữ 'tiembanh' gắn vào cành con dưới 'vn'. [[www]] Chữ 'www' thành chiếc lá ở ngọn, V.sfx pop; máy quay lùi ra toàn cây. Khung dọc 9:16: cây chiếm 2/3 trên, dòng chữ tên miền ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Bí quyết là [[know]]mỗi tầng chỉ biết tầng ngay dưới nó. [[root]]Gốc không biết tiembanh ở đâu. Gốc chỉ biết máy chủ nào giữ đuôi .vn. [[vnnic]]Đuôi .vn do Trung tâm Internet Việt Nam quản lý. [[ns]]Họ biết máy chủ nào lo cho tiembanh. Và [[auth]]chỉ máy chủ ấy mới giữ địa chỉ thật.",
+      "visual": "Cùng cây tên miền mọc ngược. [[know]] Mỗi tầng cây (gốc, cành vn, cành tiembanh) gắn một trạm nhỏ hình chòi gác --acc3; từ mỗi trạm chỉ có một mũi tên ngắn chỉ xuống đúng tầng dưới, nhãn 'chỉ biết tầng ngay dưới'. [[root]] Máy quay đẩy cận vào trạm gốc: bên trong một cuốn sổ mỏng chỉ ghi 'vn → máy chủ của .vn', 'com → …'; dòng 'tiembanh?' bị gạch (icon x). [[vnnic]] Lia xuống trạm cành vn: biển treo 'VNNIC · Trung tâm Internet Việt Nam'. [[ns]] Trong sổ của trạm vn có dòng 'tiembanh → máy chủ tên miền ns1…' (tên minh hoạ), V.mark. [[auth]] Lia xuống trạm cuối của tiembanh: một két sắt mở ra, bên trong là tấm thẻ 'tiembanh.vn → 203.0.113.10' màu --acc2, V.sfx ding. Khung dọc 9:16: ba trạm xếp dọc theo thân cây.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "chapter": "Chuyến đi của câu hỏi",
+      "narration": "Giờ theo chân một câu hỏi. Máy bạn [[self]]không tự leo cả cái cây. Nó [[ask]]nhờ một người tra hộ, gọi là resolver. Thường là [[isp]]máy chủ của nhà mạng. Cũng có thể là [[public]]dịch vụ công cộng, như một một một một của Cloudflare, hay tám tám tám tám của Google. Máy bạn hỏi đúng một câu, rồi chờ.",
+      "visual": "Nhân vật mới (dựng trong shared.js, tái dùng): bưu tá 'người tra hộ' — dáng người đơn giản, mũ lưỡi trai, túi đeo chéo màu --acc. [[self]] Hộp đứng dưới chân cây khổng lồ, ngước lên, lắc đầu (mood mệt), nhãn 'tự leo? không'. [[ask]] Hộp đưa phong bì 'tiembanh.vn ở đâu?' cho bưu tá; nhãn trên đầu bưu tá 'người tra hộ · resolver'. [[isp]] Sau lưng bưu tá hiện một bưu cục nhỏ nhãn 'nhà mạng' (from: 'drop'). [[public]] Cạnh đó hai bưu cục khác trượt vào: '1.1.1.1 · Cloudflare' và '8.8.8.8 · Google' (chỉ chữ, không logo). Cuối cảnh: Hộp ngồi xuống ghế chờ, đồng hồ nhỏ đếm, bưu tá chạy về phía gốc cây (V.along).",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Người tra hộ [[root]]tới gốc trước tiên, hỏi: tiembanh.vn ở đâu? Gốc đáp: [[dunno]]tôi không biết. Nhưng đuôi .vn thì [[point]]hãy hỏi mấy máy chủ này. Gốc không trả lời thẳng, mà chỉ đường xuống tầng dưới. [[note]]Người tra hộ ghi chỉ dẫn ấy vào một tờ giấy nhớ, dán lên phong bì.",
+      "visual": "Máy quay đặt ở trạm gốc trên đỉnh cây. [[root]] Bưu tá leo lên tới trạm gốc, giơ phong bì; bong bóng thoại 'tiembanh.vn ở đâu?'. [[dunno]] Người gác trạm gốc (một Hộp nhỏ đội mũ --acc3) nhún vai, bong bóng 'không biết…'. [[point]] Người gác giơ tay chỉ xuống cành 'vn', một mũi tên --acc vẽ dần (V.draw) từ gốc xuống cành vn, nhãn 'hỏi máy chủ của .vn'. [[note]] Một tờ giấy nhớ vàng 'đuôi .vn: hỏi a.dns-servers.vn …' bay vào dán lên phong bì (V.sfx pen), góc giấy có biểu tượng đồng hồ cát nhỏ (báo trước 'hạn dùng'). Khung dọc 9:16: trạm gốc ở trên, bưu tá và phong bì ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Người tra hộ [[vn]]sang máy chủ của đuôi .vn. Lại một lời chỉ đường: [[ref]]tiembanh dùng máy chủ tên miền ở nhà cung cấp này, hãy hỏi họ. [[note]]Thêm một tờ giấy nhớ. Mỗi trạm chỉ xuống tầng ngay dưới, [[down]]cho tới khi gặp người thật sự giữ câu trả lời.",
+      "visual": "Máy quay lia xuống theo bưu tá tới trạm cành vn (biển 'VNNIC'). [[vn]] Bưu tá trượt dọc cành từ gốc xuống trạm vn (V.along trên đường cành). [[ref]] Người gác trạm vn mở sổ, chỉ xuống cành con 'tiembanh'; mũi tên --acc vẽ dần, nhãn 'hỏi ns1.nhacungcap… (minh hoạ)'. [[note]] Tờ giấy nhớ vàng thứ hai dán chồng lên phong bì, lệch góc so với tờ thứ nhất (data-lint-ignore). [[down]] Máy quay lùi ra toàn cây: đường đi của bưu tá hiện thành một nét --acc gấp khúc từ gốc → vn → tiembanh, trạm cuối nhấp nháy sáng, nhãn 'người giữ câu trả lời'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Trạm cuối là [[auth]]máy chủ có thẩm quyền của tiembanh, nơi chủ web khai báo địa chỉ. Nó đáp thẳng: [[ip]]tiembanh.vn ở địa chỉ này. Kèm theo là [[ttl]]một con số: câu trả lời được nhớ trong bao nhiêu giây. Người tra hộ [[back]]mang địa chỉ về cho máy bạn. Lúc này trình duyệt mới bắt đầu kết nối.",
+      "visual": "Cận cảnh trạm cuối ở cành tiembanh. [[auth]] Biển trạm 'máy chủ có thẩm quyền' (nhãn nhỏ 'authoritative'), trong két sắt là tấm thẻ địa chỉ; cạnh trạm có một chủ web nhỏ cầm bút vừa ghi xong thẻ. [[ip]] Người gác trao tấm thẻ 'tiembanh.vn → 203.0.113.10' màu --acc2 cho bưu tá, V.sfx ding. [[ttl]] Trên thẻ có một tờ giấy nhớ vàng 'nhớ trong: 3600 giây' với đồng hồ cát, V.mark quét con số. [[back]] Bưu tá chạy ngược đường cũ về chỗ Hộp (V.along), trao thẻ; Hộp bật nắp 'aha'. Cuối cảnh: từ Hộp một tia --acc2 bắn tới ngôi nhà '203.0.113.10', trang tiệm bánh hiện ra.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Cả chuyến đi gọn lại thế này: [[q1]]máy bạn hỏi người tra hộ. [[q2]]Người tra hộ hỏi gốc, gốc chỉ sang đuôi .vn. [[q3]]Đuôi .vn chỉ sang máy chủ của tên miền. [[q4]]Câu trả lời quay về theo đường cũ. Khi chưa có gì được nhớ sẵn, Cloudflare đếm [[eight]]tám bước như thế cho một lần tra.",
+      "visual": "Lùi máy ra toàn cảnh: cây mọc ngược bên phải, Hộp và bưu cục nhà mạng bên trái. Một sơ đồ 'vòng chạy' --acc chồng lên. [[q1]] Mũi tên 1 từ Hộp tới bưu tá (đánh số trong vòng tròn nhỏ). [[q2]] Mũi tên 2 bưu tá → gốc và 3 gốc → bưu tá (giấy nhớ nhỏ). [[q3]] Mũi tên 4–5 bưu tá ↔ trạm vn, rồi 6–7 bưu tá ↔ trạm tiembanh. [[q4]] Mũi tên 8 màu --acc2 bưu tá → Hộp mang thẻ địa chỉ. [[eight]] Bộ đếm to V.count 1→8 ở góc, nhãn 'tám bước khi chưa nhớ gì · theo Cloudflare'. Khung dọc: cây ở trên, Hộp và bưu tá ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Nghe thì mong manh: [[fall]]gốc mà sập, cả Internet mất danh bạ? Thực ra gốc có [[names]]mười ba cái tên, do mười hai tổ chức độc lập vận hành. Mỗi tên lại có [[copies]]rất nhiều bản sao. Trang chính thức của hệ thống gốc ghi hơn hai nghìn bản đang chạy khắp thế giới. [[vn]]Có cả bản đặt ở Hà Nội và Thành phố Hồ Chí Minh.",
+      "visual": "Cận vào gốc cây. [[fall]] Gốc cây nứt một vết, cả cây rung (V.shake), Hộp hoảng hốt (mood ngạc nhiên). [[names]] Vết nứt biến mất: gốc tách thành 13 chiếc nhãn tròn xếp vòng cung 'A … M' (V.stagger), chú thích '13 tên · 12 tổ chức'. [[copies]] Máy quay lùi ra một bản đồ thế giới vẽ nét tay; các chấm --acc3 nhỏ 'drop' dày đặc khắp các châu lục, bộ đếm V.count lên '2.000+ bản', chú thích nhỏ 'root-servers.org · 11/2026'. [[vn]] Máy quay đẩy cận vào Việt Nam: hai chấm sáng ở Hà Nội và TP.HCM nhấp nháy, Hộp vẫy tay.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "chapter": "Giấy nhớ có hạn dùng",
+      "narration": "Lần nào cũng chạy đủ các chặng thì chậm lắm. [[cache]]Nên ai cũng ghi nhớ câu trả lời. Đó là bộ nhớ đệm, hay cache. [[browser]]Trình duyệt nhớ. [[os]]Hệ điều hành nhớ. [[resolver]]Người tra hộ cũng nhớ. Lần sau hỏi lại, [[short]]chỗ nào gần nhất đã có thì đáp luôn, khỏi đi tiếp.",
+      "visual": "Hình chính: ba 'bảng ghim giấy nhớ' xếp từ gần tới xa trên một con đường từ Hộp tới cây (khung dọc: xếp từ dưới lên). [[cache]] Chữ động 'bộ nhớ đệm = cache' bật từng từ (V.words) trên một tờ giấy nhớ to. [[browser]] Bảng 1 sát Hộp, nhãn 'trình duyệt', có tờ 'tiembanh.vn → 203.0.113.10'. [[os]] Bảng 2, nhãn 'hệ điều hành'. [[resolver]] Bảng 3 trong bưu cục, nhãn 'người tra hộ'. [[short]] Một phong bì mới từ Hộp chạy ra, chạm bảng 1 thấy giấy nhớ khớp, quay về ngay (V.sfx ding); đoạn đường tới cây mờ hẳn đi, nhãn 'có rồi thì khỏi đi tiếp'.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Người tra hộ còn [[shared]]nhớ hộ cả khu phố. Người trước vừa hỏi tiembanh, người sau hỏi là có ngay. Nó nhớ cả [[mid]]những lời chỉ đường giữa chừng. Đã biết máy chủ của đuôi .vn, lần sau [[skip]]nó bỏ qua gốc, hỏi thẳng máy chủ .vn. Nhờ vậy, [[rare]]gốc hiếm khi phải tiếp ai.",
+      "visual": "Bưu cục nhà mạng ở giữa khung, quanh là một khu phố nhỏ nhiều mái nhà. [[shared]] Hộp nhỏ A gửi phong bì, bưu tá đi xa rồi về, dán giấy nhớ lên bảng chung; ngay sau đó Hộp nhỏ B, C hỏi cùng câu và nhận thẻ ngay từ bảng (V.stagger, chip 'có ngay' --acc2). [[mid]] Trên bảng chung còn có các tờ giấy nhớ chỉ đường 'đuôi .vn: hỏi a.dns-servers.vn…' từ cảnh 08. [[skip]] Phong bì mới 'banhmi…vn?' (minh hoạ): bưu tá đi thẳng tới trạm vn, đường lên gốc bị gạch nét đứt, nhãn 'bỏ qua gốc'. [[rare]] Máy quay lia lên trạm gốc: người gác ngồi uống trà, chuông cửa im (mood vui), nhãn 'hiếm khi phải tiếp'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Nhưng nhớ bao lâu? Mỗi tờ giấy nhớ [[label]]có ghi hạn dùng, gọi là TTL, nghĩa là thời gian sống. [[sec]]Hạn tính bằng giây, do chủ tên miền đặt. Ví dụ [[hour]]ba nghìn sáu trăm giây, tức một tiếng. [[tick]]Hạn đếm ngược từng giây. [[zero]]Về không thì giấy bị bỏ, lần sau phải đi hỏi lại.",
+      "visual": "Cận cảnh một tờ giấy nhớ vàng khổng lồ choán giữa khung. [[label]] Trên giấy hiện dòng 'tiembanh.vn → 203.0.113.10', góc giấy dán nhãn 'TTL · thời gian sống'. [[sec]] Chủ web nhỏ cầm bút viết ô 'TTL: ____ giây' (V.type). [[hour]] Ô điền '3600', chú thích dịch nghĩa '= 1 tiếng', V.mark. [[tick]] Một đồng hồ cát to cạnh giấy bắt đầu chảy, con số đếm ngược 3600 → 3599 → … tua nhanh (V.count), giấy ngả dần màu. [[zero]] Số về 0, tờ giấy bong ra, rơi xuống thùng rác (from: 'drop' ngược, V.sfx swish); bưu tá đội mũ đứng dậy chuẩn bị đi hỏi lại.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Hạn dùng là một đánh đổi. [[long]]Hạn dài thì hay trúng bộ nhớ, tra nhanh, máy chủ đỡ việc. Nhưng [[stuck]]sửa bản ghi xong, nơi nào đã nhớ vẫn giữ bản cũ tới hết hạn. [[short]]Hạn ngắn thì thay đổi có hiệu lực nhanh. Đổi lại, người tra hộ phải đi hỏi thường xuyên hơn.",
+      "visual": "Hình chính: một cái cân đĩa lớn vẽ tay. [[long]] Đĩa trái đặt đồng hồ cát to 'hạn dài', bên cạnh ba chip --acc2 'tra nhanh', 'trúng bộ nhớ', 'máy chủ đỡ việc' (V.stagger). [[stuck]] Dưới đĩa trái hiện tờ giấy nhớ 'địa chỉ cũ' bị dán chặt bằng băng keo, chip --warn 'kẹt bản cũ tới hết hạn'. [[short]] Đĩa phải đặt đồng hồ cát nhỏ 'hạn ngắn', chip --acc2 'đổi có hiệu lực nhanh'. Cuối cảnh: bưu tá chạy đi chạy về liên tục bên đĩa phải (vòng lặp V.along tất định), chip 'hỏi lại nhiều hơn'; cân lắc qua lại rồi đứng giữa.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "chapter": "Vì sao đổi server phải chờ",
+      "narration": "Bạn chuyển web sang server mới, và [[edit]]sửa bản ghi: địa chỉ cũ thành địa chỉ mới. Máy chủ tên miền đổi ngay. Nhưng giả sử [[cached]]người tra hộ của nhà mạng A vừa nhớ địa chỉ cũ, hạn còn năm mươi phút. [[old]]Ai dùng nhà mạng A vẫn bị dẫn tới server cũ. [[new]]Nhà mạng B chưa nhớ gì, đi hỏi lại, thấy ngay trang mới.",
+      "visual": "Bố cục: trạm cuối (máy chủ tên miền) ở trên giữa; dưới là hai bưu cục 'nhà mạng A' (trái) và 'nhà mạng B' (phải); hai ngôi nhà 'server cũ' (xám) và 'server mới' (--acc2) ở đáy. [[edit]] Ở trạm cuối, tấm thẻ '203.0.113.10' bị gạch, viết lại thành '198.51.100.20' (địa chỉ minh hoạ), V.sfx pen, chip 'đổi ngay'. [[cached]] Bảng ghim của bưu cục A còn tờ giấy nhớ địa chỉ cũ với đồng hồ cát 'còn 50 phút' (chú thích nhỏ 'giả sử'). [[old]] Hộp nhỏ viền cam ở nhà mạng A nhận thẻ cũ từ bảng, mũi tên --warn dẫn tới server cũ. [[new]] Bưu tá nhà mạng B chạy lên trạm cuối, mang về thẻ mới, mũi tên --acc2 dẫn tới server mới; Hộp nhỏ viền xanh vui. Khung dọc 9:16: trạm cuối trên, hai bưu cục giữa, hai server dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Người ta hay nói: [[spread]]DNS đang lan truyền. Nghe như bản ghi mới đang bò dần khắp thế giới. Thực ra [[still]]bản ghi mới nằm yên ở máy chủ của bạn. Không ai đẩy nó đi đâu cả. [[expire]]Mỗi người tra hộ chỉ hỏi lại khi giấy nhớ cũ của nó hết hạn. Nên chờ bao lâu [[depends]]phụ thuộc phần lớn vào hạn dùng cũ.",
+      "visual": "Cảnh đổi nhịp `data-look=\"spot\"`. [[spread]] Chữ động to 'DNS đang lan truyền…' bật từng từ (V.words); phía sau một bản đồ thế giới với vệt màu loang dần như mực (hình ảnh 'tin đồn'). [[still]] Con dấu to 'KHÔNG ĐÚNG' đóng lên vệt loang (data-lint-ignore, V.shake); vệt loang biến mất, chỉ còn một máy chủ nhỏ đứng yên giữa khung với tấm thẻ địa chỉ mới, nhãn 'nằm yên ở đây'. [[expire]] Quanh máy chủ, nhiều bưu cục với giấy nhớ có đồng hồ cát khác nhau (hết hạn lúc khác nhau); từng tờ hết hạn thì bưu tá của bưu cục đó mới chạy tới lấy thẻ mới (V.stagger theo thời gian). [[depends]] Chữ to dưới đáy 'chờ ≈ hạn dùng cũ', đồng hồ cát lớn bên cạnh.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "narration": "Đổi hẳn nhà cung cấp DNS thì còn có thể lâu hơn. Lúc đó [[parent]]bạn sửa lời chỉ đường ở cành .vn, tức danh sách máy chủ tên miền của bạn. Loại thông tin này [[long]]thường được nhớ lâu hơn nhiều. Tài liệu của Amazon ghi mức điển hình là [[two]]hai ngày. Nên đổi nhà cung cấp có khi phải chờ cả ngày.",
+      "visual": "Quay lại cây mọc ngược, máy quay đặt ở trạm cành vn. [[parent]] Trong sổ của trạm vn, dòng 'tiembanh → ns1.nhacungcapcu…' bị gạch, viết lại 'ns1.nhacungcapmoi…' (tên minh hoạ); cành con 'tiembanh' được 'ghép' sang một trạm mới màu --acc2. [[long]] Trên bảng ghim của bưu cục nhà mạng, tờ giấy nhớ chỉ đường 'tiembanh: hỏi ns1.nhacungcapcu' có đồng hồ cát to gấp nhiều lần các tờ khác. [[two]] Tờ lịch cạnh đó lật 2 trang, nhãn 'điển hình: 172.800 giây ≈ 2 ngày · theo tài liệu Amazon Route 53'; Hộp ngồi chống cằm chờ (mood mệt).",
+      "author_insight": false
+    },
+    {
+      "id": "20",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Mẹo phổ biến khi chuyển server: [[lower]]hạ hạn dùng xuống trước. Ví dụ, từ một tiếng xuống năm phút. [[wait]]Rồi chờ cho hết hạn cũ, ít nhất một tiếng. Lúc đó mới [[switch]]đổi địa chỉ. Nơi nào còn nhớ bản cũ cũng chỉ nhớ thêm tối đa năm phút. [[raise]]Chạy ổn rồi thì nâng hạn lên lại.",
+      "visual": "Hình chính: một dòng thời gian lớn chạy ngang khung (khung dọc: chạy dọc) với ba mốc. [[lower]] Mốc 1 'hôm trước': tay chủ web xoay núm vặn trên tờ giấy nhớ từ '3600 giây' xuống '300 giây', đồng hồ cát to biến thành đồng hồ cát nhỏ. [[wait]] Giữa mốc 1 và 2, đồng hồ cát cũ (1 tiếng) chảy hết, nhãn 'chờ hết hạn cũ'. [[switch]] Mốc 2 'ngày chuyển': thẻ địa chỉ đổi từ server cũ sang server mới; các bưu cục quanh đó chỉ còn đồng hồ cát nhỏ '≤ 5 phút', chip --acc2 'cập nhật nhanh'. [[raise]] Mốc 3 'chạy ổn': núm vặn quay ngược về '3600', dấu check. Hộp gật gù.",
+      "author_insight": true
+    },
+    {
+      "id": "21",
+      "narration": "Và đừng vội tắt server cũ. [[both]]Cứ để hai server chạy song song cho qua hết thời gian chờ. Ai còn được dẫn về chỗ cũ vẫn mở được web, [[noerr]]không ai gặp trang lỗi.",
+      "visual": "Hai ngôi nhà 'server cũ' và 'server mới' cạnh nhau, cả hai đều sáng đèn. [[both]] Một công tắc 'TẮT server cũ' bị tay Hộp chạm vào rồi rụt lại; giữa hai nhà hiện đồng hồ cát 'thời gian chờ' đang chảy; khách (các Hộp nhỏ) đi vào cả hai nhà, ai cũng nhận được ổ bánh. [[noerr]] Một tấm biển 'Lỗi — không tìm thấy trang' bị gạch chéo (icon x), chip --acc2 'không ai gặp lỗi'. Cuối cảnh đồng hồ cát chảy hết, nhà cũ mới tắt đèn.",
+      "author_insight": true
+    },
+    {
+      "id": "22",
+      "narration": "Một cái bẫy khác: [[early]]mở thử tên miền mới khi chưa tạo bản ghi. Người tra hộ nhận câu trả lời: không có tên này. Và [[neg]]nó nhớ luôn cả câu không có ấy, cũng kèm hạn dùng. Bạn tạo bản ghi xong, [[stubborn]]nó vẫn khăng khăng là không có. Nên tạo bản ghi trước, mở thử sau.",
+      "visual": "[[early]] Hộp hí hửng gõ 'shop.tiembanh.vn' (minh hoạ) khi két sắt ở trạm cuối còn trống; bưu tá chạy đi rồi mang về một tờ giấy nhớ màu --warn 'KHÔNG CÓ TÊN NÀY'. [[neg]] Tờ giấy --warn được ghim lên bảng của bưu cục, có đồng hồ cát riêng (nhãn nhỏ 'nhớ cả câu trả lời không có'). [[stubborn]] Chủ web đặt tấm thẻ mới vào két sắt ở trạm cuối (dấu check), nhưng khi Hộp hỏi lại, bưu tá chỉ vào tờ --warn trên bảng và lắc đầu; Hộp ôm đầu, V.shake nhẹ. Cuối cảnh chữ dưới đáy: 'tạo bản ghi trước → mở thử sau'.",
+      "author_insight": true
+    },
+    {
+      "id": "23",
+      "narration": "Kiểm tra thế nào? [[look]]Lệnh nslookup trên Windows, hay dig trên Linux và macOS, cho biết tên đang trỏ về đâu. [[compare]]Hỏi thử vài người tra hộ khác nhau để so. [[flush]]Máy mình còn nhớ bản cũ thì xoá bằng lệnh ipconfig. Google và Cloudflare có [[purge]]trang xoá bộ nhớ dịch vụ của họ. Còn nhà mạng khác thì [[others]]chỉ có chờ.",
+      "visual": "Hình chính: một cửa sổ dòng lệnh vẽ tay to (nền theo biến --surface, chữ .code). [[look]] Gõ dần 'nslookup tiembanh.vn' (V.type), kết quả hiện 'Address: 198.51.100.20'; nhãn nhỏ bên cạnh 'Linux/macOS: dig' (dig còn hiện số giây hạn dùng còn lại). [[compare]] Ba dòng lệnh xếp chồng hỏi ba người tra hộ '… 1.1.1.1', '… 8.8.8.8', '… nhà mạng' — hai dòng ra địa chỉ mới (--acc2), một dòng ra địa chỉ cũ (--warn). [[flush]] Gõ 'ipconfig /flushdns', bảng ghim giấy nhớ cạnh Hộp được quét sạch bằng chổi (from: 'swing'). [[purge]] Hai thẻ trình duyệt tự vẽ 'Google Public DNS · Flush Cache' và '1.1.1.1 · Purge Cache' (chỉ chữ, không logo), Hộp bấm nút. [[others]] Máy quay lia sang bưu cục của một nhà mạng khác có ổ khoá, đồng hồ cát vẫn chảy; Hộp nhún vai.",
+      "author_insight": true
+    },
+    {
+      "id": "24",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại. [[r1]]Tên miền đọc từ phải sang trái, mỗi tầng chỉ biết tầng ngay dưới. [[r2]]Người tra hộ đi từ gốc, qua đuôi .vn, tới máy chủ của tên miền. [[r3]]Mỗi câu trả lời kèm hạn dùng: nhờ đó lần sau tra nhanh, cũng vì đó sửa xong phải chờ. [[q]]Bạn từng trỏ tên miền rồi ngồi chờ mãi không thấy web mới chưa? Bạn kiểm tra bằng cách nào? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Lùi máy ra toàn cảnh ẩn dụ: cây mọc ngược, bưu tá, Hộp, bưu cục với bảng giấy nhớ. [[r1]] Dòng 'www.tiembanh.vn.' với mũi tên phải → trái sáng lên, nhãn 1 'đọc từ phải sang trái'. [[r2]] Đường gấp khúc --acc gốc → vn → tiembanh sáng lên, bưu tá chạy dọc theo, nhãn 2 'gốc → .vn → máy chủ tên miền'. [[r3]] Bảng giấy nhớ với đồng hồ cát sáng lên, nhãn 3 'hạn dùng: nhanh lần sau · chờ khi sửa'. [[q]] Mọi thứ dồn lên trên, bên dưới hiện ô bình luận 'Bạn kiểm tra DNS bằng cách nào?' với con trỏ nhấp nháy (tất định theo t). Hộp vẫy tay.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Tên miền phải đọc từ phải sang trái — vì sao?",
+      "hook": "Đọc tên miền *từ phải sang trái*",
+      "hook_kicker": "DNS: cây danh bạ của Internet",
+      "hook_narration": "Tên miền thật ra phải đọc từ phải sang trái.",
+      "scenes": [
+        "05",
+        "06"
+      ],
+      "description": "Danh bạ Internet là một cái cây mọc ngược: dấu chấm ẩn cuối tên là gốc, .vn là cành lớn, tên miền là cành con. Mỗi tầng chỉ biết tầng ngay dưới — gốc không biết web của bạn ở đâu, chỉ biết ai giữ đuôi .vn."
+    },
+    {
+      "id": "b",
+      "title": "Đổi server rồi, sao người ta vẫn thấy web cũ?",
+      "hook": "Đổi server rồi, sao *vẫn thấy web cũ*?",
+      "hook_kicker": "DNS không hề 'lan truyền'",
+      "hook_narration": "Đổi server rồi, sao vẫn có người thấy web cũ?",
+      "scenes": [
+        "17",
+        "18"
+      ],
+      "description": "Sửa bản ghi DNS thì máy chủ tên miền đổi ngay, nhưng người tra hộ (resolver) của từng nhà mạng vẫn giữ bản cũ tới khi hết hạn TTL. 'DNS lan truyền' thực chất là chờ các bản nhớ cũ hết hạn."
+    }
+  ]
+}

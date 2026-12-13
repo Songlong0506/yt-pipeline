@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .col { position: absolute; transform: translate(-50%, -50%); width: 52vmin; display: flex; flex-direction: column; align-items: center; gap: 2vmin; padding: 3vmin 2.6vmin; }
+  .col .ch { font-family: var(--head); font-size: 4.6vmin; font-weight: 800; }
+  .col .ci { font-size: 11vmin; line-height: 1; }
+  #authn .ci { color: var(--acc3); } #authz .ci { color: var(--ok); }
+  .col .cq { font-size: 3.8vmin; font-weight: 700; }
+  #oidc { position: absolute; transform: translate(-50%, -50%); font-family: var(--head); font-size: 4vmin; font-weight: 800;
+          padding: 1.4vmin 3.4vmin; white-space: nowrap; }
+  #idtok { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 1.4vmin;
+           font-size: 3.2vmin; font-weight: 700; padding: 1.2vmin 2.2vmin; white-space: nowrap; }
+  #idtok .icon { color: var(--acc3); }
+  #oauthTag { position: absolute; transform: translate(-50%, -50%); font-size: 3.2vmin; font-weight: 800; color: var(--acc); white-space: nowrap; }
+  @media (orientation: portrait) { .col { width: 60vmin; } }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="card col" id="authn"><div class="ch">Xác thực</div><i class="ci" data-icon="user"></i><div class="cq">“Bạn là ai?”</div></div>
+  <div class="card col" id="authz"><div class="ch">Uỷ quyền</div><i class="ci" data-icon="check"></i><div class="cq">“Được làm gì?”</div></div>
+  <div class="card glow-acc" id="oidc">OpenID Connect</div>
+  <div class="card" id="idtok"><i data-icon="user"></i>ID token = căn cước</div>
+  <div id="oauthTag">OAuth gốc lo phần này</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = M.art();
+const L = P
+  ? { authn: [45, 52], authz: [45, 108], oidc: [45, 20], idtok: [45, 70], oauth: [45, 128] }
+  : { authn: [56, 52], authz: [104, 52], oidc: [80, 16], idtok: [56, 68], oauth: [104, 78] };
+M.place('#authn', ...L.authn);
+M.place('#authz', ...L.authz);
+M.place('#oidc', ...L.oidc);
+M.place('#idtok', ...L.idtok);
+M.place('#oauthTag', ...L.oauth);
+
+V.scene((t) => {
+  const authn = V.cue('authn', 2.39), authz = V.cue('authz', 4.24), oidc = V.cue('oidc', 7.95);
+
+  // [[authn]] cột Xác thực
+  V.show('#authn', authn, { from: 'up' });
+  // [[authz]] cột Uỷ quyền + OAuth gốc
+  V.show('#authz', authz, { from: 'up' });
+  V.show('#oauthTag', authz + 0.6, { from: 'fade' });
+  const mk = V.pulse(authz + 0.8, 0.9);
+  V.$('#authz').style.boxShadow = mk > 0.05 ? `0 0 ${(2 + 4 * mk).toFixed(2)}vmin color-mix(in srgb, var(--acc) 70%, transparent), var(--shadow)` : '';
+
+  // [[oidc]] lớp OpenID Connect phủ lên, thả ID token xuống cột trái
+  V.show('#oidc', oidc, { from: 'drop' });
+  const dropP = V.ease.inOut(V.p(oidc + 0.6, oidc + 1.5));
+  const sy = L.oidc[1] + 6, ey = L.idtok[1];
+  const iy = V.lerp(sy, ey, dropP) - Math.sin(dropP * Math.PI) * 4;
+  M.place('#idtok', L.idtok[0], iy);
+  V.show('#idtok', oidc + 0.6, { from: 'fade' });
+  if (dropP > 0.02 && dropP < 0.98) V.sfx('swish', oidc + 0.6, 0.35);
+  if (V.p(oidc + 1.4, oidc + 1.5) > 0) V.sfx('ding', oidc + 1.45, 0.5);
+  // cột trái sáng lên = thành "đăng nhập"
+  const lit = V.pulse(oidc + 1.6, 1.0);
+  V.$('#authn').style.boxShadow = lit > 0.05 ? `0 0 ${(2 + 5 * lit).toFixed(2)}vmin color-mix(in srgb, var(--acc3) 70%, transparent), var(--shadow)` : '';
+
+  V.camera([
+    { at: 0, zoom: 1.06 },
+    { at: authn, on: '#authn', zoom: 1.14, dur: 0.8 },
+    { at: authz, on: '#authz', zoom: 1.14, dur: 0.8 },
+    { at: oidc, zoom: 1.0, dur: 0.9 },
+    { at: oidc + 1.6, on: '#authn', zoom: 1.12, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

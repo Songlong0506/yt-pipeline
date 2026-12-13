@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 3vmin; width: 100%; }
+  #word { padding: 2vmin 3.6vmin; font-size: 5.4vmin; font-weight: 800; color: var(--acc); }
+  #arrow { font-size: 4.6vmin; color: var(--dim); }
+  #veclong { max-width: 118vmin; text-align: center; font-size: 4vmin; line-height: 1.7; padding: 2.6vmin 3.4vmin; white-space: normal; word-break: break-word; }
+  #dimlabel { font-size: 3.6vmin; font-weight: 700; color: var(--acc3); }
+  #reduce { position: absolute; inset: var(--safe-t) var(--safe-x) var(--safe-b); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vmin; }
+  .reduce-row { display: flex; align-items: center; gap: 3vmin; }
+  #vecshort { font-size: 5vmin; padding: 2vmin 3vmin; }
+  #miniarrow { font-size: 4.6vmin; color: var(--dim); }
+  svg#mini { width: 34vmin; height: 34vmin; overflow: visible; }
+  .axis { stroke: var(--line); stroke-width: 1.2; }
+  #rglabel { font-size: 3.2vmin; font-weight: 600; color: var(--dim); }
+  @media (orientation: portrait) {
+    #word { font-size: 7vmin; }
+    #veclong { max-width: 84vw; font-size: 4.6vmin; }
+    #dimlabel { font-size: 4.4vmin; }
+    .reduce-row { flex-direction: column; gap: 2vmin; }
+    #vecshort { font-size: 6vmin; }
+    svg#mini { width: 52vmin; height: 52vmin; }
+    #rglabel { font-size: 4.2vmin; text-align: center; max-width: 80vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap" id="main">
+      <div class="card" id="word">xe hơi</div>
+      <div id="arrow"></div>
+      <div class="card code" id="veclong"></div>
+      <div id="dimlabel"></div>
+    </div>
+  </div>
+  <div id="reduce">
+    <div class="reduce-row">
+      <div class="card code" id="vecshort"></div>
+      <div id="miniarrow"></div>
+      <svg id="mini" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+        <line class="axis" x1="8" y1="92" x2="96" y2="92"></line>
+        <line class="axis" x1="12" y1="6" x2="12" y2="96"></line>
+      </svg>
+    </div>
+    <div id="rglabel">rút gọn còn 2 số để chấm lên giấy phẳng</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.$('#arrow').innerHTML = V.icon('arrow');
+V.$('#miniarrow').innerHTML = V.icon('arrow');
+const LONG = '[<span class="n">0.82</span>, <span class="n">-0.15</span>, <span class="n">0.44</span>, <span class="n">0.07</span>, <span class="n">-0.63</span>, <span class="n">0.29</span>, <span class="n">0.51</span>, <span class="n">-0.08</span>, <span class="n">0.37</span>, <span class="c">…</span>]';
+const SHORT = '[<span class="n">0.82</span>, <span class="n">0.31</span>]';
+const dot = mkSVG('circle', { cx: 68, cy: 40, r: 4, fill: 'var(--acc)', stroke: 'var(--bg)', 'stroke-width': 1.2 });
+V.$('#mini').appendChild(dot);
+
+V.scene((t) => {
+  const embed = V.cue('embed', 1.45), day = V.cue('day', 3.31),
+        nhieu = V.cue('nhieuchieu', 5.88), rutgon = V.cue('rutgon', 10.45);
+  // giai đoạn 1: chữ → dãy số dài → nhiều chiều
+  V.show('#word', embed, rutgon - 0.2, { from: 'up' });
+  V.show('#arrow', day - 0.2, rutgon - 0.2, { from: 'fade' });
+  V.show('#veclong', day, rutgon - 0.2, { from: 'up', dist: 2 });
+  V.typeHTML('#veclong', LONG, day + 0.2, 26);
+  const dl = V.$('#dimlabel');
+  dl.textContent = '768 chiều · 1536 chiều — không vẽ nổi';
+  V.show('#dimlabel', nhieu, rutgon - 0.2, { from: 'fade' });
+  // giai đoạn 2 (lớp phủ căn giữa): rút gọn còn 2 số + chấm trên lưới
+  V.show('#reduce .reduce-row', rutgon, { from: 'up' });
+  V.typeHTML('#vecshort', SHORT, rutgon + 0.2, 16);
+  V.show(dot, rutgon + 1.0, { from: 'pop' });
+  V.show('#rglabel', rutgon + 1.3, { from: 'fade' });
+});
+</script>
+</body>
+</html>

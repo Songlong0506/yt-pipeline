@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #scene2 { position: relative; width: 120vmin; height: 72vmin; }
+  #conn { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #ring { position: absolute; left: 31.7%; top: 50%; translate: -50% -50%;
+          width: 44vmin; height: 44vmin; border-radius: 50%;
+          border: .5vmin dashed var(--dim); }
+  #core { position: absolute; left: 31.7%; top: 50%; translate: -50% -50%;
+          width: 20vmin; height: 20vmin; border-radius: 50%; display: grid; place-items: center;
+          background: color-mix(in srgb, var(--acc3) 24%, var(--surface2)); color: var(--acc3);
+          border: .4vmin solid color-mix(in srgb, var(--acc3) 70%, transparent); }
+  #core .icon { font-size: 9vmin; }
+  #core .lbl { position: absolute; bottom: -4.6vmin; font-size: 3vmin; font-weight: 800; color: var(--acc3); }
+  #ringlbl { position: absolute; left: 31.7%; top: 50%; translate: -50% -27vmin;
+             font-size: 2.9vmin; font-weight: 700; color: var(--dim); background: var(--bg);
+             padding: 0 1.4vmin; }
+  .tool { position: absolute; translate: -50% -50%; width: 13vmin; height: 13vmin;
+          border-radius: 2.6vmin; display: grid; place-items: center; background: var(--surface);
+          border: .3vmin solid var(--line); color: var(--dim); font-size: 6vmin; }
+  .tool .x { position: absolute; right: -2vmin; top: -2vmin; width: 5.4vmin; height: 5.4vmin;
+             border-radius: 50%; background: var(--warn); color: #fff; display: grid; place-items: center;
+             font-size: 3.2vmin; }
+  .tool .cap { position: absolute; bottom: -4.4vmin; font-size: 2.5vmin; font-weight: 600; color: var(--dim);
+               white-space: nowrap; }
+  #d1 { left: 76.7%; top: 22%; } #d2 { left: 76.7%; top: 50%; } #d3 { left: 76.7%; top: 78%; }
+  @media (orientation: portrait) {
+    #scene2 { width: 90vw; height: 80vh; }
+    #ring, #core, #ringlbl { left: 50%; top: 32%; }
+    #ring { width: 50vw; height: 50vw; } #core { width: 26vw; height: 26vw; }
+    #ringlbl { translate: -50% -30vw; }
+    .tool { width: 18vw; height: 18vw; font-size: 9vw; }
+    #d1 { left: 24%; top: 74%; } #d2 { left: 50%; top: 82%; } #d3 { left: 76%; top: 74%; }
+    #conn { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="scene2">
+      <svg id="conn" viewBox="0 0 120 72" preserveAspectRatio="none" fill="none">
+        <line id="wire" x1="40" y1="36" x2="92" y2="36" stroke="var(--acc)" stroke-width="0.6" stroke-linecap="round"/>
+      </svg>
+      <div id="ring"></div>
+      <div id="ringlbl">chỉ biết dữ liệu đã học</div>
+      <div id="core"><i data-icon="cpu"></i><span class="lbl">AI</span></div>
+      <div class="tool" id="d1"><i data-icon="doc"></i><span class="x"><i data-icon="x"></i></span><span class="cap">tệp của bạn</span></div>
+      <div class="tool" id="d2"><i data-icon="db"></i><span class="x"><i data-icon="x"></i></span><span class="cap">dữ liệu công ty</span></div>
+      <div class="tool" id="d3"><i data-icon="chat"></i><span class="x"><i data-icon="x"></i></span><span class="cap">gửi email</span></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const closed = V.cue('closed', 3.05), nolive = V.cue('nolive', 5.22), need = V.cue('need', 10.80);
+  V.show('#core', 0.2, { from: 'pop' });
+  V.show('#ring', closed, { from: 'scale', dur: 0.6 });
+  V.show('#ringlbl', closed + 0.3, { from: 'fade' });
+  // ba công cụ bên ngoài, đều có dấu x "chưa với tới"
+  V.show('#d1', nolive, { from: 'pop', dur: 0.4 });
+  V.show('#d2', nolive + 0.9, { from: 'pop', dur: 0.4 });
+  V.show('#d3', nolive + 1.8, { from: 'pop', dur: 0.4 });
+  // phải tự nối: vẽ một dây từ AI ra một công cụ
+  V.draw('#wire', need, 0.9);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .twin { display: flex; align-items: stretch; gap: 0; position: relative; }
+  .big { width: 56vmin; min-height: 44vmin; padding: 5vmin 4vmin; display: flex; flex-direction: column;
+         align-items: center; text-align: center; gap: 3vmin; }
+  .big .ic { font-size: 11vmin; }
+  .left .ic { color: var(--acc2); }
+  .right .ic { color: var(--acc3); }
+  .big .nm { font-size: 5.6vmin; font-weight: 800; letter-spacing: -.01em; }
+  .big .ds { font-size: 3.6vmin; font-weight: 600; color: var(--dim); line-height: 1.4; text-wrap: balance; }
+  .left { border-color: color-mix(in srgb, var(--acc2) 30%, var(--line)); }
+  .right { border-color: color-mix(in srgb, var(--acc3) 30%, var(--line)); }
+  .left.on { border-color: color-mix(in srgb, var(--acc2) 80%, transparent); box-shadow: 0 0 6vmin color-mix(in srgb, var(--acc2) 18%, transparent); }
+  .right.on { border-color: color-mix(in srgb, var(--acc3) 80%, transparent); box-shadow: 0 0 6vmin color-mix(in srgb, var(--acc3) 18%, transparent); }
+  /* vạch chia giữa hai thẻ */
+  #divider { width: 0; align-self: stretch; margin: 0 5vmin; border-left: .5vmin dashed var(--acc); position: relative; }
+  #vslbl { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 3.2vmin;
+           font-weight: 800; color: var(--acc); background: var(--bg); padding: 1vmin; border-radius: 50%; }
+  #myth { font-size: 3.4vmin; font-weight: 600; color: var(--dim); max-width: 100vmin; text-align: center; }
+  #myth b { color: var(--warn); }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="twin">
+      <div class="card big left" id="L">
+        <div class="ic"><i data-icon="layers"></i></div>
+        <div class="nm acc2">TOKEN</div>
+        <div class="ds">đơn vị để AI đọc<br>và tính tiền</div>
+      </div>
+      <div id="divider"><span id="vslbl">vs</span></div>
+      <div class="card big right" id="R">
+        <div class="ic"><i data-icon="target"></i></div>
+        <div class="nm acc3">CỬA SỔ NGỮ CẢNH</div>
+        <div class="ds">lượng chữ ôm được<br>trong một lần gọi</div>
+      </div>
+    </div>
+    <div id="myth">Nhiều người nghĩ: <b>cửa sổ càng to thì AI càng nhớ giỏi</b></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const token = V.cue('token', 3.15), cuaso = V.cue('cuaso', 5.80), sang = V.cue('sang', 11.25);
+  V.show('#L', token, { from: 'right' });
+  V.show('#R', cuaso, { from: 'left' });
+  V.show('#myth', 7.0, { from: 'up' });
+  // [[sang]] vạch chia hiện rõ, cả hai thẻ sáng lên
+  V.show('#divider', sang, { from: 'pop', dur: 0.5 });
+  V.$('#L').classList.toggle('on', t >= sang);
+  V.$('#R').classList.toggle('on', t >= sang);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+{
+  "slug": "2026-11-embedding",
+  "status": "published",
+  "theme": "dark",
+  "title": "Embedding là gì — vì sao máy 'hiểu' nghĩa gần nhau",
+  "title_alternatives": [
+    "Vì sao AI biết 'ô tô' và 'xe hơi' cùng nghĩa?",
+    "Embedding: bản đồ ý nghĩa giúp máy hiểu từ gần nghĩa"
+  ],
+  "description": "Vì sao AI biết 'ô tô' và 'xe hơi' là một, dù khác hẳn mặt chữ? Video dựng một 'bản đồ ý nghĩa': mỗi từ là một điểm, từ gần nghĩa nằm gần nhau. Bạn sẽ thấy cách máy biến chữ thành toạ độ (embedding), đo khoảng cách để tìm cái giống nhau, làm được cả phép 'vua − đàn ông + đàn bà = nữ hoàng' — và vì sao 'gần về số' chưa chắc 'đúng về nghĩa'.",
+  "tags": [
+    "embedding",
+    "vector embedding",
+    "tìm kiếm ngữ nghĩa",
+    "semantic search",
+    "word2vec",
+    "AI",
+    "LLM",
+    "machine learning",
+    "lập trình AI",
+    "vector"
+  ],
+  "audience_question": "Vì sao AI biết 'ô tô' và 'xe hơi' cùng nghĩa, dù khác chữ?",
+  "thumbnail": {
+    "title": "ô tô",
+    "highlight": "= xe hơi",
+    "kicker": "Bản đồ ý nghĩa",
+    "icon": "target"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "nghĩa",
+      "highlight": "thành toạ độ",
+      "kicker": "Embedding là gì",
+      "icon": "layers"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Jay Alammar — The Illustrated Word2vec",
+      "url": "https://jalammar.github.io/illustrated-word2vec/"
+    },
+    {
+      "title": "OpenAI — Vector embeddings (API guide)",
+      "url": "https://developers.openai.com/api/docs/guides/embeddings"
+    },
+    {
+      "title": "Mikolov et al. (2013) — Efficient Estimation of Word Representations in Vector Space (word2vec)",
+      "url": "https://arxiv.org/abs/1301.3781"
+    },
+    {
+      "title": "theNeuralBase — When cosine similarity misleads",
+      "url": "https://theneuralbase.com/embeddings/learn/beginner/when-cosine-similarity-misleads/"
+    },
+    {
+      "title": "VNPT AI — Embedding là gì",
+      "url": "https://vnptai.io/en/blog/detail/embedding-la-gi"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn gõ [[oto]]'ô tô' vào ô tìm kiếm. Nhưng tài liệu lại viết [[xehoi]]'xe hơi'. Cùng một thứ, [[khac]]khác hẳn mặt chữ. Vậy mà AI vẫn hiểu chúng [[cungnghia]]cùng nghĩa. [[hoi]]Làm sao máy làm được? Bí mật nằm ở một ý tưởng tên là embedding.",
+      "visual": "Ô tìm kiếm gõ chữ 'ô tô'. [[oto]]thẻ 'ô tô' hiện bên trái. [[xehoi]]thẻ 'xe hơi' hiện bên phải, hai thẻ nhìn khác hẳn nhau. [[khac]]một dấu 'khác chữ' gạch nối đứt giữa hai thẻ. [[cungnghia]]dấu bằng màu ngọc nối hai thẻ, kèm icon check. [[hoi]]hai thẻ trượt đi, chữ 'embedding' thật to trồi lên giữa khung.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "chapter": "Vì sao máy không hiểu nghĩa",
+      "narration": "Với máy tính, một từ chỉ là [[kytu]]chuỗi ký tự xếp cạnh nhau. Nó không có sẵn khái niệm 'xe cộ' hay 'trái cây'. Nếu chỉ [[sokhop]]so khớp từng mặt chữ, thì 'ô tô' và 'xe hơi' [[xala]]xa lạ như hai người dưng. [[van]]Rắc rối là: đời thực có hàng nghìn cách nói cho cùng một ý.",
+      "visual": "Chữ 'ô tô' phóng to tách thành từng ô ký tự rời: ô-space-t-ô. [[kytu]]nhãn 'chỉ là ký tự' dưới chuỗi. [[sokhop]]đặt chuỗi 'xe hơi' bên dưới, các ô ký tự dóng cột so khớp, không ô nào trùng. [[xala]]dấu X đỏ ở giữa, nhãn '0 chữ chung'. [[van]]ba bong bóng nhỏ bay lên: 'ô tô', 'xe hơi', 'xe bốn bánh' — nhãn 'cùng một ý'.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Tìm kiếm kiểu cũ [[tukhoa]]dò theo từ khoá: khớp chữ nào, lấy chữ đó. Gõ thiếu dấu, [[saichinhta]]viết sai chính tả, hay [[dongnghia]]dùng từ đồng nghĩa, là [[truot]]trượt mất kết quả đúng. Điều ta thật sự cần là máy hiểu được [[nghia]]ý nghĩa đằng sau câu chữ, chứ không chỉ nhìn mặt chữ.",
+      "visual": "Thanh tìm kiếm với nhãn 'khớp từ khoá'. [[tukhoa]]một dòng kết quả khớp đúng chữ sáng lên. [[saichinhta]]truy vấn 'xe hoi' (thiếu dấu) → [[dongnghia]]truy vấn 'xe hơi' → [[truot]]cả hai trả về khung rỗng, dấu X mờ. [[nghia]]khung 'khớp mặt chữ' mờ đi, nhường cho tấm biển 'hiểu ý nghĩa' bật sáng.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Một ví dụ gần gũi: bạn bán hàng online. Khách gõ [[dienthoai]]'điện thoại', nhưng mô tả sản phẩm lại ghi [[smartphone]]'smartphone'. Tìm theo từ khoá thì [[trong]]trả về trống trơn, dù trong kho có đúng thứ khách cần. [[matdon]]Mất một đơn hàng, chỉ vì hai bên dùng khác chữ.",
+      "visual": "Màn hình cửa hàng online. [[dienthoai]]khách gõ 'điện thoại' vào ô tìm. [[smartphone]]thẻ sản phẩm trong kho ghi 'smartphone'. [[trong]]kết quả: khung rỗng, dòng '0 sản phẩm'. [[matdon]]giỏ hàng trống + nhãn đỏ 'mất đơn' trượt qua.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "chapter": "Bản đồ ý nghĩa",
+      "narration": "Ý tưởng cốt lõi rất đẹp và dễ hình dung. [[toado]]Ta biến mỗi từ, mỗi câu thành một toạ độ. Giống như [[cham]]chấm nó lên một tấm bản đồ khổng lồ. Trên bản đồ này có một luật duy nhất: [[gan]]thứ gần nhau về nghĩa thì đặt gần nhau. Thứ chẳng liên quan thì [[xa]]đẩy ra thật xa.",
+      "visual": "Một lưới toạ độ hai trục hiện ra giữa khung. [[toado]]chữ 'xe hơi' bay vào, biến thành cặp số, rồi thành một chấm. [[cham]]thêm vài chấm nữa rơi xuống bản đồ. [[gan]]hai chấm cùng nghĩa dính lại gần, nối nét mảnh. [[xa]]một chấm lạc loài bị đẩy ra góc xa, nhãn 'không liên quan'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Cái toạ độ đó chính là [[embed]]embedding. Nói cho dễ, nó là [[day]]một dãy số. Mỗi từ được biến thành một dãy dài: [[nhieuchieu]]vài trăm, thậm chí vài nghìn con số. Nhiều chiều như vậy thì không vẽ nổi. Nên trong video, [[rutgon]]mình rút xuống còn hai số, để chấm được lên trang giấy phẳng.",
+      "visual": "[[embed]]thẻ chữ 'xe hơi' ở trái. [[day]]mũi tên sang phải, một dãy số gõ dần ra: 0.82, -0.15, 0.44, ... [[nhieuchieu]]dãy số kéo dài tràn màn, nhãn '768 chiều · 1536 chiều'. [[rutgon]]dãy số thu gọn lại còn đúng hai số [x, y], rồi thành một chấm trên lưới 2D. Nhãn nhỏ 'rút gọn để minh hoạ'.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Vậy mỗi con số trong dãy có nghĩa gì? [[net]]Hãy tưởng tượng mỗi chiều đo một nét nghĩa riêng. [[chieu1]]Một chiều đo 'có phải phương tiện không'. [[chieu2]]Một chiều khác đo 'to hay nhỏ'. [[chieu3]]Chiều nữa đo 'sang hay bình dân'. Cộng hàng trăm nét như thế lại, [[tinhte]]máy tả được một từ tinh tế hơn bạn tưởng rất nhiều.",
+      "visual": "Dãy số của 'xe hơi' nằm trên cùng. [[net]]mỗi ô số được gắn một nhãn nét nghĩa. [[chieu1]]ô 1 'phương tiện?' kim chỉ gần mức 'có'. [[chieu2]]ô 2 'to / nhỏ' một thanh trượt. [[chieu3]]ô 3 'sang / bình dân' một thanh trượt. [[tinhte]]hàng trăm ô mờ dần kéo dài sang phải, nhãn 'hàng trăm nét nghĩa'.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Giờ thử chấm vài từ lên bản đồ. [[oto2]]'Ô tô' và [[xehoi2]]'xe hơi' rơi gần như trùng nhau, sát một chỗ. [[xemay]]'Xe máy' nằm quanh quẩn gần đó, vì cũng là phương tiện. Còn [[chuoi]]'quả chuối' thì tít tận góc xa, [[xa2]]chẳng dính dáng gì tới xe cộ.",
+      "visual": "Lưới bản đồ 2D. [[oto2]]chấm 'ô tô' rơi vào giữa. [[xehoi2]]chấm 'xe hơi' rơi chồng gần sát, một vòng tròn nhỏ ôm cả hai. [[xemay]]chấm 'xe máy' hiện cách đó một quãng ngắn. [[chuoi]]chấm 'quả chuối' rơi ở góc đối diện, màu khác. [[xa2]]một đường nét đứt dài nối ô tô với chuối, nhãn 'rất xa'.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Chấm hết cả nghìn từ, bản đồ tự chia thành từng vùng. [[vungxe]]Góc này toàn xe cộ. [[vungtraicay]]Góc kia toàn trái cây. [[vungconvat]]Chỗ khác lại toàn con vật. Model chưa hề được dạy sẵn các nhóm này: [[tudo]]chúng tự hiện ra, từ cách con người dùng các từ.",
+      "visual": "Bản đồ phủ đầy chấm. [[vungxe]]một vùng sáng màu cam gom lại, nhãn 'xe cộ' (ô tô, xe máy, xe tải). [[vungtraicay]]vùng màu ngọc, nhãn 'trái cây' (chuối, xoài, cam). [[vungconvat]]vùng màu tím, nhãn 'con vật' (chó, mèo, chim). [[tudo]]cả ba vùng cùng nảy nhẹ, nhãn 'không ai dạy trước' đóng dấu.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Vì sao máy biết đặt chúng gần nhau? [[hoc]]Không ai gõ luật bằng tay cả. Model đọc [[nui]]hàng núi văn bản, rồi nhận ra những từ nào [[dicung]]hay đi cùng một ngữ cảnh. 'Ô tô' và 'xe hơi' xuất hiện quanh [[giongnhau]]những từ giống nhau — lái, đường, bánh xe — nên bị kéo lại gần nhau.",
+      "visual": "[[hoc]]một bàn tay gõ luật bị gạch chéo (không lập trình tay). [[nui]]chồng sách và trang web xếp cao thành núi đổ vào model. [[dicung]]hai câu ví dụ: 'lái ô tô trên đường' và 'lái xe hơi trên đường', các từ chung (lái, đường) tô sáng. [[giongnhau]]hai chấm 'ô tô' và 'xe hơi' bị hai mũi tên kéo trượt lại sát nhau.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "chapter": "Đo khoảng cách",
+      "narration": "Khi mọi thứ đã thành điểm, [[do]]máy chỉ việc đo khoảng cách. [[cang]]Hai điểm càng gần, nghĩa càng giống. Cách đo hay dùng nhất là [[goc]]nhìn góc giữa hai mũi tên kẻ từ gốc toạ độ, tên của nó là cosine. [[hep]]Góc càng hẹp thì hai câu càng được coi là liên quan.",
+      "visual": "[[do]]hai chấm trên bản đồ, một thước đo hiện ra nối chúng. [[cang]]thước ngắn lại → nhãn 'giống nhiều'; thước dài ra → nhãn 'giống ít'. [[goc]]hai mũi tên kẻ từ gốc toạ độ tới hai chấm, một cung tròn đánh dấu góc giữa, nhãn 'cosine'. [[hep]]góc khép hẹp lại, cung chuyển sang xanh, nhãn 'rất liên quan'.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Nhờ vậy, tìm kiếm thông minh hẳn lên. [[cauhoi]]Câu hỏi của bạn cũng được biến thành một điểm trên bản đồ. [[quanh]]Máy tìm những điểm nằm quanh nó. [[du]]Dù bạn gõ 'ô tô', 'xe hơi', hay 'xe bốn bánh', điểm đều rơi vào cùng một vùng, nên nó [[ra]]lôi ra đúng tài liệu. Đây gọi là tìm kiếm ngữ nghĩa.",
+      "visual": "[[cauhoi]]ô nhập câu hỏi 'xe bốn bánh' → biến thành một chấm cam trên bản đồ. [[quanh]]một vòng tròn lan ra quanh chấm cam. [[du]]ba truy vấn khác nhau ('ô tô', 'xe hơi', 'xe bốn bánh') cùng rơi vào một vùng. [[ra]]ba thẻ tài liệu gần nhất sáng lên và trượt ra thành danh sách kết quả, nhãn 'tìm kiếm ngữ nghĩa'.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Mà không chỉ từ đơn lẻ. [[cauhoan]]Cả một câu dài cũng gói lại thành một điểm. Nhờ vậy, [[cau1]]'làm sao đổi mật khẩu' và [[cau2]]'tôi quên mật khẩu rồi, giờ phải làm gì' rơi vào gần như cùng một chỗ. [[giong]]Khác chữ, khác cả độ dài, nhưng cùng ý thì vẫn nằm sát nhau.",
+      "visual": "[[cauhoan]]một thẻ câu dài thu nhỏ dần thành một chấm trên bản đồ. [[cau1]]thẻ 'làm sao đổi mật khẩu' → chấm thứ nhất. [[cau2]]thẻ 'tôi quên mật khẩu rồi, giờ phải làm gì' → chấm thứ hai rơi sát bên. [[giong]]vòng tròn ôm cả hai chấm, nhãn 'khác chữ · cùng ý'.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Có những model còn gom nhiều thứ tiếng vào chung một bản đồ. [[tv]]Chữ 'ô tô' tiếng Việt và [[ta]]chữ 'car' tiếng Anh rơi sát bên nhau. [[hoi]]Thế là bạn hỏi bằng tiếng Việt, máy vẫn lôi ra được tài liệu viết bằng tiếng Anh. [[motban]]Một bản đồ, nhiều ngôn ngữ cùng chung một chỗ đứng cho mỗi ý.",
+      "visual": "Bản đồ chung. [[tv]]chấm 'ô tô' kèm chip nhỏ 'VI'. [[ta]]chấm 'car' kèm chip 'EN' rơi sát cạnh, vòng tròn ôm cả hai. [[hoi]]câu hỏi tiếng Việt bên trái → mũi tên trỏ sang một tài liệu tiếng Anh sáng lên bên phải. [[motban]]thêm vài cặp từ song ngữ khác (chó/dog, nước/water) cùng chụm đôi trên bản đồ.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Đây chính là lý do trợ lý AI đọc được tài liệu riêng của công ty. [[doan]]Mỗi đoạn tài liệu thành một điểm. [[hoiban]]Câu hỏi của bạn thành một điểm. [[keo]]Máy kéo ra các đoạn gần nhất rồi dựa vào đó trả lời. Nếu bạn đã xem tập về [[rag]]RAG, thì đây đúng là bước 'nhúng vector' hôm đó.",
+      "visual": "[[doan]]một tài liệu bị cắt thành nhiều đoạn, mỗi đoạn thành một chấm trên bản đồ. [[hoiban]]câu hỏi người dùng thành chấm cam. [[keo]]ba đoạn gần nhất sáng, nối dây tới một khung trả lời. [[rag]]một thẻ nhỏ 'Xem tập: RAG là gì' hiện ở góc, mũi tên trỏ vào bước 'nhúng vector'.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "chapter": "Phép toán với nghĩa",
+      "narration": "Bản đồ nghĩa còn làm được một trò khiến nhiều người sửng sốt. [[vua]]Lấy điểm của 'vua', trừ đi điểm của 'đàn ông', [[cong]]rồi cộng điểm của 'đàn bà'. Chỗ bạn đáp xuống [[nuhoang]]nằm gần đúng chữ 'nữ hoàng'. Một phép cộng trừ trên các con số, [[labatngo]]mà lại ra được quan hệ về nghĩa.",
+      "visual": "Bản đồ với bốn chấm: vua, đàn ông, đàn bà, nữ hoàng. [[vua]]chấm 'vua' sáng, một mũi tên trừ kéo về phía 'đàn ông'. [[cong]]mũi tên cộng kéo tiếp theo hướng 'đàn bà'. [[nuhoang]]điểm cuối rơi sát chấm 'nữ hoàng', vòng tròn ôm lấy, icon check. [[labatngo]]công thức 'vua − đàn ông + đàn bà ≈ nữ hoàng' hiện gọn bên dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Mẹo ở đây là [[huong]]hướng đi trên bản đồ cũng mang ý nghĩa. Quãng từ 'đàn ông' sang 'đàn bà' [[chuyen]]chính là 'đổi giới tính', và nó gần như song song với quãng từ 'vua' sang 'nữ hoàng'. [[gandung]]Nhớ nhé: kết quả chỉ gần đúng, không phải phép tính chính xác tuyệt đối.",
+      "visual": "[[huong]]hai mũi tên song song trên bản đồ: đàn ông → đàn bà, và vua → nữ hoàng, tạo thành hình bình hành. [[chuyen]]nhãn 'đổi giới tính' đặt dọc hai mũi tên. [[gandung]]vòng tròn quanh điểm kết quả nở rộng ra một chút, nhãn 'gần đúng, không chính xác tuyệt đối'.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Và không chỉ riêng chữ. [[anh]]Một tấm ảnh, [[am]]một đoạn âm thanh, [[code]]hay một khối code, tất cả đều biến được thành điểm trên bản đồ của riêng chúng. [[cung]]Cùng một ý tưởng duy nhất: cái gì giống nhau thì được xếp nằm gần nhau.",
+      "visual": "Ba bản đồ nhỏ xếp hàng. [[anh]]bản đồ ảnh: ảnh mèo chụm gần nhau. [[am]]bản đồ âm thanh: các đoạn sóng âm giống nhau tụ lại. [[code]]bản đồ code: các hàm cùng chức năng gần nhau. [[cung]]ba bản đồ cùng sáng, một dòng chữ chung 'giống nhau → gần nhau' nối cả ba.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "chapter": "Kinh nghiệm thực tế",
+      "author_insight": true,
+      "narration": "Một điều quan trọng khi dùng embedding thật để tìm kiếm hay gom nhóm: [[ganmasai]]gần về số chưa chắc đúng về nghĩa. [[traied]]Hai từ trái nghĩa như 'nóng' và 'lạnh' hay nằm sát nhau, vì chúng xuất hiện trong [[ngucanh]]những câu rất giống nhau. Máy thấy gần, [[nguoc]]nhưng nghĩa thì ngược hẳn.",
+      "visual": "Bản đồ. [[ganmasai]]tiêu đề cảnh báo 'gần chưa chắc đúng nghĩa' (viết bằng chữ). [[traied]]hai chấm 'nóng' và 'lạnh' nằm sát nhau, vòng tròn ôm cả hai. [[ngucanh]]hai câu ví dụ: 'trời hôm nay rất nóng' / 'trời hôm nay rất lạnh', phần chung tô sáng. [[nguoc]]một mũi tên hai đầu đỏ giữa hai chấm, nhãn 'nghĩa ngược nhau'.",
+      "min_duration": 0
+    },
+    {
+      "id": "20",
+      "narration": "Vậy nên đừng tin vào mỗi con điểm số. [[meo1]]Thêm một bước xếp hạng lại kết quả cho kỹ. [[meo2]]Ghép embedding với cả tìm kiếm từ khoá, để bắt đúng tên riêng và mã sản phẩm. [[docmat]]Và quan trọng nhất: luôn đọc lại vài kết quả đầu bằng mắt. Embedding mạnh khi tìm theo ý, [[khong]]nhưng không hợp khi cần khớp chính xác tuyệt đối.",
+      "visual": "Danh sách mẹo hiện lần lượt. [[meo1]]dòng '✓ xếp hạng lại kết quả'. [[meo2]]dòng '✓ ghép với tìm kiếm từ khoá'. [[docmat]]dòng '✓ đọc lại top đầu bằng mắt'. [[khong]]dưới cùng một bảng hai cột: 'Hợp: tìm theo ý, gom chủ đề' và 'Không hợp: tra mã, số hợp đồng chính xác' (cột phải mờ, icon cảnh báo).",
+      "author_insight": false
+    },
+    {
+      "id": "21",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại trong một hình. [[b1]]Embedding biến chữ thành điểm trên bản đồ ý nghĩa. [[b2]]Gần nhau là giống nhau, và máy đo bằng khoảng cách. [[b3]]Nhưng gần về số không phải lúc nào cũng đúng về nghĩa. [[cta]]Bạn từng gặp kết quả tìm kiếm 'gần mà sai' nào buồn cười chưa? Kể cho mình ở phần bình luận nhé.",
+      "visual": "Ba biểu tượng hiện lần lượt nối bằng mũi tên. [[b1]]chữ → chấm trên bản đồ. [[b2]]thước đo khoảng cách giữa hai chấm, icon check. [[b3]]hai chấm sát nhau nhưng một mũi tên hai đầu đỏ 'coi chừng'. [[cta]]cuối cùng nút 'Để lại bình luận' trồi lên giữa khung.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Vua − đàn ông + đàn bà = nữ hoàng? Phép toán kỳ lạ của AI",
+      "hook": "Vua − đàn ông + đàn bà = *nữ hoàng*",
+      "hook_kicker": "Bản đồ ý nghĩa",
+      "hook_narration": "Một phép toán cộng trừ, mà ra được quan hệ về nghĩa. Xem thử nhé.",
+      "scenes": [
+        "16",
+        "17"
+      ],
+      "description": "Trên 'bản đồ ý nghĩa' của AI, lấy vua trừ đàn ông cộng đàn bà lại ra gần đúng nữ hoàng — vì sao hướng đi trên bản đồ cũng mang ý nghĩa."
+    },
+    {
+      "id": "b",
+      "title": "Vì sao AI biết 'ô tô' và 'xe hơi' cùng nghĩa?",
+      "hook": "Vì sao AI biết *ô tô = xe hơi*?",
+      "hook_kicker": "Embedding là gì",
+      "hook_narration": "Hai chữ khác hẳn nhau, mà AI vẫn biết cùng nghĩa. Bí mật đây.",
+      "scenes": [
+        "06",
+        "08"
+      ],
+      "description": "AI biến mỗi từ thành một dãy số (embedding) rồi chấm lên bản đồ: từ gần nghĩa nằm gần nhau, nên 'ô tô' và 'xe hơi' chụm một chỗ."
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 21vmin; }
+  #sg { font-family: var(--head); font-size: 3.9vmin; white-space: nowrap; }
+  #cutl { font-size: 4.2vmin; }
+  #gate { font-size: 4.4vmin; }
+  .lamp-l { font-family: var(--head); font-size: 4.4vmin; white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="paper" id="sg">xin lỗi, không thể…</div>
+  <div class="note w" id="cutl">hết số token</div>
+  <div class="lamp-l" id="l1">từ chối</div>
+  <div class="lamp-l" id="l2">bị cắt</div>
+  <div class="note a2" id="gate">đọc JSON</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+const beltY = 72;
+const bl = T.belt(svg, 4, 156, beltY, { h: 6.8, legs: false });
+bl.g.id = 'belt';
+
+const m = T.mold(svg, 52, 54, 26, 34, { slot: '{ }', size: 5, slotH: 9 });
+m.id = 'mold';
+T.place('#hop', 16, 58);
+
+// đường đi vòng qua khuôn của lời từ chối
+const byp = T.arrow(svg, 30, 42, 86, 42, { curve: 44, color: 'var(--acc)', sw: 1.2 });
+const SIGN0 = [28, 40];
+T.place('#sg', ...SIGN0);
+
+// dải JSON đang chạy trên băng
+const TK = ['{', '"ten"', ':', '"Mi'];
+let bx = 74;
+const bricks = TK.map((w) => {
+  const b = T.brick(svg, 0, beltY - 5.6, w, { size: 4.6, h: 10, fill: T.TEAL });
+  b.__x = bx + b.w / 2; bx += b.w + 1.2;
+  return b;
+});
+// phần sau chỗ cắt (rơi mất)
+const tail = ['nh"', '}'].map((w) => {
+  const b = T.brick(svg, 0, beltY - 5.6, w, { size: 4.6, h: 10, fill: T.TEAL });
+  b.__x = bx + b.w / 2; bx += b.w + 1.2;
+  return b;
+});
+const scX = (bricks[3].__x + bricks[3].w / 2 + tail[0].__x - tail[0].w / 2) / 2;
+// cây kéo
+const [scg, sc] = T.holder(svg, scX, 54, 1.5);
+scg.id = 'sc';
+const blade = (d) => {
+  const g = T.classic(T.mk('g', {}, sc));
+  T.mk('path', { d: `M0 0 L${d * 1.2} 12`, stroke: T.INK, 'stroke-width': 1.5, 'stroke-linecap': 'round' }, g);
+  T.mk('circle', { cx: -d * 2.8, cy: -6, r: 3.2, fill: T.RED, stroke: T.INK, 'stroke-width': 0.9 }, g);
+  T.mk('line', { x1: -d * 1.8, y1: -3.4, x2: 0, y2: 0, stroke: T.INK, 'stroke-width': 1.3, 'stroke-linecap': 'round' }, g);
+  return g;
+};
+const bA = blade(1), bB = blade(-1);
+T.mk('circle', { cx: 0, cy: 0, r: 1, fill: T.INK }, sc);
+T.place('#cutl', scX - 25, 45);
+
+// hai đèn báo + trạm chặn trước cửa đọc JSON
+const px = [112, 134], py = 16;
+const pan = T.mk('g', { id: 'pan' }, svg);
+T.mk('rect', { x: 100, y: 6.5, width: 54, height: 20, rx: 3, fill: 'var(--surface)', stroke: T.INK, 'stroke-width': 1 }, pan);
+const lamps = px.map((x) => T.mk('circle', { cx: x, cy: py - 2, r: 3.6, fill: 'var(--surface2)', stroke: T.INK, 'stroke-width': 0.9 }, pan));
+T.place('#l1', px[0], py + 5.5);
+T.place('#l2', px[1], py + 5.5);
+T.place('#gate', 146, 33.5);
+
+// barie hạ thẳng xuống băng, chặn trước cửa "đọc JSON"
+const gate = T.mk('g', { id: 'gt' }, svg);
+const armG = T.classic(T.mk('g', {}, gate));
+T.mk('rect', { x: 138.4, y: 40, width: 3.2, height: 30, rx: 1.2, fill: 'var(--acc)', stroke: T.INK, 'stroke-width': 0.7 }, armG);
+T.mk('circle', { cx: 140, cy: 40, r: 2.6, fill: 'var(--surface2)', stroke: T.INK, 'stroke-width': 0.8 }, gate);
+
+V.scene((t) => {
+  const refuse = V.cue('refuse', 2.72), cut = V.cue('cut', 6.2), signal = V.cue('signal', 10.22);
+
+  V.show('#belt', 0.05, { from: 'fade' });
+  V.show('#mold', 0.15, { from: 'pop' });
+  V.show('#hop', 0.35, { from: 'drop', dist: 2 });
+  const cutAt = cut + 1.2;
+  bl.set(t * 6);
+
+  // [[refuse]] tấm biển đi vòng qua khuôn
+  const sg = document.getElementById('sg');
+  V.show(sg, refuse, cut - 0.2, { from: 'pop' });
+  const tp = V.ease.inOut((t - refuse - 0.6) / 1.7);
+  T.drawArrow(byp, refuse + 0.45, 0.9);
+  byp.style.opacity = 1 - V.p(cut - 0.3, cut);
+  const pl = byp.__path.getTotalLength();
+  const pxy = byp.__path.getPointAtLength(pl * tp);
+  sg.style.left = (pxy.x / T.W * 100) + '%';
+  sg.style.top = ((pxy.y - 2) / T.H * 100) + '%';
+
+  // [[cut]] dải JSON chạy, kéo chặt ngang
+  const scroll = (1 - V.ease.out((t - cut) / 1)) * 48;
+  bricks.forEach((b, i) => {
+    b.at(b.__x + scroll, beltY - 5.6);
+    b.style.opacity = t >= cut ? 1 : 0;
+  });
+  tail.forEach((b, i) => {
+    const fall = V.ease.in((t - cutAt - 0.1) / 0.55);
+    b.at(b.__x + scroll + fall * 3, beltY - 5.6 + fall * 34, fall * (i ? 60 : -50));
+    b.style.opacity = t >= cut && fall < 1 ? 1 : 0;
+  });
+  V.show('#sc', cut + 0.5, signal - 0.1, { from: 'drop', dist: 1.6, dur: 0.5 });
+  const snip = t >= cutAt ? V.pulse(cutAt, 0.3) : 0;
+  const open = 18 * (1 - snip);
+  bA.setAttribute('transform', `rotate(${(-open).toFixed(2)})`);
+  bB.setAttribute('transform', `rotate(${(open).toFixed(2)})`);
+  V.shake(cutAt, 0.9);
+  V.sfx('click', cutAt, 0.8);
+  V.show('#cutl', cutAt + 0.4, signal - 0.1, { from: 'swing' });
+
+  // [[signal]] hai đèn báo nhấp nháy + barie hạ xuống
+  V.show('#pan', signal - 0.15, { from: 'pop' });
+  V.show('#l1', signal, { from: 'fade' });
+  V.show('#l2', signal + 0.15, { from: 'fade' });
+  lamps.forEach((c, i) => {
+    const on = t >= signal + 0.15 && Math.sin((t - signal) * 6 + i * Math.PI) > -0.2;
+    c.setAttribute('fill', on ? 'var(--warn)' : 'var(--surface2)');
+  });
+  V.show('#gt', signal + 0.8, { from: 'pop' });
+  V.show('#gate', signal + 1.1, { from: 'swing' });
+  const armA = -80 * (1 - V.ease.outBack((t - signal - 1.3) / 0.5));
+  armG.setAttribute('transform', `rotate(${armA.toFixed(2)} 140 40)`);
+  V.sfx('thud', signal + 1.65, 0.45);
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [refuse, 'sad'], [cut, 'surprised'], [signal, 'think']],
+    arm: [[0, 'down'], [refuse, 'raise'], [cut, 'down'], [signal, 'point']],
+    look: [[0, 'right'], [refuse, 'up'], [cut, 'right']],
+  });
+
+  V.camera([
+    { at: 0, on: [-22, 4], zoom: 1.12 },
+    { at: cut, on: [32, 12], zoom: 1.18, dur: 0.8 },
+    { at: signal, on: [28, -12], zoom: 1.08, dur: 0.8 },
+    { at: signal + 2.8, zoom: 1, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #rubric { width: 118vmin; padding: 3.4vmin; display: flex; flex-direction: column; gap: 2.4vmin; position: relative; }
+  .rt { font-size: 3.6vmin; font-weight: 800; color: var(--acc); display: flex; align-items: center; gap: 1.4vmin; }
+  #vague { font-size: 3.8vmin; font-weight: 700; color: var(--dim); display: flex; align-items: center; gap: 1.6vmin; padding: 2vmin 2.6vmin; border-radius: 1.4vmin; background: var(--surface2); }
+  #vague .q { font-size: 5vmin; font-weight: 900; color: var(--dim); }
+  #rows { display: flex; flex-direction: column; gap: 1.8vmin; }
+  .rrow { display: grid; grid-template-columns: 34vmin 24vmin 1fr; gap: 2vmin; align-items: center; padding: 1.8vmin 2.4vmin; border-radius: 1.4vmin; background: var(--surface2); }
+  .rrow .nm { display: flex; align-items: center; gap: 1.4vmin; font-size: 3.4vmin; font-weight: 700; }
+  .rrow .nm .icon { font-size: 4vmin; color: var(--acc3); }
+  .verd { font-size: 3.1vmin; font-weight: 800; display: inline-flex; align-items: center; gap: 1vmin; padding: .8vmin 1.8vmin; border-radius: 1vmin; justify-self: start; }
+  .verd.pass { color: var(--ok); background: color-mix(in srgb, var(--ok) 18%, transparent); }
+  .verd.fail { color: var(--warn); background: color-mix(in srgb, var(--warn) 18%, transparent); }
+  .evid { font-size: 2.9vmin; font-weight: 600; color: var(--dim); }
+  .evid b { color: var(--ink); }
+  @media (orientation: portrait) {
+    #rubric { width: 86vw; }
+    .rrow { grid-template-columns: 1fr; gap: 1vmin; }
+    .rrow .nm { font-size: 3.6vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="card" id="rubric">
+      <div class="rt"><i data-icon="book"></i>Rubric · bảng tiêu chí chấm</div>
+      <div id="vague">Hỏi chung chung: <span class="q">“câu này tốt không?”</span></div>
+      <div id="rows"></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const VERD = { ground: ['pass', 'Đạt', 'có trong tài liệu, trích đúng'],
+               relev:  ['pass', 'Đạt', 'trả lời đúng điều được hỏi'],
+               complete: ['fail', 'Không đạt', 'thiếu một điều kiện quan trọng'] };
+V.$('#rows').innerHTML = RUBRIC.map(r => {
+  const v = VERD[r.key];
+  return `<div class="rrow" id="row_${r.key}">
+    <div class="nm"><i data-icon="${r.icon}"></i>${r.name}</div>
+    <div class="verd ${v[0]}" id="verd_${r.key}"><i data-icon="${v[0] === 'pass' ? 'check' : 'x'}"></i>${v[1]}</div>
+    <div class="evid" id="evid_${r.key}"><b>Bằng chứng:</b> ${v[2]}</div>
+  </div>`;
+}).join('');
+V.scene((t) => {
+  const rubric = V.cue('rubric', 1.73), split = V.cue('split', 3.57), each = V.cue('each', 10.10);
+  V.show('#rubric', 0.2, { from: 'up' });
+  V.show('.rt', 0.3, { from: 'fade' });
+  V.show('#vague', rubric, split - 0.3, { from: 'up', dist: 3, outDur: 0.35 });
+  RUBRIC.forEach((r, i) => {
+    V.show('#row_' + r.key, split + i * 0.4, { from: 'right', dist: 4 });
+    // ẩn verdict + bằng chứng cho tới "each"
+    V.show('#verd_' + r.key, each + i * 1.2, { from: 'pop', dur: 0.4 });
+    V.show('#evid_' + r.key, each + i * 1.2 + 0.3, { from: 'fade' });
+  });
+});
+</script>
+</body>
+</html>

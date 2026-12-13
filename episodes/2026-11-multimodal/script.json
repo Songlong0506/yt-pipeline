@@ -1,0 +1,227 @@
+{
+  "slug": "2026-11-multimodal",
+  "status": "approved",
+  "title": "Vì sao AI xem được ảnh, nghe được tiếng? Model đa phương thức",
+  "title_alternatives": [
+    "AI 'nhìn' tấm ảnh của bạn bằng cách nào? Cắt mảnh thành token",
+    "Một bức ảnh bằng 1.300 token: bên trong AI đa phương thức"
+  ],
+  "description": "Dán tấm ảnh hoá đơn vào khung chat là AI đọc được tổng tiền — nhưng model ngôn ngữ vốn chỉ đọc chữ. Video dựng từng bước: ảnh bị cắt thành mảnh, bộ mã hoá hình ảnh và một lớp chuyển đổi biến mỗi mảnh thành token cùng cỡ token chữ, rồi ảnh và chữ xếp chung một dòng để cơ chế chú ý nối chúng với nhau. Âm thanh cũng đi đúng con đường ấy qua phổ âm. Cuối video là những chỗ AI đọc ảnh hay sai và mẹo chụp, gửi ảnh cho việc thật.",
+  "tags": [
+    "multimodal",
+    "đa phương thức",
+    "AI đọc ảnh",
+    "vision encoder",
+    "vision transformer",
+    "CLIP",
+    "LLaVA",
+    "token",
+    "embedding",
+    "AI nhận dạng giọng nói",
+    "LLM",
+    "cách AI hoạt động"
+  ],
+  "audience_question": "Giờ dán cái ảnh vào là AI mô tả được, đọc được hoá đơn, nghe được giọng — nó 'nhìn' và 'nghe' bằng cách nào?",
+  "thumbnail": {
+    "title": "AI nhìn",
+    "highlight": "bằng token?",
+    "kicker": "Model đa phương thức",
+    "icon": "layers"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "1 ảnh",
+      "highlight": "= 1.300 token",
+      "kicker": "AI đọc ảnh thế nào",
+      "icon": "search"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Dosovitskiy et al. (2020) — An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale (ViT)",
+      "url": "https://arxiv.org/abs/2010.11929"
+    },
+    {
+      "title": "OpenAI — CLIP: Connecting text and images",
+      "url": "https://openai.com/index/clip/"
+    },
+    {
+      "title": "Liu et al. (2023) — Visual Instruction Tuning (LLaVA)",
+      "url": "https://arxiv.org/abs/2304.08485"
+    },
+    {
+      "title": "OpenAI — Introducing Whisper",
+      "url": "https://openai.com/index/whisper/"
+    },
+    {
+      "title": "Anthropic — Claude API docs: Vision (image limits, token cost, limitations)",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/vision"
+    },
+    {
+      "title": "Google — Gemini API: Understand and count tokens (multimodal tokens)",
+      "url": "https://ai.google.dev/gemini-api/docs/tokens"
+    },
+    {
+      "title": "FutureAGI — How Multimodal LLMs Work in 2026: Vision Encoders, Fusion, and Cross-Attention",
+      "url": "https://futureagi.com/blog/exploring-how-multimodal-large-language-models-work/"
+    },
+    {
+      "title": "Sebastian Raschka — Understanding Multimodal LLMs",
+      "url": "https://magazine.sebastianraschka.com/p/understanding-multimodal-llms"
+    },
+    {
+      "title": "NineTwoThree — Inside a Multimodal LLM: When AI Sees, Reads & Listens",
+      "url": "https://www.ninetwothree.co/blog/multimodal-llm"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn chụp [[chup]]tấm hoá đơn quán cà phê, dán vào khung chat, gõ: [[hoi]]'tổng bao nhiêu tiền?'. Vài giây sau, [[tra]]AI trả lời đúng, còn liệt kê từng món. Nhưng khoan. [[chi]]Model ngôn ngữ vốn chỉ đọc được chữ. Vậy nó 'nhìn' tấm ảnh kiểu gì?",
+      "visual": "Hình chính: một khung chat lớn chiếm giữa khung. [[chup]]một tấm hoá đơn giấy vẽ nét tay (tên quán chung chung, vài dòng món, dòng 'Tổng cộng' ở cuối) rơi xuống khung chat (from: 'drop'), tiếng 'thud' nhẹ. [[hoi]]bong bóng chat 'tổng bao nhiêu tiền?' gõ ra từng chữ. [[tra]]bong bóng trả lời của AI hiện ra, liệt kê từng món và con số tổng, dấu tích xanh. [[chi]]máy quay lùi ra: linh vật Hộp (vai model) đứng cạnh, trên đầu là chồng thẻ chữ; tấm ảnh hoá đơn lơ lửng trước mặt Hộp, một dấu hỏi to bật lên — Hộp nghiêng đầu khó hiểu.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Khả năng này gọi là [[da]]đa phương thức. 'Phương thức' là kiểu dữ liệu: [[kieu]]chữ, ảnh, tiếng nói, video. Nhiều người đoán AI [[doc]]chạy một phần mềm nhận dạng chữ trước, rồi chỉ đưa chữ vào. Cách đó có, nhưng [[roi]]nó đánh rơi mọi thứ không phải chữ: bố cục, màu sắc, hình vẽ. Model đa phương thức thì [[nhan]]nhận thẳng chính bức ảnh.",
+      "visual": "[[da]]chữ 'đa phương thức' viết tay to giữa khung, gạch chân bằng bút dạ (V.mark). [[kieu]]bốn biểu tượng to xoè ra quanh chữ như cánh quạt: trang chữ, khung ảnh, sóng âm, cuộn phim — mỗi cái một nhãn. [[doc]]bên trái: tấm hoá đơn đi qua một cái máy 'nhận dạng chữ', đầu ra chỉ còn vài dòng chữ trơn. [[roi]]từ máy rơi xuống sàn những mảnh vụn: hình logo vẽ tay, ô màu, đường kẻ bảng — nhãn 'bị bỏ mất'. [[nhan]]bên phải: tấm hoá đơn nguyên vẹn bay thẳng vào Hộp, Hộp mở nắp đón lấy.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Nhớ lại tập về token và embedding. [[token]]Model chỉ ăn đúng một món: một dãy token. [[so]]Mỗi token là một dãy số, đặt nghĩa của nó vào [[khonggian]]một chỗ trong không gian. Chữ có nghĩa gần nhau thì nằm gần nhau. Vậy bài toán chỉ còn là: [[bien]]biến bức ảnh thành những token y như thế.",
+      "visual": "Giới thiệu ẩn dụ chủ đạo: một băng chuyền dài chạy ngang khung, đổ vào miệng Hộp (bộ não model). [[token]]các thẻ token chữ (thẻ bo góc, viền cam) nối đuôi nhau trên băng chuyền: 'tổng', 'bao', 'nhiêu', 'tiền'. [[so]]một thẻ lật mặt sau lộ ra dãy số nhỏ '0.12 · -0.8 · 0.5 …'. [[khonggian]]máy quay đẩy lên phía trên: một mặt phẳng toạ độ vẽ tay, các chấm 'cà phê', 'trà sữa' nằm gần nhau, 'hoá đơn' ở xa. [[bien]]tấm ảnh hoá đơn đứng chờ ở đầu băng chuyền, không vừa khe — dấu hỏi trên ảnh. Thẻ nhỏ góc 'Xem tập: Token · Embedding'.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Hiểu cơ chế này, bạn sẽ hiểu [[ton]]vì sao gửi ảnh tốn token, [[nho]]vì sao chữ li ti hay bị đọc sai, và [[bia]]vì sao AI đôi khi tả ra thứ không hề có trong ảnh. Mình đi từng bước một: [[buoc]]cắt ảnh thành mảnh, mã hoá, đổi sang token, rồi xếp chung một dòng với chữ.",
+      "visual": "Ba vấn đề hiện như ba nhãn dán lên tấm hoá đơn to giữa khung. [[ton]]nhãn đồng xu 'tốn token' dán góc trên. [[nho]]kính lúp soi vào dòng chữ li ti bị nhoè, nhãn 'đọc sai'. [[bia]]một món 'bánh mì' mờ ảo hiện ra trong bong bóng trả lời nhưng không có trên hoá đơn, gạch đỏ, nhãn 'tả thứ không có'. [[buoc]]máy quay lùi ra: lộ băng chuyền với bốn trạm xếp hàng — 'cắt', 'mã hoá', 'đổi sang token', 'xếp chung dòng' — mỗi trạm bật đèn lần lượt (V.stagger).",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "chapter": "Cắt ảnh thành mảnh",
+      "narration": "Bước một: [[cat]]cắt ảnh thành những ô vuông nhỏ, như kẻ lưới lên tấm hoá đơn. Mỗi ô gọi là [[patch]]một mảnh, tiếng Anh là patch. Năm 2020, một nhóm nghiên cứu ở Google đặt tên bài báo là [[bao]]'một bức ảnh đáng giá mười sáu nhân mười sáu từ'. Ý là: [[tu]]mỗi mảnh ảnh được đối xử như một từ trong câu.",
+      "visual": "Hình chính: tấm hoá đơn rất to chiếm gần cả khung. [[cat]]một lưới ô vuông được vẽ dần lên ảnh (V.draw), tiếng 'pen'. [[patch]]một ô tách ra, nảy lên phía trước, phóng to, nhãn 'mảnh (patch)'. [[bao]]một tờ bài báo vẽ tay trượt vào góc, tiêu đề 'một bức ảnh = 16×16 từ'. [[tu]]các mảnh lần lượt bay lên xếp thành một hàng ngang ngay dưới một câu chữ — mỗi mảnh đứng thẳng hàng với một từ, như từ trong câu. Cảnh nằm trong Short a: ở 9:16 xếp hoá đơn ở trên, hàng mảnh ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Bao nhiêu mảnh? Với Claude, [[o]]mỗi mảnh là một ô hai mươi tám nhân hai mươi tám điểm ảnh. Một tấm ảnh [[anh]]một nghìn nhân một nghìn điểm ảnh thành [[dem]]khoảng một nghìn ba trăm mảnh, tức khoảng một nghìn ba trăm token. [[tien]]Vì vậy ảnh cũng bị tính tiền theo token, ảnh càng nét càng tốn, tới một mức trần.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc. [[o]]một ô vuông to giữa khung, hai cạnh ghi '28 điểm ảnh'. [[anh]]ô đó thu nhỏ lại, nhân bản thành lưới 36×36 lấp kín một khung ảnh vuông ghi '1000 × 1000'. [[dem]]con số to đếm lên từ 0 tới '≈ 1.300 token' (V.count), tiếng 'tick' nhanh rồi 'ding'. [[tien]]một đồng xu rơi xuống cạnh con số (from: 'drop'), một thanh 'độ nét' kéo dài thì cột đồng xu cao lên, rồi chạm vạch 'mức trần' và dừng lại. Cảnh nằm trong Short a.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Sao không cho [[diem]]mỗi điểm ảnh một token cho thật chi tiết? Vì một tấm ảnh nghìn nhân nghìn có [[trieu]]tới một triệu điểm ảnh. Cơ chế chú ý cho mọi token nhìn mọi token khác, nên [[day]]số sợi dây nối tăng theo bình phương: một triệu nhân một triệu. [[gom]]Gom gần tám trăm điểm ảnh vào một mảnh, con số đó mới vừa sức máy.",
+      "visual": "Cận cảnh góc tấm hoá đơn. [[diem]]máy quay đẩy sát tới mức thấy từng điểm ảnh, mỗi điểm ảnh bật thành một thẻ token tí hon. [[trieu]]máy quay lùi ra rất nhanh: thẻ tí hon nhân lên phủ kín cả khung như cát, con số '1.000.000' đếm lên to ở góc (V.count). [[day]]những sợi dây chú ý nối mọi thẻ với mọi thẻ dày lên thành một mớ đen kịt, chữ '1 triệu × 1 triệu' rung lên (V.shake); linh vật Hộp toát mồ hôi, cái nắp bật khói. [[gom]]mớ dây tan đi, các điểm ảnh co cụm lại thành lưới mảnh gọn gàng như cảnh 05, nhãn 'gần 800 điểm ảnh → 1 mảnh', Hộp thở phào.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Cắt rời thì mảnh nào cũng [[roi]]mất chỗ đứng của nó. Dòng 'tổng cộng' nằm cuối hoá đơn hay đầu hoá đơn, nghĩa khác hẳn. Nên mỗi mảnh được [[vitri]]dán thêm một nhãn vị trí, cũng là một dãy số, cộng vào mảnh đó. [[xep]]Model nhờ vậy biết mảnh nào nằm ở đâu, như có sẵn khung để ghép lại bức tranh xếp hình.",
+      "visual": "[[roi]]các mảnh hoá đơn tung lên, xáo trộn lộn xộn, mảnh 'Tổng cộng' lạc lên trên cùng — nhãn 'lạc chỗ'. Linh vật Hộp ôm đầu. [[vitri]]mỗi mảnh được dán một nhãn nhỏ màu tím ở góc ghi số thứ tự (1, 2, 3 …), mũi tên '+' cho thấy nhãn cộng vào mảnh. [[xep]]các mảnh bay về đúng ô trong một khung xếp hình, ghép lại thành hoá đơn nguyên vẹn, tiếng 'click' liên tục, dòng 'Tổng cộng' về đúng chỗ cuối.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "chapter": "Phiên dịch sang token",
+      "narration": "Nhưng một mảnh lúc này mới chỉ là [[pixel]]một nắm điểm màu, chưa có nghĩa gì. Bước hai cần [[encoder]]một bộ mã hoá hình ảnh, tiếng Anh là vision encoder. Nó là một transformer riêng, cho [[nhin]]các mảnh nhìn lẫn nhau bằng cơ chế chú ý. Mỗi mảnh ra khỏi đó thành [[dactrung]]một dãy số mô tả 'ở đây có gì': một nét chữ, một con số, một mép giấy.",
+      "visual": "[[pixel]]cận cảnh một mảnh phóng to: chỉ thấy các ô điểm màu rời rạc, nhãn 'chỉ là điểm màu'. [[encoder]]một cỗ máy lớn có cửa vào cửa ra đặt trên băng chuyền, nhãn 'bộ mã hoá hình ảnh (vision encoder)'. [[nhin]]bên trong máy (vẽ cắt lớp): các mảnh xếp lưới, những sợi dây chú ý mảnh nối giữa các mảnh cạnh nhau và xa nhau. [[dactrung]]ở cửa ra, mỗi mảnh biến thành một thẻ có dãy số, kèm nhãn nhỏ đoán nghĩa: 'nét chữ', 'con số', 'mép giấy'. Máy quay lia theo thẻ đi ra.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Bộ mã hoá học nhìn từ đâu? Một cách nổi tiếng là bộ mã hoá do OpenAI công bố năm 2021. Nó học từ [[cap]]những cặp ảnh kèm chú thích có sẵn trên mạng. Trò chơi luyện tập là: [[doan]]cho một bức ảnh, đoán xem câu nào trong hơn ba mươi hai nghìn câu là chú thích thật của nó. [[gan]]Chơi đủ lâu, ảnh con mèo và chữ 'con mèo' tự kéo về gần nhau.",
+      "visual": "Nhãn nhỏ góc trên: 'CLIP · OpenAI · 2021' (chỉ chữ, không logo). [[cap]]một sợi dây phơi ngang khung, kẹp từng cặp: tấm ảnh vẽ tay (con mèo, cái ô, bát phở) và mẩu giấy chú thích bên dưới. [[doan]]một ảnh con mèo đứng giữa, xung quanh là một đám mây dày đặc mẩu giấy chú thích; một mũi tên dò qua và chọn đúng mẩu 'con mèo nằm ngủ' (ding), các mẩu khác mờ đi; nhãn 'đoán đúng 1 trong hơn 32.000'. [[gan]]chuyển sang mặt phẳng toạ độ: chấm 'ảnh con mèo' và chấm chữ 'con mèo' trượt lại sát nhau, chấm 'ảnh bát phở' trượt về phía chữ 'bát phở'.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Còn một khoảng cách. [[khac]]Dãy số của bộ mã hoá vẫn nói 'giọng' khác với token chữ của model. Nên cần [[cau]]một lớp chuyển đổi nhỏ, biến mỗi mảnh thành [[cungco]]một token có đúng kích cỡ token chữ. Ở một model mã nguồn mở nổi tiếng, lớp này [[don]]chỉ là một phép nhân ma trận. Khi dạy, người ta [[giu]]giữ nguyên hai bên, chỉ dạy riêng lớp chuyển đổi, như thuê một phiên dịch viên.",
+      "visual": "[[khac]]hai bên khung: bên trái thẻ mảnh ảnh (hình vuông, viền ngọc), bên phải thẻ chữ (bo góc, viền cam) — khác hình dạng, không khớp vào cùng khe băng chuyền, một dấu 'x'. [[cau]]ở giữa mọc lên một cây cầu nhỏ, nhãn 'lớp chuyển đổi'. [[cungco]]thẻ mảnh ảnh đi qua cầu, ra bên kia thành thẻ bo góc đúng cỡ thẻ chữ (vẫn giữ hoạ tiết mảnh ảnh bên trong), khớp vừa khe. [[don]]trên cầu hiện chữ nhỏ 'một phép nhân ma trận', kèm nhãn 'ví dụ: LLaVA'. [[giu]]hai khối hai bên (bộ mã hoá, model chữ) bị khoá ổ khoá 'giữ nguyên', chỉ cây cầu sáng lên 'đang học'; linh vật Hộp đeo kính phiên dịch đứng trên cầu.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "chapter": "Chung một dòng token",
+      "narration": "Giờ là khoảnh khắc chính. [[hang]]Khoảng một nghìn ba trăm token ảnh xếp thành hàng. [[noi]]Ngay sau đó là mấy token chữ của câu hỏi: 'tổng bao nhiêu tiền?'. [[mot]]Với model, tất cả chỉ là một dãy token dài, cùng một kiểu, đi qua cùng một bộ não. Ảnh và chữ giờ [[chung]]nói chung một ngôn ngữ nội bộ.",
+      "visual": "Chuyển động lớn: [[hang]]băng chuyền chạy ngang khung, một đoàn rất dài thẻ token ảnh (viền ngọc, mỗi thẻ có hoạ tiết một mảnh hoá đơn) đổ xuống băng chuyền (from: 'drop', V.shake nhẹ). [[noi]]nối đuôi là bốn thẻ chữ viền cam 'tổng', 'bao', 'nhiêu', 'tiền?'. [[mot]]máy quay lùi ra toàn cảnh: cả đoàn thẻ ảnh lẫn chữ chạy vào miệng Hộp — 'bộ não' duy nhất. [[chung]]tất cả thẻ đổi sang cùng một viền trung tính, nhãn lớn 'một ngôn ngữ nội bộ'; Hộp bật nắp 'aha', tiếng 'ding'.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Rồi cơ chế chú ý làm việc như ở tập trước. Token [[tong]]'tổng' trong câu hỏi gửi đi query của nó. Query đó sẽ [[khop]]khớp mạnh với những mảnh ảnh ở dòng cuối hoá đơn, nơi có [[so]]chữ 'tổng cộng' và con số. Sợi dây chú ý [[vat]]vắt thẳng từ chữ sang ảnh. Model cứ thế đối chiếu ảnh với câu hỏi, rồi [[tra]]viết câu trả lời từng chữ một.",
+      "visual": "Bố cục: tấm hoá đơn ghép từ các mảnh ở nửa trên, hàng thẻ chữ câu hỏi ở nửa dưới. [[tong]]thẻ 'tổng' sáng lên, bong bóng query hình dấu hỏi bật ra. [[khop]]nhiều sợi dây mảnh toả từ 'tổng' lên các mảnh ảnh; các dây tới mảnh ở dòng cuối đậm dần. [[so]]máy quay đẩy cận vào dòng 'Tổng cộng' và con số, các mảnh đó sáng viền cam. [[vat]]một sợi dây cam đậm vắt thẳng từ thẻ 'tổng' lên mảnh con số, tiếng 'ding'. [[tra]]bên phải, bong bóng trả lời gõ ra từng chữ (V.type). Nhắc ẩn dụ tập attention: thẻ nhỏ 'Xem tập: Cơ chế chú ý'.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Có hai cách lắp bộ não này. [[ghep]]Cách thứ nhất: lấy một model chữ có sẵn, gắn thêm bộ mã hoá và lớp chuyển đổi, như nhiều model mở vẫn làm. [[tudau]]Cách thứ hai: cho model học chữ và ảnh cùng nhau ngay từ đầu, gọi là hợp nhất sớm. Meta mô tả dòng Llama 4 làm theo cách này. [[giong]]Hai cách khác nhau ở chỗ lắp, nhưng chung một ý: mọi thứ đều quy về token.",
+      "visual": "Chia đôi khung bằng một đường kẻ tay. [[ghep]]bên trái: Hộp (model chữ) có sẵn, một cỗ máy mã hoá và cây cầu chuyển đổi được lắp thêm vào hông bằng ốc vít (from: 'swing'), nhãn 'lắp thêm'. [[tudau]]bên phải: một Hộp nhỏ lớn dần lên, vừa lớn vừa được cho ăn xen kẽ thẻ chữ và thẻ ảnh từ đầu, nhãn 'hợp nhất sớm (early fusion)'. [[giong]]máy quay lùi ra: hai bên đều có cùng một băng chuyền thẻ token chạy vào miệng, nhãn chung ở giữa 'mọi thứ quy về token'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "chapter": "AI nghe thế nào",
+      "narration": "Còn tai thì sao? Âm thanh là [[song]]một làn sóng rung, chẳng có ô vuông nào để cắt. Mẹo là [[pho]]vẽ nó thành một bức ảnh trước, gọi là phổ âm thanh: trục ngang là thời gian, trục dọc là độ trầm bổng, chỗ đậm là tiếng to. [[whisper]]Model nghe giọng nói Whisper làm đúng như vậy: cắt tiếng thành từng đoạn ba mươi giây, đổi sang phổ, rồi đưa vào bộ mã hoá.",
+      "visual": "[[song]]một đường sóng âm lớn uốn lượn ngang khung (V.draw), linh vật Hộp đeo tai nghe đứng cạnh, mặt bối rối vì 'không có ô nào để cắt'. [[pho]]sóng âm 'trải phẳng' thành một tấm ảnh phổ âm hình chữ nhật: trục ngang ghi 'thời gian', trục dọc ghi 'trầm → bổng', các vệt đậm nhạt; một vệt đậm sáng lên với nhãn 'tiếng to'. [[whisper]]một chiếc kéo cắt dải phổ thành các đoạn, mỗi đoạn dán nhãn '30 giây', từng đoạn trượt vào cỗ máy mã hoá giống cảnh 09. Cảnh nằm trong Short b: ở 9:16 xếp sóng âm trên, phổ âm dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Từ đó, câu chuyện y hệt ảnh. [[lat]]Phổ âm được chia thành từng lát theo thời gian, mỗi lát thành token. Với Gemini của Google, [[giay]]một giây âm thanh thành ba mươi hai token, một phút là gần hai nghìn. Video thì là [[video]]chuỗi khung hình cộng với tiếng. [[congthuc]]Cùng một công thức: cắt mảnh, mã hoá, đổi sang token, xếp chung một dòng.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc, chữ động to. [[lat]]dải phổ âm nằm ngang, được thái thành nhiều lát mỏng dọc, mỗi lát bật thành một thẻ token viền tím. [[giay]]một đồng hồ bấm giây chạy 1 giây, 32 thẻ tím bật ra liên tiếp (tiếng 'tick'), rồi con số to '1 phút ≈ 1.920 token' (V.count). [[video]]một cuộn phim trượt vào: các khung hình tách ra thành thẻ ngọc, kèm thẻ tím của tiếng. [[congthuc]]chữ động to bật từng cụm (V.words): 'cắt mảnh → mã hoá → đổi sang token → xếp chung dòng'. Cảnh nằm trong Short b.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "chapter": "Kinh nghiệm thực tế",
+      "author_insight": true,
+      "narration": "Hiểu chuyện cắt mảnh giúp bạn đoán AI sẽ hỏng ở đâu. [[thunho]]Ảnh quá to bị thu nhỏ trước khi cắt, nên chữ li ti trên hoá đơn dài có thể nhoè vào vài mảnh. [[mo]]Ảnh mờ, xoay nghiêng, hay quá nhỏ thì model dễ đoán sai. [[dem]]Đếm nhiều vật nhỏ, hay chỉ ra vị trí chính xác, cũng chỉ gần đúng. [[bia]]Tệ hơn, nó có thể bịa ra chữ không hề có trong ảnh.",
+      "visual": "Hình chính: một tấm hoá đơn rất dài (như cuộn giấy siêu thị) ở giữa khung. [[thunho]]tấm hoá đơn co lại cho vừa khung, lưới mảnh phủ lên: các dòng chữ li ti dồn chung vào vài mảnh, nhoè đi; kính lúp soi vào, nhãn 'chữ nhỏ dồn vào 1 mảnh'. [[mo]]ba ảnh nhỏ cạnh nhau: ảnh mờ, ảnh xoay nghiêng, ảnh tí hon — mỗi ảnh có icon cảnh báo. [[dem]]một rổ đầy hạt cà phê, AI đếm '≈ 200?', vài hạt nhấp nháy dấu hỏi; một hồng tâm chỉ lệch khỏi vật. [[bia]]bong bóng trả lời có một dòng 'bánh mì' tô đỏ không có trên hoá đơn; linh vật Hộp cau mày chỉ vào.",
+      "min_duration": 0
+    },
+    {
+      "id": "18",
+      "narration": "Vài mẹo cho việc thật. [[thang]]Chụp thẳng, đủ sáng, chữ đọc rõ bằng mắt thường. [[chia]]Hoá đơn hay tài liệu dài thì chia thành vài ảnh, đừng nhồi vào một tấm. [[catbot]]Cắt bớt phần thừa, nhưng đừng cắt mất bối cảnh. [[kiem]]Với con số quan trọng như tiền, bảo AI trích ra thành bảng, rồi tự dò lại với ảnh gốc. Chỉ cần mô tả chung thì [[nho]]gửi ảnh nhỏ hơn cho đỡ tốn token.",
+      "visual": "Một tấm bảng ghim lớn kiểu sổ tay, năm mẹo ghim lần lượt, mỗi mẹo kèm hình nhỏ. [[thang]]khung máy ảnh chụp thẳng góc, có icon bóng đèn, dấu tích. [[chia]]hoá đơn dài bị cắt thành ba tấm vừa khung, dấu tích. [[catbot]]khung cắt ảnh thu vào quanh hoá đơn nhưng vẫn giữ tên quán, dấu tích. [[kiem]]một bảng hai cột 'món · tiền' rút ra từ ảnh, cây bút dò từng dòng so với ảnh gốc (tiếng 'pen'). [[nho]]ảnh to thu nhỏ lại, chồng đồng xu token thấp xuống. Linh vật Hộp gật gù cạnh bảng.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại. [[b1]]Ảnh bị cắt thành mảnh, âm thanh bị chia thành lát. [[b2]]Bộ mã hoá và lớp chuyển đổi biến chúng thành token cùng cỡ với token chữ. [[b3]]Rồi tất cả xếp chung một dòng, để cơ chế chú ý nối ảnh với chữ. [[cta]]Bạn đã nhờ AI đọc ảnh cho việc gì, và nó từng sai ở chỗ nào? Kể cho mình ở phần bình luận nhé.",
+      "visual": "Máy quay lùi ra toàn cảnh băng chuyền của cả tập. [[b1]]bên trái: tấm hoá đơn có lưới mảnh và dải phổ âm có các lát. [[b2]]ở giữa: cỗ máy mã hoá và cây cầu chuyển đổi, thẻ ra đều cùng cỡ. [[b3]]bên phải: băng chuyền thẻ ảnh, tiếng, chữ lẫn lộn chạy vào Hộp, vài sợi dây chú ý nối thẻ chữ với thẻ ảnh. [[cta]]nút 'Để lại bình luận' trồi lên giữa khung, linh vật Hộp bật nắp 'aha' và chỉ tay vào nút.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Một bức ảnh bằng bao nhiêu token? AI 'nhìn' ảnh thế nào",
+      "hook": "1 bức ảnh = *1.300 token*",
+      "hook_kicker": "AI đọc ảnh thế nào",
+      "hook_narration": "Trước khi đọc được ảnh, AI phải cắt nó ra thành từng mảnh.",
+      "scenes": [
+        "05",
+        "06"
+      ],
+      "description": "AI đọc ảnh bằng cách cắt ảnh thành những ô vuông nhỏ gọi là mảnh (patch), mỗi mảnh được xử lý như một từ. Một tấm ảnh 1000×1000 điểm ảnh thành khoảng 1.300 token — vì vậy gửi ảnh cũng tính tiền theo token."
+    },
+    {
+      "id": "b",
+      "title": "AI 'nghe' bằng cách nào? Biến tiếng thành ảnh rồi thành token",
+      "hook": "Giọng nói thành *một bức ảnh*",
+      "hook_kicker": "AI nghe giọng nói thế nào",
+      "hook_narration": "Để nghe được bạn nói, AI vẽ giọng bạn thành một bức ảnh trước.",
+      "scenes": [
+        "15",
+        "16"
+      ],
+      "description": "Âm thanh được vẽ thành phổ âm (trục ngang là thời gian, trục dọc là độ trầm bổng), rồi chia lát theo thời gian thành token. Với Gemini, một giây âm thanh là 32 token, một phút gần 2.000 token."
+    }
+  ]
+}

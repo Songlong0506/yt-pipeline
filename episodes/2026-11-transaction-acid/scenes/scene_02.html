@@ -1,0 +1,115 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #tot { font-size: 4.8vmin; }
+  #tot .n { font-family: var(--mono); font-weight: 700; }
+  #rw { font-size: 3.6vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl" id="tot">Tổng tiền: <span class="n" id="totn">1.200.000</span></div>
+  <div class="chp" id="rw">tua lại</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const an = G.safe(svg, 28, 54, 1.15, { name: 'An', value: 1000000 });
+const binh = G.safe(svg, 132, 54, 1.15, { name: 'Bình', value: 200000 });
+const c1 = G.chit(svg, '− 500.000 An', { color: 'var(--warn)' }).at(76, 64);
+const c2 = G.chit(svg, '+ 500.000 Bình', { color: 'var(--acc2)' }).at(76, 75);
+const b1 = G.badge(svg, 100, 64, 3.2, 'ok');
+const b2 = G.badge(svg, 100, 75, 3.2, 'x');
+const pile = G.coins(svg, 80, 50, 5, 1.25);
+// bụi xu tan ra
+const R = V.rand(7);
+const dust = Array.from({ length: 22 }, () => {
+  const a = R() * Math.PI * 2, d = 6 + R() * 16;
+  return { el: G.mk('circle', { cx: 80, cy: 44, r: 0.5 + R() * 0.9, fill: G.C.coin, stroke: G.INK, 'stroke-width': 0.2 }, svg), dx: Math.cos(a) * d, dy: Math.sin(a) * d * 0.7 - 4 };
+});
+// xu mọc ra từ hư không bên két Bình
+const spark = [[-14, -18], [14, -16], [-17, 2], [17, 4], [0, -24]].map(([dx, dy], i) => {
+  const g = G.mk('g', {}, svg);
+  G.mk('path', { d: 'M0 -3 L0.8 -0.8 L3 0 L0.8 0.8 L0 3 L-0.8 0.8 L-3 0 L-0.8 -0.8 Z', fill: 'var(--acc2)', stroke: G.INK, 'stroke-width': 0.25, transform: `translate(${132 + dx} ${54 + dy})` }, g);
+  return g;
+});
+const extra = G.coins(svg, 100, 76, 4, 1.1);
+const sLost = G.stamp(svg, 'MẤT', { sub: 'còn 700.000', size: 6.4 });
+const sMore = G.stamp(svg, 'THỪA', { sub: 'thành 1.700.000', size: 6.4 });
+const rwIcon = G.mk('g', {}, svg);
+G.mk('path', { d: 'M71 47 L64 50.5 L71 54 Z M78 47 L71 50.5 L78 54 Z', fill: 'var(--acc3)', stroke: G.INK, 'stroke-width': 0.4, 'stroke-linejoin': 'round' }, rwIcon);
+G.place('#tot', 80, 15);
+G.place('#rw', 90, 50.5);
+
+V.scene((t) => {
+  const gone = V.cue('gone', 2.8), nogain = V.cue('nogain', 3.85), vanish = V.cue('vanish', 5.6), rev = V.cue('reverse', 8.25);
+
+  V.show(an.g, 0.05, { from: 'pop', sfx: false });
+  V.show(binh.g, 0.15, { from: 'pop', sfx: false });
+  V.show('#tot', 0.3, { from: 'down' });
+  // hai việc chạy rời nhau
+  V.show(c1.g, 0.6, rev - 0.2, { from: 'right' });
+  V.show(c2.g, 1.1, rev - 0.2, { from: 'right' });
+
+  // [[gone]] trừ bên An
+  if (t < rev) {
+    if (t < gone) an.set(1000000); else V.count(an.bal, 1000000, 500000, gone, 0.8, G.fmt);
+    an.bal.style.fill = t >= gone ? 'var(--warn)' : 'var(--ink)';
+  } else {
+    V.count(an.bal, 500000, 1000000, rev + 0.4, 0.6, G.fmt, { sfx: false });
+    an.bal.style.fill = 'var(--ink)';
+  }
+  V.show(b1, gone + 0.3, rev - 0.2, { from: 'pop' });
+  const rise = V.ease.outSoft(V.p(gone, gone + 0.9));
+  G.setLocal(pile.L, V.lerp(28, 80, rise), V.lerp(44, 50, rise) - Math.sin(Math.PI * rise) * 10, 1.25);
+  V.show(pile.g, gone, vanish, { from: 'pop', outDur: 0.3 });
+
+  // [[nogain]] bên Bình chưa được cộng
+  V.show(b2, nogain, rev - 0.2, { from: 'pop' });
+  binh.bal.style.opacity = t >= nogain && t < rev ? 0.4 : 1;
+
+  // [[vanish]] xu tan thành bụi, tổng tiền tụt
+  const dp = V.ease.out(V.p(vanish, vanish + 1.3));
+  dust.forEach((d) => {
+    d.el.setAttribute('transform', `translate(${(d.dx * dp).toFixed(2)} ${(d.dy * dp + 6 * dp * dp).toFixed(2)})`);
+    d.el.style.opacity = t >= vanish ? (1 - dp).toFixed(3) : 0;
+  });
+  if (t >= vanish) V.sfx('swish', vanish, 0.5);
+  const totn = V.$('#totn');
+  if (t < vanish + 0.3) { totn.textContent = '1.200.000'; totn.style.color = ''; }
+  else if (t < rev + 1.0) { V.count(totn, 1200000, 700000, vanish + 0.3, 0.9, G.fmt); totn.style.color = 'var(--warn)'; }
+  else { V.count(totn, 700000, 1700000, rev + 1.0, 0.7, G.fmt, { sfx: false }); totn.style.color = 'var(--warn)'; }
+  V.show(sLost.g, vanish + 1.1, { from: 'zoom', dur: 0.35 });
+  if (t >= vanish + 1.1) V.shake(vanish + 1.3, 0.5);
+  const slide = V.ease.inOut(V.p(rev + 1.6, rev + 2.2));
+  sLost.at(V.lerp(80, 62, slide), V.lerp(36, 50, slide), -10);
+
+  // [[reverse]] tua lại: cộng trước rồi sập → tiền mọc ra từ hư không
+  V.show(rwIcon, rev - 0.1, rev + 1.3, { from: 'fade' });
+  V.show('#rw', rev - 0.1, rev + 1.3, { from: 'left' });
+  if (t >= rev) V.sfx('whoosh', rev, 0.5);
+  if (t < rev + 0.9) binh.set(200000);
+  else V.count(binh.bal, 200000, 700000, rev + 0.9, 0.6, G.fmt);
+  binh.bal.style.fill = t >= rev + 0.9 ? 'var(--acc2)' : 'var(--ink)';
+  spark.forEach((s, i) => V.show(s, rev + 0.9 + i * 0.1, { from: 'pop', sfx: i === 0 ? 'ding' : false }));
+  V.show(extra.g, rev + 1.0, { from: 'pop', sfx: false });
+  V.show(sMore.g, rev + 2.0, { from: 'zoom', dur: 0.35 });
+  sMore.at(97, 50, 8);
+  if (t >= rev + 2.0) V.shake(rev + 2.2, 0.5);
+
+  V.camera([
+    { at: 0, zoom: 1.02 },
+    { at: gone - 0.3, on: [-34, 0], zoom: 1.18, strength: 1 },
+    { at: nogain, on: [30, 2], zoom: 1.15, strength: 1 },
+    { at: vanish - 0.1, on: [0, -8], zoom: 1.12, strength: 1 },
+    { at: rev + 0.6, on: [24, -6], zoom: 1.15, strength: 1 },
+    { at: rev + 1.9, zoom: 1.02, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

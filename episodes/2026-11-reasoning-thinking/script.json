@@ -1,0 +1,189 @@
+{
+  "slug": "2026-11-reasoning-thinking",
+  "status": "approved",
+  "title": "Vì sao model 'suy nghĩ' trước khi trả lời?",
+  "title_alternatives": [
+    "Model 'thinking' nghĩ gì trong lúc bạn chờ?",
+    "Nghĩ lâu hơn thì trả lời đúng hơn? Chuyện reasoning"
+  ],
+  "description": "Mấy model 'thinking' làm gì trong mấy giây hiện chữ '…đang suy nghĩ'? Video giải thích chuỗi suy luận (chain-of-thought): model tự viết nháp các bước rồi mới chốt. Và 'test-time compute' — nghĩ lâu hơn thì đúng hơn, nhưng tốn tiền và có khi 'nghĩ lố'. Kèm mẹo khi nào nên bật reasoning.",
+  "tags": [
+    "reasoning",
+    "chain of thought",
+    "chuỗi suy luận",
+    "test-time compute",
+    "AI",
+    "LLM",
+    "model thinking",
+    "reasoning effort"
+  ],
+  "audience_question": "Mấy model 'thinking' nghĩ gì trong lúc hiện chữ '…đang suy nghĩ' — và khi nào thì bật chế độ đó?",
+  "thumbnail": {
+    "title": "NGHĨ",
+    "highlight": "trước khi trả lời",
+    "kicker": "Model 'thinking'",
+    "icon": "cpu"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "Nghĩ lố?",
+      "highlight": "Nghĩ lâu ≠ luôn đúng",
+      "kicker": "Reasoning",
+      "icon": "clock"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wei et al. (2022) — Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2022/file/9d5609613524ecf4f15af0f7b31abca4-Paper-Conference.pdf"
+    },
+    {
+      "title": "OpenAI — Reasoning models and chain-of-thought controllability",
+      "url": "https://openai.com/index/reasoning-models-chain-of-thought-controllability/"
+    },
+    {
+      "title": "FutureAGI — LLM Reasoning (2025)",
+      "url": "https://futureagi.com/blog/llm-reasoning-2025/"
+    },
+    {
+      "title": "When More Thinking Hurts: Overthinking in LLM Test-Time Compute Scaling (arXiv)",
+      "url": "https://arxiv.org/html/2604.10739v1"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn gõ một câu hỏi khó và gửi đi. Màn hình hiện chữ [[thinking]]'…đang suy nghĩ' vài giây, có khi cả nửa phút, rồi mới trả lời. Vậy model [[what]]làm gì trong mấy giây đó? Nó có thật sự 'nghĩ', hay chỉ là một vòng xoay chờ cho ra vẻ?",
+      "visual": "Khung chat: câu hỏi vừa gửi. [[thinking]] dòng chữ '…đang suy nghĩ' với ba chấm chạy (bằng hàm của t, không animation CSS). [[what]] một dấu hỏi to màu cam trồi lên che khung chat. Linh vật Hộp nghiêng đầu tò mò nhìn vào màn hình.",
+      "transition": "zoom"
+    },
+    {
+      "id": "02",
+      "chapter": "Vì sao trả lời vội hay sai",
+      "narration": "Để hiểu, phải nhớ model trả lời thế nào. Mặc định nó sinh chữ [[fast]]gần như tức thì: đoán từ tiếp theo, rồi từ tiếp theo nữa, cứ thế nối thành câu. [[good]]Hỏi đáp thường ngày thì nhanh và ổn. Nhưng gặp bài [[hard]]nhiều bước — một bài toán, một suy luận dài, một đoạn code có lỗi — trả lời vội rất dễ vấp.",
+      "visual": "[[fast]] Hộp phun ra một chuỗi chữ chạy rất nhanh thành câu trả lời, từng từ nối nhau. [[good]] dấu tích xanh cho câu hỏi đơn giản ('Thủ đô nước Pháp?'). [[hard]] một bài toán nhiều dòng hiện ra, Hộp bối rối, dấu x đỏ đóng xuống."
+    },
+    {
+      "id": "03",
+      "narration": "Giống như bạn bị bắt [[mental]]tính nhẩm một phép dài trong đầu rồi phải đọc đáp án ngay lập tức. Không được viết ra gì cả. [[slip]]Chỉ cần sai một bước ở giữa là sai cả kết quả — mà giữ nhiều con số cùng lúc trong đầu thì rất dễ rớt. Con người gặp tình huống này sẽ làm gì? [[paper]]Gần như ai cũng phản xạ giống nhau: lấy giấy nháp ra, viết từng bước một cho chắc.",
+      "visual": "[[mental]] cận cảnh một cái đầu với phép tính rối bên trong: '23 × 47 + 18 = ?'. [[slip]] một con số ở bước giữa nhấp nháy đỏ rồi lan ra làm kết quả cuối sai. [[paper]] một tờ giấy nháp trắng trượt vào giữa khung, cây bút chì hạ xuống sẵn sàng.",
+      "transition": "cut"
+    },
+    {
+      "id": "04",
+      "chapter": "Chuỗi suy luận",
+      "narration": "Hoá ra model cũng y hệt. [[cot]]Bắt nó viết các bước giải ra trước, rồi mới chốt đáp án, thì nó làm đúng hơn hẳn. Kỹ thuật này có tên: [[name]]chuỗi suy luận — tiếng Anh là chain-of-thought.",
+      "visual": "[[cot]] tờ giấy nháp tự điền từng dòng bước giải (gõ chữ bằng V.type): '23 × 47 = 1081', '1081 + 18 = 1099'. [[name]] nhãn lớn 'Chuỗi suy luận' + dòng nhỏ 'chain-of-thought' đóng dấu lên góc giấy.",
+      "transition": "zoom"
+    },
+    {
+      "id": "05",
+      "narration": "Vì sao viết ra lại giúp ích? Vì mỗi bước vừa viết [[read]]trở thành chữ nằm ngay trước mắt model, và nó đọc lại được. [[load]]Nó không phải gồng giữ cả bài toán trong 'đầu' cùng lúc nữa. [[step]]Mỗi bước nhỏ dựa trên bước trước — dễ đi đúng hơn nhiều so với nhảy một phát tới đáp án.",
+      "visual": "[[read]] các dòng nháp vừa viết phát sáng, một mũi tên vòng từ dòng cuối quay ngược lại 'đầu đọc' của model. [[load]] một quả tạ nặng 'cả bài toán' được chia nhỏ thành nhiều viên nhẹ. [[step]] chuỗi bậc thang: mỗi bậc là một bước, chân bước lên từng bậc thay vì nhảy vọt."
+    },
+    {
+      "id": "06",
+      "chapter": "Phòng nháp",
+      "narration": "Hãy hình dung tất cả diễn ra trong một [[room]]'phòng nháp'. Bài toán đi vào cửa bên trái. Bên trong, model [[write]]viết từng bước lên bảng: thử hướng này, [[cross]]thấy sai thì gạch bỏ, quay sang thử hướng khác.",
+      "visual": "Ẩn dụ chủ đạo của tập: một căn phòng vẽ bằng SVG, chiếm hơn nửa khung. [[room]] cửa 'VÀO' bên trái có bài toán đi vào, cửa 'ĐÁP ÁN' bên phải. [[write]] Hộp cầm bút viết các bước lên tấm bảng nháp giữa phòng. [[cross]] một dòng bị gạch chéo đỏ, mũi tên cong quay sang một dòng mới."
+    },
+    {
+      "id": "07",
+      "narration": "Chỉ khi [[done]]thấy lời giải đã ổn, model mới [[out]]mang đáp án ra cửa bên kia. Còn phần nháp lộn xộn ở giữa thì [[hidden]]thường bị giấu bớt — bạn chỉ nhận câu trả lời gọn gàng ở cuối, chứ hiếm khi thấy hết mớ bản thảo.",
+      "visual": "[[done]] các bước trên bảng lần lượt sáng lên kèm dấu tích. [[out]] một tấm thẻ 'ĐÁP ÁN: 1099' trượt ra cửa phải. [[hidden]] một tấm rèm mờ kéo che phần bảng nháp, chỉ còn tấm thẻ đáp án là rõ nét.",
+      "transition": "cut"
+    },
+    {
+      "id": "08",
+      "chapter": "Mẹo từ 2022",
+      "narration": "Điều bất ngờ: mẹo này có từ năm 2022, và cực kỳ đơn giản. Chỉ cần thêm vào câu hỏi dòng chữ [[prompt]]'hãy nghĩ từng bước'. Trong nghiên cứu gốc, [[gsm]]cùng một model, chỉ thêm câu đó thôi đã đẩy điểm giải toán đố lên cao hơn hẳn so với bắt trả lời thẳng. [[big]]Và nó chỉ phát huy rõ ở các model đủ lớn.",
+      "visual": "[[prompt]] ô prompt hiện câu 'Hãy nghĩ từng bước' được gõ vào, phát sáng. [[gsm]] biểu đồ cột đơn giản: cột 'Trả lời thẳng' thấp, cột 'Chuỗi suy luận' cao hơn rõ rệt (nhãn 'toán đố', chú thích nhỏ 'Wei 2022'). Không ghi con số tuyệt đối. [[big]] hai chú thỏ: 'model nhỏ' ít đổi, 'model lớn' tăng vọt."
+    },
+    {
+      "id": "09",
+      "chapter": "Model 'thinking'",
+      "narration": "Ngày nay model [[auto]]'thinking' tự làm việc này, không cần bạn nhắc nữa. Nó được huấn luyện để [[draft]]tự viết một đoạn nháp dài trước mỗi câu hỏi khó, rồi mới trả lời. [[curtain]]Chính đoạn nháp ấy là thứ đang chạy khi màn hình hiện '…đang suy nghĩ'. Không phải vòng xoay giả vờ — nó thật sự đang viết.",
+      "visual": "[[auto]] khung chat quen thuộc trở lại, nhãn góc 'reasoning model'. [[draft]] phía sau khung, một cuộn giấy nháp dài tự cuộn ra (ẩn sau rèm mờ). [[curtain]] dòng '…đang suy nghĩ' hiện đúng chỗ, một mũi tên nối nó tới cuộn nháp phía sau. Hộp gật gù hiểu ra."
+    },
+    {
+      "id": "10",
+      "narration": "Vậy cái bạn nhìn thấy trên màn hình là gì? Thường chỉ là [[summary]]một bản tóm tắt ngắn của đoạn nháp, hoặc chẳng thấy gì ngoài dòng chờ. [[raw]]Bản nháp thô đầy đủ hay bị ẩn — một phần vì nó dài và lộn xộn, một phần vì các hãng muốn giữ. [[trust]]Nên nhớ: thấy nó 'nghĩ' có lý không có nghĩa đáp án chắc chắn đúng.",
+      "visual": "[[summary]] màn hình hiện một hộp 'Tóm tắt suy nghĩ' vài dòng ngắn. [[raw]] phía sau là cuộn nháp thô dài gấp nhiều lần, bị khoá/mờ. [[trust]] một dấu tích và một dấu hỏi đặt cạnh nhau dưới đáp án, nhắc 'vẫn nên kiểm lại'."
+    },
+    {
+      "id": "11",
+      "chapter": "Nghĩ lâu hơn, đúng hơn",
+      "narration": "Giờ đến phần thú vị nhất. Trước kia, muốn model giỏi hơn thì chỉ có một đường: [[train]]huấn luyện lại từ đầu với nhiều dữ liệu và máy móc hơn — rất tốn kém và lâu. Nhưng gần đây người ta phát hiện một cách khác: giữ nguyên model, chỉ [[think]]cho nó nghĩ lâu hơn ngay lúc trả lời. Giới kỹ thuật gọi đây là [[ttc]]test-time compute — tức dồn thêm phần tính toán vào đúng lúc trả lời, chứ không phải lúc huấn luyện.",
+      "visual": "[[train]] biểu tượng nhà máy 'huấn luyện' to, có ổ khoá, nhãn 'tốn, lâu'. [[think]] mũi tên chuyển sang một đồng hồ cát đang chảy ngay tại khung chat. [[ttc]] nhãn lớn 'test-time compute' + dòng chú thích tiếng Việt 'tính thêm lúc trả lời'.",
+      "transition": "zoom"
+    },
+    {
+      "id": "12",
+      "narration": "Và nó thật sự hiệu quả. [[bar]]Kéo thanh 'thời gian nghĩ' dài ra, cho model viết nháp nhiều hơn, thì [[acc]]độ chính xác ở những bài khó nhích lên thấy rõ. Năm 2026, đây được xem là [[lever]]một trong những đòn bẩy mạnh nhất để model làm tốt toán, code và phân tích nhiều bước.",
+      "visual": "Hình chính to: bên trái một thanh trượt 'Thời gian nghĩ', bên phải một đồng hồ đo 'Độ chính xác'. [[bar]] thanh trượt kéo dài ra. [[acc]] kim đồng hồ nhích lên vùng xanh (V.count). [[lever]] ba chip nhỏ hiện lần lượt: 'toán', 'code', 'phân tích nhiều bước'."
+    },
+    {
+      "id": "13",
+      "narration": "Có nhiều cách để 'nghĩ lâu hơn'. Cách thẳng nhất là [[longer]]cho model viết đoạn nháp dài hơn. Một cách khác khá hay: [[branch]]cho nó giải cùng một bài theo vài hướng khác nhau, [[vote]]rồi chọn đáp án mà nhiều hướng cùng ra — như lấy biểu quyết đa số.",
+      "visual": "[[longer]] cuộn nháp kéo dài thêm. [[branch]] từ bài toán toả ra ba nhánh giải song song, mỗi nhánh một màu. [[vote]] ba nhánh ra kết quả: hai nhánh cùng ra '1099', một ra số khác → thẻ '1099' được khoanh tròn chọn (nhãn 'biểu quyết đa số')."
+    },
+    {
+      "id": "14",
+      "narration": "Người dùng cũng có núm chỉnh. Nhiều model cho bạn chọn [[effort]]'mức độ nghĩ' — reasoning effort: thấp, vừa, hoặc cao. [[low]]Mức thấp thì trả lời nhanh và rẻ. [[high]]Mức cao thì nháp kỹ hơn, hợp với bài hóc búa — nhưng chậm và tốn hơn.",
+      "visual": "[[effort]] một núm xoay ba nấc 'Mức độ nghĩ' (Thấp / Vừa / Cao), là hình chính to giữa khung. [[low]] kim ở Thấp → biểu tượng con thỏ nhanh, ít đồng xu. [[high]] kim xoay sang Cao → giấy nháp dày, nhiều đồng xu hơn. Hộp đưa tay chỉ vào núm."
+    },
+    {
+      "id": "15",
+      "chapter": "Cái giá của việc nghĩ",
+      "narration": "Nhưng nghĩ nhiều [[cost]]không hề miễn phí. Mỗi đoạn nháp là rất nhiều chữ model phải sinh ra, mà chữ thì [[token]]tính bằng token, và token thì tính tiền. Một lượt có bật reasoning có thể đắt gấp [[x]]hàng chục, thậm chí cả trăm lần một câu trả lời thường. Chưa kể bạn phải chờ lâu hơn.",
+      "visual": "[[cost]] một đồng hồ tính tiền kiểu taxi gắn cạnh phòng nháp, số tiền nhảy. [[token]] từng chữ trong đoạn nháp rơi xuống biến thành đồng xu chất đống. [[x]] nhãn to 'gấp ~10–100 lần' (chú thích nhỏ 'FutureAGI'). Một đồng hồ đo độ trễ quay nhanh."
+    },
+    {
+      "id": "16",
+      "narration": "Tệ hơn nữa, có khi model [[over]]'nghĩ lố'. Kéo thời gian nghĩ quá đà ở một bài vốn dễ, kim chính xác [[drop]]lại tụt ngược xuống. Model tự lý luận vòng vo rồi [[abandon]]bỏ mất đáp án đúng nó đã có ngay từ đầu, để đổi lấy một đáp án sai. Nghĩ nhiều không phải lúc nào cũng tốt hơn.",
+      "visual": "Vẫn hình thanh trượt + đồng hồ của cảnh 12. [[over]] thanh 'Thời gian nghĩ' bị kéo vượt quá một vạch đỏ 'quá đà'. [[drop]] kim độ chính xác tụt ngược xuống (V.shake nhẹ). [[abandon]] một thẻ 'đáp án đúng' ban đầu bị gạch bỏ, thay bằng thẻ đỏ 'sai'. Hộp xị mặt tiếc nuối."
+    },
+    {
+      "id": "17",
+      "chapter": "Kinh nghiệm thực tế",
+      "author_insight": true,
+      "narration": "Vậy khi nào nên bật reasoning? Cứ bật khi bài [[when]]cần nhiều bước: giải toán, suy luận logic, viết và sửa code, hay lập một kế hoạch. Còn khi chỉ hỏi [[waste]]một dữ kiện đơn giản, tra cứu, hay nhờ viết lại một câu cho gọn — bật reasoning phần lớn chỉ [[money]]đốt thêm tiền mà chất lượng gần như không đổi. Hai mẹo an toàn: [[tip1]]bắt đầu ở mức effort thấp, thấy chưa đủ mới nâng dần, đừng mặc định để 'cao' cho mọi thứ. Và [[tip2]]dù model có nghĩ kỹ cỡ nào, với việc quan trọng vẫn nên kiểm lại đáp án.",
+      "visual": "Hai cột rõ ràng là hình chính. [[when]] cột xanh 'NÊN BẬT': giải toán, suy luận logic, viết/sửa code, lập kế hoạch (mỗi dòng một icon). [[waste]] cột xám 'PHÍ TIỀN': hỏi dữ kiện, tra cứu, viết lại câu. [[money]] vài đồng xu bay khỏi cột xám. [[tip1]] một núm xoay nhỏ với mũi tên 'bắt đầu Thấp → nâng dần'. [[tip2]] một kính lúp soi lên đáp án 'kiểm lại'. Hộp giơ ngón cái."
+    },
+    {
+      "id": "18",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. Model 'thinking' tự [[s1]]viết nháp các bước trước khi chốt — đó là chuỗi suy luận. [[s2]]Cho nó nghĩ lâu hơn ngay lúc trả lời thì đúng hơn ở bài khó, đó là test-time compute. Nhưng [[s3]]nghĩ nhiều thì tốn tiền, chờ lâu, và đôi khi còn nghĩ lố làm hỏng cả bài dễ. Vậy còn bạn, thường hay để [[q]]mức reasoning nào cho công việc hằng ngày của mình, và có bài nào bật 'nghĩ sâu' mới ra đúng không? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "[[s1]] icon giấy nháp. [[s2]] icon đồng hồ + kim nhích lên. [[s3]] icon đồng xu kèm dấu cảnh báo. Ba icon nối bằng mũi tên hiện lần lượt. [[q]] nút 'Để lại bình luận' trồi lên, Hộp bật nắp 'aha' chỉ tay vào.",
+      "transition": "zoom"
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Nghĩ lâu hơn thì AI trả lời đúng hơn?",
+      "hook": "Nghĩ lâu hơn = *đúng hơn*?",
+      "hook_kicker": "Model 'thinking'",
+      "hook_narration": "Cho AI nghĩ lâu hơn thì trả lời đúng hơn thật không?",
+      "scenes": [
+        "12",
+        "16"
+      ],
+      "description": "Test-time compute: cho model nghĩ lâu hơn lúc trả lời thì đúng hơn ở bài khó — nhưng kéo quá đà lại 'nghĩ lố' và tụt chính xác."
+    },
+    {
+      "id": "b",
+      "title": "Lúc AI '…đang suy nghĩ', nó làm gì?",
+      "hook": "Lúc AI *'đang suy nghĩ'*…",
+      "hook_kicker": "Model 'thinking'",
+      "hook_narration": "Lúc màn hình hiện 'đang suy nghĩ', model làm gì?",
+      "scenes": [
+        "06",
+        "07",
+        "09"
+      ],
+      "description": "Phòng nháp: model tự viết các bước ra giấy, gạch bỏ hướng sai, rồi mới đưa đáp án — đó là chuỗi suy luận."
+    }
+  ]
+}

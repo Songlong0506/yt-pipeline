@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: grid; grid-template-columns: 70vmin 1fr; gap: 6vmin; align-items: center; width: 100%; }
+  svg#diag { width: 100%; height: 76vmin; overflow: visible; }
+  .side { display: flex; flex-direction: column; gap: 3vmin; }
+  .lcard { padding: 2.4vmin 3vmin; display: flex; flex-direction: column; gap: 1vmin; }
+  .lcard .h { display: flex; align-items: center; gap: 1.6vmin; font-size: 3.9vmin; font-weight: 700; }
+  .lcard .d { font-size: 3vmin; font-weight: 600; color: var(--dim); }
+  .dotm { width: 2.8vmin; height: 2.8vmin; border-radius: 50%; flex: none; }
+  .dotm.a { background: var(--acc2); }
+  .dotm.w { background: var(--warn); }
+  #c3 .h { color: var(--warn); }
+  @media (orientation: portrait) {
+    .layout { grid-template-columns: 1fr; gap: 2.4vmin; }
+    svg#diag { height: 30vh; }
+    .side { gap: 1.8vmin; }
+    .lcard { padding: 1.8vmin 2.6vmin; gap: .4vmin; }
+    .lcard .h { font-size: 3.9vmin; }
+    .lcard .d { font-size: 3.4vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="layout">
+      <svg id="diag" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="side">
+        <div class="card lcard" id="c1"><div class="h"><span class="dotm a"></span>Câu bạn thử</div><div class="d">3–4 câu dễ, câu thuận</div></div>
+        <div class="card lcard" id="c2"><div class="h"><span class="dotm w"></span>Câu người dùng thật</div><div class="d">lệch chủ đề · câu rìa · gõ sai</div></div>
+        <div class="card lcard" id="c3"><div class="h"><i data-icon="warning"></i>Vùng mù</div><div class="d">chỗ bạn chưa thử bao giờ</div></div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const svg = V.$('#diag');
+const mk = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); e.style.transformBox = "fill-box"; e.style.transformOrigin = "center"; return e; };
+const CX = 50, CY = 50;
+// vành khuyên "vùng mù" (giữa hai vòng) — tô bằng stroke dày
+const ring = mk('circle', { cx: CX, cy: CY, r: 29, fill: 'none', stroke: 'var(--warn)', 'stroke-width': 26, 'stroke-opacity': 0.0 });
+svg.appendChild(ring);
+const outer = mk('circle', { cx: CX, cy: CY, r: 42, fill: 'none', stroke: 'var(--dim)', 'stroke-width': 0.5, 'stroke-dasharray': '2 1.6' });
+const inner = mk('circle', { cx: CX, cy: CY, r: 16, fill: 'color-mix(in srgb, var(--acc2) 10%, transparent)', stroke: 'var(--acc2)', 'stroke-width': 0.7 });
+svg.appendChild(outer); svg.appendChild(inner);
+// chấm ở giữa (câu bạn thử)
+const innerDots = [[50,46],[45,53],[55,54],[50,56]].map(p => { const d = mk('circle', { cx: p[0], cy: p[1], r: 1.9, fill: 'var(--acc2)' }); svg.appendChild(d); return d; });
+// chấm ở rìa (câu người dùng thật)
+const edgeAng = [20, 55, 95, 135, 165, 205, 250, 295, 330];
+const edgeDots = edgeAng.map((deg, i) => {
+  const r = 30 + (i % 3) * 3.5;
+  const a = deg * Math.PI / 180;
+  const d = mk('circle', { cx: CX + Math.cos(a) * r, cy: CY + Math.sin(a) * r, r: 1.9, fill: 'var(--dim)' });
+  svg.appendChild(d); return d;
+});
+V.scene((t) => {
+  const few = V.cue('few', 2.42), edge = V.cue('edge', 5.76), blind = V.cue('blind', 9.22);
+  V.show('#c1', few, { from: 'right', dist: 3 });
+  V.show(inner, few, { from: 'scale' });
+  innerDots.forEach((d, i) => V.show(d, few + 0.3 + i * 0.12, { from: 'pop', dur: 0.4 }));
+  V.show('#c2', edge, { from: 'right', dist: 3 });
+  V.show(outer, edge, { from: 'scale' });
+  edgeDots.forEach((d, i) => V.show(d, edge + 0.3 + i * 0.09, { from: 'pop', dur: 0.4 }));
+  // vùng mù sáng đỏ, chấm rìa chuyển đỏ
+  V.show('#c3', blind, { from: 'right', dist: 3 });
+  ring.setAttribute('stroke-opacity', 0.13 * V.p(blind, blind + 0.6));
+  const rp = V.p(blind, blind + 0.8);
+  edgeDots.forEach((d) => d.setAttribute('fill', rp > 0.5 ? 'var(--warn)' : 'var(--dim)'));
+});
+</script>
+</body>
+</html>

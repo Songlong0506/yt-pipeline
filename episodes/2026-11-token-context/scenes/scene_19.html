@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .kicker.top { color: var(--acc3); }
+  #heads { display: flex; justify-content: space-between; width: 118vmin; font-size: 3.2vmin; font-weight: 800; }
+  #heads .l { color: var(--acc3); }
+  #heads .r { color: var(--acc2); }
+  .grid3 { display: grid; grid-template-columns: 50vmin 18vmin 50vmin; row-gap: 2.2vmin; align-items: center; }
+  .drow { padding: 2vmin 2.6vmin; border-radius: 1.4vmin; font-size: 3.3vmin; font-weight: 700;
+          background: var(--surface); border: .3vmin solid var(--line); }
+  .drow.edge { border-color: color-mix(in srgb, var(--acc3) 55%, var(--line)); }
+  .drow.mid { color: var(--dim); }
+  .drow.mid.flag { background: color-mix(in srgb, #e6c86e 16%, var(--surface)); color: #e6c86e; border-color: #e6c86e; }
+  .conn { text-align: center; font-size: 4vmin; font-weight: 800; }
+  .conn.ok { color: var(--acc2); }
+  .conn.miss { color: var(--warn); }
+  .srow { padding: 2vmin 2.6vmin; border-radius: 1.4vmin; font-size: 3.3vmin; font-weight: 700; }
+  .srow.got { background: color-mix(in srgb, var(--acc2) 16%, var(--surface)); color: var(--acc2); border: .3vmin solid var(--acc2); }
+  .srow.lost { color: var(--warn); font-weight: 600; font-size: 3vmin; }
+  #cachlbl { font-size: 3.6vmin; font-weight: 800; color: var(--acc); }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker top">Nhờ AI tóm tắt một tài liệu dài</div>
+    <div id="heads"><span class="l">TÀI LIỆU</span><span class="r">BẢN TÓM TẮT</span></div>
+    <div class="grid3" id="g">
+      <div class="drow edge" id="d0">Mở đầu</div>        <div class="conn ok" id="c0">→ ✓</div>  <div class="srow got" id="s0">Mở đầu</div>
+      <div class="drow mid" id="d1">Ý quan trọng A</div> <div class="conn miss" id="c1">→ ?</div><div class="srow lost" id="s1">— bị lướt qua</div>
+      <div class="drow mid" id="d2">Ý quan trọng B</div> <div class="conn miss" id="c2">→ ?</div><div class="srow lost" id="s2">— bị lướt qua</div>
+      <div class="drow mid" id="d3">Ý quan trọng C</div> <div class="conn miss" id="c3">→ ?</div><div class="srow lost" id="s3">— bị lướt qua</div>
+      <div class="drow edge" id="d4">Kết luận</div>       <div class="conn ok" id="c4">→ ✓</div>  <div class="srow got" id="s4">Kết luận</div>
+    </div>
+    <div id="cachlbl">Không phải AI lười — chú ý vốn dồn về hai đầu</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const dau3 = V.cue('dau3', 4.68), ket = V.cue('ket', 5.95), sot = V.cue('sot', 7.21), cach = V.cue('cach', 10.87);
+  V.show('.kicker.top', 0.2, { from: 'fade' });
+  V.show('#heads', 0.5, { from: 'fade' });
+  ['#d0', '#d1', '#d2', '#d3', '#d4'].forEach((id, i) => V.show(id, 0.7 + i * 0.25, { from: 'right' }));
+  // [[dau3]] mở đầu nối sang tóm tắt
+  V.show('#c0', dau3, { from: 'fade' }); V.show('#s0', dau3 + 0.2, { from: 'left' });
+  // [[ket]] kết luận nối sang
+  V.show('#c4', ket, { from: 'fade' }); V.show('#s4', ket + 0.2, { from: 'left' });
+  // [[sot]] các ý giữa tô vàng, không có đường nối
+  [1, 2, 3].forEach((i, k) => {
+    V.$('#d' + i).classList.toggle('flag', t >= sot + k * 0.2);
+    V.show('#c' + i, sot + k * 0.2 + 0.1, { from: 'fade' });
+    V.show('#s' + i, sot + k * 0.2 + 0.2, { from: 'fade' });
+  });
+  // [[cach]] nhãn
+  V.show('#cachlbl', cach, { from: 'up' });
+});
+</script>
+</body>
+</html>

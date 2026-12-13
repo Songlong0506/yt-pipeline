@@ -1,0 +1,127 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 21vmin; }
+  .tag .icon { width: 1em; height: 1em; vertical-align: -.15em; margin-right: .5vmin; }
+  #tSlow .icon { color: var(--acc); }
+  #tFast .icon { color: var(--acc2); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="tag sm" id="tLoad">ảnh · video · trang web</div>
+  <div class="tag acc" id="tSlow"><i data-icon="clock"></i>bất đối xứng: chậm</div>
+  <div class="tag acc" id="tOne">chỉ làm một việc</div>
+  <div class="tag acc2" id="tFast"><i data-icon="bolt"></i>đối xứng: nhanh</div>
+  <svg id="ov"></svg>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = S.art();
+const ov = S.layer('ov');
+const Y1 = 44, Y2 = 76;
+S.road(svg, 30, 134, Y1, 5).id = 'lane1';
+S.road(svg, 30, 134, Y2, 5).id = 'lane2';
+const srv = S.server(svg, 148, 66, 11, 22); srv.g.id = 'srv';
+
+// xe đẩy chở hàng
+const cart = S.free(S.mk('g', {}, svg));
+S.mk('rect', { x: -15, y: -9, width: 30, height: 8, rx: 1.2, fill: S.WOOD, stroke: S.INK, 'stroke-width': 0.7 }, cart);
+[-9, 9].forEach((x) => { S.mk('circle', { cx: x, cy: 0.2, r: 2.4, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.7 }, cart); S.mk('circle', { cx: x, cy: 0.2, r: 0.6, fill: S.INK }, cart); });
+// hàng trên xe: ảnh, video, trang web
+const item = (x, draw) => { const g = S.mk('g', {}, cart); S.mk('rect', { x: x - 4.6, y: -19.5, width: 9.2, height: 10.5, rx: 0.8, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.6 }, g); draw(g, x); };
+item(-10, (g, x) => { S.mk('path', { d: `M${x - 3.4} -10.5 l2.6 -4 l1.8 2.4 l1.4 -1.6 l2.4 3.2 Z`, fill: 'var(--acc2)', stroke: S.INK, 'stroke-width': 0.35 }, g); S.mk('circle', { cx: x + 2, cy: -17, r: 1, fill: '#e3a62b' }, g); });
+item(0, (g, x) => S.mk('path', { d: `M${x - 1.8} -17.5 l4.4 2.7 l-4.4 2.7 Z`, fill: 'var(--acc)', stroke: S.INK, 'stroke-width': 0.35 }, g));
+item(10, (g, x) => [0, 1, 2, 3].forEach((k) => S.mk('rect', { x: x - 3.2, y: -18 + k * 2.2, width: k ? 6.4 : 4, height: 1, rx: 0.4, fill: S.tint('var(--ink)', k ? 30 : 60, S.PAPER) }, g)));
+S.wrap(cart, 'cart');
+const rope = S.mk('path', { d: '', fill: 'none', stroke: S.INK, 'stroke-width': 0.6 }, svg);
+// ổ khoá cam kéo xe (+ ngôi sao "bí mật chung" khi chạy một mình)
+const lkM = S.free(S.mk('g', {}, svg));
+S.padlock(lkM, 0, -5, 9, 'var(--acc)');
+const starG = S.free(S.mk('g', {}, lkM)); S.star(starG, 0, 0, 3.6); S.wrap(starG, 'star');
+S.wrap(lkM, 'lk');
+// hai chìa ngọc ở hai đầu làn dưới
+const kL = S.key(svg, 22, Y2 - 9, 11, 'var(--acc2)'); S.wrap(kL, 'kL');
+const kR = S.key(svg, 128, Y2 - 9, 11, 'var(--acc2)'); S.wrap(kR, 'kR');
+const starSplit = S.free(S.mk('g', {}, svg)); S.star(starSplit, 0, 0, 3.6); S.wrap(starSplit, 'split');
+// dòng dữ liệu chạy vèo vèo
+const packets = [0, 1, 2, 3, 4, 5].map((i) => {
+  const g = S.free(S.mk('g', {}, ov));
+  S.mk('rect', { x: -3, y: -2.6, width: 6, height: 5.2, rx: 0.8, fill: S.tint('var(--acc2)', 45, S.PAPER), stroke: S.INK, 'stroke-width': 0.5 }, g);
+  S.mk('path', { d: 'M-8 -1 h-4 M-7 1.2 h-6', stroke: 'var(--acc2)', 'stroke-width': 0.5, 'stroke-linecap': 'round' }, g);
+  return g;
+});
+
+S.place('#hop', 13, 61);
+S.place('#tSlow', 104, 55);
+S.place('#tOne', 104, 55);
+S.place('#tFast', 82, 60);
+
+V.scene((t) => {
+  const slow = V.cue('slow', 3.09), deliver = V.cue('deliver', 8.59), sw = V.cue('switch', 10.96);
+  const fast = V.wordAt('nhanh', sw + 2.5, { after: sw });
+
+  V.show('#hop', 0.2, { from: 'drop' });
+  V.show('#lane1', 0.3, { from: 'fade' });
+  V.show('#lane2', 0.5, { from: 'fade' });
+  V.show('#srv', 0.4, { from: 'up' });
+  S.blink(srv, t);
+
+  // [[slow]] ổ khoá kéo xe hàng bò như ốc
+  V.show('#cart', slow - 0.2, { from: 'up' });
+  V.show('#lk', slow - 0.1, sw + 0.2, { from: 'pop' });
+  V.show('#tLoad', slow + 0.4, deliver, { from: 'swing' });
+  V.show('#tSlow', slow + 0.8, deliver - 0.2, { from: 'swing' });
+  const crawl = V.clamp((t - slow) / (deliver - slow));
+  const cx = 44 + 14 * crawl + Math.sin(t * 5) * 0.25;
+  cart.setAttribute('transform', `translate(${cx.toFixed(2)} ${(Y1 - 2.6).toFixed(2)})`);
+  S.place('#tLoad', cx, 18);
+
+  // [[deliver]] bỏ xe, chỉ mang ngôi sao chạy vụt qua
+  const run = V.ease.inOut(V.p(deliver + 0.5, deliver + 1.4));
+  const lx = (cx + 22) + (124 - (cx + 22)) * run;
+  const bob = run > 0 && run < 1 ? -Math.abs(Math.sin(t * 14)) * 1.5 : Math.sin(t * 5) * 0.3;
+  lkM.setAttribute('transform', `translate(${lx.toFixed(2)} ${(Y1 - 2.6 + bob).toFixed(2)})`);
+  rope.setAttribute('d', run > 0.05 ? '' : `M${cx + 15} ${Y1 - 6} L${lx - 4.5} ${Y1 - 6.5}`);
+  V.$(rope).style.opacity = t > slow ? 1 : 0;
+  V.show('#star', deliver + 0.1, sw + 0.05, { from: 'pop', outDur: 0.1 });
+  starG.setAttribute('transform', 'translate(0 -18)');
+  V.show('#tOne', deliver + 0.4, sw + 0.6, { from: 'swing' });
+
+  // [[switch]] ngôi sao tách thành hai chìa ở hai đầu, làn dưới chạy vèo vèo
+  const sp = V.ease.inOut(V.p(sw, sw + 0.8));
+  starSplit.setAttribute('transform', `translate(${V.lerp(124, 75, sp).toFixed(2)} ${V.lerp(Y1 - 21, Y2 - 22, sp).toFixed(2)}) scale(${(1 + sp * 0.4).toFixed(2)})`);
+  V.show('#split', sw, sw + 0.9, { from: 'fade', outDur: 0.2, sfx: false });
+  V.show('#kL', sw + 0.9, { from: 'pop' });
+  V.show('#kR', sw + 1.0, { from: 'pop' });
+  V.show('#tFast', fast - 0.2, { from: 'pop' });
+  packets.forEach((g, i) => {
+    const start = sw + 1.3;
+    const ph = (t - start) * 0.9 + i / packets.length;
+    const on = t > start + i * 0.12;
+    const p = ((ph % 1) + 1) % 1;
+    g.setAttribute('transform', `translate(${V.lerp(34, 130, p).toFixed(2)} ${Y2 - 3})`);
+    g.setAttribute('opacity', on ? Math.min(1, Math.sin(p * Math.PI) * 3).toFixed(2) : 0);
+  });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [slow + 1, 'sad'], [deliver + 0.5, 'surprised'], [fast, 'aha']],
+    look: [[0, 'right'], [slow, [0.8, -0.8]], [sw + 1, [0.8, 0.5]]],
+    arm: [[0, 'down'], [fast, 'raise']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.03 },
+    { at: slow, on: S.vm(72, 38), zoom: 1.3, dur: 1 },
+    { at: deliver + 0.4, on: S.vm(100, 34), zoom: 1.25, dur: 1 },
+    { at: sw, zoom: 1, dur: 1 },
+  ]);
+});
+</script>
+</body>
+</html>

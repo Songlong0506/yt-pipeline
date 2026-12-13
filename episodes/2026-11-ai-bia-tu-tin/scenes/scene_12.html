@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; gap: 3vmin; align-items: center; }
+  #head { font-size: 3.4vmin; font-weight: 700; letter-spacing: .08em; color: var(--dim); text-transform: uppercase; }
+  .okbadge { font-size: 3vmin; font-weight: 800; color: var(--ok); margin-left: 1.6vmin; }
+  .sc-row.blank.good { border-color: var(--ok); }
+  .sc-row.blank.good .sc-label { color: var(--ink); }
+  #hand { display: flex; align-items: center; gap: 2.6vmin; }
+  .htag { display: flex; align-items: center; gap: 1.2vmin; font-size: 3.6vmin; font-weight: 800;
+          padding: 1.4vmin 2.8vmin; border-radius: 1.6vmin; }
+  #locked { background: var(--surface2); color: var(--dim); border: .3vmin solid var(--line); }
+  #open { background: color-mix(in srgb, var(--acc) 90%, transparent); color: #2b1405; }
+  #hand .ar { width: 6vmin; color: var(--acc); }
+  @media (orientation: portrait) {
+    #hand { flex-direction: column; }
+    #hand .ar { transform: rotate(90deg); }
+    .htag { font-size: 4.2vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div id="head">Giải pháp từ nhóm nghiên cứu</div>
+      <div id="card"></div>
+      <div id="hand">
+        <span class="htag" id="locked"><span>🔒</span>khâu huấn luyện</span>
+        <span class="ar" id="ar"></span>
+        <span class="htag" id="open">cách đặt câu hỏi</span>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.$('#ar').innerHTML = V.icon('arrow');
+const sc = buildScorecard('#card', {
+  right: ['Đoán đúng', '+1'],
+  blank: ['Nói “không biết”', '0'],
+  wrong: ['Đoán sai', '0'],
+});
+// badge "ổn" cho dòng "không biết" (ẩn ban đầu)
+const okb = document.createElement('span');
+okb.className = 'okbadge'; okb.id = 'okb'; okb.textContent = '✓ ổn';
+sc.rows.blank.querySelector('.sc-label').appendChild(okb);
+V.scene((t) => {
+  const penalty = V.cue('penalty', 3.13), rational = V.cue('rational', 7.75), butyou = V.cue('butyou', 10.51);
+  V.show(sc.root, 0.3, { from: 'up' });
+  // đổi "Đoán sai" từ 0 thành −1 (đỏ)
+  const wp = V.$('#card .sc-row.wrong .sc-pts');
+  if (V.t >= penalty + 0.2) { wp.textContent = '−1'; wp.style.color = 'var(--warn)'; }
+  else { wp.textContent = '0'; wp.style.color = ''; }
+  const pulse = 1 + 0.12 * V.pulse(penalty + 0.2, 0.5);
+  wp.style.transform = `scale(${pulse})`;
+  // dòng "không biết" sáng lên + tick
+  const good = V.t >= rational;
+  sc.rows.blank.classList.toggle('good', good);
+  V.show('#okb', rational, { from: 'pop', dur: 0.4 });
+  // chuyển giao: khoá khâu huấn luyện, mở "cách đặt câu hỏi"
+  V.show('#hand', butyou, { from: 'up' });
+});
+</script>
+</body>
+</html>

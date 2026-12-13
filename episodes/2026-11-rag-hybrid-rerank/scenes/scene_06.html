@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .maplbl { font-family: var(--head); font-size: 3vmin; font-weight: 700; color: var(--acc3); white-space: nowrap; }
+  .dotlbl { font-size: 3.6vmin; font-weight: 800; white-space: nowrap; }
+  #warn { font-family: var(--head); font-size: 4.6vmin; font-weight: 800; color: var(--warn); white-space: nowrap;
+          padding: 1.2vmin 2.6vmin; border: .45vmin solid var(--warn); border-radius: 1.4vmin; background: var(--surface); box-shadow: var(--shadow, none); }
+  #warn .icon { color: var(--warn); }
+  #hop { width: 22vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="maplbl" id="ml">không gian vector</div>
+  <div class="dotlbl acc" id="lPro">“Orion Pro”</div>
+  <div class="dotlbl acc3" id="lStd">“Orion”</div>
+  <div id="warn"><i data-icon="warning"></i> cần khớp đúng mặt chữ</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const box = { x: 16, y: 10, w: 104, h: 70 };
+const map = M.vmap(svg, box);
+map.g.id = 'map';
+const rnd = V.rand(7);
+for (let i = 0; i < 24; i++) {
+  const x = box.x + 8 + rnd() * (box.w - 16), y = box.y + 8 + rnd() * (box.h - 16);
+  map.dot(x, y, 'var(--acc3)', 1.1).setAttribute('fill-opacity', 0.26);
+}
+// hai chấm gần như trùng nhau
+const dPro = map.dot(63, 44, 'var(--acc)', 2.6); dPro.id = 'dPro';
+const dStd = map.dot(66, 46, 'var(--acc3)', 2.6); dStd.id = 'dStd';
+// đường cố tách hai chấm (nét đứt) nhưng quá sát
+const splitLine = M.mk('line', { x1: 64.5, y1: 32, x2: 64.5, y2: 58, stroke: 'var(--warn)', 'stroke-width': 0.7,
+  'stroke-dasharray': '2 1.4', 'stroke-linecap': 'round' }, svg);
+splitLine.id = 'split';
+
+M.place('#ml', 40, 14);
+M.place('#lPro', 42, 36);
+M.place('#lStd', 90, 52);
+M.place('#warn', 80, 76);
+M.place('#hop', 138, 40);
+
+V.scene((t) => {
+  const name = V.cue('name', 1.65), orion = V.cue('orion', 3.31), same = V.cue('same', 6.08), need = V.cue('need', 8.30);
+
+  V.show('#map', 0.1, { from: 'scale', dur: 0.6 });
+  V.show('#ml', 0.4, { from: 'fade' });
+
+  // [[name]]/[[orion]] hai chấm Orion Pro & Orion chồng gần như trùng
+  V.show('#dPro', name, { from: 'pop' });
+  V.show('#lPro', name + 0.2, { from: 'up' });
+  V.show('#dStd', orion, { from: 'pop' });
+  V.show('#lStd', orion + 0.2, { from: 'up' });
+
+  // [[same]] đường cố tách nhưng hai chấm quá sát — rung nhẹ
+  V.draw('#split', same, 0.5);
+  if (t >= same) {
+    const k = V.pulse(same + 0.5, 0.8);
+    M.shift(dPro, -1.2 * k, 0);
+    M.shift(dStd, 1.2 * k, 0);
+  }
+
+  // [[need]] nhãn cảnh báo
+  V.show('#warn', need, { from: 'drop', dur: 0.55 });
+
+  V.show('#hop', 0.6, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [orion, 'confused'], [need, 'think']],
+    arm: [[0, 'down'], [orion, 'pointLeft'], [need, 'think']],
+    look: [[0, 'left'], [need, 'down']],
+  });
+
+  V.camera([
+    { at: 0, on: '#map', zoom: 1.1 },
+    { at: orion, on: [-1, 0], zoom: 1.5, dur: 0.9 },
+    { at: same, on: [-1, 0], zoom: 1.55, dur: 0.8 },
+    { at: need, zoom: 1.08, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

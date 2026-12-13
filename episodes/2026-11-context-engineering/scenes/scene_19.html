@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .sums { display: flex; flex-direction: column; gap: 2vmin; width: 104vmin; }
+  .sum { display: flex; align-items: center; gap: 2.4vmin; padding: 2.2vmin 3vmin; }
+  .sum .badge { flex: none; width: 8vmin; height: 8vmin; border-radius: 1.4vmin; display: grid; place-items: center; font-size: 4.4vmin; background: var(--surface2); }
+  .sum .tx { font-size: 3.9vmin; font-weight: 700; line-height: 1.2; }
+  .sum .tx b { color: var(--acc); }
+  .sum .tx .c2 { color: var(--acc2); }
+  #s1 .badge { color: var(--acc2); } #s2 .badge { color: var(--warn); }
+  #s3 .badge { color: var(--acc3); } #s4 .badge { color: var(--acc); }
+  #cta { display: flex; align-items: center; gap: 1.8vmin; padding: 2.2vmin 4.4vmin; border-radius: 99vmin; background: color-mix(in srgb, var(--acc) 20%, var(--surface)); border: .4vmin solid var(--acc); font-size: 4vmin; font-weight: 800; color: var(--acc); margin-top: 1vmin; }
+  #cta .icon { font-size: 5vmin; }
+  @media (orientation: portrait) {
+    .sums { width: 88vw; }
+    .sum .tx { font-size: 3.8vmin; }
+    #cta { font-size: 4.2vmin; }
+  }
+</style>
+</head>
+<body data-duration="20.80">
+  <div class="frame">
+    <div class="h2 center" id="title">Gom lại <span class="acc">bốn ý</span></div>
+    <div class="sums">
+      <div class="card sum" id="s1"><div class="badge"><i data-icon="layers"></i></div><div class="tx"><b>Prompt</b> = cách hỏi · <span class="c2">Context</span> = AI biết gì</div></div>
+      <div class="card sum" id="s2"><div class="badge"><i data-icon="x"></i></div><div class="tx">Prompt khéo <b>không bù</b> được thông tin thiếu</div></div>
+      <div class="card sum" id="s3"><div class="badge"><i data-icon="cpu"></i></div><div class="tx">Agent hỏng phần lớn vì <span class="c2">ngữ cảnh</span></div></div>
+      <div class="card sum" id="s4"><div class="badge"><i data-icon="warning"></i></div><div class="tx">Nhiều hơn chưa chắc tốt hơn — <b>biết tuyển chọn</b></div></div>
+    </div>
+    <div id="cta"><i data-icon="chat"></i>Để lại bình luận</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const t1 = V.cue('t1', 1.49), t2 = V.cue('t2', 5.18), t3 = V.cue('t3', 7.28), t4 = V.cue('t4', 10.51), cta = V.cue('cta', 13.99);
+  V.show('#title', 0.2, { from: 'up' });
+  V.show('#s1', t1, { from: 'left', dist: 5 });
+  V.show('#s2', t2, { from: 'left', dist: 5 });
+  V.show('#s3', t3, { from: 'left', dist: 5 });
+  V.show('#s4', t4, { from: 'left', dist: 5 });
+  V.show('#cta', cta, { from: 'pop' });
+  const glow = 0.5 + 0.5 * Math.sin(Math.max(0, t - cta) * 3);
+  if (t > cta) V.$('#cta').style.boxShadow = `0 0 ${5 * glow}vmin color-mix(in srgb, var(--acc) ${45 * glow}%, transparent)`;
+});
+</script>
+</body>
+</html>

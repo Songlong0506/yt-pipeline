@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .note { font-family: var(--head); font-size: 4.2vmin; padding: 1.1vmin 2.4vmin; white-space: nowrap;
+          background: #fff8ec; color: #2a241d; border: .35vmin solid var(--stroke); border-radius: .6vmin; box-shadow: var(--shadow, none); }
+  .note .icon { color: var(--acc2); }
+  #xlbl { background: #ffd9df; }
+  #xlbl .icon { color: var(--warn); }
+  #trick { font-size: 7.6vmin; text-align: center; white-space: nowrap; }
+  #trick .acc { color: var(--acc); }
+  #hop { width: 24vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="note" id="r1"><i data-icon="sparkle"></i>lông mèo trông thế nào</div>
+  <div class="note" id="r2"><i data-icon="sparkle"></i>bầu trời chiều ra sao</div>
+  <div class="note" id="r3"><i data-icon="sparkle"></i>ánh sáng đổ bóng kiểu gì</div>
+  <div class="note" id="xlbl"><i data-icon="x"></i>không lưu ảnh nào</div>
+  <div class="h2" id="trick">một mẹo <span class="acc">ngược đời</span>?</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// Ổ CỨNG: hộp bo góc, mặt trước có khe, bên trong là đĩa rỗng
+const drive = M.mk('g', {}, svg);
+const dx = 40, dy = 28, dw = 56, dh = 40;
+M.mk('rect', { x: dx, y: dy, width: dw, height: dh, rx: 3, style: 'fill: color-mix(in srgb, var(--acc2) 15%, var(--surface))', stroke: M.INK, 'stroke-width': 0.9 }, drive);
+const platter = M.mk('g', {}, drive);
+M.mk('circle', { cx: dx + dw / 2, cy: dy + dh / 2, r: 14, fill: 'none', stroke: M.INK, 'stroke-width': 0.7, 'stroke-dasharray': '1.4 1' }, platter);
+M.mk('circle', { cx: dx + dw / 2, cy: dy + dh / 2, r: 3, fill: 'var(--surface2)', stroke: M.INK, 'stroke-width': 0.6 }, platter);
+platter.style.opacity = 0;
+// nhãn "kho ảnh?" ban đầu + các ô ảnh chất trong ổ
+const tiles = [];
+const tpos = [[dx + 16, dy + 14], [dx + 34, dy + 13], [dx + 24, dy + 27], [dx + 42, dy + 27], [dx + 14, dy + 28]];
+tpos.forEach(([tx, ty], i) => {
+  const tg = M.mk('g', {}, svg);
+  M.mk('rect', { x: tx - 6.5, y: ty - 5.5, width: 13, height: 11, rx: 1, fill: 'var(--surface)', stroke: M.INK, 'stroke-width': 0.5 }, tg);
+  M.cat(tg, tx, ty + 1, 0.3, { fill: 'var(--dim)' });
+  tiles.push({ g: tg, x: tx, y: ty, ang: (i - 2) * 0.5 });
+});
+
+M.place('#r1', 122, 32);
+M.place('#r2', 125, 48);
+M.place('#r3', 120, 64);
+M.place('#xlbl', 58, 80);
+M.place('#trick', 80, 45);
+M.place('#hop', 24, 70);
+
+V.scene((t) => {
+  const nostore = V.cue('nostore', 5.45), rule = V.cue('rule', 11.59), trick = V.cue('trick', 17.30);
+
+  V.show(drive, 0.3, { from: 'drop' });
+  tiles.forEach((tl, i) => V.show(tl.g, 0.8 + i * 0.12, { from: 'pop' }));
+
+  // [[nostore]] ổ mở ra RỖNG — các ô ảnh bay ra ngoài rồi tan
+  const open = V.ease.out(V.p(nostore, nostore + 0.7));
+  platter.style.opacity = open.toFixed(3);
+  tiles.forEach((tl, i) => {
+    const p = V.ease.in(V.p(nostore + i * 0.08, nostore + 0.9 + i * 0.08));
+    const dir = tl.x < dx + dw / 2 ? -1 : 1;
+    M.shift(tl.g, dir * 34 * p, -10 * p + 6 * p * p * dir * 0.2, dir * 40 * p);
+    tl.g.style.opacity = (1 - p).toFixed(3);
+    if (p > 0 && p < 0.1) V.sfx('swish', nostore + i * 0.08, 0.3);
+  });
+  V.show('#xlbl', nostore + 0.9, trick - 0.4, { from: 'pop' });
+
+  // [[rule]] thay vào đó: các quy luật
+  V.show('#r1', rule, trick - 0.4, { from: 'left', dist: 10 });
+  V.show('#r2', rule + 0.25, trick - 0.4, { from: 'left', dist: 10 });
+  V.show('#r3', rule + 0.5, trick - 0.4, { from: 'left', dist: 10 });
+
+  // [[trick]] thu nhỏ ổ, hiện "một mẹo ngược đời?"
+  const gone = V.ease.inOut(V.p(trick - 0.3, trick + 0.4));
+  drive.style.opacity = (1 - gone).toFixed(3);
+  V.show('#trick', trick + 0.2, { from: 'zoom' });
+
+  V.show('#hop', 1.2, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [nostore, 'surprised'], [rule, 'think'], [trick, 'confused']],
+    arm: [[0, 'point'], [nostore, 'shrug'], [rule, 'down'], [trick, 'think']],
+    look: [[0, 'right'], [trick, 'up']],
+  });
+
+  V.camera([
+    { at: 0, on: [-10, 0], zoom: 1.12 },
+    { at: nostore, on: [-10, 0], zoom: 1.16, dur: 0.8 },
+    { at: rule, zoom: 1.02, dur: 0.9 },
+    { at: trick, zoom: 1.05, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

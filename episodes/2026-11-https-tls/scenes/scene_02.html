@@ -1,0 +1,114 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 25vmin; }
+  #pc { position: absolute; width: 46vmin; padding: 1.6vmin 2.4vmin 1.8vmin; background: #fff6e0; border: .4vmin solid var(--stroke);
+        border-radius: .8vmin; box-shadow: var(--shadow, none); }
+  #pc .ttl { font-family: var(--head); font-size: 4vmin; padding-right: 8vmin; color: var(--dim); margin-bottom: .8vmin; }
+  #pc .ln { font-family: var(--mono); font-size: 3.4vmin; font-weight: 700; line-height: 1.55; white-space: nowrap; border-bottom: .25vmin dashed var(--line); }
+  #pc .stamp { position: absolute; right: 1.6vmin; top: 1.4vmin; width: 5.4vmin; height: 6.4vmin; border: .3vmin dashed var(--acc);
+               background: color-mix(in srgb, var(--acc) 16%, #fff6e0); }
+  #ad { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%) rotate(-8deg); font-family: var(--head); font-size: 5.4vmin;
+        padding: .6vmin 2.4vmin; background: #ffe14d; color: #2a241d; border: .4vmin solid var(--stroke); box-shadow: var(--shadow, none); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="tag sm" id="tB">Trình duyệt</div>
+  <div class="tag sm" id="tS">Máy chủ</div>
+  <div class="lbl" id="s1">wifi quán</div>
+  <div class="lbl" id="s2">nhà mạng</div>
+  <div class="lbl" id="s3">…trạm khác</div>
+  <div id="pc">
+    <div class="stamp"></div>
+    <div class="ttl">HTTP · bưu thiếp</div>
+    <div class="ln">mật khẩu: <span class="mark" id="m1">matkhau123</span></div>
+    <div class="ln">cookie: <span class="mark" id="m2">phien=8f2a</span></div>
+    <div id="ad" data-lint-ignore>QUẢNG CÁO</div>
+  </div>
+  <div class="tag warn" id="tRead">đọc được hết</div>
+  <svg id="ov"></svg>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = S.art();
+const ov = S.layer('ov');
+S.road(svg, 24, 136, 74, 5).id = 'road';
+const srv = S.server(svg, 146, 74, 18, 34); srv.g.id = 'srv';
+// 3 trạm trên đường
+const SX = [46, 80, 114];
+const st = SX.map((x, i) => {
+  const g = S.mk('g', { id: 'st' + i }, svg);
+  S.mk('rect', { x: x - 5, y: 64, width: 10, height: 7, rx: 1.2, fill: S.tint('var(--ink)', i === 1 ? 30 : 16), stroke: S.INK, 'stroke-width': 0.6 }, g);
+  S.mk('circle', { cx: x + 2.6, cy: 67.5, r: 0.8, fill: 'var(--acc2)' }, g);
+  if (i === 0) [-3, 3].forEach((d) => S.mk('line', { x1: x + d, y1: 64, x2: x + d * 1.4, y2: 58.5, stroke: S.INK, 'stroke-width': 0.7, 'stroke-linecap': 'round' }, g));
+  if (i === 1) S.mk('path', { d: `M${x - 3} 64 L${x} 52 L${x + 3} 64 M${x - 2} 60 h4 M${x - 1} 56 h2`, fill: 'none', stroke: S.INK, 'stroke-width': 0.7 }, g);
+  if (i === 2) S.mk('rect', { x: x - 3, y: 60, width: 6, height: 4, rx: 0.6, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.5 }, g);
+  return g;
+});
+const spy = S.spy(ov, 97, 74, 33, -1);
+spy.g.id = 'spy';
+
+S.place('#hop', 15, 58);
+S.place('#tB', 16, 82);
+S.place('#tS', 146, 82);
+SX.forEach((x, i) => S.place('#s' + (i + 1), x, 81.5));
+S.place('#tRead', 120, 22);
+
+V.scene((t) => {
+  const card = V.cue('card', 3.37), hops = V.cue('hops', 4.96), read = V.cue('read', 8.69), edit = V.cue('edit', 13.02);
+  const cookie = V.wordAt('cookie', read + 2.4, { after: read });
+
+  V.show('#hop', 0.2, { from: 'drop' });
+  V.show('#srv', 0.5, { from: 'up' });
+  V.show('#road', 0.3, { from: 'fade' });
+  V.show('#tB', 0.7, { from: 'swing' });
+  V.show('#tS', 0.9, { from: 'swing' });
+  S.blink(srv, t);
+
+  // [[card]] bưu thiếp rời tay Hộp
+  V.show('#pc', card, { from: 'pop' });
+  // [[hops]] ba trạm hiện lần lượt, bưu thiếp dừng ở từng trạm
+  st.forEach((g, i) => V.show(g, hops + i * 0.3, { from: 'up' }));
+  ['#s1', '#s2', '#s3'].forEach((s, i) => V.show(s, hops + 0.1 + i * 0.3, { from: 'up' }));
+  const x = S.track([[card, 30], [hops + 0.3, 30], [hops + 1.1, 46], [hops + 1.7, 46], [hops + 2.6, 78], [edit + 1.6, 78], [edit + 3.0, 128]], t);
+  const hopArc = Math.abs(Math.sin((x - 30) / 16 * Math.PI)) * (x > 78.5 || x < 77.5 ? 2.2 : 0);
+  const into = V.ease.in(V.p(edit + 2.6, edit + 3.3));
+  S.place('#pc', x + into * 18, 33 - hopArc + into * 20);
+  V.$('#pc').style.transform = `translate(-50%, -50%) scale(${(1 - 0.8 * into).toFixed(3)})`;
+
+  // [[read]] Kẻ Rình hiện ra soi bưu thiếp
+  V.show('#spy', read - 0.2, { from: 'up', dist: 8 });
+  const gl = V.ease.inOut(V.p(read + 0.3, read + 0.9)) * (1 - V.ease.inOut(V.p(edit + 1.2, edit + 1.8)));
+  const sweep = Math.sin((t - read) * 1.6) * 4 * gl;
+  S.shift(spy.glass, (-4 + sweep) * gl, -12 * gl);
+  V.mark('#m1', read + 0.9, 0.6);
+  V.mark('#m2', cookie + 0.1, 0.6);
+  V.show('#tRead', read + 1.2, edit, { from: 'swing' });
+
+  // [[edit]] dán đè mẩu quảng cáo
+  V.show('#ad', edit + 0.3, { from: 'drop' });
+  V.shake(edit + 0.55, 0.8, 0.45, { sfx: false });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [card, 'happy'], [read + 0.4, 'surprised'], [read + 1.8, 'sad'], [edit + 0.6, 'confused']],
+    look: 'right',
+    arm: [[0, 'down'], [card - 0.2, 'point'], [hops + 1.2, 'down'], [edit + 0.6, 'shrug']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.03 },
+    { at: card, on: S.vm(34, 46), zoom: 1.25 },
+    { at: hops + 0.4, on: S.vm(56, 52), zoom: 1.18, dur: 1.4 },
+    { at: hops + 2.0, on: S.vm(84, 52), zoom: 1.24, dur: 1 },
+    { at: edit + 1.8, zoom: 1, dur: 1.2 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 24vmin; }
+  .scary { font-family: var(--head); font-size: 7vmin; color: var(--warn); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl" id="lL">commit = danh sách thay đổi?</div>
+  <div class="lbl" id="lR">branch = bản sao?</div>
+  <div class="scary" id="s1">rebase</div>
+  <div class="scary" id="s2">detached HEAD</div>
+  <div class="lbl ok" id="easy">thật ra đơn giản hơn</div>
+  <div class="mascot" id="hop"></div>
+  <div id="qm" style="font-family: var(--head); font-size: 13vmin; color: var(--acc)">?</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+function cloud(parent, cx, cy, rx, ry) {
+  const n = 14, pts = [];
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; pts.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); }
+  let d = `M${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+  for (let i = 1; i <= n; i++) {
+    const p = pts[i % n], q = pts[i - 1], r = Math.hypot(p[0] - q[0], p[1] - q[1]) * 0.62;
+    d += ` A${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
+  }
+  const g = G.mk('g', {}, parent);
+  G.mk('path', { d: d + ' Z', fill: 'var(--surface)', stroke: G.INK, 'stroke-width': 0.7 }, g);
+  return g;
+}
+// bong bóng trái: commit = tờ hoá đơn liệt kê thay đổi?
+const bL = G.mk('g', {}, svg);
+cloud(bL, 40, 31, 29, 19);
+const rc = G.mk('g', {}, bL);
+G.mk('path', { d: 'M27 16 H53 V44 l-2.6 -1.6 l-2.6 1.6 l-2.6 -1.6 l-2.6 1.6 l-2.6 -1.6 l-2.6 1.6 l-2.6 -1.6 l-2.6 1.6 l-2.6 -1.6 l-2.6 1.6 Z', fill: 'var(--bg)', stroke: G.INK, 'stroke-width': 0.5, 'stroke-linejoin': 'round' }, rc);
+[['+ thêm dòng', 'var(--ok)', 22], ['− xoá dòng', 'var(--warn)', 29], ['+ thêm dòng', 'var(--ok)', 36]].forEach(([s, c, y]) =>
+  G.text(rc, 40, y, s, { size: 3.6, fill: c, font: 'var(--mono)', weight: 700 }));
+// bong bóng phải: branch = thư mục chép riêng?
+const bR = G.mk('g', {}, svg);
+cloud(bR, 120, 31, 29, 19);
+const fA = G.folder(bR, 106, 28, 16, { files: 2, color: G.C.main });
+const fB = G.folder(bR, 134, 28, 16, { files: 2, color: G.C.testing });
+G.text(bR, 106, 39.5, 'main', { size: 3.6, font: 'var(--mono)', weight: 700 });
+G.text(bR, 134, 39.5, 'testing', { size: 3.6, font: 'var(--mono)', weight: 700 });
+const chep = G.arrow(bR, [115, 24, 125, 24], { bend: -3, width: 0.6 });
+// chấm suy nghĩ từ đầu Hộp
+const dots = [[66, 54, 1.6], [61, 50.5, 2.1], [94, 54, 1.6], [99, 50.5, 2.1]].map(([x, y, r]) => G.mk('circle', { cx: x, cy: y, r, fill: 'var(--surface)', stroke: G.INK, 'stroke-width': 0.5 }, svg));
+// gạch chéo bằng bút dạ
+const xs = [[16, 16, 64, 48], [64, 16, 16, 48], [96, 16, 144, 48], [144, 16, 96, 48]].map(([a, b, c, d]) =>
+  G.mk('path', { d: `M${a} ${b} Q${(a + c) / 2 + 2} ${(b + d) / 2 - 3} ${c} ${d}`, fill: 'none', stroke: 'var(--acc)', 'stroke-width': 1.6, 'stroke-linecap': 'round', opacity: 0 }, svg));
+
+G.place('#lL', 40, 55.5); G.place('#lR', 120, 55.5);
+G.place('#s1', 34, 72); G.place('#s2', 128, 72);
+G.place('#easy', 128, 72);
+G.place('#hop', 80, 68);
+G.place('#qm', 92, 44);
+
+V.scene((t) => {
+  const diff = V.cue('diff', 2.89), fold = V.cue('folder', 6.81), scary = V.cue('scary', 10.71), simple = V.cue('simple', 13.87);
+
+  V.show('#hop', 0.1, { from: 'drop' });
+  V.show('#qm', 0.7, diff - 0.5, { from: 'pop' });
+  V.mascot('#hop', {
+    mood: [[0, 'think'], [scary, 'surprised'], [simple, 'happy']],
+    arm: [[0, 'think'], [diff, 'pointLeft'], [fold, 'point'], [scary, 'raise'], [simple, 'down']],
+    look: [[0, 'up'], [diff, [-1, -0.8]], [fold, [1, -0.8]], [scary, 'center'], [simple, 'center']],
+  });
+  V.stagger(dots.slice(0, 2), diff - 0.6, 0.15, { from: 'pop', sfx: false });
+  V.stagger(dots.slice(2), fold - 0.6, 0.15, { from: 'pop', sfx: false });
+
+  // [[diff]] commit = danh sách thay đổi?
+  V.show(bL, diff - 0.3, { from: 'scale' });
+  V.show(rc, diff + 0.1, { from: 'fade' });
+  V.show('#lL', diff + 0.9, { from: 'swing' });
+  // [[folder]] branch = bản sao thư mục?
+  V.show(bR, fold - 0.3, { from: 'scale' });
+  V.show(fA.g, fold + 0.1, { from: 'pop' });
+  G.drawArrow(chep, fold + 0.6, 0.4);
+  V.show(fB.g, fold + 0.9, { from: 'pop' });
+  V.show('#lR', fold + 1.4, { from: 'swing' });
+
+  // [[scary]] hai từ đáng sợ bay vào, Hộp run
+  V.show('#s1', scary, simple, { from: 'zoom', dur: 0.4 });
+  V.show('#s2', scary + 0.5, simple, { from: 'zoom', dur: 0.4 });
+  V.shake(scary + 0.55, 0.8);
+
+  // [[simple]] gạch chéo cả hai hình dung, Hộp bình tĩnh lại
+  xs.forEach((x, i) => V.draw(x, simple + 0.1 + i * 0.18, 0.3));
+  if (t >= simple + 0.1) V.sfx('pen', simple + 0.1, 0.5, 0.8);
+  V.show('#easy', simple + 0.9, { from: 'pop' });
+
+  V.camera([
+    { at: 0, on: '#hop', zoom: 1.4 },
+    { at: diff - 0.4, on: [-30, -5], zoom: 1.18, strength: 1, dur: 1.0 },
+    { at: fold - 0.4, on: [30, -5], zoom: 1.18, strength: 1, dur: 1.0 },
+    { at: scary - 0.2, zoom: 1, dur: 0.7 },
+  ]);
+});
+</script>
+</body>
+</html>

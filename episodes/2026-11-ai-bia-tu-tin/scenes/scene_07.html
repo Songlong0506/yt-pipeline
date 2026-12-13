@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; gap: 3.2vmin; align-items: center; }
+  #sub { font-size: 3.8vmin; font-weight: 600; color: var(--dim); text-align: center; }
+  @media (orientation: portrait) {
+    #sub { font-size: 4.4vmin; max-width: 80vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="kicker" id="k">Giống thi trắc nghiệm</div>
+      <div id="sub">Một kỳ thi <b>không trừ điểm</b></div>
+      <div id="card"></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const sc = buildScorecard('#card', {
+  right: ['Khoanh đúng', '+1'],
+  blank: ['Bỏ trống', '0'],
+  wrong: ['Khoanh sai', '0'],
+});
+V.scene((t) => {
+  const t1 = V.cue('t1', 3.84), t2 = V.cue('t2', 5.25), t3 = V.cue('t3', 6.50);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#sub', 0.3, { from: 'up' });
+  V.show(sc.root, 0.5, { from: 'up' });
+  V.show(sc.rows.right, t1, { from: 'right' });
+  V.show(sc.rows.blank, t2, { from: 'right' });
+  V.show(sc.rows.wrong, t3, { from: 'right' });
+});
+</script>
+</body>
+</html>

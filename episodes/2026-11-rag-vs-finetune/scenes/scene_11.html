@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; align-items: center; justify-content: center; gap: 3vmin; width: 100%; }
+  #docs { width: 26vmin; display: flex; flex-direction: column; align-items: center; gap: 1.2vmin; padding: 2.6vmin 2vmin; }
+  #docs .icon { font-size: 6vmin; color: var(--acc2); }
+  #docs .t { font-size: 2.9vmin; font-weight: 700; text-align: center; color: var(--dim); }
+  .arr { font-size: 5vmin; color: var(--dim); flex: none; }
+  .stack { display: flex; flex-direction: column; gap: 1.8vmin; position: relative; }
+  .hylabel { text-align: center; font-size: 3vmin; font-weight: 800; color: var(--acc); letter-spacing: .04em; }
+  .layer { width: 54vmin; display: flex; align-items: center; gap: 2vmin; padding: 2.6vmin 3vmin; }
+  .layer .icon { font-size: 5.4vmin; flex: none; }
+  .layer .role { font-size: 3vmin; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .layer .nm { font-size: 4vmin; font-weight: 800; }
+  #ftlayer { border-color: color-mix(in srgb, var(--acc3) 65%, transparent); }
+  #ftlayer .icon, #ftlayer .nm, #ftlayer .role { color: var(--acc3); }
+  #raglayer { border-color: color-mix(in srgb, var(--acc2) 65%, transparent); }
+  #raglayer .icon, #raglayer .nm, #raglayer .role { color: var(--acc2); }
+  #ans { width: 30vmin; display: flex; flex-direction: column; align-items: center; gap: 1.2vmin; padding: 2.6vmin 2.2vmin;
+         border-color: color-mix(in srgb, var(--acc) 50%, transparent); }
+  #ans .icon { font-size: 5.2vmin; color: var(--acc); }
+  #ans .t { font-size: 2.9vmin; font-weight: 700; text-align: center; }
+  @media (orientation: portrait) {
+    .layout { flex-direction: column; gap: 2vmin; }
+    .arr { transform: rotate(90deg); }
+    #docs, #ans { width: 70vw; }
+    .layer { width: 80vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Vì sao thực tế thường dùng cả hai</div>
+    <div class="layout">
+      <div class="card" id="docs"><i data-icon="docs"></i><div class="t">Dữ kiện mới</div></div>
+      <div class="arr" id="ar1"></div>
+      <div class="stack">
+        <div class="hylabel" id="hylabel">HỆ LAI (hybrid)</div>
+        <div class="card layer" id="ftlayer"><i data-icon="sparkle"></i><div><div class="role">Hành vi</div><div class="nm">Fine-tune</div></div></div>
+        <div class="card layer" id="raglayer"><i data-icon="book"></i><div><div class="role">Kiến thức</div><div class="nm">RAG</div></div></div>
+      </div>
+      <div class="arr" id="ar2"></div>
+      <div class="card" id="ans"><i data-icon="chat"></i><div class="t">Câu trả lời:<br>tươi + đúng khuôn</div></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.$('#ar1').innerHTML = V.icon('arrow');
+V.$('#ar2').innerHTML = V.icon('arrow');
+V.scene((t) => {
+  const both = V.cue('both', 3.22), fresh = V.cue('fresh', 7.17), lock = V.cue('lock', 10.23);
+  V.show('#k', 0.2, { from: 'fade' });
+  V.show('#hylabel', both, { from: 'fade' });
+  V.show('#raglayer', fresh, { from: 'left', dist: 4 });
+  V.show('#docs', fresh + 0.2, { from: 'right', dist: 3 });
+  V.show('#ar1', fresh + 0.4, { from: 'fade' });
+  V.show('#ftlayer', lock, { from: 'left', dist: 4 });
+  V.show('#ar2', lock + 1.2, { from: 'fade' });
+  V.show('#ans', lock + 1.4, { from: 'left', dist: 3 });
+});
+</script>
+</body>
+</html>

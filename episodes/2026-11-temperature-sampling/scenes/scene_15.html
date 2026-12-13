@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #inv { width: 38vmin; padding: 2vmin 2.4vmin; white-space: nowrap; background: var(--surface); border: .35vmin solid var(--stroke); border-radius: .8vmin;
+         box-shadow: var(--shadow, none); font-size: 3.4vmin; font-weight: 500; rotate: -3deg; }
+  #inv .ttl { font-family: var(--head); font-size: 4.6vmin; text-align: center; margin-bottom: 1vmin; }
+  #inv .r { display: flex; justify-content: space-between; border-bottom: .2vmin dashed var(--line); padding: .5vmin 0; }
+  #inv .tot { font-weight: 800; border-bottom: none; padding-top: 1vmin; }
+  #inv .tot b { color: var(--acc); }
+  .out { font-family: var(--mono); font-size: 3.8vmin; font-weight: 700; padding: .8vmin 1.6vmin; border-radius: 1vmin; white-space: nowrap;
+         background: var(--surface); border: .32vmin solid var(--stroke); box-shadow: var(--shadow, none); display: flex; align-items: center; gap: 1.2vmin; }
+  .out .k { color: var(--dim); }
+  .out .icon { font-size: 4.4vmin; }
+  .bad { color: var(--warn); } .good { color: var(--ok); }
+  .ovl { position: absolute; inset: 0; display: flex; align-items: center; gap: 1.2vmin; padding: .8vmin 1.6vmin;
+         background: var(--surface); border-radius: 1vmin; }
+  #ainame { font-family: var(--head); font-size: 6vmin; }
+  #kh { font-family: var(--mono); font-size: 3.4vmin; font-weight: 700; color: var(--acc); white-space: nowrap; }
+  #say { font-family: var(--head); font-size: 4.4vmin; white-space: nowrap; padding: .6vmin 1.6vmin; border-radius: 2vmin;
+         background: var(--surface); border: .3vmin solid var(--stroke); }
+  #culprit { font-size: 4.2vmin; }
+  #tip { font-size: 4.2vmin; }
+  #tip b { color: var(--warn); font-weight: 400; }
+  #hop { width: 17vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="inv">
+    <div class="ttl">Hoá đơn</div>
+    <div class="r"><span>Cà phê × 2</span><span>90.000</span></div>
+    <div class="r"><span>Bánh mì × 3</span><span>60.000</span></div>
+    <div class="r tot"><span>Tổng</span><b>150.000đ</b></div>
+  </div>
+  <div id="ainame">AI</div>
+  <div id="kh">temperature</div>
+  <div class="out" id="o0"><span class="k">tổng:</span><span class="bad">150.000</span><i data-icon="check" class="good"></i><div class="ovl" data-lint-ignore><span class="k">tổng:</span><span class="good">150.000</span><i data-icon="check" class="good"></i></div></div>
+  <div class="out" id="o1"><span class="k">tổng:</span><span class="bad">155.000</span><i data-icon="x" class="bad"></i><div class="ovl" data-lint-ignore><span class="k">tổng:</span><span class="good">150.000</span><i data-icon="check" class="good"></i></div></div>
+  <div class="out" id="o2"><span class="k">tổng:</span><span class="bad">1,5 triệu?</span><i data-icon="x" class="bad"></i><div class="ovl" data-lint-ignore><span class="k">tổng:</span><span class="good">150.000</span><i data-icon="check" class="good"></i></div></div>
+  <div id="say">“AI bịa!”</div>
+  <div class="note warn" id="culprit"><i data-icon="target"></i>thủ phạm: cái núm, không phải model bịa</div>
+  <div class="note a1" id="tip"><i data-icon="bolt"></i>cần giống nhau mà vẫn trôi? → <b>núm đang quá cao</b></div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+// máy AI có gắn núm temperature
+const ai = T.mk('g', { id: 'ai' }, svg);
+T.mk('rect', { x: 59, y: 21.5, width: 38, height: 42, rx: 4, fill: 'rgba(42,36,29,.85)' }, ai);
+T.mk('rect', { x: 58, y: 20, width: 38, height: 42, rx: 4, fill: 'color-mix(in srgb, var(--acc3) 16%, var(--surface))', stroke: T.INK, 'stroke-width': 0.9 }, ai);
+for (let i = 0; i < 4; i++) {
+  const x = 64 + i * 8.5;
+  T.mk('line', { x1: x, y1: 20, x2: x, y2: 17.5, stroke: T.INK, 'stroke-width': 0.8, 'stroke-linecap': 'round' }, ai);
+  T.mk('line', { x1: x, y1: 62, x2: x, y2: 64.5, stroke: T.INK, 'stroke-width': 0.8, 'stroke-linecap': 'round' }, ai);
+}
+const kng = T.mk('g', { id: 'knob' }, svg);
+const kn = T.knob(kng, 77, 46, 6, { labels: false });
+const aIn = T.arrow(svg, 44, 36, 56, 38, { color: 'var(--ink)', sw: 0.8 });
+const aOut = [28, 42, 56].map((y) => T.arrow(svg, 99, 41, 114, y, { color: 'var(--ink)', sw: 0.7, curve: (41 - y) * 0.2 }));
+
+T.place('#inv', 25, 34);
+T.place('#ainame', 77, 29.5);
+T.place('#kh', 77, 57.5);
+T.place('#o0', 136, 28); T.place('#o1', 136, 42); T.place('#o2', 136, 56);
+T.place('#say', 40, 58);
+T.place('#culprit', 80, 74);
+T.place('#tip', 80, 9);
+T.place('#hop', 22, 68);
+
+V.scene((t) => {
+  const blame = V.cue('blame', 2.98), vary = V.cue('vary', 8.51), real = V.cue('real', 12.64), advice = V.cue('advice', 16.64);
+  const than = V.wordAt('than', 10.39, { after: vary });
+  const low = V.wordAt('thấp', 18.38, { after: advice });
+  const sign = V.wordAt('dấu', 21.57, { after: low });
+
+  V.show('#hop', 0.2, { from: 'drop' });
+  // [[blame]] hoá đơn đưa cho AI, núm đang để cao
+  V.show('#inv', 0.4, { from: 'drop' });
+  V.show(ai, blame - 0.2, { from: 'pop' });
+  V.show('#ainame', blame, { from: 'pop' });
+  V.show(kng, blame + 0.3, { from: 'pop' });
+  V.show('#kh', blame + 0.5, { from: 'up' });
+  T.drawArrow(aIn, V.wordAt('hoá', 7.76, { after: blame }) - 0.3, 0.5);
+  const lk = V.ease.inOut(V.p(low, low + 0.8));
+  kn.set(0.88 - 0.8 * lk);
+
+  // [[vary]] ba lần bóc số ra ba kết quả lệch nhau
+  aOut.forEach((a, i) => T.drawArrow(a, vary + i * 0.45, 0.4));
+  ['#o0', '#o1', '#o2'].forEach((s, i) => V.show(s, vary + 0.3 + i * 0.45, { from: 'left' }));
+  V.show('#say', than + 0.1, real, { from: 'pop' });
+
+  // [[real]] lia sang cái núm: thủ phạm
+  V.show('#culprit', real + 0.5, sign - 0.4, { from: 'drop' });
+
+  // [[advice]] hạ núm xuống thấp → ba kết quả khớp nhau
+  ['#o0', '#o1', '#o2'].forEach((s, i) => V.show(document.querySelector(s + ' .ovl'), low + 0.6 + i * 0.3, { from: 'pop', dist: 0 }));
+  V.show('#tip', sign, { from: 'drop' });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [vary + 1, 'confused'], [than, 'sad'], [real + 0.6, 'surprised'], [low + 1.4, 'aha'], [sign + 0.5, 'happy']],
+    arm: [[0, 'down'], [0.6, 'point'], [blame + 1, 'down'], [than, 'shrug'], [real + 0.6, 'down'], [low + 1.4, 'raise'], [sign + 0.5, 'down']],
+    look: [[0, 'up'], [blame, 'right']],
+    talk: [than - 0.2, than + 1.8],
+  });
+
+  V.camera([
+    { at: 0, on: [-56, -6], zoom: 1.12 },
+    { at: blame, on: [-24, -4], zoom: 1.06 },
+    { at: vary, on: [30, -4], zoom: 1.12 },
+    { at: than - 0.4, zoom: 1.02, dur: 0.6 },
+    { at: real, on: [-3, 7], zoom: 1.34 },
+    { at: advice, zoom: 1.02, dur: 1 },
+    { at: low + 0.5, on: [30, -4], zoom: 1.1 },
+    { at: sign, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 22vmin; }
+  #cT { position: absolute; font-family: var(--head); font-size: 6vmin; letter-spacing: .06em; white-space: nowrap; color: var(--ink); }
+  #cD { position: absolute; font-family: var(--mono); font-size: 3.4vmin; font-weight: 700; white-space: nowrap; }
+  #cD b { color: var(--acc); }
+  .row { position: absolute; display: flex; align-items: center; gap: 1.2vmin; font-size: 3.6vmin; font-weight: 700; white-space: nowrap; transform: translate(0, -50%) !important; }
+  .row .icon { width: 4.4vmin; height: 4.4vmin; color: var(--ok); stroke-width: 3; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div id="cT">CHỨNG CHỈ</div>
+  <div id="cD">Tên miền: <b>nganhang-vidu.vn</b></div>
+  <div class="row" id="r1"><i data-icon="check"></i>chữ ký đúng</div>
+  <div class="row" id="r2"><i data-icon="check"></i>tên miền khớp</div>
+  <div class="row" id="r3"><i data-icon="check"></i>còn hạn</div>
+  <div class="tag sm" id="tSeal">chữ ký tổ chức cấp chứng chỉ</div>
+  <div class="tag acc2 sm" id="tList">danh sách tin cậy có sẵn</div>
+  <div class="tag warn sm" id="tNo">không có con dấu</div>
+  <svg id="ov"></svg>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = S.art();
+const ov = S.layer('ov');
+const lap = S.laptop(svg, 34, 78, 20); lap.g.id = 'lap';
+// tấm chứng chỉ buộc vào ổ khoá cam
+const CX = 92, CY = 43, CWID = 60, CH = 44;
+const certG = S.mk('g', { id: 'cert' }, svg);
+const lockG = S.padlock(certG, 57, 17, 10, 'var(--acc)');
+S.mk('path', { d: 'M57 22 Q58 26 63 23', fill: 'none', stroke: S.INK, 'stroke-width': 0.7 }, certG);
+const cert = S.cert(certG, CX, CY, CWID, CH);
+// con dấu
+const sealG = S.seal(ov, CX + 18, CY + 10, 7.5); sealG.setAttribute('data-lint-ignore', ''); S.wrap(sealG, 'seal');
+// cuốn sổ danh sách tin cậy
+const book = S.mk('g', { id: 'book' }, svg);
+const BX = 34, BY = 44;
+S.mk('path', { d: `M${BX} ${BY - 9} q-7 -2.5 -15 0 v19 q8 -2.5 15 0 Z`, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.7 }, book);
+S.mk('path', { d: `M${BX} ${BY - 9} q7 -2.5 15 0 v19 q-8 -2.5 -15 0 Z`, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.7 }, book);
+const samples = [[-10.5, -4], [-10.5, 2.5], [4.5, -4], [4.5, 2.5]];
+const sampleCols = [S.GOLD, 'var(--acc3)', 'var(--acc2)', S.GOLD];
+samples.forEach(([dx, dy], i) => {
+  const s = S.seal(book, BX + dx, BY + dy, 2.2, sampleCols[i]);
+  S.mk('rect', { x: BX + dx + 3, y: BY + dy - 0.5, width: 4, height: 1, rx: 0.4, fill: S.tint('var(--ink)', 40, S.PAPER) }, book);
+});
+// ổ khoá giả không có con dấu
+const fakeG = S.padlock(ov, 139, 30, 9, 'var(--warn)'); S.wrap(fakeG.g, 'fake');
+const xG = S.cross(ov, 147.5, 22.5, 3.6); S.wrap(xG, 'xx');
+
+S.place('#hop', 13, 62);
+S.place('#cT', CX, CY - 13);
+S.place('#cD', CX, CY - 5);
+S.place('#r1', CX - 23, CY + 4); S.place('#r2', CX - 23, CY + 10); S.place('#r3', CX - 23, CY + 16);
+['#r1', '#r2', '#r3'].forEach((s) => { V.$(s).style.transform = 'translate(0, -50%)'; });
+S.place('#tSeal', CX + 14, CY + 27.5);
+S.place('#tList', 32, 26);
+S.place('#tNo', 139, 47);
+
+V.scene((t) => {
+  const certT = V.cue('cert', 2.75), seal = V.cue('seal', 6.44), list = V.cue('list', 9.21), match = V.cue('match', 11.8);
+  const nofake = V.wordAt('giả', 14.6, { after: match });
+
+  V.show('#hop', 0.2, { from: 'drop' });
+  V.show('#lap', 0.3, { from: 'up' });
+
+  // [[cert]] tấm chứng chỉ trượt vào giữa
+  V.show('#cert', certT - 0.2, { from: 'left', dist: 10 });
+  V.show('#cT', certT + 0.2, { from: 'fade' });
+  V.show('#cD', certT + 0.5, { from: 'up' });
+
+  // [[seal]] con dấu đóng "thụp"
+  V.show('#seal', seal, { from: 'drop' });
+  V.shake(seal + 0.35, 0.5, 0.35, { sfx: false });
+  V.show('#tSeal', seal + 0.6, { from: 'swing' });
+
+  // [[list]] cuốn sổ danh sách tin cậy trong laptop
+  V.show('#book', list, { from: 'pop' });
+  V.show('#tList', list + 0.4, { from: 'swing' });
+
+  // [[match]] ba dòng kiểm tra
+  V.stagger(['#r1', '#r2', '#r3'], match + 0.1, 0.55, { from: 'pop', sfx: 'tick' });
+
+  // ổ khoá giả: không có con dấu → x đỏ
+  V.show('#fake', nofake - 0.4, { from: 'left', dist: 8 });
+  V.show('#xx', nofake + 0.2, { from: 'pop', sfx: 'boop' });
+  V.show('#tNo', nofake + 0.4, { from: 'swing' });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [certT, 'think'], [list, 'happy'], [match + 1.6, 'aha']],
+    look: [[0, 'right'], [list, 'up'], [match, 'right']],
+    arm: [[0, 'down'], [list + 0.2, 'raise'], [list + 1.2, 'down'], [match, 'point']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.03 },
+    { at: certT, on: '#cert', zoom: 1.2, strength: 0.7 },
+    { at: seal, on: '#seal', zoom: 1.45, dur: 0.8 },
+    { at: list, on: '#book', zoom: 1.4, dur: 0.9 },
+    { at: match, on: S.vm(CX - 6, CY + 6), zoom: 1.35, dur: 0.9 },
+    { at: nofake - 0.6, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

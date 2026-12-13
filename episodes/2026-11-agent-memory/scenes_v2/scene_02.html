@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #cloudlbl { white-space: nowrap; }
+  .big { width: 58vmin; display: flex; flex-direction: column; align-items: center; gap: 1.6vmin; padding: 4vmin 3vmin 4.4vmin; text-align: center; }
+  .big .icon { font-size: 11vmin; }
+  #cL .icon { color: var(--acc); }
+  #cR .icon { color: var(--acc2); }
+  .big .h2 { font-size: 8vmin; }
+  .stamp { position: absolute; right: -3vmin; top: -3vmin; rotate: 12deg; font-family: var(--head); font-size: 3.6vmin;
+           padding: .8vmin 2vmin; border: .35vmin solid var(--acc3); color: var(--acc3); background: var(--surface); border-radius: 1vmin; }
+  #sess { gap: 1.2vmin; white-space: nowrap; }
+  #sess .icon { color: var(--dim); font-size: 3.4vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="h2" id="cloudlbl">“trí nhớ của AI” ???</div>
+  <div id="wL"><div class="card big" id="cL"><i data-icon="clock"></i><div class="h2">Ngắn hạn</div><div class="body">giữ trong phiên đang chạy</div>
+    <div class="stamp" id="stamp" data-lint-ignore>tập trước</div></div></div>
+  <div id="wR"><div class="card big" id="cR"><i data-icon="db"></i><div class="h2">Dài hạn</div><div class="body">kho ngoài, còn sau khi đóng phiên</div></div></div>
+  <div class="row" id="sess">
+    <span class="pill">phiên 1</span><i data-icon="arrow"></i><span class="pill">phiên 2</span><i data-icon="arrow"></i><span class="pill">phiên 3</span>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// đám mây "trí nhớ" mơ hồ, sẽ bị cắt đôi
+const CLOUD = 'M50 62 A10 10 0 0 1 47 43 A14 14 0 0 1 67 27 A16 16 0 0 1 95 25 A13 13 0 0 1 113 41 A11 11 0 0 1 110 62 Z';
+const defs = M.mk('defs', {}, svg);
+defs.innerHTML = '<clipPath id="hl"><rect x="0" y="0" width="80" height="90"/></clipPath><clipPath id="hr"><rect x="80" y="0" width="80" height="90"/></clipPath>';
+const halves = ['hl', 'hr'].map((id) => {
+  const g = M.mk('g', {}, svg);
+  const inner = M.mk('g', { 'clip-path': `url(#${id})` }, g);
+  M.mk('path', { d: CLOUD, fill: 'var(--surface)', stroke: 'var(--stroke)', 'stroke-width': 0.8 }, inner);
+  [[58, 36, 74, 34], [86, 33, 102, 37], [55, 55, 70, 57], [92, 56, 104, 53]].forEach(([a, b, c, d]) =>
+    M.mk('path', { d: `M${a} ${b} q4 -3 8 0 t8 0`, fill: 'none', stroke: 'var(--mute)', 'stroke-width': 0.6, 'stroke-linecap': 'round' }, inner));
+  return g;
+});
+const cloud = M.mk('g', {}, svg);
+// đám mây liền một khối (trước lúc rạch) — hai nửa chỉ hiện từ lúc tách
+const whole = M.mk('g', {}, cloud);
+whole.innerHTML = halves[0].firstChild.innerHTML;
+halves.forEach((h) => cloud.appendChild(h));
+const cut = M.mk('path', { d: 'M80 16 L80 74', stroke: 'var(--warn)', 'stroke-width': 1.4, 'stroke-linecap': 'round', fill: 'none' }, svg);
+M.place('#cloudlbl', 80, 46);
+M.place('#wL', 44, 45);
+M.place('#wR', 116, 45);
+M.place('#sess', 116, 77);
+
+V.scene((t) => {
+  const tri = V.wordAt('trí', 2.6), hai = V.cue('hai', 4.3), ngan = V.cue('ngan', 5.43), dai = V.cue('dai', 8.47);
+  const tap = V.wordAt('Tập', 11.9), hom = V.wordAt('Hôm', 14.7), xuyen = V.cue('xuyen', 16.79);
+
+  // đám mây mơ hồ bồng bềnh, rồi bị rạch đôi
+  V.show(cloud, 0.1, { from: 'scale', dur: 0.8 });
+  const wob = Math.sin(t * 2.1) * 1.2;
+  const split = V.ease.in(V.p(hai + 0.35, hai + 0.95));
+  M.shift(halves[0], -26 * split + wob * 0.3, wob * 0.4, -10 * split);
+  M.shift(halves[1], 26 * split - wob * 0.3, -wob * 0.4, 10 * split);
+  const parted = t >= hai + 0.35;
+  whole.style.opacity = parted ? 0 : 1;
+  M.shift(whole, 0, wob * 0.4);
+  halves.forEach((h) => { h.style.opacity = parted ? 1 - split : 0; });
+  V.show('#cloudlbl', tri, hai + 0.3, { from: 'pop' });
+  V.draw(cut, hai, 0.3);
+  cut.style.opacity = hai <= t ? 1 - V.p(hai + 0.4, hai + 0.7) : 0;
+  V.shake(hai + 0.3, 0.7);
+
+  // hai hệ tách bạch
+  V.show('#cL', ngan, { from: 'drop' });
+  V.show('#cR', dai, { from: 'drop' });
+  V.show('#stamp', tap, { from: 'zoom', dur: 0.4, sfx: 'thud' });
+  // "hôm nay trả lời câu khác": làm mờ thẻ trái, đưa thẻ phải lên
+  V.$('#wL').style.opacity = 1 - 0.55 * V.ease.inOut(V.p(hom, hom + 0.5));
+  V.stagger('#sess > *', xuyen - 0.6, 0.12, { from: 'pop', sfx: false });
+
+  V.camera([
+    { at: 0, on: cloud, zoom: 1.15 },
+    { at: hai + 0.3, zoom: 1, dur: 0.8 },
+    { at: hom, on: '#wR', zoom: 1.22, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

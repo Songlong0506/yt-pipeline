@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .fcard { position: absolute; background: var(--surface); border: .4vmin solid var(--stroke);
+           border-radius: 1.6vmin; box-shadow: var(--shadow, none); padding: 2.4vmin 2.8vmin;
+           width: 40vmin; box-sizing: border-box; }
+  .fcard .ttl { font-family: var(--head); font-weight: 800; font-size: 4.2vmin; margin-bottom: 1.6vmin;
+                display: flex; align-items: center; gap: 1.2vmin; }
+  .fcard.bot .ttl { color: var(--acc3); }
+  .fcard.top .ttl { color: var(--acc); }
+  .eq { display: flex; flex-wrap: wrap; align-items: center; gap: 1vmin; }
+  .chip { font-family: var(--head); font-weight: 700; font-size: 3.4vmin; padding: .8vmin 1.6vmin;
+          border-radius: .9vmin; background: var(--surface2); border: .3vmin solid var(--stroke); white-space: nowrap; }
+  .plus { font-family: var(--head); font-weight: 800; font-size: 3.6vmin; color: var(--dim); }
+  .chip.loop { background: color-mix(in srgb, var(--acc) 22%, var(--surface));
+               border-color: var(--acc); color: var(--acc); font-size: 4vmin; display: inline-flex; align-items: center; gap: 1vmin; }
+  .loopico { width: 1em; height: 1em; }
+  #hop { width: 17vmin; position: absolute; }
+  @media (orientation: portrait) {
+    .fcard { width: 80vmin; } .chip { font-size: 4vmin; } .fcard .ttl { font-size: 4.6vmin; }
+    .chip.loop { font-size: 4.6vmin; } #hop { width: 22vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="fcard top" id="cb">
+    <div class="ttl"><i data-icon="chat"></i>CHATBOT</div>
+    <div class="eq">
+      <span class="chip">LLM</span><span class="plus">+</span><span class="chip">lịch sử chat</span>
+    </div>
+  </div>
+  <div class="fcard bot" id="ag">
+    <div class="ttl"><i data-icon="bolt"></i>AGENT</div>
+    <div class="eq">
+      <span class="chip" id="c_llm">LLM</span><span class="plus" id="p1">+</span>
+      <span class="chip" id="c_tool">công cụ</span><span class="plus" id="p2">+</span>
+      <span class="chip" id="c_mem">bộ nhớ</span><span class="plus" id="p3">+</span>
+      <span class="chip loop" id="c_loop"><svg class="loopico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5a8 8 0 1 1-.6 5.3"/><polyline points="4.6 3.5 5 9.6 11 8.8"/></svg>VÒNG LẶP</span>
+    </div>
+  </div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const port = V.portrait;
+if (port) {
+  M.place('#cb', 45, 50); M.place('#ag', 45, 96); M.place('#hop', 74, 120);
+} else {
+  M.place('#cb', 42, 45); M.place('#ag', 114, 45); M.place('#hop', 150, 72);
+}
+
+V.scene((t) => {
+  const cb = V.cue('cb', 1.98), ag = V.cue('ag', 4.18), diff = V.cue('diff', 8.80);
+
+  V.show('#cb', cb, { from: 'up', dur: 0.6 });
+  V.show('#ag', ag, { from: 'up', dur: 0.6 });
+
+  // nhấn mạnh: ba phần đầu của agent mờ đi, chỉ VÒNG LẶP bừng sáng
+  const d = V.ease.inOut(V.p(diff, diff + 0.7));
+  ['#c_llm', '#p1', '#c_tool', '#p2', '#c_mem', '#p3'].forEach((s) => {
+    const el = document.querySelector(s);
+    if (t >= ag) el.style.opacity = (1 - 0.72 * d).toFixed(3);
+  });
+  const loop = document.querySelector('#c_loop');
+  if (t >= diff) {
+    const k = V.pulse(diff + 0.1, 0.6);
+    loop.style.scale = (1 + 0.12 * k).toFixed(3);
+  }
+  if (t >= diff && t < diff + 0.1) V.sfx('ding', diff, 0.5);
+
+  V.show('#hop', ag + 0.3, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [ag, 'happy'], [diff, 'aha']],
+    arm: [[0, 'down'], [diff, 'pointLeft']],
+    look: [[0, 'left'], [cb, 'up'], [diff, 'left']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.03 },
+    { at: cb, on: '#cb', zoom: 1.12, dur: 0.8 },
+    { at: ag, on: '#ag', zoom: 1.1, dur: 0.8 },
+    { at: diff, on: '#c_loop', zoom: 1.25, dur: 0.9 },
+    { at: diff + 2.2, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

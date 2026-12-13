@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .frame { gap: 3vmin; justify-content: flex-start; padding-top: 2vmin; }
+  .head { display: flex; flex-direction: column; align-items: center; gap: 1.4vmin; }
+  .chip.kind { background: color-mix(in srgb, var(--warn) 22%, var(--surface2)); color: var(--warn); font-size: 3vmin; padding: .8vmin 2.4vmin; border-radius: 99vmin; }
+  .stagewrap { position: relative; width: 108vmin; height: 54vmin; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vmin; }
+  .duel { position: relative; display: flex; align-items: center; justify-content: center; gap: 6vmin; }
+  .cardw { }
+  .ctx { width: 36vmin; padding: 3vmin; border-radius: 2.2vmin; background: var(--surface); border: .4vmin solid var(--line);
+         display: flex; align-items: center; gap: 2vmin; font-size: 3.6vmin; font-weight: 700; }
+  .ctx .icon { width: 6vmin; height: 6vmin; flex: none; }
+  .ctx.yes { border-color: var(--ok); } .ctx.yes .icon { color: var(--ok); }
+  .ctx.no  { border-color: var(--warn); } .ctx.no .icon { color: var(--warn); }
+  #mid { position: relative; width: 16vmin; height: 16vmin; display: grid; place-items: center; }
+  #bolt .icon { width: 11vmin; height: 11vmin; color: var(--acc); }
+  #q { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15vmin; font-weight: 900; color: var(--warn); line-height: 1; opacity: 0; }
+  #noref { font-size: 2.8vmin; font-weight: 700; color: var(--dim); opacity: 0; }
+  #choose { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1.2vmin; }
+  #cmodel { position: relative; width: 22vmin; padding: 2vmin; border-radius: 2vmin; background: var(--surface);
+            border: .35vmin solid color-mix(in srgb, var(--acc) 55%, var(--line)); display: flex; flex-direction: column; align-items: center; gap: .8vmin; }
+  #cmodel .icon { width: 6vmin; height: 6vmin; color: var(--acc); }
+  #cmodel .nm { font-size: 2.6vmin; font-weight: 800; }
+  #pickx { position: absolute; right: -3vmin; top: -3vmin; width: 7vmin; height: 7vmin; color: var(--warn); opacity: 0; }
+  #pickx .icon { width: 100%; height: 100%; }
+  #uparrow { width: 7vmin; height: 7vmin; color: var(--dim); opacity: 0; transform: rotate(-90deg); }
+  #uparrow .icon { width: 100%; height: 100%; }
+  @media (orientation: portrait) {
+    .stagewrap { width: 86vw; height: 58vh; }
+    .duel { gap: 2vmin; }
+    .ctx { width: 32vw; font-size: 3.4vmin; padding: 2.2vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="head">
+      <div class="kicker">Bốn kiểu ngữ cảnh hỏng</div>
+      <div class="chip kind">Kiểu 4 · Xung đột</div>
+    </div>
+    <div class="stagewrap">
+      <div class="duel">
+        <div class="cardw" id="wrapL"><div class="ctx yes" id="cardL"><i data-icon="check"></i>Dùng cách A</div></div>
+        <div id="mid">
+          <div id="bolt"><i data-icon="bolt"></i></div>
+          <div id="q">?</div>
+        </div>
+        <div class="cardw" id="wrapR"><div class="ctx no" id="cardR"><i data-icon="x"></i>Đừng dùng A</div></div>
+      </div>
+      <div id="noref">không ai làm trọng tài</div>
+      <div id="choose">
+        <div id="uparrow"><i data-icon="arrow"></i></div>
+        <div id="cmodel"><i data-icon="cpu"></i><div class="nm">MODEL chọn đại</div><div id="pickx"><i data-icon="x"></i></div></div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const clash = V.cue('clash', 0.93), contradict = V.cue('contradict', 3.74), nojudge = V.cue('nojudge', 6.79);
+  V.show('#wrapL', clash, { from: 'right', dist: 6 });
+  V.show('#wrapR', clash, { from: 'left', dist: 6 });
+  V.show('#bolt', clash + 0.4, { from: 'pop' });
+  // giật nhau khi mâu thuẫn
+  const shake = Math.max(0, 1 - V.p(contradict, nojudge)) * (V.t > contradict ? 1 : 0);
+  const amp = 1.1 * shake;
+  V.$('#cardL').style.transform = `translateX(${Math.sin(V.t * 22) * amp}vmin)`;
+  V.$('#cardR').style.transform = `translateX(${Math.sin(V.t * 22 + Math.PI) * amp}vmin)`;
+  const litL = V.pulse(contradict, 1.2), litR = V.pulse(contradict + 0.15, 1.2);
+  V.$('#cardL').style.boxShadow = `0 0 ${5*litL}vmin color-mix(in srgb, var(--ok) 45%, transparent)`;
+  V.$('#cardR').style.boxShadow = `0 0 ${5*litR}vmin color-mix(in srgb, var(--warn) 45%, transparent)`;
+  V.$('#bolt').style.opacity = 1 - V.p(nojudge, nojudge + 0.4);
+  // không trọng tài: dấu hỏi lớn
+  V.show('#q', nojudge, { from: 'pop' });
+  V.$('#q').style.opacity = V.ease.out(V.p(nojudge, nojudge + 0.4));
+  V.show('#noref', nojudge + 0.2, { from: 'fade' });
+  // model chọn nhầm
+  V.show('#choose', nojudge + 0.5, { from: 'up' });
+  V.show('#uparrow', nojudge + 0.8, { from: 'fade' });
+  V.show('#pickx', nojudge + 1.2, { from: 'pop' });
+});
+</script>
+</body>
+</html>

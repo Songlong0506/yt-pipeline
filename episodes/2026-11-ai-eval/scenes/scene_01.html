@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #chat { width: 118vmin; padding: 4vmin; display: flex; flex-direction: column; gap: 2.4vmin; }
+  .qrow { display: flex; align-items: center; gap: 2.4vmin; }
+  .q { flex: 1; font-size: 3.8vmin; font-weight: 600; padding: 2vmin 2.8vmin; border-radius: 1.6vmin;
+       background: var(--surface2); }
+  .ok-chip { flex: none; display: flex; align-items: center; gap: 1vmin; font-size: 3vmin; font-weight: 700; color: var(--ok); }
+  .ok-chip .icon { font-size: 4vmin; }
+  #badrow { display: flex; flex-direction: column; gap: 1.6vmin; padding: 2.4vmin 2.8vmin; border-radius: 1.6vmin;
+            background: #241820; border: .3vmin solid color-mix(in srgb, var(--warn) 55%, transparent); }
+  #badrow .q { background: transparent; padding: 0; }
+  #ba { display: flex; align-items: center; gap: 2vmin; }
+  #ba .ans { font-size: 3.7vmin; font-weight: 600; color: var(--warn); text-decoration: line-through; text-decoration-thickness: .35vmin; }
+  #ba .xi { font-size: 4.4vmin; color: var(--warn); }
+  #ba .tag { font-size: 2.7vmin; font-weight: 700; color: var(--warn); background: color-mix(in srgb, var(--warn) 18%, transparent);
+             padding: .6vmin 1.6vmin; border-radius: 1vmin; }
+  #big { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vmin; }
+  #bigq { font-size: 8.5vmin; font-weight: 900; line-height: 1.15; text-align: center; max-width: 90vmin; }
+  #qmark { font-size: 20vmin; font-weight: 900; color: var(--acc); line-height: 1; }
+  @media (orientation: portrait) {
+    #chat { width: 88vw; padding: 3vmin; }
+    .q { font-size: 4vmin; }
+    #bigq { font-size: 8vmin; max-width: 84vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="card" id="chat">
+      <div class="qrow" id="r1"><div class="q">Gói dịch vụ có mấy loại?</div><div class="ok-chip"><i data-icon="check"></i>ổn</div></div>
+      <div class="qrow" id="r2"><div class="q">Làm sao đổi mật khẩu?</div><div class="ok-chip"><i data-icon="check"></i>ổn</div></div>
+      <div class="qrow" id="r3"><div class="q">Giờ làm việc thế nào?</div><div class="ok-chip"><i data-icon="check"></i>ổn</div></div>
+      <div id="badrow">
+        <div class="q">Trả lại hàng mua từ năm ngoái được không?</div>
+        <div id="ba">
+          <span class="ans">Dạ được, bạn cứ mang ra ạ.</span>
+          <i data-icon="x" class="xi"></i>
+          <span class="tag">sai mà tự tin</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="big">
+    <div id="bigq">AI của bạn chạy <span class="acc">đúng</span> không?</div>
+    <div id="qmark">?</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const tryc = V.cue('try', 2.31), wrong = V.cue('wrong', 6.99), q = V.cue('q', 9.48);
+  // ba câu thử — hiện lần lượt kèm dấu check "ổn"
+  V.show('#r1', tryc, { from: 'right', dist: 3 });
+  V.show('#r2', tryc + 0.7, { from: 'right', dist: 3 });
+  V.show('#r3', tryc + 1.4, { from: 'right', dist: 3 });
+  // câu thứ tư kiểu khác — trả lời sai
+  V.show('#badrow', wrong, { from: 'up', dist: 4 });
+  // chuyển sang câu hỏi lớn
+  V.hide('#chat', q - 0.4, { to: 'up', dist: 6, dur: 0.45 });
+  V.show('#bigq', q, { from: 'up' });
+  V.show('#qmark', q + 0.35, { from: 'pop', dur: 0.5 });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .frame { gap: 5vmin; }
+  #kick { font-size: 3.2vmin; font-weight: 700; color: var(--dim); }
+  #barwrap { position: relative; width: 122vmin; }
+  #bar { display: flex; gap: .9vmin; align-items: stretch; height: 18vmin; }
+  .cell { flex: 1; border-radius: 1vmin; background: var(--surface2); border: .2vmin solid var(--line);
+          display: flex; flex-direction: column; justify-content: center; gap: 1vmin; padding: 0 .9vmin; }
+  .cell .ln { height: 1.1vmin; border-radius: 1vmin; background: currentColor; opacity: .8; }
+  .cell .ln.s { width: 60%; }
+  .cell.key { border-color: var(--acc); }
+  #keytag { position: absolute; font-size: 2.7vmin; font-weight: 700; color: var(--acc); white-space: nowrap; }
+  .endmark { position: absolute; top: -5.2vmin; display: flex; align-items: center; gap: 1vmin; font-size: 2.7vmin; font-weight: 700; color: var(--acc2); }
+  .endmark .icon { width: 3.4vmin; height: 3.4vmin; }
+  #ml { left: 2vmin; } #mr { right: 2vmin; }
+  #title { font-size: 6vmin; font-weight: 800; }
+  #title .en { color: var(--dim); font-weight: 600; font-size: 4vmin; }
+  @media (orientation: portrait) {
+    #barwrap { width: 86vw; }
+    #bar { height: 22vh; gap: .6vmin; }
+    .cell { padding: 0 .4vmin; }
+    #title { font-size: 6.6vmin; }
+    #title .en { display: block; font-size: 4.4vmin; }
+    .endmark .t { display: none; }
+    #keytag { font-size: 3vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="kick">Một cửa sổ ngữ cảnh dài</div>
+    <div id="barwrap">
+      <div id="bar"></div>
+      <div class="endmark" id="ml"><i data-icon="check"></i><span class="t">đọc kỹ</span></div>
+      <div class="endmark" id="mr"><span class="t">đọc kỹ</span><i data-icon="check"></i></div>
+      <div id="keytag">thông tin quan trọng</div>
+    </div>
+    <div id="title">Lạc ở giữa <span class="en">(lost in the middle)</span></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const N = 24, KEY = 12;
+V.$('#bar').innerHTML = Array.from({ length: N }, (_, i) =>
+  `<div class="cell${i === KEY ? ' key' : ''}" data-i="${i}"><div class="ln"></div><div class="ln s"></div></div>`).join('');
+const cells = V.$$('.cell');
+V.scene((t) => {
+  const uneven = V.cue('uneven', 0.54), ends = V.cue('ends', 2.79), middle = V.cue('middle', 3.91);
+  // các ô hiện ra
+  cells.forEach((c, i) => V.show(c, 0.1 + i * 0.015, { from: 'fade', dur: 0.4 }));
+  // độ sáng không đều: sáng ở hai đầu, mờ ở giữa (bật dần từ [[uneven]])
+  const unevenP = V.ease.inOut(V.p(uneven, uneven + 1.2));
+  const endsP = V.ease.out(V.p(ends, ends + 0.7));
+  const midP = V.ease.out(V.p(middle, middle + 0.9));
+  cells.forEach((c, i) => {
+    const pos = i / (N - 1);
+    const edge = Math.abs(pos - 0.5) * 2;          // 0 ở giữa, 1 ở hai đầu
+    let bright = 1 - unevenP * (1 - (0.28 + 0.72 * edge));
+    if (edge > 0.6) bright += endsP * 0.25 * edge;  // hai đầu sáng rõ hơn
+    if (edge < 0.45) bright -= midP * 0.5 * (1 - edge / 0.45); // giữa mờ thêm
+    bright = V.clamp(bright, 0.12, 1);
+    const isEnd = edge > 0.6;
+    c.style.color = isEnd ? 'var(--acc2)' : 'var(--dim)';
+    if (i === KEY) {
+      c.style.color = `color-mix(in srgb, var(--mute) ${midP*100}%, var(--acc))`;
+      c.style.borderColor = `color-mix(in srgb, var(--line) ${midP*100}%, var(--acc))`;
+      c.style.transform = `translateY(${midP * 7}vmin)`;   // thông tin quan trọng bị chìm
+    }
+    c.style.opacity = bright;
+  });
+  // nhãn hai đầu + nhãn ô quan trọng
+  V.show('#ml', ends, { from: 'fade' });
+  V.show('#mr', ends, { from: 'fade' });
+  // đặt keytag ngay trên ô giữa
+  const kc = cells[KEY].getBoundingClientRect();
+  const wrap = V.$('#barwrap').getBoundingClientRect();
+  const tag = V.$('#keytag');
+  tag.style.left = `${kc.left - wrap.left + kc.width / 2}px`;
+  tag.style.top = `-5.2vmin`;
+  tag.style.transform = 'translateX(-50%)';
+  V.show('#keytag', middle - 1.2, { from: 'fade' });
+  tag.style.opacity = (V.p(middle - 1.2, middle - 0.7) * (1 - 0.7 * midP)).toFixed(3);
+  V.show('#title', middle + 0.3, { from: 'up' });
+});
+</script>
+</body>
+</html>

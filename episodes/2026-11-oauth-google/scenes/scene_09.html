@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #hop { width: 20vmin; }
+  .dlg { position: absolute; transform: translate(-50%, -50%); width: 64vmin;
+         display: flex; flex-direction: column; gap: 2.2vmin; padding: 3vmin 3.2vmin; }
+  .dhead { display: flex; align-items: center; gap: 1.8vmin; font-size: 3.8vmin; font-weight: 800; line-height: 1.15; }
+  .dhead .av { width: 7vmin; height: 7vmin; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center;
+               background: color-mix(in srgb, var(--acc2) 20%, var(--surface)); border: .3vmin solid var(--stroke); }
+  .dhead .av .icon { color: var(--acc2); font-size: 4.4vmin; }
+  .drow { display: flex; align-items: center; gap: 1.6vmin; font-size: 3.4vmin; font-weight: 600;
+          padding: 1.4vmin 1.8vmin; border-radius: 1.2vmin; background: var(--surface2); }
+  .drow .ck { color: var(--ok); font-size: 4vmin; flex: none; }
+  .dbtns { display: flex; gap: 2vmin; margin-top: .6vmin; }
+  .dbtn { flex: 1; text-align: center; font-size: 3.4vmin; font-weight: 700; padding: 1.6vmin; border-radius: 1.4vmin; }
+  .dbtn.yes { background: var(--ok); color: var(--surface); }
+  .dbtn.no { background: var(--surface2); color: var(--dim); border: .3vmin solid var(--line); }
+  #scopeLab { position: absolute; transform: translate(-50%, -50%); font-family: var(--head); font-size: 3.4vmin; white-space: nowrap;
+              padding: 1vmin 2.2vmin; border-radius: .7vmin; background: #ffe58a; color: #2a241d; border: .3vmin solid var(--stroke); box-shadow: var(--shadow, none); }
+  #scopeLab b { font-weight: 800; }
+  @media (orientation: portrait) { #hop { width: 24vmin; } .dlg { width: 76vmin; } #scopeLab { font-size: 4vmin; } }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="card glow-acc dlg" id="dlg">
+    <div class="dhead"><span class="av"><i data-icon="sparkle"></i></span>App chỉnh ảnh muốn truy cập</div>
+    <div class="drow" id="r1"><i class="ck" data-icon="check"></i>Xem tên &amp; ảnh đại diện</div>
+    <div class="drow" id="r2"><i class="ck" data-icon="check"></i>Xem địa chỉ email</div>
+    <div class="dbtns"><div class="dbtn yes" id="bYes">Cho phép</div><div class="dbtn no">Từ chối</div></div>
+  </div>
+  <div class="mascot" id="hop"></div>
+  <div id="scopeLab"><b>scope</b> = phạm vi cho phép</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = M.art();
+const L = P
+  ? { dlg: [46, 50], hop: [72, 92], scope: [46, 96] }
+  : { dlg: [56, 46], hop: [20, 66], scope: [116, 46] };
+M.place('#dlg', ...L.dlg);
+M.place('#hop', ...L.hop);
+M.place('#scopeLab', ...L.scope);
+// mũi tên từ nhãn scope trỏ vào danh sách
+const sArr = P
+  ? M.arrow(svg, L.scope[0], L.scope[1] - 5, L.dlg[0] + 6, L.dlg[1] + 10, { bend: 6, color: 'var(--acc)', width: 0.8 })
+  : M.arrow(svg, L.scope[0] - 8, L.scope[1], L.dlg[0] + 24, L.dlg[1] + 2, { bend: -5, color: 'var(--acc)', width: 0.8 });
+sArr.group.id = 'sArr';
+
+V.scene((t) => {
+  const ask = V.cue('ask', 2.05), list = V.cue('list', 4.15), scope = V.cue('scope', 8.50);
+
+  // [[ask]] hộp thoại hiện ra
+  V.show('#dlg', ask, { from: 'drop' });
+
+  // [[list]] từng dòng quyền hiện lần lượt
+  V.show('#r1', list, { from: 'right', dist: 4 });
+  V.show('#r2', list + 0.35, { from: 'right', dist: 4 });
+  if (V.p(list, list + 0.05) > 0) V.sfx('pop', list, 0.4);
+  if (V.p(list + 0.35, list + 0.4) > 0) V.sfx('pop', list + 0.35, 0.4);
+
+  // [[scope]] nhãn scope trỏ vào danh sách
+  V.show('#sArr', scope, { from: 'fade' });
+  V.draw(sArr.line, scope, 0.4);
+  V.show('#scopeLab', scope + 0.3, { from: 'swing' });
+  // nhấn hai dòng quyền
+  const mk = V.pulse(scope + 0.5, 0.8);
+  [V.$('#r1'), V.$('#r2')].forEach((e) => e.style.borderLeft = mk > 0.05 ? `${(0.6 * mk).toFixed(2)}vmin solid var(--acc)` : '');
+
+  // nút "Cho phép" nhấp nhẹ ở cuối
+  const yp = V.pulse(V.voiceEnd() - 1.2, 0.8);
+  V.$('#bYes').style.boxShadow = yp > 0.05 ? `0 0 ${(2 + 4 * yp).toFixed(2)}vmin color-mix(in srgb, var(--ok) 70%, transparent)` : '';
+
+  V.show('#hop', 0.5, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [ask, 'think'], [list, 'neutral'], [scope, 'aha']],
+    look: [[0, 'right'], [scope, 'right']],
+    arm: [[0, 'down'], [scope, 'point']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.06 },
+    { at: ask, on: '#dlg', zoom: 1.14, dur: 0.8 },
+    { at: list, on: '#r1', zoom: 1.2, dur: 0.8 },
+    { at: scope, zoom: 1.04, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -23,6 +23,15 @@ def slugify(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:48]
 
 
+def episode_slug(name: str, today: date | None = None) -> str:
+    """Tên thư mục tập: <YYYY-MM>-<slug>. Bỏ tiền tố tháng có sẵn trong tên (vd chép "2026-11-rag-90s" từ
+    thư mục khác) để không thành "2026-11-2026-11-rag-90s"."""
+    base = re.sub(r"^(?:\d{4}-\d{2}(?:-|$))+", "", slugify(name))
+    if not base:
+        die(f"Tên tập '{name}' không có phần chữ — vd rag-90s")
+    return f"{today or date.today():%Y-%m}-{base}"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("slug", help="tên ngắn, không dấu, vd rag-90s")
@@ -33,7 +42,7 @@ def main() -> None:
     style = a.style or active_style(load_channel(cid))
     if style not in styles():
         die(f"Không có style '{style}' (có: {', '.join(styles())}) — xem thư mục styles/")
-    slug = f"{date.today():%Y-%m}-{slugify(a.slug)}"
+    slug = episode_slug(a.slug)
     d = EPISODES / slug
     if (d / "script.json").exists():
         die(f"Đã có tập {d}")

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #code { width: 76vmin; height: 64vmin; font-size: 4vmin; padding-top: 1.4vmin; }
+  #code .ln { min-height: 1.6em; }
+  #code .fn { font-family: var(--font); font-size: 3.2vmin; font-weight: 700; color: var(--dim); border-bottom: .3vmin solid var(--line); margin-bottom: 1vmin; }
+  #code .w { color: var(--warn); font-weight: 700; }
+  #seen { font-size: 3.4vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="sheet" id="code"><div class="fn">chuyen_tien.sql</div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+  <div class="chp acc3" id="seen">ai cũng thấy</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const bx = G.box(svg, 110, 25, 0.72, { open: true });
+const c1 = G.chit(bx.inside, '− 500.000 An', { color: 'var(--warn)' });
+const c2 = G.chit(bx.inside, '+ 500.000 Bình', { color: 'var(--acc2)' });
+const stampC = G.stamp(svg, 'CHỐT', { size: 5.6, color: 'var(--acc)' });
+stampC.at(110, 11, -8);
+const an = G.safe(svg, 104, 63, 0.82, { name: 'An', value: 1000000, nameSize: 5.6 });
+const binh = G.safe(svg, 138, 63, 0.82, { name: 'Bình', value: 200000, nameSize: 5.6 });
+// rèm che trước hai két
+const curtain = G.mk('g', {}, svg);
+G.mk('rect', { x: 88, y: 43, width: 66, height: 38, rx: 1.2, fill: 'color-mix(in srgb, var(--acc3) 22%, var(--surface))', stroke: G.INK, 'stroke-width': 0.6 }, curtain);
+for (let x = 94; x < 154; x += 6) G.mk('path', { d: `M${x} 44 Q${x + 1.5} 62 ${x} 80`, fill: 'none', stroke: 'color-mix(in srgb, var(--acc3) 45%, transparent)', 'stroke-width': 0.45 }, curtain);
+G.mk('rect', { x: 86, y: 41, width: 70, height: 3, rx: 1, fill: 'var(--acc3)', stroke: G.INK, 'stroke-width': 0.5 }, curtain);
+G.text(curtain, 121, 58, 'chưa chốt:', { size: 4.6 });
+G.text(curtain, 121, 65, 'chưa ai thấy', { size: 4.6 });
+const users = [133, 141, 149].map((x) => G.user(svg, x, 20, 0.72));
+G.place('#code', 41, 46);
+G.place('#seen', 141, 31);
+
+const LINES = [
+  '<span class="k">BEGIN;</span>',
+  '<span class="k">UPDATE</span> tai_khoan',
+  '  <span class="k">SET</span> so_du = so_du <span class="w">-</span> 500000',
+  "  <span class=\"k\">WHERE</span> ten = <span class=\"s\">'An'</span>;",
+  '<span class="k">UPDATE</span> tai_khoan',
+  '  <span class="k">SET</span> so_du = so_du <span class="s">+</span> 500000',
+  "  <span class=\"k\">WHERE</span> ten = <span class=\"s\">'Bình'</span>;",
+  '<span class="k">COMMIT;</span>',
+];
+const lnEls = V.$$('#code .ln');
+
+V.scene((t) => {
+  const begin = V.cue('begin', 2.43), steps = V.cue('steps', 4.51), commit = V.cue('commit', 6.59), vis = V.cue('visible', 8.86);
+  const CPS = 62;
+  const blk = [steps, steps + 1.05];
+  const starts = [begin, blk[0], blk[0] + 0.3, blk[0] + 0.78, blk[1], blk[1] + 0.3, blk[1] + 0.78, commit];
+
+  V.show('#code', 0.1, { from: 'drop' });
+  V.show(bx.g, 0.4, { from: 'pop' });
+  V.show(an.g, vis - 0.1, { from: 'fade', dur: 0.3 });
+  V.show(binh.g, vis - 0.1, { from: 'fade', dur: 0.3 });
+  V.show(curtain, 0.9, { from: 'down' });
+  LINES.forEach((h, i) => V.typeHTML(lnEls[i], h, starts[i], CPS, { cursor: i === 7 || i === 0, sfx: i === 0 || i === 1 || i === 4 || i === 7 }));
+
+  // [[begin]] nắp thùng bật mở
+  bx.lid(V.ease.outBack(V.p(begin + 0.1, begin + 0.5)) * (1 - V.ease.outBack(V.p(commit, commit + 0.35))));
+  bx.look(0, t > begin && t < commit ? -1 : 0);
+  // [[steps]] mỗi khối lệnh gõ xong → một thẻ rơi vào thùng
+  [c1, c2].forEach((c, i) => {
+    const at = blk[i] + 0.95;
+    const f = V.ease.in(V.p(at, at + 0.35));
+    c.at(i ? 4 : -4, V.lerp(-24, 4, f), (i ? 5 : -5) * (1 - f), 1.4);
+    c.g.style.opacity = t >= at - 0.15 && t < at + 0.4 ? V.clamp((t - at + 0.15) / 0.15) : 0;
+    if (t >= at + 0.35) V.sfx('thud', at + 0.35, 0.45);
+  });
+  // [[commit]] đóng dấu CHỐT lên nắp
+  V.show(stampC.g, commit + 0.35, { from: 'zoom', dur: 0.3 });
+  if (t >= commit + 0.35) V.shake(commit + 0.55, 0.6);
+
+  // [[visible]] rèm kéo lên: hai két đổi số cùng một lúc
+  const up = V.ease.inOut(V.p(vis, vis + 0.7));
+  G.shift(curtain, 0, -up * 30);
+  curtain.style.opacity = t >= vis ? (1 - up).toFixed(3) : '';
+  if (t >= vis) V.sfx('whoosh', vis, 0.45);
+  if (t < vis + 0.5) { an.set(1000000); binh.set(200000); }
+  else {
+    V.count(an.bal, 1000000, 500000, vis + 0.5, 0.8, G.fmt);
+    V.count(binh.bal, 200000, 700000, vis + 0.5, 0.8, G.fmt, { sfx: false });
+    an.bal.style.fill = 'var(--warn)'; binh.bal.style.fill = 'var(--acc2)';
+  }
+  users.forEach((u, i) => V.show(u.g, vis + 1.0 + i * 0.12, { from: 'pop', sfx: i ? false : undefined }));
+  V.show('#seen', vis + 1.4, { from: 'up' });
+
+  V.camera([
+    { at: 0, on: [-38, 0], zoom: 1.15, strength: 1 },
+    { at: begin + 0.4, on: [-20, -4], zoom: 1.12, strength: 1 },
+    { at: commit - 0.2, on: [18, -16], zoom: 1.2, strength: 1 },
+    { at: vis - 0.2, on: [36, 12], zoom: 1.22, strength: 1 },
+    { at: vis + 1.6, zoom: 1.0, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

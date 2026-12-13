@@ -1,0 +1,188 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 20vmin; }
+  .u { position: absolute; font-family: var(--mono); font-size: 5.6vmin; font-weight: 800; white-space: nowrap; color: var(--ink); transform: translate(0, -50%); }
+  .u .bad { color: inherit; }
+  #tDom { font-size: 4.4vmin; }
+  #msg { position: absolute; width: 38vmin; padding: 1.4vmin 1.8vmin; background: var(--surface); border: .35vmin solid var(--stroke);
+         border-radius: 2vmin 2vmin 2vmin .4vmin; font-size: 3.2vmin; font-weight: 700; line-height: 1.35; }
+  #msg .ln { font-family: var(--mono); font-size: 3vmin; font-weight: 800; text-decoration: underline; white-space: nowrap; color: var(--acc); }
+  #msgFrom { position: absolute; font-size: 3vmin; font-weight: 800; color: var(--dim); white-space: nowrap; }
+  #typed { position: absolute; font-family: var(--mono); font-size: 4vmin; font-weight: 800; white-space: nowrap; transform: translate(0, -50%); }
+  #tBm { font-size: 3.6vmin; }
+  @media (orientation: portrait) {
+    .u { font-size: 4.4vmin; }
+    #msg { width: 38vmin; font-size: 3.4vmin; padding: 1.2vmin 1.4vmin; }
+    #msg .ln { font-size: 3.4vmin; }
+    #msgFrom { font-size: 3.4vmin; }
+    #typed { font-size: 3.6vmin; }
+    #tBm { font-size: 3.8vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="u" id="uA">nganhang-vidu.vn</div>
+  <div class="u" id="uB">nganha<span class="bad">m</span>g-vidu.vn</div>
+  <div class="tag acc" id="tDom"><span class="mark" id="mkDom">nhìn tên miền</span></div>
+  <div class="tag sm" id="tSame">ổ khoá y như thật</div>
+  <div id="msgFrom">tin nhắn lạ</div>
+  <div id="msg">Ưu đãi lớn! Bấm ngay:<br><span class="ln">nganhamg-vidu.vn</span></div>
+  <div id="typed"></div>
+  <div class="tag sm acc2" id="tBm">dấu trang</div>
+  <div class="mascot" id="hop"></div>
+  <svg id="ov"></svg>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = S.art();
+const ov = S.layer('ov');
+const P = S.P;
+const L = P
+  ? { A: [6, 30, 78, 16], B: [6, 64, 78, 16], dom: [45, 55], same: [45, 89], hop: [67, 70], lens: 9,
+      phone: [27, 56, 40, 60], typed: [8, 96, 76, 11], kb: [50, 60, 34, 20], bm: [67, 31], tBm: [67, 45], font: 4.4 }
+  : { A: [16, 10, 128, 20], B: [16, 46, 128, 20], dom: [112, 38], same: [112, 74], hop: [24, 79], lens: 12,
+      phone: [32, 50, 44, 66], typed: [64, 30, 62, 12], kb: [64, 46, 62, 28], bm: [142, 22], tBm: [142, 40], font: 5.6 };
+const CW = L.font * 0.6 * 0.9;   // bề rộng một ký tự mono (đơn vị SVG)
+
+function bar(x, y, w, h, id) {
+  const g = S.mk('g', { id }, svg);
+  S.mk('rect', { x, y, width: w, height: h, rx: h / 2, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.8 }, g);
+  const lock = S.padlock(g, x + h * 0.62, y + h / 2, h * 0.44, 'var(--acc2)');
+  S.mk('line', { x1: x + h * 1.12, y1: y + h * 0.22, x2: x + h * 1.12, y2: y + h * 0.78, stroke: S.INK, 'stroke-width': 0.45, opacity: 0.4 }, g);
+  return { g, lock, tx: x + h * 1.35, cy: y + h / 2, lockAt: [x + h * 0.62, y + h / 2] };
+}
+const A = bar(...L.A, 'barA'), B = bar(...L.B, 'barB');
+const leftAt = (el, x, y) => { el = V.$(el); el.style.left = (x / S.W * 100) + '%'; el.style.top = (y / S.H * 100) + '%'; };
+leftAt('#uA', A.tx, A.cy); leftAt('#uB', B.tx, B.cy);
+const mX = B.tx + 6.5 * CW;
+const ring = S.free(S.mk('ellipse', { id: 'ring', cx: mX, cy: B.cy + 0.2, rx: CW * 0.95, ry: L.font * 0.75, fill: 'none', stroke: 'var(--warn)', 'stroke-width': 0.8, transform: `rotate(-10 ${mX} ${B.cy})` }, ov));
+
+// kính lúp khổng lồ
+const lens = S.free(S.mk('g', {}, ov));
+const lr = L.lens;
+S.mk('line', { x1: lr * 0.72, y1: lr * 0.72, x2: lr * 1.75, y2: lr * 1.75, stroke: S.INK, 'stroke-width': lr * 0.24, 'stroke-linecap': 'round' }, lens);
+S.mk('line', { x1: lr * 0.78, y1: lr * 0.78, x2: lr * 1.7, y2: lr * 1.7, stroke: S.WOOD, 'stroke-width': lr * 0.14, 'stroke-linecap': 'round' }, lens);
+S.mk('circle', { cx: 0, cy: 0, r: lr, fill: 'rgba(200,235,255,.28)', stroke: S.INK, 'stroke-width': lr * 0.14 }, lens);
+S.mk('path', { d: `M${-lr * 0.55} ${-lr * 0.3} a${lr * 0.62} ${lr * 0.62} 0 0 1 ${lr * 0.42} ${-lr * 0.34}`, fill: 'none', stroke: '#fff', 'stroke-width': lr * 0.1, 'stroke-linecap': 'round' }, lens);
+const lensW = S.wrap(lens, 'lens');
+
+// điện thoại + tin nhắn lạ
+const [px, py, pw, ph] = L.phone;
+const phone = S.mk('g', { id: 'phone' }, svg);
+S.mk('rect', { x: px - pw / 2, y: py - ph / 2, width: pw, height: ph, rx: pw * 0.14, fill: S.tint('var(--ink)', 75, S.PAPER), stroke: S.INK, 'stroke-width': 0.9 }, phone);
+S.mk('rect', { x: px - pw / 2 + 2, y: py - ph / 2 + 5, width: pw - 4, height: ph - 10, rx: pw * 0.06, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.4 }, phone);
+S.mk('rect', { x: px - 4, y: py - ph / 2 + 1.8, width: 8, height: 1.4, rx: 0.7, fill: S.PAPER }, phone);
+S.place('#msg', px, py + ph * 0.05);
+S.place('#msgFrom', px, py - ph * 0.3);
+const lnX = S.cross(ov, px + pw * 0.3, py + ph * 0.2, P ? 6 : 7); S.wrap(lnX, 'lnX');
+const slash = S.mk('path', { id: 'slash', d: `M${px - pw * 0.42} ${py + ph * 0.14} L${px + pw * 0.42} ${py + ph * 0.02}`, stroke: 'var(--warn)', 'stroke-width': 0.9, 'stroke-linecap': 'round', fill: 'none' }, ov);
+
+// ô gõ địa chỉ + bàn phím
+const [ex, ey, ew, eh] = L.typed;
+const entry = S.mk('g', { id: 'entry' }, svg);
+S.mk('rect', { x: ex, y: ey - eh / 2, width: ew, height: eh, rx: eh / 2, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.8 }, entry);
+leftAt('#typed', ex + eh * 0.5, ey);
+const okT = S.check(svg, ex + ew - eh * 0.55, ey, eh * 0.36); S.wrap(okT, 'okT');
+const [kx, ky, kw, kh] = L.kb;
+const kb = S.mk('g', { id: 'kb' }, svg);
+S.mk('rect', { x: kx, y: ky, width: kw, height: kh, rx: 1.6, fill: S.tint('var(--ink)', 14, S.PAPER), stroke: S.INK, 'stroke-width': 0.8 }, kb);
+const keys = [];
+const cols = 10, rows = 3, gap = kw * 0.014, kwid = (kw - gap * (cols + 1)) / cols, khi = (kh - gap * (rows + 2)) / (rows + 1);
+for (let r = 0; r < rows; r++) for (let c = 0; c < cols - (r === 2 ? 2 : 0); c++) {
+  keys.push(S.mk('rect', { x: kx + gap + c * (kwid + gap) + (r === 2 ? kwid : 0), y: ky + gap + r * (khi + gap), width: kwid, height: khi, rx: 0.5, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.35 }, kb));
+}
+S.mk('rect', { x: kx + kw * 0.25, y: ky + gap + 3 * (khi + gap), width: kw * 0.5, height: khi, rx: 0.5, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.35 }, kb);
+const rng = V.rand(17); const press = [...Array(16)].map(() => Math.floor(rng() * keys.length));
+
+// dấu trang: ngôi sao trong ô
+const [bx, by] = L.bm, br = P ? 7 : 8;
+const bm = S.mk('g', { id: 'bm' }, svg);
+S.mk('path', { d: `M${bx - br} ${by - br * 1.1} h${br * 2} v${br * 2.3} l${-br} ${-br * 0.7} l${-br} ${br * 0.7} Z`, fill: S.tint('var(--acc2)', 30, S.PAPER), stroke: S.INK, 'stroke-width': 0.8, 'stroke-linejoin': 'round' }, bm);
+S.star(bm, bx, by, br * 0.6, 'var(--acc)');
+const okB = S.check(svg, bx + br * 0.95, by + br * 1.1, P ? 3.4 : 3.8); S.wrap(okB, 'okB');
+
+S.place('#tDom', ...L.dom);
+S.place('#tSame', ...L.same);
+S.place('#tBm', ...L.tBm);
+S.place('#hop', ...L.hop);
+
+V.scene((t) => {
+  const url = V.cue('url', 2.17), same = V.cue('same', 7.11), link = V.cue('link', 8.74);
+  const lech = V.wordAt('lệch', same - 1.2, { after: url });
+  const go = V.wordAt('gõ', link + 2.5, { after: link });
+  const dau = V.wordAt('dấu', go + 1.2, { after: go });
+  const lk = V.wordAt('link', dau + 1.3, { after: dau });
+  const out = link - 0.2;
+
+  // phần 1: thanh địa chỉ + kính lúp
+  V.show('#barA', 0.1, out, { from: 'up', dist: 6 });
+  V.show('#uA', 0.3, out, { from: 'fade' });
+  V.show('#lens', 0.6, out, { from: 'zoom' });
+  V.show('#hop', P ? link + 0.4 : link + 0.3, { from: 'drop' });
+  const onLock = [A.lockAt[0] + 1, A.lockAt[1]];
+  const onDom = [A.tx + 8 * CW, A.cy];
+  const onBad = [mX, B.cy];
+  const lp = S.track([[0, onLock], [url, onLock], [url + 0.7, onDom], [lech, onDom], [lech + 0.6, onBad]], t);
+  lens.setAttribute('transform', `translate(${lp[0].toFixed(2)} ${lp[1].toFixed(2)})`);
+  A.lock.g.style.opacity = (1 - 0.6 * V.ease.inOut(V.p(url + 0.2, url + 0.7))).toFixed(3);
+  V.show('#tDom', url + 0.6, out, { from: 'pop' });
+  V.mark('#mkDom', url + 1.0, 0.5);
+  // [[same]] tên giả lệch một chữ, ổ khoá y hệt
+  V.show('#barB', lech - 0.5, out, { from: 'up', dist: 8 });
+  V.show('#uB', lech - 0.3, out, { from: 'fade' });
+  V.draw(ring, lech + 0.6, 0.4);
+  V.$('#ring').style.visibility = t > out + 0.3 ? 'hidden' : '';
+  V.$('#uB .bad').style.color = t > lech + 0.6 ? 'var(--warn)' : '';
+  const pul = V.pulse(same + 0.1, 0.6);
+  [A, B].forEach((b) => b.lock.g.style.filter = pul > 0.01 ? `drop-shadow(0 0 ${(pul * 1.2).toFixed(2)}vmin var(--acc2))` : '');
+  if (t > same) A.lock.g.style.opacity = '1';
+  V.show('#tSame', same + 0.3, out, { from: 'pop' });
+
+  // phần 2: [[link]] tin nhắn lạ | tự gõ | dấu trang
+  V.show('#phone', link, { from: 'up', dist: 10 });
+  V.show('#msgFrom', link + 0.3, { from: 'fade' });
+  V.show('#msg', link + 0.5, { from: 'pop' });
+  V.show('#entry', go - 0.3, { from: 'up' });
+  if (P) kb.style.display = 'none'; else V.show('#kb', go - 0.2, { from: 'up' });
+  V.type('#typed', 'nganhang-vidu.vn', go, 14);
+  keys.forEach((k) => k.setAttribute('fill', S.PAPER));
+  const ki = Math.floor((t - go) * 14);
+  if (ki >= 0 && ki < press.length) keys[press[ki]].setAttribute('fill', S.tint('var(--acc2)', 55, S.PAPER));
+  V.show('#okT', go + 1.3, { from: 'pop', sfx: 'ding' });
+  V.show('#bm', dau - 0.1, { from: 'drop' });
+  V.show('#tBm', dau + 0.2, { from: 'pop' });
+  V.show('#okB', dau + 0.5, { from: 'pop' });
+  V.draw(slash, lk - 0.1, 0.3);
+  V.show('#lnX', lk + 0.15, { from: 'pop', sfx: 'boop' });
+
+  const hopX = P ? 0 : 1;
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [url, 'happy'], [same, 'surprised'], [link, 'neutral'], [dau, 'happy']],
+    look: P ? [[0, 'up'], [link, [0.6, -0.4]]] : [[0, [0.6, -0.8]], [link, [1, -0.5]]],
+    arm: [[0, 'down'], [url + 0.6, 'point'], [same + 0.8, 'down'], [dau + 0.2, 'point']],
+  });
+  if (!P) {
+    S.place('#hop', 142, 68);
+  }
+
+  V.camera(P ? [
+    { at: 0, zoom: 1.04 },
+    { at: lech - 0.3, on: S.vm(45, 70), zoom: 1.08, dur: 0.8 },
+    { at: link, zoom: 1, dur: 0.8 },
+  ] : [
+    { at: 0, on: S.vm(62, 28), zoom: 1.35 },
+    { at: url, on: S.vm(76, 26), zoom: 1.45, dur: 0.8 },
+    { at: lech - 0.3, on: S.vm(80, 42), zoom: 1.1, dur: 0.9 },
+    { at: link, zoom: 1, dur: 0.8 },
+    { at: lk - 0.2, on: S.vm(52, 52), zoom: 1.15, dur: 0.7 },
+  ]);
+});
+</script>
+</body>
+</html>

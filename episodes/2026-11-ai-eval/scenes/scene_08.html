@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #wrap { position: relative; width: 100%; height: 74vmin; }
+  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vmin; }
+  /* --- nhánh: cùng một ý, nhiều cách viết --- */
+  #idea { font-size: 3.8vmin; font-weight: 800; padding: 1.8vmin 3vmin; border-radius: 1.6vmin; background: color-mix(in srgb, var(--acc2) 16%, var(--surface2)); color: var(--acc2); }
+  #branch .down { font-size: 4.6vmin; color: var(--dim); transform: rotate(90deg); }
+  #phr { display: flex; gap: 2.4vmin; }
+  .pcard { width: 40vmin; padding: 2.2vmin 2.6vmin; display: flex; align-items: flex-start; gap: 1.4vmin; font-size: 3.1vmin; font-weight: 600; line-height: 1.35; }
+  .pcard .icon { flex: none; color: var(--ok); font-size: 3.8vmin; }
+  /* --- bẫy: so chữ sai --- */
+  #gold2 { font-size: 3.2vmin; font-weight: 700; color: var(--acc2); }
+  #gold2 b { color: var(--acc2); }
+  .cmp { display: flex; gap: 4vmin; }
+  .ccard { width: 50vmin; padding: 2.8vmin; display: flex; flex-direction: column; gap: 1.8vmin; }
+  .ccard .tag { font-size: 3vmin; font-weight: 800; display: inline-flex; align-items: center; gap: 1vmin; align-self: flex-start; padding: .6vmin 1.8vmin; border-radius: 1vmin; }
+  .ccard .txt { font-size: 3.2vmin; font-weight: 600; line-height: 1.4; }
+  .salt { display: flex; align-items: center; gap: 1.6vmin; }
+  .track { flex: 1; height: 2.8vmin; background: var(--surface2); border-radius: 1vmin; overflow: hidden; }
+  .fill { height: 100%; border-radius: 1vmin; width: 0; }
+  .score { font-size: 3.6vmin; font-weight: 900; width: 13vmin; text-align: right; }
+  #bad .tag { color: var(--warn); background: color-mix(in srgb, var(--warn) 18%, transparent); }
+  #bad .fill { background: var(--acc); }
+  #bad .score { color: var(--acc); }
+  #goodc .tag { color: var(--ok); background: color-mix(in srgb, var(--ok) 18%, transparent); }
+  #goodc .fill { background: var(--dim); }
+  #goodc .score { color: var(--dim); }
+  #warn2 { font-size: 3.4vmin; font-weight: 800; color: var(--warn); display: flex; align-items: center; gap: 1.4vmin; }
+  #warn2 .icon { font-size: 4.2vmin; }
+  @media (orientation: portrait) {
+    #wrap { height: 70vh; }
+    #phr { flex-direction: column; gap: 1.6vmin; }
+    .pcard { width: 82vw; }
+    .cmp { flex-direction: column; gap: 2vmin; }
+    .ccard { width: 82vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="wrap">
+      <div class="layer" id="branch">
+        <div id="idea">Một ý đúng: “được hoàn phí trong 7 ngày”</div>
+        <i data-icon="arrow" class="down"></i>
+        <div id="phr">
+          <div class="card pcard" id="p1"><i data-icon="check"></i>Phí được trả lại trong 7 ngày.</div>
+          <div class="card pcard" id="p2"><i data-icon="check"></i>Trong một tuần, bạn được hoàn phí.</div>
+          <div class="card pcard" id="p3"><i data-icon="check"></i>Bảy ngày để lấy lại tiền phí.</div>
+        </div>
+      </div>
+      <div class="layer" id="trapl">
+        <div id="gold2">Đáp án mẫu: <b>được hoàn phí trong 7 ngày</b></div>
+        <div class="cmp">
+          <div class="card ccard" id="bad">
+            <div class="tag"><i data-icon="x"></i>câu SAI</div>
+            <div class="txt">“<b class="acc">Không</b> hoàn phí trong 7 ngày.”</div>
+            <div class="salt"><div class="track"><div class="fill" id="bfill"></div></div><div class="score" id="bsc">0.9?!</div></div>
+          </div>
+          <div class="card ccard" id="goodc">
+            <div class="tag"><i data-icon="check"></i>câu ĐÚNG</div>
+            <div class="txt">“Tiền phí trả lại sau một tuần.”</div>
+            <div class="salt"><div class="track"><div class="fill" id="gfill"></div></div><div class="score" id="gsc">0.2</div></div>
+          </div>
+        </div>
+        <div id="warn2"><i data-icon="warning"></i>máy so chữ, chứ đâu hiểu nghĩa</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const same = V.cue('same', 3.15), trap = V.cue('trap', 5.57), miss = V.cue('miss', 8.93);
+  // nhánh
+  V.show('#idea', 0.2, { from: 'up' });
+  V.show('#branch .down', same - 0.3, { from: 'fade' });
+  V.show('#p1', same, { from: 'pop', dur: 0.4 });
+  V.show('#p2', same + 0.35, { from: 'pop', dur: 0.4 });
+  V.show('#p3', same + 0.7, { from: 'pop', dur: 0.4 });
+  V.hide('#branch', trap - 0.4, { to: 'up', dist: 6, dur: 0.4 });
+  // bẫy
+  V.show('#gold2', trap, { from: 'fade' });
+  V.show('#bad', trap + 0.2, { from: 'up', dist: 3 });
+  V.$('#bfill').style.width = (90 * V.ease.out(V.p(trap + 0.5, trap + 1.4))) + '%';
+  V.show('#goodc', miss, { from: 'up', dist: 3 });
+  V.$('#gfill').style.width = (20 * V.ease.out(V.p(miss + 0.3, miss + 1.0))) + '%';
+  V.show('#warn2', miss + 1.4, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

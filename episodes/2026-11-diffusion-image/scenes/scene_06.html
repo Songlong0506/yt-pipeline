@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .note { font-family: var(--head); font-size: 3.8vmin; padding: .8vmin 1.8vmin; white-space: nowrap;
+          background: #fff8ec; color: #2a241d; border: .3vmin solid var(--stroke); border-radius: .6vmin; box-shadow: var(--shadow, none); }
+  #step1 { background: #d7f0df; } #step1 .icon { color: var(--ok); }
+  #hop { width: 24vmin; }
+  @media (orientation: portrait) {
+    .note { font-size: 4.6vmin; }
+    #hop { width: 32vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="note" id="step0">bước 0 · nhiễu ngẫu nhiên</div>
+  <div class="note" id="step1"><i data-icon="check"></i>bước 1 · le lói sáng tối</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const L = P ? { fr: [8, 64, 74, 56], hop: [60, 28], s0: [45, 55], s1: [45, 55], lens: [70, 70], z: 1.08 }
+           : { fr: [40, 22, 80, 54], hop: [128, 54], s0: [63, 14], s1: [63, 14], lens: [108, 34], z: 1.1 };
+const svg = M.art();
+const fr = M.frame(svg, ...L.fr);
+fr.group.id = 'frame';
+// mảng loang sáng tối + mèo rất mờ (lộ ra sau khi bóc lớp nhiễu)
+const blobs = M.mk('g', {}, fr.inner);
+M.mk('ellipse', { cx: fr.cx - fr.w * 0.14, cy: fr.cy - fr.h * 0.1, rx: fr.w * 0.26, ry: fr.h * 0.24, fill: 'var(--acc2)', opacity: 0.28 }, blobs);
+M.mk('ellipse', { cx: fr.cx + fr.w * 0.16, cy: fr.cy + fr.h * 0.12, rx: fr.w * 0.22, ry: fr.h * 0.26, fill: 'var(--acc3)', opacity: 0.22 }, blobs);
+const catG = M.cat(fr.inner, fr.cx, fr.cy + 1, P ? 2.0 : 1.8, { helmet: true });
+catG.style.opacity = 0; catG.style.filter = 'blur(2.4vmin)';
+blobs.style.opacity = 0;
+// hai lớp nhiễu: lớp trên (peelN) bóc đi
+const baseN = M.noise(fr.inner, fr.x, fr.y, fr.w, fr.h, { seed: 6, n: 200 });
+const peelN = M.noise(fr.inner, fr.x, fr.y, fr.w, fr.h, { seed: 16, n: 200 });
+// băng quét sáng (predict)
+const scan = M.mk('rect', { x: fr.x, y: fr.y, width: fr.w * 0.22, height: fr.h, fill: 'var(--acc)', opacity: 0 }, fr.inner);
+scan.style.transformBox = 'view-box';
+// kính lúp
+const lens = M.mk('g', {}, svg);
+M.mk('circle', { cx: L.lens[0], cy: L.lens[1], r: 7, fill: 'rgba(255,255,255,.08)', stroke: M.INK, 'stroke-width': 1 }, lens);
+M.mk('line', { x1: L.lens[0] + 5, y1: L.lens[1] + 5, x2: L.lens[0] + 11, y2: L.lens[1] + 11, stroke: M.INK, 'stroke-width': 1.8, 'stroke-linecap': 'round' }, lens);
+lens.style.opacity = 0;
+
+M.place('#step0', ...L.s0);
+M.place('#step1', ...L.s1);
+M.place('#hop', ...L.hop);
+
+V.scene((t) => {
+  const start = V.cue('start', 3.08), predict = V.cue('predict', 6.41), peel = V.cue('peel', 9.88);
+
+  V.show(fr.group, 0.1, { from: 'pop', dur: 0.5 });
+  V.show('#step0', start, predict - 0.3, { from: 'up' });
+  V.show(lens, start + 0.2, { from: 'pop' });
+
+  // [[predict]] băng quét sáng chạy qua, "nhìn ra" nhiễu
+  const sp = V.p(predict, predict + 1.6);
+  scan.style.opacity = (Math.sin(V.clamp(sp) * 3.14) * 0.45).toFixed(3);
+  M.shift(scan, (fr.w * 0.78) * V.ease.inOut(sp), 0);
+  if (sp > 0 && sp < 0.05) V.sfx('rise', predict, 0.4);
+
+  // [[peel]] bóc lớp nhiễu trên → lộ mảng sáng tối lờ mờ
+  const pk = V.ease.inOut(V.p(peel, peel + 1.1));
+  peelN.style.opacity = (1 - pk).toFixed(3);
+  baseN.style.opacity = (1 - pk * 0.25).toFixed(3);
+  blobs.style.opacity = (pk * 0.9).toFixed(3);
+  catG.style.opacity = (pk * 0.22).toFixed(3);
+  if (pk > 0 && pk < 0.06) V.sfx('swish', peel, 0.45);
+  V.show('#step1', peel + 0.5, { from: 'pop' });
+
+  V.show('#hop', 0.4, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [predict, 'think'], [peel + 0.5, 'surprised']],
+    arm: [[0, 'down'], [predict, 'point'], [peel, 'point']],
+    look: P ? [[0, 'down'], [peel, 'down']] : [[0, 'left'], [peel, 'left']],
+  });
+
+  V.camera([
+    { at: 0, on: '#frame', zoom: L.z },
+    { at: predict, on: '#frame', zoom: L.z + 0.06, dur: 0.9 },
+    { at: peel, on: '#frame', zoom: L.z + 0.02, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

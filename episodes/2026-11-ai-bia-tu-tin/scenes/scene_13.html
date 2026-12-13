@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; gap: 3.4vmin; align-items: center; width: 100%; }
+  .tiphead { display: flex; align-items: center; gap: 2.2vmin; }
+  .tipno { font-size: 3.2vmin; font-weight: 900; letter-spacing: .08em; color: #2b1405; background: var(--acc);
+           padding: 1vmin 2.6vmin; border-radius: 99vmin; }
+  .tiptitle { font-size: 5vmin; font-weight: 800; }
+  #prompt { width: 104vmin; min-height: 22vmin; background: var(--surface); border: .4vmin solid var(--line);
+            border-radius: 2.2vmin; padding: 3.2vmin 3.6vmin; display: flex; flex-direction: column; gap: 2vmin; }
+  #prompt .plabel { font-size: 2.9vmin; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  #ptext { font-size: 4.6vmin; font-weight: 600; line-height: 1.45; min-height: 6vmin; }
+  #ptext .hi { background: linear-gradient(transparent 58%, color-mix(in srgb, var(--acc) 42%, transparent) 58%); color: var(--acc); font-weight: 800; }
+  @media (orientation: portrait) {
+    #prompt { width: 84vw; }
+    .tiptitle { font-size: 5.6vmin; }
+    #ptext { font-size: 5.2vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="kicker" id="k">Cách bắt nó nói “không biết”</div>
+      <div class="tiphead" id="th">
+        <span class="tipno">MẸO 1</span>
+        <span class="tiptitle">Cho phép nó im lặng</span>
+      </div>
+      <div id="prompt">
+        <div class="plabel">Câu hỏi của bạn</div>
+        <div id="ptext"></div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const Q = '…câu hỏi của bạn. <span class="hi">Nếu không chắc, hãy nói “không biết”, đừng đoán.</span>';
+V.scene((t) => {
+  const tip1 = V.cue('tip1', 0.35), quote = V.cue('quote', 4.04);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#th', 0.3, { from: 'up' });
+  V.show('#prompt', Math.max(tip1, 0.5), { from: 'up' });
+  V.typeHTML('#ptext', Q, quote, 26);
+});
+</script>
+</body>
+</html>

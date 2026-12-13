@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .frame { gap: 3vmin; }
+  #q { font-size: 4.4vmin; font-weight: 700; }
+  #q .acc { color: var(--acc); }
+  .cols { display: flex; align-items: stretch; justify-content: center; gap: 7vmin; }
+  .col { width: 48vmin; border-radius: 2.4vmin; background: var(--surface); border: .35vmin solid var(--line);
+         padding: 2.4vmin; display: flex; flex-direction: column; align-items: center; gap: 2vmin; }
+  .col.good { border-color: var(--ok); }
+  .col.bad { border-color: var(--warn); }
+  .chd { display: inline-flex; align-items: center; gap: 1.2vmin; font-size: 3.4vmin; font-weight: 800; }
+  .col.good .chd { color: var(--ok); } .col.bad .chd { color: var(--warn); }
+  .chd .icon { width: 4.4vmin; height: 4.4vmin; }
+  .diag { position: relative; width: 100%; height: 34vmin; }
+  .diag svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .ag { position: absolute; top: 2%; width: 13vmin; padding: 1.2vmin 0; border-radius: 1.4vmin; background: var(--surface2);
+        border: .25vmin solid var(--line); display: flex; flex-direction: column; align-items: center; gap: .4vmin; font-size: 2.2vmin; font-weight: 700; z-index: 2; }
+  .ag .icon { width: 4vmin; height: 4vmin; }
+  .col.good .ag .icon { color: var(--acc2); } .col.bad .ag .icon { color: var(--acc); }
+  .ag.a0 { left: 2%; } .ag.a1 { left: 50%; margin-left: -6.5vmin; } .ag.a2 { right: 2%; }
+  .tgtwrap { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; z-index: 2; }
+  .tgt { padding: 1.6vmin 2.6vmin; border-radius: 1.4vmin; font-size: 2.8vmin; font-weight: 800; display: flex; align-items: center; gap: 1vmin; }
+  .col.good .tgt { background: color-mix(in srgb, var(--ok) 18%, var(--surface2)); color: var(--ok); }
+  .col.bad .tgt { background: color-mix(in srgb, var(--warn) 18%, var(--surface2)); color: var(--warn); }
+  .tgt .icon { width: 3.6vmin; height: 3.6vmin; }
+  .clbl { font-size: 3vmin; font-weight: 800; }
+  .col.good .clbl { color: var(--ok); } .col.bad .clbl { color: var(--warn); }
+  @media (orientation: portrait) {
+    .cols { flex-direction: column; gap: 3vmin; }
+    .col { width: 80vw; }
+    .diag { height: 26vh; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="q">Vậy nhiều agent có <span class="acc">bao giờ hợp lý</span> không?</div>
+    <div class="cols">
+      <div class="col good" id="colGood">
+        <div class="chd"><i data-icon="check"></i>Hợp lý</div>
+        <div class="diag">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+            <g fill="none" stroke="var(--ok)" stroke-width="1.1" stroke-linecap="round">
+              <path id="ga0" d="M14 24 L46 76"/><path id="ga1" d="M50 24 L50 76"/><path id="ga2" d="M86 24 L54 76"/>
+            </g>
+          </svg>
+          <div class="ag a0"><i data-icon="search"></i>Đọc</div>
+          <div class="ag a1"><i data-icon="search"></i>Đọc</div>
+          <div class="ag a2"><i data-icon="search"></i>Đọc</div>
+          <div class="tgtwrap"><div class="tgt"><i data-icon="layers"></i>Tổng hợp</div></div>
+        </div>
+        <div class="clbl">cùng ĐỌC · song song</div>
+      </div>
+      <div class="col bad" id="colBad">
+        <div class="chd"><i data-icon="warning"></i>Dễ vỡ</div>
+        <div class="diag">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+            <g fill="none" stroke="var(--warn)" stroke-width="1.1" stroke-linecap="round">
+              <path id="ba0" d="M14 24 C 44 48 72 54 52 76"/>
+              <path id="ba1" d="M50 24 C 50 50 34 54 48 76"/>
+              <path id="ba2" d="M86 24 C 56 48 28 54 50 76"/>
+            </g>
+          </svg>
+          <div class="ag a0"><i data-icon="doc"></i>Ghi</div>
+          <div class="ag a1"><i data-icon="doc"></i>Ghi</div>
+          <div class="ag a2"><i data-icon="doc"></i>Ghi</div>
+          <div class="tgtwrap"><div class="tgt"><i data-icon="warning"></i>1 file</div></div>
+        </div>
+        <div class="clbl">cùng GHI · không chia sẻ</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const independent = V.cue('independent', 3.52), readonly = V.cue('readonly', 5.86), avoid = V.cue('avoid', 10.53);
+  V.show('#q', 0.2, { from: 'up' });
+  // cột hợp lý
+  V.show('#colGood', independent, { from: 'up', dist: 4 });
+  V.$$('#colGood .ag').forEach((a, i) => V.show(a, independent + 0.3 + i * 0.25, { from: 'pop' }));
+  V.draw('#ga0', readonly, 0.5); V.draw('#ga1', readonly + 0.2, 0.5); V.draw('#ga2', readonly + 0.4, 0.5);
+  V.show('#colGood .tgtwrap', readonly + 0.6, { from: 'pop' });
+  V.show('#colGood .clbl', readonly + 0.9, { from: 'fade' });
+  // cột dễ vỡ
+  V.show('#colBad', avoid, { from: 'up', dist: 4 });
+  V.$$('#colBad .ag').forEach((a, i) => V.show(a, avoid + 0.3 + i * 0.2, { from: 'pop' }));
+  V.draw('#ba0', avoid + 0.6, 0.5); V.draw('#ba1', avoid + 0.75, 0.5); V.draw('#ba2', avoid + 0.9, 0.5);
+  V.show('#colBad .tgtwrap', avoid + 1.1, { from: 'pop' });
+  V.show('#colBad .clbl', avoid + 1.3, { from: 'fade' });
+});
+</script>
+</body>
+</html>

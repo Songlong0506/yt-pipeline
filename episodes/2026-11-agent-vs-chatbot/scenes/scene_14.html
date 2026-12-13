@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .end { position: absolute; font-family: var(--head); font-weight: 800; font-size: 3.4vmin; white-space: nowrap;
+         text-align: center; display: flex; flex-direction: column; gap: .2vmin; }
+  .end .s { font-weight: 600; font-size: 2.8vmin; color: var(--dim); }
+  #lcb { color: var(--acc3); } #lag { color: var(--acc); }
+  #knob { position: absolute; font-family: var(--head); font-weight: 900; font-size: 3.6vmin; color: var(--ink); white-space: nowrap; }
+  .ex { position: absolute; font-family: var(--head); font-weight: 700; font-size: 3vmin; white-space: nowrap;
+        background: var(--surface); border: .35vmin solid var(--stroke); border-radius: 1vmin; padding: .7vmin 1.6vmin;
+        box-shadow: var(--shadow, none); display: flex; align-items: center; gap: .9vmin; }
+  .ex svg { width: 4vmin; height: 4vmin; color: var(--acc); }
+  #note { position: absolute; font-family: var(--head); font-weight: 800; font-size: 3.2vmin; white-space: nowrap;
+          display: flex; align-items: center; gap: 1.2vmin; }
+  #note .y { color: var(--ok); } #note .n { color: var(--warn); }
+  #slide { position: absolute; font-family: var(--head); font-weight: 700; font-size: 3vmin; color: var(--dim); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="end" id="lcb">CHATBOT<span class="s">chỉ nói</span></div>
+  <div class="end" id="lag">AGENT<span class="s">tự chạy</span></div>
+  <div id="knob">TRỢ LÝ</div>
+  <div class="ex" id="ex1"><i data-icon="cpu"></i> gợi ý code</div>
+  <div class="ex" id="ex2"><i data-icon="chat"></i> soạn email</div>
+  <div id="note"><span class="y">✓</span><span class="n">✗</span> người duyệt từng bước</div>
+  <div id="slide">mức tự chủ = dải trượt, không phải công tắc</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const x0 = 26, x1 = 134, yT = 38;
+// thanh trượt: nền + đoạn tô màu chuyển dần
+const grad = `<linearGradient id="g1" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="var(--acc3)"/><stop offset="1" stop-color="var(--acc)"/></linearGradient>`;
+svg.insertAdjacentHTML('afterbegin', `<defs>${grad}</defs>`);
+M.mk('rect', { x: x0, y: yT - 1.6, width: x1 - x0, height: 3.2, rx: 1.6, fill: 'url(#g1)', opacity: 0.85, stroke: M.INK, 'stroke-width': 0.4 }, svg);
+const knob = M.mk('circle', { cx: (x0 + x1) / 2, cy: yT, r: 5.2, fill: 'var(--surface)', stroke: M.INK, 'stroke-width': 1 }, svg); knob.id = 'knobdot';
+// ba vạch mốc
+[x0, (x0 + x1) / 2, x1].forEach((x) => M.mk('line', { x1: x, y1: yT + 4, x2: x, y2: yT + 7, stroke: M.INK, 'stroke-width': 0.5, opacity: 0.5 }, svg));
+
+M.place('#lcb', x0 + 2, yT + 14); M.place('#lag', x1 - 2, yT + 14);
+M.place('#knob', (x0 + x1) / 2, yT - 11);
+M.place('#ex1', 56, 62); M.place('#ex2', 104, 62);
+M.place('#note', 80, 74); M.place('#slide', 80, 84);
+
+V.scene((t) => {
+  const vung = V.cue('vung', 4.03), vi = V.cue('vi', 6.13), nguoi = V.cue('nguoi', 11.17);
+
+  V.show('#knobdot', 0.3, { from: 'scale', dur: 0.5 });
+  V.show('#lcb', 0.5, { from: 'left', dist: 3 });
+  V.show('#lag', 0.5, { from: 'right', dist: 3 });
+  V.show('#knob', vung, { from: 'drop', sfx: 'thud' });
+  if (t >= vung) { const k = V.pulse(vung, 0.5); document.getElementById('knobdot').style.scale = (1 + 0.2 * k).toFixed(3); }
+
+  V.show('#ex1', vi, { from: 'up', dist: 3 });
+  V.show('#ex2', vi + 0.4, { from: 'up', dist: 3 });
+
+  V.show('#note', nguoi, { from: 'up', dist: 3 });
+  V.show('#slide', nguoi + 1.6, { from: 'up', dist: 2 });
+
+  V.camera([
+    { at: 0, zoom: 1.06 },
+    { at: vung, on: '#knob', zoom: 1.15, dur: 0.8 },
+    { at: vi, on: '#ex1', zoom: 1.08, dur: 0.8 },
+    { at: nguoi, on: '#note', zoom: 1.08, dur: 0.8 },
+    { at: nguoi + 1.6, zoom: 1.0, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

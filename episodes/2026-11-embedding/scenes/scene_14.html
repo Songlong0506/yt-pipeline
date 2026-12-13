@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 1.6vmin; width: 100%; }
+  svg#plot { width: 116vmin; height: 62vmin; overflow: visible; }
+  .axis { stroke: var(--line); stroke-width: 0.4; }
+  #flow { position: absolute; left: 50%; bottom: 7vmin; transform: translateX(-50%); display: flex; align-items: center; gap: 2.4vmin; }
+  #flow .card { padding: 1.8vmin 2.6vmin; display: flex; flex-direction: column; gap: .6vmin; }
+  #flow .lang { font-size: 2.6vmin; font-weight: 800; letter-spacing: .08em; }
+  #flow .qq { color: var(--acc); } #flow .dd { color: var(--acc3); }
+  #flow .txt { font-size: 3.4vmin; font-weight: 700; }
+  #flow .arr { font-size: 5vmin; color: var(--acc2); }
+  @media (orientation: portrait) {
+    svg#plot { width: 90vw; height: 46vh; }
+    #flow { bottom: 24vh; flex-direction: column; gap: 1.4vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="kicker" id="k">Một bản đồ · nhiều ngôn ngữ</div>
+      <svg id="plot" viewBox="0 0 130 100" preserveAspectRatio="xMidYMid meet">
+        <line class="axis" x1="6" y1="94" x2="126" y2="94"></line>
+        <line class="axis" x1="10" y1="4" x2="10" y2="98"></line>
+      </svg>
+    </div>
+  </div>
+  <div id="flow">
+    <div class="card"><span class="lang qq">HỎI · TIẾNG VIỆT</span><span class="txt">“giá ô tô?”</span></div>
+    <i data-icon="arrow" class="arr" id="farr"></i>
+    <div class="card"><span class="lang dd">TÀI LIỆU · ENGLISH</span><span class="txt">“car price guide”</span></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = V.$('#plot');
+// ba cặp song ngữ: VI (cam) + EN (tím), mỗi cặp một vòng ôm
+const pairs = [
+  { vi: 'ô tô', en: 'car',   vx: 36, vy: 40, ex: 44, ey: 45 },
+  { vi: 'chó',  en: 'dog',   vx: 84, vy: 34, ex: 92, ey: 39 },
+  { vi: 'nước', en: 'water', vx: 58, vy: 72, ex: 66, ey: 77 },
+];
+const G = pairs.map((p) => {
+  const cx = (p.vx + p.ex) / 2, cy = (p.vy + p.ey) / 2;
+  const ring = mkSVG('ellipse', { cx, cy, rx: 10, ry: 8, fill: 'none', stroke: 'var(--acc2)', 'stroke-width': 0.55, 'stroke-dasharray': '1.8 1.3' });
+  const dv = mkSVG('circle', { cx: p.vx, cy: p.vy, r: 2.5, fill: 'var(--acc)', stroke: 'var(--bg)', 'stroke-width': 0.8 });
+  const de = mkSVG('circle', { cx: p.ex, cy: p.ey, r: 2.5, fill: 'var(--acc3)', stroke: 'var(--bg)', 'stroke-width': 0.8 });
+  const lv = mkSVG('text', { x: p.vx - 2, y: p.vy - 3.5, 'text-anchor': 'end', fill: 'var(--acc)', 'font-size': 3.6, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, sans-serif' }); lv.textContent = p.vi + ' · VI';
+  const le = mkSVG('text', { x: p.ex + 3, y: p.ey + 5, 'text-anchor': 'start', fill: 'var(--acc3)', 'font-size': 3.6, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, sans-serif' }); le.textContent = p.en + ' · EN';
+  svg.append(ring, dv, de, lv, le);
+  return { ring, dv, de, lv, le };
+});
+
+V.scene((t) => {
+  const tv = V.cue('tv', 3.22), ta = V.cue('ta', 4.37), hoi = V.cue('hoi', 6.29), motban = V.cue('motban', 10.31);
+  V.show('#k', 0.1, { from: 'fade' });
+  // cặp đầu: VI rồi EN + vòng
+  const p0 = G[0];
+  const sv = V.show(p0.dv, tv, { from: 'pop' }); p0.lv.style.opacity = V.clamp((V.t - tv - 0.1) / 0.5);
+  const se = V.show(p0.de, ta, { from: 'pop' }); p0.le.style.opacity = V.clamp((V.t - ta - 0.1) / 0.5);
+  V.show(p0.ring, ta + 0.4, { from: 'scale' });
+  // hỏi VI → tài liệu EN
+  V.show('#flow .card:first-child', hoi, { from: 'up' });
+  V.show('#farr', hoi + 0.4, { from: 'fade' });
+  V.show('#flow .card:last-child', hoi + 0.6, { from: 'up' });
+  // thêm các cặp song ngữ khác
+  [G[1], G[2]].forEach((g, i) => {
+    const at = motban + i * 0.6;
+    V.show(g.dv, at, { from: 'pop' }); g.lv.style.opacity = V.clamp((V.t - at - 0.1) / 0.5);
+    V.show(g.de, at + 0.25, { from: 'pop' }); g.le.style.opacity = V.clamp((V.t - at - 0.35) / 0.5);
+    V.show(g.ring, at + 0.5, { from: 'scale' });
+  });
+});
+</script>
+</body>
+</html>

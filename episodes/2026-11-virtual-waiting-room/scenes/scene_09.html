@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .sign { text-align: center; line-height: 1.1; padding: 1.2vmin 2.2vmin 1.4vmin; }
+  .sign .ttl { font-family: var(--head); font-size: 4.2vmin; white-space: nowrap; }
+  .sign .no { font-family: var(--font); font-weight: 800; font-size: 3.2vmin; display: inline-block; width: 4.4vmin; height: 4.4vmin; line-height: 4.4vmin;
+              border-radius: 50%; background: var(--stroke); color: var(--surface); margin-right: 1vmin; vertical-align: .3vmin; text-align: center; }
+  .boxes { display: flex; gap: 1vmin; justify-content: center; margin-top: 1.2vmin; }
+  .boxes i { width: 4.4vmin; height: 4.4vmin; border: .35vmin solid var(--acc3); border-radius: .6vmin; background: var(--surface); }
+  .boxes i.on { background: var(--acc3); }
+  #s2 .icon { font-size: 4.6vmin; color: var(--acc2); vertical-align: -1vmin; margin-left: 1vmin; }
+  #s2 .icon { rotate: var(--rot, 0deg); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl sign acc3" id="s1"><div class="ttl"><span class="no">1</span>tối đa cùng lúc</div><div class="boxes"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="note" id="s1n">số người bên trong</div>
+  <div class="lbl sign acc2" id="s2"><div class="ttl"><span class="no">2</span>người mới / phút<i data-icon="clock"></i></div></div>
+  <div class="chp" id="sold"><i data-icon="check"></i>mua xong</div>
+  <div class="chp dim" id="exp">hết phiên</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = Q.art();
+const GY = 78;
+Q.mk('line', { x1: 4, y1: GY + 0.4, x2: 156, y2: GY + 0.4, stroke: Q.INK, 'stroke-width': 0.6, 'stroke-linecap': 'round' }, svg);
+const hall = Q.hall(svg, 30, GY, 1.0, { w: 44 });
+const shop = Q.shop(svg, 130, GY, 1.0);
+const ts = Q.turnstile(svg, 80, GY, 2.2);
+// người: 6 người đầu lấp đầy cửa hàng, người 7–8 vào khi có chỗ trống
+const N = 12;
+const people = [];
+for (let j = 0; j < N; j++) people.push(Q.person(svg, 0, GY, 1.1, Q.C.crowd));
+const ticket = Q.mk('rect', { width: 3, height: 2, rx: 0.3, fill: 'var(--acc2)', stroke: Q.INK, 'stroke-width': 0.3 }, svg);
+const hg = Q.hourglass(svg, 0, 0, 0.32);
+
+Q.place('#s1', 130, 21);
+Q.place('#s1n', 130, 33.5);
+Q.place('#s2', 80, 29);
+Q.place('#sold', 147, 43);
+Q.place('#exp', 111, 44);
+
+V.scene((t) => {
+  const gate = V.cue('gate', 0.88), max = V.cue('max', 3.72), rate = V.cue('rate', 6.22), swap = V.cue('swap', 8.37);
+  // lịch qua cửa quay và lịch rời đi
+  const passAt = [];
+  for (let j = 0; j < 6; j++) passAt.push(gate + 0.4 + j * 0.95);
+  const leave0 = swap + 0.2, leave1 = swap + 2.2;
+  passAt.push(leave0 + 1.0, leave1 + 0.9);
+  for (let j = 8; j < N; j++) passAt.push(1e9);
+  const slotOf = [0, 1, 2, 3, 4, 5, 0, 1];
+  const slotX = (k) => 112 + k * 6.6;
+  const passed = (tt) => passAt.reduce((n, p) => n + (tt >= p ? 1 : 0), 0);
+
+  V.show(hall.g, 0, { from: 'fade', dur: 0.3 });
+  V.show(shop.g, 0, { from: 'fade', dur: 0.3 });
+  V.show(ts.g, 0.1, { from: 'pop', sfx: false });
+  // [[gate]] cửa quay xoay từng nhịp
+  let rot = -30;
+  passAt.forEach((p) => { rot += 120 * V.ease.inOut(V.p(p - 0.15, p + 0.35)); });
+  ts.set(rot);
+  passAt.forEach((p) => { if (p < V.D) V.sfx('tick', p, 0.45); });
+
+  people.forEach((pp, j) => {
+    const pa = passAt[j];
+    // hàng chờ trong sảnh: tiến lên mỗi khi có người qua
+    let ahead = j;
+    passAt.forEach((p, k) => { if (k < j) ahead -= V.ease.inOut(V.p(p - 0.3, p + 0.3)); });
+    let x = 48 - ahead * 6.4, y = GY;
+    let o = x < 8 ? 0 : 1; // người còn ở ngoài khung trái chưa hiện
+    const a = V.ease.inOut(V.p(pa - 0.45, pa + 0.15)), b = V.ease.inOut(V.p(pa + 0.15, pa + 0.85));
+    if (t > pa - 0.45) {
+      x = V.lerp(V.lerp(48, 88, a), slotX(slotOf[j]), b);
+    }
+    // rời đi
+    if (j === 0) { const e = V.ease.in(V.p(leave0, leave0 + 1.1)); x += e * 26; o *= 1 - V.clamp((e - 0.6) * 2.5); }
+    if (j === 1) o *= 1 - V.p(leave1 + 0.3, leave1 + 0.8);
+    const walking = (a > 0 && b < 1) || (j === 0 && t > leave0 && t < leave0 + 1.1);
+    pp.at(x, y - (walking ? Math.abs(Math.sin(t * 11 + j)) * 0.9 : 0));
+    Q.op(pp.g, o);
+    if (j === 0) { ticket.setAttribute('x', (x + 1.8).toFixed(2)); ticket.setAttribute('y', (y - 6).toFixed(2)); ticket.style.opacity = t > leave0 - 0.5 ? o : 0; }
+    if (j === 1) { hg.at(x, y - 15.5, 0.32); hg.set(V.p(swap + 0.8, leave1)); Q.op(hg.g, t > swap + 0.6 ? o : 0); }
+  });
+
+  // [[max]] biển 1: số người bên trong (ô lấp dần)
+  V.show('#s1', max - 0.1, { from: 'drop' });
+  V.show('#s1n', max + 0.4, { from: 'fade' });
+  const inside = passed(t) - (t >= leave0 + 0.6 ? 1 : 0) - (t >= leave1 + 0.6 ? 1 : 0);
+  V.$$('#s1 .boxes i').forEach((b, i) => b.classList.toggle('on', i < inside));
+  // [[rate]] biển 2: người mới mỗi phút
+  V.show('#s2', rate - 0.1, { from: 'drop' });
+  V.$('#s2 .icon').style.setProperty('--rot', ((t - rate) * 120).toFixed(1) + 'deg');
+  // [[swap]] người mua xong ra cửa sau / người hết phiên → chỗ trống → người tiếp theo vào
+  V.show('#sold', leave0 - 0.2, leave0 + 1.4, { from: 'pop' });
+  V.show('#exp', leave1, leave1 + 1.4, { from: 'pop' });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: gate, on: [0, 8], zoom: 1.18, dur: 0.8 },
+    { at: max - 0.2, on: [40, -6], zoom: 1.14, dur: 0.8 },
+    { at: rate - 0.2, on: [6, -4], zoom: 1.14, dur: 0.8 },
+    { at: swap, on: [30, 4], zoom: 1.12, dur: 0.9 },
+    { at: leave1 + 1.0, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

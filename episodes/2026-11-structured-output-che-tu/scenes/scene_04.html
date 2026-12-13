@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .node { font-family: var(--head); font-size: 4.2vmin; white-space: nowrap; padding: .7vmin 2vmin; border: .35vmin solid var(--stroke);
+          background: var(--surface); border-radius: 1vmin; box-shadow: var(--shadow, none); }
+  .node.bad { border-color: var(--warn); color: var(--warn); }
+  .vlb { font-family: var(--head); font-size: 3.9vmin; text-align: center; line-height: 1.15; white-space: nowrap; }
+  .num { font-family: var(--head); font-size: 6.6vmin; white-space: nowrap; }
+  #v1 { color: var(--dim); } #v2 { color: var(--acc2); }
+  #self { font-size: 3.5vmin; }
+  #hop { width: 21vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="node" id="n1">gọi AI</div>
+  <div class="node bad" id="n2">lỗi</div>
+  <div class="node" id="n3">gọi lại</div>
+  <div class="num" id="v1">dưới 40%</div>
+  <div class="num" id="v2">100%</div>
+  <div class="vlb" id="b1">GPT-4 đời cũ</div>
+  <div class="vlb" id="b2">model mới +<br>structured output</div>
+  <div class="note" id="self">số hãng tự đo · hai model khác đời</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+const LC = [42, 35], R = 20;
+
+T.place('#n1', LC[0], LC[1] - R - 0.5);
+T.place('#n2', LC[0] + R + 3, LC[1] + R * 0.55);
+T.place('#n3', LC[0] - R - 3, LC[1] + R * 0.55);
+T.place('#hop', 19, 71);
+
+const pts = (a) => [LC[0] + R * Math.sin(a * Math.PI / 180), LC[1] - R * Math.cos(a * Math.PI / 180)];
+function seg(a0, a1) {
+  const [x0, y0] = pts(a0), [x1, y1] = pts(a1);
+  const a = T.mk('g', {}, svg);
+  a.__path = T.mk('path', { d: `M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}`, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1, 'stroke-linecap': 'round' }, a);
+  const ang = (a1 + 90) * Math.PI / 180;
+  const hx = x1, hy = y1, ah = 3;
+  const dir = Math.atan2(Math.sin(ang - Math.PI / 2 + Math.PI / 2), 1);
+  const tx = Math.cos((a1) * Math.PI / 180), ty = Math.sin((a1) * Math.PI / 180);
+  a.__head = T.mk('path', { d: `M${hx} ${hy} L${hx - ah * tx + ah * 0.55 * ty} ${hy - ah * ty - ah * 0.55 * tx} M${hx} ${hy} L${hx - ah * tx - ah * 0.55 * ty} ${hy - ah * ty + ah * 0.55 * tx}`, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1, 'stroke-linecap': 'round' }, a);
+  return a;
+}
+const s1 = seg(30, 92), s2 = seg(152, 208), s3 = seg(268, 330);
+
+// đồng xu + đồng hồ cát rơi ra mỗi vòng
+const drops = [];
+[0, 1, 2].forEach((i) => {
+  drops.push(T.coin(svg, 41 + i * 19, 74 - (i % 2) * 2, 1));
+  drops.push(T.hourglass(svg, 50.5 + i * 19, 73.5, 0.8));
+});
+
+// biểu đồ
+const BX0 = 97, BX1 = 153, Y0 = 62, BH = 45;
+const axis = T.line(svg, BX0, Y0, BX1, Y0, { sw: 1 });
+axis.id = 'axis';
+const c1 = T.mk('rect', { x: 103, width: 18, fill: 'var(--surface2)', stroke: T.INK, 'stroke-width': 1, rx: 1 }, svg);
+const c2 = T.mk('rect', { x: 129, width: 18, fill: T.TEAL, stroke: T.INK, 'stroke-width': 1, rx: 1 }, svg);
+T.place('#b1', 112, 67.5);
+T.place('#b2', 138, 70.5);
+T.place('#self', 125, 79.5);
+const v1 = document.getElementById('v1'), v2 = document.getElementById('v2');
+
+V.scene((t) => {
+  const retry = V.cue('retry', 1.35), old = V.cue('old', 7.38), full = V.cue('full', 14.7);
+  const tien = V.wordAt('tiền', 5.5, { after: retry });
+
+  // [[retry]] vòng lặp hiện dần
+  V.show('#n1', 0.3, { from: 'pop' });
+  V.show('#axis', old - 0.25, { from: 'fade' });
+  T.drawArrow(s1, retry + 0.2, 0.4);
+  V.show('#n2', retry + 0.55, { from: 'pop', sfx: 'boop' });
+  T.drawArrow(s2, retry + 0.85, 0.4);
+  V.show('#n3', retry + 1.2, { from: 'pop' });
+  T.drawArrow(s3, retry + 1.5, 0.4);
+
+  // mỗi lần gọi lại: rơi xu + đồng hồ cát
+  drops.forEach((d, i) => V.show(d, tien - 0.2 + i * 0.28, { from: 'pop', sfxGain: 0.25 }));
+
+  // [[old]] cột thấp, [[full]] cột cao
+  const h1 = 0.38 * BH * V.ease.outBack((t - old - 0.2) / 0.7);
+  c1.setAttribute('y', Y0 - h1); c1.setAttribute('height', Math.max(0, h1));
+  c1.setAttribute('opacity', t >= old ? 1 : 0);
+  const h2 = BH * V.ease.outBack((t - full - 0.1) / 0.8);
+  c2.setAttribute('y', Y0 - h2); c2.setAttribute('height', Math.max(0, h2));
+  c2.setAttribute('opacity', t >= full ? 1 : 0);
+  T.place(v1, 112, Y0 - 0.38 * BH - 5.4);
+  T.place(v2, 138, Y0 - BH - 5.4);
+  V.show(v1, old + 0.75, { from: 'pop' });
+  V.show('#b1', old + 0.1, { from: 'up' });
+  V.show(v2, full + 0.85, { from: 'zoom', dur: 0.35 });
+  V.show('#b2', full, { from: 'up' });
+  V.show('#self', full + 2.1, { from: 'swing' });
+
+  V.show('#hop', 0.2, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [tien, 'sad'], [old, 'think'], [full + 0.8, 'surprised']],
+    arm: [[0, 'down'], [retry, 'shrug'], [old, 'point']],
+    look: [[0, 'up'], [tien, 'right'], [old, 'right']],
+    talk: false,
+  });
+
+  V.camera([
+    { at: 0, on: [-26, -2], zoom: 1.08 },
+    { at: tien, on: [-22, 6], zoom: 1.1, dur: 0.7 },
+    { at: old, on: [14, 0], zoom: 1.06, dur: 0.8 },
+    { at: full + 2.2, zoom: 1, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #qbub { background: var(--surface); border: .35vmin solid var(--acc); border-radius: 2.4vmin 2.4vmin 2.4vmin .5vmin;
+          padding: 1.2vmin 2.2vmin; box-shadow: var(--shadow,none); max-width: 48vmin; white-space: normal; }
+  #qbub .big { font-size: 7vmin; font-weight: 900; color: var(--acc); line-height: 1; }
+  #qbub .txt { font-size: 3vmin; font-weight: 700; color: var(--ink); }
+  #qlbl { font-size: 2.8vmin; font-weight: 800; color: var(--acc); letter-spacing: .04em; }
+  #qcard { font-size: 5vmin; font-weight: 900; color: #fff8ee; background: var(--acc);
+           border: .35vmin solid var(--stroke); border-radius: 1vmin; padding: .3vmin 2vmin; box-shadow: var(--shadow,none); }
+  @media (orientation: portrait) {
+    #qbub .big { font-size: 8vmin; } #qbub .txt { font-size: 3.8vmin; } #qbub { max-width: 60vmin; }
+    #qlbl { font-size: 3.4vmin; } #qcard { font-size: 6vmin; }
+  }
+</style>
+</head>
+<body data-duration="12.73">
+  <svg id="art"></svg>
+  <div class="lbl" id="qbub"><span class="big" id="qb1">?</span><span class="txt" id="qb2" style="display:none">mình thay cho danh từ nào?</span></div>
+  <div class="lbl" id="qlbl">query = câu hỏi</div>
+  <div class="lbl" id="qcard">?</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const P = V.portrait;
+const CY = P ? 70 : 50;
+const WORDS = ["mèo", "trèo", "cây", "nó", "mệt"];
+const NO = 3;
+const row = M.classRow(svg, WORDS, CY, { cls: (i) => (i === NO ? "noi" : "") });
+const no = row[NO].stu;
+
+M.place("#qbub", no.cx, no.top[1] - (P ? 16 : 18));
+M.place("#qlbl", no.cx, no.top[1] - (P ? 6 : 7));
+M.place("#qcard", no.cx, no.cy);
+
+V.scene((t) => {
+  const cauhoi = V.cue("cauhoi", 2.90), timgi = V.cue("timgi", 5.82), dira = V.cue("dira", 9.28);
+
+  row.forEach((r, i) => {
+    V.show(r.stu.g, 0.2 + i * 0.1, { from: "up" });
+    V.show(r.name, 0.4 + i * 0.1, { from: "up", dist: 1.5 });
+  });
+
+  // [[cauhoi]] bong bóng dấu hỏi + nhãn query
+  V.show("#qbub", cauhoi, { from: "pop" });
+  V.show("#qlbl", cauhoi + 0.3, dira - 0.3, { from: "up" });
+
+  // [[timgi]] nội dung câu hỏi hiện trong bong bóng
+  const swap = t >= timgi;
+  document.getElementById("qb1").style.display = swap ? "none" : "inline";
+  document.getElementById("qb2").style.display = swap ? "inline" : "none";
+
+  // [[dira]] thẻ query tách ra, trượt qua trước mặt các bạn
+  const go = t >= dira - 0.1;
+  const qc = document.getElementById("qcard");
+  if (go) {
+    const stops = [row[NO].x, row[2].x, row[1].x, row[0].x, row[4].x]; // nó → cây → trèo → mèo → mệt
+    const seg = 1 / (stops.length - 1);
+    const pr = V.ease.inOut(V.p(dira, dira + 3.0));
+    const si = Math.min(stops.length - 2, Math.floor(pr / seg));
+    const local = (pr - si * seg) / seg;
+    const x = V.lerp(stops[si], stops[si + 1], local);
+    M.place(qc, x, CY - row.w * 0.75);
+    qc.style.opacity = V.ease.out(V.p(dira, dira + 0.3)).toFixed(3);
+    // bạn đang bị dò sáng lên
+    row.forEach((r) => {
+      const near = Math.abs(r.x - x) < row.w * 0.5 && r.i !== NO;
+      r.name.style.scale = near ? "1.12" : "1";
+    });
+  } else {
+    qc.style.opacity = 0;
+  }
+
+  V.camera([
+    { at: 0, zoom: P ? 1.0 : 1.05 },
+    { at: cauhoi, on: row[NO].stu.g, zoom: P ? 1.15 : 1.4, dur: 0.9 },
+    { at: dira, zoom: P ? 1.0 : 1.08, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

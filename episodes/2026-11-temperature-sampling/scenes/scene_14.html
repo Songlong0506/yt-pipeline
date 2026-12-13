@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .task { font-size: 4vmin; font-weight: 600; padding: .8vmin 1.8vmin; border-radius: 1vmin; white-space: nowrap; display: flex; align-items: center; gap: 1.2vmin;
+          background: var(--surface); border: .32vmin solid var(--stroke); box-shadow: var(--shadow, none); }
+  .task .icon { font-size: 4.6vmin; }
+  .task .br { font-family: var(--mono); font-weight: 800; }
+  .lo .icon, .lo .br { color: var(--acc2); }
+  .hi .icon { color: var(--acc); }
+  .end { font-family: var(--head); font-size: 5.4vmin; white-space: nowrap; }
+  #eLo { color: var(--acc2); } #eHi { color: var(--acc); }
+  .zv { font-family: var(--mono); font-size: 4vmin; font-weight: 800; white-space: nowrap; }
+  #zLo { color: var(--acc2); } #zHi { color: var(--acc); }
+  .tk { font-family: var(--mono); font-size: 3.2vmin; font-weight: 700; color: var(--dim); }
+  #gname { font-family: var(--mono); font-size: 4.2vmin; font-weight: 700; white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="task lo" id="l0"><i data-icon="db"></i>trích xuất dữ liệu</div>
+  <div class="task lo" id="l1"><i data-icon="layers"></i>phân loại</div>
+  <div class="task lo" id="l2"><span class="br">&lt;/&gt;</span>sinh code</div>
+  <div class="task lo" id="l3"><span class="br">{ }</span>trả về JSON</div>
+  <div class="task hi" id="h0"><i data-icon="doc"></i>viết nháp</div>
+  <div class="task hi" id="h1"><i data-icon="sparkle"></i>nghĩ ý tưởng</div>
+  <div class="task hi" id="h2"><i data-icon="chat"></i>đặt tiêu đề</div>
+  <div class="end" id="eLo">chính xác</div>
+  <div class="end" id="eHi">sáng tạo</div>
+  <div class="zv" id="zLo">0 – 0,3</div>
+  <div class="zv" id="zHi">0,8 – 1</div>
+  <div id="gname">temperature</div>
+  <div id="ticks"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+const CX = 85, CY = 64, R = 38, VMAX = 1.5;
+const ang = (v) => -90 + 180 * v / VMAX;
+const arcD = (r, v0, v1) => {
+  const [x0, y0] = T.pt(CX, CY, r, ang(v0)), [x1, y1] = T.pt(CX, CY, r, ang(v1));
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+};
+const g = T.mk('g', { id: 'gauge' }, svg);
+T.mk('path', { d: arcD(R, 0, VMAX), fill: 'none', stroke: T.INK, 'stroke-width': 7.6, 'stroke-linecap': 'round' }, g);
+T.mk('path', { d: arcD(R, 0, VMAX), fill: 'none', stroke: 'var(--surface)', 'stroke-width': 6, 'stroke-linecap': 'round' }, g);
+const zLo = T.mk('path', { d: arcD(R, 0.01, 0.3), fill: 'none', stroke: 'var(--acc2)', 'stroke-width': 6 }, g);
+const zHi = T.mk('path', { d: arcD(R, 0.8, 1.0), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 6 }, g);
+const tdiv = document.querySelector('#ticks');
+[0, 0.5, 1, 1.5].forEach((v) => {
+  const [x0, y0] = T.pt(CX, CY, R - 4.4, ang(v)), [x1, y1] = T.pt(CX, CY, R - 7, ang(v));
+  T.mk('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: T.INK, 'stroke-width': 0.7, 'stroke-linecap': 'round' }, g);
+  const [lx, ly] = T.pt(CX, CY, R - 11, ang(v));
+  const d = document.createElement('div'); d.className = 'tk'; d.textContent = String(v).replace('.', ','); tdiv.appendChild(d); T.place(d, lx, ly);
+});
+const needle = T.classic(T.mk('g', {}, svg));
+T.mk('path', { d: `M${CX - 1.6} ${CY} L${CX} ${CY - R + 9} L${CX + 1.6} ${CY} Z`, fill: 'var(--ink)', stroke: T.INK, 'stroke-width': 0.5, 'stroke-linejoin': 'round' }, needle);
+T.mk('circle', { cx: CX, cy: CY, r: 3, fill: 'var(--surface)', stroke: T.INK, 'stroke-width': 0.8 }, needle);
+
+const LO = [[24, 24], [24, 35], [24, 46], [24, 57]], HI = [[143, 26], [143, 38], [143, 50]];
+LO.forEach((p, i) => T.place('#l' + i, ...p));
+HI.forEach((p, i) => T.place('#h' + i, ...p));
+T.place('#eLo', 47, 72.5); T.place('#eHi', 123, 72.5);
+const [zhx, zhy] = T.pt(CX, CY, R + 8, ang(0.9));
+T.place('#zLo', 47, 78.5); T.place('#zHi', zhx, zhy - 1);
+T.place('#gname', CX, CY + 9);
+
+V.scene((t) => {
+  const lowtask = V.cue('lowtask', 2.68), hightask = V.cue('hightask', 10.05);
+  const lowNum = V.wordAt('thấp', 7.0, { after: lowtask });
+  const hiNum = V.wordAt('khoảng', 12.9, { after: hightask });
+
+  V.show(g, 0.1, { from: 'pop' });
+  V.show('#ticks', 0.3, { from: 'fade' });
+  V.show('#gname', 0.4, { from: 'up' });
+  // kim: lưng chừng → vùng thấp → vùng cao
+  const v = 0.6 - 0.45 * V.ease.outBack(V.p(lowNum, lowNum + 0.6)) + 0.75 * V.ease.outBack(V.p(hiNum, hiNum + 0.6));
+  needle.setAttribute('transform', `rotate(${ang(v).toFixed(2)} ${CX} ${CY})`);
+  V.show(needle, 0.3, { from: 'fade' });
+
+  // [[lowtask]] việc cần chính xác → vùng ngọc
+  V.stagger(['#l0', '#l1', '#l2', '#l3'], lowtask + 0.2, 0.55, { from: 'right' });
+  V.draw(zLo, lowNum - 0.2, 0.6);
+  V.show('#zLo', lowNum + 0.1, { from: 'pop' });
+  V.show('#eLo', lowNum + 0.4, { from: 'up' });
+  // [[hightask]] việc sáng tạo → vùng cam
+  V.stagger(['#h0', '#h1', '#h2'], hightask + 0.2, 0.6, { from: 'left' });
+  V.draw(zHi, hiNum - 0.2, 0.6);
+  V.show('#zHi', hiNum + 0.1, { from: 'pop' });
+  V.show('#eHi', hiNum + 0.4, { from: 'up' });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: lowtask, on: [-30, 2], zoom: 1.1 },
+    { at: hightask - 0.3, on: [32, -6], zoom: 1.14 },
+    { at: hiNum + 1.0, zoom: 1, dur: 1 },
+  ]);
+});
+</script>
+</body>
+</html>

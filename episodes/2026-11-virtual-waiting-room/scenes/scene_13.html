@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 13vmin; }
+  #t0 { font-family: var(--mono); font-weight: 800; font-size: 4vmin; }
+  #t945 { font-family: var(--mono); font-weight: 800; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl" id="fifol">đến trước vào trước</div>
+  <div class="lbl sm" id="t0">10:00:00.000</div>
+  <div class="lbl warn" id="botl">bot nhanh hơn người</div>
+  <div class="chp acc2" id="t945">9:45 · mở sớm</div>
+  <div class="lbl acc3" id="lotl">bốc thăm ngẫu nhiên</div>
+  <div class="lbl acc2" id="fair">cơ hội như nhau</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = Q.art();
+const GY = 76;
+Q.mk('line', { x1: 4, y1: GY + 0.4, x2: 76, y2: GY + 0.4, stroke: Q.INK, 'stroke-width': 0.6, 'stroke-linecap': 'round' }, svg);
+Q.mk('line', { x1: 84, y1: GY + 0.4, x2: 156, y2: GY + 0.4, stroke: Q.INK, 'stroke-width': 0.6, 'stroke-linecap': 'round' }, svg);
+const divider = Q.mk('line', { x1: 80, y1: 6, x2: 80, y2: 82, stroke: Q.INK, 'stroke-width': 0.5, 'stroke-dasharray': '2 1.6' }, svg);
+// ---- trái: hàng đến trước vào trước
+const ts = Q.turnstile(svg, 64, GY, 1.1);
+const startLine = Q.mk('line', { x1: 58, y1: 48, x2: 58, y2: 80, stroke: 'var(--warn)', 'stroke-width': 0.7, 'stroke-dasharray': '1.6 1.2' }, svg);
+const qp = [];
+for (let i = 0; i < 5; i++) {
+  const p = Q.person(svg, 50 - i * 8, GY, 1.05);
+  const tag = Q.text(svg, 0, 0, String(i + 1), { size: 3.6, font: 'var(--mono)', weight: 800, fill: 'var(--acc)' });
+  qp.push({ p, tag });
+}
+const bot = Q.robot(svg, -10, GY + 3, 1.1);
+// ---- phải: phòng chờ mở sớm + lồng bốc thăm
+const hall = Q.hall(svg, 120, GY, 0.95, { w: 58, label: false });
+const clk = Q.clock(svg, 95, 21, 6.5, 'var(--acc2)');
+const cage = Q.mk('g', {}, svg);
+const CX = 124, CY = 34, CR = 9;
+Q.mk('line', { x1: CX - 6, y1: CY + CR + 4, x2: CX, y2: CY, stroke: Q.INK, 'stroke-width': 0.8 }, cage);
+Q.mk('line', { x1: CX + 6, y1: CY + CR + 4, x2: CX, y2: CY, stroke: Q.INK, 'stroke-width': 0.8 }, cage);
+const wheel = Q.mk('g', {}, cage);
+wheel.style.transformBox = 'view-box'; wheel.style.transformOrigin = `${CX}px ${CY}px`;
+Q.mk('circle', { cx: CX, cy: CY, r: CR, fill: 'color-mix(in srgb, var(--acc3) 10%, var(--surface))', stroke: 'var(--acc3)', 'stroke-width': 0.9 }, wheel);
+for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; Q.mk('line', { x1: CX, y1: CY, x2: CX + Math.cos(a) * CR, y2: CY + Math.sin(a) * CR, stroke: 'var(--acc3)', 'stroke-width': 0.4 }, wheel); }
+Q.mk('circle', { cx: CX, cy: CY, r: 1.2, fill: 'var(--acc3)' }, cage);
+const balls = [];
+for (let i = 0; i < 6; i++) balls.push(Q.mk('circle', { r: 1.3, fill: 'var(--acc)', stroke: Q.INK, 'stroke-width': 0.3 }, svg));
+const rp = [];
+const SEAT = [[101, GY], [110, GY], [119, GY], [128, GY], [137, GY], [144, GY]];
+for (let i = 0; i < 6; i++) {
+  const p = Q.person(svg, 170, GY, 1.0, i === 5 ? 'var(--acc3)' : Q.C.crowd);
+  const tag = Q.text(svg, 0, 0, i === 5 ? '9:59' : '', { size: 3.4, font: 'var(--mono)', weight: 800, fill: 'var(--acc3)' });
+  rp.push({ p, tag });
+}
+const ORDER = [5, 2, 0, 4, 1, 3]; // thứ tự sau bốc thăm: người tới 9:59 đứng đầu
+
+Q.place('#fifol', 38, 12);
+Q.place('#t0', 38, 23);
+Q.place('#botl', 38, 34);
+Q.place('#t945', 112, 21);
+Q.place('#lotl', 128, 9);
+Q.place('#fair', 124, 36);
+Q.place('#hop', 11, 69.5);
+
+V.scene((t) => {
+  const fifo = V.cue('fifo', 2.08), race = V.cue('race', 5.92), pre = V.cue('pre', 11.29), lottery = V.cue('lottery', 13.02);
+  const som = V.wordAt('sớm', 15.6, { after: lottery });
+
+  V.draw(divider, 0.1, 0.6);
+  V.show(ts.g, 0.2, { from: 'up', sfx: false });
+  V.show(hall.g, 0.3, { from: 'up', sfx: false });
+  // [[fifo]] hàng thẳng tắp, số 1, 2, 3… lần lượt qua cửa quay
+  V.show('#fifol', fifo, { from: 'swing' });
+  const passT = [fifo + 1.3, fifo + 2.4, fifo + 3.4];
+  let rot = -30;
+  passT.forEach((p) => { rot += 120 * V.ease.inOut(V.p(p - 0.1, p + 0.3)); });
+  ts.set(rot);
+  qp.forEach((q, i) => {
+    let ahead = i;
+    passT.forEach((p, k) => { if (k < i) ahead -= V.ease.inOut(V.p(p, p + 0.5)); });
+    let x = 52 - ahead * 7;
+    if (i < passT.length) x += 26 * V.ease.inOut(V.p(passT[i] - 0.3, passT[i] + 0.5));
+    const o = x > 69 ? Math.max(0, 1 - (x - 69) / 5) : 1;
+    const walking = Math.abs(V.p(passT[Math.min(i, 2)] - 0.3, passT[Math.min(i, 2)] + 0.5) - 0.5) < 0.5;
+    q.p.at(x, GY - (walking && t > fifo ? Math.abs(Math.sin(t * 11 + i)) * 0.6 : 0));
+    Q.op(q.p.g, o);
+    q.tag.setAttribute('x', x.toFixed(2)); q.tag.setAttribute('y', (GY - 12.5).toFixed(2));
+    Q.op(q.tag, o * V.clamp((t - fifo - i * 0.15) / 0.2));
+  });
+  // [[race]] vạch xuất phát tính bằng mili giây — bot lao vút qua trước mọi người
+  V.draw(startLine, race - 0.2, 0.4);
+  V.show('#t0', race, { from: 'pop' });
+  const dash = V.ease.out(V.p(race + 0.6, race + 1.2));
+  bot.at(V.lerp(-8, 73, dash), GY, 1.1, dash > 0 && dash < 1 ? 8 : 0);
+  Q.op(bot.g, dash > 0 ? 1 : 0);
+  if (t >= race + 0.6) V.sfx('whoosh', race + 0.6, 0.7);
+  V.show('#botl', race + 1.2, { from: 'drop' });
+
+  // [[pre]] phòng chờ mở sớm: 9:45, mọi người lục tục vào; một người tới 9:59
+  V.show(clk.g, pre - 0.3, { from: 'pop' });
+  clk.set(0.75 + 0.23 * V.ease.inOut(V.p(pre + 0.3, pre + 1.4)), 9.75 / 12);
+  V.show('#t945', pre, { from: 'swing' });
+  rp.forEach((q, i) => {
+    const arrive = pre + 0.1 + i * 0.22 + (i === 5 ? 0.6 : 0);
+    const a = V.ease.out(V.p(arrive, arrive + 0.7));
+    let x = V.lerp(165, SEAT[i][0], a), y = GY;
+    // [[lottery]] sau khi bốc thăm: xếp lại theo thứ tự mới
+    const rank = ORDER.indexOf(i);
+    const ra = V.ease.inOut(V.p(lottery + 2.0 + rank * 0.08, lottery + 2.8 + rank * 0.08));
+    x = V.lerp(x, 100 + rank * 8.6, ra);
+    const hopY = ra > 0 && ra < 1 ? Math.abs(Math.sin(t * 10 + i)) * 0.8 : 0;
+    q.p.at(x, y - hopY);
+    Q.op(q.p.g, a > 0 ? 1 : 0);
+    q.tag.textContent = ra > 0.5 ? String(rank + 1) : (i === 5 ? '9:59' : '');
+    q.tag.style.fill = ra > 0.5 ? (i === 5 ? 'var(--acc3)' : 'var(--acc)') : 'var(--acc3)';
+    q.tag.setAttribute('x', x.toFixed(2)); q.tag.setAttribute('y', (GY - 12.5).toFixed(2));
+    Q.op(q.tag, a > 0.9 ? 1 : 0);
+    // bi số bay vào lồng
+    const b = balls[i], bp = V.ease.inOut(V.p(lottery + i * 0.08, lottery + 0.6 + i * 0.08));
+    const inCage = t > lottery + 0.6 + i * 0.08 && t < lottery + 2.0;
+    if (inCage) {
+      const ang = (t - lottery) * 7 + i * 1.05;
+      b.setAttribute('cx', (CX + Math.cos(ang) * CR * 0.55).toFixed(2)); b.setAttribute('cy', (CY + Math.sin(ang) * CR * 0.55).toFixed(2));
+    } else {
+      b.setAttribute('cx', V.lerp(SEAT[i][0], CX, bp).toFixed(2));
+      b.setAttribute('cy', (V.lerp(GY - 12, CY, bp) - Math.sin(Math.PI * bp) * 6).toFixed(2));
+    }
+    b.style.opacity = bp > 0 && t < lottery + 2.0 ? 1 : 0;
+  });
+  V.show(cage, lottery - 0.3, som - 0.4, { from: 'pop' });
+  wheel.style.rotate = (Math.max(0, Math.min(t, lottery + 2) - lottery - 0.4) * 400).toFixed(1) + 'deg';
+  V.show('#lotl', lottery + 0.3, { from: 'swing' });
+  V.show('#fair', som - 0.2, { from: 'pop' });
+  if (t >= lottery + 2.0) V.sfx('ding', lottery + 2.0, 0.5);
+
+  V.show('#hop', 0.3, { from: 'up', dist: 5 });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [race + 0.7, 'surprised'], [race + 1.6, 'sad'], [som, 'happy']],
+    arm: [[0, 'down'], [race - 0.3, 'point'], [race + 1.6, 'down']],
+    look: [[0, 'right'], [race + 0.7, [1, 0.6]]],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.02 },
+    { at: fifo - 0.2, on: [-40, -2], zoom: 1.18, dur: 0.9 },
+    { at: pre - 0.3, on: [40, -2], zoom: 1.18, dur: 1.0 },
+    { at: lottery + 2.4, zoom: 1.0, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+{
+  "slug": "2026-11-local-llm-quant",
+  "status": "published",
+  "theme": "dark",
+  "title": "Chạy LLM trên máy mình: 'Q4' là gì, cần RAM bao nhiêu?",
+  "title_alternatives": [
+    "Model AI 'co' lại thế nào: lượng tử hoá Q4 giải thích dễ hiểu",
+    "Máy bạn chạy nổi model AI mấy tỉ tham số? Cách tự tính trong 1 phút"
+  ],
+  "description": "Tải một model AI về chạy ngay trên máy, không cần mạng — nhưng máy đứng hình vì hết RAM, và tên model thì đầy Q4, Q6, Q8 khó hiểu. Video giải thích lượng tử hoá (quantization): vì sao model 'co' được từ 16-bit xuống 4-bit, mất gì giữ gì, và quy tắc ngón tay cái 0,6 GB mỗi tỉ tham số để tự tính model có vừa RAM máy mình không.",
+  "tags": [
+    "local LLM",
+    "chạy LLM trên máy",
+    "quantization",
+    "lượng tử hoá",
+    "Q4",
+    "GGUF",
+    "Ollama",
+    "LM Studio",
+    "llama.cpp",
+    "RAM cho AI",
+    "AI",
+    "LLM"
+  ],
+  "audience_question": "Máy mình RAM bao nhiêu thì chạy được model nào, và 'Q4' nghĩa là gì?",
+  "thumbnail": {
+    "title": "Q4?",
+    "highlight": "cần RAM bao nhiêu",
+    "kicker": "Chạy LLM trên máy mình",
+    "icon": "cpu"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "16→4",
+      "highlight": "model 'co' lại",
+      "kicker": "Lượng tử hoá dễ hiểu",
+      "icon": "layers"
+    }
+  ],
+  "sources": [
+    {
+      "title": "PromptQuorum — LLM Quantization Explained",
+      "url": "https://www.promptquorum.com/local-llms/llm-quantization-explained"
+    },
+    {
+      "title": "ModelFit — How Much RAM Do You Need for a Local LLM? (2026)",
+      "url": "https://modelfit.io/guides/how-much-ram-for-local-llm/"
+    },
+    {
+      "title": "Pinggy — Top Local LLM Tools and Models",
+      "url": "https://pinggy.io/blog/top_5_local_llm_tools_and_models/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn thấy một model AI xịn, tải về chạy thẳng trên máy mình — không cần mạng, không tốn phí, dữ liệu không rời khỏi máy. Nghe quá hời. Gõ lệnh, chờ một lúc… rồi [[freeze]]máy đứng hình vì hết RAM. Hoặc mở trang tải model, thấy một rừng tên lạ: Q4, Q5, Q8, Q4_K_M. Hai câu hỏi thật ra rất đơn giản: [[q]]máy mình chạy nổi model nào, và chữ [[q4]]'Q4' kia nghĩa là gì?",
+      "visual": "Cửa sổ dòng lệnh gõ 'tải model 7B' → thanh tiến trình → [[freeze]] màn hình khựng, chữ 'hết RAM' đỏ. Khung trượt đi, hiện danh sách tên file 'model-Q4', 'model-Q5', 'model-Q8', 'model-Q4_K_M' rối mắt. [[q]] hai câu hỏi lớn hiện ra, [[q4]] chữ 'Q4' được khoanh tròn nhấn mạnh."
+    },
+    {
+      "id": "02",
+      "chapter": "Vì sao model nặng",
+      "narration": "Model ngôn ngữ ngày càng to. Bạn hay nghe '7 tỉ', '13 tỉ', '70 tỉ tham số'. [[param]]Tham số là các con số mà model học được trong lúc huấn luyện — nơi cất giữ toàn bộ hiểu biết của nó. Nói chung, càng nhiều tham số model thường càng giỏi, [[heavy]]nhưng cũng càng nặng. Mà RAM — bộ nhớ tạm của máy bạn — thì luôn có hạn.",
+      "visual": "Ba khối model to dần: 7B, 13B, 70B. [[param]] phóng to một khối, bên trong là lưới dày đặc những con số nhỏ, nhãn 'tham số = con số model học được'. [[heavy]] một quả tạ đè lên khối 70B, cạnh đó thanh RAM nhỏ có vạch 'giới hạn'."
+    },
+    {
+      "id": "03",
+      "narration": "Vì sao model lại ngốn RAM đến thế? [[one]]Vì mỗi tham số là một con số phải nằm trong bộ nhớ khi model chạy. Ở dạng gốc, mỗi con số được ghi bằng [[16bit]]16 bit, tức 2 byte. Nghe thì nhỏ, nhưng model có hàng tỉ con số như vậy, nhân lên thì khủng khiếp.",
+      "visual": "[[one]] một ô tham số phóng to, hiện giá trị '0,0732…'. [[16bit]] bên dưới nó hiện 16 ô vuông nhỏ (bit) xếp hàng, nhãn '16 bit = 2 byte'. Nền mờ là biển hàng triệu ô tham số giống hệt."
+    },
+    {
+      "id": "04",
+      "narration": "Làm một phép tính đơn giản. [[math]]Model 7 tỉ tham số, mỗi tham số 2 byte, nhân lại là mười bốn gigabyte. [[just]]Mười bốn gigabyte đó chỉ để chứa model trong RAM — chưa mở tài liệu, chưa chạy thêm trình duyệt hay ứng dụng nào. [[laptop]]Một chiếc laptop 16 GB coi như không còn chỗ thở. Model 70 tỉ thì khỏi mơ.",
+      "visual": "[[math]] phép nhân hiện dần: '7.000.000.000 × 2 byte = 14 GB', số 14 GB đếm lên lớn. [[just]] một thanh RAM bị khối model 14 GB lấp gần kín. [[laptop]] hình laptop '16 GB', thanh RAM chỉ còn khe hở nhỏ xíu nhấp nháy cảnh báo."
+    },
+    {
+      "id": "05",
+      "narration": "Vậy phải làm model nhỏ lại mà vẫn dùng được. [[need]]Không phải bỏ bớt tham số — làm thế thì model dốt đi, mất hẳn hiểu biết. [[idea]]Mà là tìm cách ghi mỗi con số cho gọn hơn, tốn ít bit hơn. Kỹ thuật đó tên là [[quant]]lượng tử hoá, tiếng Anh là quantization.",
+      "visual": "[[need]] một khối model bị cắt bớt nửa tham số → mặt cười buồn 'dốt đi', dấu X. [[idea]] quay lại khối nguyên vẹn, mỗi con số được 'nén' gọn lại, dấu tick. [[quant]] chữ lớn 'LƯỢNG TỬ HOÁ (quantization)' hiện ra."
+    },
+    {
+      "id": "06",
+      "chapter": "Lượng tử hoá là gì",
+      "narration": "Lượng tử hoá nghĩa là [[shrink]]co mỗi con số cho ít bit hơn. [[from]]Từ 16 bit, hạ xuống 8 bit, rồi xuống [[to]]4 bit. Giống như [[round]]làm tròn số: thay vì ghi ba phẩy một bốn một năm chín, bạn chỉ ghi ba phẩy một bốn. Ngắn hơn hẳn mà vẫn đủ dùng cho hầu hết việc.",
+      "visual": "[[shrink]] một con số với dãy 16 ô bit. [[from]] dãy co còn 8 ô, [[to]] co tiếp còn 4 ô — các ô 'rụng' bay ra. [[round]] bên cạnh: '3,14159' gạch bớt đuôi còn '3,14', nhãn 'làm tròn — vẫn đủ dùng'."
+    },
+    {
+      "id": "07",
+      "narration": "Chuyện 'nén cho nhẹ mà vẫn dùng được' thật ra không mới. [[jpg]]Ảnh JPG là bản nén của ảnh gốc: bỏ bớt chi tiết mà mắt thường không nhận ra. [[mp3]]Nhạc MP3 cũng vậy — cắt những tần số tai người khó nghe. [[same]]Lượng tử hoá model đúng tinh thần đó: bỏ phần dư thừa, giữ lại phần quan trọng nhất.",
+      "visual": "[[jpg]] ảnh gốc khổng lồ (dung lượng lớn) → mũi tên → ảnh JPG nhỏ gọn trông y hệt. [[mp3]] sóng âm dày → nén thành biểu tượng MP3 nhỏ. [[same]] model 16-bit → model Q4 nhỏ, cả ba đặt cạnh nhau chung nhãn 'nén thông minh'."
+    },
+    {
+      "id": "08",
+      "narration": "Hình dung một thanh RAM đang đầy. [[bar16]]Model 16 bit lấp kín cả thanh. [[bar8]]Bản 8 bit chỉ còn chiếm một nửa. [[bar4]]Bản 4 bit chỉ còn một phần tư. [[same]]Vẫn là model đó, vẫn trả lời đúng câu đó — chỉ là mỗi con số được ghi gọn lại mà thôi.",
+      "visual": "Một thanh RAM dọc. [[bar16]] đầy 100%, nhãn '16-bit · 14 GB'. [[bar8]] tụt còn 50%, '8-bit · ~7 GB'. [[bar4]] tụt còn 25%, '4-bit · ~4 GB'. [[same]] cả ba cùng có biểu tượng khuôn mặt model giống hệt, nhãn 'vẫn là một model'."
+    },
+    {
+      "id": "09",
+      "chapter": "Mất gì, giữ gì",
+      "narration": "Rụng từ 16 bit xuống 4 bit thì [[lose]]mất gì? Mất một chút độ chính xác của từng con số lẻ. [[keep]]Giữ gì? Giữ gần như toàn bộ 'hình dáng' hiểu biết của model. [[why]]Vì model không cần từng con số thật chuẩn tới chín số lẻ — nó chỉ cần tổng thể các con số đúng xu hướng là trả lời tốt.",
+      "visual": "Hai cột. [[lose]] cột đỏ 'Mất': một con số '0,07321' → '0,07', nhãn 'độ chính xác lẻ'. [[keep]] cột xanh ngọc 'Giữ': đường cong trơn gần như trùng khít với đường gốc. [[why]] phóng to hai đường gần như chồng lên nhau, nhãn 'đúng xu hướng là đủ'."
+    },
+    {
+      "id": "10",
+      "narration": "Con số cụ thể để bạn yên tâm. [[q8]]Bản 8 bit, gọi là Q8, chất lượng giảm chưa tới nửa phần trăm — gần như không mất gì. [[q4]]Bản 4 bit, Q4, giảm khoảng một tới ba phần trăm. [[feel]]Khi trò chuyện thường ngày, hầu như bạn không nhận ra khác biệt giữa Q4 và bản gốc.",
+      "visual": "Thước đo chất lượng 0–100%. [[q8]] kim chỉ '-0,5%', nhãn xanh 'Q8 · gần như lossless'. [[q4]] kim chỉ '-1 đến 3%', nhãn 'Q4'. [[feel]] hai bong bóng chat cạnh nhau (bản gốc vs Q4) gần như giống hệt, dấu tick 'khó phân biệt'."
+    },
+    {
+      "id": "11",
+      "narration": "Nhưng ép quá tay thì hỏng. [[q3]]Xuống 3 bit, chất lượng tụt năm tới mười phần trăm — [[hurt]]thấy rõ khi làm toán hay suy luận nhiều bước. [[q2]]Xuống 2 bit, model bắt đầu lảm nhảm, lặp từ, bịa lung tung. [[law]]Quy luật chung: càng ít bit càng nhẹ, nhưng càng mất chất.",
+      "visual": "Tiếp thước đo. [[q3]] kim tụt '-5 đến 10%', nhãn 'Q3', một phép toán ra sai. [[q2]] kim tụt sâu, 'Q2', bong bóng chat lặp 'rất rất rất…'. [[law]] mũi tên chéo: trục 'ít bit → nhẹ hơn' đi lên, trục 'chất lượng' đi xuống, giao nhau."
+    },
+    {
+      "id": "12",
+      "narration": "Lượng tử hoá còn một món quà kèm theo. [[fast]]Số càng nhỏ thì máy xử lý càng nhanh. [[tokens]]Thực tế, bản đã lượng tử hoá thường chạy nhanh hơn mười tới bốn mươi phần trăm so với bản gốc. [[both]]Vừa nhẹ RAM, vừa trả lời mau hơn — đó là lý do gần như ai chạy model trên máy cũng chọn bản đã lượng tử hoá.",
+      "visual": "Hai model chạy đua ngang nhau, đồng hồ đếm 'token mỗi giây'. [[fast]] bản gốc chậm. [[tokens]] bản Q4 vọt lên trước, nhãn '+10–40%'. [[both]] hai huy hiệu: 'nhẹ RAM' và 'chạy nhanh hơn'."
+    },
+    {
+      "id": "13",
+      "chapter": "Đọc tên Q4 / Q6 / Q8",
+      "narration": "Giờ ta đọc được cái tên khó hiểu lúc tải model. [[name]]Ví dụ Q4_K_M. [[qletter]]Chữ Q là đã lượng tử hoá. [[num]]Số 4 là số bit. [[k]]Chữ K là kỹ thuật trộn thông minh: giữ 4 bit cho phần lớn, nhưng dành 6 bit cho vài lớp quan trọng. [[m]]Chữ M là bản cân bằng — cạnh nó có bản nhẹ S và bản nặng L.",
+      "visual": "Tên file 'Q4_K_M' to giữa màn hình, từng phần sáng lên: [[qletter]] 'Q → quantized'. [[num]] '4 → số bit'. [[k]] 'K → trộn: phần lớn 4-bit, vài lớp 6-bit'. [[m]] 'M → Medium', bên dưới hàng S · M · L với M được khoanh."
+    },
+    {
+      "id": "14",
+      "narration": "So nhanh ba bản phổ biến, cùng một model 7 tỉ tham số. [[q8row]]Q8 nặng khoảng bảy gigabyte, chất lượng cao nhất. [[q6row]]Q6 khoảng năm gigabyte rưỡi, vẫn rất tốt. [[q4row]]Q4 chỉ hơn bốn gigabyte mà dùng vẫn ngon. [[pick]]Với đa số người và đa số máy, Q4 là điểm cân bằng đáng chọn nhất.",
+      "visual": "Bảng ba hàng cho model 7B, cột 'dung lượng' và 'chất lượng' (số sao). [[q8row]] Q8 · ~7 GB · ★★★★★. [[q6row]] Q6 · ~5,5 GB · ★★★★☆. [[q4row]] Q4 · ~4,2 GB · ★★★★☆. [[pick]] hàng Q4 được tô sáng cam, nhãn 'điểm cân bằng'."
+    },
+    {
+      "id": "15",
+      "chapter": "Tự tính RAM cần",
+      "narration": "Đây là quy tắc ngón tay cái để tự tính, không cần tra bảng. [[rule]]Ở bản Q4, cứ mỗi tỉ tham số tốn khoảng [[num]]không phẩy sáu gigabyte RAM. [[ex1]]Model 7 tỉ: lấy 7 nhân 0,6, ra chừng bốn tới năm gigabyte. [[ex2]]Model 70 tỉ: nhân lên, khoảng bốn mươi hai gigabyte.",
+      "visual": "[[rule]] công thức lớn 'RAM ≈ số tỉ tham số × 0,6 GB (ở Q4)'. [[num]] '0,6' nhấp nháy cam. [[ex1]] '7 × 0,6 ≈ 4–5 GB' hiện ra. [[ex2]] '70 × 0,6 ≈ 42 GB' hiện bên dưới."
+    },
+    {
+      "id": "16",
+      "narration": "Nhưng đừng tính sát nút. [[kv]]Khi trò chuyện, model còn cần bộ nhớ để nhớ ngữ cảnh — gọi là KV cache. [[grow]]Nói chuyện càng dài, phần này càng phình to. [[os]]Lại còn hệ điều hành và các ứng dụng khác đang mở. [[chua]]Vậy nên hãy chừa khoảng ba mươi phần trăm RAM trống cho an toàn.",
+      "visual": "Thanh RAM: [[kv]] khối model, rồi một khối 'KV cache (ngữ cảnh)' thêm vào. [[grow]] đoạn hội thoại dài ra, khối KV phình lớn. [[os]] thêm khối nhỏ 'hệ điều hành + app'. [[chua]] một vạch ở mức 70%, nhãn 'chừa ~30% trống'."
+    },
+    {
+      "id": "17",
+      "narration": "Quy ra máy thật của bạn, ở mức Q4. [[r8]]Máy 8 gigabyte chạy tốt model tới khoảng 9 tỉ tham số. [[r16]]Máy 16 gigabyte — điểm ngọt — tới khoảng 14 tỉ. [[r32]]Máy 32 gigabyte lên tới khoảng 35 tỉ. [[off]]Cố vượt quá, model tràn từ RAM ra đĩa cứng và chậm đi năm tới mười lần — gần như không dùng nổi.",
+      "visual": "Bảng ba bậc máy. [[r8]] '8 GB → tới ~9B'. [[r16]] '16 GB → tới ~14B' tô sáng, nhãn 'điểm ngọt'. [[r32]] '32 GB → tới ~35B'. [[off]] mũi tên vượt vạch đỏ, model tràn sang biểu tượng ổ đĩa, đồng hồ 'chậm 5–10×'."
+    },
+    {
+      "id": "18",
+      "chapter": "Kinh nghiệm thực tế",
+      "author_insight": true,
+      "narration": "Một góc nhìn từ thực tế. [[default]]Với máy phổ thông, Q4_K_M gần như luôn là lựa chọn mặc định đáng dùng. [[mistake]]Sai lầm hay gặp là cố nhét một model thật to ở bản 2 hay 3 bit cho 'oai'. [[better]]Thường một model nhỏ hơn ở bản Q4 lại trả lời ổn định và ít bịa hơn. [[sign]]Khi thấy model lặp từ, bịa đặt, hay quên mất câu vừa nói — rất có thể quant đã quá thấp, hoặc ngữ cảnh đã đẩy nó tràn ra đĩa.",
+      "visual": "Danh sách nhận định: [[default]] ✓ 'Máy phổ thông → Q4_K_M mặc định'. [[mistake]] ✗ 'model to + 2–3 bit' (mờ, gạch). [[better]] ✓ 'model nhỏ hơn + Q4 → ổn định hơn'. [[sign]] khung cảnh báo liệt kê dấu hiệu: lặp từ · bịa · quên ngữ cảnh → mũi tên 'quant quá thấp / tràn ra đĩa'."
+    },
+    {
+      "id": "19",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại trong ba ý. [[s1]]Một: lượng tử hoá co con số từ 16 bit xuống 4 bit để model nhẹ đi mà gần như không mất chất. [[s2]]Hai: Q8 an toàn nhất, Q4 là điểm cân bằng, xuống dưới nữa thì rủi ro. [[s3]]Ba: lấy số tỉ tham số nhân 0,6 là ra RAM cần, rồi nhớ chừa ba mươi phần trăm trống. [[cta]]Bạn đang chạy model nào trên máy mình, và ở bản quant bao nhiêu? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Ba thẻ tóm tắt hiện lần lượt: [[s1]] '16-bit → 4-bit, nhẹ đi'. [[s2]] 'Q8 an toàn · Q4 cân bằng · thấp hơn = rủi ro'. [[s3]] 'RAM ≈ tỉ × 0,6, chừa 30%'. [[cta]] nút 'Để lại bình luận' với câu hỏi 'Bạn chạy model nào?'."
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "'Q4' trong tên model AI nghĩa là gì?",
+      "hook": "'Q4' trong tên model nghĩa là *gì*?",
+      "hook_kicker": "Lượng tử hoá dễ hiểu",
+      "hook_narration": "Tải model thấy chữ Q4, Q6, Q8 — nghĩa là gì?",
+      "scenes": [
+        "06",
+        "13"
+      ],
+      "description": "Lượng tử hoá co con số từ 16-bit xuống 4-bit cho model nhẹ đi. Và cách đọc cái tên Q4_K_M nghĩa là gì."
+    },
+    {
+      "id": "b",
+      "title": "Máy bạn chạy nổi model AI mấy tỉ tham số?",
+      "hook": "Máy bạn chạy nổi model *bao nhiêu tỉ*?",
+      "hook_kicker": "Tự tính trong 30 giây",
+      "hook_narration": "Máy mình RAM bấy nhiêu thì chạy được model nào?",
+      "scenes": [
+        "15",
+        "17"
+      ],
+      "description": "Quy tắc ngón tay cái: ở Q4, mỗi tỉ tham số tốn khoảng 0,6 GB RAM. Máy 16 GB là điểm ngọt, chạy tới khoảng 14 tỉ tham số."
+    }
+  ]
+}

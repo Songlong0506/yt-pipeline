@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .wpill { font-family: var(--head); font-size: 3vmin; font-weight: 800; white-space: nowrap;
+           padding: .4vmin 1.6vmin; border-radius: 1vmin; border: .35vmin solid var(--stroke); background: var(--surface); box-shadow: var(--shadow, none); }
+  .clbl { font-size: 2.8vmin; font-weight: 700; color: var(--dim); white-space: nowrap; }
+  .ptitle { font-size: 3.2vmin; font-weight: 800; white-space: nowrap; }
+  .barlbl { font-size: 2.9vmin; font-weight: 700; white-space: nowrap; }
+  .tiny { font-size: 2.9vmin; font-weight: 600; white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="ptitle acc" id="tIndex">① Chỉ mục ngược</div>
+  <div class="wpill acc" id="w0">reset</div>
+  <div class="wpill acc" id="w1">TS-999</div>
+  <div class="wpill acc" id="w2">router</div>
+  <div class="clbl" id="c0lbl">Đoạn 1</div>
+  <div class="clbl" id="c1lbl">Đoạn 2</div>
+  <div class="clbl" id="c2lbl">Đoạn 3</div>
+  <div class="ptitle acc2" id="tIdf">② Từ hiếm &gt; phổ thông</div>
+  <div class="barlbl acc2" id="bl1">“TS-999”</div>
+  <div class="barlbl dim" id="bl2">“của”, “và”</div>
+  <div class="ptitle acc3" id="tSat">③ Lặp nhiều → bão hoà</div>
+  <div class="tiny dim" id="satlbl">tránh nhồi từ khoá</div>
+  <div class="ptitle" id="tLen">④ Đoạn dài không cộng oan</div>
+  <div class="tiny dim" id="lenlbl">chuẩn hoá theo độ dài</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// ===== Quadrant 1 (TL): chỉ mục ngược =====
+const gIndex = M.mk('g', {}, svg); gIndex.id = 'gIndex';
+const wx = 22, cxp = 54, wy = [26, 35, 44], cyp = [26, 35, 44];
+const chunks = cyp.map((y, i) => { const g = M.mk('g', {}, gIndex); M.sheet(g, cxp, y - 3.5, 13, 7, i === 1 ? 'var(--acc2)' : 'var(--acc3)'); g.id = 'c' + i; return g; });
+const links = [[0, 0], [0, 1], [1, 1], [2, 2]].map(([wi, ci]) => M.arrow(gIndex, wx + 7, wy[wi], cxp - 1, cyp[ci], wi === 1 ? 'var(--acc2)' : 'var(--dim)', 0.45));
+links.forEach((a, i) => a.id = 'lk' + i);
+// ===== Quadrant 2 (TR): IDF bars =====
+const gIdf = M.mk('g', {}, svg); gIdf.id = 'gIdf';
+const idfBase = 46;
+M.mk('line', { x1: 98, y1: idfBase, x2: 140, y2: idfBase, stroke: M.INK, 'stroke-width': 0.5 }, gIdf);
+const bar1 = M.mk('rect', { x: 106, y: idfBase, width: 9, height: 0, rx: 1, fill: 'var(--acc2)', stroke: M.INK, 'stroke-width': 0.5 }, gIdf); bar1.id = 'bar1';
+const bar2 = M.mk('rect', { x: 124, y: idfBase, width: 9, height: 0, rx: 1, fill: 'var(--dim)', stroke: M.INK, 'stroke-width': 0.5 }, gIdf); bar2.id = 'bar2';
+// ===== Quadrant 3 (BL): đường cong bão hoà =====
+const gSat = M.mk('g', {}, svg); gSat.id = 'gSat';
+M.mk('line', { x1: 22, y1: 64, x2: 22, y2: 84, stroke: M.INK, 'stroke-width': 0.4 }, gSat);
+M.mk('line', { x1: 22, y1: 84, x2: 70, y2: 84, stroke: M.INK, 'stroke-width': 0.4 }, gSat);
+const curve = M.mk('path', { d: 'M24 83 C 34 83, 38 70, 68 68', fill: 'none', stroke: 'var(--acc3)', 'stroke-width': 1.1 }, gSat); curve.id = 'curve';
+// ===== Quadrant 4 (BR): chuẩn hoá độ dài =====
+const gLen = M.mk('g', {}, svg); gLen.id = 'gLen';
+const longDoc = M.sheet(gLen, 96, 70, 28, 13, 'var(--dim)'); longDoc.id = 'longDoc';
+const normDoc = M.sheet(gLen, 132, 72, 13, 9, 'var(--acc2)'); normDoc.id = 'normDoc';
+const normArr = M.arrow(gLen, 127, 76, 130, 76, 'var(--ink)', 0.6); normArr.id = 'normArr';
+
+M.place('#tIndex', 38, 16);
+M.place('#w0', wx, wy[0]); M.place('#w1', wx, wy[1]); M.place('#w2', wx, wy[2]);
+M.place('#c0lbl', cxp + 6.5, cyp[0] - 7); M.place('#c1lbl', cxp + 6.5, cyp[1] - 7); M.place('#c2lbl', cxp + 6.5, cyp[2] - 7);
+M.place('#tIdf', 119, 16);
+M.place('#bl1', 110, 51); M.place('#bl2', 128, 51);
+M.place('#tSat', 40, 57); M.place('#satlbl', 44, 86);
+M.place('#tLen', 118, 60); M.place('#lenlbl', 118, 86);
+
+V.scene((t) => {
+  const index = V.cue('index', 1.40), idf = V.cue('idf', 4.79), sat = V.cue('sat', 8.37), len = V.cue('len', 12.64);
+
+  // ① chỉ mục ngược
+  V.show('#tIndex', index - 0.3, { from: 'up' });
+  ['#w0', '#w1', '#w2'].forEach((s, i) => V.show(s, index + i * 0.22, { from: 'right' }));
+  chunks.forEach((g, i) => V.show(g, index + 0.5 + i * 0.18, { from: 'pop' }));
+  ['#c0lbl', '#c1lbl', '#c2lbl'].forEach((s, i) => V.show(s, index + 0.7 + i * 0.18, { from: 'fade' }));
+  links.forEach((a, i) => V.draw('#lk' + i, index + 1.0 + i * 0.12, 0.3));
+
+  // ② IDF bars
+  V.show('#tIdf', idf - 0.3, { from: 'up' });
+  const h1 = 30 * V.ease.out(V.p(idf, idf + 0.6)), h2 = 6 * V.ease.out(V.p(idf + 0.3, idf + 0.9));
+  bar1.setAttribute('y', idfBase - h1); bar1.setAttribute('height', h1);
+  bar2.setAttribute('y', idfBase - h2); bar2.setAttribute('height', h2);
+  V.show('#bl1', idf + 0.4, { from: 'fade' });
+  V.show('#bl2', idf + 0.6, { from: 'fade' });
+
+  // ③ đường cong bão hoà
+  V.show('#tSat', sat - 0.3, { from: 'up' });
+  V.draw('#curve', sat, 0.7);
+  V.show('#satlbl', sat + 0.5, { from: 'fade' });
+
+  // ④ chuẩn hoá độ dài
+  V.show('#tLen', len - 0.3, { from: 'up' });
+  V.show('#longDoc', len, { from: 'pop' });
+  V.draw('#normArr', len + 0.5, 0.3);
+  V.show('#normDoc', len + 0.7, { from: 'pop' });
+  V.show('#lenlbl', len + 0.9, { from: 'fade' });
+
+  V.camera([
+    { at: 0, on: '#gIndex', zoom: 1.3 },
+    { at: idf, on: '#gIdf', zoom: 1.3, dur: 0.9 },
+    { at: sat, on: '#gSat', zoom: 1.3, dur: 0.9 },
+    { at: len, on: '#gLen', zoom: 1.3, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

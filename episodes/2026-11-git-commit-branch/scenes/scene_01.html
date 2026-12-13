@@ -1,0 +1,116 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 30vmin; }
+  .cmd { font-family: var(--mono); font-size: 4.6vmin; font-weight: 700; min-width: 25vmin; text-align: center; padding: 1vmin 2vmin;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: 1vmin; box-shadow: var(--shadow, none); white-space: nowrap; }
+  #gb { font-family: var(--head); font-size: 6vmin; color: var(--warn); white-space: nowrap; }
+  #sec { font-family: var(--head); font-size: 6.4vmin; color: var(--acc2); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="cmd" id="k1"><span></span></div>
+  <div class="cmd" id="k2"><span></span></div>
+  <div class="cmd" id="k3"><span></span></div>
+  <div id="gb">20 GB?</div>
+  <div class="chp dim" id="gia">giả sử</div>
+  <div id="sec">0,0 giây</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const proj = G.folder(svg, 72, 56, 34, { files: 3 });
+// mười bản sao xếp chồng (bản đầu tiên nằm dưới cùng)
+const copies = [];
+for (let i = 9; i >= 1; i--) {
+  const f = G.folder(svg, 72 + i * 4.2, 56 - i * 2.6, 34, { files: 3, sw: 0.5 });
+  copies.unshift(f.g);
+}
+copies.forEach((c) => svg.insertBefore(c, proj.g));
+svg.appendChild(proj.g);
+// thanh dung lượng ổ đĩa
+const gauge = G.mk('g', {}, svg);
+G.mk('rect', { x: 132, y: 32, width: 11, height: 38, rx: 1.4, fill: 'var(--surface)', stroke: G.INK, 'stroke-width': 0.6 }, gauge);
+const fill = G.mk('rect', { x: 133, y: 69, width: 9, height: 0, rx: 0.8, fill: 'var(--warn)' }, gauge);
+[0.25, 0.5, 0.75].forEach((k) => G.mk('line', { x1: 132, x2: 135, y1: 32 + 38 * k, y2: 32 + 38 * k, stroke: G.INK, 'stroke-width': 0.4 }, gauge));
+// đồng hồ bấm giờ
+const watch = G.mk('g', {}, svg);
+const WX = 112, WY = 44;
+G.mk('rect', { x: WX - 2, y: WY - 16.5, width: 4, height: 3.5, rx: 0.6, fill: 'var(--stroke)' }, watch);
+G.mk('circle', { cx: WX, cy: WY, r: 12, fill: 'var(--surface)', stroke: G.INK, 'stroke-width': 0.8 }, watch);
+for (let i = 0; i < 12; i++) {
+  const a = i / 12 * Math.PI * 2;
+  G.mk('line', { x1: WX + Math.sin(a) * 9.6, y1: WY - Math.cos(a) * 9.6, x2: WX + Math.sin(a) * 11, y2: WY - Math.cos(a) * 11, stroke: G.INK, 'stroke-width': 0.45 }, watch);
+}
+const hand = G.mk('line', { x1: WX, y1: WY, x2: WX, y2: WY - 8.5, stroke: 'var(--acc)', 'stroke-width': 0.9, 'stroke-linecap': 'round' }, watch);
+hand.style.transformBox = 'view-box'; hand.style.transformOrigin = `${WX}px ${WY}px`;
+G.mk('circle', { cx: WX, cy: WY, r: 1.1, fill: G.INK }, watch);
+const ok = G.mk('g', {}, svg);
+G.mk('circle', { cx: WX + 11, cy: WY - 9, r: 4.2, fill: 'var(--ok)', stroke: G.INK, 'stroke-width': 0.5 }, ok);
+G.mk('path', { d: `M${WX + 8.9} ${WY - 9} l1.6 1.7 l3 -3.4`, fill: 'none', stroke: 'var(--surface)', 'stroke-width': 0.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, ok);
+// tấm ảnh + nhãn dán
+const ph = G.photo(svg, 84, 50, 1.95, { cap: 'a1f3c9', pin: true });
+const main = G.tag(svg, 'main', G.C.main, { size: 5.4 });
+main.at(ph.right - 4, ph.top + 1.5, -8);
+
+G.place('#k1', 50, 14); G.place('#k2', 80, 14); G.place('#k3', 110, 14);
+G.place('#gb', 137.5, 24); G.place('#gia', 137.5, 77);
+G.place('#sec', WX, 66);
+G.place('#hop', 32, 57);
+
+V.scene((t) => {
+  const cmds = V.cue('cmds', 1.11), copy = V.cue('copy', 4.21), inst = V.cue('instant', 9.81);
+  const pho = V.cue('photo', 13.25), lab = V.cue('label', 14.01);
+
+  // [[cmds]] ba lệnh quen thuộc
+  ['commit', 'branch', 'checkout'].forEach((w, i) => {
+    const at = cmds + i * 0.55;
+    V.show('#k' + (i + 1), at - 0.1, { from: 'pop', sfx: false });
+    V.type('#k' + (i + 1) + ' span', w, at, 22, { cursor: false });
+  });
+
+  V.show('#hop', 0.15, { from: 'drop' });
+  V.show(proj.g, 0.35, pho - 0.1, { from: 'pop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [copy, 'confused'], [inst, 'aha'], [pho, 'happy']],
+    arm: [[0, 'point'], [copy + 0.4, 'shrug'], [inst, 'raise'], [pho, 'point']],
+    look: [[0, 'right'], [cmds, 'up'], [copy, 'right'], [pho, [0.8, -0.3]]],
+  });
+
+  // [[copy]] nhân bản thành mười thư mục, ổ đĩa đầy dần
+  copies.forEach((c, i) => V.show(c, copy + 0.35 + i * 0.16, inst, { from: 'pop', dur: 0.6, sfx: i % 3 ? false : undefined }));
+  V.show(gauge, copy + 0.3, inst + 0.2, { from: 'fade' });
+  const lvl = V.ease.out(V.p(copy + 0.4, copy + 2.0)) * (1 - V.ease.inOut(V.p(inst, inst + 0.4)));
+  fill.setAttribute('height', (36 * lvl).toFixed(2));
+  fill.setAttribute('y', (69 - 36 * lvl).toFixed(2));
+  V.show('#gb', copy + 1.4, inst, { from: 'pop' });
+  V.show('#gia', copy + 1.8, inst, { from: 'up' });
+  if (t >= copy + 1.4 && t < inst) V.sfx('boop', copy + 1.4, 0.4);
+
+  // [[instant]] bản sao biến mất — tạo branch xong trong tích tắc
+  V.show(watch, inst + 0.15, pho - 0.15, { from: 'pop' });
+  const spin = V.ease.out(V.p(inst + 0.15, inst + 0.6));
+  hand.style.rotate = (360 * spin).toFixed(1) + 'deg';
+  V.show('#sec', inst + 0.5, pho - 0.15, { from: 'up' });
+  V.show(ok, inst + 0.75, pho - 0.15, { from: 'pop' });
+
+  // [[photo]] tấm ảnh chụp rơi xuống · [[label]] nhãn "main" đập lên góc
+  V.show(ph.g, pho, { from: 'pop' });
+  V.show(main.g, lab, { from: 'pop', dur: 0.35, sfx: false });
+  V.shake(lab + 0.25, 0.6);
+
+  V.camera([
+    { at: 0, on: [-12, 1], zoom: 1.12, strength: 1 },
+    { at: copy + 0.2, zoom: 1, dur: 1.0 },
+    { at: pho - 0.2, on: [4, 0], zoom: 1.06, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  /* biển tham số mờ ở nền */
+  #sea { position: absolute; inset: -4vmin; display: grid; grid-template-columns: repeat(18, 1fr); gap: 1.1vmin;
+         opacity: .16; filter: blur(.3vmin); pointer-events: none; }
+  #sea span { height: 3.4vmin; border-radius: .6vmin; background: var(--acc3); }
+
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 4vmin; z-index: 1; }
+  #cell { padding: 3vmin 5vmin; display: flex; flex-direction: column; align-items: center; gap: 1vmin;
+          border-color: color-mix(in srgb, var(--acc3) 55%, transparent); }
+  #cell .lbl { font-size: 2.9vmin; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--acc3); }
+  #cell .val { font-family: var(--mono); font-size: 8vmin; font-weight: 700; color: var(--ink); }
+
+  #bitbox { display: flex; flex-direction: column; align-items: center; gap: 2vmin; }
+  #bits { display: flex; gap: 1vmin; }
+  .bit { width: 4.6vmin; height: 4.6vmin; border-radius: .8vmin; background: var(--acc); }
+  #bitlabel { font-size: 3.6vmin; font-weight: 700; }
+  #bitlabel b { color: var(--acc); }
+
+  @media (orientation: portrait) {
+    #sea { grid-template-columns: repeat(10, 1fr); }
+    #cell .val { font-size: 9vmin; }
+    #bits { flex-wrap: wrap; justify-content: center; max-width: 80vw; }
+    .bit { width: 6vmin; height: 6vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="sea"></div>
+    <div class="wrap">
+      <div class="card" id="cell"><div class="lbl">một tham số</div><div class="val" id="val">0,0000</div></div>
+      <div id="bitbox">
+        <div id="bits"></div>
+        <div id="bitlabel"><b>16 bit</b> = 2 byte · cho <span class="acc3">mỗi</span> con số</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.$('#sea').innerHTML = Array.from({ length: 180 }, () => '<span></span>').join('');
+const bits = buildBits('#bits', 16);
+V.scene((t) => {
+  const one = V.cue('one', 2.58), b16 = V.cue('16bit', 7.79);
+  V.$('#sea').style.opacity = 0.16 * V.ease.out(V.p(0.1, 1.0));
+
+  V.show('#cell', one, { from: 'pop', dur: 0.5 });
+  // số "hiện dần" tới 0,0732… rồi giữ
+  const val = V.$('#val');
+  if (V.t >= one) {
+    const p = V.ease.out(V.p(one + 0.2, one + 1.1));
+    const digits = '0732';
+    const shown = Math.floor(p * 4);
+    val.textContent = '0,' + '0732'.slice(0, shown).padEnd(shown, '') + (p >= 1 ? '…' : '');
+    if (shown === 0) val.textContent = '0,';
+  } else { val.style.opacity = 0; }
+
+  // 16 ô bit xuất hiện lần lượt + nhãn
+  V.stagger(bits, b16, 0.05, { from: 'pop', dist: 2 });
+  V.show('#bitlabel', b16 + 0.9, { from: 'up' });
+});
+</script>
+</body>
+</html>

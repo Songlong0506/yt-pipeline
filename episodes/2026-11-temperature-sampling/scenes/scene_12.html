@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #tp { font-family: var(--mono); font-size: 5vmin; font-weight: 800; white-space: nowrap; }
+  #tp b { color: var(--warn); }
+  .pc { font-family: var(--mono); font-size: 3.4vmin; font-weight: 700; color: var(--dim); white-space: nowrap; }
+  #p90 { color: var(--warn); font-size: 3.8vmin; }
+  #order { font-family: var(--head); font-size: 4vmin; white-space: nowrap; color: var(--dim); }
+  #keepL { font-size: 4.2vmin; }
+  #keepL b { color: var(--acc2); font-weight: 400; }
+  #dropL { font-size: 3.8vmin; }
+  #buonL { font-size: 3.4vmin; font-weight: 700; white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="tp">top-p = <b>0,9</b></div>
+  <div class="pc" id="p0">0%</div>
+  <div class="pc" id="p90">90%</div>
+  <div class="pc" id="p100">100%</div>
+  <div id="order">xếp từ cao → thấp</div>
+  <div id="buonL">buồn</div>
+  <div class="note a2" id="keepL">giữ cụm đầu: <b>đủ 90%</b></div>
+  <div class="note warn" id="dropL"><i data-icon="x"></i>bỏ phần đuôi</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+// bánh xe lúc đầu (cảnh trước) → duỗi thành thanh ngang
+const wg = T.mk('g', { id: 'wheel' }, svg);
+const wh = T.wheel(wg, 80, 47, 24, { size: 4.2 });
+const X0 = 14, BWID = 132, BY = 50, BH = 14;
+const SEG = [
+  { w: 'đẹp', p: 0.42, c: 'var(--acc)' }, { w: 'nóng', p: 0.27, c: 'var(--acc2)' }, { w: 'xanh', p: 0.15, c: 'var(--acc3)' },
+  { w: 'buồn', p: 0.06, c: 'var(--mute)' },
+  { p: 0.03 }, { p: 0.025 }, { p: 0.02 }, { p: 0.015 }, { p: 0.01 },
+];
+const barG = T.mk('g', { id: 'bar' }, svg);
+const keepG = T.mk('g', {}, barG), tailG = T.mk('g', { id: 'tail' }, barG);
+let x = X0;
+SEG.forEach((s, i) => {
+  const w = s.p * BWID;
+  const tail = i >= 4;
+  T.mk('rect', { x, y: BY - BH / 2, width: w, height: BH, fill: s.c || 'var(--surface2)', stroke: T.INK, 'stroke-width': 0.5 }, tail ? tailG : keepG);
+  if (s.w && i < 3) T.text(keepG, x + w / 2, BY, s.w, { size: 4.4, fill: 'var(--surface)', weight: 700, head: false });
+  s.x = x; s.wd = w;
+  x += w;
+});
+const XC = X0 + 0.9 * BWID;
+const frameR = T.mk('rect', { x: X0, y: BY - BH / 2, width: BWID, height: BH, rx: 0.6, fill: 'none', stroke: T.INK, 'stroke-width': 0.9 }, barG);
+// thanh "giữ lại" bọc cụm đầu
+const keepBox = T.mk('rect', { x: X0 - 1.2, y: BY - BH / 2 - 1.2, width: XC - X0 + 1.2, height: BH + 2.4, rx: 1.2, fill: 'none', stroke: 'var(--acc2)', 'stroke-width': 1.1 }, svg);
+// đường cắt + cái kéo
+const cutL = T.mk('path', { d: `M${XC} 24 L${XC} ${BY + BH / 2 + 4}`, stroke: 'var(--warn)', 'stroke-width': 0.7, 'stroke-dasharray': '1.6 1.2', fill: 'none' }, svg);
+const sc = T.scissors(svg, XC, 0, 1.15);
+sc.id = 'sc';
+// núm nhỏ của top-p
+const kn = T.knob(svg, 52, 15, 4.6, { labels: false });
+kn.set(0.85);
+
+T.place('#tp', 82, 15);
+T.place('#p0', X0, 62); T.place('#p90', XC, 62); T.place('#p100', X0 + BWID + 1, 62);
+T.place('#order', 50, 68);
+T.place('#buonL', SEG[3].x + SEG[3].wd / 2, 38);
+T.place('#keepL', 64, 33);
+T.place('#dropL', 142, 76);
+
+V.scene((t) => {
+  const topp = V.cue('topp', 2.48), cut = V.cue('cut', 4.81), keep = V.cue('keep', 8.31);
+  const sortW = V.wordAt('xếp', 6.6, { after: cut });
+
+  // bánh xe thu nhỏ rồi biến mất, thanh ngang quét ra từ trái sang
+  const toBar = V.ease.inOut(V.p(0.6, 1.6));
+  wg.style.opacity = (1 - toBar).toFixed(3);
+  T.shift(wg, 0, 0, -90 * toBar, 1 - 0.5 * toBar);
+  wh.set(T.BASE, 0);
+  const sw = V.ease.inOut(V.p(0.9, 2.1));
+  barG.style.clipPath = `inset(0 ${(100 - sw * 100).toFixed(2)}% 0 0)`;
+  V.show('#buonL', 2.0, cut - 0.2, { from: 'fade' });
+  V.show('#p0', 2.0, { from: 'fade' }); V.show('#p100', 2.1, { from: 'fade' });
+
+  // [[topp]] núm thứ hai: top-p
+  V.show(kn.g, topp - 0.1, { from: 'pop' });
+  V.show('#tp', topp + 0.1, { from: 'swing' });
+
+  // [[cut]] kéo rơi xuống, đường cắt ở mốc 90%
+  V.draw(cutL, cut, 0.6);
+  V.show(sc, cut, keep + 0.6, { from: 'drop' });
+  const snipY = 30 + 12 * V.ease.inOut(V.p(cut + 1.0, cut + 1.6));
+  sc.__inner.setAttribute('transform', `translate(${XC} ${snipY.toFixed(2)}) scale(1.15)`);
+  if (t >= cut + 1.5) V.sfx('swish', cut + 1.5, 0.5);
+  V.show('#p90', cut + 0.5, { from: 'pop' });
+  V.show('#order', sortW, { from: 'right' });
+
+  // [[keep]] giữ cụm đầu (≈90%), gạt phần đuôi ra
+  V.draw(keepBox, keep, 0.7);
+  V.show('#keepL', keep + 0.3, { from: 'drop' });
+  const fall = V.ease.in(V.p(keep + 1.0, keep + 1.8));
+  T.shift(tailG, 4 * fall, 18 * fall, 14 * fall);
+  tailG.style.opacity = (1 - 0.6 * fall).toFixed(3);
+  V.show('#dropL', keep + 1.6, { from: 'pop' });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: topp, on: [0, -26], zoom: 1.15 },
+    { at: cut, on: [50, -6], zoom: 1.2 },
+    { at: sortW, zoom: 1.02, dur: 1 },
+    { at: keep + 1.2, on: [6, 4], zoom: 1.03 },
+  ]);
+});
+</script>
+</body>
+</html>

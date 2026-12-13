@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 2vmin; width: 100%; }
+  svg#plot { width: 120vmin; height: 78vmin; overflow: visible; }
+  .axis { stroke: var(--line); stroke-width: 0.4; }
+  #stamp { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-10deg);
+           font-size: 7vmin; font-weight: 900; color: var(--ok); border: .8vmin solid var(--ok);
+           border-radius: 2vmin; padding: 1vmin 3.4vmin; letter-spacing: .04em;
+           background: color-mix(in srgb, var(--bg) 72%, transparent); }
+  @media (orientation: portrait) {
+    svg#plot { width: 90vw; height: 44vh; }
+    #stamp { font-size: 8vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="kicker" id="k">Bản đồ tự chia thành vùng</div>
+      <svg id="plot" viewBox="0 0 130 100" preserveAspectRatio="xMidYMid meet">
+        <line class="axis" x1="6" y1="94" x2="126" y2="94"></line>
+        <line class="axis" x1="10" y1="4" x2="10" y2="98"></line>
+      </svg>
+    </div>
+  </div>
+  <div id="stamp" data-lint-ignore>không ai dạy trước</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = V.$('#plot');
+const map = buildMap(svg, { halos: ['xe', 'trai', 'con'], regions: ['xe', 'trai', 'con'], labels: false, r: 2.3 });
+const order = { xe: ['oto', 'xehoi', 'xemay', 'xetai'], trai: ['chuoi', 'xoai', 'camtr', 'tao'], con: ['cho', 'meo', 'chim'] };
+
+V.scene((t) => {
+  const vxe = V.cue('vungxe', 3.29), vtr = V.cue('vungtraicay', 4.65),
+        vcon = V.cue('vungconvat', 6.02), tudo = V.cue('tudo', 9.56);
+  V.show('#k', 0.1, { from: 'fade' });
+  // mọi chấm hiện sớm, hơi mờ
+  Object.values(map.dot).forEach((d, i) => V.show(d.g, 0.3 + i * 0.08, { from: 'pop', dur: 0.4 }));
+  // từng vùng: halo + nhãn
+  const regAt = { xe: vxe, trai: vtr, con: vcon };
+  for (const ck of ['xe', 'trai', 'con']) {
+    V.show(map.halo[ck], regAt[ck], { from: 'scale' });
+    V.show(map.region[ck], regAt[ck] + 0.25, { from: 'fade' });
+    // các chấm trong vùng nảy nhẹ khi vùng xuất hiện (và khi "tự do")
+    const b = Math.max(V.pulse(regAt[ck], 0.6), V.pulse(tudo + (ck === 'xe' ? 0 : ck === 'trai' ? 0.15 : 0.3), 0.6));
+    order[ck].forEach((name) => { if (map.dot[name]) map.dot[name].circle.setAttribute('r', 2.3 + 1.1 * b); });
+  }
+  // con dấu "không ai dạy trước"
+  const sp = V.ease.outBack(V.p(tudo, tudo + 0.4));
+  const st = V.$('#stamp');
+  st.style.opacity = V.p(tudo, tudo + 0.15);
+  st.style.transform = `translate(-50%, -50%) rotate(-10deg) scale(${0.4 + 0.6 * sp})`;
+});
+</script>
+</body>
+</html>

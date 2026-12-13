@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 21vmin; }
+  #boot { font-size: 4.4vmin; display: flex; align-items: center; gap: 1vmin; }
+  #q { font-family: var(--head); font-size: 13vmin; line-height: 1; color: var(--acc); }
+  #nextD { font-size: 3.8vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="dark"></div>
+  <div class="chp acc3" id="boot"><i data-icon="cpu"></i>khởi động lại</div>
+  <div id="q">?</div>
+  <div class="chp acc" id="nextD">xem chữ D →</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const TY = 30;
+const tl = G.mk('g', {}, svg);
+G.mk('line', { x1: 12, y1: TY, x2: 148, y2: TY, stroke: G.INK, 'stroke-width': 0.8, 'stroke-linecap': 'round' }, tl);
+function flag(x, label, col) {
+  const g = G.mk('g', {}, tl);
+  G.mk('line', { x1: x, y1: TY, x2: x, y2: TY - 17, stroke: G.INK, 'stroke-width': 0.7 }, g);
+  const w = label.length * 2.3 + 4;
+  G.mk('path', { d: `M${x} ${TY - 17} h${w} l-2 3.2 l2 3.2 h${-w} Z`, fill: col, stroke: G.INK, 'stroke-width': 0.5, 'stroke-linejoin': 'round' }, g);
+  G.text(g, x + w / 2 - 0.6, TY - 13.8, label, { font: 'var(--mono)', size: 3.6, weight: 700, fill: 'var(--surface)' });
+  return g;
+}
+flag(22, 'BEGIN', 'var(--acc3)');
+flag(112, 'COMMIT', 'var(--acc)');
+const bx = G.box(svg, 42, TY - 10, 0.6, { face: true });
+const bolt1 = G.bolt(svg, 94, TY - 1, 1.05);
+const bolt2 = G.bolt(svg, 132, TY - 1, 1.05);
+const an = G.safe(svg, 38, 63, 0.95, { name: 'An', value: 1000000 });
+const binh = G.safe(svg, 122, 63, 0.95, { name: 'Bình', value: 200000 });
+const okA = G.badge(svg, an.right - 1, an.top + 5, 4.4, 'ok');
+G.place('#boot', 80, 44);
+G.place('#q', 145, 14);
+G.place('#nextD', 82, 44);
+G.place('#hop', 80, 66);
+
+V.scene((t) => {
+  const before = V.cue('before', 2.36), drop = V.cue('drop', 4.74), sf = V.cue('safe', 6.57), after = V.cue('after', 9.85);
+
+  V.show(tl, 0.05, { from: 'fade' });
+  V.show(an.g, 0.3, { from: 'pop', sfx: false });
+  V.show(binh.g, 0.4, { from: 'pop', sfx: false });
+  V.show('#hop', 0.5, { from: 'drop' });
+  // thùng đang trượt từ BEGIN về phía COMMIT
+  const run = V.ease.inOut(V.p(0.3, before));
+  G.setLocal(bx.L, V.lerp(42, 84, run), TY - 10 + (run < 1 ? -Math.abs(Math.sin(t * 9)) * 0.8 : 0), 0.6);
+  V.show(bx.g, 0.2, drop, { from: 'pop', outDur: 0.6 });
+
+  // [[before]] sét đánh trước cờ COMMIT, tối sầm rồi khởi động lại
+  V.show(bolt1.g, before, sf - 0.3, { from: 'down', dur: 0.15, dist: 6 });
+  V.shake(before + 0.05, 1.1);
+  const dk = V.ease.out(V.p(before + 0.1, before + 0.3)) * (1 - V.ease.inOut(V.p(before + 1.1, before + 1.6)));
+  G.darkness(dk * 0.9);
+  V.show('#boot', before + 1.3, sf - 0.2, { from: 'pop' });
+  if (t >= before + 1.3) V.sfx('rise', before + 1.2, 0.4);
+
+  // [[drop]] gói dở dang bị bỏ đi trọn vẹn
+  if (t >= drop) V.sfx('swish', drop, 0.45);
+
+  // [[safe]] két An vẫn nguyên
+  V.show(okA, sf + 0.4, { from: 'pop' });
+  an.win.style.stroke = t >= sf + 0.4 ? 'var(--ok)' : '';
+  an.win.setAttribute('stroke-width', t >= sf + 0.4 ? 1.2 : 0.62);
+
+  // [[after]] sét dời sang sau COMMIT
+  V.show(bolt2.g, after, { from: 'down', dur: 0.15, dist: 6 });
+  if (t >= after) V.sfx('thud', after, 0.5);
+  V.show('#q', after + 0.4, { from: 'pop' });
+  V.show('#nextD', after + 1.0, { from: 'right' });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [before + 0.2, 'surprised'], [before + 1.5, 'think'], [sf + 0.4, 'aha'], [after, 'confused']],
+    arm: [[0, 'down'], [sf + 0.4, 'pointLeft'], [after, 'shrug']],
+    look: [[0, 'up'], [sf, 'left'], [after, [0.8, -0.8]]],
+  });
+
+  V.camera([
+    { at: 0, on: [-22, -16], zoom: 1.2, strength: 1 },
+    { at: before - 0.6, on: [0, -14], zoom: 1.15, strength: 1 },
+    { at: sf - 0.2, on: [-36, 12], zoom: 1.3, strength: 1 },
+    { at: after - 0.3, on: [24, -10], zoom: 1.1, strength: 1, dur: 1.0 },
+    { at: after + 2.0, zoom: 1.0, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

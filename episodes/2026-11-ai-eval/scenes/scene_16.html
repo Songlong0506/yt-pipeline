@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .frame { gap: 3vmin; }
+  #wrap { position: relative; width: 100%; height: 66vmin; }
+  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vmin; }
+  /* mistake */
+  #row1 { display: flex; align-items: center; gap: 2.4vmin; font-size: 3.6vmin; font-weight: 700; }
+  #row1 .checks { color: var(--ok); font-weight: 900; letter-spacing: .3vmin; }
+  #row1 .arr { font-size: 4.4vmin; color: var(--dim); }
+  #row1 .up { color: var(--acc); font-weight: 800; }
+  #wallwrap { position: relative; }
+  #wall { width: 70vmin; height: 20vmin; display: grid; place-items: center; font-size: 4.2vmin; font-weight: 800; color: var(--ink); }
+  #crack { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #edgechip { position: absolute; right: -6vmin; top: 50%; transform: translateY(-50%); font-size: 3vmin; font-weight: 800; color: var(--warn); background: color-mix(in srgb, var(--warn) 18%, transparent); padding: 1vmin 2vmin; border-radius: 1vmin; }
+  /* min */
+  #minttl { font-size: 4vmin; font-weight: 800; color: var(--acc); }
+  #srcs { display: flex; gap: 3vmin; }
+  .src { display: flex; align-items: center; gap: 1.4vmin; font-size: 3.2vmin; font-weight: 700; padding: 1.6vmin 2.4vmin; border-radius: 1.4vmin; background: var(--surface2); }
+  .src .icon { font-size: 4vmin; color: var(--acc2); }
+  #mincount { font-size: 7vmin; font-weight: 900; color: var(--acc2); }
+  #minchip { font-size: 3vmin; font-weight: 700; color: var(--dim); }
+  /* loop */
+  #cyc { display: flex; align-items: center; gap: 1.8vmin; }
+  #cyc .cn { font-size: 3vmin; font-weight: 700; padding: 1.4vmin 2vmin; border-radius: 1.2vmin; background: var(--surface2); text-align: center; }
+  #cyc .cn.warn { color: var(--warn); } #cyc .cn.acc2 { color: var(--acc2); }
+  #cyc .arr { font-size: 3.6vmin; color: var(--dim); }
+  #looptag { font-size: 3.4vmin; font-weight: 800; color: var(--acc); display: flex; align-items: center; gap: 1.4vmin; }
+  #looptag .loopic { width: 4.6vmin; height: 4.6vmin; flex: none; }
+  @media (orientation: portrait) {
+    #wrap { height: 62vh; }
+    #row1 { flex-direction: column; gap: 1.4vmin; }
+    #row1 .arr { transform: rotate(90deg); }
+    #wall { width: 82vw; }
+    #srcs { flex-direction: column; gap: 1.6vmin; }
+    #cyc { flex-direction: column; } #cyc .arr { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker">Góc nhìn thực tế</div>
+    <div id="wrap">
+      <div class="layer" id="lm">
+        <div id="row1"><span>Thử:</span><span class="checks">✓ ✓ ✓</span><i data-icon="arrow" class="arr"></i><span class="up">lên thật</span></div>
+        <div id="wallwrap">
+          <div class="card" id="wall">Hệ thống "thấy ổn"</div>
+          <svg id="crack" viewBox="0 0 100 30" preserveAspectRatio="none" data-lint-ignore>
+            <path id="crackp" d="M50 0 L47 8 L54 13 L45 20 L52 30" fill="none" stroke="var(--warn)" stroke-width="0.8"/>
+          </svg>
+          <div id="edgechip" data-lint-ignore>câu rìa chưa thử</div>
+        </div>
+      </div>
+      <div class="layer" id="lmin">
+        <div id="minttl">Đừng chờ bộ test hoàn hảo</div>
+        <div id="srcs">
+          <div class="src"><i data-icon="chat"></i>Log thật</div>
+          <div class="src"><i data-icon="warning"></i>Than phiền của người dùng</div>
+        </div>
+        <div id="mincount">~20 ca</div>
+        <div id="minchip">là đủ để bắt đầu chạy</div>
+      </div>
+      <div class="layer" id="lloop">
+        <div id="cyc">
+          <div class="cn">Production</div>
+          <i data-icon="arrow" class="arr"></i>
+          <div class="cn warn">Lỗi lọt ra</div>
+          <i data-icon="arrow" class="arr"></i>
+          <div class="cn">+1 ca test</div>
+          <i data-icon="arrow" class="arr"></i>
+          <div class="cn acc2">Bộ đề dày lên</div>
+        </div>
+        <div id="looptag">
+          <svg class="loopic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12a8 8 0 0 1 13.7-5.6L20 8"/><path d="M20 4v4h-4"/>
+            <path d="M20 12a8 8 0 0 1-13.7 5.6L4 16"/><path d="M4 20v-4h4"/>
+          </svg>
+          lặp lại mãi — bộ đề lớn theo đúng chỗ AI hay sai
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const mistake = V.cue('mistake', 2.18), min = V.cue('min', 7.30), loop = V.cue('loop', 12.92);
+  // mistake
+  V.show('#row1', 0.3, { from: 'up' });
+  V.show('#wall', mistake - 0.2, { from: 'up' });
+  V.draw('#crackp', mistake, 0.8);
+  V.show('#edgechip', mistake + 0.2, { from: 'left', dist: 3 });
+  V.hide('#lm', min - 0.4, { to: 'up', dist: 6, dur: 0.4 });
+  // min
+  V.show('#minttl', min, { from: 'up' });
+  V.show('#srcs .src:nth-child(1)', min + 0.5, { from: 'right', dist: 3 });
+  V.show('#srcs .src:nth-child(2)', min + 0.9, { from: 'left', dist: 3 });
+  V.show('#mincount', min + 1.6, { from: 'pop', dur: 0.5 });
+  V.show('#minchip', min + 2.1, { from: 'fade' });
+  V.hide('#lmin', loop - 0.4, { to: 'up', dist: 6, dur: 0.4 });
+  // loop
+  V.$$('#cyc > *').forEach((el, i) => V.show(el, loop + i * 0.35, { from: 'right', dist: 3 }));
+  V.show('#looptag', loop + 2.6, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

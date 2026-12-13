@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #k { margin-bottom: 1vmin; }
+  svg#hero { width: 136vmin; height: 70vmin; overflow: visible; }
+  svg#hero text { font-family: "Be Vietnam Pro", sans-serif; }
+  #ask { font-size: 5.2vmin; font-weight: 800; text-align: center; }
+  @media (orientation: portrait) {
+    svg#hero { width: 90vw; height: 60vh; }
+    #ask { font-size: 5.6vmin; max-width: 84vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Bộ nhớ của AI agent</div>
+    <svg id="hero" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="h2" id="ask">Vậy agent <span class="acc">'nhớ'</span> bằng cách nào?</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = V.$('#hero');
+const mk = MEM.mk;
+// Bàn (ngắn hạn) bên trái, tủ (dài hạn) bên phải
+const dk = MEM.desk(svg, 50, 74, { papers: 3 });
+const cab = MEM.cabinet(svg, 132, 20, 52, 80, 3);
+
+// Quầng sáng sau giấy trên bàn (cho [[nho]])
+const glow = mk("ellipse", { cx: 50, cy: 62, rx: 30, ry: 18, fill: "var(--acc)", "fill-opacity": 0.22 }, svg);
+svg.insertBefore(glow, dk.group); // nằm dưới giấy
+
+// File cũ nhô lên từ ngăn giữa tủ (cho [[so]])
+const d1 = cab.drawers[1];
+const popFile = MEM.sheet(svg, d1.cx - 8, d1.y - 22, 16, 21, "var(--acc2)");
+
+// Nhãn
+const lblDesk = mk("text", { x: 50, y: 46, "text-anchor": "middle", fill: "var(--acc)",
+  "font-size": 5.4, "font-weight": 700 }, svg);
+lblDesk.textContent = "đang làm tới đây";
+const lblCab = mk("text", { x: 158, y: 21, "text-anchor": "middle", fill: "var(--acc2)",
+  "font-size": 5.4, "font-weight": 700 }, svg);
+lblCab.textContent = "sở thích tuần trước";
+
+V.scene((t) => {
+  const nho = V.cue('nho', 4.18), so = V.cue('so', 8.43);
+  V.show('#k', 0.1, { from: 'fade' });
+  // bàn + giấy hiện ra ngay đầu (phiên hiện tại)
+  V.show(dk.surface, 0.3, { from: 'up', dist: 3 });
+  V.show(dk.legs[0], 0.3, { from: 'fade' });
+  V.show(dk.legs[1], 0.3, { from: 'fade' });
+  V.stagger(dk.papers, 0.6, 0.18, { from: 'pop' });
+  // tủ hiện ra
+  V.show(cab.body, 0.9, { from: 'fade' });
+  V.stagger(cab.drawers.map(d => d.g), 1.1, 0.12, { from: 'right', dist: 3 });
+
+  // [[nho]] giấy trên bàn sáng lên
+  const g = V.pulse(nho, 1.4);
+  glow.style.opacity = 0.1 + 0.28 * Math.max(g, V.p(nho + 0.7, nho + 1.2) * 0.6);
+  V.show(lblDesk, nho, { from: 'up', dist: 2 });
+
+  // [[so]] ngăn giữa bật ra, hồ sơ cũ nhô lên
+  const open = V.ease.out(V.p(so, so + 0.5));
+  d1.g.style.translate = `${-7 * open}px 0`;
+  V.show(popFile, so + 0.25, { from: 'up', dist: 4 });
+  V.show(lblCab, so + 0.4, { from: 'up', dist: 2 });
+
+  // câu hỏi cuối
+  V.show('#ask', V.voiceEnd() - 2.6, { from: 'up' });
+});
+</script>
+</body>
+</html>

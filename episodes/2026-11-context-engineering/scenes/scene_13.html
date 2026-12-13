@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(2, 52vmin); gap: 2.8vmin; }
+  .fail { padding: 2.8vmin 3vmin; display: flex; gap: 2.4vmin; align-items: flex-start; border-left: .9vmin solid var(--warn); }
+  .fail .badge { flex: none; width: 8.4vmin; height: 8.4vmin; border-radius: 1.6vmin; display: grid; place-items: center; font-size: 4.4vmin; font-weight: 900; background: color-mix(in srgb, var(--warn) 16%, var(--surface2)); color: var(--warn); }
+  .fail .tx { display: flex; flex-direction: column; gap: .6vmin; }
+  .fail .tt { font-size: 4vmin; font-weight: 800; line-height: 1.12; }
+  .fail .ss { font-size: 3vmin; font-weight: 500; color: var(--dim); line-height: 1.3; }
+  .fail.focus { border-left-color: var(--acc); }
+  .fail.focus .badge { background: color-mix(in srgb, var(--acc) 18%, var(--surface2)); color: var(--acc); }
+  @media (orientation: portrait) {
+    .grid { grid-template-columns: 86vw; gap: 2vmin; }
+    .fail .tt { font-size: 4.2vmin; }
+    .fail .ss { font-size: 3.2vmin; }
+  }
+</style>
+</head>
+<body data-duration="13.03">
+  <div class="frame">
+    <div class="h2 center" id="title">Bốn kiểu hỏng — <span class="warn">đều về ngữ cảnh</span></div>
+    <div class="grid" id="grid">
+      <div class="card fail" id="f1"><div class="badge">1</div><div class="tx"><div class="tt">Thiếu thông tin</div><div class="ss">không có dữ kiện cần cho bước kế tiếp</div></div></div>
+      <div class="card fail" id="f2"><div class="badge">2</div><div class="tx"><div class="tt">Mất liền mạch</div><div class="ss">quên chi tiết cũ giữa một quy trình dài</div></div></div>
+      <div class="card fail" id="f3"><div class="badge">3</div><div class="tx"><div class="tt">Rối công cụ</div><div class="ss">chỉ dẫn bị chôn trong nhiễu → gọi nhầm</div></div></div>
+      <div class="card fail" id="f4"><div class="badge">4</div><div class="tx"><div class="tt">Context rot</div><div class="ss">nhồi lộn xộn → chú ý loãng, kém chính xác</div></div></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const F = ['#f1', '#f2', '#f3', '#f4'].map(V.$);
+V.scene((t) => {
+  const ba = V.cue('ba', 0.35), bon = V.cue('bon', 5.63);
+  V.show('#title', 0.1, { from: 'fade' });
+  F.forEach(layerGhost);
+  // hai ô đầu đã có từ cảnh trước
+  layerOn(F[0], 0.1);
+  layerOn(F[1], 0.1);
+  // hai ô còn lại — làm nổi (focus) khi được nhắc tới
+  layerOn(F[2], ba);
+  F[2].classList.toggle('focus', t >= ba);
+  layerOn(F[3], bon);
+  F[3].classList.toggle('focus', t >= bon);
+});
+</script>
+</body>
+</html>

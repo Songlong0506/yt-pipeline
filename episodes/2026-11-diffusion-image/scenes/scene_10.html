@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .note { font-family: var(--head); font-size: 3.4vmin; padding: .7vmin 1.6vmin; white-space: nowrap;
+          background: #fff8ec; color: #2a241d; border: .3vmin solid var(--stroke); border-radius: .6vmin; box-shadow: var(--shadow, none); }
+  #lblYes { background: #ffe9c7; } #lblYes .icon { color: var(--acc); }
+  #lblNo { color: var(--dim); }
+  #gapLbl { background: #e7e3ff !important; border-color: var(--acc3) !important; }
+  #okLbl { background: #d7f0df !important; } #okLbl .icon { color: var(--ok); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="note" id="lblYes"><i data-icon="chat"></i>có đọc prompt</div>
+  <div class="note" id="lblNo">không đọc prompt</div>
+  <div class="note" id="gapLbl">phần do câu chữ</div>
+  <div class="note" id="okLbl"><i data-icon="check"></i>bám sát ý bạn</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// hai lần đoán
+const topF = M.frame(svg, 20, 16, 34, 26);
+const catY = M.cat(topF.inner, topF.cx, topF.cy + 1, 1.0, { helmet: true });
+const botF = M.frame(svg, 20, 52, 34, 26);
+const catN = M.cat(botF.inner, botF.cx, botF.cy + 1, 1.0, { fill: 'var(--dim)' });
+// ngoặc chênh lệch giữa hai kết quả
+const gap = M.mk('g', {}, svg);
+M.mk('path', { d: 'M60 29 L66 29 L66 65 L60 65', fill: 'none', stroke: 'var(--acc3)', 'stroke-width': 0.8, 'stroke-linecap': 'round' }, gap);
+const gapArrow = M.arrow(gap, 66, 47, 92, 47, { color: 'var(--acc3)', sw: 1.1 });
+gap.style.opacity = 0;
+// kết quả cuối
+const resF = M.frame(svg, 98, 30, 50, 34);
+resF.group.id = 'res';
+const catR = M.cat(resF.inner, resF.cx, resF.cy + 1, 1.35, { helmet: true });
+resF.group.style.opacity = 0;
+
+M.place('#lblYes', 37, 10);
+M.place('#lblNo', 37, 84);
+M.place('#gapLbl', 70, 40);
+M.place('#okLbl', 123, 72);
+
+V.scene((t) => {
+  const two = V.cue('two', 2.41), gapc = V.cue('gap', 7.86), push = V.cue('push', 13.54);
+
+  // [[two]] hai lần đoán
+  V.show(topF.group, two, { from: 'left', dist: 10 });
+  V.show('#lblYes', two + 0.3, { from: 'up' });
+  V.show(botF.group, two + 0.6, { from: 'left', dist: 10 });
+  V.show('#lblNo', two + 0.9, { from: 'down' });
+
+  // [[gap]] khoảng chênh = phần do câu chữ
+  const gk = V.ease.out(V.p(gapc, gapc + 0.6));
+  gap.style.opacity = gk.toFixed(3);
+  V.draw(gapArrow.__path, gapc + 0.4, 0.6);
+  V.show('#gapLbl', gapc + 0.6, { from: 'pop' });
+
+  // [[push]] đẩy mạnh theo khoảng chênh → ảnh bám sát "mèo đội mũ"
+  V.show(resF.group, push, { from: 'pop', dur: 0.6 });
+  const pk = V.pulse(push + 0.2, 0.8);
+  gapArrow.querySelector('path').setAttribute('stroke-width', (1.1 + pk * 1.4).toFixed(2));
+  const grow = V.ease.outBack(V.p(push + 0.2, push + 1));
+  catR.setAttribute('transform', `translate(${resF.cx} ${resF.cy + 1}) scale(${(1.35 * (0.9 + 0.1 * grow)).toFixed(3)})`);
+  V.show('#okLbl', push + 0.8, { from: 'pop' });
+  if (V.p(push, push + 0.1) > 0 && V.p(push, push + 0.1) < 1) V.sfx('ding', push + 0.8, 0.5);
+
+  V.camera([
+    { at: 0, on: [-14, 0], zoom: 1.08 },
+    { at: gapc, zoom: 1.02, dur: 0.9 },
+    { at: push, on: [6, 0], zoom: 1.0, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

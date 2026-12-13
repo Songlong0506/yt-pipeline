@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; gap: 8vmin; align-items: center; justify-content: center; }
+  .barwrap { display: flex; flex-direction: column; align-items: center; gap: 2vmin; }
+  .track { width: 20vmin; height: 54vmin; background: var(--surface2); border: .3vmin solid var(--line);
+           border-radius: 2vmin; position: relative; overflow: hidden; }
+  #bfill { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 0 0 1.6vmin 1.6vmin;
+           background: linear-gradient(var(--warn), color-mix(in srgb, var(--warn) 55%, var(--bg))); }
+  #zero { position: absolute; left: -2vmin; right: -2vmin; bottom: 0; border-top: .4vmin dashed var(--dim); }
+  #zlbl { position: absolute; left: -7vmin; bottom: -1.4vmin; font-size: 2.8vmin; font-weight: 800; color: var(--dim); }
+  .barlabel { font-size: 4vmin; font-weight: 800; color: var(--warn); }
+  .barnote { font-size: 3vmin; font-weight: 700; color: var(--dim); }
+  .acts { display: flex; flex-direction: column; gap: 3vmin; }
+  .act { display: flex; align-items: center; gap: 2.4vmin; width: 62vmin; background: var(--surface);
+         border: .3vmin solid var(--line); border-radius: 2.2vmin; padding: 2.8vmin 3.2vmin; }
+  .act .ic { font-size: 6vmin; flex: none; }
+  .act .t { font-size: 4.2vmin; font-weight: 800; }
+  .act .s { font-size: 3vmin; font-weight: 600; color: var(--dim); }
+  .act.a1 .ic { color: var(--acc2); }
+  .act.a2 .ic { color: var(--acc3); }
+  @media (orientation: portrait) {
+    .layout { flex-direction: column; gap: 4vmin; }
+    .track { height: 32vh; }
+    .act { width: 82vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="layout">
+      <div class="barwrap">
+        <div class="track">
+          <div id="bfill"></div>
+          <div id="zero"></div>
+          <div id="zlbl">0</div>
+        </div>
+        <div class="barlabel">Tỉ lệ bịa</div>
+        <div class="barnote">giảm — nhưng không về 0</div>
+      </div>
+      <div class="acts">
+        <div class="act a1" id="act1">
+          <i class="ic" data-icon="search"></i>
+          <div><div class="t">Tự kiểm chứng</div><div class="s">với việc quan trọng</div></div>
+        </div>
+        <div class="act a2" id="act2">
+          <i class="ic" data-icon="docs"></i>
+          <div><div class="t">RAG — đưa tài liệu cho AI</div><div class="s">xem tập về RAG</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const reduce = V.cue('reduce', 2.03), verify = V.cue('verify', 6.66);
+  // thanh bắt đầu cao (85%) rồi tụt xuống ~24%, dừng trên vạch 0
+  const p = V.ease.inOut(V.p(reduce, reduce + 1.3));
+  const h = 85 - (85 - 24) * p;
+  V.$('#bfill').style.height = h + '%';
+  V.show('.barlabel', 0.3, { from: 'fade' });
+  V.show('.barnote', reduce + 1.2, { from: 'fade' });
+  V.show('#act1', verify, { from: 'right' });
+  V.show('#act2', verify + 0.3, { from: 'right' });
+});
+</script>
+</body>
+</html>

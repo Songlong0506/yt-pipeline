@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .frame { gap: 3.6vmin; }
+  .flow { display: flex; align-items: center; gap: 2vmin; }
+  .node { font-size: 3.1vmin; font-weight: 700; padding: 1.6vmin 2.2vmin; border-radius: 1.4vmin; background: var(--surface2); text-align: center; }
+  .node.acc { color: var(--acc); border: .25vmin solid color-mix(in srgb, var(--acc) 45%, transparent); }
+  .node.acc2 { color: var(--acc2); border: .25vmin solid color-mix(in srgb, var(--acc2) 45%, transparent); }
+  .flow .arr { font-size: 4.2vmin; color: var(--dim); flex: none; }
+  #looplbl { font-size: 2.9vmin; font-weight: 700; color: var(--dim); display: flex; align-items: center; gap: 1vmin; }
+  #gate { display: flex; gap: 3vmin; }
+  .lane { display: flex; align-items: center; gap: 1.6vmin; font-size: 3.2vmin; font-weight: 800; padding: 1.6vmin 2.8vmin; border-radius: 1.4vmin; }
+  .lane .dotl { width: 3.4vmin; height: 3.4vmin; border-radius: 50%; flex: none; }
+  .lane.go { color: var(--ok); background: color-mix(in srgb, var(--ok) 15%, transparent); border: .25vmin solid color-mix(in srgb, var(--ok) 50%, transparent); }
+  .lane.go .dotl { background: var(--ok); }
+  .lane.block { color: var(--warn); background: color-mix(in srgb, var(--warn) 15%, transparent); border: .25vmin solid color-mix(in srgb, var(--warn) 50%, transparent); }
+  .lane.block .dotl { background: var(--warn); }
+  #drift { display: flex; align-items: center; gap: 2vmin; padding: 2vmin 2.8vmin; }
+  #drift .icon { font-size: 5vmin; color: var(--acc3); flex: none; }
+  #drift .dt { font-size: 3.1vmin; font-weight: 700; }
+  #drift .dt b { color: var(--acc); }
+  @media (orientation: portrait) {
+    .flow { flex-direction: column; gap: 1.4vmin; }
+    .flow .arr { transform: rotate(90deg); }
+    #gate { flex-direction: column; gap: 1.6vmin; }
+    #drift { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="flow" id="autoflow">
+      <div class="node acc" id="fn1">Sửa prompt /<br>đổi model</div>
+      <i data-icon="arrow" class="arr" id="fa1"></i>
+      <div class="node" id="fn2">Chạy lại<br>bộ đề eval</div>
+      <i data-icon="arrow" class="arr" id="fa2"></i>
+      <div class="node acc2" id="fn3">Bảng điểm</div>
+    </div>
+    <div id="looplbl">↺ như chạy test mỗi lần sửa code</div>
+    <div id="gate">
+      <div class="lane go" id="lgo"><span class="dotl"></span>≥ ngưỡng → cho lên thật</div>
+      <div class="lane block" id="lblock"><span class="dotl"></span>&lt; ngưỡng → chặn lại</div>
+    </div>
+    <div class="card" id="drift">
+      <i data-icon="clock"></i>
+      <div class="dt">Chạy <b>định kỳ</b> — để bắt cả khi nhà cung cấp lặng lẽ đổi model dưới chân bạn</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const auto = V.cue('auto', 2.67), gate = V.cue('gate', 7.79), drift = V.cue('drift', 10.74);
+  V.show('#fn1', auto, { from: 'right', dist: 3 });
+  V.show('#fa1', auto + 0.4, { from: 'fade' });
+  V.show('#fn2', auto + 0.6, { from: 'right', dist: 3 });
+  V.show('#fa2', auto + 1.0, { from: 'fade' });
+  V.show('#fn3', auto + 1.2, { from: 'right', dist: 3 });
+  V.show('#looplbl', auto + 1.8, { from: 'fade' });
+  V.show('#lgo', gate, { from: 'up', dist: 3 });
+  V.show('#lblock', gate + 0.5, { from: 'up', dist: 3 });
+  V.show('#drift', drift, { from: 'up' });
+});
+</script>
+</body>
+</html>

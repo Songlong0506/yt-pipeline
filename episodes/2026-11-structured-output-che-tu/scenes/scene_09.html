@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #bw { font-family: var(--head); font-size: 8.4vmin; line-height: 1.2; white-space: nowrap; text-align: center; color: var(--ink); }
+  #bw b { font-weight: 400; color: var(--acc); }
+  #klb { font-family: var(--head); font-size: 5.6vmin; color: var(--ink); white-space: nowrap; }
+  #vs { font-family: var(--head); font-size: 5vmin; color: var(--ink); opacity: .9; }
+</style>
+</head>
+<body data-look="spot">
+  <svg id="art"></svg>
+  <div id="klb">temperature</div>
+  <div id="bw"><div id="w1">bốc <b>thế nào</b></div><div id="vs">khác với</div><div id="w2">được bốc <b>cái gì</b></div></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+const WX = 56, WY = 48, WR = 32;
+const DARK = 'var(--mascot-line)';
+
+const BASE = [0.34, 0.14, 0.2, 0.17, 0.15];
+const COLS = ['var(--spot-ink)', 'color-mix(in srgb, var(--spot-ink) 55%, var(--spot-bg))', 'var(--acc)', 'color-mix(in srgb, var(--spot-ink) 80%, var(--acc))', 'color-mix(in srgb, var(--spot-ink) 35%, var(--spot-bg))'];
+const LBL = ['Dạ', '{', 'Đây', '"', '['];
+
+const pt = (cx, cy, r, deg) => { const a = deg * Math.PI / 180; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; };
+function arc(cx, cy, r, a0, a1) {
+  if (a1 - a0 < 0.05) return '';
+  const [x0, y0] = pt(cx, cy, r, a0), [x1, y1] = pt(cx, cy, r, a1);
+  return `M${cx} ${cy} L${x0.toFixed(3)} ${y0.toFixed(3)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(3)} ${y1.toFixed(3)} Z`;
+}
+T.mk('circle', { cx: WX + 1, cy: WY + 1.5, r: WR + 0.5, fill: DARK }, svg).style.opacity = 0.25;
+const wheel = T.classic(T.mk('g', { id: 'wheel' }, svg));
+const slices = BASE.map((p, i) => T.mk('path', { fill: COLS[i], stroke: DARK, 'stroke-width': 0.8, 'stroke-linejoin': 'round' }, wheel));
+const labs = BASE.map((p, i) => T.classic(T.text(wheel, 0, 0, LBL[i], { size: 6, font: 'var(--mono)', weight: 700, fill: DARK })));
+const COVER = [0, 2];
+const tapes = COVER.map((i) => {
+  const g = T.classic(T.mk('g', { opacity: 0 }, wheel));
+  g.__p = T.mk('path', { fill: DARK, stroke: DARK, 'stroke-width': 0.8 }, g);
+  return g;
+});
+T.mk('circle', { cx: WX, cy: WY, r: 4, fill: 'var(--spot-ink)', stroke: DARK, 'stroke-width': 1 }, svg);
+// kim chỉ
+const pin = T.mk('path', { d: `M${WX - 3.6} ${WY - WR - 6.5} H${WX + 3.6} L${WX} ${WY - WR + 2.4} Z`, fill: DARK, stroke: DARK, 'stroke-width': 0.6, 'stroke-linejoin': 'round' }, svg);
+pin.id = 'pin';
+
+// núm temperature
+const KX = 127, KY = 42, KR = 15;
+const knob = T.mk('g', { id: 'knob' }, svg);
+T.mk('circle', { cx: KX + 0.9, cy: KY + 1.1, r: KR, fill: DARK }, knob).style.opacity = 0.35;
+T.mk('circle', { cx: KX, cy: KY, r: KR, fill: 'var(--spot-ink)', stroke: DARK, 'stroke-width': 1 }, knob);
+const ind = T.classic(T.mk('line', { x1: KX, y1: KY - 3, x2: KX, y2: KY - KR + 2.4, stroke: 'var(--spot-bg)', 'stroke-width': 3, 'stroke-linecap': 'round' }, knob));
+for (let k = 0; k <= 8; k++) {
+  const a = -135 + k * 33.75;
+  const [x0, y0] = pt(KX, KY, KR + 2.6, a), [x1, y1] = pt(KX, KY, KR + 5, a);
+  T.line(knob, x0, y0, x1, y1, { c: 'var(--spot-ink)', sw: 0.9 });
+}
+T.place('#klb', KX, 16);
+T.place('#bw', 122, 73);
+
+function tempP(T0) {
+  const q = BASE.map((p) => Math.pow(p, 1 / T0));
+  const s = q.reduce((a, b) => a + b, 0);
+  return q.map((x) => x / s);
+}
+
+let probs = BASE.slice();
+function draw(rot) {
+  let a = 0;
+  probs.forEach((p, i) => {
+    const a0 = a, a1 = a + p * 360;
+    slices[i].setAttribute('d', arc(WX, WY, WR, a0, a1));
+    const [lx, ly] = pt(WX, WY, WR * 0.66, (a0 + a1) / 2);
+    const l = labs[i];
+    l.setAttribute('x', lx); l.setAttribute('y', ly);
+    l.setAttribute('transform', `rotate(${(-rot).toFixed(2)} ${lx.toFixed(2)} ${ly.toFixed(2)})`);
+    a = a1;
+  });
+  COVER.forEach((idx, j) => {
+    let aa = 0;
+    for (let k = 0; k < idx; k++) aa += probs[k] * 360;
+    tapes[j].__p.setAttribute('d', arc(WX, WY, WR + 0.4, aa, aa + probs[idx] * 360));
+  });
+  wheel.setAttribute('transform', `rotate(${rot.toFixed(2)} ${WX} ${WY})`);
+}
+
+V.scene((t) => {
+  const knobT = V.cue('knob', 2.38), cover = V.cue('cover', 7.34), any = V.cue('any', 10.1);
+  const words = V.wordAt('một', any + 3.2, { after: any + 0.8 });
+  V.show('#wheel', 0.1, { from: 'pop' });
+  V.show('#pin', 0.3, { from: 'pop' });
+  V.show('#knob', knobT - 0.3, { from: 'pop' });
+  V.show('#klb', knobT - 0.1, { from: 'fade' });
+
+  // [[knob]] vặn núm qua lại → ô co giãn
+  let v = 0.5;
+  if (t >= knobT && t < cover) v = 0.5 + 0.42 * Math.sin((t - knobT) * 1.6);
+  if (t >= cover && t < any) v = 0.5;
+  if (t >= any) v = 0.5 + 0.48 * V.ease.out((t - any) / 0.8);
+  ind.setAttribute('transform', `rotate(${(-135 + 270 * v).toFixed(2)} ${KX} ${KY})`);
+  const T0 = 0.3 + 2.2 * v;
+  probs = tempP(T0);
+
+  // [[any]] bánh xe quay tít, kim không bao giờ dừng ở ô đã bịt
+  let rot = 0;
+  if (t >= any) {
+    const ds = Math.min(words + 1.4 - any, 5);
+    const x = V.clamp((t - any) / ds);
+    const base = 360 * 5 * (1 - Math.pow(1 - x, 2.8));
+    const a2 = probs[0] * 360 + probs[1] * 180; // tâm ô '{' — ô không bị bịt
+    rot = base - a2 * V.ease.inOut(x);
+    V.sfx('tick', any, 0.35, ds * 0.8);
+  }
+  draw(rot);
+
+  // [[cover]] dán băng đen 2 ô
+  tapes.forEach((g, j) => {
+    const at = cover + j * 0.45;
+    g.setAttribute('opacity', t >= at ? V.clamp((t - at) * 6) : 0);
+    V.sfx('thud', at, 0.5);
+  });
+
+  V.show('#w1', words, { from: 'pop' });
+  V.show('#vs', words + 0.95, { from: 'fade' });
+  V.show('#w2', V.wordAt('được', words + 1.3, { after: words }), { from: 'zoom', dur: 0.32 });
+
+  V.camera([
+    { at: 0, on: [-20, 0], zoom: 1.08 },
+    { at: knobT, on: [8, 0], zoom: 1.04, dur: 0.8 },
+    { at: cover, on: [-20, 0], zoom: 1.14, dur: 0.7 },
+    { at: any, on: [-2, 0], zoom: 1, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

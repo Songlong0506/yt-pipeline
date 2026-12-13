@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tip { width: 86vmin; padding: 1.8vmin 2.6vmin; display: flex; align-items: center; gap: 2.2vmin; }
+  .tip .icon { width: 6vmin; height: 6vmin; flex: none; }
+  .tip .tx { font-size: 3.8vmin; font-weight: 700; line-height: 1.3; }
+  .tip .tx b { font-family: var(--head); font-weight: 800; }
+  #t1 .icon { color: var(--acc2); } #t1 b { color: var(--acc2); }
+  #t2 .icon { color: var(--acc); } #t2 b { color: var(--acc); }
+  #t3 { padding: 2.4vmin 3vmin; }
+  #t3 .tx { font-size: 4.6vmin; }
+  #t3 .icon { color: var(--acc); width: 7vmin; height: 7vmin; }
+  .ms { font-size: 2.9vmin; color: var(--dim); font-weight: 700; }
+  #hop { width: 22vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="card tip" id="t1">
+    <i data-icon="db"></i>
+    <div class="tx"><b>Hybrid</b> — đáng thêm khi kho đầy mã, số, tên riêng <span class="ms">(kỹ thuật, tài chính)</span></div>
+  </div>
+  <div class="card tip" id="t2">
+    <i data-icon="clock"></i>
+    <div class="tx"><b>Rerank</b> — cân nhắc nếu kho nhỏ / cần nhanh <span class="ms">(+vài trăm ms)</span></div>
+  </div>
+  <div class="card glow-acc tip" id="t3">
+    <i data-icon="cut"></i>
+    <div class="tx"><b>Đòn bẩy số một:</b> <span class="mark" id="lm">cắt đoạn cho khéo</span></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+M.place('#t1', 50, 22);
+M.place('#t2', 50, 44);
+M.place('#t3', 54, 70);
+M.place('#hop', 138, 44);
+
+V.scene((t) => {
+  const when = V.cue('when', 1.48), rerank = V.cue('rerank', 8.16), lever = V.cue('lever', 14.01);
+
+  // [[when]] thẻ Hybrid
+  V.show('#t1', when, { from: 'right', dur: 0.6 });
+  // [[rerank]] thẻ Rerank
+  V.show('#t2', rerank, { from: 'right', dur: 0.6 });
+  // [[lever]] thẻ đòn bẩy — nổi bật nhất, bút dạ
+  V.show('#t3', lever, { from: 'drop', dur: 0.6 });
+  V.mark('#lm', lever + 0.8, 0.6);
+
+  V.show('#hop', 0.5, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [when, 'happy'], [rerank, 'think'], [lever, 'aha']],
+    arm: [[0, 'down'], [lever, 'pointLeft']],
+    look: [[0, 'left'], [when, 'left'], [lever, 'down']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: when, on: '#t1', zoom: 1.22, dur: 0.8 },
+    { at: rerank, on: '#t2', zoom: 1.22, dur: 0.9 },
+    { at: lever, on: '#t3', zoom: 1.18, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

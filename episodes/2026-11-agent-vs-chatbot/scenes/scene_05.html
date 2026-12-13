@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lbl { font-family: var(--head); font-weight: 700; text-align: center; line-height: 1.05;
+         white-space: nowrap; font-size: 3.4vmin; }
+  .lbl .s { display: block; font-weight: 500; font-size: 2.9vmin; color: var(--dim); }
+  .ic { width: 8vmin; height: 8vmin; display: flex; align-items: center; justify-content: center; }
+  .ic svg { width: 100%; height: 100%; stroke-width: 1.8; }
+  .center { font-family: var(--head); font-weight: 700; color: var(--acc); text-align: center;
+            font-size: 3.2vmin; white-space: nowrap; }
+  #hop { width: 20vmin; }
+  @media (orientation: portrait) {
+    .lbl { font-size: 4vmin; } .lbl .s { font-size: 3.3vmin; }
+    .center { font-size: 3.8vmin; } .ic { width: 10vmin; height: 10vmin; }
+    #hop { width: 26vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="ic" id="ic0" style="color: var(--acc)"><i data-icon="bolt"></i></div>
+  <div class="ic" id="ic1" style="color: var(--acc2)"><i data-icon="search"></i></div>
+  <div class="ic" id="ic2" style="color: var(--acc3)"><i data-icon="target"></i></div>
+  <div class="lbl" id="lb0">LÀM<span class="s">hành động</span></div>
+  <div class="lbl" id="lb1">QUAN SÁT<span class="s">kết quả</span></div>
+  <div class="lbl" id="lb2">QUYẾT ĐỊNH<span class="s">bước tiếp</span></div>
+  <div class="center" id="mid">tới khi<br>xong việc</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const L = M.loop(svg, V.portrait ? { cy: 74, r: 27 } : {});
+L.nodes.forEach((n, i) => n.g.id = 'n' + i);
+const base = L.group.firstChild;        // vòng nền đứt nét
+base.id = 'base';
+
+// đặt icon trong mỗi node, nhãn ngay ngoài node
+M.place('#ic0', L.nodes[0].x, L.nodes[0].y);
+M.place('#ic1', L.nodes[1].x, L.nodes[1].y);
+M.place('#ic2', L.nodes[2].x, L.nodes[2].y);
+M.place('#lb0', L.nodes[0].x, L.nodes[0].y - L.nodeR - 6);
+M.place('#lb1', L.nodes[1].x, L.nodes[1].y + L.nodeR + 7);
+M.place('#lb2', L.nodes[2].x, L.nodes[2].y + L.nodeR + 7);
+M.place('#mid', L.cx, L.cy);
+M.place('#hop', V.portrait ? 76 : 136, V.portrait ? 24 : 24);
+
+V.scene((t) => {
+  const vong = V.cue('vong', 3.74), lam = V.cue('lam', 4.58),
+        quan = V.cue('quan', 5.60), quyet = V.cue('quyet', 7.12);
+
+  // vòng nền hiện ra khi nhắc "một vòng lặp"
+  V.show('#base', vong, { from: 'scale', dur: 0.6 });
+
+  // LÀM
+  V.show('#n0', lam, { from: 'pop', sfx: 'pop' });
+  V.show('#ic0', lam + 0.05, { from: 'pop' });
+  V.show('#lb0', lam + 0.15, { from: 'up', dist: 2 });
+  V.draw(L.arcs[0], lam + 0.35, 0.55);
+  V.show(L.heads[0], lam + 0.85, { from: 'fade' });
+
+  // QUAN SÁT
+  V.show('#n1', quan, { from: 'pop', sfx: 'pop' });
+  V.show('#ic1', quan + 0.05, { from: 'pop' });
+  V.show('#lb1', quan + 0.15, { from: 'up', dist: 2 });
+  V.draw(L.arcs[1], quan + 0.35, 0.55);
+  V.show(L.heads[1], quan + 0.85, { from: 'fade' });
+
+  // QUYẾT ĐỊNH + mũi tên vòng về LÀM
+  V.show('#n2', quyet, { from: 'pop', sfx: 'pop' });
+  V.show('#ic2', quyet + 0.05, { from: 'pop' });
+  V.show('#lb2', quyet + 0.15, { from: 'up', dist: 2 });
+  V.draw(L.arcs[2], quyet + 0.4, 0.7);
+  V.show(L.heads[2], quyet + 1.0, { from: 'fade' });
+  V.sfx('whoosh', quyet + 0.5, 0.4);
+
+  // nhãn giữa vòng
+  V.show('#mid', quyet + 1.1, { from: 'scale' });
+
+  V.show('#hop', 0.3, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [vong, 'think'], [lam, 'happy'], [quyet + 1.1, 'aha']],
+    arm: [[0, 'down'], [lam, 'point'], [quan, 'point'], [quyet, 'point']],
+    look: [[0, 'left'], [lam, 'left'], [quan, 'down'], [quyet, 'left']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: lam, on: '#n0', zoom: 1.22, dur: 0.8 },
+    { at: quan, on: '#n1', zoom: 1.22, dur: 0.8 },
+    { at: quyet, on: '#n2', zoom: 1.2, dur: 0.8 },
+    { at: quyet + 1.1, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

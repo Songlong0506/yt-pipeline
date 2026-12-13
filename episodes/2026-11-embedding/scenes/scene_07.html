@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 4vmin; width: 100%; }
+  #vrow { display: flex; align-items: center; gap: 1.2vmin; }
+  #vrow .lead { font-size: 3.6vmin; font-weight: 800; color: var(--acc); margin-right: 1vmin; }
+  .cell { width: 11vmin; height: 8.4vmin; display: grid; place-items: center; border-radius: 1.2vmin;
+          background: var(--surface2); border: .3vmin solid var(--line); font-family: var(--mono); font-size: 3.4vmin; }
+  .cell.on { border-color: var(--acc); color: var(--acc); }
+  .cell.more { color: var(--mute); border-style: dashed; }
+  .dims { display: flex; gap: 3vmin; }
+  .dim { width: 40vmin; display: flex; flex-direction: column; gap: 2vmin; padding: 2.8vmin 3vmin; }
+  .dim .name { font-size: 3.6vmin; font-weight: 800; }
+  .dim .num { font-family: var(--mono); font-size: 3vmin; color: var(--acc2); }
+  .slider { position: relative; height: 5vmin; }
+  .track { position: absolute; top: 50%; left: 0; right: 0; height: .7vmin; transform: translateY(-50%); background: var(--surface2); border-radius: 99vmin; }
+  .knob { position: absolute; top: 50%; width: 3.4vmin; height: 3.4vmin; border-radius: 50%; background: var(--acc);
+          transform: translate(-50%, -50%); box-shadow: 0 0 2vmin color-mix(in srgb, var(--acc) 50%, transparent); }
+  .ends { display: flex; justify-content: space-between; font-size: 2.7vmin; font-weight: 600; color: var(--dim); }
+  #more { font-size: 3.4vmin; font-weight: 700; color: var(--dim); }
+  @media (orientation: portrait) {
+    .dims { flex-direction: column; }
+    .dim { width: 78vw; }
+    #vrow { flex-wrap: wrap; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div id="vrow">
+        <span class="lead">xe hơi =</span>
+        <span class="cell c1">0.82</span>
+        <span class="cell c2">-0.15</span>
+        <span class="cell c3">0.44</span>
+        <span class="cell more">…</span>
+      </div>
+      <div class="dims">
+        <div class="card dim" id="d1">
+          <div class="name">Phương tiện?</div>
+          <div class="slider"><div class="track"></div><div class="knob" style="left:90%"></div></div>
+          <div class="ends"><span>không</span><span>có</span></div>
+          <div class="num">chiều 1 = 0.82</div>
+        </div>
+        <div class="card dim" id="d2">
+          <div class="name">To hay nhỏ</div>
+          <div class="slider"><div class="track"></div><div class="knob" style="left:43%"></div></div>
+          <div class="ends"><span>nhỏ</span><span>to</span></div>
+          <div class="num">chiều 2 = -0.15</div>
+        </div>
+        <div class="card dim" id="d3">
+          <div class="name">Sang / bình dân</div>
+          <div class="slider"><div class="track"></div><div class="knob" style="left:72%"></div></div>
+          <div class="ends"><span>bình dân</span><span>sang</span></div>
+          <div class="num">chiều 3 = 0.44</div>
+        </div>
+      </div>
+      <div id="more">+ hàng trăm nét nghĩa khác</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const net = V.cue('net', 2.35), c1 = V.cue('chieu1', 4.54), c2 = V.cue('chieu2', 6.37),
+        c3 = V.cue('chieu3', 8.01), tinhte = V.cue('tinhte', 11.11);
+  V.show('#vrow', 0.25, { from: 'up' });
+  // gắn nhãn nét nghĩa: nhấn 3 ô đầu
+  V.$('.cell.c1').classList.toggle('on', V.t >= net);
+  V.$('.cell.c2').classList.toggle('on', V.t >= net + 0.2);
+  V.$('.cell.c3').classList.toggle('on', V.t >= net + 0.4);
+  V.show('#d1', c1, { from: 'up' });
+  V.show('#d2', c2, { from: 'up' });
+  V.show('#d3', c3, { from: 'up' });
+  V.show('#more', tinhte, { from: 'fade' });
+  // ô "…" nhấn nhẹ khi nói hàng trăm nét
+  V.$('.cell.more').style.opacity = (0.5 + 0.5 * V.pulse(tinhte, 0.8)).toString();
+});
+</script>
+</body>
+</html>

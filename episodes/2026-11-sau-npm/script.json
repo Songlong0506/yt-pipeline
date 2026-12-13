@@ -1,0 +1,218 @@
+{
+  "slug": "2026-11-sau-npm",
+  "status": "draft",
+  "style": "so-tay",
+  "title": "Cài một gói npm mà mất sạch khoá: sâu lây qua thư viện",
+  "title_alternatives": [
+    "Cài thư viện quen, sao token trên máy lại biến mất?",
+    "Dấu nguồn gốc vẫn xanh: gói npm nhiễm qua mặt bằng cách nào?"
+  ],
+  "description": "Bạn chỉ gõ cài một thư viện quen, rồi token trên máy có thể ra đi và gói của chính bạn bị đăng bản nhiễm. Video đi theo con sâu trong cây phụ thuộc: script lúc cài, token sẵn có, và vì sao dấu nguồn gốc vẫn hợp lệ. Cách chặn: token ngắn hạn, tắt script lúc cài, ghim phiên bản.",
+  "tags": ["npm", "bảo mật", "chuỗi phụ thuộc", "token", "GitHub Actions", "provenance", "thư viện", "lập trình"],
+  "audience_question": "Mình chỉ gõ cài một thư viện quen. Sao máy lại bị lấy token, rồi tự đi phát tán tiếp?",
+  "thumbnail": {
+    "title": "SÂU",
+    "highlight": "mất khoá",
+    "kicker": "một lệnh cài",
+    "icon": "warning"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "DẤU",
+      "highlight": "vẫn xanh",
+      "kicker": "gói đã nhiễm",
+      "icon": "check"
+    }
+  ],
+  "sources": [
+    {"title": "Generating provenance statements", "url": "https://docs.npmjs.com/generating-provenance-statements/"},
+    {"title": "Trusted publishing for npm packages", "url": "https://docs.npmjs.com/trusted-publishers/"},
+    {"title": "npm-install-scripts (npm CLI v12)", "url": "https://docs.npmjs.com/cli/v12/commands/npm-install-scripts/"},
+    {"title": "Mini Shai-Hulud: Where SLSA's Boundaries Fall", "url": "https://slsa.dev/blog/2026/05/mini-shai-hulud-what-slsa-can-and-cannot-do"},
+    {"title": "TanStack npm packages compromised in the Mini Shai-Hulud attack", "url": "https://snyk.io/blog/tanstack-npm-packages-compromised/"},
+    {"title": "Mini Shai-Hulud npm Attack: More Than 2,200 Components Impacted", "url": "https://www.sonatype.com/blog/mini-shai-hulud-npm-attack-more-than-2200-components-impacted"},
+    {"title": "Self-Propagating Supply Chain Worm Hijacks npm Packages", "url": "https://thehackernews.com/2026/04/self-propagating-supply-chain-worm.html"},
+    {"title": "NPM Security Cheat Sheet", "url": "https://cheatsheetseries.owasp.org/cheatsheets/NPM_Security_Cheat_Sheet.html"}
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn chỉ gõ cài một thư viện quen, không sửa gì khác. [[la]]Một chiếc lá trên cây phụ thuộc chuyển đỏ. [[khoa]]Chìa khoá trên máy biến mất. [[bo]]Rồi sâu tự bò sang những cành bên cạnh.",
+      "visual": "Ẩn dụ cả tập: cây phụ thuộc. Mỗi lá là một gói, lá đỏ là một bản nhiễm, sâu là nét mực tự vẽ (không lấy hình con sâu trong phim), chìa khoá là token. Cảnh mở: cây chiếm khoảng bảy mươi phần trăm khung, lá xanh. Cue la: một lá drop xuống rồi chuyển đỏ, mạch đỏ loang nhẹ trên cành. Cue khoa: móc chìa dưới gốc biến mất, để lại vệt. Cue bo: sâu bò sang cành kế, lá bên cạnh chớm đỏ. Hộp góc dưới, nắp bật, mắt trợn nhìn lá đỏ. Máy quay: toàn cây, đẩy cận lá lúc la, lia xuống móc chìa lúc khoa, lùi ra khi sâu bò.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "chapter": "Cây phụ thuộc",
+      "narration": "Đây không phải chuyện lừa model bằng một dòng chữ giấu trong tài liệu. [[khac]]Cũng không phải chuyện nhốt agent trong hộp cát. [[cay]]Đây là chuỗi thư viện. Giả sử bạn cài một gói để gọi ra ngoài. Gói đó kéo theo gói gửi dữ liệu, rồi gói đọc cấu hình. [[mot]]Bạn chọn một lá. Cây tự thêm những lá bạn không mở ra đọc.",
+      "visual": "Cùng cây, là hình chính. Đầu cảnh hai lối nhỏ (tờ giấy có dòng chữ giấu, và một lồng kính) trượt khỏi khung ở cue khac — không dựng thành ba thẻ chữ. Cue cay: cây phóng lớn, từ một lá mọc thêm hai tầng lá, nhãn ngắn 'gọi ra ngoài', 'gửi dữ liệu', 'đọc cấu hình', hiện stagger. Cue mot: một lá được khoanh, rồi hàng lá mờ phía sau bật sáng. Không có Hộp. Máy quay lia từ hai lối bị gạt sang cây, rồi đẩy vào lá được chọn.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Sai lầm hay gặp là thấy gói nổi tiếng thì cho rằng bản vừa ra cũng sạch. [[ten]]Tên gói vẫn đúng. Người bảo trì vẫn là người cũ. [[ban]]Chỉ một số phiên bản bị nhiễm. [[van]]Gói vẫn làm đúng việc, nên màn hình không báo gì, trong khi máy đã bị moi khoá.",
+      "visual": "Một lá rất to giữa khung. Cue ten: tên gói và huy hiệu người bảo trì đứng yên, không đổi chữ. Cue ban: dải số phiên bản lật, chỉ một ô chuyển đỏ. Cue van: màn hình ứng dụng bên cạnh vẫn hiện dấu tích, đồng thời chiếc chìa dưới lá bị rút đi. Hộp nhìn màn hình mỉm, rồi quay sang thấy móc chìa trống, nắp khựng. Máy quay: cận tên, lia sang số phiên bản, lùi ra để thấy cả màn hình lẫn chỗ mất chìa. Bố cục khác cảnh 02: một lá đơn, không phải cả cây.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "chapter": "Theo chân con sâu",
+      "narration": "Bước một: script chạy lúc cài. [[script]]Trong gói có một đoạn lệnh. npm chạy đoạn đó giúp khi bạn cài, trước lúc xong hoặc ngay sau khi xong. [[quyen]]Nếu bạn chưa tắt, đoạn lệnh chạy trên máy bạn, với quyền của chính bạn. Nó không cần bạn bấm thêm nút nào.",
+      "visual": "Lá đỏ mở như tờ giấy, một dải lệnh (chỉ vài vạch, không phải mã thật) tuột xuống máy tính ở gốc. Cue script: dải lệnh hiện, nhãn 'trước khi xong' và 'ngay sau khi xong'. Cue quyen: dải lệnh chạy vào máy, viền máy sáng màu nhấn, con trỏ chuột đứng yên không bấm. Máy quay đẩy vào dải lệnh rồi hạ xuống máy. Không có Hộp.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Bước hai: gom token. [[token]]Token là chìa khoá số, không phải mật khẩu bạn gõ mỗi ngày. npm dùng để đăng gói. GitHub dùng để sửa mã. Mây dùng để vào máy chủ. [[san]]Sâu không phá két. Nó nhặt chìa đang nằm sẵn trên máy lập trình viên, hoặc trên máy chạy dây chuyền.",
+      "visual": "Hình chính: một móc chìa to trên bàn, két sắt phía sau vẫn khoá. Cue token: ba chìa gắn nhãn lần lượt 'npm', 'GitHub', 'mây'. Cue san: sâu nhấc cả móc, không đập két. Hai bóng máy nhỏ phía sau: máy cá nhân và máy dây chuyền, cùng một kiểu móc. Máy quay từ két khoá sang móc chìa rồi hơi lùi để thấy hai máy. Không có Hộp.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Bạn không đăng thư viện thì chưa chắc đã yên. [[them]]Sâu còn tìm chìa của mây, chìa GitHub, và mật khẩu để trong file cạnh dự án. [[may]]Máy cá nhân thường có nhiều chìa hơn chính chủ nhớ. Máy dây chuyền của cả nhóm còn nhiều hơn nữa.",
+      "visual": "Móc chìa phóng to thêm, không liệt kê đường dẫn file. Cue them: thêm chìa mây, chìa GitHub, và một mảnh giấy ghi 'mật khẩu' nằm cạnh thư mục dự án. Cue may: máy cá nhân thu nhỏ, máy dây chuyền hiện to hơn với nhiều móc hơn. Máy quay lia từ mảnh giấy sang máy dây chuyền. Bố cục khác cảnh 05: so hai máy, két không còn là tâm.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Bước ba: dùng chính chìa đó để đăng lại. [[dang]]Sâu tìm những gói mà nạn nhân được quyền đăng. Nó gắn đoạn lệnh nhiễm, tăng số phiên bản, rồi đẩy lên kho. [[no]]Người sau thấy tên quen, cài bản mới, và sâu nở sang cành khác.",
+      "visual": "Sâu cầm chìa npm tới một nhánh lá mang tên nạn nhân. Cue dang: số phiên bản tăng một nấc, lá mới gắn dải lệnh đỏ, mũi tên đẩy lên một kệ kho. Cue no: cành của người tiếp theo nở lá đỏ cùng tên. Hộp đứng ở cành mới, chỉ vào tên quen rồi thấy viền đỏ, giật mình. Máy quay theo sâu từ móc chìa sang kệ kho rồi sang cành mới.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Cứ thế mà lớn. [[vong]]Một máy nhiễm thành nhiều gói. Nhiều gói thành nhiều máy. [[lap]]Mỗi người chỉ cài một bản mới của tên mình tin. Sâu không cần gửi thư lừa. Nó đi nhờ chính lệnh cài hàng ngày.",
+      "visual": "Cảnh đổi nhịp: body data-look spot, nền màu đặc, chữ động rất to bằng V.words. Cue vong: lần lượt 'Một máy', 'Nhiều gói', 'Nhiều máy'. Cue lap: dòng dưới 'đi nhờ lệnh cài', không có phong bì thư lừa. Cây thu thành một vòng tròn nhỏ dưới chữ, một lá đỏ chạy quanh vòng. Không Hộp. Máy quay gần như đứng, chỉ rung nhẹ khi chữ đổi. transition cut để vào nền đặc.",
+      "author_insight": false,
+      "transition": "cut"
+    },
+    {
+      "id": "09",
+      "narration": "Vòng này không mới. [[goc]]Tháng chín năm hai nghìn hai mươi lăm, theo Sonatype, sâu Shai-Hulud đầu tiên đã không dừng ở một lần lấy trộm. Nó dùng token vừa lấy để đầu độc thêm gói. [[tu]]Tháng tư năm hai nghìn hai mươi sáu, The Hacker News mô tả một sâu khác. Script chạy lúc cài. Token npm bị lấy. Rồi bản nhiễm được đẩy lên kho.",
+      "visual": "Dòng thời gian ngang là hình chính, hai mốc to. Cue goc: mốc tháng chín năm 2025, vòng nhỏ 'lấy chìa rồi cắm sang gói khác'. Cue tu: mốc tháng tư năm 2026, ba ký hiệu script, chìa, mũi tên lên kho — không vẽ mã. Hộp đi bộ dọc dòng thời gian, gật khi thấy hai mốc cùng một vòng. Máy quay trượt từ mốc đầu sang mốc sau. Trở lại nền giấy, khác cảnh 08.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "chapter": "Dấu nguồn gốc",
+      "narration": "Dấu nguồn gốc, tiếng Anh gọi là provenance, cho biết gói được dựng ở kho nào, bằng dây chuyền nào. [[dau]]Tài liệu npm nói thẳng. Dấu đó không chứng minh gói không có mã độc. [[noi]]Nó chỉ nối tới mã nguồn và cách dựng, để bạn tự xét có tin hay không.",
+      "visual": "Hình chính: một gói hàng với con dấu sáp rất to. Cue dau: dấu đóng xuống, hai dòng trên dấu 'dựng ở đâu' và 'dây chuyền nào', rồi một gạch chéo qua chữ 'sạch' đang định hiện. Cue noi: dấu hé thành cửa sổ, bên trong là tờ mã nguồn và tờ hướng dẫn dựng, không có huy hiệu an toàn. Máy quay cận dấu rồi lùi vừa đủ để thấy cửa sổ. Không Hộp.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Ngày mười một tháng năm năm hai nghìn hai mươi sáu, một đợt mang tên Mini Shai-Hulud chạm vào gói TanStack. [[so]]Tám mươi tư bản nhiễm, trên bốn mươi hai gói. [[lan]]Cuối ngày, tổng số gói bị chạm ít nhất một trăm bảy mươi. [[tai]]Theo Snyk, riêng gói react router có hơn mười hai triệu lượt tải mỗi tuần.",
+      "visual": "Cành TanStack chiếm khung, lịch '11 tháng 5 2026' ở góc. Cue so: số 84 và 42 hiện trên cành. Cue lan: các cành xung quanh sáng dần, nhãn 'ít nhất 170 gói' — 170 là tổng, không phải cộng thêm 170. Cue tai: một lá react router phóng to, nhãn 'hơn 12 triệu lượt mỗi tuần, theo Snyk'. Máy quay từ lịch sang số 84, rồi lùi ra các cành, rồi đẩy cận lá to. Không Hộp.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Lần này không phải chìa khoá ăn cắp trên máy cá nhân. [[that]]Mã lạ chạy bên trong dây chuyền GitHub Actions thật của dự án. Nó dùng token ngắn hạn mà chính bước dựng đó được phép xin. [[con-dau]]Con dấu vẫn hợp lệ. Nó ghi đúng kho, đúng dây chuyền, đúng nhánh.",
+      "visual": "Hình chính: nhà máy dây chuyền, không phải cái máy cá nhân ở cảnh trước. Cue that: sâu đã đứng trong phòng máy, một token ngắn hạn được đúc ngay trên bàn. Cue con-dau: con dấu đóng màu đạt, ba dòng đúng kho, đúng dây chuyền, đúng nhánh. Hộp đứng ngoài cửa, thấy dấu thì gật, rồi nhìn qua cửa kính thấy sâu. Máy quay từ ngoài cửa vào phòng đúc token, rồi cận dấu. Không vẽ các bước lấy token.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Nhiều bài gọi con dấu này là mức ba của chuẩn SLSA. [[muc]]Chính nhóm SLSA nói khác. Dấu mà npm tạo sẵn là mức hai. [[lo]]Chữ ký là thật, vì nó được ký từ token của dây chuyền thật. Mức hai không có nghĩa là bản dựng đã được cô lập khỏi thứ nhiễm.",
+      "visual": "Bục hai bậc là hình chính. Cue muc: tấm biển 'mức 3' mà một chồng bài báo gắn vào thì trượt xuống, bậc 2 sáng, nhãn 'npm tạo sẵn'. Cue lo: dấu tích 'chữ ký thật' vẫn còn, nhưng bức tường quanh nhà máy có một lỗ, nhãn 'chưa cô lập'. Không vẽ cách đục lỗ. Máy quay từ biển mức 3 hạ xuống bậc 2 rồi lia sang lỗ tường. Không Hộp. Bố cục bục, khác nhà máy cảnh 12.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Dấu không vô dụng. [[gia]]Mức hai chặn gói giả đội tên, vì người lạ không tạo được dấu từ kho thật. [[trong]]Đợt tháng năm qua mặt theo hướng ngược. Dấu sinh ra từ đúng dây chuyền, sau khi mã lạ đã ở bên trong. [[hoi-dau]]Thấy có dấu chưa đủ. Phải hỏi dấu đó đang chứng minh điều gì.",
+      "visual": "Hai đường song song trên cùng một mặt bàn. Cue gia: gói giả (tên na ná) bị con dấu đẩy bật ra ngoài. Cue trong: đường kia, dấu được đóng từ trong nhà máy đã có sâu. Cue hoi-dau: dấu phóng giữa khung, câu 'chứng minh điều gì?' viết lên mặt dấu. Máy quay lia từ gói giả sang nhà máy rồi đẩy cận câu hỏi. Không Hộp.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Rồi vòng cũ tiếp tục, tách khỏi chuyện con dấu. [[tam]]Ngày bốn tháng tám năm hai nghìn hai mươi sáu, Sonatype công bố một đợt mới. Họ đếm hai nghìn hai trăm hai mươi lăm phiên bản. [[vong2]]Vẫn là script lúc cài, lấy token, rồi đăng tiếp. Cùng cái tên Mini Shai-Hulud, nhưng đừng cộng với số tháng năm. Con số là ảnh chụp lúc đăng bài, không phải con số cuối.",
+      "visual": "Cảnh đổi nhịp: nền đặc, số 2225 rất to bằng chữ động. Cue tam: lịch '4 tháng 8 2026' và số hiện. Cue vong2: dưới số, ba nhịp nhỏ script, chìa, mũi tên đăng. Con dấu tháng năm bị đẩy sang một khung riêng có nhãn 'đợt khác, đừng cộng'. Dòng nhỏ 'ảnh chụp, chưa phải số cuối'. Máy quay đứng trên số, rồi hơi lùi để thấy ba nhịp và khung dấu bị tách. Không Hộp.",
+      "author_insight": false,
+      "transition": "cut"
+    },
+    {
+      "id": "16",
+      "chapter": "Ba cách chặn",
+      "narration": "Cách một: đừng để token đăng sống lâu nằm trên máy. [[ngan]]Hãy đăng từ dây chuyền, bằng cách npm gọi là trusted publishing. Mỗi lần đăng, máy xin một token sống ngắn, gắn đúng dây chuyền đã khai. [[cam]]Rồi tắt hẳn quyền đăng bằng token cũ. Nếu không tắt, chìa cũ vẫn đẩy được gói lên. [[ban-npm]]Cần npm từ bản mười một chấm năm chấm một, và Node từ bản hai mươi hai chấm mười bốn.",
+      "visual": "Hai chìa so nhau, chiếm khung. Cue ngan: chìa ngắn được đúc từng nhịp, nhãn 'trusted publishing' và 'gắn một dây chuyền'. Cue cam: chìa dài bị ổ khoá chặn. Một đường mờ cho thấy nếu không chặn, chìa dài vẫn tới được kệ kho — đường này mờ và bị gạch. Cue ban-npm: nhãn nhỏ 'npm 11.5.1' và 'Node 22.14'. Máy quay từ chìa dài sang chìa ngắn rồi xuống ổ khoá. Trở lại nền giấy. Không Hộp.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Token ngắn hạn chặn sâu đang ngồi trên máy bạn. [[lo]]Nó không chặn mã đã chạy trong đúng bước được phép xin token. Đợt tháng năm là kiểu đó. [[it]]Đừng cấp quyền xin token cho bước nào chạy mã từ đề xuất sửa mã của người lạ.",
+      "visual": "Cận bên trong nhà máy, khác cảnh 16. Cue lo: sâu trong phòng đúc vẫn với tới chìa ngắn vừa đúc. Cue it: một cánh cửa nhãn 'đề xuất của người lạ' bị cắt khỏi ống dẫn vào phòng đúc. Hộp đóng then cửa đó. Máy quay từ bàn tay sâu lia sang cửa bị cắt. Không chỉ cách lấy token.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Một chỗ hay sót: dây chuyền cần đăng nhập để cài gói riêng tư. [[doc]]npm khuyên token ở bước cài chỉ được đọc. [[tach]]Đừng để token có quyền đăng nằm ở bước đó. Quyền đăng chỉ xuất hiện đúng lúc đăng, và chỉ sống trong lần đăng đó.",
+      "visual": "Một dây chuyền hai trạm, nhìn từ trên, là hình chính. Cue doc: trạm 'cài gói riêng tư' chỉ có chìa khắc 'được đọc'. Cue tach: chìa 'được đăng' chỉ hiện ở trạm đăng, rồi tan sau một nhịp. Máy quay trượt từ trạm cài sang trạm đăng. Không Hộp. Bố cục mặt bằng, khác cận nhà máy cảnh 17.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "narration": "Cách hai: tắt script lúc cài. [[chan]]Từ npm 12, script cài của thư viện bị chặn sẵn. Bạn chỉ bật cho gói đã đọc. [[cu]]Bản npm cũ hơn thì thêm cờ bỏ qua script khi cài. Đánh đổi: gói cần biên dịch sẽ chưa chạy, bạn bật lại sau khi đã xem.",
+      "visual": "Cổng trên đường từ lá vào máy, chiếm giữa khung. Cue chan: cổng nhãn 'npm 12' đóng, một hàng gói đứng chờ được duyệt từng cái. Cue cu: bên cạnh, máy cũ có công tắc 'bỏ qua script'. Một gói có bánh răng biên dịch đứng ngoài, chỉ vào khi đã được xem. Hộp lần giở từng gói trong hàng chờ, không bật cả hàng. Máy quay từ cổng đóng sang gói bánh răng.",
+      "author_insight": false
+    },
+    {
+      "id": "20",
+      "narration": "Bật lại thì ghim số phiên bản đã xem. [[ghim]]Bản mới hơn vẫn bị chặn, npm nhắc bạn xem lại. [[ten2]]Bật theo tên, không ghim số, thì bản nhiễm tuần sau vẫn được chạy. [[khien]]Và tắt script lúc cài chỉ đóng cửa lúc cài. Khi bạn chạy ứng dụng, mã trong gói vẫn chạy.",
+      "visual": "Hai kiểu thẻ cho phép, rồi hai cửa. Cue ghim: thẻ 'tên cộng số phiên bản', bản mới hơn đụng phải chuông nhắc. Cue ten2: thẻ chỉ có tên, lá đỏ đi thẳng qua. Cue khien: cửa 'lúc cài' đóng, cửa 'chạy ứng dụng' vẫn mở, dải lệnh đi qua cửa sau. Máy quay từ hai thẻ sang hai cửa. Không Hộp. Khác cổng toàn cảnh ở cảnh 19.",
+      "author_insight": false
+    },
+    {
+      "id": "21",
+      "narration": "Cách ba: ghim phiên bản trong file khoá. [[khoa]]File khoá giữ đúng bản đã cài. Đừng để máy tự nhảy lên bản mới nhất mỗi lần cài. [[cao]]Sonatype nhắc: số phiên bản cao hơn không có nghĩa là sạch hơn. File khoá chỉ an toàn nếu bản được ghi trong đó là bản sạch.",
+      "visual": "Một cái kẹp lớn ghim lá vào một số phiên bản, là hình chính. Cue khoa: lá bị kẹp không nhảy lên bản 'mới nhất' đang bay phía trên. Cue cao: bản số cao hơn mang dấu hỏi đỏ, không được tự rơi xuống kẹp. Nếu lá đang kẹp đã đỏ, cái kẹp giữ luôn màu đỏ — hiện một nhánh nhỏ ở góc để nói kẹp không tự làm sạch. Máy quay cận kẹp, ngẩng lên bản đang bay, rồi lia sang nhánh lá đỏ bị kẹp. Không Hộp.",
+      "author_insight": false
+    },
+    {
+      "id": "22",
+      "narration": "Nếu đã cài nhầm, xoá thư mục chưa đủ. [[tru]]Gỡ mã độc và chỗ nó trú trước. [[doi]]Rồi mới đổi token. Nếu đổi trước, sâu còn sống sẽ lấy luôn chìa mới. [[lai]]Sau đó dựng lại từ bản đã kiểm, trên máy sạch, không lấy tiếp bản vừa bị nhiễm.",
+      "visual": "Ba bước xếp dọc, số to. Cue tru: bước 1, chổi gỡ sâu và một chỗ trú (ô tô nhỏ trên máy, không ghi tên file). Cue doi: bước 2, đổi chìa. Một đường tắt 'đổi chìa khi sâu còn' bị gạch, chìa mới cũng biến mất. Cue lai: bước 3, máy sạch và một bản đã kiểm, bản nhiễm bị để ngoài. Máy quay đi đúng 1, 2, 3. Không biến thành hướng dẫn gỡ mã. Không Hộp.",
+      "author_insight": false
+    },
+    {
+      "id": "23",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Trước khi yên tâm, hỏi hai câu. [[dem]]Dự án này có bao nhiêu gói phụ thuộc, bạn đã đếm chưa? Lệnh npm ls in cả cái cây, kể cả lá bạn chưa nghe tên. [[ci]]Dây chuyền đang giữ token đăng dài hạn, hay chỉ xin token ngắn đúng lúc đăng, và token cũ đã bị tắt chưa?",
+      "visual": "Hộp đứng trước cây, là người đang tự hỏi, không phải kể chuyện đã từng bị. Cue dem: danh sách npm ls tuôn ra dài, số lượng là dấu hỏi to — không bịa một con số. Cue ci: hai chìa, dài hạn và ngắn hạn, kèm một công tắc 'token cũ đã tắt chưa' đang ở thế chưa biết. Máy quay từ tán cây xuống danh sách rồi sang hai chìa. Hộp chỉ lần lượt hai câu.",
+      "author_insight": true
+    },
+    {
+      "id": "24",
+      "narration": "Khoá chặt khi máy có token đăng, hoặc khi máy dây chuyền dựng gói cho người khác dùng. [[nhe]]Đỡ gấp hơn với bài tập không token, không khoá mây. [[cho]]Dù vậy, đừng cài bản mới ngay trong ngày nó ra. Chờ một nhịp, đọc phần thay đổi, rồi hãy lên. Cài ngay trong ngày là lúc bản nhiễm dễ đi theo lệnh cài nhất.",
+      "visual": "Hai máy cạnh nhau. Máy có chìa đăng và máy dây chuyền thì hàng rào cao. Cue nhe: máy bài tập hàng rào thấp, không có móc chìa. Cue cho: lịch ngày một bản mới ra, một khoảng chờ, một trang 'phần thay đổi' được đọc trước khi lá mới được gắn vào cây. Nếu gắn ngay, lá đỏ đi theo lệnh cài — hiện như một đường tắt bị khoanh cảnh báo, không phải số liệu đo được. Máy quay từ hàng rào cao sang lịch. Không Hộp, để khác cảnh 23.",
+      "author_insight": true
+    },
+    {
+      "id": "25",
+      "chapter": "Tóm lại",
+      "narration": "Nhớ ba nhịp. [[mot]]Script lúc cài có thể chạy trên máy bạn. [[hai]]Sâu lấy token sẵn có, rồi đăng lại gói của nạn nhân. [[ba]]Dấu nguồn gốc nói gói dựng từ đâu, không nói mã sạch. [[hoi]]Dự án của bạn có bao nhiêu gói, và token đăng sống bao lâu?",
+      "visual": "Toàn cảnh cây, ba nhịp nhỏ hiện lại trên cành: dải lệnh, móc chìa, con dấu có dấu hỏi. Cue mot, hai, ba lần lượt làm sáng từng nhịp. Cue hoi: hai câu hỏi thành chữ to phía dưới, Hộp quay ra phía người xem, tay chỉ cây rồi chỉ chỗ để lại số. Máy quay lùi từ một lá ra toàn cây, dừng khi thấy cả ba nhịp và Hộp. Chương mới, để chuyển cảnh wipe mặc định.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Một lệnh cài, token trên máy biến mất",
+      "hook": "Một lệnh cài, *mất chìa*",
+      "hook_kicker": "sâu trong cây thư viện",
+      "hook_narration": "Bạn gõ cài một thư viện quen. Token trên máy biến mất, rồi sâu tự đăng tiếp.",
+      "scenes": ["05", "07"],
+      "description": "Script lúc cài nhặt token sẵn có trên máy, rồi dùng chính token đó đăng bản nhiễm của gói mà nạn nhân được quyền đăng."
+    },
+    {
+      "id": "b",
+      "title": "Dấu nguồn gốc xanh chưa chắc mã sạch",
+      "hook": "Dấu *nguồn gốc* vẫn xanh",
+      "hook_kicker": "xanh không có nghĩa là sạch",
+      "hook_narration": "Gói npm có dấu nguồn gốc hẳn hoi. Vì sao dấu đó vẫn không chứng minh mã sạch?",
+      "scenes": ["12", "14"],
+      "description": "Đợt tháng năm 2026, bản nhiễm vẫn mang dấu hợp lệ vì được đăng từ dây chuyền thật. Dấu cho biết gói dựng từ đâu, không chứng minh mã sạch."
+    }
+  ]
+}

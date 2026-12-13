@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .kicker.top { color: var(--acc3); }
+  #attn { display: flex; align-items: flex-end; gap: 1.4vmin; height: 34vmin; padding: 0 2vmin; }
+  .ab { width: 5vmin; border-radius: 1vmin 1vmin 0 0; background: var(--surface2); border: .25vmin solid var(--line); border-bottom: none; }
+  .ab.hot { background: color-mix(in srgb, var(--acc) 72%, var(--surface)); border-color: var(--acc); }
+  .ab.cold { background: color-mix(in srgb, var(--mute) 30%, var(--surface)); opacity: .5; }
+  #axis { display: flex; justify-content: space-between; width: 92vmin; font-size: 2.9vmin; font-weight: 700; color: var(--dim); }
+  .zones { display: flex; gap: 4vmin; }
+  .zone { display: flex; align-items: center; gap: 1.4vmin; font-size: 3.2vmin; font-weight: 800; padding: 1.4vmin 2.4vmin; border-radius: 1.4vmin; background: var(--surface2); }
+  .zone.d { color: var(--acc); }
+  .zone.m { color: var(--warn); }
+  .zone .icon { font-size: 3.6vmin; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker top">Model phân bổ "sự chú ý" thế nào?</div>
+    <div id="attn"></div>
+    <div id="axis"><span>đầu ngữ cảnh</span><span>giữa</span><span>cuối ngữ cảnh</span></div>
+    <div class="zones">
+      <div class="zone d" id="zDau"><i data-icon="bolt"></i>Ấn tượng đầu</div>
+      <div class="zone m" id="zGiua"><i data-icon="warning"></i>Khúc giữa bị pha loãng</div>
+      <div class="zone d" id="zCuoi"><i data-icon="clock"></i>Vừa đọc — còn nóng</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const N = 15, MIDa = 4, MIDb = 10;
+const W = [96, 88, 76, 60, 44, 32, 26, 24, 26, 32, 44, 60, 76, 88, 96]; // chú ý: cao hai đầu
+const attn = V.$('#attn');
+attn.innerHTML = W.map((h, i) => `<div class="ab" id="ab${i}" data-h="${h}"></div>`).join('');
+const bars = V.$$('.ab');
+
+V.scene((t) => {
+  const dau2 = V.cue('dau2', 4.25), cuoi2 = V.cue('cuoi2', 6.56), giua2 = V.cue('giua2', 9.40);
+  V.show('.kicker.top', 0.2, { from: 'fade' });
+  V.show('#axis', 0.5, { from: 'fade' });
+  // các cột mọc lên lần lượt từ giữa ra
+  bars.forEach((el, i) => {
+    const at = 0.6 + Math.abs(i - 7) * 0.06;
+    const p = V.ease.out(V.p(at, at + 0.6));
+    el.style.height = (parseFloat(el.dataset.h) * p) + '%';
+  });
+  // [[dau2]] vùng đầu sáng
+  bars.forEach((el, i) => { if (i <= MIDa) el.classList.toggle('hot', t >= dau2); });
+  V.show('#zDau', dau2, { from: 'up' });
+  // [[cuoi2]] vùng cuối sáng
+  bars.forEach((el, i) => { if (i >= MIDb) el.classList.toggle('hot', t >= cuoi2); });
+  V.show('#zCuoi', cuoi2, { from: 'up' });
+  // [[giua2]] khúc giữa bị ép, nhạt dần
+  bars.forEach((el, i) => { if (i > MIDa && i < MIDb) el.classList.toggle('cold', t >= giua2); });
+  V.show('#zGiua', giua2, { from: 'up' });
+});
+</script>
+</body>
+</html>

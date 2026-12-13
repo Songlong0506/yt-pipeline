@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .win { position: absolute; width: 64vmin; min-height: 50vmin; display: flex; flex-direction: column;
+         background: var(--surface); border: .4vmin solid var(--stroke); border-radius: 2vmin; box-shadow: var(--shadow, none); overflow: hidden; }
+  .wh { display: flex; align-items: center; gap: 1.2vmin; padding: 1.2vmin 2.2vmin; border-bottom: .3vmin solid var(--stroke);
+        background: var(--surface2); font-family: var(--head); font-size: 4vmin; }
+  .wh .dot { width: 1.6vmin; height: 1.6vmin; border-radius: 50%; border: .25vmin solid var(--stroke); background: var(--surface); }
+  .wb { flex: 1; display: flex; flex-direction: column; gap: 2.2vmin; padding: 2.6vmin 2.6vmin 3vmin; }
+  .wb .bub { font-size: 4.3vmin; max-width: 54vmin; }
+  .wb .me { align-self: flex-end; }
+  .wb .ai { align-self: flex-start; }
+  .wb .ai b { color: var(--acc); }
+  #a2 b { color: var(--acc2); }
+  .who { font-size: 3.2vmin; font-weight: 700; color: var(--dim); margin-bottom: -1.6vmin; }
+  .who.r { align-self: flex-end; }
+  #neq { font-size: 13vmin; font-weight: 800; color: var(--warn); font-family: var(--head); }
+  #qm { font-size: 22vmin; color: var(--acc); font-family: var(--head); line-height: 1; }
+  #hop { width: 20vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="win" id="w1">
+    <div class="wh"><span class="dot"></span>Lần 1</div>
+    <div class="wb">
+      <div class="who r">Bạn</div>
+      <div class="bub me" id="q1"></div>
+      <div class="who">AI</div>
+      <div class="bub ai" id="a1">Hôm nay trời rất <b>đẹp</b>, nắng nhẹ dễ chịu.</div>
+    </div>
+  </div>
+  <div class="win" id="w2">
+    <div class="wh"><span class="dot"></span>Lần 2</div>
+    <div class="wb">
+      <div class="who r">Bạn</div>
+      <div class="bub me" id="q2">Tả thời tiết hôm nay một câu.</div>
+      <div class="who">AI</div>
+      <div class="bub ai" id="a2">Hôm nay trời rất <b>nóng</b>, oi như đổ lửa.</div>
+    </div>
+  </div>
+  <div class="note a1" id="same"><i data-icon="docs"></i>cùng một prompt</div>
+  <div id="neq">≠</div>
+  <div id="qm">?</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+T.art();
+T.place('#w1', 38, 45);
+T.place('#w2', 122, 45);
+T.place('#same', 80, 9);
+T.place('#neq', 80, 47);
+T.place('#qm', 80, 37);
+T.place('#hop', 80, 66);
+
+const Q = 'Tả thời tiết hôm nay một câu.';
+V.scene((t) => {
+  const again = V.cue('again', 1.75), two = V.cue('two', 3.87), q = V.cue('q', 7.71);
+
+  V.show('#w1', 0.1, { from: 'pop' });
+  V.type('#q1', Q, 0.45, 26);
+  V.show('#q1', 0.4, { from: 'fade', dur: 0.2 });
+
+  // [[again]] hỏi lại y hệt ở cửa sổ thứ hai
+  V.show('#w2', again - 0.15, { from: 'left', dist: 8 });
+  V.show('#q2', again + 0.2, { from: 'pop' });
+  V.show('#same', again + 0.45, { from: 'drop' });
+
+  // [[two]] hai câu trả lời khác nhau
+  V.show('#a1', two, { from: 'up' });
+  V.show('#a2', two + 0.45, { from: 'up', sfx: 'pop' });
+  V.show('#neq', two + 1.1, q - 0.2, { from: 'zoom' });
+
+  // [[q]] dấu hỏi to, Hộp khó hiểu
+  V.show('#qm', q, { from: 'zoom' });
+
+  V.show('#hop', 0.3, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [two + 0.5, 'surprised'], [q, 'confused']],
+    arm: [[0, 'down'], [0.5, 'pointLeft'], [again, 'point'], [two + 0.5, 'down'], [q, 'shrug']],
+    look: [[0, 'left'], [again, 'right'], [two, 'left'], [two + 0.5, 'right'], [q, 'up']],
+  });
+
+  V.camera([
+    { at: 0, on: '#w1', zoom: 1.14 },
+    { at: again, on: '#w2', zoom: 1.14, dur: 0.8 },
+    { at: two - 0.1, zoom: 1, dur: 0.8 },
+    { at: q, on: [0, 2], zoom: 1.05, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+{
+  "slug": "2026-11-structured-output-che-tu",
+  "status": "approved",
+  "title": "Vì sao AI luôn trả về đúng JSON? Cơ chế 'che từ' khi sinh chữ",
+  "title_alternatives": [
+    "Structured output là gì? Vì sao AI hết trả JSON hỏng",
+    "JSON đúng khuôn mà vẫn sai: bên trong structured output"
+  ],
+  "description": "Dặn AI 'chỉ trả JSON' thì lúc được lúc hỏng, còn bật structured output thì lỗi cú pháp gần như biến mất. Video này mở ra cơ chế bên trong: ngay trước khi chọn từ, một bộ lọc che mọi token phá cú pháp, nên chúng không có cơ hội được chọn. Và điều quan trọng hơn: đúng khuôn không có nghĩa là đúng nội dung — JSON hoàn hảo vẫn có thể ghi sai ngày sinh.",
+  "tags": [
+    "structured output",
+    "JSON",
+    "JSON schema",
+    "constrained decoding",
+    "token",
+    "LLM",
+    "llguidance",
+    "XGrammar",
+    "làm app AI",
+    "AI bịa",
+    "lập trình AI"
+  ],
+  "audience_question": "Dặn AI 'chỉ trả JSON' thì lúc được lúc hỏng — chế độ structured output làm gì mà không bao giờ sai cú pháp?",
+  "thumbnail": {
+    "title": "Che từ",
+    "highlight": "đúng khuôn, sai ngày sinh",
+    "kicker": "Structured output",
+    "icon": "target"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "JSON?",
+      "highlight": "token sai bị che trước khi bốc",
+      "kicker": "Bên trong AI",
+      "icon": "layers"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Dong và cộng sự — XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models",
+      "url": "https://arxiv.org/html/2411.15100v3"
+    },
+    {
+      "title": "Li và cộng sự — XGrammar 2: Dynamic and Efficient Structured Generation Engine for Agentic LLMs",
+      "url": "https://arxiv.org/html/2601.04426v1"
+    },
+    {
+      "title": "guidance-ai — llguidance (README, chi tiết kỹ thuật và nhật ký thay đổi)",
+      "url": "https://github.com/guidance-ai/llguidance"
+    },
+    {
+      "title": "Willard & Louf — Efficient Guided Generation for Large Language Models",
+      "url": "https://arxiv.org/abs/2307.09702"
+    },
+    {
+      "title": "OpenAI — Introducing Structured Outputs in the API",
+      "url": "https://openai.com/index/introducing-structured-outputs-in-the-api/"
+    },
+    {
+      "title": "OpenAI — Structured model outputs (tài liệu API)",
+      "url": "https://developers.openai.com/api/docs/guides/structured-outputs"
+    },
+    {
+      "title": "Anthropic — Structured outputs (tài liệu Claude)",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    },
+    {
+      "title": "Aidan Cooper — A Guide to Structured Generation Using Constrained Decoding",
+      "url": "https://www.aidancooper.co.uk/constrained-decoding/"
+    },
+    {
+      "title": "Tam và cộng sự — Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models",
+      "url": "https://arxiv.org/html/2408.02442v3"
+    },
+    {
+      "title": ".txt (Will Kurt) — Say What You Mean: A Response to 'Let Me Speak Freely'",
+      "url": "https://blog.dottxt.ai/say-what-you-mean.html"
+    },
+    {
+      "title": "Tian Pan — Structured Outputs: Constrained Decoding Eliminating Parsing Failures in Production LLM",
+      "url": "https://tianpan.co/blog/2026-04-12-structured-outputs-constrained-decoding-eliminating-parsing-failures-production-llm"
+    }
+  ],
+  "theme": "paper",
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn dặn AI: [[ask]]chỉ trả về JSON, không thêm gì khác. Nhiều lần liền nó nghe lời. [[crash]]Rồi một hôm nó mở đầu bằng câu 'Dạ đây là kết quả', và chương trình của bạn sập. [[flip]]Bạn bật một công tắc tên là structured output, thế là lỗi cú pháp biến mất. [[q]]Công tắc đó đã làm gì?",
+      "visual": "Linh vật Hộp đứng cạnh một màn hình lớn, tay cầm tờ giấy dặn. [[ask]] dòng lời dặn 'CHỈ trả JSON' được gõ ra. [[crash]] khối chữ 'Dạ đây là kết quả: {…' rơi xuống (from: drop), một cái máy nhỏ ghi 'chương trình' bốc khói, V.shake, Hộp giật mình. [[flip]] một công tắc to ghi 'structured output' gạt sang BẬT, khói tan. [[q]] dấu hỏi lớn hiện trên công tắc, máy quay đẩy cận vào công tắc.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "chapter": "Vì sao dặn thôi chưa đủ",
+      "narration": "Nhắc nhanh: [[json]]JSON là một dạng chữ có khuôn để chương trình đọc được. Có ngoặc nhọn, có tên trường, có giá trị. [[strict]]Máy đọc JSON rất khó tính. [[one]]Thừa một dấu phẩy, thiếu một dấu nháy là nó từ chối cả đoạn. Và chỉ một câu chào thừa ở đầu cũng đủ làm hỏng.",
+      "visual": "Một mẩu JSON thật to chiếm giữa khung: { \"ho_ten\": \"Minh\", \"ngay_sinh\": \"…\" }. [[json]] các phần được gắn nhãn dán: 'ngoặc nhọn', 'tên trường', 'giá trị'. [[strict]] một người gác cổng là con robot đeo kính ghi 'trình đọc JSON' đứng cạnh, soi từng dấu. [[one]] một dấu phẩy thừa đỏ rực bật lên, cả khối JSON bị đóng dấu 'TỪ CHỐI' (data-lint-ignore).",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Vậy sao dặn rồi mà vẫn hỏng? [[words]]Vì lời dặn chỉ là thêm vài chữ vào đầu vào. Nó làm cho câu trả lời JSON dễ xảy ra hơn, [[nope]]chứ không cấm được điều gì. [[slim]]Câu 'Dạ đây là' vẫn còn một chút cơ hội. Gọi đủ nhiều lần thì rất có thể có lần nó xuất hiện.",
+      "visual": "Một cái cân lớn. [[words]] tờ giấy 'chỉ trả JSON' đặt vào đĩa bên trái, đĩa 'JSON' nặng dần xuống. [[nope]] nhãn 'nghiêng cân, không phải khoá cửa'. [[slim]] đĩa bên phải vẫn còn một viên bi nhỏ ghi 'Dạ đây là…' — máy quay đẩy cận vào viên bi; một bộ đếm số lần gọi chạy lên, tới lúc viên bi lăn ra (không ghi con số cụ thể nào).",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Cách chữa quen thuộc là [[retry]]bắt lỗi rồi gọi lại, lập trình viên hay gọi là try except. Mỗi lần gọi lại là thêm tiền, thêm thời gian chờ. [[old]]Năm 2024, OpenAI công bố: trên bộ kiểm tra JSON phức tạp của họ, GPT-4 đời cũ đạt dưới 40 phần trăm. [[full]]Model mới bật structured output đạt 100 phần trăm. Đây là số hãng tự đo, trên hai model khác đời.",
+      "visual": "[[retry]] một vòng lặp mũi tên: 'gọi AI → lỗi → gọi lại', mỗi vòng rơi ra một đồng xu và một đồng hồ cát, Hộp mệt mỏi. [[old]] cột biểu đồ thấp ghi 'GPT-4 đời cũ: dưới 40%'. [[full]] cột cao vút ghi 'model mới + structured output: 100%'. Chip nhỏ ở góc: 'số hãng tự đo · hai model khác đời'.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "chapter": "Tấm khuôn trên băng chuyền",
+      "narration": "Muốn hiểu công tắc đó, phải nhìn cách AI viết chữ. Nó không viết cả câu một lúc, [[belt]]mà viết từng token, tức từng mẩu chữ nhỏ. [[score]]Ở mỗi bước, model chấm điểm cho mọi token nó biết. [[pick]]Rồi bốc ra một token theo điểm đó, và đặt lên băng chuyền. Cứ thế lặp lại cho tới hết câu.",
+      "visual": "Ẩn dụ chủ đạo xuất hiện lần đầu, vẽ trong shared.js: một BĂNG CHUYỀN dài ngang khung, chiếm hơn nửa hình. [[belt]] các viên gạch chữ (token) nối đuôi nhau chạy trên băng. [[score]] phía trên băng, một dàn ứng viên token bung ra, mỗi cái có thanh điểm. [[pick]] một cánh tay máy nhấc một viên gạch đặt xuống băng; lặp lại hai lần. Máy quay lia theo băng chuyền.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Structured output chen thêm một bước, [[between]]ngay sau khi chấm điểm và ngay trước khi bốc. [[mold]]Có một tấm khuôn đứng chắn giữa băng chuyền. Nó xét từng token: viết token này vào thì còn đi tiếp thành JSON đúng không? [[lid]]Không được thì một cái nắp sập xuống, điểm của token đó về mức không thể chọn.",
+      "visual": "Băng chuyền như cảnh trước. [[between]] sơ đồ ba ô 'chấm điểm → ? → bốc', dấu hỏi nằm giữa. [[mold]] TẤM KHUÔN to bản hạ xuống đúng chỗ dấu hỏi, trên mặt khuôn có khe hình JSON. [[lid]] trên dàn ứng viên, từng NẮP SẬP đập xuống che các token không hợp lệ (from: drop, âm thud), thanh điểm của chúng tụt về 0. Khung dọc: băng chuyền chạy dọc từ trên xuống, tấm khuôn ở giữa.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Xem một ví dụ. [[start]]Câu trả lời mới bắt đầu, model đang chấm cao chữ 'Dạ'. Nhưng JSON bắt buộc mở bằng ngoặc nhọn. [[shut]]Thế là 'Dạ', 'Đây', 'Chắc' đều bị sập nắp. [[only]]Chỉ còn những token mở đúng JSON lọt qua, như ngoặc nhọn. Model không hề ngoan hơn. [[gone]]Đơn giản là từ sai không còn cơ hội để được chọn.",
+      "visual": "Cận cảnh dàn ứng viên, thanh điểm rõ. [[start]] 'Dạ' có thanh điểm dài nhất, Hộp (đóng vai model) chỉ tay về phía nó. [[shut]] ba nắp sập lần lượt đè lên 'Dạ', 'Đây', 'Chắc'. [[only]] ngoặc nhọn phát sáng, rơi qua khe khuôn xuống băng chuyền. [[gone]] Hộp ngơ ngác nhìn các nắp, nhãn 'không ngoan hơn — chỉ là hết cửa'. Khung dọc: ứng viên xếp một cột.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Khuôn không siết đều mọi chỗ. [[fixed]]Tới tên trường đã được định sẵn, gần như chỉ còn đúng một đường đi. Có hệ thống điền luôn, khỏi phải bốc. [[free]]Nhưng vào trong giá trị, giữa hai dấu nháy, thì hầu như chữ nào cũng được. [[open]]Nắp mở ra hết. Model tự do viết. Nhớ chi tiết này, lát nữa nó quan trọng.",
+      "visual": "Băng chuyền đi qua dải JSON đang hình thành. [[fixed]] đoạn \"ngay_sinh\" trên khuôn có thành cao, chỉ một đường rãnh, các chữ tự trượt vào nhãn 'chỉ một đường'. [[free]] khuôn phình rộng ở đoạn giữa hai dấu nháy, nhãn 'gần như chữ nào cũng được'. [[open]] tất cả nắp bật mở cùng lúc (from: swing), gạch chữ đủ loại ùa vào; V.mark quét bút dạ lên đoạn giữa hai dấu nháy, ghim sẵn cho cảnh 14.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Bạn nào xem tập về temperature sẽ hỏi: [[knob]]cái này khác gì cái núm đó? Temperature đổi độ to nhỏ của các ô trên bánh xe quay số. [[cover]]Còn che từ là bịt hẳn một số ô trước khi quay. [[any]]Vặn temperature cao cỡ nào, ô đã bịt vẫn không thể trúng. Một bên là bốc thế nào. Một bên là được bốc cái gì.",
+      "visual": "Cảnh đổi nhịp, body data-look='spot' nền màu đặc. Một bánh xe quay số thật to giữa khung. [[knob]] núm 'temperature' vặn qua lại, các ô co giãn. [[cover]] vài ô bị dán băng đen che kín (from: drop). [[any]] núm vặn kịch trần, bánh xe quay tít, kim lướt qua nhưng không bao giờ dừng ở ô đã bịt. Chữ động V.words: 'bốc thế nào' ↔ 'được bốc cái gì'.",
+      "author_insight": false,
+      "transition": "wipe"
+    },
+    {
+      "id": "10",
+      "chapter": "Khuôn từ đâu ra",
+      "narration": "Tấm khuôn từ đâu ra? [[schema]]Bạn đưa một bản mô tả gọi là JSON schema: có những trường nào, mỗi trường kiểu gì. [[compile]]Hệ thống biên dịch nó thành một bộ luật ngữ pháp, rồi dùng bộ luật đó để che từ. [[first]]Vì thế lần đầu dùng một schema mới sẽ chờ lâu hơn một chút. Những lần sau thì dùng lại khuôn đã làm.",
+      "visual": "Một xưởng đúc khuôn nhỏ. [[schema]] tờ bản vẽ 'schema' ghi 'ho_ten: chuỗi · ngay_sinh: chuỗi' đưa vào máy. [[compile]] máy chạy, nhả ra tấm khuôn của băng chuyền, trên đó khắc các dòng luật. [[first]] đồng hồ cát chạy lâu ở lần đầu, nhãn 'lần đầu: đúc khuôn'; lần sau tấm khuôn lấy ngay từ giá treo, nhãn 'lần sau: dùng lại'. Hộp đội mũ thợ.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Cái khó của JSON là [[nest]]ngoặc có thể lồng trong ngoặc, sâu bao nhiêu cũng được. [[count]]Mở bao nhiêu phải đóng bấy nhiêu, đúng thứ tự. [[regex]]Biểu thức chính quy, tức kiểu mẫu tìm chuỗi quen thuộc, không đếm được độ sâu tuỳ ý này. [[stack]]Nên bộ máy phải có thêm một chồng nhớ, như chồng đĩa: mở ngoặc thì đặt đĩa, đóng ngoặc thì nhấc ra.",
+      "visual": "[[nest]] các cặp ngoặc lồng nhau như búp bê gỗ, mở rộng dần chiếm cả khung. [[count]] mũi tên nối từng ngoặc mở với ngoặc đóng tương ứng. [[regex]] một cái kính lúp nhãn 'regex' soi vào rồi hoa mắt, dấu X. [[stack]] một chồng đĩa to bên phải: mỗi ngoặc mở đặt thêm đĩa, mỗi ngoặc đóng nhấc đĩa đi, chạy đồng bộ với chuỗi ngoặc bên trái.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Còn một cái khó nữa. [[multi]]Token không phải từng chữ cái. Một token có thể gồm ngoặc nhọn dính với dấu nháy. [[check]]Nên ở mỗi bước, khuôn phải xét cả một kho cỡ 128 nghìn token, xem cái nào còn đi tiếp được. [[fast]]Thư viện llguidance công bố trung bình chỉ mất khoảng 50 micro giây cho việc đó, tức 50 phần triệu của một giây. [[used]]Theo nhật ký của thư viện, OpenAI đã dùng nó từ năm 2025.",
+      "visual": "[[multi]] một viên gạch to in 2 ký tự dính liền: ngoặc nhọn + dấu nháy, cắt đôi cũng không rời. [[check]] kho token hiện như một bức tường hàng nghìn ô nhỏ (dùng V.rand để rải), một vệt sáng quét qua toàn tường, ô nào không hợp lệ tối đi. [[fast]] đồng hồ bấm giờ hiện 'trung bình ≈ 50 μs' cùng nhãn 'thư viện tự công bố'. [[used]] thẻ nhỏ 'OpenAI dùng từ 2025' gắn cạnh đồng hồ.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "chapter": "Đúng khuôn, chưa chắc đúng",
+      "narration": "Giờ tới điểm quan trọng nhất. [[doc]]Giả sử hồ sơ chỉ ghi: anh Minh, sinh năm 1990. [[task]]Bạn yêu cầu trích ra họ tên và ngày sinh. [[out]]Băng chuyền chạy, JSON ra rất đẹp, đóng mở đủ ngoặc: [[date]]ngày sinh là mùng một tháng một năm 1990. [[stamp]]Đúng khuôn. Nhưng ngày đó không hề có trong hồ sơ.",
+      "visual": "[[doc]] tờ hồ sơ lớn ở trái khung, gắn chip 'ví dụ giả định', ghi 'Minh · sinh năm 1990'. [[task]] tờ yêu cầu 'lấy họ tên, ngày sinh' đi vào băng chuyền. [[out]] băng chuyền chạy qua tấm khuôn, ra một JSON lớn đẹp đẽ ở phải khung. [[date]] trường \"ngay_sinh\": \"1990-01-01\" được V.mark quét bút dạ. [[stamp]] dấu xanh 'ĐÚNG KHUÔN' đóng lên JSON (data-lint-ignore), rồi kính lúp soi lại hồ sơ: dấu đỏ 'KHÔNG CÓ NGÀY NÀY'. Hộp há hốc. Khung dọc: hồ sơ trên, JSON dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Vì sao khuôn không chặn? [[shape]]Vì khuôn chỉ nhìn hình dạng: chỗ này phải là chuỗi, có đủ ngoặc chưa. [[blind]]Nó không đọc hồ sơ của bạn, không biết sự thật là gì. Và đoạn giữa hai dấu nháy chính là chỗ nắp mở hết. [[quote]]Chính tài liệu của OpenAI cũng ghi: kết quả dùng structured output vẫn có thể chứa sai sót.",
+      "visual": "Tấm khuôn cận cảnh, chiếm cả khung. [[shape]] khuôn được vẽ như bộ rập: chỉ có đường viền hình dạng, nhãn 'chỉ biết hình dạng'. [[blind]] khuôn đeo băng bịt mắt, tờ hồ sơ đặt ngay cạnh mà nó không nhìn; lia máy về đoạn giữa hai dấu nháy đã đánh dấu ở cảnh 08, các nắp đều mở. [[quote]] thẻ trích dẫn 'can still contain mistakes' kèm dòng dịch 'vẫn có thể sai sót', ghi 'tài liệu OpenAI'. Khung dọc: khuôn trên, trích dẫn dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Khuôn còn có thể vô tình đẩy model vào thế bí. [[req]]Trường ngày sinh là bắt buộc, mà câu trả lời thật là 'không có thông tin'. [[noway]]Model không có đường nào để nói điều đó, nên nó phải điền một thứ trông giống ngày. [[warn]]Tài liệu OpenAI cũng cảnh báo: đầu vào không liên quan tới schema có thể sinh ra ảo giác, tức thông tin do model bịa.",
+      "visual": "Hộp đứng trong một con hẻm mà hai bên là thành khuôn cao. [[req]] biển đề 'ngay_sinh: BẮT BUỘC' chắn phía trước. [[noway]] Hộp giơ tấm bảng 'không có thông tin' nhưng nắp sập xuống che tấm bảng; lối duy nhất còn lại là khe hình chuỗi ngày, Hộp đành ném vào đó một viên gạch '1990-01-01'. [[warn]] thẻ cảnh báo icon warning: 'lệch schema → có thể bịa' ghi nguồn 'OpenAI'.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Khuôn quá gắt còn có thể làm méo luôn câu trả lời. [[exp]]Một bài viết kỹ thuật năm 2024 ghi lại thí nghiệm với một model nhỏ: hỏi Paris ở nước nào, chỉ cho chọn ba tên nước viết thường. [[wrong]]Model trả lời 'spain'. Cùng câu đó mà cho viết hoa đầu từ thì ra 'France'. [[why]]Bị ép đi một lối viết không tự nhiên, nó trượt sang đáp án khác.",
+      "visual": "[[exp]] thẻ câu hỏi 'Paris ở nước nào?' và ba ô chọn 'france · spain · italy' viết thường, chip 'một model nhỏ · thí nghiệm 2024'. [[wrong]] ô 'spain' sáng lên với dấu X đỏ; bên cạnh, phiên bản 'France · Spain · Italy' sáng ở 'France' với dấu check. [[why]] một đường đi cong gượng bị khuôn bẻ lệch sang hướng khác, nhãn 'ép lối viết lạ → trượt đáp án'.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Và 'không bao giờ sai cú pháp' cũng có ngoại lệ. [[refuse]]Một: model từ chối trả lời, vì lời từ chối được ưu tiên hơn khuôn. [[cut]]Hai: câu trả lời chạm trần số token cho phép, bị cắt ngang khi ngoặc còn chưa đóng. [[signal]]Cả hai đều có tín hiệu riêng trong kết quả trả về. Code của bạn phải xem tín hiệu đó trước khi đọc JSON.",
+      "visual": "Băng chuyền, chia hai nhánh. [[refuse]] Hộp giơ tấm biển 'xin lỗi, không thể…' đi vòng qua tấm khuôn. [[cut]] một cây kéo lớn chặt ngang đoạn JSON đang chạy, ngoặc đóng rơi mất, nhãn 'hết số token'. [[signal]] hai đèn báo nhấp nháy ghi 'từ chối' và 'bị cắt', một trạm kiểm tra chặn trước cửa 'đọc JSON'.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "chapter": "Kinh nghiệm thực tế",
+      "narration": "Sai lầm hay gặp nhất: [[delete]]bật structured output xong thì xoá luôn phần kiểm tra. Cú pháp thì yên tâm, nhưng dữ liệu thì chưa. [[fields]]Nên soi kỹ những trường có dạng rõ ràng: ngày tháng, mã số, số tiền, đường link. [[plausible]]Model dễ tạo ra một giá trị trông hợp lý, và mắt thường khó thấy sai.",
+      "visual": "[[delete]] một đoạn code 'kiểm tra dữ liệu' bị cục tẩy xoá đi, Hộp lắc đầu. [[fields]] bốn thẻ to xếp hai hàng: lịch (ngày tháng), mã vạch (mã số), đồng tiền (số tiền), mắt xích (đường link), lần lượt bật lên. [[plausible]] kính lúp soi lên một thẻ: trông hoàn toàn bình thường, nhãn 'trông hợp lý ≠ đúng'.",
+      "author_insight": true
+    },
+    {
+      "id": "19",
+      "narration": "Ba mẹo áp dụng. [[exit]]Một: cho model lối thoát. Trường nào có thể thiếu thì cho phép để trống bằng null, và dặn rõ không có thì để null. [[verify]]Hai: kiểm tra nghiệp vụ sau khi nhận: ngày đó có trong tài liệu không, tổng tiền có khớp không. [[split]]Ba: việc cần suy luận thì cho model nghĩ trước, đóng khuôn sau.",
+      "visual": "Băng chuyền với ba chỗ được nâng cấp. [[exit]] tấm khuôn mở thêm một khe nhỏ ghi 'null', Hộp thở phào bỏ tấm 'không có thông tin' vào. [[verify]] cuối băng chuyền thêm một trạm so sánh: JSON được đối chiếu với tờ hồ sơ, dấu check. [[split]] băng chuyền tách hai chặng: 'nghĩ tự do' → 'đóng khuôn'.",
+      "author_insight": true
+    },
+    {
+      "id": "20",
+      "narration": "Mẹo thứ ba có lý do. [[paper]]Một nghiên cứu năm 2024 thấy ép định dạng có thể làm giảm khả năng suy luận. [[debate]]Một nhóm khác phản biện kết quả này, nên chuyện vẫn còn bàn cãi. [[order]]Cách an toàn: nếu chỉ gọi một lần, đặt trường lập luận trước trường đáp án, vì model viết theo thứ tự các trường. [[when]]Còn trích dữ liệu, phân loại thì khuôn rất hợp.",
+      "visual": "[[paper]] một bài báo khoa học với biểu đồ đi xuống, nhãn 'ép định dạng → suy luận giảm?'. [[debate]] một bài phản biện đặt đối diện, giữa hai bên là dấu hỏi 'còn bàn cãi'. [[order]] hai thẻ trường JSON đổi chỗ cho nhau: 'lập_luận' lên trước, 'đáp_án' xuống sau, mũi tên chiều viết. [[when]] hai icon dấu check to: 'trích dữ liệu', 'phân loại'.",
+      "author_insight": true
+    },
+    {
+      "id": "21",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[r1]]Một: lời dặn chỉ làm AI dễ đúng hơn, còn structured output che token sai ngay trước khi bốc. [[r2]]Hai: khuôn giữ hình dạng, không giữ sự thật. [[r3]]Ba: vẫn cần lối thoát null và bước kiểm tra. [[cta]]Còn bạn, trường dữ liệu nào từng bị AI điền bừa dù đúng định dạng? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Toàn cảnh lùi xa: cả băng chuyền, tấm khuôn, nắp sập và JSON ở cuối. [[r1]] máy quay đẩy vào nắp sập, nhãn 'che trước khi bốc'. [[r2]] lia sang JSON có dấu 'đúng khuôn' và ngày sinh sai, nhãn 'hình dạng ≠ sự thật'. [[r3]] lia sang khe 'null' và trạm kiểm tra. [[cta]] lùi toàn cảnh, nút 'Để lại bình luận' hiện lên, Hộp vẫy tay.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Vì sao bật structured output thì AI hết trả JSON hỏng?",
+      "hook": "AI không ngoan hơn, *từ sai bị che*",
+      "hook_kicker": "Bên trong AI",
+      "hook_narration": "Bật chế độ structured output, AI hết trả JSON hỏng. Không phải nó ngoan hơn đâu.",
+      "scenes": [
+        "06",
+        "07"
+      ],
+      "description": "Ngay trước khi chọn từ tiếp theo, một tấm khuôn che mọi token sẽ phá cú pháp JSON. Model không ngoan hơn — chỉ là từ sai không còn cơ hội được chọn."
+    },
+    {
+      "id": "b",
+      "title": "JSON đúng khuôn mà ngày sinh vẫn sai — vì sao?",
+      "hook": "Đúng khuôn, *sai ngày sinh*",
+      "hook_kicker": "Bẫy structured output",
+      "hook_narration": "AI trả về một JSON hoàn hảo. Chỉ có điều, ngày sinh là do nó tự nghĩ ra.",
+      "scenes": [
+        "13",
+        "14"
+      ],
+      "description": "Structured output đảm bảo hình dạng của JSON, không đảm bảo sự thật bên trong. Đây là ví dụ giả định cho thấy vì sao vẫn cần kiểm tra dữ liệu sau khi nhận."
+    }
+  ]
+}

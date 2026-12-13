@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .kicker.top { color: var(--dim); }
+  .bills { display: flex; gap: 6vmin; align-items: stretch; }
+  .bill { width: 50vmin; padding: 3.4vmin; display: flex; flex-direction: column; gap: 2vmin; }
+  .bill .hd { display: flex; align-items: center; justify-content: space-between; font-size: 4vmin; font-weight: 800; }
+  .bill .hd .icon { font-size: 4.4vmin; }
+  .bill .same { font-size: 2.9vmin; color: var(--dim); font-weight: 600; padding-bottom: 1.6vmin; border-bottom: .3vmin dashed var(--line); }
+  .bill .rw { display: flex; justify-content: space-between; font-size: 3.2vmin; font-weight: 600; }
+  .bill .rw .v { font-family: var(--mono); font-weight: 800; }
+  .bill .tot { display: flex; justify-content: space-between; align-items: baseline; margin-top: auto;
+               padding-top: 1.6vmin; border-top: .4vmin solid var(--line); font-size: 3.4vmin; font-weight: 800; }
+  .bill .tot .money { font-family: var(--mono); font-size: 5.2vmin; }
+  .en { border-color: color-mix(in srgb, var(--acc2) 45%, var(--line)); }
+  .en .hd, .en .tot .money, .en .rw .v { color: var(--acc2); }
+  .vi { border-color: color-mix(in srgb, var(--acc) 60%, var(--line)); box-shadow: 0 0 5vmin color-mix(in srgb, var(--acc) 12%, transparent); }
+  .vi .hd, .vi .tot .money, .vi .rw .v { color: var(--acc); }
+  #punch { font-size: 4vmin; font-weight: 800; color: var(--acc); }
+  #punch .dim { color: var(--dim); font-weight: 600; }
+  @media (orientation: portrait) {
+    .bills { flex-direction: column; gap: 3vmin; }
+    .bill { width: 82vw; }
+    #punch { font-size: 4.4vmin; text-align: center; text-wrap: balance; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker top">Cùng một đoạn văn — hai hoá đơn</div>
+    <div class="bills">
+      <div class="card bill en" id="bEN">
+        <div class="hd">Tiếng Anh <i data-icon="doc"></i></div>
+        <div class="same">Nội dung y hệt nhau</div>
+        <div class="rw"><span>Số token</span><span class="v">820</span></div>
+        <div class="tot"><span>Trả</span><span class="money" id="mEN">1×</span></div>
+      </div>
+      <div class="card bill vi" id="bVI">
+        <div class="hd">Tiếng Việt <i data-icon="doc"></i></div>
+        <div class="same">Nội dung y hệt nhau</div>
+        <div class="rw"><span>Số token</span><span class="v">2.100</span></div>
+        <div class="tot"><span>Trả</span><span class="money" id="mVI">1×</span></div>
+      </div>
+    </div>
+    <div id="punch" class="hide-portrait">Cùng nội dung — <span>trả nhiều hơn</span> <span class="dim">(ít người để ý khi làm sản phẩm cho người Việt)</span></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const hoadon = V.cue('hoadon', 6.28), le = V.cue('le', 9.79);
+  V.show('.kicker.top', 0.2, { from: 'fade' });
+  V.show('#bEN', 0.6, { from: 'right' });
+  V.show('#bVI', 1.0, { from: 'left' });
+  // [[hoadon]] hoá đơn tiếng Việt cao hơn
+  const p = V.ease.out(V.p(hoadon, hoadon + 1.2));
+  V.$('#mEN').textContent = '1×';
+  V.$('#mVI').textContent = (1 + 1.6 * p).toFixed(1).replace('.', ',') + '×';
+  if (V.pulse(hoadon + 1.2, 0.6) > 0) V.$('#bVI').style.transform = `scale(${1 + 0.03 * V.pulse(hoadon + 1.2, 0.6)})`;
+  // [[le]] nhấn mạnh
+  V.show('#punch', le, { from: 'up' });
+});
+</script>
+</body>
+</html>

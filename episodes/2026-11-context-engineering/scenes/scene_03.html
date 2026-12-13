@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .flow { display: flex; align-items: center; gap: 4vmin; }
+  .stackcol { display: flex; flex-direction: column; gap: 1.8vmin; width: 60vmin; }
+  #prompt {
+    padding: 1.8vmin 3vmin; border-radius: 1.6vmin; text-align: center;
+    background: color-mix(in srgb, var(--acc) 16%, var(--surface));
+    border: .35vmin solid var(--acc); color: var(--acc); font-weight: 800; font-size: 3.5vmin;
+  }
+  #context {
+    padding: 2.6vmin 3vmin; border-radius: 2vmin;
+    background: color-mix(in srgb, var(--acc2) 10%, var(--surface));
+    border: .35vmin solid color-mix(in srgb, var(--acc2) 60%, transparent);
+    display: flex; flex-direction: column; gap: 2vmin;
+  }
+  #context .hd { font-size: 3.5vmin; font-weight: 800; color: var(--acc2); text-align: center; }
+  #context .items { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.4vmin; }
+  .ci { display: flex; flex-direction: column; align-items: center; gap: .8vmin; }
+  .ci .icon { font-size: 5vmin; color: var(--acc2); }
+  .ci .cl { font-size: 2.3vmin; font-weight: 600; color: var(--dim); text-align: center; line-height: 1.15; }
+  #mid { display: flex; flex-direction: column; align-items: center; gap: 1.4vmin; }
+  #mid .arr { font-size: 5.5vmin; color: var(--dim); }
+  #model { width: 16vmin; height: 16vmin; display: grid; place-items: center; font-size: 9vmin; color: var(--acc3); }
+  #mlbl { font-size: 2.8vmin; font-weight: 800; color: var(--dim); letter-spacing: .1em; }
+  #answer { width: 30vmin; padding: 2.6vmin; display: flex; align-items: center; gap: 1.4vmin; font-size: 3.4vmin; font-weight: 700; background: color-mix(in srgb, var(--acc3) 12%, var(--surface)); }
+  #answer .icon { color: var(--acc3); font-size: 5vmin; flex: none; }
+  @media (orientation: portrait) {
+    .flow { flex-direction: column; gap: 2.6vmin; }
+    .stackcol { width: 84vw; gap: 1.6vmin; }
+    #context .items { gap: 1vmin; }
+    .ci .icon { font-size: 6vmin; }
+    .ci .cl { font-size: 2.6vmin; }
+    #mid { flex-direction: row; gap: 2.4vmin; }
+    #mid .arr { transform: rotate(90deg); }
+    #model { width: 14vmin; height: 14vmin; font-size: 8vmin; }
+    #answer { width: 84vw; justify-content: center; font-size: 4vmin; }
+  }
+</style>
+</head>
+<body data-duration="14.03">
+  <div class="frame">
+    <div class="flow">
+      <div class="stackcol">
+        <div id="prompt">PROMPT · câu hỏi lúc này</div>
+        <div id="context">
+          <div class="hd">CONTEXT · thứ AI đã biết</div>
+          <div class="items">
+            <div class="ci" id="x1"><i data-icon="doc"></i><span class="cl">tài liệu</span></div>
+            <div class="ci" id="x2"><i data-icon="chat"></i><span class="cl">lịch sử chat</span></div>
+            <div class="ci" id="x3"><i data-icon="layers"></i><span class="cl">công cụ</span></div>
+            <div class="ci" id="x4"><i data-icon="user"></i><span class="cl">hồ sơ</span></div>
+            <div class="ci" id="x5"><i data-icon="book"></i><span class="cl">quy định</span></div>
+          </div>
+        </div>
+      </div>
+      <div id="mid">
+        <div class="arr" id="arr"></div>
+        <div class="card" id="model"></div>
+        <div id="mlbl">MODEL</div>
+      </div>
+      <div class="card" id="answer"><i data-icon="sparkle"></i><span>câu trả lời</span></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.$('#arr').innerHTML = V.icon('arrow');
+V.$('#model').innerHTML = V.icon('cpu');
+V.scene((t) => {
+  const pr = V.cue('prompt', 1.78), ctx = V.cue('context', 5.76), nap = V.cue('nap', 10.27);
+  V.show('#prompt', pr, { from: 'down', dist: 3 });
+  V.show('#context', ctx, { from: 'up', dist: 4 });
+  V.stagger(['#x1', '#x2', '#x3', '#x4', '#x5'].map(V.$), ctx + 0.4, 0.28, { from: 'pop' });
+  // nạp vào model → câu trả lời
+  V.show('#mid', nap, { from: 'fade' });
+  const glow = V.pulse(nap + 0.8, 1.2);
+  V.$('#model').style.boxShadow = `0 0 ${7 * glow}vmin color-mix(in srgb, var(--acc3) ${55 * glow}%, transparent)`;
+  V.show('#answer', nap + 1.3, { from: 'left', dist: 4 });
+});
+</script>
+</body>
+</html>

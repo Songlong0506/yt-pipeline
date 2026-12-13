@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sum { position: absolute; font-family: var(--head); font-weight: 700; font-size: 3.4vmin; white-space: nowrap;
+         background: var(--surface); border: .4vmin solid var(--stroke); border-radius: 1.2vmin; padding: 1vmin 2vmin;
+         box-shadow: var(--shadow, none); display: flex; align-items: center; gap: 1.2vmin; }
+  .sum svg { width: 4.4vmin; height: 4.4vmin; flex: none; }
+  .sum .mini { width: 5vmin; height: 3.6vmin; flex: none; }
+  .sum b.a { color: var(--acc); } .sum b.c { color: var(--acc3); } .sum b.t { color: var(--acc2); }
+  #t3 { border-color: var(--acc); box-shadow: .6vmin .7vmin 0 var(--acc); }
+  #cta { position: absolute; font-family: var(--head); font-weight: 900; font-size: 4vmin; white-space: nowrap; color: #fff;
+         background: var(--acc); border: .4vmin solid var(--stroke); border-radius: 1.4vmin; padding: 1.2vmin 2.6vmin;
+         box-shadow: var(--shadow, none); display: flex; align-items: center; gap: 1.2vmin; }
+  #cta svg { width: 5vmin; height: 5vmin; }
+  #hop { width: 16vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="sum" id="t1"><i data-icon="chat" style="color:var(--acc3)"></i><span><b class="c">Chatbot</b> = LLM + lịch sử chat</span></div>
+  <div class="sum" id="t2"><i data-icon="bolt" style="color:var(--acc)"></i><span><b class="a">Agent</b> = + công cụ + bộ nhớ + <b class="a">VÒNG LẶP</b></span></div>
+  <div class="sum" id="t3"><span class="mini" id="m3"></span><span>Cái <b class="a">vòng lặp</b> mới làm nên agent</span></div>
+  <div class="sum" id="t4"><i data-icon="target" style="color:var(--acc2)"></i><span>Chọn theo <b class="t">bài toán</b>, không theo tên hot</span></div>
+  <div id="cta"><i data-icon="chat"></i>Để lại bình luận</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+document.getElementById('m3').innerHTML =
+  '<svg viewBox="0 0 40 30" style="width:100%;height:100%"><circle cx="20" cy="15" r="10" fill="none" stroke="var(--stroke)" stroke-width="0.7" stroke-dasharray="1.6 2.4" opacity="0.4"/><path d="' +
+  M.arcPath(20, 15, 10, -74, 226) + '" fill="none" stroke="var(--acc)" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+M.place('#t1', 76, 22); M.place('#t2', 76, 38); M.place('#t3', 76, 54); M.place('#t4', 76, 70);
+M.place('#cta', 80, 84); M.place('#hop', 140, 72);
+
+V.scene((t) => {
+  const t1 = V.cue('t1', 1.45), t2 = V.cue('t2', 5.73), t3 = V.cue('t3', 8.83),
+        t4 = V.cue('t4', 12.12), cta = V.cue('cta', 18.77);
+
+  V.show('#t1', t1, { from: 'left', dist: 4 });
+  V.show('#t2', t2, { from: 'left', dist: 4 });
+  V.show('#t3', t3, { from: 'pop', sfx: 'ding' });
+  if (t >= t3) { const k = V.pulse(t3, 0.6); document.getElementById('t3').style.scale = (1 + 0.06 * k).toFixed(3); }
+  V.show('#t4', t4, { from: 'left', dist: 4 });
+
+  V.show('#cta', cta, { from: 'drop', sfx: 'thud' });
+  if (t >= cta + 0.3) { const k = V.pulse(cta + 0.3, 0.8); document.getElementById('cta').style.scale = (1 + 0.05 * k).toFixed(3); }
+
+  V.show('#hop', 0.5, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [t1, 'happy'], [t3, 'aha'], [cta, 'happy']],
+    arm: [[0, 'down'], [t3, 'pointLeft'], [cta, 'point']],
+    look: [[0, 'left'], [cta, 'down']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: t1, on: '#t1', zoom: 1.1, dur: 0.8 },
+    { at: t3, on: '#t3', zoom: 1.1, dur: 0.8 },
+    { at: t4, on: '#t4', zoom: 1.06, dur: 0.8 },
+    { at: cta, on: '#cta', zoom: 1.12, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

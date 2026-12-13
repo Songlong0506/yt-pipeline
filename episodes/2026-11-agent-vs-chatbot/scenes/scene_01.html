@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .badge { font-family: var(--head); font-weight: 800; font-size: 3vmin; white-space: nowrap; color: #fff;
+           background: var(--acc); border: .3vmin solid var(--stroke); border-radius: 5vmin;
+           padding: .5vmin 1.8vmin; box-shadow: var(--shadow, none); rotate: var(--rot, 0deg); }
+  .ghost { font-family: var(--head); font-weight: 800; font-size: 4.6vmin; white-space: nowrap;
+           color: var(--dim); opacity: .5; }
+  #q { font-family: var(--head); font-weight: 900; font-size: 20vmin; color: var(--acc3); }
+  #looplbl { font-family: var(--head); font-weight: 900; font-size: 8vmin; color: var(--acc); white-space: nowrap; }
+  #hop { width: 20vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="badge" id="b0" style="--rot:-7deg">agent</div>
+  <div class="badge" id="b1" style="--rot:5deg">agent</div>
+  <div class="badge" id="b2" style="--rot:-4deg">agent</div>
+  <div class="badge" id="b3" style="--rot:8deg">agent</div>
+  <div class="badge" id="b4" style="--rot:-10deg">agent</div>
+  <div class="ghost" id="gcb">CHATBOT</div>
+  <div class="ghost" id="gag">AGENT</div>
+  <div id="q">?</div>
+  <div id="looplbl">VÒNG LẶP</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// màn hình điện thoại với 4 ô app
+const scr = M.mk('g', {}, svg);
+M.mk('rect', { x: 58, y: 16, width: 44, height: 60, rx: 5, fill: 'var(--surface)', stroke: M.INK, 'stroke-width': 0.9 }, scr);
+const tiles = [[68, 30], [92, 30], [68, 54], [92, 54]];
+tiles.forEach(([x, y]) => M.mk('rect', { x: x - 8, y: y - 8, width: 16, height: 16, rx: 3,
+  fill: 'color-mix(in srgb, var(--acc3) 16%, var(--surface))', stroke: M.INK, 'stroke-width': 0.7 }, scr));
+scr.id = 'scr';
+
+// vòng lặp (hiện ở cuối): nền đứt nét + cung cam + mũi tên
+const loop = M.mk('g', {}, svg);
+const cx = 80, cy = 44, r = 15;
+M.mk('circle', { cx, cy, r, fill: 'none', stroke: M.INK, 'stroke-width': 0.4, 'stroke-dasharray': '1.6 2.4', opacity: 0.4 }, loop);
+M.mk('path', { d: M.arcPath(cx, cy, r, -74, 226), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 1.8, 'stroke-linecap': 'round' }, loop);
+loop.appendChild(M.arcHead(svg, cx, cy, r, 226, { color: 'var(--acc)', sw: 1.8, size: 3.6 }));
+loop.id = 'loop';
+
+M.place('#b0', 68, 30); M.place('#b1', 92, 30); M.place('#b2', 68, 54);
+M.place('#b3', 92, 54); M.place('#b4', 118, 24);
+M.place('#gcb', 32, 48); M.place('#gag', 128, 48);
+M.place('#q', 80, 46); M.place('#looplbl', 80, 72); M.place('#hop', 126, 70);
+
+V.scene((t) => {
+  const agent = V.cue('agent', 1.64), cho = V.cue('cho', 4.84), vong = V.cue('vong', 8.91);
+
+  // màn hình đầy nhãn 'agent'
+  V.show('#scr', 0.15, vong, { from: 'scale', dur: 0.6 });
+  const badges = ['#b0', '#b1', '#b2', '#b3', '#b4'];
+  V.stagger(badges, agent, 0.1, { until: vong, from: 'pop' });
+
+  // dấu hỏi + hai khối mờ hai bên
+  V.show('#q', cho, vong, { from: 'drop' });
+  V.show('#gcb', cho + 0.2, vong, { from: 'left', dist: 5 });
+  V.show('#gag', cho + 0.2, vong, { from: 'right', dist: 5 });
+
+  // mọi thứ mờ đi, chỉ còn VÒNG LẶP
+  V.show('#loop', vong, { from: 'scale', dur: 0.7 });
+  V.show('#looplbl', vong + 0.3, { from: 'up' });
+  V.sfx('rise', vong, 0.5);
+
+  V.show('#hop', 0.4, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [agent, 'confused'], [cho, 'think'], [vong, 'aha']],
+    arm: [[0, 'down'], [cho, 'shrug'], [vong, 'pointLeft']],
+    look: [[0, 'left'], [agent, 'up'], [vong, 'left']],
+  });
+
+  V.camera([
+    { at: 0, on: '#scr', zoom: 1.12 },
+    { at: agent, on: '#scr', zoom: 1.18, dur: 0.8 },
+    { at: cho, on: '#q', zoom: 1.08, dur: 0.8 },
+    { at: vong, on: '#loop', zoom: 1.15, dur: 0.9 },
+    { at: vong + 1.6, zoom: 1.02, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

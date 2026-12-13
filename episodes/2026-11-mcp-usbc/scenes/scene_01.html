@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #scene1 { position: relative; width: 120vmin; height: 72vmin; }
+  #mcpbig { position: absolute; left: 50%; top: 42%; transform: translate(-50%,-50%);
+            font-size: 26vmin; font-weight: 900; letter-spacing: -.02em; color: var(--acc); line-height: 1; }
+  /* không dùng transform để căn giữa: V.show ghi đè transform */
+  #portsvg { position: absolute; left: calc(50% - 41vmin); top: calc(56% - 23.9vmin); width: 82vmin; }
+  .tool { position: absolute; width: 11vmin; height: 11vmin; border-radius: 2.4vmin;
+          display: grid; place-items: center; background: var(--surface);
+          border: .3vmin solid color-mix(in srgb, var(--acc2) 70%, transparent); color: var(--acc2);
+          font-size: 5.6vmin; margin: -5.5vmin 0 0 -5.5vmin; box-shadow: 0 0 4vmin color-mix(in srgb, var(--acc2) 22%, transparent); }
+  /* tâm mỗi icon (margin âm kéo về tâm): xếp vòng cung phía trên cổng, tránh dây đầu cắm */
+  #t1 { left: 26%; top: 34%; }
+  #t2 { left: 41%; top: 24%; }
+  #t3 { left: 56%; top: 34%; }
+  #tagw { position: absolute; left: 50%; top: 90%; transform: translate(-50%,-50%); }
+  #tag { font-size: 3.5vmin; font-weight: 700; white-space: nowrap; }
+  #tag .acc { color: var(--acc); }
+  @media (orientation: portrait) {
+    #scene1 { width: 90vw; height: 86vh; }
+    #mcpbig { font-size: 30vmin; top: 34%; }
+    #portsvg { width: 86vw; left: calc(50% - 43vw); top: calc(52% - 25vw); }
+    .tool { width: 14vmin; height: 14vmin; font-size: 7vmin; }
+    #t1 { left: 66%; top: 70%; }
+    #t2 { left: 50%; top: 80%; }
+    #t3 { left: 34%; top: 70%; }
+    #tagw { top: 92%; width: 80vw; text-align: center; } #tag { font-size: 4.4vmin; white-space: normal; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="scene1">
+      <div id="mcpbig">MCP</div>
+      <svg id="portsvg" viewBox="0 0 120 70" fill="none"></svg>
+      <div class="tool" id="t1"><i data-icon="db"></i></div>
+      <div class="tool" id="t2"><i data-icon="chat"></i></div>
+      <div class="tool" id="t3"><i data-icon="search"></i></div>
+      <div id="tagw"><div class="pill" id="tag">một chuẩn chung để AI cắm vào <span class="acc">mọi công cụ</span></div></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = V.$('#portsvg');
+svg.innerHTML = MCP.usbc(44, 35, 44, MCP.HUB) +
+  `<g id="plug">
+     <rect x="30" y="28.5" width="25" height="13" rx="6.5" fill="${MCP.HUB}"/>
+     <rect x="55" y="25" width="19" height="20" rx="4" fill="${MCP.HUB}" fill-opacity="0.32" stroke="${MCP.HUB}" stroke-width="1.1"/>
+     <line x1="74" y1="35" x2="96" y2="35" stroke="${MCP.HUB}" stroke-width="2" stroke-linecap="round"/>
+   </g>
+   <g id="spark" opacity="0">
+     <line x1="22" y1="28" x2="17" y2="24" stroke="${MCP.HUB}" stroke-width="1.4" stroke-linecap="round"/>
+     <line x1="22" y1="42" x2="17" y2="46" stroke="${MCP.HUB}" stroke-width="1.4" stroke-linecap="round"/>
+     <line x1="20" y1="35" x2="14" y2="35" stroke="${MCP.HUB}" stroke-width="1.4" stroke-linecap="round"/>
+   </g>`;
+
+V.scene((t) => {
+  const mcp = V.cue('mcp', 3.08), usbc = V.cue('usbc', 9.67), plug = V.cue('plug', 10.83);
+  // MCP hiện to giữa khung, rồi thu nhỏ lên trên khi nói "USB-C"
+  const el = V.$('#mcpbig');
+  const appear = V.clamp(V.ease.outBack(V.p(mcp, mcp + 0.5)));
+  const up = V.ease.inOut(V.p(usbc, usbc + 0.7));
+  el.style.opacity = V.clamp(V.p(mcp, mcp + 0.35));
+  el.style.transform = `translate(-50%,-50%) translateY(${up * -30}vmin) scale(${(0.6 + 0.4 * appear) * (1 - 0.6 * up)})`;
+
+  // cổng USB-C hiện ra
+  V.show('#portsvg', usbc, { from: 'pop', dur: 0.5 });
+
+  // đầu cắm trượt vào cổng
+  const seat = V.ease.inOut(V.p(plug, plug + 0.7));
+  V.$('#plug').setAttribute('transform', `translate(${(1 - seat) * 62}, 0)`);
+  // tia "tách" khi khớp
+  V.$('#spark').style.opacity = V.pulse(plug + 0.6, 0.5);
+
+  // vài công cụ sáng lên quanh cổng
+  V.show('#t1', plug + 0.8, { from: 'pop', dur: 0.45 });
+  V.show('#t2', plug + 1.05, { from: 'pop', dur: 0.45 });
+  V.show('#t3', plug + 1.3, { from: 'pop', dur: 0.45 });
+  V.show('#tag', plug + 0.6, { from: 'up' });
+});
+</script>
+</body>
+</html>

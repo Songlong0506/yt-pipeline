@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 3.4vmin; width: 100%; }
+  .rowline { display: flex; flex-direction: column; align-items: center; gap: 1.4vmin; }
+  .tiles { display: flex; gap: 1.4vmin; }
+  .tile { width: 11vmin; height: 11vmin; display: grid; place-items: center; border-radius: 1.6vmin;
+          background: var(--surface2); border: .3vmin solid var(--line); font-size: 6vmin; font-weight: 800; }
+  .tiles.a .tile { color: var(--acc); }
+  .tiles.b .tile { color: var(--acc3); }
+  .tile.sp { color: var(--mute); font-size: 3vmin; }
+  .rlabel { font-size: 3.2vmin; font-weight: 700; color: var(--dim); }
+  #verdict { display: flex; align-items: center; gap: 1.6vmin; }
+  #verdict .x { color: var(--warn); font-size: 9vmin; font-weight: 900; line-height: 1; }
+  #verdict .pill { font-size: 3.4vmin; color: var(--warn); border-color: color-mix(in srgb, var(--warn) 55%, transparent); }
+  #bubbles { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vmin; }
+  .brow { display: flex; gap: 3vmin; }
+  .bub { padding: 2.2vmin 3.4vmin; border-radius: 99vmin; background: var(--surface); border: .3vmin solid var(--acc2);
+         font-size: 4.4vmin; font-weight: 800; color: var(--acc2); }
+  #bidea { font-size: 4.4vmin; font-weight: 700; }
+  @media (orientation: portrait) {
+    .tile { width: 13vmin; height: 13vmin; font-size: 7vmin; }
+    .brow { flex-direction: column; align-items: center; gap: 2vmin; }
+    #bidea { text-align: center; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="rowline" id="ra">
+        <div class="tiles a">
+          <div class="tile">ô</div><div class="tile sp">␣</div><div class="tile">t</div><div class="tile">ô</div>
+        </div>
+        <div class="rlabel" id="kytu">chỉ là chuỗi ký tự</div>
+      </div>
+      <div id="verdict">
+        <span class="x">✕</span>
+        <span class="pill">0 ký tự khớp nhau</span>
+      </div>
+      <div class="rowline" id="rb">
+        <div class="tiles b">
+          <div class="tile">x</div><div class="tile">e</div><div class="tile sp">␣</div><div class="tile">h</div><div class="tile">ơ</div><div class="tile">i</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="bubbles">
+    <div class="brow">
+      <span class="bub">ô tô</span><span class="bub">xe hơi</span><span class="bub">xe bốn bánh</span>
+    </div>
+    <div id="bidea">…đều là <span class="acc">cùng một ý</span></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const kytu = V.cue('kytu', 1.87), sokhop = V.cue('sokhop', 6.24),
+        xala = V.cue('xala', 8.53), van = V.cue('van', 10.04);
+  V.show('#ra', 0.3, van - 0.3, { from: 'pop', dur: 0.6 });
+  V.stagger(V.$$('.tiles.a .tile'), 0.3, 0.1, { from: 'pop' });
+  V.show('#kytu', kytu, van - 0.3, { from: 'up' });
+  V.show('#rb', sokhop, van - 0.3, { from: 'up' });
+  V.stagger(V.$$('.tiles.b .tile'), sokhop, 0.08, { from: 'pop' });
+  V.show('#verdict', xala, van - 0.3, { from: 'pop' });
+  // chuyển sang ý "cùng một ý"
+  V.show('#bubbles > .brow', van + 0.1, { from: 'up' });
+  V.stagger(V.$$('.bub'), van + 0.1, 0.2, { from: 'pop' });
+  V.show('#bidea', van + 0.9, { from: 'up' });
+});
+</script>
+</body>
+</html>

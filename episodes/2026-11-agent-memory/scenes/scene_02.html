@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #title { margin-bottom: 1vmin; }
+  .cards { display: flex; align-items: stretch; gap: 0; position: relative; }
+  .mcard { width: 48vmin; padding: 4vmin 3.4vmin; display: flex; flex-direction: column;
+           align-items: center; gap: 1.8vmin; text-align: center; }
+  .mcard .icon { font-size: 9vmin; }
+  .mcard .tag { font-size: 5vmin; font-weight: 800; letter-spacing: .04em; }
+  .mcard .sub { font-size: 3.4vmin; font-weight: 600; color: var(--dim); line-height: 1.35; }
+  #short .icon { color: var(--acc); }  #short .tag { color: var(--acc); }
+  #long  .icon { color: var(--acc2); } #long  .tag { color: var(--acc2); }
+  #vdiv { width: .4vmin; background: var(--line); align-self: stretch; margin: 2vmin 4vmin; border-radius: 2vmin; }
+  #xuyen { display: flex; align-items: center; gap: 2vmin; margin-top: 2vmin; }
+  #xuyen .ses { font-size: 3.2vmin; font-weight: 700; padding: 1vmin 2.4vmin; }
+  #xuyen svg { width: 20vmin; height: 8vmin; overflow: visible; }
+  #xlbl { font-size: 3vmin; font-weight: 700; color: var(--acc2); margin-left: 1vmin; }
+  @media (orientation: portrait) {
+    .cards { flex-direction: column; }
+    .mcard { width: 80vw; padding: 2.8vmin; }
+    #vdiv { width: auto; height: .4vmin; margin: 1.6vmin 6vmin; }
+    #xuyen { flex-wrap: wrap; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="h2" id="title">Thật ra có <span class="acc">hai hệ</span> tách bạch</div>
+    <div class="cards">
+      <div class="card mcard" id="short">
+        <i data-icon="clock"></i>
+        <div class="tag">NGẮN HẠN</div>
+        <div class="sub">giữ ngay trong phiên đang chạy</div>
+      </div>
+      <div id="vdiv"></div>
+      <div class="card mcard" id="long">
+        <i data-icon="db"></i>
+        <div class="tag">DÀI HẠN</div>
+        <div class="sub">kho ngoài, còn sau khi phiên đóng</div>
+      </div>
+    </div>
+    <div id="xuyen">
+      <div class="pill ses">Phiên này</div>
+      <svg viewBox="0 0 100 40" preserveAspectRatio="xMidYMid meet">
+        <path id="xarc" d="M6 30 C 30 2, 70 2, 94 30" fill="none" stroke="var(--acc2)" stroke-width="2.4" stroke-linecap="round"/>
+        <path id="xhead" d="M88 24 L94 30 L86 32" fill="none" stroke="var(--acc2)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="pill ses">Phiên sau</div>
+      <div id="xlbl">nhớ xuyên phiên</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const hai = V.cue('hai', 4.30), ngan = V.cue('ngan', 5.43),
+        dai = V.cue('dai', 8.47), xuyen = V.cue('xuyen', 16.79);
+  V.show('#title', 0.2, { from: 'up' });
+  // [[hai]] vạch chia dọc
+  V.show('#vdiv', hai, { from: 'scale' });
+  // [[ngan]] thẻ trái
+  V.show('#short', ngan, { from: 'right', dist: 4 });
+  // [[dai]] thẻ phải
+  V.show('#long', dai, { from: 'left', dist: 4 });
+  // [[xuyen]] cầu nối phiên → phiên
+  V.show('#xuyen .ses:first-child', xuyen, { from: 'up', dist: 2 });
+  V.draw('#xarc', xuyen + 0.3, 0.6);
+  V.draw('#xhead', xuyen + 0.85, 0.25);
+  V.show(V.$$('#xuyen .ses')[1], xuyen + 0.5, { from: 'up', dist: 2 });
+  V.show('#xlbl', xuyen + 1.0, { from: 'fade' });
+});
+</script>
+</body>
+</html>

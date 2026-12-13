@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #head { font-size: 3.6vmin; font-weight: 800; color: var(--dim); }
+  .tips { display: flex; gap: 4vmin; align-items: stretch; }
+  .tip { width: 56vmin; padding: 3.4vmin; display: flex; flex-direction: column; gap: 2.6vmin; }
+  .tip .n { width: 7vmin; height: 7vmin; border-radius: 50%; background: var(--acc); color: var(--bg); display: grid; place-items: center; font-size: 4vmin; font-weight: 900; }
+  .tip .tt { font-size: 3.8vmin; font-weight: 800; line-height: 1.2; }
+  .rulerwrap { display: flex; align-items: center; gap: 2vmin; }
+  .ruler { flex: 1; height: 6vmin; border-radius: 1.2vmin; background: var(--surface2);
+           background-image: repeating-linear-gradient(90deg, var(--line) 0, var(--line) .3vmin, transparent .3vmin, transparent 4vmin); position: relative; }
+  .lock { width: 5.4vmin; height: 5.4vmin; color: var(--acc); flex: none; }
+  .chips { display: flex; gap: 1.4vmin; flex-wrap: wrap; }
+  .chip2 { font-size: 3vmin; font-weight: 700; padding: 1vmin 2vmin; border-radius: 1vmin; background: var(--surface2); border: .25vmin solid color-mix(in srgb, var(--acc) 45%, transparent); color: var(--acc); }
+  .cyc { display: flex; align-items: center; gap: 2.4vmin; justify-content: center; }
+  .cyc .box { font-size: 3vmin; font-weight: 700; padding: 1.4vmin 2vmin; border-radius: 1.2vmin; background: var(--surface2); text-align: center; }
+  .cyc .box.trig { color: var(--warn); border: .25vmin solid color-mix(in srgb, var(--warn) 45%, transparent); }
+  .cyc .box.act { color: var(--acc2); border: .25vmin solid color-mix(in srgb, var(--acc2) 45%, transparent); }
+  .refresh { width: 7vmin; height: 7vmin; color: var(--acc); flex: none; }
+  @media (orientation: portrait) {
+    .tips { flex-direction: column; gap: 2.4vmin; }
+    .tip { width: 84vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="head">Hai mẹo giữ cây thước đo ổn định</div>
+    <div class="tips">
+      <div class="card tip" id="t1">
+        <div class="n">1</div>
+        <div class="tt">Khoá phiên bản giám khảo</div>
+        <div class="rulerwrap"><div class="ruler"></div>
+          <svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+          </svg>
+        </div>
+        <div class="chips"><span class="chip2">model</span><span class="chip2">rubric</span><span class="chip2">prompt chấm</span></div>
+      </div>
+      <div class="card tip" id="t2">
+        <div class="n">2</div>
+        <div class="tt">Hiệu chỉnh lại khi có thay đổi</div>
+        <div class="cyc">
+          <div class="box trig">model mới ·<br>dữ liệu đổi</div>
+          <svg class="refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12a8 8 0 0 1 13.7-5.6L20 8"/><path d="M20 4v4h-4"/>
+            <path d="M20 12a8 8 0 0 1-13.7 5.6L4 16"/><path d="M4 20v-4h4"/>
+          </svg>
+          <div class="box act">đo lại độ khớp<br>với người</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const pin = V.cue('pin', 2.49), recal = V.cue('recal', 7.85);
+  V.show('#head', 0.2, { from: 'fade' });
+  V.show('#t1', pin, { from: 'up' });
+  V.show('#t2', recal, { from: 'up' });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; gap: 4vmin; width: 116vmin; }
+  .lane { position: relative; height: 15vmin; border-radius: 2vmin; background: var(--surface); border: .25vmin solid var(--line);
+          display: flex; align-items: center; padding: 0 3vmin; }
+  .lane .name { position: absolute; left: 3vmin; top: 1.4vmin; font-size: 3vmin; font-weight: 700; z-index: 2; }
+  .lane .tps { position: absolute; right: 3vmin; top: 1.4vmin; font-family: var(--mono); font-size: 3.2vmin; font-weight: 700; z-index: 2; }
+  #l-orig .tps { color: var(--dim); } #l-q4 .tps { color: var(--acc2); }
+  .runner { position: absolute; left: 0; bottom: 1.6vmin; display: flex; align-items: center; gap: 1.2vmin; }
+  .runner .chip { padding: 1.2vmin 2.2vmin; border-radius: 1.2vmin; font-size: 3.2vmin; font-weight: 800; color: var(--bg); white-space: nowrap; }
+  #r-orig .chip { background: var(--dim); } #r-q4 .chip { background: var(--acc2); }
+  .finish { position: absolute; right: 24vmin; top: 0; bottom: 0; width: .6vmin;
+            background: repeating-linear-gradient(0deg, var(--ink) 0 2vmin, transparent 2vmin 4vmin); opacity: .5; }
+  #boost { position: absolute; top: -4.4vmin; font-size: 3.4vmin; font-weight: 800; color: var(--acc); white-space: nowrap; }
+  .badges { display: flex; gap: 4vmin; justify-content: center; margin-top: 1vmin; }
+  .badge2 { display: flex; align-items: center; gap: 1.6vmin; padding: 1.8vmin 3.2vmin; font-size: 3.6vmin; font-weight: 800; }
+  .badge2 .icon { font-size: 4.4vmin; } .badge2.a .icon { color: var(--acc); } .badge2.b .icon { color: var(--acc2); }
+
+  @media (orientation: portrait) {
+    .wrap { width: 86vw; }
+    .lane .name, .lane .tps { font-size: 3vmin; }
+    .badges { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="lane" id="l-orig">
+        <div class="name dim">Bản gốc 16-bit</div>
+        <div class="finish"></div>
+        <div class="runner" id="r-orig"><div class="chip">16-bit</div></div>
+        <div class="tps"><span id="tps-o">0</span> tok/s</div>
+      </div>
+      <div class="lane" id="l-q4">
+        <div class="name acc2">Bản Q4</div>
+        <div class="finish"></div>
+        <div class="runner" id="r-q4"><div class="chip">Q4</div></div>
+        <div id="boost">+10–40%</div>
+        <div class="tps"><span id="tps-q">0</span> tok/s</div>
+      </div>
+      <div class="badges">
+        <div class="card badge2 a" id="bd1"><i data-icon="layers"></i>Nhẹ RAM</div>
+        <div class="card badge2 b" id="bd2"><i data-icon="bolt"></i>Chạy nhanh hơn</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const fast = V.cue('fast', 2.45), tokens = V.cue('tokens', 4.56), both = V.cue('both', 9.14);
+  const TRACK = 70; // % bề ngang dành cho chạy (chừa chỗ cho tps)
+
+  V.show('#l-orig', 0.3, { from: 'up' });
+  V.show('#l-q4', 0.5, { from: 'up' });
+
+  // bản gốc chạy chậm, tới ~68%
+  const op = V.ease.out(V.p(fast, both - 0.3));
+  V.$('#r-orig').style.left = (op * TRACK * 0.68) + '%';
+  V.count('#tps-o', 0, 38, fast, both - fast - 0.3);
+
+  // bản Q4 chạy nhanh, về đích sớm
+  const qp = V.ease.out(V.p(fast, tokens + 2.6));
+  V.$('#r-q4').style.left = (qp * TRACK) + '%';
+  V.count('#tps-q', 0, 54, fast, tokens + 2.6 - fast);
+
+  // nhãn +10–40% bám theo runner Q4
+  const boost = V.$('#boost');
+  boost.style.left = (qp * TRACK + 8) + '%';
+  boost.style.opacity = V.ease.out(V.p(tokens, tokens + 0.5)) * (1 - V.p(both - 0.3, both + 0.2));
+
+  V.show('#bd1', both, { from: 'pop' });
+  V.show('#bd2', both + 0.3, { from: 'pop' });
+});
+</script>
+</body>
+</html>

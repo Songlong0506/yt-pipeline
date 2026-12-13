@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #scis { font-size: 9vmin; color: var(--warn); line-height: 0; }
+  .ct { font-family: var(--head); font-size: 3.8vmin; white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="scis"><i data-icon="cut"></i></div>
+  <div class="chp acc2" id="cdn">trang tĩnh · CDN</div>
+  <div class="lbl sm acc3" id="svc">dịch vụ vị trí riêng</div>
+  <div class="ct warn" id="wl">cùng một nhịp → <b>sóng tải</b></div>
+  <div class="ct acc2" id="jl">lệch nhau ngẫu nhiên</div>
+  <div class="note" id="tl1">mỗi 5 giây</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = Q.art();
+const GY = 78;
+Q.mk('line', { x1: 4, y1: GY + 0.4, x2: 84, y2: GY + 0.4, stroke: Q.INK, 'stroke-width': 0.6, 'stroke-linecap': 'round' }, svg);
+// sảnh chờ + bảng số
+const hall = Q.hall(svg, 32, GY, 1.05, { w: 46 });
+const board = Q.mk('g', {}, svg);
+Q.mk('rect', { x: 19, y: 57, width: 26, height: 9.5, rx: 1.2, fill: 'var(--surface)', stroke: Q.INK, 'stroke-width': 0.6 }, board);
+Q.text(board, 32, 59.8, 'Đang phục vụ', { size: 3.2, font: 'var(--font)', weight: 700, fill: 'var(--dim)' });
+Q.text(board, 32, 63.6, '3.950', { size: 3.8, font: 'var(--mono)', weight: 800, fill: 'var(--acc2)' });
+// ống nối cũ (bị cắt)
+const PD = 'M45 61.5 C 56 61.5, 62 50, 84 50';
+const pipeO = Q.mk('path', { d: PD, fill: 'none', stroke: Q.INK, 'stroke-width': 4.4, 'stroke-linecap': 'round' }, svg);
+const pipeI = Q.mk('path', { d: PD, fill: 'none', stroke: Q.C.steel, 'stroke-width': 3, 'stroke-linecap': 'round' }, svg);
+// các sạp nhỏ ở rìa mạng, mỗi sạp một bản trang chờ in sẵn
+const stalls = [14, 32, 50, 68].map((x) => {
+  const g = Q.mk('g', {}, svg);
+  Q.hall(g, x, 26, 0.38, { w: 36, label: false });
+  Q.mk('rect', { x: x - 2.4, y: 15.5, width: 4.8, height: 6, rx: 0.4, fill: 'var(--surface)', stroke: Q.INK, 'stroke-width': 0.35 }, g);
+  Q.mk('line', { x1: x - 1.4, y1: 17.4, x2: x + 1.4, y2: 17.4, stroke: 'var(--acc2)', 'stroke-width': 0.5 }, g);
+  Q.mk('line', { x1: x - 1.4, y1: 19.2, x2: x + 0.8, y2: 19.2, stroke: 'var(--mute)', 'stroke-width': 0.4 }, g);
+  return g;
+});
+const copyLines = [14, 32, 50, 68].map((x) => Q.mk('path', { d: `M32 41.5 Q${(32 + x) / 2} 36 ${x} 28.5`, fill: 'none', stroke: 'var(--acc2)', 'stroke-width': 0.5, 'stroke-dasharray': '1.2 1' }, svg));
+// sổ "dịch vụ vị trí riêng"
+const nb = Q.mk('g', {}, svg);
+Q.mk('rect', { x: 63.2, y: 61.4, width: 14, height: 16, rx: 1, fill: 'var(--acc3)', stroke: Q.INK, 'stroke-width': 0.5 }, nb);
+Q.mk('rect', { x: 62, y: 60, width: 14, height: 16, rx: 1, fill: 'var(--surface)', stroke: Q.INK, 'stroke-width': 0.6 }, nb);
+[64.5, 67.5, 70.5, 73.5].forEach((y) => Q.mk('line', { x1: 64, x2: 74, y1: y, y2: y, stroke: 'color-mix(in srgb, var(--acc3) 40%, transparent)', 'stroke-width': 0.4 }, nb));
+const link = Q.mk('line', { x1: 45, y1: 63, x2: 62, y2: 67, stroke: 'var(--acc3)', 'stroke-width': 0.7, 'stroke-dasharray': '1.4 1' }, svg);
+// ---- hai biểu đồ bên phải
+const CH = { x0: 94, x1: 152 };
+const axesU = Q.mk('path', { d: `M${CH.x0} 14 V40 H${CH.x1}`, fill: 'none', stroke: Q.INK, 'stroke-width': 0.6 }, svg);
+const axesL = Q.mk('path', { d: `M${CH.x0} 54 V78 H${CH.x1}`, fill: 'none', stroke: Q.INK, 'stroke-width': 0.6 }, svg);
+const R = V.rand(77);
+const jit = [];
+const bins = {};
+for (let i = 0; i < 60; i++) {
+  const x = CH.x0 + 2 + R() * (CH.x1 - CH.x0 - 4);
+  const b = Math.floor((x - CH.x0) / 2.2);
+  bins[b] = (bins[b] || 0) + 1;
+  jit.push({ el: Q.mk('circle', { r: 0.75, fill: 'var(--acc2)' }, svg), x, y: 77 - (bins[b] - 1) * 1.6, at: R() });
+}
+const COLX = [101, 115, 129, 143];
+const wav = [];
+COLX.forEach((x, c) => { for (let k = 0; k < 15; k++) wav.push({ el: Q.mk('circle', { r: 0.75, fill: 'var(--warn)' }, svg), x: x + (k % 2 ? 0.8 : -0.8), y: 39 - Math.floor(k / 2) * 1.6 - (k % 2) * 0.8, c }); });
+
+Q.place('#scis', 58, 56);
+Q.place('#cdn', 41, 9);
+Q.place('#svc', 74, 55);
+Q.place('#wl', 123, 8.5);
+Q.place('#jl', 123, 48.5);
+Q.place('#tl1', 123, 44);
+
+V.scene((t) => {
+  const stat = V.cue('static', 1.12), jitter = V.cue('jitter', 6.86), waves = V.cue('waves', 9.93);
+  const vitri = V.wordAt('vị', 4.4);
+
+  V.show(hall.g, 0, { from: 'fade', dur: 0.2 });
+  V.show(board, 0, { from: 'fade', dur: 0.2 });
+  // cắt ống nối: trang chờ đứng độc lập
+  const cut = V.ease.inOut(V.p(0.2, 0.8));
+  V.show('#scis', 0.1, 1.1, { from: 'pop' });
+  V.$('#scis').style.rotate = (Math.sin(t * 18) * 14 * (t < 0.9 ? 1 : 0)).toFixed(1) + 'deg';
+  if (t >= 0.7) V.sfx('click', 0.7, 0.9);
+  const fall = V.ease.in(V.p(0.75, 1.4));
+  [pipeO, pipeI].forEach((p) => { p.style.opacity = (1 - fall).toFixed(3); p.setAttribute('transform', `translate(0 ${(14 * fall).toFixed(2)})`); });
+  // [[static]] trang chờ in sẵn, nhân bản ra các sạp ở rìa mạng
+  copyLines.forEach((l, i) => V.draw(l, stat + 0.2 + i * 0.15, 0.5));
+  stalls.forEach((g, i) => V.show(g, stat + 0.5 + i * 0.15, { from: 'pop', sfx: i === 0 ? 'pop' : false }));
+  V.show('#cdn', stat + 1.2, { from: 'swing' });
+  // bảng số lấy dữ liệu từ dịch vụ vị trí riêng
+  V.show(nb, vitri, { from: 'drop' });
+  V.draw(link, vitri + 0.5, 0.4);
+  V.show('#svc', vitri + 0.6, { from: 'up' });
+  // [[jitter]] các lần hỏi lại rải đều như mưa lất phất
+  V.draw(axesL, jitter - 0.4, 0.5);
+  jit.forEach((d) => {
+    const a = jitter + 0.1 + d.at * 2.2;
+    const p = V.ease.in(V.p(a, a + 0.35));
+    d.el.setAttribute('cx', d.x.toFixed(2)); d.el.setAttribute('cy', V.lerp(55, d.y, p).toFixed(2));
+    d.el.style.opacity = p > 0 ? 1 : 0;
+  });
+  V.show('#jl', jitter + 0.4, { from: 'up' });
+  // [[waves]] cùng một nhịp → các cột đều tăm tắp, mỗi cột một cú đập
+  V.draw(axesU, waves - 0.4, 0.5);
+  COLX.forEach((_, c) => { if (waves + 0.3 + c * 0.6 < V.D) V.shake(waves + 0.55 + c * 0.6, 0.35); });
+  wav.forEach((d, i) => {
+    const a = waves + 0.3 + d.c * 0.6;
+    const p = V.ease.out(V.p(a, a + 0.25));
+    d.el.setAttribute('cx', d.x.toFixed(2)); d.el.setAttribute('cy', V.lerp(14, d.y, p).toFixed(2));
+    d.el.style.opacity = p > 0 ? 1 : 0;
+  });
+  V.show('#wl', waves + 0.5, { from: 'drop' });
+  V.show('#tl1', waves + 1.2, { from: 'fade' });
+
+  V.camera([
+    { at: 0, on: [-40, 14], zoom: 1.2 },
+    { at: stat, on: [-34, -4], zoom: 1.18, dur: 0.9 },
+    { at: vitri - 0.2, on: [-24, 10], zoom: 1.15, dur: 0.8 },
+    { at: jitter - 0.5, on: [36, 14], zoom: 1.18, dur: 0.8 },
+    { at: waves - 0.4, on: [36, -12], zoom: 1.15, dur: 0.8 },
+    { at: waves + 2.8, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

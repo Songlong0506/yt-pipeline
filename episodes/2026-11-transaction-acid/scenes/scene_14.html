@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #wal { font-size: 4.4vmin; }
+  #wal .m { font-family: var(--mono); font-size: 4vmin; }
+  #done { font-size: 3.8vmin; }
+  #finish { font-size: 4.4vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl acc3" id="wal"><span class="m">Write-ahead log</span> = nhật ký ghi trước</div>
+  <div class="chp ok" id="done">Chuyển thành công ✓</div>
+  <div id="dark"></div>
+  <div class="lbl acc2" id="finish">làm nốt</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+// ngăn kéo có ổ đĩa
+const drawer = G.mk('g', {}, svg);
+G.mk('rect', { x: 104, y: 56, width: 46, height: 22, rx: 1.6, fill: 'color-mix(in srgb, var(--acc3) 14%, var(--surface))', stroke: G.INK, 'stroke-width': 0.7 }, drawer);
+G.mk('rect', { x: 108, y: 60, width: 38, height: 14, rx: 1, fill: 'var(--surface)', stroke: G.INK, 'stroke-width': 0.5 }, drawer);
+G.disk(drawer, 114, 67, 0.55);
+G.mk('rect', { x: 132, y: 65.6, width: 8, height: 2.4, rx: 1.2, fill: G.INK }, drawer);
+const lk = G.lock(drawer, 148, 56, 1.0);
+const an = G.safe(svg, 113, 27, 0.72, { name: 'An', value: 1000000, nameSize: 5.6 });
+const binh = G.safe(svg, 141, 27, 0.72, { name: 'Bình', value: 200000, nameSize: 5.6 });
+// cuốn sổ (chữ viết bằng SVG để cả sổ trượt được vào ngăn kéo)
+const book = G.mk('g', {}, svg);
+book.style.transformBox = 'view-box'; book.style.transformOrigin = '0 0';
+const nb = G.notebook(book, 8, 20, 78, 56, { gap: 9 });
+const LN = [[14, 31.5, 'Giao dịch 12345:', 'var(--acc3)'], [18, 40.5, 'An   − 500.000', 'var(--warn)'], [18, 49.5, 'Bình + 500.000', 'var(--acc2)'], [14, 58.5, 'CHỐT ✓', 'var(--acc)']];
+const lines = LN.map(([x, y, , col]) => {
+  const el = G.text(book, x, y, '', { anchor: 'start', font: 'var(--mono)', size: 4.4, weight: 700, fill: col });
+  el.style.whiteSpace = 'pre';
+  return el;
+});
+const pen = G.pencil(book, 1.1);
+const finger = G.mk('circle', { cx: 0, cy: 0, r: 1.8, fill: 'var(--acc)', stroke: G.INK, 'stroke-width': 0.5 }, book);
+void nb;
+G.place('#wal', 47, 11);
+G.place('#done', 127, 47.5);
+G.place('#finish', 127, 47.5);
+
+const CPS = 34;
+V.scene((t) => {
+  const log = V.cue('log', 2.58), wr = V.cue('write', 6.66), dk = V.cue('disk', 8.14), rep = V.cue('replay', 10.93);
+
+  V.show(book, 0.2, { from: 'up' });
+  V.show(an.g, 0.5, { from: 'pop', sfx: false });
+  V.show(binh.g, 0.6, { from: 'pop', sfx: false });
+  V.show(drawer, 0.8, { from: 'up' });
+  // [[log]] tên cuốn sổ
+  V.show('#wal', log, { from: 'down' });
+
+  // [[write]] bút ghi việc cần làm vào sổ
+  const starts = [wr, wr + 0.5, wr + 0.95, wr + 1.4];
+  let px = 14, py = 31.5, writing = false;
+  LN.forEach(([x, y, s], i) => {
+    const n = V.type(lines[i], s, starts[i], CPS, { cursor: false, sfx: false });
+    if (t >= starts[i] && n < 1) { px = x + s.length * 2.64 * n; py = y; writing = true; }
+    if (t >= starts[i]) V.sfx('pen', starts[i], 0.4, s.length / CPS);
+  });
+  G.shift(pen.g, px + 0.8, py + 1.6);
+  pen.g.style.opacity = writing ? 1 : 0;
+
+  // [[disk]] sổ trượt vào ngăn kéo, khoá lại — rồi mới báo thành công
+  const inK = V.ease.inOut(V.p(dk + 0.3, dk + 1.0)), outK = V.ease.inOut(V.p(rep + 0.4, rep + 1.1));
+  const k = inK * (1 - outK), s = 1 - 0.78 * k;
+  const bcx = V.lerp(47, 127, k), bcy = V.lerp(48, 67, k);
+  book.setAttribute('transform', `translate(${(bcx - 47 * s).toFixed(3)} ${(bcy - 48 * s).toFixed(3)}) scale(${s.toFixed(4)})`);
+  if (k > 0.95) book.style.opacity = 0;
+  lk.set(t >= dk + 1.05 && t < rep + 0.3 ? 1 : 0);
+  if (t >= dk + 1.05) V.sfx('click', dk + 1.05, 0.6);
+  V.show('#done', dk + 1.4, rep - 0.1, { from: 'pop', sfx: 'ding' });
+
+  // [[replay]] sập máy, khởi động lại: đọc sổ, làm nốt
+  const fl = V.pulse(rep - 0.1, 0.5);
+  G.darkness(fl * 0.9);
+  if (t >= rep) V.sfx('thud', rep, 0.5);
+  const tr = V.ease.inOut(V.p(rep + 1.2, rep + 2.6));
+  const fy = tr < 0.5 ? 40.5 : 49.5, fx = 18 + ((tr * 2) % 1) * 34;
+  finger.setAttribute('cx', fx.toFixed(2)); finger.setAttribute('cy', (fy + 2.4).toFixed(2));
+  finger.style.opacity = t >= rep + 1.2 && t < rep + 2.7 ? 1 : 0;
+  if (t < rep + 1.6) { an.set(1000000); binh.set(200000); }
+  else {
+    V.count(an.bal, 1000000, 500000, rep + 1.6, 0.6, G.fmt, { sfx: false });
+    V.count(binh.bal, 200000, 700000, rep + 2.1, 0.6, G.fmt);
+    an.bal.style.fill = 'var(--warn)'; binh.bal.style.fill = 'var(--acc2)';
+  }
+  V.show('#finish', rep + 2.2, { from: 'swing' });
+
+  V.camera([
+    { at: 0, zoom: 1.02 },
+    { at: log - 0.2, on: [-36, 0], zoom: 1.25, strength: 1 },
+    { at: dk - 0.2, on: [10, 6], zoom: 1.05, strength: 1, dur: 0.9 },
+    { at: rep + 1.0, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

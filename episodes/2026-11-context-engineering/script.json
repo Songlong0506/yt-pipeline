@@ -1,0 +1,222 @@
+{
+  "slug": "2026-11-context-engineering",
+  "status": "published",
+  "theme": "dark",
+  "title": "Context engineering: kỹ năng thay thế prompt engineering 2026",
+  "title_alternatives": [
+    "Prompt khác context chỗ nào — và vì sao agent hay hỏng",
+    "Hết thời prompt khéo: giờ là kỹ thuật ngữ cảnh"
+  ],
+  "description": "Ai cũng học viết prompt cho khéo, nhưng 2026 kỹ năng quan trọng hơn là 'context engineering' — kỹ thuật ngữ cảnh. Video tách rõ: prompt là bạn hỏi thế nào, context là những gì AI đã biết trước khi trả lời (tài liệu, lịch sử, công cụ, bộ nhớ). Bạn sẽ hiểu vì sao agent hay hỏng ở quản lý ngữ cảnh chứ không phải ở câu chữ, và vài cách giữ cho ngữ cảnh gọn mà đúng.",
+  "tags": [
+    "context engineering",
+    "prompt engineering",
+    "kỹ thuật ngữ cảnh",
+    "AI agent",
+    "context rot",
+    "cửa sổ ngữ cảnh",
+    "LLM",
+    "AI",
+    "RAG",
+    "lập trình AI"
+  ],
+  "audience_question": "'Context engineering' là gì, khác gì với việc viết prompt khéo?",
+  "thumbnail": {
+    "title": "PROMPT",
+    "highlight": "chỉ là phần nổi",
+    "kicker": "Kỹ thuật ngữ cảnh 2026",
+    "icon": "layers"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "CONTEXT",
+      "highlight": "thứ AI biết trước khi trả lời",
+      "kicker": "Prompt vs Context",
+      "icon": "layers"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Anthropic — Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Neo4j — Context Engineering vs Prompt Engineering",
+      "url": "https://neo4j.com/blog/agentic-ai/context-engineering-vs-prompt-engineering/"
+    },
+    {
+      "title": "Decodo — Context Engineering vs. Prompt Engineering",
+      "url": "https://decodo.com/blog/context-engineering-vs-prompt-engineering"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn hỏi AI một câu. Kết quả chưa ưng. [[sua]]Thế là bạn sửa câu hỏi: thêm chữ 'hãy chi tiết', đổi cách diễn đạt, gán cho nó một vai. [[van]]Vẫn sai. Sửa tới sửa lui cả chục lần mà chất lượng gần như không nhúc nhích. [[truoc]]Vấn đề có thể không nằm ở câu chữ bạn gõ — mà ở những gì AI đã biết trước khi nó mở miệng trả lời.",
+      "visual": "Khung chat ở giữa. [[sua]] dòng câu hỏi của người dùng bị xoá đi gõ lại nhiều lần, mỗi lần thêm vài chữ, con trỏ nhấp nháy. [[van]] câu trả lời bên dưới vẫn hiện dấu x đỏ, lặp lại. [[truoc]] cả khung chat mờ đi, một lớp nền lớn phía sau sáng dần lên với nhãn mờ 'những gì AI đã biết'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "02",
+      "narration": "Khoảng giữa năm 2025, giới làm AI gọi tên một kỹ năng mới: [[ce]]context engineering, tạm dịch là kỹ thuật ngữ cảnh. Nhiều người xem nó là bước kế thừa của viết prompt. [[2026]]Sang 2026, khi gần như ai cũng dựng agent, nó thành kỹ năng chính. [[tach]]Video này tách bạch hai thứ rất hay bị gộp làm một: prompt, và context.",
+      "visual": "[[ce]] một dòng thời gian ngang hiện mốc '2025' với chip 'context engineering' bật sáng. [[2026]] mũi tên trượt tới mốc '2026', chip phình to, nền có icon agent nhỏ lặp lại. [[tach]] hai thẻ 'PROMPT' và 'CONTEXT' tách ra hai bên bởi một vạch kẻ dọc.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "03",
+      "chapter": "Prompt khác context",
+      "narration": "Hình dung theo kiểu xếp tầng. [[prompt]]Prompt là câu bạn hỏi ngay lúc này — một lần, nằm ở tầng trên cùng, nhỏ thôi. [[context]]Context là cả tảng phía dưới: tài liệu, lịch sử chat, công cụ, hồ sơ, quy định. [[nap]]Cả hai được nạp vào model, rồi nó mới sinh ra câu trả lời.",
+      "visual": "Ẩn dụ chủ đạo. [[prompt]] một tầng mỏng phía trên ghi 'PROMPT — câu hỏi lúc này'. [[context]] một tầng to dày phía dưới ghi 'CONTEXT', chứa các icon doc, chat, layers (công cụ), user (hồ sơ), book (quy định) xếp vào. [[nap]] cả hai tầng chảy qua một khối 'MODEL' ở giữa, bên phải bật ra bong bóng 'câu trả lời'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "04",
+      "narration": "Nói thật gọn: [[cach]]prompt là bạn hỏi thế nào. [[gi]]Context là AI biết những gì khi bạn hỏi. [[khac]]Hai câu đó khác hẳn nhau. Viết prompt khéo là tối ưu cách hỏi. Còn kỹ thuật ngữ cảnh là tối ưu cái mà model được thấy trước khi trả lời.",
+      "visual": "Hai thẻ lớn cạnh nhau. [[cach]] thẻ trái 'HỎI THẾ NÀO?', icon chat. [[gi]] thẻ phải 'BIẾT NHỮNG GÌ?', icon layers. [[khac]] một vạch chia đậm giữa hai thẻ, nhãn dưới trái 'prompt engineering', dưới phải 'context engineering'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "05",
+      "chapter": "Prompt làm được gì",
+      "narration": "Phải nói ngay: viết prompt không hề lỗi thời. Nó vẫn rất mạnh ở những việc một lượt. [[vd]]Diễn đạt yêu cầu cho rõ, cho vài ví dụ mẫu, bảo model suy luận từng bước, hoặc gán cho nó một vai cụ thể. [[hop]]Với một câu hỏi đơn và gọn, cách bạn viết quyết định phần lớn kết quả.",
+      "visual": "[[vd]] một danh sách kỹ thuật prompt hiện lần lượt: 'ra yêu cầu rõ', 'vài ví dụ mẫu', 'suy luận từng bước', 'gán vai', mỗi dòng một chip. [[hop]] một câu hỏi ngắn gọn hiện ra, kèm dấu tick xanh 'prompt khéo = đủ'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "06",
+      "narration": "Nhưng prompt khéo có trần của nó. [[mot]]Thứ nhất: không phải cái gì liên quan cũng nhét vừa vào một câu hỏi. [[hai]]Thứ hai: mỗi lần gọi, model không tự nhớ lần trước, trừ khi có ai đó lưu lại rồi đưa vào. [[ba]]Thứ ba: bạn không thể ngồi dán ngữ cảnh bằng tay cho mọi lượt hỏi.",
+      "visual": "Ba giới hạn xếp dọc. [[mot]] '1. Không nhét hết vào một prompt' — một phễu nhỏ bị tràn. [[hai]] '2. Không tự nhớ lượt trước' — biểu tượng bộ nhớ gạch chéo. [[ba]] '3. Không thể dán tay mỗi lần' — bàn tay mỏi cạnh một chồng tài liệu. Nhãn nhỏ '(theo Decodo)'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "07",
+      "narration": "Và đây là điều mấu chốt: [[khong]]prompt hay cỡ nào cũng không bù nổi thông tin đang thiếu. [[vd]]Hỏi một trợ lý: 'gói Pro có đổi gì không?' Nếu nó chỉ dựa vào thứ học lúc huấn luyện, nó trả lời theo bảng giá cũ — mà nói chắc như đúng rồi. [[tai]]Không phải tại bạn hỏi dở. Tại nó không có thông tin mới trong tầm mắt. [[them]]Giờ hãy đưa cho nó đúng trang bảng giá mới nhất: vẫn câu hỏi đó, không đổi một chữ, nó trả lời đúng ngay — còn trích được nguồn.",
+      "visual": "[[khong]] một prompt được mài bóng loáng nhưng vẫn gặp bức tường xám 'thiếu thông tin'. [[vd]] khung chat: người dùng hỏi 'Gói Pro có đổi gì không?', bot trả lời kèm bảng giá có dấu 'cũ' và tick đỏ giả tự tin. [[tai]] bên cạnh hiện một thẻ tài liệu 'bảng giá mới' chưa được nạp vào, mờ đi. [[them]] thẻ 'bảng giá mới' trượt vào ngữ cảnh, sáng lên; câu hỏi giữ nguyên, bot trả lời lại với tick xanh và một trích dẫn nguồn nhỏ.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "08",
+      "chapter": "Context gồm những gì",
+      "narration": "Vậy context gồm những gì? Thường gom thành năm nhóm. [[mot]]Một: chỉ dẫn hệ thống — vai của AI, mục tiêu, giới hạn, các quy định. [[hai]]Hai: trạng thái cuộc việc — lịch sử chat và việc đang làm tới đâu.",
+      "visual": "Dựng lại tảng context từ dưới lên. [[mot]] khối '1. Chỉ dẫn hệ thống' trượt vào, icon book. [[hai]] khối '2. Trạng thái & lịch sử' xếp lên trên, icon chat kèm thanh tiến độ.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "09",
+      "narration": "[[ba]]Ba: tài liệu truy xuất — những dữ kiện lấy động từ kho riêng của bạn, đúng lúc cần. [[bon]]Bốn: kết quả công cụ — dữ liệu từ việc chạy code hay gọi API. [[nam]]Năm: bộ nhớ lâu dài — những gì AI nhớ được qua nhiều phiên làm việc khác nhau.",
+      "visual": "Tiếp tục xếp tảng context. [[ba]] khối '3. Tài liệu truy xuất', icon db với mũi tên lấy ra. [[bon]] khối '4. Kết quả công cụ', icon cpu. [[nam]] khối '5. Bộ nhớ lâu dài', icon layers, cả tảng năm lớp sáng lên đầy đủ.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "10",
+      "narration": "Để ý kỹ: chỉ một nhóm trong đó — chỉ dẫn hệ thống — là gần với 'viết chữ'. [[bon]]Bốn nhóm còn lại là chuyện lắp ráp: lấy cái gì, từ đâu, vào lúc nào, bỏ bớt cái gì. [[ong]]Đó là lý do người ta gọi là 'kỹ thuật': nó giống dựng một đường ống hơn là chọn câu từ cho mượt.",
+      "visual": "Tảng năm lớp từ cảnh trước. [[bon]] lớp 'chỉ dẫn hệ thống' tô nhãn 'viết chữ'; bốn lớp còn lại gộp lại, tô nhãn 'lắp ráp'. [[ong]] bốn lớp đó biến thành một sơ đồ đường ống có van đóng mở 'lấy / bỏ', dữ liệu chảy qua.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "11",
+      "chapter": "Vì sao agent hỏng",
+      "narration": "Giờ tới chỗ quan trọng nhất. Vì sao agent — tức AI tự chạy nhiều bước — hay hỏng ở quản lý ngữ cảnh, chứ không phải ở câu chữ? [[vong]]Agent chạy theo vòng lặp: mỗi bước nó đọc, quyết định, gọi một công cụ, rồi lại đọc kết quả. [[de]]Mỗi vòng lại đẻ thêm thông tin mới. Và ai đó phải quyết định: cái gì giữ lại, cái gì bỏ đi.",
+      "visual": "[[vong]] một vòng lặp tròn gồm bốn chặng: 'đọc → quyết định → gọi công cụ → nhận kết quả', một điểm sáng chạy quanh. [[de]] sau mỗi vòng, một thẻ thông tin mới rơi vào một khay 'ngữ cảnh' đang đầy dần, kèm dấu hỏi 'giữ hay bỏ?'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "12",
+      "narration": "Có bốn kiểu hỏng thường gặp, và cả bốn đều về ngữ cảnh chứ không về câu chữ. [[mot]]Một, thiếu thông tin: model không có dữ kiện cần cho bước kế tiếp. [[hai]]Hai, mất liền mạch: nó quên mất chi tiết cũ ngay giữa một quy trình dài.",
+      "visual": "Lưới bốn ô, hai ô đầu sáng. [[mot]] ô '1. Thiếu thông tin', một mắt xích gãy, icon warning. [[hai]] ô '2. Mất liền mạch', một sợi chỉ đứt quãng giữa chừng. Nhãn nhỏ '(theo Neo4j)'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "13",
+      "narration": "[[ba]]Ba, rối công cụ: chỉ dẫn bị chôn trong một đống nhiễu, nên model gọi nhầm công cụ, hoặc dùng sai cách. [[bon]]Bốn, context rot — tạm gọi 'ngữ cảnh mục': nhồi quá nhiều thứ lộn xộn vào, chú ý của model loãng ra, và độ chính xác tụt xuống.",
+      "visual": "Hai ô còn lại của lưới sáng lên. [[ba]] ô '3. Rối công cụ', một cờ-lê đúng bị lẫn trong đống icon nhiễu, model chọn nhầm. [[bon]] ô '4. Context rot', một cửa sổ chật cứng thẻ chữ, vùng giữa xám mờ dần, mũi tên độ chính xác đi xuống.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "14",
+      "chapter": "Càng dài càng loãng",
+      "narration": "Vì sao nhồi nhiều lại hại? Vì model có cái gọi là [[ngan]]ngân sách chú ý — giống trí nhớ làm việc của con người, cạn dần theo mỗi chữ thêm vào. [[rot]]Anthropic gọi hiện tượng này là context rot: số token trong cửa sổ càng tăng, khả năng model nhớ đúng thông tin trong đó càng giảm.",
+      "visual": "[[ngan]] một thanh 'ngân sách chú ý' đầy, rồi vơi dần khi các viên token đổ thêm vào khung. [[rot]] biểu đồ: trục ngang 'số token', trục dọc 'độ nhớ chính xác', đường đi xuống khi token tăng; nhãn 'context rot (Anthropic)'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "15",
+      "narration": "Gốc rễ nằm ở kiến trúc của model. [[cap]]Mỗi token phải để ý tới mọi token khác, nên số mối liên hệ tăng theo bình phương số chữ. [[gian]]Chuỗi càng dài, sự chú ý càng bị kéo giãn mỏng ra. [[vuot]]Nên cửa sổ to hơn không tự chữa được bệnh này — nhồi cho thật đầy đôi khi còn khiến model dễ bỏ sót hơn.",
+      "visual": "[[cap]] vài chấm token nối với nhau bằng đường, số đường tăng vọt theo bình phương khi thêm chấm, nhãn 'n bình phương'. [[gian]] các đường căng mỏng và nhạt dần khi hàng token kéo dài. [[vuot]] một cửa sổ nhỏ và một cửa sổ khổng lồ cạnh nhau, cả hai đều có vùng giữa tối như nhau, dấu x đỏ lên chữ 'to hơn = nhớ tốt hơn'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "16",
+      "chapter": "Tuyển chọn ngữ cảnh",
+      "narration": "Vậy làm chủ ngữ cảnh kiểu gì? Có vài cách đang được dùng rộng. [[nen]]Nén: tóm tắt lại hội thoại dài để làm mới cửa sổ, nhưng giữ lại các chi tiết sống còn — như quyết định quan trọng hay việc còn dang dở. [[ghi]]Ghi chú ngoài: cho agent một cuốn sổ riêng, như một file ghi chú, để lấy lại sau thay vì ôm hết trong đầu.",
+      "visual": "[[nen]] một chồng bong bóng chat dài được ép lại thành một thẻ 'tóm tắt' gọn, vài dòng quan trọng được giữ màu sáng. [[ghi]] một agent viết vào một file 'notes', rồi sau đó mở lại file đó đọc, mũi tên vòng ra-vào.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "17",
+      "narration": "[[nap]]Nạp đúng lúc: không dồn hết tài liệu vào từ đầu, mà chỉ giữ một 'địa chỉ' nhẹ, rồi lấy nội dung khi thật sự cần tới. [[con]]Chia agent con: mỗi agent lo một việc hẹp, làm xong trả về một bản tóm tắt gọn cho agent chính. [[chung]]Điểm chung của mọi cách: giữ cửa sổ sạch, chỉ chứa đúng thứ đang cần.",
+      "visual": "[[nap]] một thẻ 'địa chỉ' nhẹ nằm trong cửa sổ, khi cần mới kéo nội dung đầy đủ từ kho db vào. [[con]] một agent chính toả ra ba agent con, mỗi cái ôm một việc rồi gửi về một thẻ tóm tắt nhỏ. [[chung]] cửa sổ ngữ cảnh gọn gàng, chỉ vài thẻ sáng, nhãn 'sạch & đúng'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "18",
+      "chapter": "Kinh nghiệm thực tế",
+      "author_insight": true,
+      "narration": "Từ đây rút ra một thói quen đáng đổi. [[sai]]Sai lầm hay gặp: đầu ra kém thì lao vào sửa câu hỏi — thêm chữ 'hãy', thêm 'chi tiết', đổi giọng điệu. [[hoi]]Thử hỏi ngược lại: model đang thiếu gì để làm đúng bước này? [[them]]Thường cái cần không phải chữ khéo hơn, mà là một dữ kiện đang thiếu — hoặc bỏ bớt đống tài liệu thừa đang làm loãng. [[khi]]Vậy khi nào mới nên chỉnh prompt? Khi thông tin đã đủ rồi mà model vẫn hiểu sai ý, hoặc trả sai định dạng bạn muốn.",
+      "visual": "Một quy trình chẩn đoán dựng dần. [[sai]] một prompt bị sửa đi sửa lại, đóng dấu mờ 'thói quen cũ'. [[hoi]] một câu hỏi lớn trồi lên: 'MODEL ĐANG THIẾU GÌ?'. [[them]] hai hành động: một thẻ 'dữ kiện còn thiếu' được thêm vào ngữ cảnh (sáng xanh), vài thẻ 'tài liệu thừa' bị gạch bỏ. [[khi]] cuối cùng mới tới một ô nhỏ 'chỉnh prompt' bật sáng, kèm điều kiện 'khi thông tin đã đủ'.",
+      "min_duration": 0
+    },
+    {
+      "id": "19",
+      "chapter": "Tóm tắt",
+      "narration": "Gom lại bốn ý. [[t1]]Prompt là bạn hỏi thế nào; context là AI biết gì khi bạn hỏi. [[t2]]Prompt khéo không bù được thông tin đang thiếu. [[t3]]Agent hỏng phần lớn vì quản lý ngữ cảnh, không phải vì câu chữ. [[t4]]Và nhiều hơn chưa chắc tốt hơn — biết tuyển chọn mới là điều quan trọng. [[cta]]Bạn từng sửa được đầu ra chỉ bằng cách đổi thứ đưa vào, mà không đổi câu hỏi chưa? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Bốn chip hiện lần lượt. [[t1]] 'Prompt = cách hỏi · Context = AI biết gì', hai tầng nhỏ. [[t2]] 'Prompt khéo ≠ bù thông tin thiếu', icon x. [[t3]] 'Agent hỏng vì ngữ cảnh', icon vòng lặp. [[t4]] 'Nhiều hơn ≠ tốt hơn', thanh chú ý vơi. [[cta]] nút 'Để lại bình luận' sáng lên ở cuối.",
+      "author_insight": false,
+      "min_duration": 0
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Prompt khác context chỗ nào?",
+      "hook": "Prompt khác context *chỗ nào*?",
+      "hook_kicker": "Kỹ thuật ngữ cảnh 2026",
+      "hook_narration": "Prompt khác context chỗ nào, và vì sao điều đó quan trọng?",
+      "scenes": [
+        "03",
+        "04"
+      ],
+      "description": "Prompt là bạn hỏi thế nào; context là tất cả những gì AI đã biết trước khi trả lời — tài liệu, lịch sử, công cụ, hồ sơ, quy định. Hiểu rõ chỗ khác nhau này đổi hẳn cách bạn dùng AI."
+    },
+    {
+      "id": "b",
+      "title": "Vì sao nhồi nhiều thông tin lại làm AI tệ hơn?",
+      "hook": "Nhồi AI thật nhiều = *tệ hơn*",
+      "hook_kicker": "Context rot là gì",
+      "hook_narration": "Vì sao nhồi cho AI thật nhiều thông tin đôi khi lại làm nó tệ hơn?",
+      "scenes": [
+        "14",
+        "15"
+      ],
+      "description": "Model có 'ngân sách chú ý' cạn dần theo mỗi chữ. Context rot: token càng nhiều, độ nhớ chính xác càng giảm. Nên cửa sổ to hơn không có nghĩa là nhớ tốt hơn."
+    }
+  ]
+}

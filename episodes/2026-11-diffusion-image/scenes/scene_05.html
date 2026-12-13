@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .note { font-family: var(--head); font-size: 3.4vmin; padding: .7vmin 1.6vmin; white-space: nowrap;
+          background: #fff8ec; color: #2a241d; border: .3vmin solid var(--stroke); border-radius: .6vmin; box-shadow: var(--shadow, none); }
+  #mlbl { background: #e7e3ff; }
+  #noiseLbl { background: #ffd9df; } #noiseLbl .icon { color: var(--warn); }
+  #freeLbl .icon, #askLbl .icon { color: var(--acc2); }
+  #cnt { display: flex; align-items: baseline; gap: 1vmin; font-family: var(--head); font-size: 4.2vmin; white-space: nowrap; }
+  #cnt b { font-size: 5.6vmin; color: var(--acc); font-weight: 700; }
+  #skillLbl { background: #d7f0df; } #skillLbl .icon { color: var(--ok); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="note" id="mlbl"><i data-icon="cpu"></i>máy</div>
+  <div class="note" id="askLbl"><i data-icon="layers"></i>ảnh đang nhiễu</div>
+  <div class="note" id="noiseLbl"><i data-icon="arrow"></i>đây là nhiễu</div>
+  <div class="note" id="freeLbl"><i data-icon="sparkle"></i>vô số bài tập miễn phí</div>
+  <div id="cnt">làm lại <b id="cntn">0</b> lần</div>
+  <div class="note" id="skillLbl"><i data-icon="check"></i>giỏi tách nhiễu khỏi hình</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const mac = M.machine(svg, 80, 40, 40, 36);
+mac.group.id = 'mac';
+
+// --- Giai đoạn A: ảnh nhiễu vào máy, nhiễu bị tách ra ---
+const gA = M.mk('g', {}, svg);
+const inF = M.frame(gA, 16, 30, 26, 20);
+M.cat(inF.inner, inF.cx, inF.cy + 0.5, 0.72, { fill: 'var(--acc2)' });
+const inN = M.noise(inF.inner, inF.x, inF.y, inF.w, inF.h, { seed: 9, n: 90 });
+inN.style.opacity = 0.75;
+const aArrow = M.arrow(gA, 44, 40, 58, 40, { color: 'var(--acc2)', sw: 0.8 });
+// lớp nhiễu tách ra bên phải
+const peel = M.frame(gA, 118, 26, 26, 20);
+const peelN = M.noise(peel.inner, peel.x, peel.y, peel.w, peel.h, { seed: 9, n: 90 });
+peelN.style.opacity = 0.9;
+const pArrow = M.arrow(gA, 102, 36, 116, 32, { color: 'var(--warn)', sw: 0.8 });
+
+// --- Giai đoạn B: vô số cặp bài tập chạy qua máy ---
+const gB = M.mk('g', {}, svg);
+gB.style.opacity = 0;
+const srcF = M.frame(gB, 14, 30, 24, 20);
+M.cat(srcF.inner, srcF.cx, srcF.cy + 0.5, 0.68, { fill: 'var(--acc2)' });
+const pairs = [];
+for (let i = 0; i < 4; i++) {
+  const pg = M.mk('g', {}, gB);
+  const pf = M.frame(pg, 44, 32, 15, 12, { r: 0.8 });
+  M.cat(pf.inner, pf.cx, pf.cy, 0.42, { fill: 'var(--acc2)' });
+  const pn = M.noise(pf.inner, pf.x, pf.y, 15, 12, { seed: 50 + i, n: 45 });
+  pn.style.opacity = 0.7;
+  pairs.push(pg);
+}
+
+// --- Giai đoạn C: đồng hồ kỹ năng ---
+const gauge = M.mk('g', {}, svg);
+gauge.style.opacity = 0;
+const gr = 15;
+M.mk('circle', { cx: 80, cy: 40, r: gr, fill: 'none', stroke: 'var(--surface2)', 'stroke-width': 2.4 }, gauge);
+const arc = M.mk('circle', { cx: 80, cy: 40, r: gr, fill: 'none', stroke: 'var(--ok)', 'stroke-width': 2.4,
+  'stroke-linecap': 'round', transform: 'rotate(-90 80 40)' }, gauge);
+arc.__len = 2 * Math.PI * gr;
+arc.style.strokeDasharray = arc.__len;
+
+M.place('#mlbl', 80, 62);
+M.place('#askLbl', 24, 22);
+M.place('#noiseLbl', 131, 16);
+M.place('#freeLbl', 26, 20);
+M.place('#cnt', 92, 72);
+M.place('#skillLbl', 80, 64);
+
+V.scene((t) => {
+  const ask = V.cue('ask', 1.45), guess = V.cue('guess', 4.39), free = V.cue('free', 10.25), repeat = V.cue('repeat', 14.27), skill = V.cue('skill', 17.94);
+
+  V.show('#mac', 0.2, { from: 'drop' });
+  V.show('#mlbl', 0.6, skill - 0.3, { from: 'up' });
+
+  // [[ask]] ảnh nhiễu vào máy
+  V.show(inF.group, ask, free - 0.3, { from: 'left', dist: 10 });
+  V.show('#askLbl', ask + 0.2, free - 0.3, { from: 'up' });
+  V.draw(aArrow.__path, ask + 0.5, 0.5);
+
+  // [[guess]] máy tách lớp nhiễu ra bên phải
+  V.show(peel.group, guess + 0.2, free - 0.3, { from: 'right', dist: 10, sfx: 'swish' });
+  V.draw(pArrow.__path, guess, 0.5);
+  V.show('#noiseLbl', guess + 0.4, free - 0.3, { from: 'pop' });
+  const chipK = V.pulse(guess + 0.1, 0.6);
+  mac.group.querySelector('circle:last-of-type').setAttribute('r', (6 + chipK * 1.5).toFixed(2));
+
+  // [[free]] chuyển sang "vô số bài tập": nguồn mèo toả ra nhiều cặp
+  const toB = V.ease.inOut(V.p(free - 0.2, free + 0.5));
+  gA.style.opacity = (1 - toB).toFixed(3);
+  gB.style.opacity = (toB * (1 - V.ease.inOut(V.p(skill - 0.3, skill + 0.2)))).toFixed(3);
+  V.show(srcF.group, free, skill - 0.3, { from: 'pop' });
+  V.show('#freeLbl', free + 0.3, repeat - 0.3, { from: 'up' });
+
+  // các cặp bay từ nguồn mèo qua máy (lặp lại liên tục)
+  pairs.forEach((pg, i) => {
+    const loopT = (t - (free + 0.4) + i * 0.6) % 2.4;
+    const p = V.clamp(loopT / 2.4);
+    const vis = t > free + 0.2 && t < skill - 0.2 ? 1 : 0;
+    const x = -24 + p * 56, y = (i - 1.5) * 3 * Math.sin(p * 3.14);
+    M.shift(pg, x, y);
+    pg.style.opacity = (vis * Math.sin(p * 3.14) * 1.4).toFixed(3);
+  });
+
+  // [[repeat]] bộ đếm nhảy
+  V.show('#cnt', repeat, skill - 0.3, { from: 'up' });
+  V.count('#cntn', 0, 1000000, repeat + 0.2, 2.4, (v) => Math.round(v).toLocaleString('vi-VN'));
+
+  // [[skill]] đồng hồ kỹ năng đầy dần
+  const sp = V.ease.out(V.p(skill, skill + 1.6));
+  gauge.style.opacity = V.ease.out(V.p(skill - 0.2, skill + 0.3)).toFixed(3);
+  arc.style.strokeDashoffset = (arc.__len * (1 - sp * 0.9)).toFixed(2);
+  V.show('#skillLbl', skill + 0.4, { from: 'up' });
+  if (sp > 0 && sp < 0.05) V.sfx('rise', skill, 0.5);
+
+  V.camera([
+    { at: 0, on: '#mac', zoom: 1.08 },
+    { at: guess, on: '#mac', zoom: 1.12, dur: 0.8 },
+    { at: free, zoom: 1.02, dur: 0.9 },
+    { at: skill, on: '#mac', zoom: 1.14, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

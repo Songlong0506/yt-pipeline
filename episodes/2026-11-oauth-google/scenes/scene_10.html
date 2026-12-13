@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lab { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-family: var(--head);
+         font-size: 3.4vmin; padding: .9vmin 2vmin; border-radius: .7vmin; background: var(--surface);
+         border: .3vmin solid var(--stroke); box-shadow: var(--shadow, none); font-weight: 800; }
+  #gLab { background: #cfe0ff; }
+  #aLab { background: #ffe58a; }
+  #pwLab { position: absolute; transform: translate(-50%, -50%); font-size: 3.2vmin; font-weight: 700; color: var(--acc3); white-space: nowrap; }
+  #code { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 1.2vmin;
+          font-size: 3.4vmin; font-weight: 700; padding: 1vmin 2vmin; white-space: nowrap; }
+  #code .icon { color: var(--dim); }
+  #tkLab { position: absolute; transform: translate(-50%, -50%); font-size: 3.4vmin; font-weight: 800; color: var(--acc2); white-space: nowrap; }
+  #note { position: absolute; transform: translate(-50%, -50%); font-size: 3.4vmin; font-weight: 700; color: var(--dim); white-space: nowrap; font-style: italic; }
+  #xLab { position: absolute; transform: translate(-50%, -50%); font-size: 3.2vmin; font-weight: 700; color: var(--warn); white-space: nowrap; }
+  @media (orientation: portrait) { .lab { font-size: 4vmin; } }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lab" id="gLab">Google</div>
+  <div class="lab" id="aLab">Ứng dụng</div>
+  <div id="pwLab">mật khẩu</div>
+  <div id="xLab">không trả về app</div>
+  <div class="card" id="code"><i data-icon="doc"></i>mã một lần</div>
+  <div id="tkLab">token (vé)</div>
+  <div id="note">đổi ngầm</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = M.art();
+const G = P ? { cx: 45, base: 54, w: 72, h: 42 } : { cx: 38, base: 72, w: 48, h: 42 };
+const aBase = P ? [45, 100] : [124, 70];
+const goog = M.google(svg, G.cx, G.base, G.w, G.h);
+goog.group.id = 'goog';
+const vw = G.w * 0.24, vh = G.h * 0.4;
+const vpos = [G.cx, G.base - G.h * 0.6];
+const vault = M.vault(svg, vpos[0] - vw / 2, vpos[1], vw, vh);
+vault.group.id = 'vault';
+const vkey = M.key(svg, vpos[0], vpos[1] + vh / 2, vw * 0.5, 'var(--acc)');
+// dấu X trên két = mật khẩu không trả về
+const xBadge = M.cross(svg, vpos[0] + vw / 2 + 2.5, vpos[1] + 1, 4.2);
+xBadge.id = 'xBadge';
+const booth = M.booth(svg, aBase[0], aBase[1], P ? 42 : 30, P ? 30 : 34, { color: 'var(--acc)' });
+booth.group.id = 'booth';
+
+// đường đi của mã / vé từ Google sang Ứng dụng
+const fromG = P ? [45, 64] : [58, 56];
+const toA = P ? [45, 86] : [106, 56];
+const tkDy = P ? 12 : -10; // nhãn vé: dưới (dọc) / trên (ngang)
+const ticket = M.ticket(svg, fromG[0], fromG[1], P ? 24 : 20, P ? 14 : 12, 'var(--acc2)');
+ticket.id = 'ticket';
+
+M.place('#gLab', P ? 20 : G.cx, P ? 60 : G.base + 7);
+M.place('#aLab', P ? 70 : aBase[0], P ? 92 : aBase[1] + 8);
+M.place('#pwLab', vpos[0], vpos[1] + vh + 3);
+M.place('#xLab', P ? 64 : vpos[0], P ? 40 : vpos[1] + vh + 10);
+M.place('#note', P ? 68 : 82, P ? 76 : 70);
+
+const lerp2 = (p, a, b, lift) => [V.lerp(a[0], b[0], p), V.lerp(a[1], b[1], p) - Math.sin(p * Math.PI) * (lift || 0)];
+
+V.scene((t) => {
+  const noback = V.cue('noback', 2.85), code = V.cue('code', 5.15), swap = V.cue('swap', 7.25);
+
+  V.show('#goog', 0.3, { from: 'up' });
+  V.show('#gLab', 0.6, { from: 'pop' });
+  V.show('#booth', 0.4, { from: 'up' });
+  V.show('#aLab', 0.7, { from: 'pop' });
+  V.show('#vault', 0.8, { from: 'fade' });
+  V.show('#pwLab', 1.0, { from: 'fade' });
+
+  // [[noback]] mật khẩu KHÔNG trả về — dấu X trên két
+  V.show('#xBadge', noback, { from: 'pop' });
+  V.show('#xLab', noback + 0.3, { from: 'fade' });
+
+  // [[code]] Google đưa "mã một lần" sang Ứng dụng
+  const cp = V.ease.inOut(V.p(code, code + 1.1));
+  const cpos = lerp2(cp, fromG, toA, P ? 8 : 12);
+  M.place('#code', cpos[0], cpos[1]);
+  V.show('#code', code, swap + 0.5, { from: 'pop' });
+  if (cp > 0.02 && cp < 0.98) V.sfx('swish', code, 0.35);
+
+  // [[swap]] mã đổi lấy tấm vé token (sáng hơn), chạy tới Ứng dụng
+  const sp = V.ease.inOut(V.p(swap + 0.3, swap + 1.6));
+  const tpos = lerp2(sp, fromG, toA, P ? 8 : 12);
+  M.shift(ticket, tpos[0] - fromG[0], tpos[1] - fromG[1], 0);
+  V.$('#ticket').style.opacity = (V.ease.out(V.p(swap + 0.2, swap + 0.6))).toFixed(3);
+  M.place('#tkLab', tpos[0], tpos[1] + tkDy);
+  V.show('#tkLab', swap + 0.4, { from: 'fade' });
+  V.show('#note', swap + 1.2, { from: 'fade' });
+  if (sp > 0.02 && sp < 0.98) V.sfx('swish', swap + 0.3, 0.4);
+  if (V.p(swap + 0.2, swap + 0.3) > 0) V.sfx('ding', swap + 0.25, 0.5);
+
+  V.camera([
+    { at: 0, zoom: 1.08 },
+    { at: noback, on: '#vault', zoom: 1.22, dur: 0.8 },
+    { at: code, zoom: 1.02, dur: 0.8 },
+    { at: swap, zoom: 1.04, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

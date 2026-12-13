@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; gap: 3.4vmin; align-items: center; }
+  #ask { font-size: 4.6vmin; font-weight: 800; text-align: center; }
+  .branches { display: flex; gap: 4vmin; align-items: stretch; }
+  .br { width: 50vmin; border-radius: 2.4vmin; padding: 3vmin; display: flex; flex-direction: column; gap: 1.6vmin;
+        background: var(--surface); border: .3vmin solid var(--line); text-align: center; }
+  .br .opt { font-size: 4.6vmin; font-weight: 800; }
+  .br .res { font-size: 3.6vmin; font-weight: 700; }
+  .br.lose { opacity: .55; }
+  .br.lose .res { color: var(--dim); }
+  .br.win { border-color: var(--acc); box-shadow: 0 0 6vmin color-mix(in srgb, var(--acc) 22%, transparent); }
+  .br.win .opt { color: var(--acc); }
+  .br.win .res { color: var(--acc2); }
+  #habit { display: flex; flex-direction: column; align-items: center; gap: 1.4vmin; }
+  #habit .ar { width: 6vmin; color: var(--acc); transform: rotate(90deg); }
+  #habit .pill { font-size: 4.2vmin; font-weight: 800; color: #2b1405; background: var(--acc);
+                 padding: 1.6vmin 3.6vmin; border-radius: 99vmin; }
+  @media (orientation: portrait) {
+    .branches { flex-direction: column; gap: 2.6vmin; }
+    .br { width: 82vw; }
+    #ask { font-size: 5.4vmin; }
+    #habit .pill { font-size: 5vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div id="ask">Nước đi khôn nhất?</div>
+      <div class="branches">
+        <div class="br lose" id="lose">
+          <div class="opt">Bỏ trống</div>
+          <div class="res">0 — chắc chắn mất</div>
+        </div>
+        <div class="br win" id="win">
+          <div class="opt">Đoán</div>
+          <div class="res">có thể +1</div>
+        </div>
+      </div>
+      <div id="habit">
+        <span class="ar" id="ar"></span>
+        <span class="pill">Thói quen: luôn đoán</span>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.$('#ar').innerHTML = V.icon('arrow');
+V.scene((t) => {
+  const always = V.cue('always', 3.30), habit = V.cue('habit', 8.64);
+  V.show('#ask', 0.3, { from: 'up' });
+  V.show('#lose', always, { from: 'up' });
+  V.show('#win', always + 0.25, { from: 'up' });
+  V.show('#habit', habit, { from: 'up' });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #k { margin-bottom: 1vmin; }
+  #nothead { font-size: 3.6vmin; gap: 1.4vmin; }
+  #nothead .icon { font-size: 5vmin; color: var(--dim); }
+  #nothead .struck { text-decoration: line-through; text-decoration-color: var(--warn);
+                     text-decoration-thickness: .5vmin; color: var(--dim); font-weight: 700; }
+  #nothead .xi { color: var(--warn); font-size: 4.4vmin; }
+  svg#hero { width: 130vmin; height: 56vmin; overflow: visible; margin: 1vmin 0; }
+  svg#hero text { font-family: "Be Vietnam Pro", sans-serif; }
+  #rag { display: flex; align-items: center; gap: 1.8vmin; }
+  #rag .node { font-size: 3.4vmin; font-weight: 700; padding: 1.2vmin 2.6vmin; }
+  #rag .node.p { color: var(--acc3); border-color: color-mix(in srgb, var(--acc3) 60%, transparent); }
+  #rag .icon { color: var(--mute); font-size: 3.6vmin; }
+  #raglbl { font-size: 3.6vmin; font-weight: 800; color: var(--acc3); margin-left: 1.4vmin; }
+  @media (orientation: portrait) {
+    svg#hero { width: 92vw; height: 36vh; }
+    #rag { flex-wrap: wrap; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Điều cốt lõi</div>
+    <div class="card pill" id="nothead">
+      <i data-icon="cpu"></i><span class="struck">model chứa sẵn mọi ký ức</span><span class="xi" id="xi"></span>
+    </div>
+    <svg id="hero" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet"></svg>
+    <div id="rag">
+      <div class="pill node" id="rn1">Tủ</div>
+      <span class="icon" id="ra1"></span>
+      <div class="pill node" id="rn2">Bàn</div>
+      <span class="icon" id="ra2"></span>
+      <div class="pill node p" id="rn3">Prompt</div>
+      <span id="raglbl">→ giống hệt RAG</span>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.$('#xi').innerHTML = V.icon('x');
+V.$('#ra1').innerHTML = V.icon('arrow');
+V.$('#ra2').innerHTML = V.icon('arrow');
+const svg = V.$('#hero');
+const mk = MEM.mk;
+// tủ khổng lồ, tối (nhiều ngăn), bên phải
+const cabG = mk("g", { opacity: 0.38 }, svg);
+const cab = MEM.cabinet(cabG, 128, 6, 54, 88, 5);
+// bàn trái + đúng một hồ sơ sáng
+const dk = MEM.desk(svg, 46, 72, { papers: 0 });
+const glow = mk("ellipse", { cx: 46, cy: 56, rx: 16, ry: 14, fill: "var(--acc2)", "fill-opacity": 0 }, svg);
+const brightFile = MEM.sheet(svg, 38, 44, 16, 21, "var(--acc2)");
+// mũi tên: một lát cắt từ tủ sang bàn
+const arr = mk("path", { d: "M118 52 C 95 52, 80 52, 66 52", fill: "none",
+  stroke: "var(--acc2)", "stroke-width": 2, "stroke-linecap": "round" }, svg);
+const arrHead = mk("path", { d: "M71 47 L65 52 L71 57", fill: "none", stroke: "var(--acc2)",
+  "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" }, svg);
+const slice = mk("text", { x: 92, y: 44, "text-anchor": "middle", fill: "var(--acc2)", "font-size": 5, "font-weight": 700 }, svg);
+slice.textContent = "một lát cắt";
+
+V.scene((t) => {
+  const khong = V.cue('khong', 2.38), mot = V.cue('mot', 3.67), giong = V.cue('giong', 7.33);
+  V.show('#k', 0.1, { from: 'fade' });
+  // [[khong]] "model chứa sẵn mọi ký ức" bị gạch
+  V.show('#nothead', khong, { from: 'up' });
+  // [[mot]] tủ to tối + đúng một hồ sơ sáng trên bàn
+  V.show(cabG, mot, { from: 'fade' });
+  V.show(dk.surface, mot + 0.2, { from: 'up', dist: 2 });
+  V.show(dk.legs[0], mot + 0.2, { from: 'fade' });
+  V.show(dk.legs[1], mot + 0.2, { from: 'fade' });
+  V.draw(arr, mot + 0.5, 0.5);
+  V.draw(arrHead, mot + 0.8, 0.2);
+  V.show(slice, mot + 0.8, { from: 'fade' });
+  V.show(brightFile, mot + 1.1, { from: 'left', dist: 4 });
+  glow.style.opacity = 0.12 + 0.18 * V.pulse(mot + 1.3, 2.0) + 0.1 * (V.t > mot + 1.3 ? 1 : 0);
+  // [[giong]] chuỗi giống RAG
+  V.show('#rn1', giong, { from: 'pop' });
+  V.show('#ra1', giong + 0.3, { from: 'fade' });
+  V.show('#rn2', giong + 0.5, { from: 'pop' });
+  V.show('#ra2', giong + 0.8, { from: 'fade' });
+  V.show('#rn3', giong + 1.0, { from: 'pop' });
+  V.show('#raglbl', giong + 1.4, { from: 'fade' });
+});
+</script>
+</body>
+</html>

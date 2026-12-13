@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #scene11 { display: flex; align-items: center; justify-content: center; gap: 2vmin; }
+  #host { padding: 4vmin 3vmin 3vmin; border-radius: 3vmin; border: .45vmin dashed var(--acc3); position: relative; }
+  #host .hlbl { position: absolute; left: 3vmin; top: -1.6vmin; background: var(--bg); padding: 0 1.4vmin;
+                font-size: 2.8vmin; font-weight: 800; color: var(--acc3); }
+  .card { width: 40vmin; display: flex; flex-direction: column; align-items: center; gap: 1.4vmin; padding: 3vmin; }
+  .card .ct { font-size: 4vmin; font-weight: 800; }
+  .card .big { font-size: 7vmin; }
+  .card .small { text-align: center; }
+  #client .ct { color: var(--acc3); } #client .big { color: var(--acc3); }
+  #server { width: 46vmin; } #server .ct { color: var(--acc2); }
+  .srvin { display: flex; flex-direction: column; align-items: center; gap: 1.2vmin; width: 100%; }
+  .srvin .big { font-size: 7vmin; color: var(--acc2); }
+  .srvin .cap { width: 100%; background: var(--surface2); border-radius: 1.6vmin; padding: 1.6vmin 2vmin;
+                font-size: 3vmin; font-weight: 600; line-height: 1.5; }
+  .srvin .cap b { color: var(--acc2); }
+  #pipe { width: 20vmin; height: 16vmin; flex: none; }
+  @media (orientation: portrait) {
+    #scene11 { flex-direction: column; gap: 0.6vh; }
+    .card { width: 60vw; padding: 1.4vh 3vw; gap: 0.8vh; } #server { width: 64vw; }
+    .card .ct { font-size: 4.4vw; } .card .big, .srvin .big { font-size: 8vw; }
+    .srvin .cap { font-size: 3.2vw; } .card .small { display: none; }
+    #pipe { width: 12vmin; height: 9vmin; transform: rotate(90deg); }
+    #host { padding: 2.6vh 3vw 1.4vh; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker">Client và Server</div>
+    <div id="scene11">
+      <div id="host">
+        <div class="hlbl">Ứng dụng AI (host)</div>
+        <div class="card" id="client">
+          <div class="ct">MCP Client</div>
+          <i class="big" data-icon="cpu"></i>
+          <div class="small dim">giữ đường nối tới server</div>
+        </div>
+      </div>
+      <svg id="pipe" viewBox="0 0 40 32" fill="none"></svg>
+      <div class="card" id="server">
+        <div class="ct">MCP Server</div>
+        <div class="srvin" id="srvin">
+          <i class="big" data-icon="db"></i>
+          <div class="cap">Tôi làm được:<br><b>• tra cứu · • đọc tệp · • gửi mail</b></div>
+        </div>
+        <div class="small dim">bọc một công cụ / nguồn dữ liệu</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+// đường ống đôi (hai chiều) giữa client và server
+V.$('#pipe').innerHTML =
+  `<line x1="6" y1="12" x2="34" y2="12" stroke="${MCP.HUB}" stroke-width="1.4" stroke-linecap="round"/>
+   <line x1="6" y1="20" x2="34" y2="20" stroke="${MCP.HUB}" stroke-width="1.4" stroke-linecap="round"/>
+   <path d="M10 8 L5 12 L10 16" stroke="${MCP.HUB}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M30 16 L35 20 L30 24" stroke="${MCP.HUB}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+   <circle id="pd1" cx="6" cy="12" r="1.8" fill="var(--acc2)"/>
+   <circle id="pd2" cx="34" cy="20" r="1.8" fill="var(--acc)"/>`;
+
+V.scene((t) => {
+  const cs = V.cue('cs', 4.01), server = V.cue('server', 5.03), client = V.cue('client', 10.83);
+  // client – server + ống đôi
+  V.show('#client', cs, { from: 'right', dist: 4 });
+  V.show('#server', cs + 0.2, { from: 'left', dist: 4 });
+  V.show('#pipe', cs + 0.4, { from: 'fade' });
+  // gói tin chạy hai chiều trong ống
+  const q = (V.t * 0.5) % 1;
+  V.$('#pd1').setAttribute('cx', (6 + 28 * q).toFixed(1));
+  V.$('#pd2').setAttribute('cx', (34 - 28 * q).toFixed(1));
+  V.$('#pipe').style.opacity = V.clamp(V.p(cs + 0.4, cs + 0.9));
+
+  // server lộ nội dung
+  V.show('#srvin', server, { from: 'up', dist: 3 });
+  // host bao quanh client
+  const hp = V.clamp(V.p(client, client + 0.6));
+  const hostEl = V.$('#host');
+  hostEl.style.borderColor = `color-mix(in srgb, var(--acc3) ${Math.round(80 * hp)}%, transparent)`;
+  V.$('#host .hlbl').style.opacity = hp;
+});
+</script>
+</body>
+</html>

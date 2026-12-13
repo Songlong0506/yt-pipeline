@@ -1,0 +1,254 @@
+{
+  "slug": "2026-11-cookie-session-jwt",
+  "status": "draft",
+  "title": "Đăng nhập xong sao không phải nhập lại? Cookie, session và JWT",
+  "title_alternatives": [
+    "Session hay JWT? Vé gửi xe và tấm thẻ niêm phong",
+    "Vì sao web 'nhớ' bạn đã đăng nhập: cookie, session, JWT dễ hiểu"
+  ],
+  "description": "Đăng nhập một lần rồi bấm trang nào cũng vẫn là bạn — trong khi server vốn chẳng nhớ ai. Video giải thích cookie, session và JWT bằng hai hình ảnh: tấm vé gửi xe (server giữ sổ) và tấm thẻ có tem niêm phong (tự mang thông tin). Kèm hai cái bẫy của JWT và cách chọn cái nào cho dự án của bạn.",
+  "tags": [
+    "cookie",
+    "session",
+    "JWT",
+    "JSON Web Token",
+    "đăng nhập",
+    "xác thực",
+    "session vs JWT",
+    "bảo mật web",
+    "lập trình web",
+    "HttpOnly",
+    "API",
+    "công nghệ"
+  ],
+  "audience_question": "Mình đăng nhập một lần rồi bấm trang nào cũng vẫn là mình — trình duyệt và server 'nhớ' nhau bằng cách nào?",
+  "thumbnail": {
+    "title": "JWT",
+    "highlight": "hay session?",
+    "kicker": "Vì sao không phải đăng nhập lại",
+    "icon": "user"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "Vé xe",
+      "highlight": "hay thẻ niêm phong?",
+      "kicker": "Cookie · Session · JWT",
+      "icon": "check"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Session vs Token Authentication: Which Should You Choose? (Authgear)",
+      "url": "https://www.authgear.com/post/session-vs-token-authentication/"
+    },
+    {
+      "title": "Authentication Systems Explained: JWT vs Sessions (DEV Community — Sietrix Technologies)",
+      "url": "https://dev.to/sietrixtechnologies/authentication-systems-explained-jwt-vs-sessions-what-you-should-actually-use-in-2026-imk"
+    },
+    {
+      "title": "Using HTTP cookies (MDN Web Docs)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies"
+    },
+    {
+      "title": "RFC 7519 — JSON Web Token (JWT) (IETF)",
+      "url": "https://www.rfc-editor.org/rfc/rfc7519.html"
+    },
+    {
+      "title": "Introduction to JSON Web Tokens (jwt.io)",
+      "url": "https://www.jwt.io/introduction"
+    },
+    {
+      "title": "Session Management Cheat Sheet (OWASP)",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+    },
+    {
+      "title": "JSON Web Token Cheat Sheet (OWASP)",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn [[login]]đăng nhập vào một trang mua sắm. Rồi bấm sang [[cart]]giỏ hàng, sang trang cá nhân — [[still]]trang nào cũng biết đó là bạn. Nhưng [[forget]]server vốn chẳng nhớ ai cả. Vậy nó nhận ra bạn bằng cách nào?",
+      "visual": "Ẩn dụ chủ đạo (vẽ trong shared.js, dùng lại cả tập): linh vật Hộp = trình duyệt, có một cái túi áo bên hông; server = một chốt bảo vệ có cổng chắn và ô cửa sổ. [[login]] Hộp gõ mật khẩu vào khung trang web lớn (ô '••••' + nút Đăng nhập). [[cart]] Khung trang lật nhanh qua 'Giỏ hàng' (icon layers), 'Trang cá nhân' (icon user). [[still]] Góc trên mỗi trang luôn hiện pill 'Xin chào, bạn ✓'. [[forget]] Máy quay lia sang chốt bảo vệ: người gác (vẽ đơn giản) gãi đầu, bong bóng dấu hỏi to, mood ngạc nhiên.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "chapter": "Vấn đề: server hay quên",
+      "narration": "Lý do là giao thức của web, tức HTTP, [[stateless]]không có trí nhớ. Mỗi cú bấm là một yêu cầu riêng lẻ, [[stranger]]đến cổng server như một người lạ. Nếu không có gì khác, [[retype]]bạn sẽ phải gõ lại mật khẩu ở mọi trang. Cách giải là: [[item]]đăng nhập xong, server đưa cho trình duyệt một vật để mang theo.",
+      "visual": "[[stateless]] Chốt bảo vệ to giữa khung, nhãn 'HTTP: không có trí nhớ', cuốn sổ trên bàn trống trơn. [[stranger]] Ba yêu cầu (phong bì nhỏ) lần lượt đến cổng, mỗi cái người gác đều hỏi 'Ai đấy?'. [[retype]] Hộp bị bắt gõ '••••' ở cả ba lần, mặt mệt (mood chán). [[item]] Người gác đưa qua ô cửa một vật được che bằng dấu hỏi, Hộp đút vào túi áo — chuẩn bị cho phần sau.",
+      "author_insight": false,
+      "transition": "wipe"
+    },
+    {
+      "id": "03",
+      "narration": "Kênh mình từng làm tập 'Đăng nhập bằng Google' — chuyện ai cấp quyền cho ai. Tập này nói chuyện khác: [[keep]]đăng nhập xong rồi, làm sao giữ được trạng thái đó. Có hai cách phổ biến. [[ticket]]Một là tấm vé gửi xe. [[card]]Hai là tấm thẻ có tem niêm phong.",
+      "visual": "Cảnh đổi nhịp data-look='spot' (nền màu đặc). [[keep]] Chữ động to bằng V.words: 'Giữ trạng thái đăng nhập', bên cạnh nút 'Đăng nhập bằng Google' nhỏ mờ, gạch ngang (data-lint-ignore) với chú thích 'tập khác'. [[ticket]] Một tấm vé gửi xe to (giấy, răng cưa, chỉ có số 0472) rơi xuống bên trái (from: 'drop'). [[card]] Một tấm thẻ có con tem sáp tròn rơi xuống bên phải (from: 'drop'), V.shake nhẹ khi chạm đất.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "chapter": "Cookie: cái túi tự động",
+      "narration": "Chỗ cất quen thuộc nhất là [[cookie]]cookie. Đó là một mẩu dữ liệu nhỏ server gửi kèm câu trả lời, với lời dặn: [[setc]]'cất cái này đi'. Từ đó, [[auto]]mỗi lần bạn gọi lại đúng trang web ấy, trình duyệt tự động gửi kèm mẩu dữ liệu đó. Bạn không phải làm gì cả.",
+      "visual": "Cận cảnh cái túi áo của Hộp, nhãn 'cookie'. [[cookie]] Một mẩu giấy nhỏ bay từ chốt bảo vệ sang. [[setc]] Trên mẩu giấy hiện dòng code nhỏ 'Set-Cookie: …' và chữ 'cất đi', mẩu giấy chui vào túi. [[auto]] Hộp đi tới cổng ba lần; mỗi lần mẩu giấy tự thò ra khỏi túi (không cần Hộp đụng tay), nhãn 'Cookie: …' đi kèm phong bì yêu cầu. Hộp huýt sáo thong thả.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Cookie còn có [[expire]]hạn dùng. Không ghi hạn thì [[close]]đóng trình duyệt là nó thường mất. Có ghi hạn thì nó sống tới ngày đó — [[tomorrow]]nên sáng mai mở máy, bạn vẫn đang đăng nhập. Nhưng nhớ: [[pocket]]cookie chỉ là cái túi. Bên trong chở gì mới là chuyện chính.",
+      "visual": "[[expire]] Mẩu giấy cookie phóng to, góc có con dấu ngày 'hạn: …'. [[close]] Bên trái: cửa sổ trình duyệt đóng sập, mẩu giấy không có ngày tan biến (fade). [[tomorrow]] Bên phải: mặt trời mọc, cửa sổ mở lại, mẩu giấy có ngày vẫn nằm trong túi, pill 'vẫn đăng nhập ✓'. [[pocket]] Máy quay đẩy cận vào túi áo, bên trong là hai bóng mờ: tấm vé và tấm thẻ, kèm dấu hỏi 'chở gì?'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Muốn tận mắt thấy cái túi này? Trên máy tính, [[f12]]bấm F12 để mở công cụ cho nhà phát triển, [[tab]]vào tab Application, mục Cookies. [[list]]Bạn sẽ thấy từng mẩu cookie của trang: tên, giá trị, hạn dùng. [[sid]]Ví dụ một mẩu tên 'sessionid', giá trị là một chuỗi ký tự lộn xộn.",
+      "visual": "Cảnh cận cảnh màn hình (đổi nhịp, không dùng bãi xe). [[f12]] Phím F12 to nhấn xuống (V.sfx 'click'), một bảng công cụ trượt lên từ đáy khung trình duyệt vẽ tay. [[tab]] Con trỏ bấm vào tab 'Application', rồi mục 'Cookies' trong cột trái. [[list]] Một bảng 3 cột 'Tên · Giá trị · Hạn' hiện từng hàng (V.stagger) với dữ liệu minh hoạ tự đặt (không phải trang thật): 'theme · dark · …', 'lang · vi · …'. [[sid]] Hàng 'sessionid · a9F3…k2 · …' được bút dạ quét (V.mark); Hộp ló vào góc chỉ tay.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "chapter": "Session: tấm vé gửi xe",
+      "narration": "Nhớ lúc gửi xe máy ở chợ không? [[ticket]]Bảo vệ đưa bạn một tấm vé chỉ có một con số, [[book]]rồi ghi vào sổ: vé số này, xe biển số kia. Tấm vé [[meaningless]]tự nó chẳng nói gì. Phải tra sổ mới biết là xe nào. Session chạy y như vậy.",
+      "visual": "Cảnh bãi gửi xe vẽ nét tay: chốt bảo vệ + dãy xe máy đơn giản. [[ticket]] Người gác chìa ra tấm vé to ghi '0472'. [[book]] Cuốn sổ mở trên bàn, một dòng được viết dần (V.type): '0472 — xe 29X1-…'. [[meaningless]] Tấm vé được lật qua lại, mặt sau trống trơn, nhãn 'chỉ là một con số'. Mũi tên cong từ vé chỉ vào dòng trong sổ.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Bạn đăng nhập đúng mật khẩu. [[create]]Server mở sổ, ghi một dòng mới: mã này là bạn, đăng nhập lúc mấy giờ. [[random]]Mã đó là một chuỗi ký tự ngẫu nhiên, dài tới mức đoán mò gần như vô vọng. [[send]]Server gửi mã về, cất trong cookie. Đó chính là mã phiên, hay session ID.",
+      "visual": "Bối cảnh chuyển từ bãi xe sang chốt bảo vệ của 'server' (cùng bố cục, match cut). [[create]] Cuốn sổ (nhãn 'sổ phiên') thêm một dòng: 'a9F3…k2 → bạn · 08:12'. [[random]] Chuỗi mã dài chạy chữ lộn xộn (V.type) trên một băng giấy, bên cạnh ổ khoá xúc xắc quay tít, nhãn 'ngẫu nhiên, rất dài'. [[send]] Băng giấy cuộn thành tấm vé nhỏ, bay vào túi cookie của Hộp; pill 'session ID' gắn lên vé.",
+      "author_insight": false,
+      "transition": "cut"
+    },
+    {
+      "id": "09",
+      "narration": "Từ giờ, mỗi lần bạn bấm, [[show]]trình duyệt chìa mã phiên ra cổng. [[lookup]]Server lật sổ tìm dòng có mã đó. [[found]]Thấy rồi: đây là bạn, trả về trang của bạn. Không thấy, hoặc dòng đã hết hạn, thì [[deny]]mời bạn đăng nhập lại.",
+      "visual": "[[show]] Hộp đến cổng chắn, tấm vé tự thò ra từ túi cookie. [[lookup]] Máy quay đẩy cận cuốn sổ: các trang lật nhanh, một vạch sáng quét dọc cột mã. [[found]] Dòng 'a9F3…k2 → bạn' sáng lên màu --acc2, cổng chắn nâng lên, một trang web 'của bạn' trượt ra (from: 'swing'). [[deny]] Nửa phải khung: tình huống khác — dòng bị gạch 'hết hạn', cổng đóng, biển nhỏ 'Đăng nhập lại'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Dòng trong sổ cũng không sống mãi. [[idle]]Bỏ đi một lúc không bấm gì, phiên tự hết hạn. [[value]]Trang càng quan trọng, hạn càng ngắn. OWASP gợi ý hai tới năm phút cho ứng dụng giá trị cao, kiểu ngân hàng. Còn ứng dụng ít rủi ro thì mười lăm tới ba mươi phút. [[absolute]]Và dù bạn bấm liên tục, phiên cũng nên có một hạn tối đa.",
+      "visual": "Cuốn sổ phiên mở to, dòng 'a9F3…k2 → bạn' có đồng hồ nhỏ bên cạnh. [[idle]] Hộp ngồi ngủ gật (mood buồn ngủ, chữ 'z z'), đồng hồ đếm lùi về 0, dòng trong sổ mờ dần. [[value]] Hai chiếc đồng hồ cát cạnh nhau: trái nhỏ, nhãn 'giá trị cao · 2–5 phút' (icon bolt/ổ khoá); phải to hơn, nhãn 'ít rủi ro · 15–30 phút'. [[absolute]] Một vạch đích 'hạn tối đa' ở cuối thanh thời gian; dù Hộp bấm liên tục (các tia nhỏ), dòng sổ vẫn đóng lại khi chạm vạch.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Với session, server giữ cả cuốn sổ, nên [[logout]]muốn đăng xuất ai, chỉ cần gạch dòng đó. Tấm vé lập tức thành giấy lộn. Cái dở là [[many]]khi có nhiều server cùng chạy, [[shared]]cuốn sổ phải để chung một chỗ, ví dụ một cơ sở dữ liệu riêng. Và [[every]]mỗi yêu cầu đều tốn một lần tra sổ.",
+      "visual": "[[logout]] Bút dạ (V.mark) gạch ngang dòng 'a9F3…k2 → bạn' trong sổ; tấm vé trong túi Hộp xám đi, nhăn nhúm (nhãn 'giấy lộn'). [[many]] Máy quay lùi ra: chốt bảo vệ nhân thành ba chốt đứng cạnh nhau. [[shared]] Ba chốt cùng nối dây tới một cuốn sổ lớn đặt trên bệ giữa (icon db), nhãn 'sổ dùng chung'. [[every]] Các phong bì yêu cầu chạy liên tục, mỗi cái kéo theo một tia đến cuốn sổ, đồng hồ nhỏ (icon clock) nhấp nháy.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "chapter": "JWT: tấm thẻ có tem niêm phong",
+      "narration": "Giờ thử cách thứ hai. Thay vì giữ sổ, [[write]]server viết thẳng thông tin lên một tấm thẻ: bạn là ai, được làm gì, [[exp]]hết hạn lúc nào. Rồi nó [[seal]]đóng một con tem niêm phong lên. Tấm thẻ ấy là JWT, viết tắt của JSON Web Token.",
+      "visual": "Cuốn sổ trượt khỏi khung (nhãn 'không cần sổ'). Tấm thẻ lớn chiếm giữa khung. [[write]] Các dòng hiện dần trên thẻ (V.type): 'ai: người dùng 1024', 'quyền: thường'. [[exp]] Dòng 'hết hạn: 09:12' kèm icon clock. [[seal]] Con tem sáp tròn màu --acc đập xuống góc thẻ (from: 'drop', V.shake nhẹ, V.sfx 'thud'). Pill 'JWT = JSON Web Token' hiện dưới thẻ. Linh vật Hộp đứng cạnh, mắt tròn ngạc nhiên.",
+      "author_insight": false,
+      "transition": "wipe"
+    },
+    {
+      "id": "13",
+      "narration": "Mở tấm thẻ ra xem. [[three]]Một JWT gồm ba đoạn chữ, nối với nhau bằng dấu chấm. [[header]]Đoạn đầu ghi loại thẻ và cách đóng tem. [[payload]]Đoạn giữa là phần thông tin: mã người dùng, quyền, giờ hết hạn. [[sig]]Đoạn cuối là con tem, tức chữ ký.",
+      "visual": "[[three]] Một chuỗi dài kiểu 'xxxxx.yyyyy.zzzzz' chạy ngang khung (font .code), hai dấu chấm nhấp nháy rồi chuỗi tách thành ba khúc. [[header]] Khúc 1 tô --acc3, nhãn 'đầu thẻ: loại + cách ký'. [[payload]] Khúc 2 tô --acc2, mở ra thành tấm thẻ nhỏ với các dòng 'ai', 'quyền', 'hết hạn'. [[sig]] Khúc 3 tô --acc, biến thành con tem sáp, nhãn 'chữ ký'. Ở 9:16 xếp ba khúc theo chiều dọc.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Con tem được làm thế nào? [[mix]]Server trộn đoạn đầu và đoạn giữa với một khoá bí mật chỉ nó biết, ra chữ ký. [[tamper]]Giả sử ai đó sửa một chữ, đổi 'người thường' thành 'quản trị viên'. [[check]]Server tính lại chữ ký, thấy không khớp, [[reject]]từ chối ngay. Không có khoá thì không ai làm giả được tem.",
+      "visual": "[[mix]] Khúc đầu + khúc giữa rơi vào một cái cối, kèm chiếc chìa khoá nhãn 'khoá bí mật — chỉ server có'; cối xoay ra con tem. [[tamper]] Một bàn tay bút chì (bóng xám, icon warning) tẩy chữ 'thường' trên thẻ, viết đè 'quản trị viên'. [[check]] Server đặt tem gốc cạnh tem tính lại: hai hoa văn khác nhau rõ rệt, nhãn 'không khớp'. [[reject]] Dấu x đỏ to đóng lên thẻ (V.shake), cổng chắn đóng sập.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Từ giờ, [[gate]]mỗi lần bạn bấm, trình duyệt chìa tấm thẻ ra cổng. Server [[verify]]chỉ cần soi tem và xem hạn — [[nobook]]không phải tra sổ nào. Vì thế [[scale]]server nào giữ khoá kiểm tra cũng tự kiểm được. Rất hợp khi có nhiều server, nhiều dịch vụ, hay app điện thoại cùng gọi vào một hệ thống.",
+      "visual": "[[gate]] Hộp đến cổng, tấm thẻ JWT thò ra (nhãn nhỏ 'Authorization: Bearer …'). [[verify]] Người gác soi kính lúp vào con tem (check xanh) và dòng 'hết hạn' (check xanh). [[nobook]] Chỗ đặt cuốn sổ trên bàn trống, nhãn 'không cần sổ'. [[scale]] Máy quay lùi ra: ba chốt bảo vệ, mỗi chốt cầm một chìa khoá kiểm tra giống nhau, ba Hộp (web, điện thoại — icon) chìa thẻ ở ba cổng cùng lúc, cổng nào cũng mở.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Đặt hai cách cạnh nhau là thấy khác biệt gốc. [[stateful]]Session để trạng thái đăng nhập ở phía server, trong cuốn sổ. [[stateless]]JWT để trạng thái ngay trong tấm thẻ người dùng cầm theo. [[carry]]Còn cookie chỉ là một cách chở đi. JWT vẫn có thể nằm trong cookie, và mã phiên cũng có thể gửi theo kiểu khác.",
+      "visual": "Chia đôi khung bằng một đường kẻ tay. [[stateful]] Nửa trái: chốt bảo vệ ôm cuốn sổ to (sáng), Hộp chỉ cầm tấm vé nhỏ; nhãn 'trạng thái ở server'. [[stateless]] Nửa phải: chốt bảo vệ bàn trống, Hộp ôm tấm thẻ có tem to (sáng); nhãn 'trạng thái ở trong thẻ'. [[carry]] Cái túi cookie bay ra giữa khung, lần lượt đựng tấm vé rồi đựng tấm thẻ (cả hai đều vừa); bên cạnh là một phong bì nhãn 'tiêu đề yêu cầu' cũng chở được vé. Nhãn 'túi ≠ thứ bên trong'.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "chapter": "Hai cái bẫy của JWT",
+      "narration": "Cái bẫy đầu tiên của JWT: [[seal2]]tem niêm phong chống sửa, [[read]]chứ không chống đọc. Phần thông tin trong thẻ chỉ được đổi sang dạng chữ dễ gửi đi, ai cầm thẻ cũng dịch ngược được. Nên [[never]]đừng bao giờ nhét mật khẩu hay thông tin nhạy cảm vào đó.",
+      "visual": "Cảnh đổi nhịp data-look='spot'. [[seal2]] Chữ động to (V.words, sync): 'Chống SỬA', kèm con tem sáp. [[read]] Dòng thứ hai hiện ra 'không chống ĐỌC'; khúc giữa của thẻ (chuỗi 'eyJ…') lật mặt thành chữ đọc được rõ ràng 'ai: người dùng 1024 · quyền: thường', một con mắt to (vẽ SVG) nhìn vào. [[never]] Ba chip 'mật khẩu', 'số căn cước', 'số thẻ ngân hàng' trượt về phía thẻ rồi bị chặn bởi dấu x lớn.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "JWT còn khó ở chuyện đăng xuất. [[issued]]Thẻ đã phát ra thì còn hiệu lực tới lúc hết hạn — server không có sổ để gạch. [[logout2]]Bạn bấm đăng xuất, thẻ chỉ bị xoá trên máy bạn. [[stolen]]Nếu kẻ gian đã chép được nó, họ vẫn dùng được cho tới giờ hết hạn.",
+      "visual": "[[issued]] Tấm thẻ JWT có đồng hồ cát chảy chậm ở góc, bên cạnh chốt bảo vệ với bàn trống (không sổ), nhãn 'không có gì để gạch'. [[logout2]] Hộp bấm nút 'Đăng xuất', tấm thẻ trong túi Hộp tan biến. [[stolen]] Nhưng một bản sao tấm thẻ (viền nét đứt) đang nằm trong tay bóng xám kẻ gian; bóng xám chìa thẻ ra cổng, người gác soi tem → check xanh → cổng mở. Đồng hồ cát vẫn còn cát.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "narration": "Cách vá thường thấy: [[short]]cho thẻ hạn thật ngắn, kèm [[refresh]]một vé gia hạn để âm thầm xin thẻ mới. Hoặc [[denylist]]giữ một danh sách đen các thẻ bị thu hồi. Nhưng để ý: [[irony]]danh sách đen lại chính là một cuốn sổ. Lúc đó JWT không còn là 'không cần sổ' nữa.",
+      "visual": "[[short]] Đồng hồ cát trên thẻ thu nhỏ lại, cát chảy nhanh. [[refresh]] Một vé dày hơn nhãn 'vé gia hạn' nằm trong két nhỏ; khi thẻ hết hạn (xám đi), vé gia hạn đổi lấy một thẻ mới sáng lên (vòng lặp mũi tên). [[denylist]] Trên bàn người gác xuất hiện tờ giấy 'danh sách đen' liệt kê vài mã thẻ. [[irony]] Máy quay đẩy cận: tờ giấy cuộn lại, biến dần thành… chính cuốn sổ của cảnh session; Hộp bật nắp 'aha' (V.sfx 'ding').",
+      "author_insight": false
+    },
+    {
+      "id": "20",
+      "chapter": "Chọn cái nào?",
+      "narration": "Vậy chọn cái nào? [[sess]]Session hợp với trang web chạy trên một tên miền, cần đăng xuất tức thì — như trang quản trị hay công cụ nội bộ. [[jwt]]JWT hợp khi bạn làm API cho cả app điện thoại lẫn web, hay hệ thống nhiều dịch vụ. [[both]]Nhiều nơi dùng cả hai: session cho web, JWT cho API.",
+      "visual": "Bàn cân lớn giữa khung. [[sess]] Đĩa trái: tấm vé gửi xe + cuốn sổ, các nhãn dán 'một tên miền', 'đăng xuất tức thì', 'trang quản trị'. [[jwt]] Đĩa phải: tấm thẻ có tem, nhãn dán 'API', 'app điện thoại + web', 'nhiều dịch vụ'. [[both]] Bàn cân thăng bằng; Hộp cầm vé ở tay trái, thẻ ở tay phải, nhãn 'dùng cả hai cũng được'.",
+      "author_insight": false,
+      "transition": "wipe"
+    },
+    {
+      "id": "21",
+      "narration": "Cất ở đâu cũng quan trọng. [[ls]]Để thẻ trong bộ nhớ mà JavaScript đọc được, một đoạn mã độc lọt vào trang là lấy được ngay. [[httponly]]Cookie gắn cờ HttpOnly thì JavaScript không đọc được. [[samesite]]Thêm cờ SameSite để trang lạ không lợi dụng cookie của bạn gửi yêu cầu giả.",
+      "visual": "Cận cảnh hai chỗ cất trên người Hộp. [[ls]] Một ngăn kéo mở toang nhãn 'bộ nhớ JS đọc được', con bọ mã độc (icon warning, vẽ con bọ) bò vào gắp tấm thẻ đi. [[httponly]] Túi cookie có khoá kéo đóng lại, nhãn cờ 'HttpOnly'; con bọ cố thò vào, bị chặn (dấu x). [[samesite]] Một trang lạ (khung mờ, dấu hỏi) vươn tay mượn túi cookie; cờ 'SameSite' bật lên chặn lại. Góc nhỏ thêm chip 'Secure = chỉ đi qua HTTPS'.",
+      "author_insight": false
+    },
+    {
+      "id": "22",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Một sai lầm hay gặp: [[trendy]]chọn JWT vì nghe hiện đại, cho một trang web nhỏ chỉ có một server. Rồi đến lúc cần nút 'đăng xuất khỏi mọi thiết bị', [[rebuild]]lại phải tự dựng danh sách đen. Vòng một hồi, [[same]]thành ra session đội lốt JWT, mà phức tạp hơn. Hướng dẫn bảo mật của OWASP cũng khuyên cân nhắc session thường trước.",
+      "visual": "[[trendy]] Hộp đội mũ 'hiện đại', cầm tấm thẻ JWT lấp lánh (data-float) trước một trang web nhỏ với đúng một chốt bảo vệ. [[rebuild]] Nút 'Đăng xuất khỏi mọi thiết bị' hiện ra; Hộp hì hục dựng tờ 'danh sách đen', rồi thêm bàn, thêm sổ. [[same]] Máy quay lùi ra: toàn bộ đống dựng thêm trông y hệt cuốn sổ session, nhưng rối dây hơn; nhãn 'session đội lốt JWT'. Hộp gãi đầu (mood ngượng).",
+      "author_insight": true
+    },
+    {
+      "id": "23",
+      "narration": "Nên mặc định thế này: [[default]]web đơn giản thì cứ dùng session. Chỉ chọn JWT khi thật sự có nhiều bên cần tự kiểm thẻ. Còn đã dùng JWT, [[rules]]nhớ ba điều: luôn đặt hạn ngắn, không nhét bí mật vào thẻ, và [[verify2]]kiểm cả chữ ký lẫn hạn dùng. Đừng bao giờ tin một tấm thẻ không có tem.",
+      "visual": "[[default]] Biển chỉ đường hai nhánh: nhánh lớn 'web đơn giản → session' (đậm), nhánh nhỏ 'nhiều bên tự kiểm thẻ → JWT'. [[rules]] Ba dòng hiện lần lượt cạnh tấm thẻ JWT: đồng hồ cát nhỏ 'hạn ngắn', ổ khoá gạch 'không nhét bí mật', kính lúp 'kiểm chữ ký + hạn'. [[verify2]] Một tấm thẻ trơn không có tem bị người gác lắc đầu, dấu x, nhãn 'thẻ không tem = từ chối'. Hộp gật đầu chỉ tay.",
+      "author_insight": true
+    },
+    {
+      "id": "24",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại. [[r1]]Cookie là cái túi, trình duyệt tự gửi kèm mỗi lần bấm. [[r2]]Session là vé gửi xe: server giữ sổ, đăng xuất dễ. [[r3]]JWT là thẻ có tem: không cần sổ, nhưng ai cũng đọc được và khó thu hồi. [[q]]Dự án của bạn đang dùng cách nào, và nút đăng xuất xử lý ra sao? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Máy quay lùi ra toàn cảnh: Hộp đứng trước chốt bảo vệ. [[r1]] Túi áo sáng lên, nhãn 'cookie = cái túi tự gửi'. [[r2]] Tấm vé + cuốn sổ sáng lên, nhãn 'session = vé + sổ · đăng xuất dễ'. [[r3]] Tấm thẻ có tem sáng lên, nhãn 'JWT = thẻ có tem · ai cũng đọc · khó thu hồi'. [[q]] Ba hình dồn lên trên, bên dưới hiện ô bình luận 'Bạn dùng session hay JWT?' với con trỏ nhấp nháy. Hộp vẫy tay.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "JWT: tem niêm phong chống sửa, nhưng không chống đọc",
+      "hook": "Thẻ JWT *ai cũng đọc được*",
+      "hook_kicker": "Cookie · Session · JWT",
+      "hook_narration": "Tấm thẻ đăng nhập JWT của bạn, thật ra ai cũng đọc được.",
+      "scenes": [
+        "12",
+        "17"
+      ],
+      "description": "JWT là tấm thẻ đăng nhập tự mang thông tin, có tem (chữ ký) chống sửa — nhưng không chống đọc. Đừng nhét mật khẩu hay thông tin nhạy cảm vào đó."
+    },
+    {
+      "id": "b",
+      "title": "Đã bấm đăng xuất, sao tài khoản vẫn có thể bị dùng?",
+      "hook": "Đăng xuất rồi mà *thẻ vẫn còn sống*",
+      "hook_kicker": "Session vs JWT",
+      "hook_narration": "Bấm đăng xuất rồi, mà tài khoản vẫn có thể bị dùng tiếp?",
+      "scenes": [
+        "11",
+        "18"
+      ],
+      "description": "Session: server giữ sổ, đăng xuất là gạch tên. JWT: thẻ đã phát thì sống tới lúc hết hạn — bấm đăng xuất chỉ xoá trên máy bạn."
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "slug": "2026-11-pgvector-vs-vectordb",
+  "status": "draft",
+  "title": "Vector database: cần thật không, hay Postgres là đủ?",
+  "title_alternatives": [
+    "Làm RAG có cần Pinecone, Qdrant? pgvector đủ tới đâu",
+    "pgvector hay kho vector riêng: ranh giới nằm ở quy mô nào"
+  ],
+  "description": "Làm RAG có bắt buộc phải thêm một vector database riêng như Pinecone hay Qdrant, hay Postgres sẵn có là đủ? Video giải thích pgvector — gắn thêm một 'ngăn vector' vào cái tủ Postgres: embedding nằm cùng bảng, cùng transaction, cùng bản sao lưu với dữ liệu thường. Rồi chỉ ra bốn dấu hiệu cho thấy đã đến lúc cần kho vector riêng: số lượng vector, lượng truy vấn, cái bẫy khi lọc, và những tính năng chuyên dụng.",
+  "tags": [
+    "vector database",
+    "pgvector",
+    "Postgres",
+    "PostgreSQL",
+    "Qdrant",
+    "Pinecone",
+    "RAG",
+    "embedding",
+    "tìm kiếm vector",
+    "cơ sở dữ liệu",
+    "kiến trúc hệ thống",
+    "AI"
+  ],
+  "audience_question": "Làm RAG mình có phải dùng thêm một vector database riêng (Pinecone, Qdrant...) không, hay Postgres sẵn có là xong?",
+  "thumbnail": {
+    "title": "ĐỦ?",
+    "highlight": "Postgres hay kho vector riêng",
+    "kicker": "Làm RAG",
+    "icon": "db"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "TÁCH?",
+      "highlight": "khi nào cần kho vector riêng",
+      "kicker": "pgvector đủ tới đâu",
+      "icon": "layers"
+    }
+  ],
+  "sources": [
+    {
+      "title": "pgvector — README chính thức (GitHub)",
+      "url": "https://github.com/pgvector/pgvector"
+    },
+    {
+      "title": "ML Journey — pgvector vs Dedicated Vector Databases: When to Use Each",
+      "url": "https://mljourney.com/pgvector-vs-dedicated-vector-databases-when-to-use-each/"
+    },
+    {
+      "title": "OSSeva — pgvector in Production: Indexes, Limits and Alternatives",
+      "url": "https://www.osseva.io/blog/pgvector-in-production"
+    },
+    {
+      "title": "Qdrant — Start with pgvector: Why You'll Outgrow It Faster Than You Think",
+      "url": "https://qdrant.tech/blog/pgvector-tradeoffs/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn vừa làm xong bản demo RAG, chạy ngon lành. Rồi ai đó hỏi: [[need]]vậy phải thêm một vector database riêng chứ? [[names]]Pinecone, Qdrant, đủ thứ tên. Trong khi [[pg]]Postgres của bạn vẫn đang chạy ngay đó. [[q]]Có thật cần thêm một kho nữa không?",
+      "visual": "Ẩn dụ chủ đạo của tập (vẽ SVG nét run tay trong shared.js): bên trái một TỦ HỒ SƠ gỗ dán nhãn 'Postgres'; bên phải, xa hơn, một NHÀ KHO khổng lồ dán nhãn 'kho vector riêng'. Mở đầu máy quay cận vào linh vật Hộp đứng cạnh tủ, giơ tờ giấy 'demo RAG ✓' (mood vui). [[need]] Bong bóng thoại từ ngoài khung bay vào: 'Phải thêm vector database chứ?'; Hộp quay đầu nhìn. [[names]] Máy quay lia sang phải: nhà kho hiện ra (from: 'drop', V.shake nhẹ), trên mái lần lượt bật hai biển chữ thường 'Pinecone', 'Qdrant' (chữ viết tay, KHÔNG logo). [[pg]] Máy quay lia về tủ hồ sơ, tủ có đèn nhỏ 'đang chạy' nhấp nháy. [[q]] Lùi ra toàn cảnh: dấu hỏi to giữa tủ và nhà kho, Hộp gãi đầu (mood ngạc nhiên).",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Câu trả lời thường bị kéo về hai cực. [[hype]]Một bên bảo: làm AI thì phải có kho vector chuyên dụng mới chuẩn. [[enough]]Bên kia bảo: Postgres là đủ, khỏi bàn. [[both]]Thật ra cả hai đều đúng, nhưng ở những quy mô khác nhau. Hôm nay mình đi tìm [[line]]cái vạch ranh giới đó.",
+      "visual": "<body data-look=\"spot\"> nền màu đặc. Một CÁI CÂN hai đĩa to giữa khung (hình sẽ tái dùng nhiều cảnh): đĩa trái đặt tủ hồ sơ nhỏ 'Postgres', đĩa phải đặt nhà kho nhỏ 'kho riêng'. [[hype]] Đĩa phải sụp xuống, chữ động V.words to: 'Phải có kho chuyên dụng!'. [[enough]] Cân bập bênh ngược, đĩa trái sụp, chữ: 'Postgres là đủ!'. [[both]] Cân về thăng bằng, dưới cân hiện một mũi tên dài nằm ngang ghi 'quy mô →'. [[line]] Trên mũi tên quy mô, một vạch dọc nét đứt được vẽ dần (V.draw) kèm dấu hỏi: 'vạch ranh giới ở đâu?'.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Kho vector làm gì",
+      "narration": "Nhắc nhanh tập trước. [[emb]]Mỗi đoạn tài liệu được biến thành một dãy số, gọi là embedding. Đoạn nào cùng nghĩa thì dãy số nằm gần nhau. [[ask]]Khi người dùng hỏi, câu hỏi cũng thành một dãy số. [[near]]Việc còn lại là tìm vài dãy số gần nó nhất trong cả kho.",
+      "visual": "Bản đồ ý nghĩa (một mặt phẳng giấy kẻ ô) chiếm gần hết khung. [[emb]] Ba tờ tài liệu nhỏ bên trái lần lượt biến thành dãy số '[0.12, -0.4, …]' rồi bay vào thành chấm trên bản đồ; nhiều chấm khác rải sẵn, gom thành vài cụm. [[ask]] Linh vật Hộp góc dưới thả một bong bóng câu hỏi, bong bóng biến thành một chấm màu --acc rơi xuống bản đồ. [[near]] Máy quay đẩy cận vào chấm câu hỏi; một vòng tròn lan ra từ đó, ba chấm gần nhất sáng lên màu --acc2, nhãn 'gần nhất'.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Vector database là thứ làm đúng việc đó cho thật nhanh. [[store]]Nó cất các dãy số, rồi [[index]]dựng sẵn một chỉ mục như bản đồ đường tắt. [[jump]]Nhờ vậy khỏi phải so câu hỏi với từng dòng một. Đổi lại, kết quả là [[approx]]gần đúng: nhanh hơn rất nhiều, nhưng thi thoảng sót một vài láng giềng gần nhất.",
+      "visual": "Tiếp bản đồ cảnh trước. [[store]] Các chấm được xếp vào một khối 'kho' vẽ viền nét run tay. [[index]] Giữa các chấm hiện một mạng đường nối kiểu đồ thị (V.draw dần các nét), nhãn 'chỉ mục đường tắt'. [[jump]] So sánh nhỏ góc trên: bên trái một thanh quét đi qua từng chấm (chậm, đồng hồ quay), bên phải một điểm sáng nhảy theo đường tắt 3 bước là tới (V.along). [[approx]] Ba chấm kết quả sáng, nhưng một chấm gần thứ tư bị bỏ sót viền nét đứt màu --warn, chip 'gần đúng: nhanh, đôi khi sót'.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Kho vector riêng có vài kiểu. [[managed]]Pinecone là dịch vụ thuê sẵn, bạn không phải chạy máy chủ nào. [[oss]]Qdrant hay Milvus là mã nguồn mở, tự chạy hoặc thuê bản đám mây. [[second]]Kiểu nào thì cũng là một hệ thống thứ hai, đứng cạnh cơ sở dữ liệu bạn đang có.",
+      "visual": "Nhà kho 'kho vector riêng' to ở giữa khung, linh vật Hộp đứng nhỏ phía trước ngước nhìn. [[managed]] Cửa trái nhà kho mở: một chiếc xe tải có biển chữ thường 'Pinecone' và nhãn 'dịch vụ thuê sẵn', icon 'rocket' — không có máy chủ nào cần chăm. [[oss]] Cửa phải mở: hai thùng đồ nghề dán chữ 'Qdrant', 'Milvus' (chữ viết tay, KHÔNG logo), nhãn 'mã nguồn mở — tự chạy hoặc thuê'. [[second]] Máy quay lùi ra: tủ hồ sơ 'Postgres' hiện bên trái, giữa tủ và nhà kho hiện số to '2' và nhãn 'hệ thống thứ hai'; Hộp nhìn qua nhìn lại (look trái/phải).",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "chapter": "pgvector: thêm một ngăn tủ",
+      "narration": "Postgres có một tiện ích mở rộng tên là [[ext]]pgvector, miễn phí và mã nguồn mở. Cài vào là bảng của bạn [[col]]có thêm một kiểu cột mới: cột vector. [[drawer]]Hình dung cái tủ hồ sơ quen thuộc được gắn thêm một ngăn. [[same]]Hồ sơ vẫn nằm đó, chỉ là giờ mỗi tờ có kẹp thêm dãy số của nó.",
+      "visual": "Tủ hồ sơ 'Postgres' to, chiếm hơn nửa khung, linh vật Hộp đứng cạnh. [[ext]] Một hộp linh kiện ghi 'pgvector' rơi xuống (from: 'drop'), Hộp đỡ lấy (arm vươn ra). [[col]] Phía trên tủ hiện một bảng nhỏ ba cột 'tên | giá | …', cột thứ tư 'vector' trượt vào từ phải, tô --acc. [[drawer]] Máy quay đẩy cận vào tủ: một ngăn mới màu --acc trượt ra khỏi tủ (from: 'right'), nhãn 'ngăn vector'. [[same]] Một tờ hồ sơ được kéo lên khỏi ngăn: bên trên là chữ 'Áo khoác — 450.000đ', bên dưới kẹp thêm một mẩu giấy ghi dãy số '[0.12, -0.4, …]'; Hộp bật nắp 'aha' (V.sfx 'ding').",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Điểm hay nhất: [[row]]embedding nằm cùng một dòng với dữ liệu thường. Tên sản phẩm, giá, tình trạng kho, và dãy số, tất cả chung một bảng. [[query]]Nên một câu SQL làm được cả hai việc: [[filter]]lọc 'chỉ hàng còn trong kho', [[sort]]rồi xếp theo độ gần nghĩa, lấy năm kết quả đầu.",
+      "visual": "Một bảng dữ liệu lớn (6 hàng) chiếm khung: cột 'tên', 'giá', 'còn hàng', 'vector'. [[row]] Một hàng được tô viền --acc, nhãn 'cùng một dòng'. [[query]] Ô code ở trên gõ dần (V.type) câu: 'WHERE con_hang' … 'ORDER BY khoảng cách' … 'LIMIT 5' (rút gọn, chữ ≥ 3vmin). [[filter]] Các hàng 'hết hàng' mờ đi và trượt sang trái kèm dấu x. [[sort]] Các hàng còn lại tự sắp lại thứ tự (trượt vào chỗ), năm hàng đầu sáng --acc2, chip 'một truy vấn'.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Thứ hai là [[tx]]transaction, tức một gói thao tác: hoặc xong hết, hoặc huỷ hết. [[save]]Bạn lưu một tài liệu mới kèm embedding của nó trong cùng một gói. [[fail]]Giữa chừng mà lỗi, cả hai cùng huỷ. [[never]]Không bao giờ có cảnh tài liệu đã lưu mà dãy số thì chưa, hay ngược lại.",
+      "visual": "Cận cảnh, chuyển động lớn (đổi nhịp). Một PHONG BÌ to giữa khung dán nhãn 'transaction'. [[tx]] Phong bì mở nắp, hai dòng chữ nhỏ 'xong hết / huỷ hết'. [[save]] Một tờ 'tài liệu mới' và mẩu giấy 'embedding' cùng bay vào phong bì, nắp đóng lại. [[fail]] Tia sét 'lỗi!' đánh xuống (V.shake), phong bì bật ngược ra: cả tờ tài liệu lẫn mẩu embedding cùng quay về chỗ cũ (from: 'swing'). [[never]] Bên cạnh hiện hình 'tài liệu có, dãy số không' bị gạch chéo bằng con dấu đỏ 'không xảy ra' (data-lint-ignore).",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Thứ ba, [[ops]]mọi thứ bạn đã quen với Postgres vẫn dùng được nguyên. [[backup]]Sao lưu, bản sao để đọc, khôi phục về một thời điểm: vector đi theo cùng, không phải lo riêng. [[team]]Đội của bạn không phải học thêm, cũng không phải trực thêm một hệ thống mới lúc nửa đêm.",
+      "visual": "Tủ hồ sơ 'Postgres' (đã có ngăn vector) ở giữa. [[ops]] Ba chip quanh tủ lần lượt hiện: icon 'layers' 'sao lưu', icon 'docs' 'bản sao để đọc', icon 'clock' 'khôi phục về một thời điểm'. [[backup]] Một bản sao nhỏ của tủ được 'photocopy' ra bên phải — bên trong có cả ngăn vector màu --acc, dấu check. [[team]] Máy quay lùi ra: linh vật Hộp ngủ gà gật cạnh tủ, đồng hồ treo tường chỉ nửa đêm, chỉ có MỘT chiếc chuông trực (không phải hai), nhãn 'một hệ thống để trực'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Còn nếu bạn ngại tự quản máy chủ? [[cloud]]Nhiều dịch vụ Postgres trên mây, như Supabase hay Neon, đã cài sẵn pgvector. [[easy]]Vậy là dùng pgvector cũng nhàn gần như thuê một kho vector. [[trade]]Ngược lại, thuê kho riêng thì bỏ được máy chủ, nhưng lại thêm một nhà cung cấp. [[copy]]Và thêm một bản sao dữ liệu phải giữ cho khớp.",
+      "visual": "Một đám mây vẽ tay to phía trên khung. [[cloud]] Tủ hồ sơ 'Postgres' (có ngăn vector màu --acc) được nâng lên đặt vào đám mây (from: 'up'), hai nhãn chữ thường 'Supabase', 'Neon' dán bên cạnh (KHÔNG logo), chip 'cài sẵn pgvector'. [[easy]] Linh vật Hộp ngồi ghế thư giãn dưới đám mây, nhãn 'nhàn như thuê'. [[trade]] Bên phải, nhà kho 'kho vector riêng' cũng nằm trên một đám mây khác; một sợi dây nối từ Hộp sang có thẻ 'thêm một nhà cung cấp'. [[copy]] Từ tủ Postgres, các tờ hồ sơ được photocopy bay sang nhà kho, hai chồng giấy đặt cạnh nhau với dấu '=?' nhấp nháy --warn, nhãn 'bản sao thứ hai'.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "chapter": "Hai kho thì phải đồng bộ",
+      "narration": "Giờ thử cách còn lại: dữ liệu ở Postgres, vector ở một kho riêng. [[two]]Mỗi lần sửa một tài liệu, bạn phải ghi vào hai nơi. [[oops]]Một bên ghi được, bên kia lỗi mạng, thế là hai kho lệch nhau. [[ghost]]Ví dụ: người dùng vẫn tìm ra một tài liệu đã xoá từ hôm qua.",
+      "visual": "Tủ hồ sơ 'Postgres' bên trái, nhà kho 'kho vector riêng' bên phải, ở giữa linh vật Hộp cầm một tờ tài liệu. [[two]] Hộp xé tờ giấy thành hai bản, hai mũi tên bay về hai phía (V.along theo hai đường cong). [[oops]] Mũi tên vào tủ tới nơi, dấu check xanh; mũi tên sang nhà kho gãy giữa đường, icon 'warning' 'lỗi mạng', V.shake. [[ghost]] Máy quay đẩy vào nhà kho: một tờ giấy mờ như hồn ma vẫn nằm trong kho, nhãn 'đã xoá ở Postgres — vẫn còn ở đây', chip 'ví dụ minh hoạ'; Hộp ôm đầu.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Đây là than phiền số một của người chạy song song hai hệ thống. [[fix]]Có cách giải quyết, từ ghi kép đơn giản tới các đường ống đồng bộ bài bản. [[cost]]Nhưng đó là thêm code, thêm thứ phải theo dõi. [[admit]]Chính bên làm kho vector riêng cũng thừa nhận: đồng bộ là cái giá có thật, dù giải được.",
+      "visual": "<body data-look=\"spot\"> nền màu đặc. Chữ động to giữa khung (V.words): 'Than phiền số 1: ĐỒNG BỘ'. [[fix]] Bên dưới, ba bậc thang vẽ tay đi lên: 'ghi kép' → 'outbox' → 'đường ống đồng bộ', mỗi bậc bật lên (from: 'pop'). [[cost]] Trên vai các bậc thang chồng thêm các cục 'code', 'theo dõi', 'lỗi lúc 3 giờ sáng' rơi xuống (from: 'drop', âm thud). [[admit]] Một trích dẫn kiểu giấy dán: 'đồng bộ là cái giá thật — nhưng giải được', ký tên nhỏ 'blog của Qdrant' (chữ thường, không logo).",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "chapter": "Khi nào tủ chật",
+      "narration": "Vậy khi nào cái tủ không còn đủ? Dấu hiệu đầu tiên là [[size]]số lượng vector. [[small]]Dưới khoảng một triệu, các lựa chọn đều đủ nhanh cho đa số ứng dụng RAG. [[big]]Lên tới hàng chục triệu, kho vector chuyên dụng bắt đầu bỏ xa về tốc độ. [[tilt]]Cán cân bắt đầu nghiêng.",
+      "visual": "Cái cân và mũi tên 'quy mô →' từ cảnh 02 quay lại, to ngang khung. [[size]] Bộ đếm số lớn trên đầu: 'số vector'. [[small]] Bộ đếm chạy lên tới '1.000.000'; trên mũi tên quy mô, vùng bên trái tô --acc2 nhãn 'đủ nhanh cả hai'; cân thăng bằng. [[big]] Bộ đếm chạy tiếp tới '10.000.000+', một mũi tên to 'quy mô' đẩy từ trái sang (from: 'right'), nhà kho trên đĩa phải phình to dần. [[tilt]] Cân nghiêng hẳn về phía nhà kho (V.ease), vạch ranh giới nét đứt hiện ở giữa 'hàng chục triệu'.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Thử ước lượng cho một dự án quen thuộc. [[shop]]Giả sử một cửa hàng online có năm mươi nghìn sản phẩm. [[chunk]]Mỗi mô tả cắt thành ba đoạn, là một trăm năm mươi nghìn vector. [[far]]Còn xa mới chạm mốc một triệu. [[but]]Nhưng cẩn thận: có kỹ thuật tạo một vector cho mỗi token, và một trăm nghìn tài liệu có thể phình thành hàng chục triệu vector.",
+      "visual": "Chip 'giả sử' góc trên. [[shop]] Một kệ hàng vẽ tay với rất nhiều hộp nhỏ, nhãn '50.000 sản phẩm'. [[chunk]] Một hộp được phóng to: tờ mô tả bị kéo cắt làm ba (icon 'cut'), mỗi mẩu thành một chấm; phép tính '50.000 × 3 = 150.000 vector'. [[far]] Mũi tên quy mô từ cảnh trước ở dưới khung: một chấm '150.000' đứng rất xa bên trái vạch '1 triệu', nhãn 'còn xa'. [[but]] Cảnh báo: một tờ tài liệu nổ bung thành hàng trăm chấm nhỏ (một chấm mỗi token), chấm trên mũi tên quy mô vọt qua vạch, nhãn --warn 'một vector mỗi token → hàng chục triệu'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Vì sao số lượng lại quan trọng thế? Làm phép tính nhỏ. [[one]]Một vector khoảng một nghìn rưỡi chiều chiếm chừng sáu kilobyte. [[million]]Một triệu vector là khoảng sáu gigabyte, chưa tính chỉ mục. [[ram]]Dựng chỉ mục nhanh hơn hẳn khi nó vừa bộ nhớ. [[share]]Mà trong Postgres, phần bộ nhớ đó phải chia với mọi truy vấn khác.",
+      "visual": "[[one]] Một mẩu giấy dài ghi dãy số rất dài '[0.12, -0.4, … ×1536]', bên cạnh một khối nhỏ 'khoảng 6 KB'. [[million]] Khối nhỏ nhân lên thành một bức tường gạch (stagger nhanh), nhãn '≈ 6 GB + chỉ mục'. [[ram]] Một thanh 'bộ nhớ máy chủ' nằm ngang; bức tường gạch cố chui vào, vừa khít thì có dấu check 'dựng nhanh'. [[share]] Các vị khách khác chen vào thanh bộ nhớ: khối 'đơn hàng', 'đăng nhập', 'báo cáo' (màu --acc3), thanh đầy tràn, mép đỏ --warn.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Dấu hiệu thứ hai: [[qps]]lượng truy vấn. Lượng tìm vừa phải thì Postgres gánh được cùng mọi việc khác. [[hot]]Nhưng có khi tìm kiếm là đường nóng nhất của sản phẩm, hàng nghìn lượt mỗi giây. [[fight]]Lúc đó nó tranh tài nguyên với đơn hàng, thanh toán, đăng nhập. [[split]]Tách sang kho riêng là để cô lập phần tải đó.",
+      "visual": "Tủ hồ sơ 'Postgres' ở giữa có một cửa ra vào phía trước. [[qps]] Vài icon 'search' đi vào cửa thong thả, đồng hồ đo 'lượt tìm/giây' kim ở vùng xanh. [[hot]] Hàng đoàn icon 'search' dồn tới (stagger dày), kim đồng hồ vọt sang vùng đỏ 'hàng nghìn / giây'. [[fight]] Ở cửa, các icon 'đơn hàng', 'thanh toán', 'đăng nhập' bị chen lấn, V.shake nhẹ. [[split]] Máy quay lia sang: nhà kho 'kho vector riêng' mở một cửa thứ hai, dòng icon 'search' rẽ hết sang đó (V.along), cửa tủ Postgres thông thoáng trở lại, dấu check.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "chapter": "Cái bẫy khi lọc",
+      "narration": "Có một cái bẫy khó thấy hơn: [[filter]]tìm kèm điều kiện lọc. Với chỉ mục gần đúng của pgvector, [[after]]Postgres lấy ứng viên từ chỉ mục trước, rồi mới lọc. [[forty]]Mặc định nó lấy bốn mươi ứng viên. Nếu điều kiện chỉ khớp mười phần trăm dữ liệu, trung bình chỉ còn [[four]]khoảng bốn kết quả, dù bạn xin mười.",
+      "visual": "<body data-look=\"spot\"> nền màu đặc, một CÁI PHỄU to giữa khung. [[filter]] Nhãn trên phễu 'tìm + lọc'. [[after]] Hai bước hiện theo thứ tự từ trên xuống: '1. lấy từ chỉ mục' → '2. mới lọc', mũi tên chỉ xuống. [[forty]] Một nắm 40 chấm đổ vào miệng phễu (V.count đếm 0 → 40), chữ nhỏ 'chỉ khớp 10%' trên lưới lọc. [[four]] Đáy phễu chỉ rơi ra 4 chấm (from: 'drop', từng tiếng pop), bên cạnh là 10 ô trống 'xin 10 kết quả' với chỉ 4 ô được lấp, 6 ô còn trống viền nét đứt --warn; chữ động to 'còn ~4'.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Hình dung bạn làm phần mềm cho nhiều công ty, mỗi công ty chỉ được tìm trong tài liệu của mình. [[tenant]]Điều kiện lọc kiểu này rất hẹp. [[iter]]Bản pgvector mới có chế độ quét lặp: thiếu kết quả thì quét thêm chỉ mục. [[part]]Hoặc chia bảng theo từng nhóm. [[qd]]Còn các kho như Qdrant thì lọc ngay trong lúc đi trên chỉ mục.",
+      "visual": "Tủ hồ sơ 'Postgres' với ngăn vector được kéo ra to: bên trong là nhiều tờ hồ sơ có dán nhãn màu theo công ty 'Công ty A', 'B', 'C'… [[tenant]] Chỉ các tờ màu 'Công ty A' sáng lên — rất ít, rải rác; nhãn 'lọc rất hẹp'. [[iter]] Một bàn tay (hoặc Hộp) lục ngăn: lần 1 nhặt được 2 tờ, quay vòng lục tiếp (icon mũi tên vòng), lần 2 thêm 3 tờ; nhãn 'quét lặp'. [[part]] Ngăn vector tự chia thành nhiều ngăn con, mỗi ngăn một màu công ty. [[qd]] Máy quay lia sang nhà kho: một xe đẩy chạy theo đường tắt trong kho, chỉ dừng ở kệ màu 'Công ty A', nhãn 'lọc trong lúc tìm'.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "chapter": "Những thứ kho riêng có sẵn",
+      "narration": "Dấu hiệu cuối là [[feat]]tính năng. Kho chuyên dụng thường có sẵn [[quant]]nén vector, giảm bộ nhớ từ bốn tới mười sáu lần. [[hyb]]Tìm kết hợp với từ khoá ngay trong một truy vấn. [[shard]]Và tự chia dữ liệu ra nhiều máy. [[diy]]Postgres làm được phần lớn những việc này, nhưng thường phải tự ghép, hoặc nhờ thêm công cụ khác.",
+      "visual": "Nhà kho 'kho vector riêng' to, cửa cuốn kéo lên. [[feat]] Bên trong là ba máy móc lắp sẵn, hiện lần lượt. [[quant]] Máy ép: một khối vector to bị ép thành khối nhỏ, nhãn 'nén: bộ nhớ ÷ 4 tới ÷ 16'. [[hyb]] Máy hai phễu: phễu 'từ khoá' và phễu 'nghĩa' cùng đổ vào một ống, nhãn 'tìm kết hợp'. [[shard]] Băng chuyền chia các thùng ra nhiều xe tải nhỏ 'máy 1, máy 2, máy 3'. [[diy]] Máy quay lia về tủ Postgres: Hộp cầm cờ lê tự lắp các mảnh tương tự từ hộp đồ nghề, nhãn 'làm được — nhưng tự ghép'.",
+      "author_insight": false
+    },
+    {
+      "id": "20",
+      "chapter": "Kinh nghiệm thực tế",
+      "narration": "Vậy chọn sao cho đỡ hối hận? [[start]]Đã có sẵn Postgres thì bắt đầu với pgvector. Chưa có Postgres thì cũng đừng dựng nó chỉ để chứa vector. [[measure]]Đừng tin bảng so tốc độ của hãng nào cả, hãy đo bằng chính dữ liệu và câu hỏi của bạn. [[signal]]Rồi theo dõi ba tín hiệu: độ trễ vượt mức chịu được, lượt tìm tăng vọt, và bộ lọc trả thiếu kết quả.",
+      "visual": "Một bảng ghim kiểu sổ tay, linh vật Hộp đứng cạnh cầm bút chỉ. [[start]] Sơ đồ quyết định nhỏ: ô 'Đã có Postgres?' → nhánh 'có' tới 'bắt đầu với pgvector' (--acc2); nhánh 'chưa' tới 'không cần dựng Postgres chỉ vì vector' (--acc3). [[measure]] Một tờ biểu đồ benchmark 'của hãng' bị Hộp gạt sang bên (from: 'swing'); thay bằng một cái thước dây đo lên hộp 'dữ liệu của bạn'. [[signal]] Ba đèn tín hiệu xếp hàng, bật lần lượt: 'độ trễ vượt ngưỡng', 'lượt tìm tăng vọt', 'lọc trả thiếu' (màu --warn khi bật).",
+      "author_insight": true
+    },
+    {
+      "id": "21",
+      "narration": "Sai lầm hay gặp là [[early]]dựng kho vector riêng ngay từ ngày đầu, khi mới có vài nghìn tài liệu. Thế là gánh việc đồng bộ trước khi thấy lợi ích. [[later]]Bắt đầu nhỏ cũng không khoá chân bạn: embedding xuất ra được, chuyển sang kho mới là việc làm được. [[ask]]Câu hỏi đúng không phải cái nào xịn hơn, mà là dữ liệu của mình đang ở quy mô nào.",
+      "visual": "Chuỗi ba khung kiểu truyện tranh. [[early]] Khung 1: Hộp nhỏ xíu đứng trước một nhà kho khổng lồ trống trơn, chỉ có 3 thùng hàng; sau lưng kéo theo sợi dây 'đồng bộ' rối nùi; nhãn 'quá sớm'. [[later]] Khung 2: Hộp bê các mẩu 'embedding' từ ngăn vector của tủ Postgres sang một nhà kho, mũi tên 'chuyển được', không có ổ khoá nào. [[ask]] Khung 3 phóng to (máy quay đẩy vào): mũi tên 'quy mô →' với chấm 'bạn đang ở đây?' nhấp nháy, Hộp bật nắp 'aha'.",
+      "author_insight": true
+    },
+    {
+      "id": "22",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại. [[r1]]pgvector biến Postgres thành chỗ chứa vector: cùng bảng, cùng transaction, cùng bản sao lưu. [[r2]]Dưới khoảng một triệu vector, đó thường là lựa chọn gọn nhất. [[r3]]Hàng chục triệu vector, truy vấn rất dày, hay lọc hẹp liên tục, lúc đó mới tính kho riêng. [[q]]Dự án của bạn đang có bao nhiêu vector, và bạn đang để chúng ở đâu? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Toàn cảnh ẩn dụ: tủ Postgres (có ngăn vector) bên trái, nhà kho bên phải, cái cân và mũi tên quy mô ở giữa dưới. [[r1]] Máy quay đẩy vào tủ, ba nhãn dán lên tủ: 'cùng bảng', 'cùng transaction', 'cùng sao lưu'. [[r2]] Lùi về mũi tên quy mô: vùng 'dưới ~1 triệu' sáng --acc2, cân nghiêng về tủ. [[r3]] Mũi tên đẩy sang phải, ba thẻ nhỏ bật lên trên nhà kho: 'hàng chục triệu', 'truy vấn rất dày', 'lọc hẹp liên tục'; cân nghiêng về nhà kho. [[q]] Lùi ra toàn cảnh, ô bình luận hiện dưới khung 'Bạn có bao nhiêu vector? Để ở đâu?' với con trỏ nhấp nháy; Hộp vẫy tay.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Làm RAG không cần thêm database? pgvector trong 45 giây",
+      "hook": "Làm RAG *không cần* thêm database?",
+      "hook_kicker": "pgvector giải thích nhanh",
+      "hook_narration": "Làm RAG có phải thêm một vector database riêng không? Nhiều khi Postgres sẵn có là đủ.",
+      "scenes": [
+        "06",
+        "07"
+      ],
+      "description": "pgvector gắn thêm một 'ngăn vector' vào Postgres: embedding nằm cùng dòng với dữ liệu thường, nên một câu SQL vừa lọc vừa tìm theo nghĩa."
+    },
+    {
+      "id": "b",
+      "title": "Cái bẫy khi lọc với pgvector: xin 10 kết quả, còn 4",
+      "hook": "Xin 10 kết quả, *chỉ còn 4*",
+      "hook_kicker": "Bẫy lọc trong pgvector",
+      "hook_narration": "Tìm vector kèm bộ lọc trong Postgres, sao kết quả lại thiếu? Đây là cái bẫy ít ai để ý.",
+      "scenes": [
+        "17",
+        "18"
+      ],
+      "description": "Với chỉ mục gần đúng, pgvector lấy ứng viên trước rồi mới lọc — lọc hẹp là kết quả hụt. Cách gỡ: quét lặp, chia bảng, hoặc kho vector lọc ngay khi tìm."
+    }
+  ]
+}

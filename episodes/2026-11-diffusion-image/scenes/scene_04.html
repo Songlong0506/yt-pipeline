@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .note { font-family: var(--head); font-size: 3.6vmin; padding: .8vmin 1.8vmin; white-space: nowrap;
+          background: #fff8ec; color: #2a241d; border: .3vmin solid var(--stroke); border-radius: .6vmin; box-shadow: var(--shadow, none); }
+  #step { display: flex; align-items: baseline; gap: 1.2vmin; font-family: var(--head); font-size: 4.4vmin; white-space: nowrap; }
+  #step b { font-size: 6.4vmin; color: var(--acc); font-weight: 700; min-width: 16vmin; display: inline-block; text-align: right; }
+  #bandcap { font-size: 3.4vmin; font-weight: 700; color: var(--dim); white-space: nowrap; }
+  #e0, #e1 { font-size: 3.2vmin; font-weight: 700; white-space: nowrap; }
+  #e0 { color: var(--acc2); } #e1 { color: var(--dim); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="step">bước: <b id="stepn">0</b></div>
+  <div class="note" id="snowlbl">nhiễu hoàn toàn</div>
+  <div id="bandcap">mỗi nấc · đã thêm nhiễu</div>
+  <div id="e0">ảnh rõ</div>
+  <div id="e1">nhiễu đặc</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// khung chính: nhiễu + mèo mờ (nối tiếp cảnh trước)
+const fr = M.frame(svg, 46, 20, 68, 46);
+fr.group.id = 'frame';
+const catG = M.cat(fr.inner, fr.cx, fr.cy + 1, 1.6, { helmet: true });
+catG.style.opacity = 0.35; catG.style.filter = 'blur(1vmin)';
+const bigNoise = M.noise(fr.inner, fr.x, fr.y, fr.w, fr.h, { seed: 5, n: 260 });
+bigNoise.style.opacity = 0.7;
+
+// băng chuyền 5 nấc (ẩn, hiện khi [[pure]])
+const band = M.mk('g', {}, svg);
+band.style.opacity = 0;
+const bw = 22, bh = 17, gap = 4, n = 5;
+const x0 = (M.W - (n * bw + (n - 1) * gap)) / 2, by = 58;
+const steps = [];
+for (let i = 0; i < n; i++) {
+  const sx = x0 + i * (bw + gap);
+  const sf = M.frame(band, sx, by, bw, bh, { r: 1 });
+  M.cat(sf.inner, sf.cx, sf.cy + 0.5, 0.62, { fill: 'var(--acc2)' });
+  const sn = M.noise(sf.inner, sf.x, sf.y, bw, bh, { seed: 40 + i, n: 70 });
+  sn.style.opacity = (i / (n - 1) * 0.85).toFixed(2);
+  if (i > 0) M.arrow(band, sx - gap + 0.6, by + bh / 2, sx - 0.6, by + bh / 2, { color: 'var(--dim)', sw: 0.6 });
+  steps.push(sf);
+}
+
+M.place('#step', 80, 76);
+M.place('#snowlbl', 80, 76);
+M.place('#bandcap', 80, 44);
+M.place('#e0', x0 + bw / 2, by - 5);
+M.place('#e1', x0 + (n - 1) * (bw + gap) + bw / 2, by - 5);
+
+V.scene((t) => {
+  const many = V.cue('many', 0.73), snow = V.cue('snow', 3.29), pure = V.cue('pure', 8.37);
+
+  V.show(fr.group, 0.05, { from: 'fade', dur: 0.4 });
+
+  // [[many]] đếm bước lên ~1000, nhiễu dâng, mèo tan
+  V.show('#step', many, snow - 0.2, { from: 'up' });
+  V.count('#stepn', 0, 1000, many + 0.2, snow - many - 0.6);
+  const toSnow = V.ease.inOut(V.p(many + 0.3, snow + 0.3));
+  bigNoise.style.opacity = (0.7 + 0.3 * toSnow).toFixed(3);
+  catG.style.opacity = (0.35 * (1 - toSnow)).toFixed(3);
+
+  // [[snow]] nhiễu hoàn toàn
+  V.show('#snowlbl', snow + 0.1, pure - 0.3, { from: 'pop' });
+
+  // [[pure]] thu nhỏ khung chính, hiện băng chuyền
+  const shrink = V.ease.inOut(V.p(pure - 0.2, pure + 0.6));
+  fr.group.style.opacity = (1 - shrink).toFixed(3);
+  band.style.opacity = shrink.toFixed(3);
+  V.show('#bandcap', pure + 0.5, { from: 'up' });
+  V.show('#e0', pure + 0.7, { from: 'pop' });
+  V.show('#e1', pure + 0.9, { from: 'pop' });
+
+  V.camera([
+    { at: 0, on: '#frame', zoom: 1.12 },
+    { at: snow, on: '#frame', zoom: 1.15, dur: 0.8 },
+    { at: pure, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

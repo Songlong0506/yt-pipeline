@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .boxlbl { font-family: var(--head); font-size: 3.6vmin; font-weight: 800; white-space: nowrap; }
+  .caplbl { font-size: 3vmin; font-weight: 700; color: var(--dim); white-space: nowrap; }
+  .best { font-size: 2.9vmin; font-weight: 800; color: var(--acc2); white-space: nowrap;
+          padding: .5vmin 1.4vmin; border-radius: .8vmin; border: .3vmin solid var(--acc2); background: color-mix(in srgb, var(--acc2) 14%, var(--surface)); }
+  #total { font-family: var(--head); font-size: 4.4vmin; font-weight: 800; color: var(--ink); white-space: nowrap;
+           padding: 1vmin 2.4vmin; border: .5vmin solid var(--acc2); border-radius: 1.4vmin; background: var(--surface); box-shadow: var(--shadow, none); }
+  #total b { color: var(--acc2); font-size: 5.2vmin; }
+  #totsrc { font-size: 3vmin; color: var(--dim); white-space: nowrap; }
+  #hop { width: 20vmin; }
+  @media (orientation: portrait) { .boxlbl { font-size: 4vmin; } .best { font-size: 3.3vmin; } #total { font-size: 4.8vmin; } .caplbl { font-size: 3.3vmin; } #totsrc { font-size: 3.3vmin; } }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="caplbl" id="lblList">10–20 đoạn đầu</div>
+  <div class="boxlbl acc2" id="lblRR">Xếp lại</div>
+  <div class="boxlbl" id="lblModel">model trả lời</div>
+  <div class="best" id="b0">đoạn đúng 1</div>
+  <div class="best" id="b1">đoạn đúng 2</div>
+  <div class="best" id="b2">đoạn đúng 3</div>
+  <div id="total"><b>~2/3</b> tìm trượt giảm</div>
+  <div id="totsrc">ghép đủ 3 cách · nguồn: Anthropic</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = M.art();
+const L = P ? {
+  list: [12, 30, 40, 5], rr: [26, 78, 24, 11], model: [66, 78, 24, 11],
+  lblList: [32, 24], lblRR: [26, 68], lblModel: [66, 68], best: [[46, 73], [46, 78], [46, 83]],
+  total: [45, 98], totsrc: [45, 106], hop: [78, 34],
+  a1: [32, 65, 26, 72], a2: [38, 78, 54, 78],
+} : {
+  list: [8, 18, 34, 5.5], rr: [74, 36, 22, 11], model: [126, 36, 24, 11],
+  lblList: [25, 12], lblRR: [85, 32], lblModel: [138, 32], best: [[103, 30], [103, 40], [103, 50]],
+  total: [70, 80], totsrc: [70, 88], hop: [146, 70],
+  a1: [43, 36, 62, 36], a2: [86, 36, 113, 36],
+};
+// danh sách đầu vào
+const list = M.rankList(svg, L.list[0], L.list[1], 6, { w: L.list[2], rowH: L.list[3], gap: 0.9 });
+list.g.id = 'list';
+[0, 1, 2].forEach(i => { list.rows[i].rect.setAttribute('fill', 'color-mix(in srgb, var(--acc2) 18%, var(--surface))'); list.rows[i].rect.setAttribute('stroke', 'var(--acc2)'); });
+// hộp Xếp lại
+const rr = M.mk('rect', { x: L.rr[0] - L.rr[2] / 2, y: L.rr[1] - L.rr[3] / 2, width: L.rr[2], height: L.rr[3], rx: 2,
+  fill: 'color-mix(in srgb, var(--acc2) 12%, var(--surface))', stroke: 'var(--acc2)', 'stroke-width': 1.1 }, svg); rr.id = 'rr';
+// hộp model
+const model = M.mk('rect', { x: L.model[0] - L.model[2] / 2, y: L.model[1] - L.model[3] / 2, width: L.model[2], height: L.model[3], rx: 2,
+  fill: 'var(--surface)', stroke: M.INK, 'stroke-width': 0.9 }, svg); model.id = 'model';
+// mũi tên list→rr, rr→model
+const a1 = M.arrow(svg, L.a1[0], L.a1[1], L.a1[2], L.a1[3], 'var(--acc2)', 0.7); a1.id = 'a1';
+const a2 = M.arrow(svg, L.a2[0], L.a2[1], L.a2[2], L.a2[3], 'var(--acc2)', 0.7); a2.id = 'a2';
+
+M.place('#lblList', ...L.lblList);
+M.place('#lblRR', ...L.lblRR);
+M.place('#lblModel', ...L.lblModel);
+['#b0', '#b1', '#b2'].forEach((s, i) => M.place(s, ...L.best[i]));
+M.place('#total', ...L.total);
+M.place('#totsrc', ...L.totsrc);
+M.place('#hop', ...L.hop);
+
+V.scene((t) => {
+  const take = V.cue('take', 2.02), score = V.cue('score', 4.25), push = V.cue('push', 6.10), total = V.cue('total', 7.96);
+
+  // [[take]] danh sách → hộp Xếp lại
+  V.show('#lblList', 0.3, { from: 'fade' });
+  V.show('#list', 0.5, { from: 'up', dur: 0.5 });
+  V.show('#lblRR', take - 0.2, { from: 'fade' });
+  V.show('#rr', take, { from: 'pop', dur: 0.5 });
+  V.draw('#a1', take + 0.3, 0.35);
+
+  // [[score]] chấm điểm từng đoạn (hộp rung nhẹ)
+  if (t >= score && t < push) { const k = V.pulse(score + 0.3, 1.0); M.shift(rr, 0, -0.8 * k); }
+
+  // [[push]] ba đoạn đúng nhất → model
+  V.show('#lblModel', push - 0.2, { from: 'fade' });
+  V.show('#model', push, { from: 'pop', dur: 0.5 });
+  V.draw('#a2', push + 0.3, 0.35);
+  ['#b0', '#b1', '#b2'].forEach((s, i) => V.show(s, push + 0.5 + i * 0.25, { from: P ? 'up' : 'left' }));
+
+  // [[total]] chip tổng kết + mascot aha
+  V.show('#total', total, { from: 'drop', dur: 0.55 });
+  V.show('#totsrc', total + 0.4, { from: 'fade' });
+
+  V.show('#hop', 0.4, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [score, 'think'], [push, 'happy'], [total, 'aha']],
+    arm: [[0, 'down'], [total, 'raise']],
+    look: [[0, 'down'], [push, 'down']],
+  });
+
+  V.camera([
+    { at: 0, on: '#list', zoom: 1.12 },
+    { at: take, on: '#rr', zoom: 1.2, dur: 0.8 },
+    { at: push, on: '#model', zoom: 1.15, dur: 0.9 },
+    { at: total, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

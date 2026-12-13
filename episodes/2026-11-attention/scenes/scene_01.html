@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #hop { position: absolute; width: 22vmin; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .q { font-family: var(--head); font-size: 7vmin; font-weight: 900; color: var(--acc); }
+  #big { font-size: 14vmin; font-weight: 900; color: var(--acc); line-height: 1; text-shadow: .5vmin .6vmin 0 var(--surface); }
+  #big .k { display: block; font-size: 3.6vmin; font-weight: 800; color: var(--dim); letter-spacing: .24em; text-shadow: none; }
+</style>
+</head>
+<body data-duration="13.6">
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="lbl q" id="qleft">ai?</div>
+  <div class="lbl q" id="qright">ai?</div>
+  <div class="lbl" id="big"><span class="k">CƠ CHẾ</span>chú ý</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const S = ["Con", "mèo", "không", "trèo", "lên", "cái", "cây", "vì", "nó", "quá", "mệt"];
+const cls = { 1: "meo", 6: "cay", 8: "noi" };
+const ids = { 1: "cMeo", 6: "cCay" };
+const y0 = 40, x0 = 16, dx = (160 - 2 * x0) / (S.length - 1);
+
+// dây hỏi (vẽ trước, nằm dưới thẻ)
+const wMeo = M.wire(svg, x0 + 1 * dx, y0 - 3.5, x0 + 8 * dx, y0 - 3.5, { color: "var(--acc2)", bow: -13 });
+const wCay = M.wire(svg, x0 + 6 * dx, y0 - 3.5, x0 + 8 * dx, y0 - 3.5, { color: "var(--ok)", bow: -9 });
+
+const cards = S.map((w, i) => {
+  if (i === 8) return null; // 'nó' dựng riêng để nảy
+  const el = M.label(w, x0 + i * dx, y0, "wd" + (cls[i] ? " " + cls[i] : ""));
+  if (ids[i]) el.id = ids[i];
+  return el;
+});
+// 'nó' = wrapper (vào) + lõi (nảy) tách nhau để không đụng helper
+const noWrap = M.label("", x0 + 8 * dx, y0, "");
+noWrap.id = "sNo";
+const noEl = document.createElement("div");
+noEl.className = "wd noi";
+noEl.textContent = "nó";
+noEl.style.fontSize = "3.9vmin";
+noWrap.appendChild(noEl);
+
+M.place("#hop", 134, 70);
+M.place("#qleft", x0 + 4.5 * dx, y0 - 15);
+M.place("#qright", x0 + 7 * dx, y0 - 13);
+M.place("#big", 80, 45);
+
+V.scene((t) => {
+  const cau = V.cue("cau", 1.07), no = V.cue("no", 3.54), meo = V.cue("meo", 4.78),
+        cay = V.cue("cay", 5.48), hoi = V.cue("hoi", 8.65);
+
+  // [[cau]] cả câu hiện lần lượt từng thẻ, [[hoi]] ẩn đi nhường chữ "chú ý"
+  cards.forEach((c, i) => { if (c) V.show(c, cau + i * 0.14, hoi, { from: "up", dist: 2.2 }); });
+  V.show(noWrap, cau + 8 * 0.14, hoi, { from: "up", dist: 2.2 });
+
+  // [[no]] 'nó' nảy + viền cam nổi
+  noEl.style.scale = (1 + 0.28 * V.pulse(no, 0.55)).toFixed(3);
+  if (no <= t) V.sfx("pop", no, 0.5);
+
+  // [[meo]] / [[cay]] hai dấu hỏi cạnh tranh
+  const dMeo = V.draw(wMeo, meo - 0.1, 0.5);
+  wMeo.setAttribute("stroke-width", (0.5 + 1.1 * dMeo).toFixed(2));
+  V.show("#qleft", meo + 0.15, hoi - 0.25, { from: "pop" });
+  const dCay = V.draw(wCay, cay - 0.1, 0.5);
+  wCay.setAttribute("stroke-width", (0.5 + 1.0 * dCay).toFixed(2));
+  V.show("#qright", cay + 0.15, hoi - 0.25, { from: "pop" });
+
+  // [[hoi]] hai dấu hỏi mờ, chữ "chú ý" trồi lên che câu
+  const fade = V.ease.inOut(V.p(hoi - 0.1, hoi + 0.5));
+  [wMeo, wCay].forEach((w) => (w.style.opacity = (1 - fade).toFixed(3)));
+  V.show("#big", hoi + 0.2, { from: "zoom", dur: 0.7 });
+
+  V.show("#hop", 0.5, { from: "drop" });
+  V.mascot("#hop", {
+    mood: [[0, "neutral"], [no, "think"], [meo, "confused"], [hoi, "surprised"]],
+    look: [[0, "left"], [meo, "up"], [cay, "left"], [hoi, "up"]],
+    arm: [[0, "down"], [no, "think"], [hoi, "shrug"]],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: no, on: "#sNo", zoom: 1.5, dur: 0.8 },
+    { at: meo, on: "#cMeo", zoom: 1.3, dur: 0.9 },
+    { at: cay, on: "#cCay", zoom: 1.3, dur: 0.9 },
+    { at: hoi, zoom: 1, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--
+  Thumbnail riêng của tập: cùng ngôn ngữ hình với video (giấy kem, chữ viết tay, nét run tay,
+  vòng lặp cam của shared.js + linh vật Hộp). Nội dung lấy từ script.json → thumbnail / thumbnail_variants.
+  icon "bolt" → Hộp "aha" bật nắp; icon khác → Hộp vui, chỉ tay vào vòng lặp.
+-->
+<link rel="stylesheet" href="../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .left { position: absolute; left: 6vmin; top: 50%; transform: translateY(-50%); width: 88vmin;
+          display: flex; flex-direction: column; gap: 3.4vmin; }
+  #kicker { font-size: 5.2vmin; }
+  #title { font-family: var(--head); font-size: 24vmin; line-height: 1.05; letter-spacing: 0; color: var(--text); }
+  #title .acc { color: var(--acc); }
+  #hl { align-self: flex-start; font-family: var(--head); font-size: 8.6vmin; line-height: 1.08; padding: 1.6vmin 3.4vmin 2.2vmin;
+        border-radius: 2.4vmin; rotate: -2deg; max-width: 84vmin; }
+  .lbl { font-family: var(--head); font-size: 5.2vmin; white-space: nowrap; color: var(--text); }
+  .ico { width: 8vmin; height: 8vmin; color: var(--acc); display: flex; }
+  .ico svg { width: 100%; height: 100%; }
+  #hop { width: 30vmin; }
+</style>
+</head>
+<body data-fade-in="0" data-fade-out="0" data-camera="off" data-sfx="off">
+  <svg id="art"></svg>
+  <div class="left">
+    <div class="kicker" id="kicker"></div>
+    <div id="title"></div>
+    <div class="card glow-acc" id="hl"></div>
+  </div>
+  <div class="ico" id="i0"></div><div class="ico" id="i1"></div><div class="ico" id="i2"></div>
+  <div class="lbl" id="t0">làm</div><div class="lbl" id="t1">quan sát</div><div class="lbl" id="t2">nghĩ</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../templates/lib.js"></script>
+<script src="scenes/shared.js"></script>
+<script>
+  const T = V.data.thumb || { title: "VÒNG LẶP", highlight: "Agent ≠ chatbot ở chỗ này", kicker: "AI agent là gì", icon: "bolt" };
+  V.$('#kicker').textContent = T.kicker || '';
+  V.$('#hl').textContent = T.highlight || '';
+  if (!T.highlight) V.$('#hl').style.display = 'none';
+  // tiêu đề: mỗi từ một dòng, từ cuối tô cam
+  const words = (T.title || '').split(/\s+/).filter(Boolean);
+  V.$('#title').innerHTML = words.map((w, i) => i === words.length - 1 && words.length > 1 ? `<span class="acc">${w}</span>` : w).join('<br>');
+
+  // vòng lặp to bên phải — đúng hình chủ đạo của video
+  const svg = M.art();
+  const L = M.loop(svg, { cx: 121, cy: 47, r: 29, nodeR: 8.5 });
+  L.arcs.forEach((a) => a.setAttribute('stroke-width', 2.2));
+  L.heads.forEach((h) => h.setAttribute('stroke-width', 2.2));
+  ['bolt', 'search', 'sparkle'].forEach((n, i) => {
+    V.$('#i' + i).innerHTML = V.icon(n);
+    M.place('#i' + i, L.nodes[i].x, L.nodes[i].y);
+  });
+  M.place('#t0', L.nodes[0].x + 17, L.nodes[0].y - 2);
+  M.place('#t1', L.nodes[1].x - 1, L.nodes[1].y + 13);
+  M.place('#t2', L.nodes[2].x + 1, L.nodes[2].y + 13);
+  M.place('#hop', L.cx, L.cy + 2);
+
+  const aha = (T.icon || 'bolt') === 'bolt';
+  V.scene(() => {
+    V.mascot('#hop', aha ? { mood: 'aha', arm: 'raise', look: 'up' } : { mood: 'happy', arm: 'point', look: 'right' });
+  });
+</script>
+</body>
+</html>

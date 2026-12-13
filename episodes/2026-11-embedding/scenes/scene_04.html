@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 6vmin; align-items: center; width: 100%; }
+  .colpane { display: flex; flex-direction: column; gap: 2.4vmin; }
+  .ptitle { font-size: 3vmin; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+  #bar { display: flex; align-items: center; gap: 1.6vmin; padding: 2.2vmin 2.8vmin; }
+  #bar .icon { color: var(--acc); font-size: 4.4vmin; flex: none; }
+  #bar .q { font-size: 4.4vmin; font-weight: 700; }
+  #result { min-height: 20vmin; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vmin;
+            border: .35vmin dashed var(--line); border-radius: 2.4vmin; }
+  #result .icon { font-size: 7vmin; color: var(--warn); }
+  #result .txt { font-size: 3.6vmin; font-weight: 700; color: var(--warn); }
+  #prod { display: flex; flex-direction: column; gap: 1.6vmin; align-items: center; padding: 3.4vmin; }
+  #prod .box { width: 22vmin; height: 16vmin; border-radius: 2vmin; background: var(--surface2); display: grid; place-items: center; }
+  #prod .box .icon { font-size: 9vmin; color: var(--acc3); }
+  #prod .name { font-size: 4.6vmin; font-weight: 800; color: var(--acc3); font-family: var(--mono); }
+  #prod .stock { font-size: 3vmin; font-weight: 600; color: var(--ok); }
+  #lost { position: absolute; left: 50%; bottom: 10vmin; transform: translateX(-50%); display: flex; align-items: center; gap: 2vmin;
+          padding: 2vmin 3.4vmin; border-radius: 99vmin; background: color-mix(in srgb, var(--warn) 22%, var(--bg));
+          border: .35vmin solid var(--warn); }
+  #lost .icon { font-size: 5vmin; color: var(--warn); }
+  #lost .txt { font-size: 4vmin; font-weight: 800; color: var(--warn); }
+  @media (orientation: portrait) {
+    .layout { grid-template-columns: 1fr; gap: 3vmin; }
+    #lost { bottom: 26vh; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="layout">
+      <div class="colpane" id="cust">
+        <div class="ptitle">Khách tìm</div>
+        <div class="card" id="bar"><i data-icon="search"></i><span class="q" id="q"></span></div>
+        <div id="result"><i data-icon="x"></i><span class="txt">0 sản phẩm</span></div>
+      </div>
+      <div class="colpane" id="kho">
+        <div class="ptitle">Trong kho thì có</div>
+        <div class="card" id="prod">
+          <div class="box"><i data-icon="cpu"></i></div>
+          <div class="name">smartphone</div>
+          <div class="stock">✓ còn hàng</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="lost"><i data-icon="warning"></i><span class="txt">Mất một đơn hàng</span></div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const dt = V.cue('dienthoai', 2.96), sm = V.cue('smartphone', 4.81),
+        trong = V.cue('trong', 6.52), matdon = V.cue('matdon', 9.29);
+  V.show('#cust .ptitle', 0.2, { from: 'fade' });
+  V.show('#bar', 0.35, { from: 'up' });
+  V.type('#q', 'điện thoại', dt, 11, { cursorHold: 0.4 });
+  V.show('#kho .ptitle', sm - 0.3, { from: 'fade' });
+  V.show('#prod', sm, { from: 'up' });
+  V.show('#result', trong, { from: 'pop' });
+  V.show('#lost', matdon, { from: 'up' });
+});
+</script>
+</body>
+</html>

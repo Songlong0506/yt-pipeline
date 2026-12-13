@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .odd { font-size: 5.2vmin; font-weight: 700; padding: .8vmin 2vmin; border-radius: 1vmin; white-space: nowrap; position: relative;
+         background: var(--surface2); border: .35vmin solid var(--stroke); box-shadow: var(--shadow, none); }
+  .odd .pp { font-family: var(--mono); font-size: 3.2vmin; color: var(--dim); margin-left: 1vmin; }
+  .odd .strike { position: absolute; left: -4%; right: -4%; top: 50%; height: .55vmin; background: var(--warn); transform-origin: left center; }
+  #rare { font-size: 4.4vmin; }
+  #safe { font-size: 4.2vmin; }
+  .kn { font-family: var(--mono); font-size: 4vmin; font-weight: 800; white-space: nowrap; }
+  .role { font-family: var(--head); font-size: 3.9vmin; white-space: nowrap; color: var(--dim); }
+  #k1n { color: var(--acc); } #k2n { color: var(--warn); }
+  #both { font-size: 4.4vmin; }
+  #hop { width: 19vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="note warn" id="rare"><i data-icon="warning"></i>từ hiếm, dễ lạc đề</div>
+  <div class="odd" id="o0">trời rất vuông<span class="pp">3%</span><div class="strike"></div></div>
+  <div class="odd" id="o1">trời rất giòn<span class="pp">2,5%</span><div class="strike"></div></div>
+  <div class="odd" id="o2">trời rất mặn<span class="pp">2%</span><div class="strike"></div></div>
+  <div class="odd" id="o3">trời rất lười<span class="pp">1,5%</span><div class="strike"></div></div>
+  <div class="note ok" id="safe"><i data-icon="check"></i>chỉ chọn trong nhóm hợp lý</div>
+  <div class="note a1" id="both">thường dùng chung</div>
+  <div class="kn" id="k1n">temperature</div>
+  <div class="kn" id="k2n">top-p</div>
+  <div class="role" id="k1r">chỉnh độ liều</div>
+  <div class="role" id="k2r">chặn rủi ro</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+// kính lúp phóng to phần đuôi
+const lens = T.mk('g', { id: 'lens' }, svg);
+T.mk('line', { x1: 102, y1: 70, x2: 116, y2: 84, stroke: T.INK, 'stroke-width': 3.6, 'stroke-linecap': 'round' }, lens);
+T.mk('circle', { cx: 72, cy: 46, r: 33, fill: 'color-mix(in srgb, var(--warn) 6%, var(--surface))', stroke: T.INK, 'stroke-width': 1.4 }, lens);
+T.mk('circle', { cx: 72, cy: 46, r: 30.5, fill: 'none', stroke: 'var(--line)', 'stroke-width': 0.6 }, lens);
+// bánh xe gọn: chỉ còn cụm đầu
+const NUC = T.BASE.slice(0, 4).map((p) => p / 0.9).concat([0]);
+const wg = T.mk('g', { id: 'wheel' }, svg);
+const wh = T.wheel(wg, 80, 47, 24, { size: 4.2 });
+wh.set(NUC, 0);
+// bảng điều khiển hai núm
+const panel = T.mk('g', { id: 'panel' }, svg);
+T.mk('rect', { x: 81, y: 25.5, width: 68, height: 52, rx: 4, fill: 'rgba(42,36,29,.85)' }, panel);
+T.mk('rect', { x: 80, y: 24, width: 68, height: 52, rx: 4, fill: 'var(--surface2)', stroke: T.INK, 'stroke-width': 0.9 }, panel);
+const k1 = T.knob(panel, 98, 43, 7.5, { labels: false }), k2 = T.knob(panel, 130, 43, 7.5, { labels: false });
+
+const OPOS = [[54, 33], [91, 40], [55, 55], [89, 62]];
+OPOS.forEach((p, i) => T.place('#o' + i, ...p));
+T.place('#rare', 72, 9);
+T.place('#safe', 80, 80);
+T.place('#both', 114, 13);
+T.place('#k1n', 98, 61); T.place('#k2n', 130, 61);
+T.place('#k1r', 98, 68.5); T.place('#k2r', 130, 68.5);
+T.place('#hop', 140, 52);
+
+V.scene((t) => {
+  const tail = V.cue('tail', 1.5), clip = V.cue('clip', 6.75), combo = V.cue('combo', 12.13);
+  const nonsense = V.wordAt('lạc', 5.4, { after: tail });
+  const tro = V.wordAt('trời', 10.6, { after: clip });
+
+  // [[tail]] soi kính lúp vào phần đuôi: toàn từ kỳ quặc
+  V.show(lens, 0.1, clip + 0.1, { from: 'zoom' });
+  V.show('#rare', tail + 0.3, clip, { from: 'drop' });
+  OPOS.forEach((p, i) => {
+    V.show('#o' + i, tail + 0.4 + i * 0.3, clip - 0.1 + i * 0.06, { from: 'pop' });
+    const s = V.ease.out(V.p(nonsense + i * 0.18, nonsense + 0.3 + i * 0.18));
+    document.querySelector(`#o${i} .strike`).style.transform = `scaleX(${s.toFixed(3)})`;
+  });
+  if (t >= nonsense) V.sfx('pen', nonsense, 0.4, 0.8);
+
+  // [[clip]] cắt đi → bánh xe gọn, chỉ còn từ hợp lý
+  V.show(wg, clip + 0.1, { from: 'pop' });
+  V.show('#safe', clip + 0.7, combo - 0.2, { from: 'up' });
+  const blocked = V.pulse(tro, 0.6);
+  // [[combo]] bánh xe dạt sang trái, bảng hai núm hiện ra
+  const mv = V.ease.inOut(V.p(combo - 0.1, combo + 0.8));
+  T.shift(wg, -40 * mv, 0, 0, 1 - 0.18 * mv + 0.05 * blocked);
+  V.show(panel, combo + 0.2, { from: 'up', dist: 30, dur: 0.8, sfx: 'swish' });
+  k1.set(0.3 + 0.12 * Math.sin((t - combo) * 2));
+  k2.set(0.8 + 0.08 * Math.sin((t - combo) * 2.4 + 1));
+  V.show('#both', combo + 0.6, { from: 'drop' });
+  V.stagger(['#k1n', '#k2n'], combo + 0.9, 0.3, { from: 'up' });
+  const r1 = V.wordAt('liều', combo + 3, { after: combo }), r2 = V.wordAt('chặn', combo + 4, { after: combo });
+  V.show('#k1r', r1, { from: 'pop' });
+  V.show('#k2r', r2, { from: 'pop' });
+
+  V.show('#hop', tail + 1.0, combo - 0.3, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [tail + 1.2, 'surprised'], [nonsense, 'confused'], [clip + 0.5, 'happy']],
+    arm: [[0, 'down'], [tail + 1.2, 'pointLeft'], [clip, 'down']],
+    look: [[0, 'left']],
+  });
+
+  V.camera([
+    { at: 0, on: [-6, 0], zoom: 1.06 },
+    { at: nonsense, on: [-6, 3], zoom: 1.1 },
+    { at: clip, zoom: 1.02, dur: 0.9 },
+    { at: combo + 0.4, on: [36, 0], zoom: 1.12 },
+    { at: r2 + 0.2, on: [10, 0], zoom: 1.02, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

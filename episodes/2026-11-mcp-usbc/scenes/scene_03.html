@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #scene3 { position: relative; width: 122vmin; height: 70vmin; }
+  #wires { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* .node = điểm neo (căn giữa bằng translate); phần tử con mới để V.show điều khiển */
+  .node { position: absolute; transform: translate(-50%,-50%); }
+  #core { width: 20vmin; height: 20vmin; border-radius: 3vmin; background: color-mix(in srgb, var(--acc3) 22%, var(--surface2));
+          border: .4vmin solid color-mix(in srgb, var(--acc3) 70%, transparent); color: var(--acc3); }
+  #core .icon { font-size: 9vmin; }
+  #core .lbl { position: absolute; bottom: -4.8vmin; font-size: 2.9vmin; font-weight: 800; color: var(--acc3); white-space: nowrap; }
+  .tool { width: 13vmin; height: 13vmin; border-radius: 2.6vmin; background: var(--surface); border: .35vmin solid var(--line);
+          color: var(--acc2); font-size: 6vmin; position: relative; display: grid; place-items: center; }
+  .tool .cap { position: absolute; left: 110%; top: 50%; transform: translateY(-50%); font-size: 3vmin; font-weight: 700;
+               color: var(--ink); white-space: nowrap; }
+  #n1 { left: 20%; top: 50%; }
+  #p1 { left: 64%; top: 18%; } #p2 { left: 64%; top: 50%; } #p3 { left: 64%; top: 82%; }
+  #badge { position: absolute; left: 20%; top: 88%; transform: translate(-50%,-50%); white-space: nowrap; }
+  #badge .pill { border-color: color-mix(in srgb, var(--warn) 70%, transparent); color: var(--warn); font-weight: 800; }
+  @media (orientation: portrait) {
+    #scene3 { width: 92vw; height: 82vh; }
+    #n1 { left: 50%; top: 18%; }
+    #core .lbl { bottom: -4.4vmin; }
+    .tool { width: 16vw; height: 16vw; font-size: 8vw; }
+    #p1 { left: 28%; top: 55%; } #p2 { left: 50%; top: 72%; } #p3 { left: 72%; top: 55%; }
+    .tool .cap { left: 50%; top: 118%; transform: translateX(-50%); font-size: 3vmin; }
+    #badge { left: 50%; top: 92%; } #wires { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="scene3">
+      <svg id="wires" viewBox="0 0 122 70" preserveAspectRatio="none" fill="none">
+        <path id="w1" d="M24 35 C 45 35, 55 13, 78 13" stroke="var(--acc)"  stroke-width="0.7" stroke-linecap="round"/>
+        <path id="w2" d="M24 35 L 78 35"                stroke="var(--acc2)" stroke-width="0.7" stroke-linecap="round"/>
+        <path id="w3" d="M24 35 C 45 35, 55 57, 78 57"  stroke="var(--acc3)" stroke-width="0.7" stroke-linecap="round"/>
+      </svg>
+      <div class="node" id="n1"><div id="core" style="position:relative;display:grid;place-items:center"><i data-icon="cpu"></i><span class="lbl">Trợ lý lập trình</span></div></div>
+      <div class="node" id="p1"><div class="tool" id="t1"><i data-icon="doc"></i><span class="cap">mã nguồn</span></div></div>
+      <div class="node" id="p2"><div class="tool" id="t2"><i data-icon="db"></i><span class="cap">cơ sở dữ liệu</span></div></div>
+      <div class="node" id="p3"><div class="tool" id="t3"><i data-icon="book"></i><span class="cap">GitHub issue</span></div></div>
+      <div id="badge"><span class="pill" id="badgep">3 đoạn mã kết nối riêng</span></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const files = V.cue('files', 3.38), db = V.cue('db', 4.79), gh = V.cue('gh', 6.40), three = V.cue('three', 8.62);
+  V.show('#core', 0.2, { from: 'pop' });
+  V.draw('#w1', files, 0.6);     V.show('#t1', files + 0.4, { from: 'pop', dur: 0.4 });
+  V.draw('#w2', db, 0.6);        V.show('#t2', db + 0.4, { from: 'pop', dur: 0.4 });
+  V.draw('#w3', gh, 0.6);        V.show('#t3', gh + 0.4, { from: 'pop', dur: 0.4 });
+  // nhấn mạnh "ba công cụ khác nhau — ba đoạn mã riêng"
+  const pl = V.pulse(three, 1.0);
+  ['#w1', '#w2', '#w3'].forEach((s) => { V.$(s).style.strokeWidth = (0.7 + 0.8 * pl).toFixed(2); });
+  V.show('#badgep', three, { from: 'up' });
+});
+</script>
+</body>
+</html>

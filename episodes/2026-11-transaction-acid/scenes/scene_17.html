@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 24vmin; }
+  #ttl { font-size: 4.6vmin; }
+  #pick { font-size: 4.2vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl acc3" id="ttl">Cơ sở dữ liệu<br>quan hệ (SQL)</div>
+  <div class="lbl acc" id="acid">ACID có sẵn</div>
+  <div class="lbl acc" id="pick">sai một đồng là có chuyện<br>→ chọn nền có ACID</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+// tủ hồ sơ lớn
+const cab = G.mk('g', {}, svg);
+const X0 = 50, Y0 = 28, CW = 44, CH = 52;
+G.mk('rect', { x: X0 + 3, y: Y0 + CH - 1, width: 6, height: 3, rx: 0.6, fill: G.INK }, cab);
+G.mk('rect', { x: X0 + CW - 9, y: Y0 + CH - 1, width: 6, height: 3, rx: 0.6, fill: G.INK }, cab);
+G.mk('rect', { x: X0, y: Y0, width: CW, height: CH, rx: 1.6, fill: 'color-mix(in srgb, var(--acc3) 16%, var(--surface))', stroke: G.INK, 'stroke-width': 0.8 }, cab);
+const NAMES = ['PostgreSQL', 'MySQL', ''];
+const holders = NAMES.map((n, i) => {
+  const y = Y0 + 3 + i * 16.2;
+  G.mk('rect', { x: X0 + 3, y, width: CW - 6, height: 14.4, rx: 1, fill: 'var(--surface)', stroke: G.INK, 'stroke-width': 0.6 }, cab);
+  G.mk('rect', { x: X0 + CW / 2 - 6, y: y + 10, width: 12, height: 2, rx: 1, fill: G.INK }, cab);
+  G.mk('rect', { x: X0 + 7, y: y + 2.2, width: CW - 14, height: 6.6, rx: 0.6, fill: 'color-mix(in srgb, var(--acc3) 8%, var(--surface))', stroke: G.INK, 'stroke-width': 0.4 }, cab);
+  return G.text(cab, X0 + CW / 2, y + 5.6, '', { font: 'var(--mono)', size: 3.6, weight: 700, fill: 'var(--acc3)' });
+});
+// bảng có hàng/cột — loại "quan hệ"
+const tbl = G.mk('g', {}, svg);
+const TX = 106, TY = 30, cols = [0, 14, 40], rows = ['tên|số dư', 'An|1.000.000', 'Bình|200.000'];
+G.mk('rect', { x: TX, y: TY, width: 44, height: 24, rx: 1, fill: 'var(--surface)', stroke: G.INK, 'stroke-width': 0.6 }, tbl);
+G.mk('rect', { x: TX, y: TY, width: 44, height: 8, rx: 1, fill: 'color-mix(in srgb, var(--acc3) 22%, var(--surface))', stroke: G.INK, 'stroke-width': 0.6 }, tbl);
+G.mk('line', { x1: TX + 14, x2: TX + 14, y1: TY, y2: TY + 24, stroke: G.INK, 'stroke-width': 0.4 }, tbl);
+G.mk('line', { x1: TX, x2: TX + 44, y1: TY + 16, y2: TY + 16, stroke: G.INK, 'stroke-width': 0.3 }, tbl);
+rows.forEach((r, i) => r.split('|').forEach((s, j) => G.text(tbl, TX + (j ? 42 : 2), TY + 4 + i * 8, s,
+  { anchor: j ? 'end' : 'start', font: 'var(--mono)', size: 3.4, weight: i ? 400 : 700, fill: i ? 'var(--ink)' : 'var(--acc3)' })));
+// thùng giao dịch nằm sẵn trên nóc tủ
+const bx = G.box(svg, 72, 20.4, 0.5);
+// ba thứ "sai một đồng là có chuyện"
+const coin = G.coins(svg, 0, 0, 3, 1.1);
+const crate = G.box(svg, 0, 0, 0.32, { face: false });
+const tick = G.chit(svg, 'vé 12A', { size: 3.6, color: 'var(--acc)' });
+const ITEMS = [
+  { g: coin.g, place: (x, y, r, s) => G.setLocal(coin.L, x, y + 2.5, 1.1 * s, r), word: 'tiền', y: 34, lab: 'tiền' },
+  { g: crate.g, place: (x, y, r, s) => G.setLocal(crate.L, x, y, 0.32 * s, r), word: 'tồn', y: 50, lab: 'tồn kho' },
+  { g: tick.g, place: (x, y, r, s) => tick.at(x, y, r, s), word: 'đặt', y: 66, lab: 'đặt chỗ' },
+];
+const labs = ITEMS.map((it) => G.text(svg, 128, it.y, it.lab, { anchor: 'start', size: 4.6, fill: 'var(--ink)' }));
+
+G.place('#ttl', 26, 42);
+G.place('#acid', 38, 19);
+G.place('#pick', 118, 22);
+G.place('#hop', 130, 60);
+
+V.scene((t) => {
+  const pg = V.cue('pg', 6.23), money = V.cue('money', 10.34), pick = V.cue('pick', 13.75);
+  const qh = V.wordAt('quan', 3.0), acidW = V.wordAt('ACID', 8.6);
+
+  V.show(cab, 0.2, { from: 'drop' });
+  V.show('#ttl', 1.0, { from: 'left' });
+  // "quan hệ": dữ liệu xếp thành bảng hàng × cột
+  V.show(tbl, qh, money - 0.3, { from: 'pop' });
+  // [[pg]] tên hai hệ quen thuộc (chữ thường, không logo)
+  NAMES.forEach((n, i) => { if (n) V.type(holders[i], n, pg + i * 0.7, 18, { cursor: false }); });
+  // thùng ACID nằm sẵn trên nóc
+  V.show(bx.g, acidW - 0.2, { from: 'drop' });
+  V.show('#acid', acidW + 0.3, { from: 'right' });
+  bx.look(t < pick ? -0.6 : 0.8, -0.3);
+
+  // [[money]] tiền, tồn kho, đặt chỗ — bay vào tủ
+  ITEMS.forEach((it, i) => {
+    const at = V.wordAt(it.word, money + i * 0.9, { after: money - 0.5 });
+    const fly = V.ease.inOut(V.p(pick - 1.2 + i * 0.25, pick - 0.5 + i * 0.25));
+    const x = V.lerp(118, 72, fly), y = V.lerp(it.y, Y0 + 11 + i * 16.2, fly);
+    it.place(x, y, fly * -12, 1 - 0.35 * fly);
+    V.show(it.g, at, { from: 'pop', sfx: i ? false : 'pop' });
+    if (fly >= 1) it.g.style.opacity = 0;
+    labs[i].style.opacity = (V.p(at, at + 0.3) * (1 - V.p(pick - 1.3, pick - 1.0))).toFixed(3);
+    if (t >= pick - 0.5 + i * 0.25) V.sfx('thud', pick - 0.5 + i * 0.25, 0.35);
+  });
+
+  // [[pick]] Hộp chỉ vào tủ
+  V.show('#hop', pick - 0.1, { from: 'right' });
+  V.show('#pick', pick + 0.4, { from: 'down' });
+  V.mascot('#hop', {
+    mood: [[0, 'happy'], [pick + 0.4, 'aha']],
+    arm: [[0, 'down'], [pick, 'pointLeft']],
+    look: [[0, 'left']],
+  });
+  if (t >= pick + 0.4) V.sfx('ding', pick + 0.5, 0.4);
+
+  V.camera([
+    { at: 0, zoom: 1.0 },
+    { at: qh - 0.2, zoom: 1.05 },
+    { at: pg - 0.3, on: cab, zoom: 1.16, strength: 0.6 },
+    { at: money - 0.2, zoom: 1.0, dur: 0.8 },
+    { at: pick + 1.2, on: [-6, 0], zoom: 1.05, strength: 1, dur: 1.4 },
+  ]);
+});
+</script>
+</body>
+</html>

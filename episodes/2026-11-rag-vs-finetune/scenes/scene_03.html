@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #q { font-size: 6vmin; font-weight: 800; text-align: center; letter-spacing: -.01em; }
+  #q .mark { font-weight: 900; }
+  .two { display: flex; align-items: stretch; justify-content: center; gap: 3vmin; width: 100%; }
+  .kind { width: 52vmin; padding: 3.6vmin; display: flex; flex-direction: column; align-items: center; gap: 1.8vmin; text-align: center; }
+  .kind .icon { font-size: 9vmin; }
+  .kind .nm { font-size: 5.2vmin; font-weight: 900; letter-spacing: .02em; }
+  .kind .ex { font-size: 3.2vmin; font-weight: 600; color: var(--dim); line-height: 1.4; }
+  #know { border-color: color-mix(in srgb, var(--acc2) 65%, transparent); }
+  #know .icon, #know .nm { color: var(--acc2); }
+  #behave { border-color: color-mix(in srgb, var(--acc3) 65%, transparent); }
+  #behave .icon, #behave .nm { color: var(--acc3); }
+  #vs { align-self: center; font-size: 4vmin; font-weight: 900; color: var(--dim); }
+  @media (orientation: portrait) {
+    #q { font-size: 6vmin; }
+    .two { flex-direction: column; align-items: center; gap: 2.4vmin; }
+    .kind { width: 82vw; flex-direction: row; text-align: left; gap: 2.4vmin; }
+    .kind .icon { font-size: 8vmin; }
+    #vs { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Một câu hỏi quyết định</div>
+    <div id="q">“Lỗi của bạn thuộc <span class="mark">loại nào?</span>”</div>
+    <div class="two">
+      <div class="card kind" id="know">
+        <i data-icon="book"></i>
+        <div class="nm">KIẾN THỨC</div>
+        <div class="ex">dữ kiện · con số · nội dung trong tài liệu</div>
+      </div>
+      <div id="vs">hay</div>
+      <div class="card kind" id="behave">
+        <i data-icon="sparkle"></i>
+        <div class="nm">HÀNH VI</div>
+        <div class="ex">giọng điệu · cách trình bày · định dạng</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const what = V.cue('what', 4.13), know = V.cue('know', 7.41), behave = V.cue('behave', 11.83);
+  V.show('#k', 0.2, { from: 'fade' });
+  V.show('#q', what, { from: 'pop', dur: 0.5 });
+  V.show('#know', know, { from: 'up', dist: 5 });
+  V.show('#vs', behave - 0.3, { from: 'fade' });
+  V.show('#behave', behave, { from: 'up', dist: 5 });
+});
+</script>
+</body>
+</html>

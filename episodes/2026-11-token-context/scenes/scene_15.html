@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .kicker.top { color: var(--acc3); }
+  #setup { display: flex; flex-direction: column; align-items: center; gap: 4vmin; }
+  #strip { position: relative; display: flex; gap: 2vmin; }
+  .slot { width: 8.5vmin; height: 22vmin; border-radius: 1.4vmin; background: var(--surface2); border: .25vmin solid var(--line); }
+  #answer { position: absolute; left: 0; top: 0; width: 8.5vmin; height: 22vmin; border-radius: 1.4vmin;
+            background: color-mix(in srgb, #e6c86e 30%, var(--surface)); border: .4vmin solid #e6c86e;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8vmin; color: #e6c86e; }
+  #answer .icon { font-size: 4vmin; }
+  #answer .al { font-size: 2.3vmin; font-weight: 800; text-align: center; line-height: 1.1; }
+  #poslbl { font-size: 3.4vmin; font-weight: 800; color: #e6c86e; height: 4vmin; }
+  #ask { display: flex; align-items: center; gap: 2vmin; }
+  #ask .bub { padding: 1.6vmin 2.6vmin; border-radius: 1.6vmin; background: #1b2140; color: var(--acc3); font-size: 3.2vmin; font-weight: 700; }
+  #ask .same { font-size: 3vmin; font-weight: 800; color: var(--ink); }
+  #cite { font-size: 2.6vmin; font-weight: 600; color: var(--mute); }
+  @media (orientation: portrait) {
+    #strip { flex-direction: column; gap: 1vmin; }
+    .slot, #answer { width: 56vw; height: 4vh; flex-direction: row; gap: 1.6vmin; }
+    #answer .icon { font-size: 3.4vmin; }
+    #answer .al { font-size: 2.8vmin; }
+    #setup { gap: 3vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker top" id="kic"><span class="hide-portrait">Nghiên cứu 2023 · "Lost in the Middle"</span><span class="hide-landscape">Lạc ở giữa (2023)</span></div>
+    <div id="setup">
+      <div id="poslbl"></div>
+      <div id="strip">
+        <div id="answer"><i data-icon="target"></i><div class="al">câu trả lời</div></div>
+      </div>
+      <div id="ask" class="hide-portrait">
+        <div class="bub">Cùng một câu hỏi</div>
+        <div class="same">— y hệt nhau mỗi lần</div>
+      </div>
+      <div id="cite" class="hide-portrait">Nguồn: Liu et al., 2023</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const N = 9, MID = 4;
+const strip = V.$('#strip'), answer = V.$('#answer');
+for (let i = 0; i < N; i++) {
+  const s = document.createElement('div');
+  s.className = 'slot';
+  strip.insertBefore(s, answer);
+}
+const slots = V.$$('#strip .slot');
+const POS = [0, MID, N - 1];
+const LBL = ['đặt ở ĐẦU', 'kẹp vào GIỮA', 'để ở CUỐI'];
+
+V.scene((t) => {
+  const doi = V.cue('doi', 7.87), hoi = V.cue('hoi', 12.13);
+  V.show('.kicker.top', 0.2, { from: 'fade' });
+  V.show('#strip', 0.5, { from: 'up' });
+  // vị trí câu trả lời chạy đầu → giữa → cuối
+  const step = 1.7;
+  let fromIdx = 0, toIdx = 0, seg = 0;
+  if (t >= doi) {
+    const k = Math.min(2, Math.floor((t - doi) / step));
+    const kn = Math.min(2, k + 1);
+    seg = V.ease.inOut(V.clamp((t - doi - k * step) / step));
+    fromIdx = POS[k]; toIdx = POS[kn];
+    V.$('#poslbl').textContent = LBL[kn === k ? k : (seg < 0.5 ? k : kn)];
+  }
+  const a = slots[fromIdx], b = slots[toIdx];
+  const x = V.lerp(a.offsetLeft, b.offsetLeft, seg);
+  const y = V.lerp(a.offsetTop, b.offsetTop, seg);
+  answer.style.transform = `translate(${x}px, ${y}px)`;
+  answer.style.opacity = t >= doi - 0.3 ? 1 : 0;
+  V.show('#poslbl', doi, { from: 'fade' });
+  // [[hoi]] câu hỏi y hệt nhau
+  V.show('#ask', hoi - 0.3, { from: 'up' });
+  V.show('#cite', hoi + 0.4, { from: 'fade' });
+});
+</script>
+</body>
+</html>

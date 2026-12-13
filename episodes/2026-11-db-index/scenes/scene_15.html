@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; flex-direction: column; align-items: center; gap: 3vmin; width: 100%; }
+  .top { display: grid; grid-template-columns: 40vmin 10vmin 46vmin; align-items: center; gap: 2vmin; }
+  #tbl { padding: 2.4vmin; display: flex; flex-direction: column; gap: .8vmin; }
+  #tbl .ttl { font-size: 3vmin; font-weight: 800; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; margin-bottom: .6vmin; }
+  #tbl .r { font-size: 3.2vmin; font-weight: 600; }
+  #ptr { display: flex; flex-direction: column; align-items: center; color: var(--dim); font-size: 2.4vmin; font-weight: 700; }
+  #ptr .icon { width: 8vmin; height: 8vmin; color: var(--acc2); }
+  .idxstack { position: relative; height: 34vmin; }
+  .idx { position: absolute; left: 0; width: 42vmin; padding: 2vmin 2.6vmin; display: flex; align-items: center; gap: 1.6vmin;
+         border-color: color-mix(in srgb, var(--acc2) 55%, transparent); }
+  .idx .icon { width: 5vmin; height: 5vmin; color: var(--acc2); flex: none; }
+  .idx .t1 { font-size: 3.2vmin; font-weight: 800; }
+  .idx .t2 { font-size: 2.6vmin; color: var(--dim); font-weight: 600; }
+  #tag { background: color-mix(in srgb, var(--warn) 16%, var(--surface2)); border-color: color-mix(in srgb, var(--warn) 55%, transparent); color: var(--warn); font-weight: 800; }
+  .disk { width: 92vmin; display: flex; align-items: center; gap: 2.4vmin; }
+  .disk .dlbl { font-size: 3.2vmin; font-weight: 800; color: var(--dim); white-space: nowrap; }
+  .dbar { flex: 1; height: 5vmin; border-radius: 1.2vmin; background: var(--surface2); border: .3vmin solid var(--line); overflow: hidden; position: relative; }
+  .dfill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, var(--acc2), var(--acc)); }
+  .dmore { font-size: 3.2vmin; font-weight: 800; color: var(--acc); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Index cũng có giá</div>
+    <div class="layout">
+      <div class="pill" id="tag" style="opacity:0">💲 Index không miễn phí</div>
+      <div class="top">
+        <div class="card" id="tbl">
+          <div class="ttl">Bảng gốc</div>
+          <div class="r">Minh · An · Hoa</div>
+          <div class="r">Lan · Nam · Bình</div>
+        </div>
+        <div id="ptr"><i data-icon="arrow"></i><span>con trỏ</span></div>
+        <div class="idxstack">
+          <div class="card idx" id="idx1"><i data-icon="layers"></i><div><div class="t1">Index: tên</div><div class="t2">bản sao đã sắp xếp</div></div></div>
+          <div class="card idx" id="idx2" style="top:7vmin"><i data-icon="layers"></i><div><div class="t1">Index: email</div><div class="t2">bản sao đã sắp xếp</div></div></div>
+          <div class="card idx" id="idx3" style="top:14vmin"><i data-icon="layers"></i><div><div class="t1">Index: ngày</div><div class="t2">bản sao đã sắp xếp</div></div></div>
+        </div>
+      </div>
+      <div class="disk">
+        <span class="dlbl"><i data-icon="db" style="width:3.6vmin;height:3.6vmin;vertical-align:-.5vmin"></i> Ổ đĩa</span>
+        <div class="dbar"><div class="dfill" id="dfill"></div></div>
+        <span class="dmore" id="dmore" style="opacity:0">+ tốn thêm chỗ</span>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const notfree = V.cue('notfree', 3.52), copy = V.cue('copy', 5.11),
+        space = V.cue('space', 8.27), disk = V.cue('disk', 11.05);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#tbl', 0.3, { from: 'right', dist: 3 });
+  V.show('#tag', notfree, { from: 'pop' });
+  // bản sao đã sắp xếp + con trỏ
+  V.show('#ptr', copy, { from: 'fade' });
+  V.show('#idx1', copy, { from: 'left', dist: 4 });
+  // thanh dung lượng
+  const baseFill = 26;
+  // thêm index → bar dâng
+  V.show('#idx2', disk, { from: 'left', dist: 4 });
+  V.show('#idx3', disk + 0.25, { from: 'left', dist: 4 });
+  // thanh dung lượng dâng theo thời gian
+  let f = 0;
+  if (t >= space && t < disk) f = baseFill * V.ease.out((t - space) / 0.8);
+  else if (t >= disk) f = V.lerp(baseFill, 78, V.ease.out((t - disk) / 1.0));
+  V.$('#dfill').style.width = f + '%';
+  V.show('#dmore', disk + 0.5, { from: 'left', dist: 2 });
+});
+</script>
+</body>
+</html>

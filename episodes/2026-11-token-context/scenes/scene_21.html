@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #grid { display: grid; grid-template-columns: repeat(2, 52vmin); gap: 2.4vmin; }
+  .sum { display: flex; align-items: center; gap: 2.2vmin; padding: 2.4vmin 3vmin; }
+  .sum .ic { flex: none; width: 9vmin; height: 9vmin; border-radius: 2vmin; display: grid; place-items: center; font-size: 4.8vmin; }
+  .sum .ic .icon { width: 1em; height: 1em; }
+  .sum .tx { font-size: 3.8vmin; font-weight: 800; line-height: 1.25; }
+  .sum .tx small { display: block; font-size: 2.9vmin; font-weight: 600; color: var(--dim); margin-top: .5vmin; }
+  #c1 .ic { background: color-mix(in srgb, var(--acc2) 18%, var(--surface2)); color: var(--acc2); }
+  #c2 .ic { background: color-mix(in srgb, var(--acc) 18%, var(--surface2)); color: var(--acc); }
+  #c3 .ic { background: color-mix(in srgb, var(--acc3) 18%, var(--surface2)); color: var(--acc3); }
+  #c4 .ic { background: color-mix(in srgb, var(--warn) 18%, var(--surface2)); color: var(--warn); }
+  #c4 svg { width: 7vmin; height: 5vmin; }
+  #cta { display: inline-flex; align-items: center; gap: 2vmin; font-size: 4vmin; font-weight: 800; padding: 1.8vmin 4vmin;
+         border-radius: 1.6vmin; background: color-mix(in srgb, var(--acc) 16%, var(--surface2));
+         border: .4vmin solid color-mix(in srgb, var(--acc) 75%, transparent); color: var(--acc); }
+  #cta .icon { font-size: 5vmin; }
+  #q { font-size: 3.6vmin; font-weight: 700; color: var(--dim); text-align: center; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker">Gom lại bốn ý</div>
+    <div id="grid">
+      <div class="card sum" id="c1"><div class="ic"><i data-icon="layers"></i></div><div class="tx">Token<small>đơn vị đọc &amp; tính tiền</small></div></div>
+      <div class="card sum" id="c2"><div class="ic"><i data-icon="bolt"></i></div><div class="tx">Tiếng Việt tốn hơn<small>nhiều token hơn → đắt hơn</small></div></div>
+      <div class="card sum" id="c3"><div class="ic"><i data-icon="target"></i></div><div class="tx">Cửa sổ ngữ cảnh<small>giới hạn của một lần gọi</small></div></div>
+      <div class="card sum" id="c4"><div class="ic"><svg viewBox="0 0 40 26" fill="none"><path d="M4 4 C 12 4, 14 22, 20 22 C 26 22, 28 4, 36 4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></div><div class="tx">To hơn ≠ nhớ tốt hơn<small>sắp xếp khéo mới quan trọng</small></div></div>
+    </div>
+    <div id="q">Bạn từng thấy AI bỏ sót chi tiết ở khúc giữa chưa?</div>
+    <div id="cta"><i data-icon="chat"></i>Kể mình nghe ở bình luận nhé!</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const t1 = V.cue('t1', 1.41), t2 = V.cue('t2', 3.70), t3 = V.cue('t3', 5.82), t4 = V.cue('t4', 8.11), cta = V.cue('cta', 13.40);
+  V.show('.kicker', 0.2, { from: 'fade' });
+  V.show('#c1', t1, { from: 'pop' });
+  V.show('#c2', t2, { from: 'pop' });
+  V.show('#c3', t3, { from: 'pop' });
+  V.show('#c4', t4, { from: 'pop' });
+  V.show('#q', t4 + 2.4, { from: 'up' });
+  // [[cta]] nút bình luận sáng lên
+  V.show('#cta', cta, { from: 'pop' });
+  const g = 0.3 + 0.25 * (0.5 + 0.5 * Math.sin((V.t - cta) * 3));
+  if (V.t >= cta) V.$('#cta').style.boxShadow = `0 0 ${4 + 6 * g}vmin color-mix(in srgb, var(--acc) ${Math.round(20 + 30 * g)}%, transparent)`;
+});
+</script>
+</body>
+</html>

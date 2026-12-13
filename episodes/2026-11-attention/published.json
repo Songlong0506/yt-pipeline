@@ -1,0 +1,19 @@
+{
+  "long": {
+    "id": "A5D39Bu5YHI",
+    "url": "https://youtu.be/A5D39Bu5YHI",
+    "publishAt": "2026-11-09T19:00:00+07:00"
+  },
+  "shorts": {
+    "a": {
+      "id": "hZW6PtDyIC0",
+      "url": "https://youtube.com/shorts/hZW6PtDyIC0",
+      "publishAt": "2026-11-10T12:00:00+07:00"
+    },
+    "b": {
+      "id": "HnGAYhysulk",
+      "url": "https://youtube.com/shorts/HnGAYhysulk",
+      "publishAt": "2026-11-12T12:00:00+07:00"
+    }
+  }
+}

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 14vmin; }
+  #depl .icon { color: var(--warn); }
+  #calc { text-align: center; line-height: 1.25; font-size: 3.8vmin; }
+  #calc b { font-family: var(--mono); font-weight: 800; color: var(--warn); }
+  #calc .m { font-family: var(--mono); font-weight: 800; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl warn" id="depl"><i data-icon="warning"></i> trang chờ hỏi thẳng kho vé</div>
+  <div class="lbl" id="calc"><span class="m">100.000</span> trình duyệt × mỗi <span class="m">5</span> giây<br>= <b id="rps">0</b> yêu cầu/giây</div>
+  <div class="ex" id="ex">ví dụ minh hoạ</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = Q.art();
+const GY = 78;
+Q.mk('line', { x1: 4, y1: GY + 0.4, x2: 156, y2: GY + 0.4, stroke: Q.INK, 'stroke-width': 0.6, 'stroke-linecap': 'round' }, svg);
+// sảnh chờ (trái) + bảng "Đang phục vụ"
+const hall = Q.hall(svg, 36, GY, 1.2, { w: 50 });
+const board = Q.mk('g', {}, svg);
+const bRect = Q.mk('rect', { x: 22, y: 56, width: 28, height: 10, rx: 1.2, fill: 'var(--surface)', stroke: Q.INK, 'stroke-width': 0.6 }, board);
+const bT1 = Q.text(board, 36, 58.9, 'Đang phục vụ', { size: 3.2, font: 'var(--font)', weight: 700, fill: 'var(--dim)' });
+const bT2 = Q.text(board, 36, 63, '3.950', { size: 4, font: 'var(--mono)', weight: 800, fill: 'var(--acc2)' });
+const seated = Q.crowd(svg, 36, GY, 46, 1, 8, 44, 0.85);
+const phones = seated.map((c) => Q.mk('rect', { x: c.bx + 1.5, y: GY - 7.4, width: 1.8, height: 2.8, rx: 0.4, fill: 'var(--stroke)' }, svg));
+// tường + tủ kho vé (phải)
+Q.mk('line', { x1: 80, y1: 30, x2: 80, y2: GY, stroke: Q.INK, 'stroke-width': 1.2, 'stroke-dasharray': '2.4 1.4' }, svg);
+const stockG = Q.mk('g', {}, svg);
+const st = Q.stock(stockG, 100, 48, { rows: 3, cols: 3, dw: 9, dh: 7, fs: 3.2 });
+st.g.style.transformBox = 'view-box'; st.g.style.transformOrigin = '0 0'; // để rotate(a cx cy) quay đúng quanh chân tủ
+// ống nối (lẽ ra không được có)
+const PD = 'M50 61 C 64 61, 66 50, 80 50 S 94 61, 100 61';
+const pipeO = Q.mk('path', { d: PD, fill: 'none', stroke: Q.INK, 'stroke-width': 4.4, 'stroke-linecap': 'round' }, svg);
+const pipeI = Q.mk('path', { d: PD, fill: 'none', stroke: Q.C.steel, 'stroke-width': 3, 'stroke-linecap': 'round' }, svg);
+const dots = [];
+for (let i = 0; i < 22; i++) dots.push(Q.mk('circle', { r: 0.9, fill: 'var(--warn)' }, svg));
+const crack = Q.mk('path', { d: 'M78 45 l2 3 -2.4 2.4 2.6 2.4 -1.8 3', fill: 'none', stroke: 'var(--warn)', 'stroke-width': 1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+const stamp = Q.stamp(svg, 'SẬP TRƯỚC', { size: 6.4 }).at(36, 46, -10);
+
+Q.place('#depl', 58, 22);
+Q.place('#calc', 120, 27);
+Q.place('#ex', 141, 38);
+Q.place('#hop', 146, 70);
+
+V.scene((t) => {
+  const dep = V.cue('dep', 1.5), poll = V.cue('poll', 8.09), down = V.cue('down', 12.42);
+  const vd = V.wordAt('Ví', 4.6);
+
+  V.show(hall.g, 0.1, { from: 'up', sfx: false });
+  V.show(board, 0.3, { from: 'pop', sfx: false });
+  V.show(stockG, 0.3, { from: 'up', sfx: false });
+  seated.forEach((c, i) => { c.p.at(c.bx, c.by); Q.op(c.p.g, V.clamp((t - 0.2 - i * 0.05) * 4)); Q.op(phones[i], V.clamp((t - vd) * 3)); });
+  // [[dep]] ống nối thẳng từ bảng số tới kho vé
+  V.draw(pipeO, dep, 0.9); V.draw(pipeI, dep + 0.05, 0.9);
+  V.show('#depl', dep + 0.6, { from: 'swing' });
+  // [[poll]] mọi trình duyệt cùng hỏi qua ống
+  const speed = 0.35 + 1.2 * V.ease.inOut(V.p(poll, poll + 2));
+  const phase = t < poll - 0.5 ? -1 : (poll - 0.5) * 0 + Math.max(0, t - (vd + 0.5));
+  const cracked = t >= down + 0.5;
+  dots.forEach((d, i) => {
+    if (t < vd + 0.5 || (i > 6 && t < poll) || cracked) { d.style.opacity = 0; return; }
+    const p = ((phase * speed * 0.6 + i / dots.length) % 1 + 1) % 1;
+    V.along(d, pipeI, p);
+  });
+  V.show('#calc', poll + 0.2, { from: 'drop' });
+  V.count('#rps', 0, 20000, poll + 1.0, 1.2, Q.fmt);
+  V.show('#ex', poll + 0.6, { from: 'fade' });
+  // [[down]] ống phình rồi nứt, kho vé đổ, bảng số tắt
+  const bulge = V.pulse(down - 0.2, 0.7) + V.pulse(down + 0.2, 0.5);
+  pipeO.setAttribute('stroke-width', (4.4 + 2.4 * bulge).toFixed(2));
+  pipeI.setAttribute('stroke-width', (3 + 2.4 * bulge).toFixed(2));
+  pipeI.setAttribute('stroke', t > down ? 'color-mix(in srgb, var(--warn) 45%, var(--surface))' : Q.C.steel);
+  V.draw(crack, down + 0.45, 0.2);
+  const tilt = V.ease.in(V.p(down + 0.6, down + 1.1));
+  st.g.setAttribute('transform', `rotate(${(14 * tilt).toFixed(2)} 134 76)`);
+  st.body.style.fill = t > down + 0.5 ? 'color-mix(in srgb, var(--warn) 45%, var(--surface))' : '';
+  const dark = t > down + 0.8;
+  bRect.setAttribute('fill', dark ? 'var(--stroke)' : 'var(--surface)');
+  [bT1, bT2].forEach((e) => { e.style.opacity = dark ? 0 : 1; });
+  V.shake(down + 1.0, 1.0);
+  V.show(stamp.g, down + 1.3, { from: 'zoom', dur: 0.4, sfx: 'thud' });
+
+  V.show('#hop', 0.4, { from: 'up', dist: 5 });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [dep + 0.6, 'think'], [poll + 1.2, 'confused'], [down + 0.8, 'surprised'], [down + 1.6, 'sad']],
+    arm: [[0, 'down'], [dep + 0.6, 'pointLeft'], [poll, 'down'], [down + 0.8, 'raise']],
+    look: [[0, 'left'], [poll + 0.4, 'up']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: dep, on: [0, 6], zoom: 1.18, dur: 0.9 },
+    { at: poll - 0.2, on: [14, -2], zoom: 1.06, dur: 0.9 },
+    { at: down - 0.2, on: [0, 4], zoom: 1.06, dur: 0.6 },
+  ]);
+});
+</script>
+</body>
+</html>

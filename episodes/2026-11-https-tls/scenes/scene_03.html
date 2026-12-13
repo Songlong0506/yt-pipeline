@@ -1,0 +1,126 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #ttl { position: absolute; font-family: var(--head); font-size: 10vmin; white-space: nowrap; }
+  #ttl .acc { color: var(--acc); }
+  #num { position: absolute; font-family: var(--head); font-size: 26vmin; line-height: 1; color: var(--acc); white-space: nowrap; }
+  #numL { position: absolute; font-family: var(--head); font-size: 6vmin; white-space: nowrap; text-align: center; line-height: 1.15; }
+  #src { position: absolute; font-size: 3.2vmin; font-weight: 700; opacity: .85; white-space: nowrap; }
+  .big { position: absolute; font-family: var(--head); font-size: 6vmin; white-space: nowrap; }
+</style>
+</head>
+<body data-look="spot">
+  <svg id="art"></svg>
+  <div id="ttl">Ổ khoá <span class="acc">=</span> an toàn?</div>
+  <div id="num">0</div>
+  <div id="numL">phần trăm<br>hiểu đúng</div>
+  <div id="src">nghiên cứu của Chrome · 2021</div>
+  <div class="big" id="tHow">bên trong làm gì?</div>
+  <div class="big" id="tLim">không bảo vệ khỏi…</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = S.art();
+// ổ khoá to
+const lock = S.padlock(svg, 0, 0, 30, 'var(--acc2)');
+const lockMove = S.free(S.mk('g', {}, svg)); lockMove.appendChild(lock.g);
+const lockW = S.wrap(lockMove, 'lockW');
+// cửa sổ "bên trong" với bánh răng
+function gear(cx, cy, r, n) {
+  const g = S.free(S.mk('g', {}, null));
+  let d = '';
+  for (let i = 0; i < n * 2; i++) {
+    const a0 = (i / (n * 2)) * Math.PI * 2, a1 = ((i + 1) / (n * 2)) * Math.PI * 2, rr = i % 2 ? r * 0.78 : r;
+    d += (i ? 'L' : 'M') + (cx + Math.cos(a0) * rr).toFixed(2) + ' ' + (cy + Math.sin(a0) * rr).toFixed(2) + 'L' + (cx + Math.cos(a1) * rr).toFixed(2) + ' ' + (cy + Math.sin(a1) * rr).toFixed(2);
+  }
+  S.mk('path', { d: d + 'Z', fill: 'var(--acc)', stroke: S.INK, 'stroke-width': 0.5, 'stroke-linejoin': 'round' }, g);
+  S.mk('circle', { cx, cy, r: r * 0.3, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.4 }, g);
+  return g;
+}
+const inner = S.mk('g', { id: 'inner' }, lock.g);
+S.mk('rect', { x: -12, y: -9, width: 24, height: 18, rx: 2, fill: '#2a241d', stroke: S.INK, 'stroke-width': 0.6 }, inner);
+const g1 = gear(-4.5, -1, 5.2, 9), g2 = gear(4.6, 3.2, 3.6, 7), g3 = gear(5.2, -5, 2.4, 6);
+[g1, g2, g3].forEach((g) => inner.appendChild(g));
+// lưới 100 người
+const grid = S.mk('g', { id: 'grid' }, svg);
+const people = [];
+const R = V.rand(11), hi = new Set();
+while (hi.size < 11) hi.add(Math.floor(R() * 100));
+for (let i = 0; i < 100; i++) {
+  const cx = 16 + (i % 10) * 7.4, cy = 22 + Math.floor(i / 10) * 6.2;
+  const g = S.mk('g', {}, grid);
+  S.mk('circle', { cx, cy: cy - 1.4, r: 1.25 }, g);
+  S.mk('path', { d: `M${cx - 2} ${cy + 2.6} q0 -3 2 -3 q2 0 2 3 Z` }, g);
+  people.push({ g, on: hi.has(i), i });
+}
+// biển cấm (lưỡi câu)
+const sign = S.mk('g', { id: 'sign' }, svg);
+S.mk('line', { x1: 120, y1: 58, x2: 120, y2: 80, stroke: 'var(--ink)', 'stroke-width': 2, 'stroke-linecap': 'round' }, sign);
+S.mk('circle', { cx: 120, cy: 44, r: 16, fill: 'color-mix(in srgb, var(--ink) 14%, transparent)', stroke: 'var(--ink)', 'stroke-width': 2.4 }, sign);
+S.mk('path', { d: 'M121 33 v14 a4.5 4.5 0 1 1 -9 0 l3 2.2', fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, sign);
+S.mk('circle', { cx: 121, cy: 32, r: 1.4, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1 }, sign);
+S.mk('line', { x1: 108.7, y1: 32.7, x2: 131.3, y2: 55.3, stroke: 'var(--ink)', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, sign);
+
+S.place('#ttl', 80, 15);
+S.place('#num', 124, 38);
+S.place('#numL', 124, 60);
+S.place('#src', 124, 73);
+S.place('#tHow', 46, 13);
+S.place('#tLim', 120, 13);
+
+V.scene((t) => {
+  const safe = V.cue('safe', 2.59), eleven = V.cue('eleven', 6.62), how = V.cue('how', 11.27), limit = V.cue('limit', 12.93);
+
+  // [[safe]] chữ động + ổ khoá to
+  V.show('#lockW', 0.3, { from: 'drop' });
+  V.words('#ttl', safe - 0.1, { from: 'pop', gap: 0.18 });
+  const ttlOut = V.ease.inOut(V.p(eleven - 0.4, eleven));
+  V.$('#ttl').style.opacity = (1 - ttlOut).toFixed(3);
+
+  // vị trí ổ khoá: giữa → ẩn khi có lưới → về trái khi mở ra
+  const pos = S.track([[0, [80, 60, 1.1]], [eleven - 0.4, [80, 60, 1.1]], [eleven + 0.1, [80, 60, 0.0]], [how - 0.5, [46, 60, 0.0]], [how - 0.1, [46, 60, 1.15]]], t);
+  lockMove.setAttribute('transform', `translate(${pos[0].toFixed(2)} ${pos[1].toFixed(2)}) scale(${pos[2].toFixed(3)})`);
+
+  // [[eleven]] lưới 100 người, 11 người sáng lên
+  const gp = V.p(eleven - 0.1, eleven + 0.5);
+  const gOut = V.ease.inOut(V.p(how - 0.6, how - 0.2));
+  V.$('#grid').style.opacity = (gp * (1 - gOut)).toFixed(3);
+  people.forEach((p) => {
+    const lit = p.on && t > eleven + 0.8 + (p.i % 11) * 0.06;
+    p.g.setAttribute('fill', lit ? 'var(--acc)' : 'var(--ink)');
+    p.g.setAttribute('opacity', lit ? 1 : 0.32);
+    p.g.setAttribute('stroke', lit ? 'var(--stroke)' : 'none');
+    p.g.setAttribute('stroke-width', 0.3);
+  });
+  V.show('#num', eleven + 0.6, how - 0.4, { from: 'zoom' });
+  V.count('#num', 0, 11, eleven + 0.8, 1.4);
+  V.show('#numL', eleven + 1.0, how - 0.4, { from: 'up' });
+  V.show('#src', eleven + 1.4, how - 0.4, { from: 'fade' });
+
+  // [[how]] quai bật "tách", lộ bánh răng bên trong
+  lock.setOpen(V.ease.outBack(V.p(how + 0.1, how + 0.45)));
+  if (V.p(how + 0.1, how + 0.12) > 0) V.sfx('click', how + 0.1, 0.6);
+  V.show('#inner', how + 0.35, { from: 'pop' });
+  g1.setAttribute('transform', `rotate(${(t * 60).toFixed(1)} -4.5 -1)`);
+  g2.setAttribute('transform', `rotate(${(-t * 86).toFixed(1)} 4.6 3.2)`);
+  g3.setAttribute('transform', `rotate(${(-t * 120).toFixed(1)} 5.2 -5)`);
+  V.show('#tHow', how + 0.4, { from: 'swing' });
+
+  // [[limit]] biển gạch chéo
+  V.show('#sign', limit, { from: 'drop' });
+  V.show('#tLim', limit + 0.4, { from: 'swing' });
+
+  V.camera([
+    { at: 0, zoom: 1.06 },
+    { at: safe, zoom: 1.0, dur: 1.2 },
+    { at: how, on: S.vm(46, 50), zoom: 1.1, strength: 0.6 },
+    { at: limit, zoom: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

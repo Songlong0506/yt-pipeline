@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .ly { font-family: var(--head); font-size: 4.4vmin; white-space: nowrap; line-height: 1; }
+  .ly .n { display: inline-block; width: 5vmin; height: 5vmin; line-height: 5vmin; border-radius: 50%; text-align: center;
+           color: var(--surface); font-family: var(--font); font-weight: 800; font-size: 3.4vmin; margin-right: 1vmin; vertical-align: .2vmin; }
+  #ly1 .n { background: var(--acc); } #ly2 .n { background: var(--acc2); } #ly3 .n { background: var(--acc3); }
+  #ly1 { color: var(--acc); } #ly2 { color: var(--acc2); }
+  #q { font-size: 6vmin; }
+  #q b { font-weight: 400; color: var(--acc2); }
+  .sign { text-align: center; line-height: 1.1; padding: 1vmin 1.8vmin 1.2vmin; }
+  .sign .ttl { font-family: var(--head); font-size: 3.6vmin; white-space: nowrap; }
+  .boxes { display: flex; gap: .8vmin; justify-content: center; margin-top: 1vmin; }
+  .boxes i { width: 3.6vmin; height: 3.6vmin; border: .3vmin solid var(--acc3); border-radius: .5vmin; background: var(--surface); }
+  .boxes i.on { background: var(--acc3); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="ly" id="ly1"><span class="n">1</span>giới hạn tần suất</div>
+  <div class="ly" id="ly2w"><div class="ly" id="ly2"><span class="n">2</span>phòng chờ</div></div>
+  <div class="ly dim" id="ly3"><span class="n">3</span>cắt bớt tải</div>
+  <div class="chp ok" id="under">dưới hạn mức</div>
+  <div class="lbl warn" id="sum">cộng lại vẫn quá tải</div>
+  <div class="lbl big" id="q">Còn chỗ cho <b>thêm 1 người?</b></div>
+  <div class="lbl sign acc3" id="sg"><div class="ttl">số người bên trong</div><div class="boxes"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = Q.art();
+const GY = 78;
+Q.mk('line', { x1: 4, y1: GY + 0.4, x2: 156, y2: GY + 0.4, stroke: Q.INK, 'stroke-width': 0.6, 'stroke-linecap': 'round' }, svg);
+const shopW = Q.mk('g', {}, svg);
+const shop = Q.shop(shopW, 140, GY, 0.68);
+shop.signTxt.setAttribute('data-lint-ignore', '');
+const f3 = Q.fence(svg, 114, GY, 15, 'var(--acc3)', { n: 4 });
+const f2 = Q.fence(svg, 96, GY, 17, 'var(--acc2)', { n: 4 });
+const ts2 = Q.turnstile(svg, 96, GY, 0.8);
+const f1 = Q.fence(svg, 72, GY, 20, 'var(--acc)', { n: 6, sp: 3.4 });
+const guard = Q.person(svg, 72, GY, 1.3, 'var(--dim)');
+// bot bấm như máy khâu
+const bot = Q.robot(svg, 58, GY, 1.3);
+const okB = Q.badge(svg, 66, 58, 3, 'ok');
+// biển người tử tế
+const sea = Q.crowd(svg, 30, 72, 46, 14, 44, 61, 0.75);
+const BAR = sea.filter((_, i) => i % 6 === 0).map((c) => {
+  const g = Q.mk('g', {}, svg);
+  Q.mk('rect', { x: c.bx - 1.2, y: c.by - 16, width: 2.4, height: 7, rx: 0.5, fill: 'var(--surface)', stroke: Q.INK, 'stroke-width': 0.3 }, g);
+  Q.mk('rect', { x: c.bx - 0.8, y: c.by - 10.6, width: 1.6, height: 1.4, rx: 0.3, fill: 'var(--ok)' }, g);
+  return g;
+});
+
+Q.place('#ly1', 74, 40);
+Q.place('#ly2w', 98, 54);
+Q.place('#ly3', 120, 45);
+Q.place('#under', 30, 50);
+Q.place('#sum', 136, 36);
+Q.place('#q', 92, 15);
+Q.place('#sg', 128, 30);
+
+V.scene((t) => {
+  const botT = V.cue('bot', 1.07), million = V.cue('million', 2.88), l2 = V.cue('l2', 9.76), room = V.cue('room', 13.95);
+  const cong = V.wordAt('cộng', 7.4);
+
+  // lớp 1 sáng; lớp 2, 3 còn mờ (lớp 2 sáng ở [[l2]])
+  const lit2 = V.ease.inOut(V.p(l2, l2 + 0.6));
+  f3.g.style.filter = 'saturate(0.25) opacity(0.45)';
+  f2.g.style.filter = `saturate(${0.25 + 0.75 * lit2}) opacity(${0.45 + 0.55 * lit2})`;
+  Q.op('#ly2w', 0.55 + 0.45 * lit2);
+  V.show(ts2.g, l2 + 0.2, { from: 'pop' });
+  ts2.set(-30 + Math.max(0, t - l2 - 0.6) * 160);
+  // [[bot]] bot bấm liên tục → người gác tóm, đặt ra ngoài rào
+  const grab = V.ease.inOut(V.p(botT + 0.9, botT + 1.6));
+  const bx = V.lerp(58, 12, grab), by = GY - Math.sin(Math.PI * grab) * 14;
+  bot.at(bx + (grab === 0 && t > botT ? Math.sin(t * 40) * 0.4 : 0), by, 1.3, grab > 0 && grab < 1 ? -25 * Math.sin(Math.PI * grab) : 0);
+  Q.op(bot.g, 1 - V.p(million + 0.2, million + 0.6));
+  for (let k = 0; k < 5; k++) V.sfx('click', botT + k * 0.16, 0.4);
+  V.show(okB, botT + 1.6, million + 0.2, { from: 'pop' });
+  // [[million]] lùi xa: một biển người, ai cũng dưới hạn mức
+  sea.forEach((c, i) => {
+    const a = million + 0.3 + c.r * 1.2;
+    const k = V.ease.out(V.p(a, a + 0.6));
+    c.p.at(c.bx - (1 - k) * 30, c.by - (k < 1 && k > 0 ? Math.abs(Math.sin(t * 10 + i)) * 0.6 : 0));
+    Q.op(c.p.g, k);
+  });
+  BAR.forEach((g, i) => V.show(g, million + 2.2 + i * 0.08, { from: 'pop', sfx: false }));
+  V.show('#under', million + 3.0, { from: 'swing' });
+  // quầy bán vé phía trong rung lên
+  const shk = t > cong ? Math.sin(t * 40) * 0.6 * (1 - V.p(cong + 1.6, cong + 2.4)) : 0;
+  Q.shift(shopW, shk, 0);
+  V.show('#sum', cong, room - 0.7, { from: 'drop' });
+  V.shake(cong + 0.1, 0.7);
+  // [[l2]] lớp 2 — phòng chờ — vào việc; [[room]] câu hỏi của nó
+  V.show('#ly1', 0, { from: 'fade', dur: 0.3 });
+  V.show('#ly3', 0, { from: 'fade', dur: 0.3 });
+  V.show('#q', room - 0.6, { from: 'pop' });
+  V.words('#q', room - 0.5, { gap: 0.12, from: 'pop' });
+  V.show('#sg', room + 0.6, { from: 'swing' });
+  V.$$('#sg .boxes i')[5].style.background = Math.floor(t * 3) % 2 && t > room + 1 ? 'color-mix(in srgb, var(--acc2) 45%, var(--surface))' : '';
+
+  V.camera([
+    { at: 0, on: [-20, 10], zoom: 1.32 },
+    { at: million, zoom: 1.0, dur: 1.0 },
+    { at: l2 - 0.2, on: [18, 8], zoom: 1.3, dur: 0.9 },
+    { at: room - 0.7, on: [16, -6], zoom: 1.12, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

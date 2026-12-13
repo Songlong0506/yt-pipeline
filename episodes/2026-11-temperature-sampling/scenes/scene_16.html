@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #q { font-family: var(--head); font-size: 11vmin; white-space: nowrap; }
+  .ttl { font-family: var(--head); font-size: 3.6vmin; white-space: nowrap; }
+  .bub { font-size: 3.4vmin; }
+  #me { width: 40vmin; }
+  #code { font-family: var(--mono); font-size: 3.4vmin; font-weight: 600; line-height: 1.55; white-space: pre; }
+  #code .c { color: var(--dim); }
+  #code .mark { padding: 0 .4vmin; }
+  #ph { font-size: 3vmin; color: var(--dim); white-space: nowrap; }
+  #tmp { font-family: var(--mono); font-size: 3vmin; font-weight: 700; white-space: nowrap; }
+  #hide { font-family: var(--head); font-size: 4.4vmin; white-space: nowrap; }
+  #hop { width: 15vmin; }
+</style>
+</head>
+<body data-look="spot">
+  <svg id="art"></svg>
+  <div id="q">vặn núm ở đâu?</div>
+  <div class="ttl" id="t1">App chat</div>
+  <div class="ttl" id="t2">Gọi qua code / API</div>
+  <div class="bub ai" id="a1">Hỏi gì cũng được nhé!</div>
+  <div class="bub me" id="me"><span id="meTxt"></span></div>
+  <div class="bub ai" id="a2">Tổng hoá đơn: <b>150.000đ</b>.</div>
+  <div id="ph">Nhắn tin…</div>
+  <div id="tmp">temp</div>
+  <div id="hide">ẩn</div>
+  <div id="code"><span class="c"># ví dụ minh hoạ</span>
+ai.generate(
+  prompt = "…",
+  <span class="mark" id="mk">temperature = 0.2</span>,
+  top_p = 0.9,
+)</div>
+  <div class="note" id="local"><i data-icon="cpu"></i>phần mềm chạy model trên máy</div>
+  <div class="note" id="push"><i data-icon="check"></i>ép nó chơi chắc, không đụng núm</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+function panel(id, x, y, w, h) {
+  const g = T.mk('g', { id }, svg);
+  T.mk('rect', { x: x + 0.9, y: y + 1.1, width: w, height: h, rx: 2.6, fill: 'rgba(21,17,13,.35)' }, g);
+  T.mk('rect', { x, y, width: w, height: h, rx: 2.6, fill: 'var(--surface)', stroke: T.INK, 'stroke-width': 0.8 }, g);
+  T.mk('path', { d: `M${x} ${y + 7} H${x + w}`, stroke: T.INK, 'stroke-width': 0.6 }, g);
+  [0, 1, 2].forEach((i) => T.mk('circle', { cx: x + 3.6 + i * 3, cy: y + 3.5, r: 1, fill: 'none', stroke: T.INK, 'stroke-width': 0.5 }, g));
+  return g;
+}
+const win = panel('win', 12, 17, 63, 59);
+T.mk('rect', { x: 15, y: 66.5, width: 43, height: 6.5, rx: 3.2, fill: 'var(--surface2)', stroke: T.INK, 'stroke-width': 0.5 }, win);
+T.mk('rect', { x: 60.5, y: 59.5, width: 12, height: 14.5, rx: 1.6, fill: 'var(--surface2)', stroke: T.INK, 'stroke-width': 0.5 }, win);
+const k1g = T.mk('g', {}, svg);
+const k1 = T.knob(k1g, 66.5, 64.6, 3, { labels: false });
+// tấm che "ẩn" sập xuống lên núm
+const cover = T.mk('g', { id: 'cover' }, svg);
+T.mk('rect', { x: 59.5, y: 58.5, width: 14, height: 16.5, rx: 1.6, fill: 'var(--bg)', stroke: T.INK, 'stroke-width': 0.7 }, cover);
+for (let i = 0; i < 6; i++) T.mk('path', { d: `M${60 + i * 3} 74.5 l6 -9`, stroke: T.INK, 'stroke-width': 0.4, opacity: 0.45 }, cover);
+
+const code = panel('codep', 88, 17, 63, 49);
+const k2g = T.mk('g', {}, svg);
+const k2 = T.knob(k2g, 140, 55, 4.6, { labels: false });
+
+T.place('#q', 80, 42);
+T.place('#t1', 50, 20.5); T.place('#t2', 125, 20.5);
+T.place('#a1', 33, 30);
+T.place('#me', 51, 44);
+T.place('#a2', 33, 58);
+T.place('#ph', 27, 69.8);
+T.place('#tmp', 66.5, 71);
+T.place('#hide', 66.5, 70.5);
+T.place('#code', 111, 42);
+T.place('#local', 119.5, 74);
+T.place('#push', 43.5, 9.5);
+T.place('#hop', 81.5, 71);
+
+V.scene((t) => {
+  const where = V.cue('where', 1.53), hidden = V.cue('hidden', 4.81), api = V.cue('api', 8.92), trick = V.cue('trick', 16.64);
+  const app = V.wordAt('app', 3.46);
+  const an = V.wordAt('ẩn', 6.02, { after: hidden });
+  const apiW = V.wordAt('API', 11.43, { after: api });
+  const mem = V.wordAt('mềm', 15.09, { after: api });
+  const say = V.wordAt('trả', 20.32, { after: trick });
+  const ep = V.wordAt('ép', 23.47, { after: trick });
+
+  // [[where]] câu hỏi to giữa khung
+  V.words('#q', 0.2, { gap: 0.25, from: 'drop' });
+  V.hide('#q', app - 0.5, { to: 'up' });
+  V.show('#hop', 0.5, { from: 'drop' });
+
+  // app chat: núm có đó nhưng [[hidden]] bị che
+  V.show(win, app - 0.2, { from: 'up' });
+  V.show('#t1', app, { from: 'fade' });
+  V.show('#a1', app + 0.4, { from: 'left' });
+  V.show('#ph', app + 0.4, { from: 'fade' });
+  V.show(k1g, hidden - 0.3, { from: 'pop' });
+  V.show('#tmp', hidden, an - 0.2, { from: 'fade' });
+  k1.set(0.5 + 0.18 * Math.sin(V.p(hidden, an) * Math.PI * 3));
+  V.show(cover, an - 0.1, { from: 'drop' });
+  V.show('#hide', an + 0.15, { from: 'pop' });
+
+  // [[api]] màn code: núm lộ ra, dòng temperature được tô
+  V.show(code, api - 0.3, { from: 'up' });
+  V.show('#t2', api, { from: 'fade' });
+  V.show('#code', api + 0.3, { from: 'up' });
+  V.mark('#mk', apiW - 0.4, 0.6);
+  V.show(k2g, V.wordAt('lộ', 9.5, { after: api }), { from: 'pop' });
+  k2.set(0.5 - 0.37 * V.ease.inOut(V.p(apiW - 0.2, apiW + 0.6)));
+  V.show('#local', mem - 0.4, { from: 'up' });
+
+  // [[trick]] quay lại app chat: tự dặn trong câu hỏi
+  V.show('#me', say - 0.3, { from: 'right' });
+  V.type('#meTxt', 'Trả lời ngắn gọn, bám sát dữ kiện, đừng suy diễn.', say - 0.1, 22);
+  V.show('#a2', ep - 0.4, { from: 'left' });
+  V.show('#push', ep, { from: 'drop' });
+
+  V.mascot('#hop', {
+    mood: [[0, 'confused'], [app, 'neutral'], [an, 'surprised'], [api + 1, 'happy'], [trick, 'confused'], [ep, 'aha']],
+    arm: [[0, 'shrug'], [app, 'down'], [api + 0.6, 'point'], [mem, 'down'], [ep, 'raise']],
+    look: [[0, 'up'], [app, 'left'], [api, 'right'], [trick, 'left']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: app, on: [-36, 2], zoom: 1.14 },
+    { at: api - 0.2, on: [38, -2], zoom: 1.16 },
+    { at: mem - 0.3, on: [36, 4], zoom: 1.06 },
+    { at: trick, on: [-34, 0], zoom: 1.14 },
+    { at: ep - 0.2, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

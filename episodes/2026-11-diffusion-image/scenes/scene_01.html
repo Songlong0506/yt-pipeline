@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #prompt { display: flex; align-items: center; gap: 1.4vmin; width: 62vmin; padding: 1.6vmin 2.4vmin;
+            background: var(--surface); border: .4vmin solid var(--stroke); border-radius: 1.4vmin; box-shadow: var(--shadow, none);
+            font-size: 3.6vmin; font-weight: 600; white-space: nowrap; }
+  #prompt .icon { color: var(--acc); font-size: 4.2vmin; }
+  #ptxt { color: var(--ink); }
+  #qn { font-size: 7vmin; text-align: center; white-space: nowrap; }
+  #qn .acc { color: var(--acc); }
+  .xmark { stroke: var(--warn); stroke-width: 1.1; stroke-linecap: round; }
+  #hop { width: 24vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="prompt"><i data-icon="chat"></i><span id="ptxt"></span></div>
+  <div class="h2" id="qn">bắt đầu từ <span class="acc">nhiễu</span>?</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const fr = M.frame(svg, 44, 30, 72, 48);
+fr.group.id = 'frame';
+const noiseG = M.noise(fr.inner, fr.x, fr.y, fr.w, fr.h, { seed: 3, n: 240, color: 'var(--acc3)' });
+noiseG.style.opacity = 0;
+const catG = M.cat(fr.inner, fr.cx, fr.cy + 1, 1.55, { helmet: true });
+catG.style.opacity = 0;
+
+// các ô ảnh nhỏ "cắt dán" (ý: KHÔNG phải vậy) — hiện lúc [[collage]]
+const tiles = [];
+const tilePos = [[22, 24], [24, 60], [134, 26], [136, 62]];
+tilePos.forEach(([tx, ty], i) => {
+  const tg = M.mk('g', {}, svg);
+  M.mk('rect', { x: tx - 9, y: ty - 8, width: 18, height: 16, rx: 1.2, fill: 'var(--surface)', stroke: M.INK, 'stroke-width': 0.6 }, tg);
+  M.cat(tg, tx, ty + 1, 0.42, { fill: 'var(--dim)' });
+  M.mk('path', { d: `M${tx - 9} ${ty - 8} L${tx + 9} ${ty + 8} M${tx + 9} ${ty - 8} L${tx - 9} ${ty + 8}`, class: 'xmark' }, tg);
+  tg.style.opacity = 0;
+  tiles.push(tg);
+});
+
+M.place('#prompt', 80, 14);
+M.place('#qn', 80, 20);
+M.place('#hop', 125, 60);
+
+V.scene((t) => {
+  const prompt = V.cue('prompt', 1.25), image = V.cue('image', 3.71), collage = V.cue('collage', 8.28), noise = V.cue('noise', 12.88);
+
+  V.show('#prompt', 0.3, { from: 'drop' });
+  V.type('#ptxt', 'một con mèo đội mũ phi hành gia', prompt, 20);
+  V.show(fr.group, image - 0.5, { from: 'pop', dur: 0.6 });
+
+  // [[image]] con mèo hiện rõ dần trong khung
+  const show = V.ease.out(V.p(image, image + 0.9));
+  catG.style.opacity = show.toFixed(3);
+  catG.style.filter = `blur(${((1 - show) * 1.4).toFixed(2)}vmin)`;
+
+  // [[collage]] các ô ảnh cắt dán bay vào, có dấu X gạch chéo
+  tiles.forEach((tg, i) => V.show(tg, collage + i * 0.12, noise - 0.25, { from: 'pop' }));
+
+  // [[noise]] khung chuyển thành nhiễu, mèo biến mất
+  const toNoise = V.ease.inOut(V.p(noise, noise + 1.1));
+  noiseG.style.opacity = toNoise.toFixed(3);
+  catG.style.opacity = (show * (1 - toNoise)).toFixed(3);
+  V.show('#qn', noise + 0.6, { from: 'up' });
+
+  V.show('#hop', image - 0.2, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [image, 'aha'], [collage, 'think'], [noise + 0.4, 'surprised']],
+    arm: [[0, 'down'], [image, 'point'], [noise, 'shrug']],
+    look: [[0, 'left'], [collage, 'left'], [noise, 'left']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: image, on: '#frame', zoom: 1.2, dur: 0.8 },
+    { at: collage, zoom: 1.02, dur: 0.8 },
+    { at: noise, on: '#frame', zoom: 1.22, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

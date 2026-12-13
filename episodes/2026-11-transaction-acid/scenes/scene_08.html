@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .L { position: absolute; font-family: var(--head); font-size: 30vmin; line-height: 1; color: var(--spot-ink); }
+  .L.on { color: var(--acc); }
+  .nm { position: absolute; font-family: var(--head); font-size: 5.4vmin; white-space: nowrap; color: var(--spot-ink); }
+  #yr { font-size: 3.6vmin; color: var(--spot-ink); }
+  #promise { font-family: var(--head); font-size: 5.4vmin; white-space: nowrap; color: var(--spot-ink); }
+  #promise b { font-weight: 400; color: var(--acc); }
+</style>
+</head>
+<body data-look="spot">
+  <svg id="art"></svg>
+  <div class="L" id="la">A</div><div class="L" id="lc">C</div><div class="L" id="li">I</div><div class="L" id="ld">D</div>
+  <div class="nm" id="na">Nguyên tử</div><div class="nm" id="nc">Nhất quán</div><div class="nm" id="ni">Cô lập</div><div class="nm" id="nd">Bền vững</div>
+  <div id="promise">mỗi chữ = <b>một lời hứa</b></div>
+  <div class="chp" id="yr">1983 — Härder &amp; Reuter đặt tên</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const XS = [32, 64, 96, 128];
+['la', 'lc', 'li', 'ld'].forEach((id, i) => G.place('#' + id, XS[i], 40));
+['na', 'nc', 'ni', 'nd'].forEach((id, i) => G.place('#' + id, XS[i], 63));
+const okA = G.badge(svg, 44, 25, 5, 'ok');
+const unders = XS.map((x) => G.mk('path', { d: `M${x - 11} 55 Q${x} 57 ${x + 11} 54.5`, fill: 'none', stroke: 'var(--acc)', 'stroke-width': 1.2, 'stroke-linecap': 'round' }, svg));
+G.place('#promise', 80, 13);
+G.place('#yr', 80, 77);
+
+V.scene((t) => {
+  const acid = V.cue('acid', 2.7), year = V.cue('year', 4.53), a = V.cue('a', 8.02), rest = V.cue('rest', 9.85);
+  const hua = V.wordAt('hứa', 7.2);
+  const wC = V.wordAt('nhất', 10.9, { after: rest }), wI = V.wordAt('cô', 11.7, { after: rest }), wD = V.wordAt('bền', 12.3, { after: rest });
+
+  // chữ đầu tiên đã có sẵn, ba chữ còn lại rơi xuống
+  V.show('#la', 0.3, { from: 'pop' });
+  ['#lc', '#li', '#ld'].forEach((id, i) => V.show(id, acid + 0.1 + i * 0.3, { from: 'drop', dur: 0.8 }));
+  V.show('#yr', year, { from: 'up' });
+  V.show('#promise', hua - 0.3, { from: 'down' });
+
+  // [[a]] A — nguyên tử: xong
+  const lit = [a, wC, wI, wD];
+  ['#la', '#lc', '#li', '#ld'].forEach((id, i) => V.$(id).classList.toggle('on', t >= lit[i]));
+  V.show(okA, a + 0.2, { from: 'pop', sfx: 'ding' });
+  V.show('#na', a, { from: 'up' });
+  V.draw(unders[0], a, 0.35);
+  // [[rest]] ba chữ còn lại sáng lần lượt theo lời đọc
+  ['#nc', '#ni', '#nd'].forEach((id, i) => { V.show(id, lit[i + 1], { from: 'up' }); V.draw(unders[i + 1], lit[i + 1], 0.35); });
+
+  V.camera([
+    { at: 0, on: [-48, -6], zoom: 1.35, strength: 1 },
+    { at: acid, zoom: 1.0, dur: 0.8 },
+    { at: a - 0.2, on: [-36, 0], zoom: 1.18, strength: 1 },
+    { at: rest, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

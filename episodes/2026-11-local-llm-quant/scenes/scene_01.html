@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .stagewrap { position: relative; width: 118vmin; height: 72vmin; }
+  .panel { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vmin; }
+
+  /* terminal */
+  #term { width: 96vmin; padding: 0; overflow: hidden; }
+  .term-bar { display: flex; align-items: center; gap: 1.4vmin; padding: 2vmin 3vmin; background: var(--surface2); border-bottom: .25vmin solid var(--line); }
+  .term-bar .dot { width: 2vmin; height: 2vmin; border-radius: 50%; background: var(--mute); }
+  .term-bar .title { font-size: 2.8vmin; font-weight: 600; color: var(--dim); margin-left: 1vmin; }
+  .term-body { padding: 3.2vmin 3.6vmin; display: flex; flex-direction: column; gap: 2.4vmin; min-height: 30vmin; }
+  .term-body .line { font-family: var(--mono); font-size: 3.4vmin; color: #c9d1e3; }
+  .term-body .line .p { color: var(--acc2); }
+  #bar { height: 3.2vmin; border-radius: 1.6vmin; background: var(--surface2); overflow: hidden; position: relative; }
+  #barfill { height: 100%; width: 0%; background: var(--acc2); border-radius: 1.6vmin; }
+  #pct { font-family: var(--mono); font-size: 3vmin; color: var(--dim); }
+  #oom { position: absolute; right: 4vmin; bottom: 3.4vmin; font-size: 6.4vmin; font-weight: 900; color: var(--warn);
+         border: .8vmin solid var(--warn); border-radius: 1.6vmin; padding: .4vmin 3vmin; letter-spacing: .04em;
+         background: color-mix(in srgb, var(--bg) 72%, transparent); transform: rotate(-8deg); }
+
+  /* file list */
+  #files { gap: 2.2vmin; }
+  .frow { display: flex; align-items: center; gap: 2vmin; width: 70vmin; padding: 2vmin 3vmin; font-family: var(--mono); font-size: 3.6vmin; }
+  .frow .icon { color: var(--acc3); font-size: 4vmin; }
+  .frow .q { color: var(--acc); font-weight: 700; }
+
+  /* questions */
+  #qs { gap: 3.4vmin; }
+  .q-line { display: flex; align-items: center; gap: 2.4vmin; font-size: 5.2vmin; font-weight: 700; text-wrap: balance; max-width: 104vmin; }
+  .q-line .num { flex: none; width: 8vmin; height: 8vmin; border-radius: 50%; display: grid; place-items: center;
+                 font-size: 4.4vmin; font-weight: 800; background: var(--surface2); color: var(--acc); }
+  #q4circle { position: absolute; }
+  #q4ring { fill: none; stroke: var(--acc); stroke-width: 2.4; stroke-linecap: round; }
+
+  @media (orientation: portrait) {
+    .stagewrap { width: 84vw; height: 120vmin; }
+    #term { width: 84vw; }
+    .term-body .line { font-size: 4vmin; }
+    .frow { width: 84vw; font-size: 4vmin; }
+    .q-line { font-size: 5.6vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="stagewrap">
+
+      <div class="panel" id="p-term">
+        <div class="card" id="term">
+          <div class="term-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">Máy của bạn</span></div>
+          <div class="term-body">
+            <div class="line" id="cmd"></div>
+            <div class="line" id="dl">Đang tải model <span class="p">7 tỉ tham số</span>…</div>
+            <div id="bar"><div id="barfill"></div></div>
+            <div id="pct">0%</div>
+            <div id="oom">HẾT RAM</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="p-files">
+        <div class="col" id="files">
+          <div class="card frow"><i data-icon="layers"></i><span>llama-7b-<span class="q">Q4</span>.gguf</span></div>
+          <div class="card frow"><i data-icon="layers"></i><span>llama-7b-<span class="q">Q5</span>.gguf</span></div>
+          <div class="card frow"><i data-icon="layers"></i><span>llama-7b-<span class="q">Q8</span>.gguf</span></div>
+          <div class="card frow"><i data-icon="layers"></i><span>llama-7b-<span class="q">Q4_K_M</span>.gguf</span></div>
+        </div>
+      </div>
+
+      <div class="panel" id="p-qs">
+        <div class="col" id="qs">
+          <div class="q-line" id="qa"><span class="num">1</span><span>Máy mình chạy <span class="acc2">nổi model nào?</span></span></div>
+          <div class="q-line" id="qb"><span class="num">2</span><span>Chữ <span class="acc" id="q4word">Q4</span> kia nghĩa là gì?</span></div>
+        </div>
+        <svg id="q4circle" viewBox="0 0 120 56" width="34vmin" height="16vmin" style="overflow:visible">
+          <ellipse id="q4ring" cx="60" cy="28" rx="52" ry="24"></ellipse>
+        </svg>
+      </div>
+
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const CMD = "> ollama run llama-7b";
+V.scene((t) => {
+  const freeze = V.cue('freeze', 9.66), q = V.cue('q', 17.71), q4 = V.cue('q4', 19.51);
+
+  // --- màn 1: terminal ---
+  const termGone = q - 4.0;            // terminal trượt đi trước khi hiện danh sách file
+  V.show('#term', 0.2, termGone, { from: 'up', outDur: 0.5 });
+  V.type('#cmd', CMD, 0.5, 22, { cursorHold: 0.4 });
+  V.show('#dl', 2.3, { from: 'fade' });
+  // thanh tiến trình chạy tới freeze rồi khựng lại ~65%
+  const fill = V.$('#barfill'), pct = V.$('#pct');
+  const prog = V.ease.out(V.p(2.6, freeze)) * 65;
+  fill.style.width = prog + '%';
+  pct.textContent = Math.round(prog) + '%';
+  // khựng + đỏ khi hết RAM
+  const frz = V.p(freeze, freeze + 0.3);
+  if (V.t >= freeze) { fill.style.background = 'var(--warn)'; pct.style.color = 'var(--warn)'; }
+  pct.style.opacity = 1 - V.ease.out(V.p(freeze + 0.2, freeze + 0.5)); // nhường chỗ cho dấu HẾT RAM
+  const oom = V.$('#oom');
+  const op = V.ease.outBack(V.p(freeze + 0.1, freeze + 0.5));
+  oom.style.opacity = V.p(freeze + 0.1, freeze + 0.25);
+  oom.style.transform = `rotate(-8deg) scale(${1.8 - 0.8 * op})`;
+
+  // --- màn 2: rừng tên file ---
+  const filesGone = q - 0.5;
+  V.stagger(V.$$('#files .frow'), termGone + 0.5, 0.22, { from: 'right', dist: 6, until: filesGone });
+
+  // --- màn 3: hai câu hỏi + khoanh tròn Q4 ---
+  V.show('#qa', q, { from: 'up' });
+  V.show('#qb', q + 0.4, { from: 'up' });
+  // đặt vòng khoanh quanh chữ Q4 trong câu 2
+  const ring = V.$('#q4ring');
+  if (V.t >= q4 - 0.3) {
+    const word = V.$('#q4word'), host = V.$('.stagewrap'), svg = V.$('#q4circle');
+    const wr = word.getBoundingClientRect(), hr = host.getBoundingClientRect();
+    svg.style.left = (wr.left - hr.left + wr.width / 2 - (0.17 * hr.width)) + 'px';
+    svg.style.top = (wr.top - hr.top + wr.height / 2 - (0.08 * hr.width)) + 'px';
+    svg.style.width = (0.34 * hr.width) + 'px';
+    svg.style.height = (0.16 * hr.width) + 'px';
+    V.draw(ring, q4, 0.6);
+  } else {
+    ring.style.opacity = 0;
+  }
+});
+</script>
+</body>
+</html>

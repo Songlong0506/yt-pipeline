@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #iso { font-size: 4.8vmin; }
+  .lv { position: absolute; font-family: var(--mono); font-size: 3.8vmin; font-weight: 700; white-space: nowrap; color: var(--dim); transform: translateY(-50%); }
+  #lv1 { color: var(--acc); }
+  #def { font-size: 3.4vmin; }
+  #enough, #notall { font-size: 4.2vmin; }
+  .rc { font-size: 3.8vmin; }
+  #cond { font-size: 4vmin; line-height: 1.5; padding: 1.4vmin 2.4vmin; }
+  #zero { font-size: 4vmin; }
+  #fu { font-size: 3.8vmin; }
+  #wait { font-size: 3.6vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl" id="iso">Mức cô lập</div>
+  <div class="lv" id="lv0">Read Uncommitted</div>
+  <div class="lv" id="lv1">Read Committed</div>
+  <div class="lv" id="lv2">Repeatable Read</div>
+  <div class="lv" id="lv3">Serializable</div>
+  <div class="chp acc" id="def">mặc định</div>
+  <div class="lbl ok" id="enough">đủ cho nhiều việc</div>
+  <div class="lbl warn" id="notall">không chặn hết</div>
+  <div class="chp rc" id="r1a">đọc: còn trống</div>
+  <div class="chp rc" id="r1b">ghi: đặt 12A</div>
+  <div class="chp rc" id="r2a">đọc: còn trống</div>
+  <div class="chp rc" id="r2b">ghi: đặt 12A</div>
+  <div class="sheet" id="cond"><span class="k">UPDATE</span> ghe <span class="k">SET</span> khach = <span class="s">'Bình'</span>
+<span class="k">WHERE</span> so = <span class="s">'12A'</span>
+  <span class="k">AND</span> khach <span class="k">IS NULL</span>;</div>
+  <div class="lbl warn" id="zero">người sau: 0 dòng → hết chỗ</div>
+  <div class="lbl acc mono" id="fu">SELECT … FOR UPDATE</div>
+  <div class="chp dim" id="wait">người sau phải chờ</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const car = G.train(svg, 104, 26, { rows: 4 });
+const seatTxt = G.text(svg, car.sx, car.sy + 0.2, '12A', { font: 'var(--mono)', size: 3.4, weight: 700, fill: 'var(--acc2)' });
+const glow = G.mk('rect', { x: car.sx - 6, y: car.sy - 5.6, width: 12, height: 11.2, rx: 2.4, fill: 'none', stroke: 'var(--acc2)', 'stroke-width': 1 }, svg);
+// mở đầu: hai thùng giao dịch đã bọc vẫn chen nhau
+const bA = G.box(svg, 32, 46, 0.6);
+const bB = G.box(svg, 66, 46, 0.6);
+// thanh trượt mức cô lập
+const sl = G.mk('g', {}, svg);
+const NY = [24, 37, 50, 63];
+G.mk('line', { x1: 16, x2: 16, y1: NY[0], y2: NY[3], stroke: G.INK, 'stroke-width': 1.2, 'stroke-linecap': 'round' }, sl);
+NY.forEach((y) => G.mk('circle', { cx: 16, cy: y, r: 1.6, fill: 'var(--surface)', stroke: G.INK, 'stroke-width': 0.5 }, sl));
+const knob = G.mk('circle', { cx: 16, cy: NY[0], r: 3, fill: 'var(--acc)', stroke: G.INK, 'stroke-width': 0.6 }, svg);
+// hai dòng thời gian song song
+const uA = G.user(svg, 14, 36, 0.8, 'var(--acc)');
+const uB = G.user(svg, 14, 58, 0.8, 'var(--acc3)');
+const tk = [G.chit(svg, 'VÉ 12A', { color: 'var(--acc)', size: 3.6 }), G.chit(svg, 'VÉ 12A', { color: 'var(--acc3)', size: 3.6 })];
+tk.forEach((k) => k.g.setAttribute('data-lint-ignore', ''));
+const st = G.stamp(svg, 'BÁN TRÙNG', { size: 5.2 });
+st.at(car.sx + 4, car.sy + 12, -8);
+const lk = G.lock(svg, car.sx + 6, car.sy - 5.4, 1.05);
+
+G.place('#iso', 40, 13);
+NY.forEach((y, i) => { const el = V.$('#lv' + i); el.style.left = (22 / G.W * 100) + '%'; el.style.top = (y / G.H * 100) + '%'; });
+G.place('#def', 84, 37);
+G.place('#enough', 28, 76);
+G.place('#notall', 68, 76);
+G.place('#r1a', 38, 36); G.place('#r1b', 72, 36);
+G.place('#r2a', 38, 58); G.place('#r2b', 72, 58);
+G.place('#cond', 49, 36);
+G.place('#zero', 49, 56);
+G.place('#fu', 40, 72);
+G.place('#wait', 86, 72);
+const btn = [[86, 36], [86, 58]];
+
+V.scene((t) => {
+  const rc = V.cue('rc', 4.43), race = V.cue('race', 7.99), cond = V.cue('cond', 11.68), lock = V.cue('lock', 14.31);
+  const tr = V.wordAt('tranh', 2.6);
+  const chan = V.wordAt('chặn', rc + 2.6, { after: rc });
+  const ghi = V.wordAt('ghi', race + 1.3, { after: race });
+
+  V.show(car.g, 0.1, { from: 'pop' });
+  V.show(seatTxt, 0.3, { from: 'fade' });
+  const bl = t >= 0.6 && t < race + 2.4 ? 0.5 + 0.5 * Math.sin((t - 0.6) * 6) : 0;
+  glow.style.opacity = bl.toFixed(3);
+  car.seat.style.fill = 'color-mix(in srgb, var(--acc2) 20%, var(--surface))';
+  // mở đầu: hai thùng chen nhau giành một ghế
+  V.show(bA.g, 0.4, rc - 0.4, { from: 'left' });
+  V.show(bB.g, 0.6, rc - 0.4, { from: 'right', sfx: false });
+  const bump = V.ease.out(V.p(tr, tr + 0.25)) * (1 - V.ease.inOut(V.p(tr + 0.25, tr + 0.8)));
+  G.shift(bA.g, bump * 4, 0); G.shift(bB.g, -bump * 4, 0);
+  if (t >= tr + 0.25) { V.sfx('thud', tr + 0.25, 0.5); V.shake(tr + 0.25, 0.5); }
+  bA.look(1, 0); bB.look(-1, 0);
+
+  // [[rc]] thanh trượt dừng ở Read Committed
+  const outSl = race - 0.4;
+  V.show('#iso', rc - 0.5, outSl, { from: 'down' });
+  V.show(sl, rc - 0.4, outSl, { from: 'fade' });
+  [0, 1, 2, 3].forEach((i) => V.show('#lv' + i, rc - 0.3 + i * 0.08, outSl, { from: 'left', sfx: false }));
+  const mv = V.ease.outBack(V.p(rc, rc + 0.6));
+  knob.setAttribute('cy', V.lerp(NY[0], NY[1], mv).toFixed(2));
+  V.show(knob, rc - 0.2, outSl, { from: 'pop', sfx: false });
+  if (t >= rc + 0.5) V.sfx('click', rc + 0.5, 0.6);
+  V.show('#def', rc + 0.6, outSl, { from: 'pop' });
+  V.show('#enough', rc + 1.3, outSl, { from: 'up' });
+  V.show('#notall', chan, outSl, { from: 'up', sfx: 'boop' });
+
+  // [[race]] cả hai cùng đọc thấy trống, rồi cùng ghi
+  const outR = cond - 0.35;
+  V.show(uA.g, race - 0.2, outR, { from: 'pop', sfx: false });
+  V.show(uB.g, race - 0.1, outR, { from: 'pop', sfx: false });
+  V.show('#r1a', race, outR, { from: 'left' });
+  V.show('#r2a', race + 0.25, outR, { from: 'left', sfx: false });
+  V.show('#r1b', ghi, outR, { from: 'left' });
+  V.show('#r2b', ghi + 0.25, outR, { from: 'left', sfx: false });
+  tk.forEach((k, i) => {
+    const t0 = ghi + 0.5 + i * 0.15, f = V.ease.inOut(V.p(t0, t0 + 0.6));
+    const [qx, qy] = G.arc(f, btn[i][0], btn[i][1], car.sx + (i ? 4 : -4), car.sy + (i ? 2.5 : -2.5), 10);
+    k.at(qx, qy, (i ? 10 : -10) * f);
+    k.g.style.opacity = t >= t0 && t < outR ? 1 : 0;
+  });
+  if (t >= ghi + 1.25) V.shake(ghi + 1.25, 0.9);
+  V.show(st.g, ghi + 1.35, outR, { from: 'zoom', dur: 0.3 });
+
+  // [[cond]] ghi kèm điều kiện
+  V.show('#cond', cond - 0.2, { from: 'drop' });
+  V.show('#zero', cond + 1.2, { from: 'up' });
+  // [[lock]] khoá dòng ngay lúc đọc
+  V.show(lk.g, lock, { from: 'drop' });
+  lk.set(1);
+  V.show('#fu', lock + 0.3, { from: 'left' });
+  V.show('#wait', lock + 0.8, { from: 'pop', sfx: false });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: rc - 0.4, on: [-26, 2], zoom: 1.14, strength: 1 },
+    { at: race - 0.3, zoom: 1.0, dur: 0.8 },
+    { at: cond - 0.2, on: [-18, 0], zoom: 1.08, strength: 1 },
+    { at: lock - 0.1, zoom: 1.0, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

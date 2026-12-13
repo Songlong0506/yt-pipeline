@@ -1,0 +1,241 @@
+{
+  "slug": "2026-11-ai-nhai-giong",
+  "status": "draft",
+  "title": "Vài giây giọng nói là đủ để AI nhái giọng bạn — nó làm thế nào?",
+  "title_alternatives": [
+    "AI nhái giọng người thân chỉ từ 3 giây: bí mật nằm ở chữ 'đọc tiếp'",
+    "Giọng mẹ gọi xin tiền gấp có thể là AI — nó làm thế nào, tự vệ ra sao?"
+  ],
+  "description": "Chỉ vài giây giọng nói trên mạng là đủ để AI nói bằng giọng của bạn. Video dựng từng bước: giọng nói bị nén thành những viên gạch token, đoạn giọng mẫu được đặt lên đầu dòng như một ví dụ, rồi model cứ thế đọc tiếp bằng đúng chất giọng đó — không cần huấn luyện lại, nên nhái được cả tiếng vang căn phòng lẫn cảm xúc. Cuối video là cách tự vệ không dựa vào tai: gọi lại số đã lưu và mật khẩu gia đình.",
+  "tags": [
+    "AI nhái giọng",
+    "giả giọng người thân",
+    "voice cloning",
+    "deepfake giọng nói",
+    "lừa đảo AI",
+    "text to speech",
+    "TTS",
+    "VALL-E",
+    "neural codec",
+    "token âm thanh",
+    "in-context learning",
+    "cách AI hoạt động",
+    "an toàn số"
+  ],
+  "audience_question": "Kẻ gian chỉ cần một đoạn video hay cuộc gọi ngắn là giả được giọng người thân — máy học giọng nhanh vậy bằng cách nào, và mình tự vệ ra sao?",
+  "thumbnail": {
+    "title": "3 giây",
+    "highlight": "là nhái giọng",
+    "kicker": "AI nhân bản giọng nói",
+    "icon": "warning"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "Mẹ đây?",
+      "highlight": "giọng do AI",
+      "kicker": "Đừng tin tai",
+      "icon": "user"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wang et al. (Microsoft, 2023) — Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers (VALL-E)",
+      "url": "https://arxiv.org/abs/2301.02111"
+    },
+    {
+      "title": "Défossez et al. (Meta AI, 2022) — High Fidelity Neural Audio Compression (EnCodec)",
+      "url": "https://arxiv.org/abs/2210.13438"
+    },
+    {
+      "title": "Chen et al. (Microsoft, 2024) — VALL-E 2: Neural Codec Language Models are Human Parity Zero-Shot TTS",
+      "url": "https://arxiv.org/abs/2406.05370"
+    },
+    {
+      "title": "Microsoft Research — VALL-E 2 project page (Ethics Statement)",
+      "url": "https://www.microsoft.com/en-us/research/project/vall-e-x/vall-e-2/"
+    },
+    {
+      "title": "Bộ Công an — Nâng cao cảnh giác trước 25 kịch bản lừa đảo trên không gian mạng năm 2026 (08/09/2026)",
+      "url": "https://www.mps.gov.vn/bai-viet/nang-cao-canh-giac-truoc-25-kich-ban-lua-dao-tren-khong-gian-mang-nam-2026-1788865614"
+    },
+    {
+      "title": "VTV — Deepfake trở thành công cụ lừa đảo tinh vi (06/10/2026)",
+      "url": "https://vtv.vn/deepfake-tro-thanh-cong-cu-lua-dao-tinh-vi-100261006214508191.htm"
+    },
+    {
+      "title": "Mai et al. (2023, PLOS ONE) — Warning: Humans cannot reliably detect speech deepfakes",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0285333"
+    },
+    {
+      "title": "FCC — 'Grandparent' Scams Get More Sophisticated",
+      "url": "https://www.fcc.gov/consumers/scam-alert/grandparent-scams-get-more-sophisticated"
+    },
+    {
+      "title": "FBI IC3 — Criminals Use Generative Artificial Intelligence to Facilitate Financial Fraud (I-120324-PSA)",
+      "url": "https://www.ic3.gov/PSA/2024/PSA241203"
+    },
+    {
+      "title": "Illinois Attorney General — Consumer alert: phone scammers using AI to mimic voices (03/01/2024)",
+      "url": "https://illinoisattorneygeneral.gov/news/story/consumer-alert-attorney-general-raoul-urges-illinois-residents-to-be-alert-for-phone-scammers-using-ai-to-mimic-voices"
+    },
+    {
+      "title": "VieNeu-TTS — Vietnamese TTS with instant voice cloning (mã nguồn mở)",
+      "url": "https://github.com/pnnbao97/VieNeu-TTS"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Thử tưởng tượng: [[reng]]điện thoại reo. Đầu dây là [[me]]giọng mẹ bạn, gấp gáp: 'Mẹ đây, chuyển giúp mẹ ít tiền, nhanh lên con'. Giọng y hệt, cả cái cách mẹ ngập ngừng. Nhưng [[gia]]người gọi không phải mẹ. Đó là AI, và nó chỉ cần [[vaigiay]]vài giây giọng thật của mẹ.",
+      "visual": "Hình chính: một chiếc điện thoại vẽ nét tay rất to giữa khung. [[reng]]điện thoại rung lắc (V.shake), các vòng sóng chuông toả ra hai bên; màn hình hiện 'Mẹ' kèm avatar trái tim đơn giản (không ảnh người thật). [[me]]bong bóng lời thoại trồi ra cạnh điện thoại, gõ từng chữ 'Mẹ đây… chuyển giúp mẹ ít tiền, nhanh lên con'; một đường sóng âm nhỏ nhảy theo lời. [[gia]]máy quay lia ra sau lưng điện thoại: linh vật Hộp đang cầm ống nghe, cạnh nó là dải sóng âm có nhãn 'giọng mẹ (giả)', con dấu đỏ 'AI' đóng xuống (from: 'drop', data-lint-ignore). [[vaigiay]]cận cảnh một mẩu sóng âm ngắn ngủn kèm đồng hồ bấm giờ '3 giây', Hộp chỉ tay vào mẩu sóng.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Đây không còn là phim viễn tưởng. Tháng chín năm nay, [[bca]]Bộ Công an đưa lừa đảo bằng AI và giả giọng vào năm nhóm thủ đoạn chính cần cảnh giác: giả giọng người thân để vay tiền, đòi chuyển khoản gấp. [[thu]]Có kẻ còn gọi điện chỉ để thu mẫu giọng của bạn. [[interpol]]Interpol thì cảnh báo: khoảng mười giây âm thanh trên mạng xã hội là đủ để nhân bản giọng.",
+      "visual": "Hình chính: một tấm bảng cảnh báo lớn kiểu sổ tay ghim giữa khung. [[bca]]năm ô nhóm thủ đoạn hiện ra thành hàng (V.stagger), ô thứ hai 'AI · giả giọng' phóng to và sáng viền cam, bốn ô kia mờ; nhãn nhỏ 'Bộ Công an · 09/2026'. [[thu]]bên cạnh: điện thoại nhận cuộc gọi lạ, từ loa của người nghe bay ra những mẩu sóng âm nhỏ, bị hút vào một cái phễu gắn nhãn 'thu mẫu giọng'. [[interpol]]máy quay đẩy về một ô video mạng xã hội vẽ tay (nút play, tim, bình luận chung chung), một thanh thời gian tô sáng đúng đoạn '≈ 10 giây', mũi tên kéo đoạn đó ra thành dải sóng âm; nhãn nhỏ 'Interpol (theo VTV)'.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Vài năm trước, muốn máy đọc bằng giọng một người, bạn cần [[phongthu]]hàng chục giờ thu âm sạch trong phòng thu, rồi huấn luyện riêng cho giọng đó. Giờ chỉ cần [[giay]]vài giây ghi âm bình thường. Chuyện gì đã thay đổi? Ở tập đa phương thức, mình đã xem [[nghe]]AI nghe tiếng nói. Hôm nay là chiều ngược lại: [[noi]]AI tạo ra tiếng nói.",
+      "visual": "Chia đôi khung bằng một đường kẻ tay. [[phongthu]]bên trái: một phòng thu nhỏ có micro, tai nghe, tường tiêu âm; chồng băng ghi âm cao ngất kèm nhãn 'hàng chục giờ', một cái máy 'huấn luyện riêng' chạy vòng vòng. [[giay]]bên phải: một chiếc điện thoại với mẩu sóng âm ngắn '3 giây', cán cân nghiêng hẳn về phía bên phải nhẹ tênh. Linh vật Hộp đứng giữa, gãi đầu, dấu hỏi bật lên. [[nghe]]máy quay lùi ra: hai mũi tên ngược chiều xuất hiện — mũi tên 'tiếng → AI' (nhãn 'nghe', thẻ nhỏ 'Xem tập: Đa phương thức') mờ đi. [[noi]]mũi tên 'AI → tiếng' sáng cam, to lên, sóng âm phun ra từ miệng Hộp.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "chapter": "Giọng nói thành gạch",
+      "narration": "Nhớ lại tập về token. AI viết chữ bằng cách [[doan]]đoán từng token tiếp theo, rồi nối vào. Vậy nếu [[bien]]biến được giọng nói thành token, AI cũng 'nói' được theo đúng cách đó. Mảnh ghép còn thiếu là [[nen]]một bộ nén âm thanh bằng mạng nơ-ron. Nó vốn sinh ra để [[mang]]nén tiếng gửi qua mạng cho nhẹ, rồi dựng lại ở đầu bên kia.",
+      "visual": "Giới thiệu ẩn dụ chủ đạo: dòng gạch token. [[doan]]một hàng thẻ chữ viền tím 'Hôm', 'nay', 'trời' chạy ngang; Hộp đặt thêm thẻ 'đẹp' vào cuối (from: 'drop', tiếng 'click'); thẻ nhỏ góc 'Xem tập: Token'. [[bien]]dưới hàng thẻ chữ, một dải sóng âm dài trượt vào; một dấu '=' cùng dấu hỏi giữa sóng âm và một hàng ô vuông trống. [[nen]]một cỗ máy hình cái ép vẽ tay xuất hiện, nhãn 'bộ nén âm thanh (neural codec)'; sóng âm chui vào miệng máy. [[mang]]máy quay lia sang: từ máy ra một chuỗi viên gạch nhỏ gọn bay qua một sợi dây mạng tới máy thứ hai ở đầu kia, nhãn 'giải nén'; máy thứ hai nhả lại sóng âm nguyên vẹn, tiếng 'ding'.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Một bộ nén nổi tiếng của Meta làm thế này. [[khung]]Mỗi giây giọng nói được chia thành bảy mươi lăm khung. [[gach]]Mỗi khung đổi thành tám viên gạch. Mỗi viên là một con số, chọn từ [[kho]]một bộ khoảng một nghìn mẫu có sẵn. [[ba]]Ba giây giọng mẫu thành hai trăm hai mươi lăm cột gạch. Đó chính là token âm thanh.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc, hình to. Nhãn nhỏ góc trên 'EnCodec · Meta · 2022' (chỉ chữ, không logo). [[khung]]một dải sóng âm '1 giây' nằm ngang chiếm gần hết khung, các vạch dọc mảnh cắt nó thành nhiều khung; con số '75 khung' đếm lên (V.count, tiếng 'tick'). [[gach]]máy quay đẩy cận vào một khung: nó dựng đứng lên thành một cột 8 viên gạch xếp chồng, tầng dưới cùng đậm màu nhất, càng lên càng nhạt. [[kho]]bên cạnh mở ra một ngăn kéo/tủ mẫu có rất nhiều ô (nhãn '≈ 1.000 mẫu'), một viên gạch lấy ra từ một ô và ghi số '417' (ví dụ minh hoạ). [[ba]]máy quay lùi ra: một bức tường gạch dài gồm rất nhiều cột, con số to '3 giây = 225 cột' (V.count), chữ động 'token âm thanh' bật lên (V.words), tiếng 'ding'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Tám viên trong một cột không ngang hàng nhau. [[dau]]Viên ở tầng đầu giữ nét chính, như chất giọng của người nói. [[sau]]Mỗi tầng sau chỉ sửa phần tầng trước còn thiếu, thêm dần chi tiết. Nhờ vậy, đống gạch giữ được [[du]]cả chất giọng lẫn tiếng của căn phòng lúc thu âm. Và [[dung]]bộ giải nén dựng lại được tiếng nói từ chính đống gạch đó.",
+      "visual": "Hình chính: một cột gạch 8 tầng rất to đứng giữa khung, bên phải là một bức chân dung giọng nói vẽ dần (một đường sóng âm). [[dau]]tầng dưới cùng sáng lên viền cam đậm, nhãn 'tầng 1: nét chính · chất giọng'; đường sóng âm bên phải hiện ra dạng phác thảo thô, nét to. [[sau]]các tầng 2 → 8 lần lượt sáng (V.stagger), mỗi tầng một nhãn nhỏ 'sửa phần thiếu'; mỗi tầng sáng thì đường sóng âm thêm chi tiết, mịn dần (như bức phác được tô thêm). [[du]]hai biểu tượng dán lên cột gạch: hình người nói (nhãn 'chất giọng') và hình căn phòng có vòng tiếng vang (nhãn 'tiếng phòng'). [[dung]]cột gạch đi vào máy giải nén, phía ra là sóng âm hoàn chỉnh; linh vật Hộp bật nắp 'aha'.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "chapter": "Đọc tiếp bằng giọng người khác",
+      "narration": "Đầu năm hai nghìn hai mươi ba, Microsoft công bố [[valle]]một model đọc kiểu mới. Ý tưởng là [[lm]]coi việc đọc thành bài toán đoán token, y như model viết chữ. Họ cho nó học [[hoc]]sáu mươi nghìn giờ tiếng Anh, của hơn bảy nghìn người nói. Học xong, nó biết [[tiep]]một giọng nói thường tiếp diễn ra sao, với rất nhiều kiểu giọng khác nhau.",
+      "visual": "Nhãn nhỏ góc trên 'VALL-E · Microsoft · 01/2023' (chỉ chữ, không logo). [[valle]]linh vật Hộp đội mũ 'model đọc', đứng cạnh một băng chuyền gạch. [[lm]]hai hàng song song: hàng trên là thẻ chữ viền tím, Hộp đặt thẻ tiếp theo; hàng dưới là gạch âm thanh, Hộp đặt viên gạch tiếp theo theo cùng một động tác — dấu '=' giữa hai hàng. [[hoc]]một núi băng ghi âm cao ngất đổ xuống sau lưng Hộp (from: 'drop', V.shake nhẹ), nhãn '60.000 giờ · hơn 7.000 người nói'; con số đếm lên (V.count). [[tiep]]máy quay lùi ra: quanh Hộp là một vòng nhiều dải sóng âm khác màu (nhiều kiểu giọng), Hộp gật gù.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Khi cần nhái một giọng, người ta [[xep]]xếp một dòng token. Đầu dòng là [[chu]]lời của đoạn giọng mẫu, nối với câu mới cần nói. Tiếp theo là [[mau]]gạch token của ba giây giọng mẫu. Rồi model làm đúng một việc: [[doc]]đoán viên gạch tiếp theo, nối vào, rồi đoán tiếp. Như bạn đọc tiếp một trang văn, bằng đúng giọng văn của người viết trước.",
+      "visual": "Hình chính: một dòng token rất dài chạy ngang giữa khung. [[xep]]một khay trống dài xuất hiện, nhãn 'dòng token'. [[chu]]đầu khay: thẻ chữ viền tím 'xin chào cả nhà' (lời đoạn mẫu) nối với thẻ chữ viền tím 'chuyển giúp mẹ ít tiền' (câu mới), có dấu '+' giữa hai cụm; các thẻ chữ là ví dụ minh hoạ. [[mau]]một mẩu sóng âm '3 giây' màu cam bị nén thành một đoạn tường gạch cam, trượt vào khay ngay sau thẻ chữ. [[doc]]linh vật Hộp ngồi cuối khay, đặt từng viên gạch mới cùng tông cam vào (tiếng 'click' đều), dòng gạch dài ra; máy quay lia theo đầu dòng gạch đang mọc. Ở 9:16: thẻ chữ ở trên, tường gạch xếp thành hai tầng ở dưới. Cảnh nằm trong Short a.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Điểm mấu chốt: [[khong]]model không học thêm gì về giọng bạn, không sửa một tham số nào. Ba giây chỉ là [[vidu]]một ví dụ đặt ở đầu dòng, gọi là học trong ngữ cảnh. Giống bạn đưa AI chat vài câu mẫu, nó bắt chước ngay. [[truoc]]Cách cũ phải huấn luyện thêm cho từng giọng. [[moi]]Cách mới chỉ cần đặt giọng mẫu lên đầu dòng.",
+      "visual": "[[khong]]bộ não của Hộp vẽ cắt lớp với rất nhiều núm vặn (tham số); một ổ khoá to khoá lại toàn bộ, nhãn 'không sửa tham số nào'. [[vidu]]dòng gạch cam ở cảnh 08 hiện lại phía dưới, đoạn gạch mẫu đầu dòng được khoanh bút dạ (V.mark), nhãn 'ví dụ đặt ở đầu dòng · học trong ngữ cảnh'. [[truoc]]chia đôi: bên trái 'cách cũ' — một chồng băng ghi âm đi vào máy huấn luyện, các núm vặn quay tít, đồng hồ cát chảy dài, mỗi giọng một model riêng. [[moi]]bên phải 'cách mới' — chỉ một mẩu gạch nhỏ gắn lên đầu dòng, một model chung, dấu tích xanh, tiếng 'ding'. Ở 9:16: hai bên xếp trên/dưới. Cảnh nằm trong Short a.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Thực ra, đọc tiếp có hai nhịp. [[ar]]Model thứ nhất chỉ đoán tầng gạch đầu tiên, từng viên một theo thời gian. Nhờ đi từng bước, [[nhip]]nó tự quyết câu dài bao nhiêu, nói nhanh hay chậm cho hợp với giọng mẫu. [[nar]]Rồi model thứ hai điền bảy tầng còn lại, mỗi tầng một lượt cho cả câu. [[can]]Nhờ vậy vừa giữ được chất lượng, vừa đọc đủ nhanh.",
+      "visual": "Cận cảnh khác nhịp: bức tường gạch nằm ngang chiếm cả khung, 8 tầng, mới chỉ có đoạn gạch mẫu ở bên trái; phần bên phải còn trống, kẻ ô mờ. [[ar]]một linh vật Hộp nhỏ đội mũ số '1' đi dọc tầng dưới cùng, đặt từng viên gạch cam một từ trái sang phải (tiếng 'click' đều, mỗi viên một nhịp); máy quay lia theo nó. [[nhip]]phía trên tầng 1 hiện một thước đo thời gian dài dần theo số viên đã đặt, nhãn 'tự quyết độ dài · nhanh hay chậm'. [[nar]]một Hộp thứ hai đội mũ số '2' xuất hiện, mỗi lần giơ tay là cả một tầng ngang (tầng 2, 3 … 8) được lấp đầy cùng lúc (from: 'drop', V.stagger theo tầng), nhãn 'mỗi tầng một lượt'. [[can]]máy quay lùi ra: bức tường hoàn chỉnh; một cán cân nhỏ 'chất lượng · tốc độ' thăng bằng ở góc, tiếng 'ding'.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Vì chỉ đọc tiếp, model giữ lại [[moi]]mọi thứ nằm trong gạch mẫu. Nhóm nghiên cứu ghi nhận nó giữ được [[vang]]tiếng vang của căn phòng, và [[cx]]cả cảm xúc, ví dụ giọng đang giận. Mẫu thu ở chỗ ồn, câu mới cũng nghe như nói ở chỗ ồn ấy. Qua [[re]]một cuộc gọi rè rè, chi tiết đó còn khiến người nghe dễ tin hơn.",
+      "visual": "Hình chính: đoạn tường gạch mẫu phóng to như qua kính lúp, bên trong từng viên thấy những hoạ tiết nhỏ. [[moi]]kính lúp lướt qua các viên gạch, lộ ra nhiều thứ 'dính' trong đó. [[vang]]một căn phòng vẽ tay hiện lên quanh đoạn gạch mẫu, những vòng tiếng vang dội từ tường lại; sang phần gạch mới Hộp đang xếp, các vòng tiếng vang y hệt cũng xuất hiện. [[cx]]một khuôn mặt cau có nhỏ (biểu tượng 'giận') gắn lên gạch mẫu; gạch mới cũng mang đúng biểu tượng đó; linh vật Hộp nhíu mày theo. [[re]]máy quay lùi ra: tất cả thu gọn vào màn hình điện thoại, các vạch nhiễu rè rè phủ lên, nhãn 'nghe càng giống'.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Model chọn viên gạch tiếp theo theo kiểu [[boc]]bốc thăm có trọng số, giống chuyện temperature ở một tập trước. Nên cùng một câu, cùng một giọng mẫu, [[hailan]]chạy hai lần ra hai bản khác nhau: bản nhanh, bản chậm, nhấn nhá khác chỗ. Một bản đọc dở, [[lai]]chạy lại là có bản khác. Giọng đọc của kênh này cũng đổi mỗi lần như thế.",
+      "visual": "[[boc]]một hũ bốc thăm trong suốt chứa nhiều viên gạch cam với kích cỡ khác nhau (viên to = khả năng cao); bàn tay của Hộp bốc ra một viên; thẻ nhỏ góc 'Xem tập: Temperature'. [[hailan]]hai dòng gạch cùng câu xếp chồng trên/dưới, nhãn 'lần 1', 'lần 2': hai đường sóng âm bên dưới khác độ dài, dòng trên ngắn hơn (nhãn 'nhanh'), dòng dưới có một chỗ nhấn to hơn (khoanh bút dạ). [[lai]]một nút tròn 'chạy lại' được bấm (tiếng 'click'), dòng gạch thứ ba mọc ra. Hộp chỉ tay vào chính cái loa nhỏ trên người nó, kèm nhãn 'giọng của kênh này cũng vậy'.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Giống đến đâu? Microsoft nói độ giống [[phu]]phụ thuộc vào độ dài, chất lượng đoạn mẫu và tiếng ồn. Bản thứ hai, năm hai nghìn hai mươi bốn, [[ngang]]lần đầu đạt mức ngang giọng thật trên hai bộ bài thử. Họ [[khong]]chưa định đưa nó ra công chúng. Nhưng ý tưởng đã lan rộng: [[mo]]có cả công cụ mã nguồn mở nhái giọng tiếng Việt, chạy ngay trên máy tính thường.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc, chữ động to. [[phu]]ba thanh trượt to nằm dọc: 'độ dài mẫu', 'chất lượng', 'tiếng ồn'; kéo các thanh thì một đồng hồ 'độ giống' nhích lên xuống. [[ngang]]chữ động to bật từng từ (V.words): 'ngang giọng thật', kèm nhãn nhỏ 'VALL-E 2 · 06/2024 · trên 2 bộ bài thử'; hai đường sóng âm 'thật' và 'máy' chồng khít lên nhau. [[khong]]một chiếc hộp bị dán băng niêm phong 'chưa phát hành' (data-lint-ignore). [[mo]]máy quay lia khỏi chiếc hộp niêm phong, sang một chiếc laptop thường, trên màn hình là thư mục mã nguồn mở với nhãn 'nhái giọng tiếng Việt · chạy trên máy' (không tên sản phẩm, không logo), một dải sóng âm phát ra.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Không chỉ có giọng. Theo VTV, [[interpol]]Interpol ghi nhận chợ đen trên mạng bán cả 'bộ công cụ danh tính tổng hợp': [[bo]]khuôn mặt do AI tạo, giọng nhân bản, dữ liệu sinh trắc học, giá lại rẻ. FBI thì cảnh báo kẻ gian [[video]]dùng video giả để gọi trò chuyện trực tiếp, mạo danh lãnh đạo công ty hay cơ quan chức năng. Nên [[mat]]thấy mặt trong cuộc gọi video cũng chưa chắc là thật.",
+      "visual": "[[interpol]]một quầy hàng tối màu vẽ tay kiểu chợ đen, biển nhỏ 'chợ đen trên mạng'; nhãn nhỏ góc 'Interpol (theo VTV)'. [[bo]]trên quầy mở ra một chiếc hộp đồ nghề, ba món bật lên lần lượt (V.stagger): mặt nạ khuôn mặt vẽ tay (không giống người thật), mẩu sóng âm 'giọng nhân bản', thẻ vân tay 'sinh trắc học'; một mác giá nhỏ 'rẻ'. [[video]]máy quay lia sang một khung gọi video lớn: ô người gọi đeo cà vạt (hình vẽ đơn giản, mặt chung chung), nhãn 'lãnh đạo?' kèm dấu hỏi; nhãn nhỏ 'FBI · 12/2024'. [[mat]]khuôn mặt trong khung gọi lệch nhẹ một khung hình như lớp mặt nạ trượt ra (data-lint-ignore), linh vật Hộp đứng cạnh lắc đầu, biển 'chưa chắc là thật'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "chapter": "Tự vệ: đừng tin tai",
+      "narration": "Vậy tai người có nghe ra giọng giả không? Một nghiên cứu năm hai nghìn hai mươi ba cho [[nguoi]]hơn năm trăm người nghe thử. Họ [[ty]]chỉ nhận ra giọng giả bảy mươi ba phần trăm số lần, dù biết trước là có giọng giả. Nghe mẫu trước cũng chỉ khá hơn chút ít. [[so]]Còn số hiện lên khi gọi đến, kẻ gian cũng làm giả được.",
+      "visual": "Hình chính: một cái tai vẽ tay rất to giữa khung, đeo tai nghe. [[nguoi]]bên dưới hiện một đám đông biểu tượng người nhỏ (V.stagger nhanh), nhãn 'hơn 500 người nghe thử · 2023'. [[ty]]một thanh tỉ lệ 100 ô: 73 ô tô xanh 'nhận ra', 27 ô tô đỏ 'lọt qua' (V.count tới 73%); chú thích 'cứ 4 giọng giả, khoảng 1 giọng lọt'; cái tai nhỏ một giọt mồ hôi. [[so]]máy quay lia sang chiếc điện thoại ở cảnh 01: dòng tên 'Mẹ' trên màn hình bị bóc ra như một miếng dán, lộ ra dãy số lạ phía dưới (data-lint-ignore), nhãn 'số gọi đến cũng giả được'. Ở 9:16: tai ở trên, thanh tỉ lệ ở dưới, điện thoại thay chỗ tai. Cảnh nằm trong Short b.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Cách tự vệ tốt nhất là [[kenh]]kiểm tra qua một kênh khác. [[cup]]Cúp máy. Tự mở danh bạ, [[goi]]gọi lại số đã lưu của người thân, đừng bấm gọi lại số vừa gọi đến. Gọi qua ứng dụng nhắn tin thì gọi lại bằng số điện thoại thường, vì tài khoản có thể đã bị chiếm. [[khac]]Không liên lạc được thì hỏi một người nhà khác.",
+      "visual": "Hình chính: chiếc điện thoại to ở giữa. [[kenh]]hai con đường vẽ tay rẽ nhánh từ điện thoại: đường 'cuộc gọi vừa đến' mờ có dấu 'x', đường 'kênh khác' sáng ngọc. [[cup]]nút đỏ 'Kết thúc' được bấm (tiếng 'click'), bong bóng 'Mẹ đây…' vỡ tan. [[goi]]màn hình chuyển sang danh bạ: dòng 'Mẹ (đã lưu)' sáng lên, nút xanh 'Gọi' được bấm; bên cạnh, nút 'gọi lại cuộc gần nhất' bị gạch chéo. Một ô nhỏ: biểu tượng bong bóng chat có ổ khoá mở (nhãn 'tài khoản bị chiếm?') → mũi tên sang biểu tượng điện thoại bàn phím số (nhãn 'gọi số thường'). [[khac]]đường dây tách thêm nhánh tới biểu tượng 'Bố', 'Chị' — một trong số đó nhấc máy, dấu tích xanh; linh vật Hộp giơ ngón cái. Ở 9:16: danh bạ ở trên, các nhánh ở dưới. Cảnh nằm trong Short b.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Cách thứ hai: [[mk]]một mật khẩu gia đình. Cả nhà thống nhất trước một từ hay một câu chỉ nhà mình biết. Đừng chọn thứ [[mang]]đã có trên mạng, như tên thú cưng hay ngày sinh. Gọi xin tiền gấp mà [[quen]]không nói được mật khẩu, thì dừng lại. Và nhớ ba dấu hiệu đỏ: [[do]]gấp gáp, bảo giữ bí mật, đòi chuyển tiền ngay.",
+      "visual": "Hình chính: một chiếc chìa khoá/ổ khoá to vẽ tay, trên thân khắc dòng '••••••' (không ghi mật khẩu thật). [[mk]]bốn biểu tượng người trong nhà (vẽ đơn giản, không mặt người thật) đứng quanh một chiếc bàn, cùng chạm tay vào ổ khoá, nhãn 'mật khẩu gia đình'. [[mang]]bên cạnh: một bài đăng mạng xã hội vẽ tay có ảnh con mèo và chiếc bánh sinh nhật; hai thẻ 'tên thú cưng' và 'ngày sinh' bị gạch đỏ. [[quen]]cuộc gọi đến hỏi 'Mật khẩu là gì?', bong bóng trả lời '…ờ…' lấp lửng; một tấm biển 'DỪNG' to rơi xuống (from: 'drop', V.shake). [[do]]ba lá cờ đỏ cắm xuống lần lượt (V.stagger): 'gấp gáp', 'giữ bí mật', 'chuyển tiền ngay'.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "chapter": "Kinh nghiệm thực tế",
+      "author_insight": true,
+      "narration": "Sai lầm hay gặp nhất là nghĩ: [[it]]'giọng mình đâu có trên mạng'. Một video sinh nhật, một buổi livestream, [[thoai]]một tin nhắn thoại, đều dài hơn vài giây. Giấu giọng hoàn toàn gần như không thể. Để tài khoản ở chế độ riêng tư thì [[bot]]giảm rủi ro, nhưng đừng đặt cược vào đó. Thứ bảo vệ bạn là [[quytrinh]]quy trình xác minh mà cả nhà đã thống nhất từ trước.",
+      "visual": "[[it]]linh vật Hộp khoanh tay tự tin, bong bóng suy nghĩ 'giọng mình đâu có trên mạng'. [[thoai]]xung quanh Hộp lần lượt bật lên ba khung (V.stagger): video sinh nhật có nến, khung livestream có chấm đỏ 'LIVE', bong bóng tin nhắn thoại có thanh sóng âm; từ mỗi khung một mẩu sóng âm bay ra, nhãn '> 3 giây'. Hộp tròn mắt ngạc nhiên. [[bot]]một ổ khoá 'riêng tư' đóng lên một nửa số khung, số mẩu sóng âm giảm bớt nhưng vẫn còn vài mẩu lọt qua; nhãn 'giảm rủi ro, không hết rủi ro'. [[quytrinh]]máy quay đẩy tới một tờ giấy dán tủ lạnh viết tay, ba dòng có ô tích: 'cúp máy, gọi lại số đã lưu', 'hỏi mật khẩu gia đình', 'gấp + bí mật = dừng'; tiếng 'pen' khi từng ô được tích.",
+      "min_duration": 0
+    },
+    {
+      "id": "19",
+      "narration": "Còn một điều nữa. [[giong]]Giọng bạn đang nghe trong video này cũng là giọng tổng hợp bằng máy. Nếu bạn chưa nhận ra, đó chính là lý do đừng tin tai. Tối nay, [[ke]]hãy kể chuyện này cho bố mẹ, rồi cùng chọn mật khẩu gia đình. Lỡ chuyển tiền rồi, hay chỉ thấy nghi ngờ, [[bao]]báo ngay cho công an nơi gần nhất.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc, chữ động to. [[giong]]cận cảnh cái loa nhỏ trên người linh vật Hộp: một dải sóng âm chạy ra và biến thành chữ động to bật từng từ (V.words, sync): 'giọng này cũng là máy'; Hộp nháy mắt. Chữ 'đừng tin tai' đóng xuống như con dấu (from: 'drop', V.shake). [[ke]]một bàn ăn tối vẽ tay đơn giản, Hộp ngồi cùng hai biểu tượng 'bố', 'mẹ', ở giữa bàn là ổ khoá 'mật khẩu gia đình' từ cảnh 17; bong bóng nói qua lại. [[bao]]biểu tượng chiếc khiên cùng chữ 'Báo công an nơi gần nhất' trồi lên (from: 'up'), kèm biểu tượng điện thoại; không logo cơ quan.",
+      "author_insight": false
+    },
+    {
+      "id": "20",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại. [[b1]]Giọng nói được nén thành những viên gạch token. [[b2]]Vài giây giọng mẫu đặt lên đầu dòng, model đọc tiếp bằng đúng giọng đó, không cần học lại, nên nhái được cả tiếng phòng lẫn cảm xúc. [[b3]]Tự vệ bằng kênh khác và mật khẩu gia đình, không bằng tai. [[cta]]Nhà bạn đã thống nhất cách xác minh nào chưa? Kể cách làm cho mình ở phần bình luận, đừng ghi mật khẩu thật nhé.",
+      "visual": "Máy quay lùi ra toàn cảnh cả tập. [[b1]]bên trái: dải sóng âm đi vào máy nén, ra thành bức tường gạch cam. [[b2]]ở giữa: dòng token với đoạn gạch mẫu đầu dòng, Hộp đang xếp tiếp gạch cùng màu; biểu tượng tiếng vang và mặt 'giận' dính trên gạch. [[b3]]bên phải: điện thoại với danh bạ 'Mẹ (đã lưu)' và ổ khoá 'mật khẩu gia đình'; một cái tai bị gạch chéo nhẹ. [[cta]]nút 'Để lại bình luận' trồi lên giữa khung, kèm dòng nhỏ 'kể cách làm — đừng ghi mật khẩu thật'; linh vật Hộp bật nắp 'aha' và chỉ tay vào nút.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Vì sao 3 giây giọng nói đủ để AI nhái bạn? Nó chỉ 'đọc tiếp'",
+      "hook": "AI nhái giọng chỉ bằng *đọc tiếp*",
+      "hook_kicker": "Vì sao 3 giây là đủ",
+      "hook_narration": "Ba giây giọng nói là đủ để AI nhái bạn. Đây là cách nó làm.",
+      "scenes": [
+        "08",
+        "09"
+      ],
+      "description": "Model nhái giọng đặt token của 3 giây giọng mẫu lên đầu dòng như một ví dụ, rồi cứ thế đoán và nối tiếp từng token âm thanh bằng đúng chất giọng đó — không cần huấn luyện lại, không sửa tham số nào (học trong ngữ cảnh)."
+    },
+    {
+      "id": "b",
+      "title": "Giọng người thân gọi xin tiền gấp? Đừng tin tai — hãy làm thế này",
+      "hook": "Đừng tin *tai* khi người thân gọi xin tiền",
+      "hook_kicker": "Tự vệ trước giọng nói giả",
+      "hook_narration": "Người thân gọi xin tiền gấp? Đừng tin vào tai mình.",
+      "scenes": [
+        "15",
+        "16"
+      ],
+      "description": "Một nghiên cứu năm 2023 cho thấy người nghe chỉ nhận ra giọng giả 73% số lần, và số gọi đến cũng làm giả được. Cách an toàn: cúp máy, tự gọi lại số đã lưu trong danh bạ, hoặc hỏi một người nhà khác."
+    }
+  ]
+}

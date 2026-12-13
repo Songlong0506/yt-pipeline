@@ -31,3 +31,8 @@ state/models.json
 state/voice_samples/
 # máy cục bộ — kết quả tìm xu hướng giữ 24 giờ + sổ hạn mức YouTube trong ngày (tools/trends.py)
 state/trends_cache/
+# máy cục bộ — prompt tạm của các việc giao cho agent (không còn code nào đọc lại)
+state/agent_prompts/
+# máy cục bộ — file nghe thử phát âm (tools/pronounce.py try) + sổ chi phí của máy này (tools/costs.py)
+state/pronounce/
+state/costs.jsonl

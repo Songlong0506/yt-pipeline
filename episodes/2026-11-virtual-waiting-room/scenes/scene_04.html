@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 19vmin; }
+  .seg { line-height: 1.2; }
+  .seg b { font-family: var(--mono); font-weight: 800; }
+  #few { font-size: 4.6vmin; }
+  #tot { font-size: 4.8vmin; }
+  #tot b, #few b { font-weight: 400; }
+  .seg { font-size: 3.9vmin; }
+  @media (orientation: portrait) {
+    #hop { width: 22vmin; }
+    #src { font-size: 3.4vmin; white-space: normal; width: 70vmin; text-align: center; line-height: 1.25; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="chp acc3" id="cloud">tự thêm máy khi tải tăng</div>
+  <div class="lbl sm acc3" id="plus1">+1 máy</div>
+  <div class="note" id="src">số đo của AWS cho Amazon ECS, cài đặt mặc định</div>
+  <div class="lbl sm" id="l0">cơn lũ tới</div>
+  <div class="lbl sm acc3 seg" id="l1">nhận ra cần thêm máy<br><b>≈ 6 phút</b></div>
+  <div class="lbl sm acc3 seg" id="l2">máy mới chạy lên<br><b>≈ 6 phút nữa</b></div>
+  <div class="lbl acc" id="few">ập tới: <b>vài giây</b></div>
+  <div class="lbl acc3" id="tot">tổng <b>≈ 12 phút</b></div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = Q.art();
+const L = P ? {
+  ground: [6, 48, 84], srv: [[17, 48], [31, 48]], nsrv: [47, 48], ss: 0.72, hop: [71, 39], plus1: [47, 23], cloud: [45, 54],
+  tl: { x: 16, y0: 60, y1: 80, y2: 100 }, l0: [46, 60], l1: [52, 70], l2: [52, 91], lens: [30, 80], src: [45, 64],
+  crowd: [32, 62, 16, 4], few: [62, 54], tot: [55, 81], camLate: [-4, -8],
+} : {
+  ground: [8, 42, 124], srv: [[46, 42], [62, 42]], nsrv: [80, 42], ss: 0.9, hop: [106, 30], plus1: [80, 9], cloud: [38, 48],
+  tl: { y: 58, x0: 22, x1: 82, x2: 142 }, l0: [22, 67.5], l1: [52, 67.5], l2: [112, 67.5], lens: [52, 48.5], src: [101, 47.5],
+  crowd: [20, 51, 20, 4], few: [23, 37], tot: [82, 76.5], camLate: [-40, 0],
+};
+// mặt sàn phòng máy
+Q.mk('line', { x1: L.ground[0], y1: L.ground[1], x2: L.ground[2], y2: L.ground[1], stroke: Q.INK, 'stroke-width': 0.6, 'stroke-linecap': 'round' }, svg);
+const olds = L.srv.map(([x, y], i) => Q.server(svg, x, y, L.ss, { load: 0.92 }));
+const ns = Q.server(svg, 0, 0, L.ss, { load: 0 });
+// dòng thời gian
+const tl = L.tl;
+const segPath = (a, b) => P ? `M${tl.x} ${a} V${b}` : `M${a} ${tl.y} H${b}`;
+const seg1 = Q.mk('path', { d: P ? segPath(tl.y0, tl.y1) : segPath(tl.x0, tl.x1), fill: 'none', stroke: 'var(--acc3)', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, svg);
+const seg2 = Q.mk('path', { d: P ? segPath(tl.y1, tl.y2) : segPath(tl.x1, tl.x2), fill: 'none', stroke: 'color-mix(in srgb, var(--acc3) 60%, var(--surface))', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, svg);
+const marks = Q.mk('g', {}, svg);
+(P ? [tl.y0, tl.y1, tl.y2] : [tl.x0, tl.x1, tl.x2]).forEach((v, i) => Q.mk('line', P
+  ? { x1: tl.x - 2.6, x2: tl.x + 2.6, y1: v, y2: v, stroke: Q.INK, 'stroke-width': 0.7, 'stroke-linecap': 'round' }
+  : { x1: v, x2: v, y1: tl.y - 2.6, y2: tl.y + 2.6, stroke: Q.INK, 'stroke-width': 0.7, 'stroke-linecap': 'round' }, marks));
+// vạch "vài giây" (cam) ở mốc 0
+const few = Q.mk('rect', P ? { x: tl.x - 1.8, y: tl.y0 - 0.6, width: 3.6, height: 1.6, rx: 0.5, fill: 'var(--acc)', stroke: Q.INK, 'stroke-width': 0.3 }
+  : { x: tl.x0 - 0.6, y: tl.y - 1.8, width: 1.6, height: 3.6, rx: 0.5, fill: 'var(--acc)', stroke: Q.INK, 'stroke-width': 0.3 }, svg);
+// kính lúp soi biểu đồ CPU
+const lens = Q.mk('g', {}, svg);
+const LL = Q.local(lens, L.lens[0], L.lens[1], 1);
+Q.mk('line', { x1: 4.4, y1: 4.4, x2: 9, y2: 9, stroke: Q.INK, 'stroke-width': 1.6, 'stroke-linecap': 'round' }, LL);
+Q.mk('circle', { cx: 0, cy: 0, r: 6.2, fill: 'var(--surface)', stroke: Q.INK, 'stroke-width': 0.8 }, LL);
+const cpu = Q.mk('path', { d: 'M-4.5 2.5 L-2.5 1.8 L-1 2.2 L0.6 0 L2 -0.6 L3.2 -3 L4.4 -3.6', fill: 'none', stroke: 'var(--warn)', 'stroke-width': 0.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, LL);
+Q.text(LL, 0, 4.2, 'CPU', { size: 2.2, font: 'var(--font)', weight: 800, fill: 'var(--dim)' }).setAttribute('data-lint-ignore', '');
+// đám đông ập tới ở mốc 0
+const crowd = Q.crowd(svg, L.crowd[0], L.crowd[1], L.crowd[2], L.crowd[3], 9, 4, 0.95);
+
+Q.place('#hop', L.hop[0], L.hop[1]);
+Q.place('#plus1', L.plus1[0], L.plus1[1]);
+Q.place('#cloud', L.cloud[0], L.cloud[1]);
+Q.place('#src', L.src[0], L.src[1]);
+Q.place('#l0', L.l0[0], L.l0[1]);
+Q.place('#l1', L.l1[0], L.l1[1]);
+Q.place('#l2', L.l2[0], L.l2[1]);
+Q.place('#few', L.few[0], L.few[1]);
+Q.place('#tot', L.tot[0], L.tot[1]);
+
+V.scene((t) => {
+  const add = V.cue('add', 1.3), dam = V.wordAt('đám', 3.4), ama = V.wordAt('Amazon', 6.4);
+  const decide = V.cue('decide', 9.14), boot = V.cue('boot', 11.81), late = V.cue('late', 14.28);
+
+  // tủ máy cũ đang quá tải
+  olds.forEach((s, i) => { V.show(s.g, 0.1 + i * 0.15, { from: 'up', sfx: false }); s.load(0.9 + 0.08 * Math.sin(t * 5 + i)); });
+  // [[add]] Hộp kéo tủ mới ra
+  const pull = V.ease.inOut(V.p(add, add + 1.1));
+  ns.at(V.lerp(L.nsrv[0] + 22, L.nsrv[0], pull), L.nsrv[1], L.ss);
+  V.show(ns.g, add - 0.1, { from: 'fade', dur: 0.3 });
+  V.show('#plus1', add + 0.9, decide - 0.4, { from: 'pop' });
+  // "đám mây tự thêm máy"
+  V.show('#cloud', dam, decide - 0.4, { from: 'swing' });
+  V.show('#src', ama, P ? decide - 0.4 : null, { from: 'fade' });
+
+  // [[decide]] đoạn 1: nhận ra cần thêm máy
+  V.show(marks, decide - 0.5, { from: 'fade' });
+  V.show('#l0', decide - 0.4, late - 0.2, { from: 'up' });
+  V.draw(seg1, decide, 1.2, V.ease.out);
+  V.show('#l1', decide + 0.4, { from: 'up' });
+  V.show(lens, decide + 0.3, { from: 'pop' });
+  V.draw(cpu, decide + 0.6, 1.0);
+  // [[boot]] đoạn 2: máy mới khởi động (đèn nhấp nháy)
+  V.draw(seg2, boot, 1.2, V.ease.out);
+  V.show('#l2', boot + 0.4, { from: 'up' });
+  for (let i = 0; i < 4; i++) {
+    const on = t > boot ? (Math.floor(t * 4 + i * 1.7) % 3 === 0) : false;
+    ns.led(i, t < boot ? 'var(--mute)' : on ? 'var(--acc)' : 'var(--surface)');
+  }
+  ns.load(t > boot ? 0.05 + 0.05 * Math.sin(t * 3) : 0);
+
+  // [[late]] đám đông ập tới chỉ trong vài giây
+  crowd.forEach((c, i) => {
+    const k = V.ease.outBack(V.p(late + c.r * 0.35, late + 0.4 + c.r * 0.35));
+    c.p.at(c.bx - (1 - k) * 14 * (P ? 0 : 1), c.by - (1 - k) * 14 * (P ? 1 : 0) - Math.abs(Math.sin(t * 9 + i)) * 0.6);
+    Q.op(c.p.g, V.clamp(k * 3));
+  });
+  V.show(few, late + 0.3, { from: 'pop', sfx: false });
+  V.show('#few', late + 0.5, { from: 'pop' });
+  V.shake(late + 0.45, 0.8);
+  V.show('#tot', late + 1.7, { from: 'pop' });
+
+  V.show('#hop', 0.1, { from: 'up', dist: 6 });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [add, 'happy'], [decide, 'think'], [boot + 0.5, 'sad'], [late + 0.4, 'surprised']],
+    arm: [[0, 'down'], [add, 'pointLeft'], [add + 1.3, 'down'], [decide, 'think'], [late + 0.4, 'raise']],
+    look: [[0, 'left'], [decide, P ? 'down' : [-0.6, 1]], [late, P ? [-0.6, 1] : [-1, 0.6]]],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: add - 0.2, on: P ? [0, -20] : [10, -10], zoom: P ? 1.15 : 1.28, dur: 0.9 },
+    { at: decide - 0.6, zoom: 1.0, dur: 0.9 },
+    { at: late, on: L.camLate, zoom: 1.16, dur: 0.6 },
+    { at: late + 1.5, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

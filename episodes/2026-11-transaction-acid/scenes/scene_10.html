@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #eq { font-family: var(--mono); font-weight: 700; font-size: 5vmin; white-space: nowrap; }
+  #eq .tot { color: var(--acc2); }
+  #rule { font-size: 4vmin; }
+  .st { position: absolute; width: 40vmin; padding: 1.6vmin 2vmin; background: var(--surface); border: .4vmin solid var(--ok);
+        border-radius: 1.2vmin; box-shadow: var(--shadow, none); text-align: center; }
+  .st .h { font-family: var(--head); font-size: 5.4vmin; color: var(--ok); }
+  .st .r { font-family: var(--mono); font-size: 4.2vmin; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+  #mid { border: .4vmin dashed var(--warn); width: 42vmin; overflow: hidden; box-shadow: none; background: color-mix(in srgb, var(--warn) 6%, var(--surface)); }
+  #mid .h { color: var(--warn); }
+  #xl { position: absolute; left: 4%; top: 82%; height: .7vmin; width: 0; background: var(--warn); border-radius: .4vmin; transform: rotate(-14deg); transform-origin: left center; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="chp acc3" id="rule">luật: tổng tiền không đổi</div>
+  <div id="eq"><span id="ea">1.000.000</span> + <span id="eb">200.000</span> = <span class="tot">1.200.000</span></div>
+  <div class="st" id="s1"><div class="h">trước · hợp lệ</div><div class="r">An 1.000.000</div><div class="r">Bình 200.000</div></div>
+  <div class="st" id="s2"><div class="h">sau · hợp lệ</div><div class="r">An 500.000</div><div class="r">Bình 700.000</div></div>
+  <div class="st" id="mid" data-lint-ignore><div class="h">dở dang</div><div class="r">tổng 700.000</div><div id="xl"></div></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const phase1 = G.mk('g', {}, svg);
+const an = G.safe(phase1, 40, 40, 0.95, { name: 'An', value: 1000000 });
+const binh = G.safe(phase1, 120, 40, 0.95, { name: 'Bình', value: 200000 });
+const pile = G.coins(svg, 0, 0, 5, 1.2);
+const okEq = G.badge(svg, 129, 66, 4, 'ok');
+// pha 2: hai trạng thái hợp lệ nối qua thùng giao dịch
+const bx = G.box(svg, 80, 52, 0.7);
+const a1 = G.arrow(svg, [47, 52, 63, 52], { width: 0.8 });
+const a2 = G.arrow(svg, [97, 52, 113, 52], { width: 0.8 });
+const toMid = G.mk('path', { d: 'M80 40 V31', stroke: 'var(--warn)', 'stroke-width': 0.6, 'stroke-dasharray': '1.4 1' }, svg);
+const xMid = G.badge(svg, 102, 13, 3.6, 'x');
+G.place('#rule', 80, 12);
+G.place('#eq', 80, 66);
+G.place('#s1', 26, 52); G.place('#s2', 134, 52); G.place('#mid', 80, 21);
+
+V.scene((t) => {
+  const before = V.cue('before', 2.67), after = V.cue('after', 5.33), valid = V.cue('valid', 8.7), mid = V.cue('middle', 11.36);
+
+  V.show(phase1, 0.1, valid, { from: 'pop' });
+  V.show('#rule', 0.5, valid, { from: 'down' });
+  // [[before]] tổng trước khi chuyển
+  V.show('#eq', before, valid, { from: 'up' });
+  // [[after]] xu chuyển sang, tổng vẫn vậy
+  const mv = V.ease.inOut(V.p(after, after + 1.0));
+  const [cx, cy] = G.arc(mv, 40, 30, 120, 30, 14);
+  G.setLocal(pile.L, cx, cy, 1.2);
+  pile.g.style.opacity = t >= after && t < after + 1.05 && t < valid ? 1 : 0;
+  if (t >= after) V.sfx('whoosh', after, 0.4);
+  const ch = t >= after + 0.9;
+  if (!ch) { an.set(1000000); binh.set(200000); V.$('#ea').textContent = '1.000.000'; V.$('#eb').textContent = '200.000'; }
+  else {
+    V.count(an.bal, 1000000, 500000, after + 0.9, 0.6, G.fmt);
+    V.count(binh.bal, 200000, 700000, after + 0.9, 0.6, G.fmt, { sfx: false });
+    V.count('#ea', 1000000, 500000, after + 0.9, 0.6, G.fmt, { sfx: false });
+    V.count('#eb', 200000, 700000, after + 0.9, 0.6, G.fmt, { sfx: false });
+  }
+  V.show(okEq, after + 1.6, valid, { from: 'pop', sfx: 'ding' });
+
+  // [[valid]] lùi ra: trạng thái hợp lệ → hợp lệ, đi qua thùng giao dịch
+  V.show('#s1', valid + 0.2, { from: 'right' });
+  G.drawArrow(a1, valid + 0.6, 0.4);
+  V.show(bx.g, valid + 0.8, { from: 'pop' });
+  G.drawArrow(a2, valid + 1.2, 0.4);
+  V.show('#s2', valid + 1.5, { from: 'left' });
+  // [[middle]] trạng thái dở dang không bao giờ được giữ lại
+  V.draw(toMid, mid - 0.2, 0.3);
+  V.show('#mid', mid, { from: 'fade' });
+  V.$('#xl').style.width = (V.ease.inOut(V.p(mid + 1.4, mid + 1.75)) * 96).toFixed(1) + '%';
+  if (t >= mid + 1.4) V.sfx('pen', mid + 1.4, 0.5, 0.35);
+  V.show(xMid, mid + 1.7, { from: 'pop' });
+  const fade = V.p(mid + 2.2, mid + 3.0);
+  V.$('#mid').style.filter = `grayscale(${fade.toFixed(2)})`;
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: before - 0.2, on: [0, 22], zoom: 1.22, strength: 1 },
+    { at: after - 0.2, on: [0, 0], zoom: 1.08, strength: 1 },
+    { at: valid - 0.1, zoom: 1.0, dur: 0.8 },
+    { at: mid - 0.2, on: [0, -18], zoom: 1.22, strength: 1 },
+    { at: mid + 2.6, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

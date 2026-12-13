@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 3.4vmin; width: 100%; }
+  #flow { display: flex; align-items: center; gap: 3vmin; }
+  #flow .books { display: flex; align-items: flex-end; gap: 1.2vmin; font-size: 7vmin; color: var(--acc2); }
+  #flow .books .icon { width: 1em; height: 1em; }
+  #flow .flabel { font-size: 3vmin; font-weight: 700; color: var(--dim); }
+  #flow .arr { font-size: 5vmin; color: var(--dim); }
+  #model { display: flex; flex-direction: column; align-items: center; gap: .8vmin; }
+  #model .icon { font-size: 8vmin; color: var(--acc); }
+  #model .m { font-size: 3vmin; font-weight: 800; }
+  .sents { display: flex; flex-direction: column; gap: 1.8vmin; }
+  .sent { font-size: 4.2vmin; font-weight: 600; padding: 1.8vmin 3vmin; }
+  .sh { background: linear-gradient(transparent 60%, color-mix(in srgb, var(--acc2) 45%, transparent) 60%); padding: 0 .1em; font-weight: 800; }
+  .t1 { color: var(--acc); font-weight: 800; }
+  .t2 { color: var(--acc3); font-weight: 800; }
+  svg#pull { width: 70vmin; height: 16vmin; overflow: visible; }
+  #handrule { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #handrule .box { position: relative; padding: 3vmin 4vmin; }
+  #handrule .code { font-size: 3.6vmin; }
+  #handrule .slash { position: absolute; left: 6%; top: 50%; width: 88%; height: .9vmin; background: var(--warn); transform: rotate(-14deg); border-radius: 99vmin; }
+  #handrule .cap { text-align: center; margin-top: 1.6vmin; font-size: 3.4vmin; font-weight: 800; color: var(--warn); }
+  @media (orientation: portrait) {
+    .sent { font-size: 4.2vmin; }
+    svg#pull { width: 80vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap" id="main">
+      <div id="flow">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:.8vmin">
+          <div class="books"><i data-icon="book"></i><i data-icon="docs"></i><i data-icon="chat"></i></div>
+          <div class="flabel">hàng núi văn bản</div>
+        </div>
+        <div class="arr" id="arr"></div>
+        <div id="model"><i data-icon="cpu"></i><div class="m">model</div></div>
+      </div>
+      <div class="sents">
+        <div class="card sent" id="s1">lái <span class="t1">ô tô</span> trên <span class="sh">đường</span></div>
+        <div class="card sent" id="s2">lái <span class="t2">xe hơi</span> trên <span class="sh">đường</span></div>
+      </div>
+      <svg id="pull" viewBox="0 0 100 24" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+  </div>
+  <div id="handrule">
+    <div>
+      <div class="card code box" id="hbox"><span class="code">if từ == "ô tô": gần("xe hơi")</span><span class="slash"></span></div>
+      <div class="cap">không lập trình bằng tay</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.$('#arr').innerHTML = V.icon('arrow');
+const NS = 'http://www.w3.org/2000/svg';
+const svg = V.$('#pull');
+const mk = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); e.style.transformBox='fill-box'; e.style.transformOrigin='center'; return e; };
+const d1 = mk('circle', { r: 3, fill: 'var(--acc)', stroke: 'var(--bg)', 'stroke-width': .8, cy: 12 });
+const d2 = mk('circle', { r: 3, fill: 'var(--acc3)', stroke: 'var(--bg)', 'stroke-width': .8, cy: 12 });
+const l1 = mk('text', { y: 7, 'text-anchor': 'middle', fill: 'var(--acc)', 'font-size': 4.4, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, sans-serif' }); l1.textContent = 'ô tô';
+const l2 = mk('text', { y: 7, 'text-anchor': 'middle', fill: 'var(--acc3)', 'font-size': 4.4, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, sans-serif' }); l2.textContent = 'xe hơi';
+// hai mũi tên kéo hai chấm lại gần nhau
+const pullL = mk('polygon', { points: '0,9 0,15 5,12', fill: 'var(--dim)' });
+const pullR = mk('polygon', { points: '0,9 0,15 -5,12', fill: 'var(--dim)' });
+svg.append(d1, d2, l1, l2, pullL, pullR);
+
+V.scene((t) => {
+  const hoc = V.cue('hoc', 2.11), nui = V.cue('nui', 4.04), dicung = V.cue('dicung', 5.97), giong = V.cue('giongnhau', 8.79);
+  // phase 1: không lập trình tay (lớp phủ)
+  V.show('#hbox', hoc, nui, { from: 'pop' });
+  V.show('#handrule .cap', hoc + 0.3, nui, { from: 'up' });
+  // phase 2: corpus → model
+  V.show('#flow', nui, { from: 'up' });
+  // phase 3: hai câu ví dụ
+  V.show('#s1', dicung, { from: 'right', dist: 4 });
+  V.show('#s2', dicung + 0.3, { from: 'right', dist: 4 });
+  // phase 4: hai chấm bị kéo lại gần
+  const spread = 34 * (1 - V.ease.inOut(V.p(giong, giong + 1.2)));
+  d1.setAttribute('cx', 50 - 8 - spread); d2.setAttribute('cx', 50 + 8 + spread);
+  l1.setAttribute('x', 50 - 8 - spread); l2.setAttribute('x', 50 + 8 + spread);
+  const op = V.show(d1, giong - 0.2, { from: 'fade' }); // điều khiển opacity chung
+  [d2, l1, l2].forEach((e) => { e.style.opacity = d1.style.opacity; });
+  // mũi tên kéo: nằm sát ngoài mỗi chấm, chỉ vào giữa; mờ dần khi hai chấm đã gần
+  const mv = V.ease.inOut(V.p(giong, giong + 1.2));
+  pullL.setAttribute('transform', `translate(${(50 - 8 - spread) - 9}, 0)`);
+  pullR.setAttribute('transform', `translate(${(50 + 8 + spread) + 9}, 0)`);
+  pullL.style.opacity = pullR.style.opacity = d1.style.opacity * (1 - mv);
+});
+</script>
+</body>
+</html>

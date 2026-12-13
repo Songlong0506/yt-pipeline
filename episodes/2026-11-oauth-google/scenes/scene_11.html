@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #tkLab { position: absolute; transform: translate(-50%, -50%); font-family: var(--head); font-size: 4.4vmin; font-weight: 800; color: var(--acc2); white-space: nowrap; }
+  #valet { position: absolute; transform: translate(-50%, -50%); font-family: var(--head); font-size: 3.4vmin; color: var(--dim); white-space: nowrap; }
+  .perm { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 1.4vmin;
+          font-size: 3.4vmin; font-weight: 700; padding: 1.2vmin 2.4vmin; white-space: nowrap; border-radius: 1.4vmin; }
+  .perm .icon { font-size: 4.2vmin; flex: none; }
+  .perm.ok { border: .4vmin solid var(--ok); } .perm.ok .icon { color: var(--ok); }
+  .perm.no { border: .4vmin solid var(--line); opacity: .7; } .perm.no .icon { color: var(--warn); }
+  #expLab { position: absolute; transform: translate(-50%, -50%); font-family: var(--head); font-size: 3.4vmin; font-weight: 700; color: var(--acc); white-space: nowrap; }
+  @media (orientation: portrait) { #tkLab { font-size: 5vmin; } .perm { font-size: 3.8vmin; } }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="tkLab">token (vé)</div>
+  <div id="valet">như chìa giao xe cho bảo vệ</div>
+  <div class="card perm ok" id="p1"><i data-icon="check"></i>Xem email</div>
+  <div class="card perm no" id="p2"><i data-icon="x"></i>Xoá dữ liệu</div>
+  <div class="card perm no" id="p3"><i data-icon="x"></i>Đổi mật khẩu</div>
+  <div id="expLab">hết hạn ~1 giờ</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = M.art();
+const tkC = P ? [45, 44] : [60, 44];
+const ticket = M.ticket(svg, tkC[0], tkC[1], P ? 52 : 50, P ? 30 : 30, 'var(--acc2)');
+ticket.id = 'ticket';
+const hgC = P ? [66, 30] : [60, 60];
+const hg = M.hourglass(svg, hgC[0], hgC[1], P ? 9 : 9, 'var(--acc)');
+hg.group.id = 'hg';
+
+const L = P
+  ? { tkLab: [45, 26], valet: [45, 60], perms: [[45, 74], [45, 90], [45, 104]], exp: [66, 40] }
+  : { tkLab: [60, 24], valet: [60, 62], perms: [[118, 26], [118, 46], [118, 66]], exp: [60, 72] };
+M.place('#tkLab', ...L.tkLab);
+M.place('#valet', ...L.valet);
+['#p1', '#p2', '#p3'].forEach((s, i) => M.place(s, ...L.perms[i]));
+M.place('#expLab', ...L.exp);
+
+V.scene((t) => {
+  const valet = V.cue('valet', 1.07), limit = V.cue('limit', 3.78), expire = V.cue('expire', 7.55);
+
+  // [[valet]] tấm vé phóng to
+  V.show('#ticket', valet, { from: 'zoom' });
+  V.show('#tkLab', valet + 0.3, { from: 'pop' });
+  V.show('#valet', valet + 0.7, { from: 'fade' });
+
+  // [[limit]] ba ô quyền — chỉ "Xem email" sáng
+  V.show('#p1', limit, { from: 'right', dist: 4 });
+  V.show('#p2', limit + 0.35, { from: 'right', dist: 4 });
+  V.show('#p3', limit + 0.7, { from: 'right', dist: 4 });
+  if (V.p(limit, limit + 0.05) > 0) V.sfx('ding', limit, 0.45);
+  if (V.p(limit + 0.35, limit + 0.4) > 0) V.sfx('boop', limit + 0.35, 0.35);
+  if (V.p(limit + 0.7, limit + 0.75) > 0) V.sfx('boop', limit + 0.7, 0.35);
+
+  // [[expire]] đồng hồ cát chảy
+  V.show('#hg', expire, { from: 'pop' });
+  V.show('#expLab', expire + 0.4, { from: 'swing' });
+  const dp = V.ease.inOut(V.p(expire + 0.3, V.voiceEnd()));
+  hg.top.style.scale = `1 ${(1 - 0.78 * dp).toFixed(3)}`;
+  hg.bot.style.scale = `1 ${(0.25 + 0.75 * dp).toFixed(3)}`;
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: valet, on: '#ticket', zoom: 1.18, dur: 0.8 },
+    { at: limit, zoom: 1.02, dur: 0.9 },
+    { at: expire, on: '#hg', zoom: 1.2, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

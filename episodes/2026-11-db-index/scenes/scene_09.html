@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .stack { display: flex; flex-direction: column; align-items: center; gap: 3.4vmin; width: 100%; }
+  #bars { width: 72vmin; display: flex; flex-direction: column; gap: 1.6vmin; align-items: flex-start; }
+  .bar { display: flex; align-items: center; gap: 2vmin; height: 5.4vmin; }
+  .bar .fill { height: 100%; border-radius: 1vmin; background: color-mix(in srgb, var(--acc2) 55%, var(--surface2));
+               border: .3vmin solid color-mix(in srgb, var(--acc2) 70%, transparent); }
+  .bar .n { font-size: 3.6vmin; font-weight: 800; color: var(--acc2); font-family: var(--mono); }
+  #counter { padding: 2.2vmin 4vmin; display: flex; flex-direction: column; align-items: center; gap: .4vmin; }
+  #counter .cnum { font-size: 7vmin; font-weight: 900; color: var(--acc); line-height: 1; }
+  #counter .clabel { font-size: 3.2vmin; font-weight: 700; color: var(--dim); }
+  #counter .clabel b { color: var(--ink); }
+  #narrow { display: flex; align-items: center; gap: 1.6vmin; font-size: 4vmin; font-weight: 800; color: var(--acc); }
+  #narrow .icon { width: 5.4vmin; height: 5.4vmin; }
+  @media (orientation: portrait) {
+    #bars { width: 80vw; }
+    .bar .n { font-size: 4vmin; }
+    #counter .cnum { font-size: 8vmin; }
+    #narrow { font-size: 4.4vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Mỗi lần đoán — còn một nửa</div>
+    <div class="stack">
+      <div id="bars">
+        <div class="bar" id="b0"><div class="fill" style="width:68vmin"></div><div class="n">100</div></div>
+        <div class="bar" id="b1"><div class="fill" style="width:34vmin"></div><div class="n">50</div></div>
+        <div class="bar" id="b2"><div class="fill" style="width:17vmin"></div><div class="n">25</div></div>
+        <div class="bar" id="b3"><div class="fill" style="width:8.5vmin"></div><div class="n">12</div></div>
+      </div>
+      <div class="card" id="counter">
+        <div class="cnum" id="cnum">7</div>
+        <div class="clabel">lần đoán trong <b id="crange">100</b></div>
+      </div>
+      <div id="narrow" style="opacity:0"><i data-icon="target"></i>thu hẹp dần tới đúng một điểm</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const each = V.cue('each', 3.64), seven = V.cue('seven', 6.16),
+        million = V.cue('million', 8.32), narrow = V.cue('narrow', 12.10);
+  V.show('#k', 0.1, { from: 'fade' });
+  // các bar co một nửa lần lượt
+  V.show('#b0', 0.4, { from: 'right', dist: 4 });
+  V.stagger(['#b1', '#b2', '#b3'].map(V.$), each, 0.45, { from: 'right', dist: 4 });
+
+  // bộ đếm số lần đoán: 7 cho 100
+  V.show('#counter', seven, { from: 'up' });
+  if (t < million) { V.$('#cnum').textContent = '7'; V.$('#crange').textContent = '100'; }
+  else {
+    V.count('#cnum', 7, 20, million, 1.2, (v) => '≈' + Math.round(v));
+    V.$('#crange').textContent = '1.000.000';
+    V.$('#crange').style.color = 'var(--acc2)';
+  }
+  // nhấn mạnh khi đổi sang 1 triệu
+  const glow = V.pulse(million + 0.1, 1.0);
+  V.$('#counter').style.boxShadow = `0 0 ${6 * glow}vmin color-mix(in srgb, var(--acc2) ${45 * glow}%, transparent)`;
+
+  V.show('#narrow', narrow, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

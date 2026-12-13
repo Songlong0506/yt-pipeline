@@ -1,0 +1,109 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 20vmin; }
+  .sum { position: absolute; width: 50vmin; padding: 1.4vmin 2vmin; background: var(--surface); border: .4vmin solid var(--stroke); border-radius: 1.2vmin;
+         box-shadow: var(--shadow, none); font-size: 3.6vmin; font-weight: 700; line-height: 1.35; }
+  #s2 { width: 54vmin; }
+  .sum .n { font-family: var(--head); font-size: 4.4vmin; margin-right: 1vmin; }
+  #s1 .n { color: var(--acc); } #s2 .n { color: var(--acc2); } #s3 .n { color: var(--warn); }
+  #s3 .row { display: flex; align-items: center; gap: 1.4vmin; }
+  #s3 .mb { width: 11vmin; height: 4.4vmin; flex: none; color: var(--stroke); }
+  #s3 .ok { color: var(--ok); font-weight: 800; }
+  #s3 .q { font-family: var(--head); font-size: 4.4vmin; color: var(--warn); }
+  #cmt { position: absolute; width: 128vmin; display: flex; align-items: center; gap: 2.4vmin; padding: 2vmin 2.6vmin;
+         background: var(--surface); border: .45vmin solid var(--stroke); border-radius: 1.6vmin; box-shadow: var(--shadow, none); }
+  #cmt .av { width: 7vmin; height: 7vmin; border-radius: 50%; flex: none; background: color-mix(in srgb, var(--acc2) 40%, var(--surface)); border: .4vmin solid var(--stroke); }
+  #cmt .tx { font-size: 4.6vmin; font-weight: 700; white-space: nowrap; }
+  #cur { display: inline-block; width: .5vmin; height: 5vmin; background: var(--ink); vertical-align: middle; margin-left: .4vmin; }
+  #cmtL { position: absolute; font-size: 3.4vmin; font-weight: 800; color: var(--dim); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="sum" id="s1"><span class="n">1</span>ổ khoá mở sẵn trao<br>bí mật chung</div>
+  <div class="sum" id="s2"><span class="n">2</span>chìa chung chạy nhanh<br>+ chứng chỉ đúng máy chủ</div>
+  <div class="sum" id="s3"><div class="row"><span class="n">3</span><svg class="mb" viewBox="0 0 30 12"><rect x="0.6" y="0.6" width="28.8" height="10.8" rx="5.4" fill="#fffaf0" stroke="currentColor" stroke-width="0.8"/><path d="M7 5 v-1.2 a2 2 0 0 1 4 0 v1.2" fill="none" stroke="currentColor" stroke-width="0.9"/><rect x="6" y="5" width="6" height="4.4" rx="0.8" fill="var(--acc2)" stroke="currentColor" stroke-width="0.6"/><path d="M14.5 6 h11" stroke="currentColor" stroke-width="0.9" opacity=".5"/></svg><span class="ok">đã mã hoá ✓</span></div><div class="row"><span>web tốt?</span><span class="q">?</span></div></div>
+  <div id="cmtL">bình luận</div>
+  <div id="cmt"><div class="av"></div><div class="tx"><span id="ctx"></span><span id="cur"></span></div></div>
+  <svg id="ov"></svg>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = S.art();
+const ov = S.layer('ov');
+const PY = 40;
+// toàn cảnh ẩn dụ: Hộp — ống — máy chủ, Kẻ Rình ngoài ống
+const srv = S.server(svg, 142, 58, 16, 36); srv.g.id = 'srv';
+const pp = S.pipe(svg, 28, 128, PY, 5); S.wrap(pp.g, 'pp');
+const spy = S.spy(svg, 78, 66, 22, -1); spy.g.id = 'spy';
+// 1: ổ khoá cam mở sẵn + ngôi sao
+const g1 = S.mk('g', {}, svg);
+const lk = S.padlock(g1, 46, 22, 10, 'var(--acc)', { open: 1 });
+S.star(g1, 60, 22, 5.4, 'var(--acc2)');
+const w1 = S.wrap(g1, 'g1');
+// 2: hai chìa ngọc + chứng chỉ có con dấu
+const g2 = S.mk('g', {}, svg);
+S.key(g2, 80, 18, 11, 'var(--acc2)');
+S.key(g2, 80, 26, 11, 'var(--acc2)');
+S.cert(g2, 106, 22, 15, 11);
+S.seal(g2, 110, 25, 2.2);
+const w2 = S.wrap(g2, 'g2');
+
+S.place('#hop', 13, 38);
+S.place('#s1', 28, 74); S.place('#s2', 80, 74); S.place('#s3', 132, 74);
+S.place('#cmt', 80, 76);
+S.place('#cmtL', 24, 63);
+
+V.scene((t) => {
+  const r1 = V.cue('r1', 1.11), r2 = V.cue('r2', 3.96), r3 = V.cue('r3', 7.77), q = V.cue('q', 11.0);
+  const off = q - 0.2;
+
+  V.show('#hop', 0, { from: 'fade', dur: 0.3 });
+  V.show('#srv', 0, { from: 'fade', dur: 0.3 });
+  V.show('#pp', 0, { from: 'fade', dur: 0.3 });
+  V.show('#spy', 0.1, { from: 'fade', dur: 0.4 });
+  V.show('#g1', 0.2, { from: 'fade' });
+  V.show('#g2', 0.3, { from: 'fade' });
+  S.blink(srv, t);
+
+  // lần lượt sáng lên theo từng ý
+  const lit = (at) => V.ease.inOut(V.p(at - 0.1, at + 0.3));
+  g1.setAttribute('opacity', (0.3 + 0.7 * lit(r1)).toFixed(3));
+  g2.setAttribute('opacity', (0.3 + 0.7 * lit(r2)).toFixed(3));
+  pp.g.setAttribute('opacity', (0.4 + 0.6 * lit(r2)).toFixed(3));
+  spy.g.setAttribute('opacity', '0.6');
+  const p1 = V.pulse(r1 + 0.2, 0.6), p2 = V.pulse(r2 + 0.2, 0.6);
+  g1.style.filter = p1 > 0.01 ? `drop-shadow(0 0 ${(p1 * 1.6).toFixed(2)}vmin var(--acc))` : '';
+  g2.style.filter = p2 > 0.01 ? `drop-shadow(0 0 ${(p2 * 1.6).toFixed(2)}vmin var(--acc2))` : '';
+  V.show('#s1', r1, off, { from: 'up' });
+  V.show('#s2', r2, off, { from: 'up' });
+  V.show('#s3', r3, off, { from: 'up' });
+
+  // [[q]] ô bình luận với con trỏ nhấp nháy
+  V.show('#cmt', q + 0.1, { from: 'up', dist: 10 });
+  V.show('#cmtL', q + 0.3, { from: 'fade' });
+  V.type('#ctx', 'Trang lừa đảo nào vẫn có ổ khoá?', q + 0.6, 20);
+  V.$('#cur').style.visibility = Math.floor(t * 2.4) % 2 === 0 ? 'visible' : 'hidden';
+
+  V.mascot('#hop', {
+    mood: [[0, 'happy'], [r3, 'think'], [q, 'happy']],
+    look: [[0, 'right'], [q, [0.4, 0.8]]],
+    arm: [[0, 'down'], [q + 0.4, 'wave']],
+  });
+
+  V.camera([
+    { at: 0, on: S.vm(70, 40), zoom: 1.12 },
+    { at: r1 - 0.2, zoom: 1.0, dur: 0.8 },
+    { at: r3 + 1, on: S.vm(84, 48), zoom: 1.04, dur: 1.2 },
+    { at: q, zoom: 1.0, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

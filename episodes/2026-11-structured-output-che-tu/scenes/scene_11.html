@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #rgx { font-size: 4.4vmin; }
+  #nope { font-size: 4vmin; }
+  #stl { font-size: 4.6vmin; }
+  .rule { font-family: var(--head); font-size: 4.6vmin; white-space: nowrap; }
+  .rule b { font-weight: 400; color: var(--acc); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="note a3" id="rgx">regex</div>
+  <div class="note" id="nope">không đếm được độ sâu tuỳ ý</div>
+  <div class="note a2" id="stl">chồng nhớ</div>
+  <div class="rule" id="r1"><b>mở ngoặc</b> → đặt đĩa</div>
+  <div class="rule" id="r2"><b>đóng ngoặc</b> → nhấc ra</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+const CH = ['{', '[', '{', '[', ']', '}', ']', '}'];
+const X = CH.map((_, i) => 14 + i * 12);
+const Y = 38;
+const DEPC = ['var(--acc)', 'var(--acc3)', 'var(--acc2)', 'var(--acc)'];
+const glyphs = CH.map((c, i) => {
+  const dp = Math.min(i, 7 - i);
+  const g = T.text(svg, X[i], Y, c, { size: 17, font: 'var(--mono)', weight: 700, fill: DEPC[dp] });
+  return g;
+});
+// cung nối cặp ngoặc
+const arcs = [0, 1, 2, 3].map((i) => {
+  const j = 7 - i, hh = (j - i) * 3.1;
+  const p = T.mk('path', { d: `M${X[i]} ${Y - 10} Q${(X[i] + X[j]) / 2} ${Y - 10 - hh} ${X[j]} ${Y - 10}`, fill: 'none', stroke: DEPC[i], 'stroke-width': 1, 'stroke-linecap': 'round' }, svg);
+  return p;
+});
+
+T.place('#rgx', 54, 75);
+T.place('#nope', 54, 84);
+T.place('#stl', 128, 13);
+T.place('#r1', 56, 66);
+T.place('#r2', 56, 77);
+
+const mag = T.magnifier(svg, 56, 40, 1.6);
+mag.id = 'mag';
+const xg = T.mk('g', { id: 'xg' }, svg);
+T.mk('path', { d: 'M46 30 L66 50 M66 30 L46 50', stroke: 'var(--warn)', 'stroke-width': 2.4, 'stroke-linecap': 'round', fill: 'none' }, xg);
+
+// chồng đĩa
+const SX = 128, SB = 76, PH = 8.2, PW = 36;
+const st = T.mk('g', { id: 'st' }, svg);
+T.mk('rect', { x: SX - PW / 2 - 3, y: SB, width: PW + 6, height: 2.6, rx: 1.2, fill: T.INK }, st);
+const plates = [0, 1, 2, 3].map((i) => {
+  const g = T.classic(T.mk('g', {}, st));
+  T.mk('rect', { x: -PW / 2 + 0.7, y: -PH / 2 + 0.9, width: PW, height: PH, rx: 3.2, fill: T.INK }, g);
+  T.mk('rect', { x: -PW / 2, y: -PH / 2, width: PW, height: PH, rx: 3.2, fill: 'var(--surface)', stroke: T.INK, 'stroke-width': 0.9 }, g);
+  T.mk('rect', { x: -PW / 2 + 3, y: -1.8, width: PW - 6, height: 3.6, rx: 1.4, fill: DEPC[i], opacity: 0.32 }, g);
+  T.text(g, 0, 0.2, CH[i], { size: 6, font: 'var(--mono)', weight: 700, fill: DEPC[i] });
+  return g;
+});
+
+// con trỏ chạy dưới dãy ngoặc
+const ptr = T.classic(T.mk('path', { d: 'M-3.2 5 L3.2 5 L0 -1 Z', fill: 'var(--acc)', stroke: T.INK, 'stroke-width': 0.6 }, svg));
+
+V.scene((t) => {
+  const nest = V.cue('nest', 1.82), count = V.cue('count', 4.41), regex = V.cue('regex', 6.8), stack = V.cue('stack', 11.04);
+
+  // [[nest]] lồng dần từ trong ra ngoài
+  [3, 2, 1, 0].forEach((d, k) => {
+    V.show(glyphs[d], nest - 1.4 + k * 0.5, { from: 'pop' });
+    V.show(glyphs[7 - d], nest - 1.4 + k * 0.5 + 0.05, { from: 'pop', sfx: false });
+  });
+
+  // [[count]] cung nối từng cặp
+  arcs.forEach((a, i) => { V.draw(a, count + 0.1 + (3 - i) * 0.45, 0.45); a.style.opacity = t >= count + 0.1 + (3 - i) * 0.45 ? 1 - V.p(stack, stack + 0.3) : 0; });
+
+  // [[regex]] kính lúp hoa mắt
+  V.show('#mag', regex, stack - 0.3, { from: 'pop' });
+  const wob = t >= regex ? Math.sin((t - regex) * 9) * 7 : 0;
+  mag.at(56 + wob, 40 + Math.cos((t - regex) * 7) * 3, 1.6);
+  V.show('#rgx', regex + 0.2, stack - 0.3, { from: 'swing' });
+  V.show('#xg', regex + 2.2, stack - 0.3, { from: 'zoom', dur: 0.35 });
+  V.show('#nope', regex + 2.4, stack - 0.3, { from: 'swing' });
+  V.sfx('boop', regex + 2.2, 0.5);
+
+  // [[stack]] chồng đĩa chạy đồng bộ với dãy ngoặc
+  V.show('#st', stack - 0.2, { from: 'up' });
+  V.show('#stl', stack, { from: 'swing' });
+  V.show('#r1', stack + 0.4, { from: 'fade' });
+  V.show('#r2', stack + 0.6, { from: 'fade' });
+  const S0 = stack + 0.8, STEP = 0.55;
+  const idx = Math.floor((t - S0) / STEP);
+  const on = t >= S0 && idx < 8;
+  ptr.setAttribute('opacity', on ? 1 : 0);
+  if (on) ptr.setAttribute('transform', `translate(${X[idx]} ${Y + 12})`);
+  plates.forEach((g, i) => {
+    const push = S0 + i * STEP, pop = S0 + (7 - i) * STEP;
+    V.sfx('pop', push, 0.45); V.sfx('click', pop, 0.45);
+    const py = SB - PH / 2 - i * PH;
+    const inP = V.ease.outBack((t - push) / 0.28);
+    const outP = V.ease.in((t - pop) / 0.28);
+    const y = py - (1 - V.clamp(inP)) * 16 - outP * 26;
+    g.setAttribute('transform', `translate(${SX} ${y.toFixed(2)})`);
+    g.setAttribute('opacity', t >= push && t < pop + 0.28 ? 1 - outP : 0);
+  });
+
+  V.camera([
+    { at: 0, on: [-22, -6], zoom: 1.1 },
+    { at: count, on: [-22, -12], zoom: 1.14, dur: 0.8 },
+    { at: regex, on: [-22, 4], zoom: 1.08, dur: 0.7 },
+    { at: stack, zoom: 1, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

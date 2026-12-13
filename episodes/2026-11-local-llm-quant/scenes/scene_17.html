@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 3.4vmin; width: 100vmin; }
+  .k { font-size: 2.9vmin; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); text-align: center; }
+  .rows { display: flex; flex-direction: column; gap: 2.2vmin; width: 100%; }
+  .tier { display: flex; align-items: center; gap: 3vmin; padding: 2.6vmin 4vmin; position: relative; }
+  .tier .ram { font-size: 4.6vmin; font-weight: 800; color: var(--acc); min-width: 26vmin; }
+  .tier .arr { color: var(--acc3); font-size: 4vmin; }
+  .tier .mdl { font-size: 4.2vmin; font-weight: 700; }
+  .tier .mdl b { color: var(--acc2); }
+  .tier .tagpick { margin-left: auto; font-size: 3vmin; font-weight: 800; color: var(--acc); }
+  .tier.sweet { border-color: color-mix(in srgb, var(--acc) 75%, transparent); box-shadow: 0 0 4vmin color-mix(in srgb, var(--acc) 20%, transparent); }
+  #off { display: flex; align-items: center; gap: 2.4vmin; padding: 2.4vmin 3.6vmin; width: 100%;
+         border-color: color-mix(in srgb, var(--warn) 60%, transparent); }
+  #off .ico { font-size: 5vmin; color: var(--warn); flex: none; }
+  #off .txt { font-size: 3.4vmin; font-weight: 600; }
+  #off .txt b { color: var(--warn); }
+
+  @media (orientation: portrait) {
+    .wrap { width: 88vw; }
+    .tier { gap: 2vmin; padding: 2.4vmin 3vmin; }
+    .tier .ram { font-size: 4.4vmin; min-width: 24vw; }
+    .tier .mdl { font-size: 3.8vmin; }
+    .tier .tagpick { font-size: 2.8vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="k">Máy thật của bạn · ở mức Q4</div>
+      <div class="rows">
+        <div class="card tier" id="t8"><span class="ram">8 GB</span><span class="arr"><i data-icon="arrow"></i></span><span class="mdl">tới <b>~9 tỉ</b> tham số</span></div>
+        <div class="card tier sweet" id="t16"><span class="ram">16 GB</span><span class="arr"><i data-icon="arrow"></i></span><span class="mdl">tới <b>~14 tỉ</b></span><span class="tagpick">điểm ngọt</span></div>
+        <div class="card tier" id="t32"><span class="ram">32 GB</span><span class="arr"><i data-icon="arrow"></i></span><span class="mdl">tới <b>~35 tỉ</b></span></div>
+      </div>
+      <div class="card" id="off">
+        <span class="ico"><i data-icon="warning"></i></span>
+        <span class="txt">Cố vượt quá → model tràn từ RAM ra <b>ổ đĩa</b> → <b>chậm 5–10×</b>, gần như không dùng nổi.</span>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const r8 = V.cue('r8', 2.51), r16 = V.cue('r16', 5.25), r32 = V.cue('r32', 8.49), off = V.cue('off', 11.09);
+  V.show('.k', 0.2, { from: 'fade' });
+  V.show('#t8', r8, { from: 'right', dist: 6 });
+  V.show('#t16', r16, { from: 'right', dist: 6 });
+  V.show('#t32', r32, { from: 'right', dist: 6 });
+  V.show('#off', off, { from: 'up' });
+});
+</script>
+</body>
+</html>

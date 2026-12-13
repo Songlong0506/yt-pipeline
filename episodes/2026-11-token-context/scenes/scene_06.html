@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .kicker.top { color: var(--dim); }
+  .rows2 { display: flex; flex-direction: column; gap: 3.4vmin; }
+  .cmp { display: flex; align-items: center; gap: 3vmin; padding: 2.8vmin 3.4vmin; width: 108vmin; }
+  .cmp .flag { font-size: 3.2vmin; font-weight: 800; width: 16vmin; flex: none; }
+  .cmp.en .flag { color: var(--acc2); }
+  .cmp.vi .flag { color: var(--acc); }
+  .word { font-size: 4.6vmin; font-weight: 700; width: 34vmin; flex: none; }
+  .word .d { color: var(--warn); }
+  .arr { color: var(--mute); font-size: 4vmin; flex: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 1.2vmin; flex: 1; }
+  .chips .tok { font-size: 3.2vmin; }
+  .cmp .cnt { font-size: 3vmin; font-weight: 700; color: var(--dim); width: 20vmin; flex: none; text-align: right; }
+  /* thanh so sánh gấp mấy lần */
+  #gap { display: flex; flex-direction: column; gap: 1.8vmin; width: 108vmin; }
+  .bar { display: flex; align-items: center; gap: 2vmin; }
+  .bar .bl { width: 14vmin; font-size: 3vmin; font-weight: 800; flex: none; }
+  .bar.en .bl { color: var(--acc2); }
+  .bar.vi .bl { color: var(--acc); }
+  .track { height: 5vmin; border-radius: 1vmin; background: var(--surface2); flex: 1; overflow: hidden; }
+  .fill { height: 100%; border-radius: 1vmin; }
+  .bar.en .fill { background: var(--acc2); }
+  .bar.vi .fill { background: var(--acc); }
+  #gaplbl { font-size: 3.4vmin; font-weight: 800; color: var(--acc); align-self: center; }
+  @media (orientation: portrait) {
+    .cmp { width: 86vw; flex-wrap: wrap; gap: 1.6vmin 2vmin; }
+    .cmp .flag { width: auto; }
+    .word { width: auto; font-size: 5vmin; }
+    .cmp .cnt { width: 100%; text-align: left; }
+    .chips { width: 100%; flex: none; }
+    #gap { width: 86vw; }
+    .bar .bl { width: 12vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker top">Cỡ token tuỳ ngôn ngữ</div>
+    <div class="rows2">
+      <div class="card cmp en" id="rowEN">
+        <div class="flag">Tiếng Anh</div>
+        <div class="word">"Hello"</div>
+        <div class="arr">→</div>
+        <div class="chips" id="chEN"></div>
+        <div class="cnt">≈ 4 ký tự / token</div>
+      </div>
+      <div class="card cmp vi" id="rowVI">
+        <div class="flag">Tiếng Việt</div>
+        <div class="word">"Xin ch<span class="d">à</span>o b<span class="d">ạ</span>n"</div>
+        <div class="arr">→</div>
+        <div class="chips" id="chVI"></div>
+        <div class="cnt">băm vụn hơn hẳn</div>
+      </div>
+    </div>
+    <div id="gap">
+      <div class="bar en"><span class="bl">EN</span><div class="track"><div class="fill" id="fEN"></div></div></div>
+      <div class="bar vi"><span class="bl">VI</span><div class="track"><div class="fill" id="fVI"></div></div></div>
+      <div id="gaplbl">cùng một ý — tốn gấp 2–3 lần token</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.$('#chEN').innerHTML = tokRow([{ t: 'Hello', cls: 'in' }]);
+V.$('#chVI').innerHTML = tokRow([
+  { t: 'Xin', cls: 'out' }, { t: 'ch', cls: 'out' }, { t: 'à', cls: 'out' },
+  { t: 'o', cls: 'out' }, { t: 'b', cls: 'out' }, { t: 'ạ', cls: 'out' }, { t: 'n', cls: 'out' },
+]);
+const enChips = V.$$('#chEN .tok'), viChips = V.$$('#chVI .tok');
+
+V.scene((t) => {
+  const bon = V.cue('bon', 2.59), vun = V.cue('vun', 7.44), gap = V.cue('gap', 10.98);
+  V.show('.kicker.top', 0.2, { from: 'fade' });
+  V.show('#rowEN', 0.5, { from: 'up' });
+  // [[bon]] Hello gom thành 1 viên
+  enChips.forEach((el, i) => V.show(el, bon + i * 0.15, { from: 'pop' }));
+  V.show('#rowVI', vun - 0.4, { from: 'up' });
+  // [[vun]] tiếng Việt vỡ thành nhiều viên
+  viChips.forEach((el, i) => V.show(el, vun + i * 0.12, { from: 'pop', dur: 0.35 }));
+  // [[gap]] thanh so sánh
+  V.show('#gap', gap - 0.3, { from: 'up' });
+  const pw = V.ease.out(V.p(gap, gap + 1.2));
+  V.$('#fEN').style.width = (28 * pw) + '%';
+  V.$('#fVI').style.width = (78 * pw) + '%';
+  V.show('#gaplbl', gap + 0.8, { from: 'up' });
+});
+</script>
+</body>
+</html>

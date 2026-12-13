@@ -1,0 +1,238 @@
+{
+  "slug": "2026-11-token-context",
+  "status": "published",
+  "theme": "dark",
+  "title": "Token là gì — và vì sao AI 'quên' giữa cuộc trò chuyện",
+  "title_alternatives": [
+    "Token và cửa sổ ngữ cảnh: vì sao AI quên khúc giữa",
+    "Vì sao AI tính tiền theo token — và nhớ kém ở giữa"
+  ],
+  "description": "AI tính tiền theo token, lại nhớ đầu đuôi mà hay quên khúc giữa — vì sao? Video tách rõ hai khái niệm dễ nhầm: token (đơn vị đọc và tính phí) và cửa sổ ngữ cảnh (giới hạn một lần gọi). Bạn sẽ hiểu vì sao tiếng Việt tốn token hơn, và vì sao cửa sổ to hơn không có nghĩa là nhớ tốt hơn.",
+  "tags": [
+    "token",
+    "cửa sổ ngữ cảnh",
+    "context window",
+    "LLM",
+    "AI",
+    "token pricing",
+    "lost in the middle",
+    "tiếng Việt",
+    "chi phí AI",
+    "lập trình AI"
+  ],
+  "audience_question": "Vì sao AI tính tiền theo token, và vì sao nó nhớ đầu đuôi mà quên khúc giữa?",
+  "thumbnail": {
+    "title": "TOKEN",
+    "highlight": "AI quên khúc giữa",
+    "kicker": "Tính tiền & trí nhớ của AI",
+    "icon": "cpu"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "QUÊN?",
+      "highlight": "AI nhớ đầu cuối, rớt khúc giữa",
+      "kicker": "Token & ngữ cảnh",
+      "icon": "warning"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Liu et al. (2023) — Lost in the Middle: How Language Models Use Long Contexts",
+      "url": "https://arxiv.org/abs/2307.03172"
+    },
+    {
+      "title": "Egalitarian Language Representation in Language Models: It All Begins with Tokenizers (arXiv 2409.11501)",
+      "url": "https://arxiv.org/abs/2409.11501"
+    },
+    {
+      "title": "Context, Tokens and Context Windows — A Developer's Guide (devxbhuvn)",
+      "url": "https://medium.com/@devxbhuvn/context-tokens-and-context-windows-a-developers-guide-to-how-ai-models-understand-your-code-f0ce20583bff"
+    },
+    {
+      "title": "AI Context Window Explained — Why 1 Million Tokens Matters (lumichats)",
+      "url": "https://lumichats.com/blog/ai-context-window-explained-why-1-million-tokens-matters-2026"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn dán cho AI một tài liệu dài, rồi đặt câu hỏi. Hỏi về dòng đầu hay dòng cuối, [[dung]]nó trả lời trơn tru. Nhưng hỏi một chi tiết nằm ở [[giua]]khoảng giữa — nó trật lất, có khi còn bịa ra. Lạ hơn nữa: mỗi lần hỏi, bạn vẫn bị [[tien]]tính tiền. Vậy AI tính tiền kiểu gì, và vì sao nó nhớ đầu đuôi mà quên khúc giữa?",
+      "visual": "Khung chat bên trái, tài liệu dài cuộn bên phải. [[dung]] một dòng ở đỉnh và một dòng ở đáy tài liệu sáng xanh, dấu tick. [[giua]] một dòng ở chính giữa mờ đi, dấu hỏi đỏ, AI trả lời sai. [[tien]] một đồng hồ đo tiền nhỏ ở góc nhảy số mỗi lần hỏi.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "02",
+      "narration": "Hai câu hỏi đó gắn với hai khái niệm hay bị gộp làm một. [[token]]Token: đơn vị để AI đọc văn bản và tính tiền. [[cuaso]]Cửa sổ ngữ cảnh: lượng chữ nó ôm được trong một lần gọi. Nhiều người nghĩ cửa sổ càng to thì AI càng nhớ giỏi. [[sang]]Tách bạch hai thứ này ra, bạn sẽ thấy vì sao điều đó không đúng.",
+      "visual": "Hai thẻ lớn nằm cạnh nhau. [[token]] thẻ trái 'TOKEN — đơn vị đọc & tính tiền', icon layers. [[cuaso]] thẻ phải 'CỬA SỔ NGỮ CẢNH — giới hạn một lần', icon khung chữ nhật. [[sang]] một vạch chia rõ ràng kẻ giữa hai thẻ, cả hai sáng lên.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "03",
+      "narration": "Trước hết, tách hai nguồn hiểu biết của AI. [[hoc]]Một là kiến thức nó học lúc huấn luyện — cố định, lại có hạn chót. [[dua]]Hai là ngữ cảnh bạn đưa vào ngay lúc hỏi: tài liệu dán vào, các câu đã chat. Cái mà ta quen gọi là 'trí nhớ' trong một cuộc trò chuyện [[chinh]]chính là nguồn thứ hai này — và nó có giới hạn rõ ràng.",
+      "visual": "Hai khối nguồn. [[hoc]] khối trái 'Kiến thức huấn luyện', có ổ khoá và đồng hồ 'hạn chót', nền tĩnh. [[dua]] khối phải 'Ngữ cảnh lúc hỏi', các thẻ tài liệu và bong bóng chat trôi vào. [[chinh]] khối phải viền sáng, nhãn 'phần AI nhớ trong hội thoại', kèm một vạch giới hạn.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "04",
+      "chapter": "Token là gì",
+      "narration": "Bắt đầu từ token. AI không đọc theo từng từ, cũng không theo từng chữ cái. Nó băm câu thành những [[manh]]mảnh nhỏ gọi là token. Một chữ quen thuộc có thể là [[motmanh]]một token trọn vẹn, còn chữ dài, hiếm gặp thì [[nhieumanh]]vỡ ra thành nhiều mảnh ghép lại.",
+      "visual": "Một câu tiếng Việt hiện ở giữa: 'Mình đang học về tokenization'. [[manh]] câu rung rồi tách thành các viên token rời, mỗi viên một màu nhạt. [[motmanh]] viên 'Mình' đứng nguyên một khối. [[nhieumanh]] chữ 'tokenization' tách tiếp thành 'token' + 'iza' + 'tion' thành ba viên.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "05",
+      "narration": "Vì sao băm kiểu nửa vời như vậy? Để cân bằng. [[tudien]]Nếu mỗi từ một mã riêng, từ điển phình to vô kể, lại chịu chết trước từ mới. [[kytu]]Nếu tách tới từng chữ cái, câu lại dài lê thê, model khó học. [[subword]]Cắt theo mảnh từ — gọi là subword — là đường ở giữa: từ quen giữ nguyên, từ lạ cứ ghép lại từ mảnh.",
+      "visual": "Thanh cân bằng ở giữa. [[tudien]] đĩa trái chất đống thẻ từ, nhãn 'từ điển khổng lồ', nghiêng xuống. [[kytu]] đĩa phải đầy chữ cái lẻ, nhãn 'câu quá dài', nghiêng xuống. [[subword]] thanh cân về giữa, chip 'subword' sáng ở điểm cân bằng.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "06",
+      "narration": "Cỡ của token tuỳ ngôn ngữ. Với tiếng Anh, [[bon]]trung bình bốn ký tự là một token, cỡ ba phần tư một từ. Tiếng Việt lắm dấu thanh, dấu mũ, [[vun]]nên hay bị băm vụn hơn hẳn. Cùng một ý nghĩa như nhau, bản tiếng Việt [[gap]]có thể tốn gấp hai, ba lần số token so với tiếng Anh.",
+      "visual": "Hai hàng so sánh. [[bon]] hàng trên 'Hello' gom thành 1–2 viên token, nhãn '≈ 4 ký tự / token'. [[vun]] hàng dưới 'Xin chào bạn' với dấu được tô đỏ, vỡ thành nhiều viên nhỏ. [[gap]] hai thanh đếm: EN ngắn, VI dài gấp đôi–ba, nhãn 'gấp 2–3 lần'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "07",
+      "narration": "Cho dễ hình dung một con số. [[nghin]]Một nghìn token tiếng Anh cỡ bảy trăm năm mươi từ, [[trang]]khoảng một trang rưỡi giấy. Nghe tưởng thoải mái. Nhưng một email, một đoạn code, một tài liệu ngắn thôi [[nhanh]]là đã ngốn vài nghìn token rồi — và tiếng Việt còn ngốn nhanh hơn thế.",
+      "visual": "[[nghin]] một chồng token '1.000' biến thành khối chữ '≈ 750 từ'. [[trang]] khối chữ gập lại thành một trang rưỡi giấy. [[nhanh]] lần lượt hiện icon email, đoạn code, tài liệu, mỗi cái kèm số token nhảy lên vài nghìn.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "08",
+      "chapter": "Tính tiền theo token",
+      "narration": "Giờ tới chuyện tiền. Hầu hết dịch vụ AI tính phí theo số token, [[chia]]chia làm hai loại tách bạch. [[vao]]Token đi vào: là câu hỏi và tài liệu bạn gửi lên. [[ra]]Token đi ra: là chữ model sinh ra để trả lời. Mỗi lần gọi, cả hai loại đều được đếm và lên đồng hồ.",
+      "visual": "Một đồng hồ tính tiền kiểu taxi ở giữa. [[chia]] mặt đồng hồ chia hai nửa. [[vao]] mũi tên xanh chảy token VÀO từ trái, nửa trái đếm lên. [[ra]] mũi tên cam chảy token RA sang phải, nửa phải đếm lên. Tổng tiền ở dưới cộng dồn cả hai.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "09",
+      "narration": "Giá thường niêm yết theo [[trieu]]mỗi một triệu token, nên nghe qua rất rẻ. Nhưng để ý kỹ: token đi ra [[dat]]thường đắt hơn token đi vào vài lần. Nghĩa là câu trả lời càng dài dòng, [[tang]]hoá đơn càng phình — và nó phình nhanh hơn bạn tưởng rất nhiều.",
+      "visual": "Bảng giá đơn giản. [[trieu]] dòng tiêu đề 'giá / 1 triệu token' hiện ra. [[dat]] hai thanh: 'token vào' thấp, 'token ra' cao gấp mấy lần, nhãn 'đắt hơn vài lần'. [[tang]] câu trả lời dài dần trên màn, con số tổng tiền đếm vọt lên.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "10",
+      "narration": "Giờ ghép hai điều lại với nhau. Tiếng Việt tốn nhiều token hơn, mà tiền thì tính theo token. Suy ra: cùng một nội dung, [[hoadon]]bản tiếng Việt chịu hoá đơn cao hơn bản tiếng Anh, dù chữ nghĩa như nhau. [[le]]Đây là thiệt thòi ít người để ý khi xây sản phẩm AI cho người Việt.",
+      "visual": "Hai hoá đơn đặt cạnh nhau, cùng một đoạn văn. [[hoadon]] hoá đơn 'Tiếng Việt' có tổng tiền cao hơn, tô cam; hoá đơn 'Tiếng Anh' thấp hơn, tô xanh. [[le]] một dấu nhấn 'cùng nội dung — trả nhiều hơn' bên dưới.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "11",
+      "narration": "Vậy muốn đỡ tốn thì sao? [[ngan]]Hỏi gọn, và yêu cầu trả lời ngắn khi không thật sự cần dài. [[xoa]]Bỏ bớt tài liệu thừa ra khỏi câu hỏi. Nhưng khoan đã — còn một giới hạn quan trọng hơn cả tiền bạc: [[bao]]rốt cuộc, AI đọc được bao nhiêu trong một lần gọi?",
+      "visual": "Danh sách mẹo ngắn hiện ra. [[ngan]] dòng '✓ hỏi gọn, trả lời ngắn' với icon cut. [[xoa]] dòng '✓ bỏ tài liệu thừa', một thẻ tài liệu bị gạch mờ. [[bao]] cả danh sách mờ đi, một khung chữ nhật rỗng lớn trượt vào giữa kèm dấu hỏi — chuyển sang phần cửa sổ ngữ cảnh.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "12",
+      "chapter": "Cửa sổ ngữ cảnh",
+      "narration": "Giới hạn đó chính là cửa sổ ngữ cảnh: [[tran]]số token tối đa AI xử lý được trong một lần gọi. Điểm hay quên: nó gồm [[ca]]cả phần bạn gửi vào lẫn phần model trả ra — cùng chen trong một sức chứa. [[day]]Chứa đầy rồi, phần cũ nhất bị đẩy ra ngoài, coi như không còn thấy nữa.",
+      "visual": "Một khung sức chứa nằm ngang, có vạch 'trần'. [[tran]] vạch trần sáng lên ở mép phải. [[ca]] token vào (xanh) và token ra (cam) cùng đổ đầy một khung, xếp chồng nhau. [[day]] khi chạm trần, các viên cũ nhất ở mép trái rơi ra khỏi khung, mờ dần.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "13",
+      "narration": "Đây là chỗ khiến nhiều người bất ngờ. Giữa các câu nhắn, bản thân AI [[khongnho]]không tự nhớ gì cả. Mỗi lần bạn gửi tin mới, [[guilai]]toàn bộ cuộc trò chuyện được gói lại và gửi lên từ đầu. Nên chat càng kéo dài, [[ton]]mỗi lượt càng tốn token, và càng dễ chạm trần cửa sổ.",
+      "visual": "Khung chat nhiều lượt. [[khongnho]] giữa hai lượt có biểu tượng bộ nhớ gạch chéo, nhãn 'không tự nhớ'. [[guilai]] ở lượt mới, cả chồng tin nhắn cũ được bó lại và mũi tên gửi lại lên model. [[ton]] thanh token dưới mỗi lượt dài thêm dần, lượt cuối chạm vạch trần đỏ.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "14",
+      "narration": "Để đỡ bị cắt, các model mới đua nhau nới rộng cửa sổ. Từ vài nghìn token, giờ lên [[tramnghin]]hàng trăm nghìn, có loại tới [[trieu]]một, thậm chí hai triệu token — đủ nhét gọn cả một cuốn sách. Nghe như trí nhớ gần vô hạn, đúng không? [[nhung]]Nhưng đây mới là chỗ ngoặt.",
+      "visual": "Khung cửa sổ phình to theo lời. [[tramnghin]] nhãn nhảy từ 'vài nghìn' lên 'hàng trăm nghìn', khung rộng ra. [[trieu]] nhãn lên '1–2 triệu token', một cuốn sách dày trượt lọt gọn vào trong khung. [[nhung]] nền hiện dấu hỏi lớn 'trí nhớ vô hạn?'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "15",
+      "chapter": "Lạc ở giữa",
+      "narration": "To hơn không có nghĩa là nhớ tốt hơn. Một nghiên cứu năm 2023 làm thí nghiệm rất khéo: giấu một câu trả lời vào trong đống tài liệu dài, rồi [[doi]]đổi dần vị trí của nó — lúc đặt ở đầu, lúc kẹp vào giữa, lúc để ở cuối — [[hoi]]và lần nào cũng hỏi model đúng một câu như nhau.",
+      "visual": "Một dải ngữ cảnh dài gồm nhiều thẻ xám. [[doi]] một thẻ vàng 'câu trả lời' nhảy lần lượt tới các vị trí: đầu, giữa, cuối, có mũi tên chỉ nó dịch chuyển. [[hoi]] cùng một bong bóng câu hỏi đặt bên dưới mỗi lần, nhấn mạnh 'y hệt nhau'. Nhãn nhỏ '(Liu et al., 2023)'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "16",
+      "narration": "Kết quả vẽ lên thành [[chu_u]]một đường hình chữ U. Khi câu trả lời nằm ở [[dau]]đầu, hoặc ở [[cuoi]]cuối, model tìm rất chuẩn. Nhưng khi nó [[giua]]rơi vào khúc giữa, độ chính xác tụt hẳn xuống — [[ngay]]ngay cả khi đó đúng là mẩu thông tin cần tìm.",
+      "visual": "Trên là thanh ngữ cảnh sáng rực hai đầu, tối dần ở giữa (minh hoạ 'lạc ở giữa'). Dưới là biểu đồ. [[chu_u]] đường cong chữ U được vẽ dần. [[dau]] điểm đầu cao, sáng. [[cuoi]] điểm cuối cao, sáng. [[giua]] điểm giữa võng sâu xuống, tô đỏ. [[ngay]] nhãn 'đúng câu cần — vẫn bị bỏ sót'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "17",
+      "narration": "Vì sao lại cong hình chữ U? Một phần nằm ở cách model phân bổ sự chú ý. [[dau2]]Những gì xuất hiện đầu tiên để lại ấn tượng đậm. [[cuoi2]]Những gì vừa đọc xong thì vẫn còn 'nóng', gần câu trả lời. [[giua2]]Còn khúc giữa kẹt giữa hai lực đó, dễ bị pha loãng và lu mờ đi.",
+      "visual": "[[dau2]] vùng đầu thanh ngữ cảnh sáng mạnh, nhãn 'ấn tượng đầu'. [[cuoi2]] vùng cuối sáng mạnh, nhãn 'vừa đọc — còn nóng'. [[giua2]] vùng giữa bị hai vùng sáng ép lại, nhạt dần, nhãn 'bị pha loãng'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "18",
+      "narration": "Và điều đáng nói nhất: [[khongcuu]]cửa sổ to hơn không tự chữa được tật này. Model quảng cáo ngữ cảnh siêu dài vẫn bị lạc ở giữa như thường. [[them]]Nhét thêm thật nhiều chữ đôi khi còn khiến nó dễ bỏ sót hơn, chứ không hề chắc chắn hơn.",
+      "visual": "[[khongcuu]] một cửa sổ nhỏ và một cửa sổ khổng lồ đặt cạnh nhau, cả hai đều có vùng giữa tối thui giống nhau, dấu x đỏ lên chữ 'to hơn = nhớ tốt hơn'. [[them]] đổ thêm một đống thẻ chữ vào cửa sổ lớn, vùng tối ở giữa loang rộng ra thêm.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "19",
+      "narration": "Hình dung trong thực tế cho dễ thấy. Bạn dán một tài liệu dài rồi nhờ AI tóm tắt. [[dau3]]Nó nắm chắc phần mở đầu, [[ket]]nhớ rõ phần kết luận. [[sot]]Nhưng vài ý quan trọng nằm ở khúc giữa thì bị lướt qua. Không phải nó lười — [[cach]]mà là cách nó phân bổ chú ý vốn thiên về hai đầu.",
+      "visual": "Tài liệu dài bên trái, bản tóm tắt bên phải. [[dau3]] đoạn đầu tài liệu nối sang tóm tắt bằng đường sáng. [[ket]] đoạn cuối cũng nối sang. [[sot]] vài mục ở giữa tô vàng nhưng không có đường nối, kèm dấu hỏi. [[cach]] nhãn 'chú ý dồn về hai đầu'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "20",
+      "chapter": "Kinh nghiệm thực tế",
+      "author_insight": true,
+      "narration": "Từ đây rút ra vài điều thực dụng. Sai lầm hay gặp là nhồi thật nhiều ngữ cảnh rồi tin AI sẽ đọc hết từng chữ. [[dau4]]Thay vào đó, hãy đặt thông tin quan trọng nhất ở đầu và cuối phần nhập. [[bot]]Cắt bớt tài liệu không liên quan — ít mà đúng còn hơn nhiều mà loãng. Và [[nhac]]nhắc lại yêu cầu ngay trước câu hỏi, vì phần cuối luôn được chú ý nhiều hơn.",
+      "visual": "Một prompt mẫu dựng dần theo lời. [[dau4]] ô 'thông tin quan trọng' được kéo lên đầu và nhân bản xuống cuối, cả hai sáng. [[bot]] vài thẻ tài liệu thừa ở giữa bị gạch mờ và bỏ đi. [[nhac]] ngay trên dòng câu hỏi cuối, chèn một dòng 'nhắc lại yêu cầu' sáng cam.",
+      "min_duration": 0
+    },
+    {
+      "id": "21",
+      "chapter": "Tóm tắt",
+      "narration": "Gom lại bốn ý. [[t1]]Token là đơn vị để AI đọc và tính tiền. [[t2]]Tiếng Việt tốn nhiều token hơn, nên đắt hơn. [[t3]]Cửa sổ ngữ cảnh là giới hạn của một lần gọi. [[t4]]Và cửa sổ to hơn không bằng việc bạn sắp xếp khéo hơn. Bạn từng thấy AI bỏ sót chi tiết ở khúc giữa chưa? [[cta]]Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Bốn chip hiện lần lượt. [[t1]] 'Token = đọc & tính tiền', icon layers. [[t2]] 'Tiếng Việt tốn hơn', cờ nhỏ. [[t3]] 'Cửa sổ = giới hạn 1 lần', khung chữ nhật. [[t4]] 'To hơn ≠ nhớ tốt hơn', đường chữ U thu nhỏ. [[cta]] nút 'Để lại bình luận' sáng lên ở cuối.",
+      "author_insight": false,
+      "min_duration": 0
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Vì sao AI nhớ đầu đuôi mà quên khúc giữa?",
+      "hook": "AI *quên* khúc giữa — vì sao?",
+      "hook_kicker": "Token & ngữ cảnh",
+      "hook_narration": "Vì sao AI nhớ đầu đuôi mà hay quên khúc giữa?",
+      "scenes": [
+        "15",
+        "16"
+      ],
+      "description": "Nghiên cứu 2023 cho thấy AI tìm thông tin tốt ở đầu và cuối ngữ cảnh, nhưng tụt hẳn ở giữa — đường cong hình chữ U, gọi là 'lạc ở giữa'."
+    },
+    {
+      "id": "b",
+      "title": "Tiếng Việt tốn tiền AI hơn tiếng Anh?",
+      "hook": "Tiếng Việt tốn tiền AI *gấp mấy lần*",
+      "hook_kicker": "Token là gì",
+      "hook_narration": "Token là gì, và vì sao viết tiếng Việt tốn tiền AI hơn?",
+      "scenes": [
+        "06",
+        "10"
+      ],
+      "description": "AI tính tiền theo token. Tiếng Việt nhiều dấu nên bị băm vụn thành nhiều token hơn — cùng một nội dung, hoá đơn cao hơn tiếng Anh."
+    }
+  ]
+}

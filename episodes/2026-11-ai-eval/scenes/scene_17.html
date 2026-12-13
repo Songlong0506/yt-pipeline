@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .frame { gap: 5vmin; }
+  .cards { display: flex; gap: 3.2vmin; align-items: stretch; }
+  .scard { width: 42vmin; padding: 3vmin; display: flex; flex-direction: column; gap: 1.8vmin; }
+  .scard .n { width: 7vmin; height: 7vmin; border-radius: 50%; background: var(--acc); color: var(--bg); display: grid; place-items: center; font-size: 4vmin; font-weight: 900; }
+  .scard .ic { font-size: 7vmin; }
+  .scard .tt { font-size: 3.6vmin; font-weight: 800; line-height: 1.2; }
+  .scard .sb { font-size: 3vmin; font-weight: 600; color: var(--dim); }
+  #c1 .ic { color: var(--acc); } #c2 .ic { color: var(--acc3); } #c3 .ic { color: var(--acc2); }
+  #comment { width: 100vmin; padding: 2.6vmin 3vmin; display: flex; align-items: center; gap: 1.6vmin; }
+  #comment .icon { font-size: 4.4vmin; color: var(--acc); flex: none; }
+  #commenttxt { font-size: 3.6vmin; font-weight: 700; }
+  @media (orientation: portrait) {
+    .cards { flex-direction: column; gap: 2vmin; }
+    .scard { width: 84vw; flex-direction: row; align-items: center; }
+    #comment { width: 84vw; }
+    #commenttxt { font-size: 3.8vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker">Tóm tắt</div>
+    <div class="cards">
+      <div class="card scard" id="c1">
+        <div class="n">1</div>
+        <i data-icon="docs" class="ic"></i>
+        <div class="tt">Bộ đề + đáp án mẫu</div>
+        <div class="sb">lấy từ ca thật</div>
+      </div>
+      <div class="card scard" id="c2">
+        <div class="n">2</div>
+        <i data-icon="cpu" class="ic"></i>
+        <div class="tt">Code cho câu gọn · LLM chấm câu mở</div>
+        <div class="sb">theo rubric rõ ràng</div>
+      </div>
+      <div class="card scard" id="c3">
+        <div class="n">3</div>
+        <i data-icon="target" class="ic"></i>
+        <div class="tt">Máy chấm khớp người</div>
+        <div class="sb">= mức tin cậy của điểm</div>
+      </div>
+    </div>
+    <div class="card" id="comment">
+      <i data-icon="chat"></i>
+      <div id="commenttxt"></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const r1 = V.cue('r1', 1.44), r2 = V.cue('r2', 4.91), r3 = V.cue('r3', 9.47), q = V.cue('q', 13.84);
+  V.show('.kicker', 0.2, { from: 'fade' });
+  V.show('#c1', r1, { from: 'up' });
+  V.show('#c2', r2, { from: 'up' });
+  V.show('#c3', r3, { from: 'up' });
+  V.show('#comment', q, { from: 'up' });
+  V.type('#commenttxt', 'Bạn đang đo AI thế nào?', q + 0.4, 18, { cursorHold: 6 });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .slot { width: 34vmin; }
+  .item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vmin; text-align: center;
+          height: 34vmin; padding: 2.4vmin; }
+  .item .icon { font-size: 9vmin; }
+  .item .lbl { font-size: 4vmin; font-weight: 700; line-height: 1.2; }
+  #s1 .icon { color: var(--acc3); } #s2 .icon { color: var(--acc); } #s3 .icon { color: var(--acc2); }
+  .tab { font-family: var(--head); font-size: 4.4vmin; color: var(--acc3); background: var(--bg); padding: 0 1.6vmin; white-space: nowrap; }
+  .badge { font-size: 4vmin; font-weight: 800; padding: 1.2vmin 2.6vmin; border-radius: 1.2vmin; white-space: nowrap;
+           background: var(--acc); color: #fff8ec; border: .35vmin solid var(--stroke); box-shadow: var(--shadow, none); }
+  #full { font-family: var(--head); font-size: 4.4vmin; color: var(--warn); white-space: nowrap; background: var(--bg); padding: 0 1.4vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="tab" id="tab">cửa sổ ngữ cảnh</div>
+  <div class="slot" id="s1"><div class="card item"><i data-icon="book"></i><div class="lbl">Hướng dẫn hệ thống</div></div></div>
+  <div class="slot" id="s2"><div class="card item"><i data-icon="chat"></i><div class="lbl">Hội thoại phiên này</div></div></div>
+  <div class="slot" id="s3"><div class="card item"><i data-icon="bolt"></i><div class="lbl">Công cụ được dùng</div></div></div>
+  <div class="badge" id="call">1 lần gọi model</div>
+  <div id="full">có hạn!</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// cận cảnh mặt bàn: chỉ thấy mặt bàn và phần đầu chân bàn
+const desk = M.desk(svg, 80, 70, 150, { papers: 0, legH: 22 });
+desk.group.id = 'desk';
+// khung "cửa sổ ngữ cảnh" (nét đứt) bao lấy mặt bàn
+const win = M.mk('rect', { x: 12, y: 15, width: 136, height: 51, rx: 2.4, fill: 'none', stroke: 'var(--acc3)',
+  'stroke-width': 0.9, 'stroke-dasharray': '3 2' }, svg);
+// thước "chỗ chứa" bên phải khung
+const meterBox = M.mk('rect', { x: 135, y: 23, width: 7, height: 38, rx: 1.4, fill: 'var(--surface)', stroke: 'var(--stroke)', 'stroke-width': 0.6 }, svg);
+const meter = M.mk('rect', { x: 135.6, y: 60.4, width: 5.8, height: 0, rx: 1, fill: 'var(--acc2)' }, svg);
+meter.style.transformBox = 'view-box';
+M.place('#tab', 36, 15);
+M.place('#s1', 34, 47); M.place('#s2', 72, 47); M.place('#s3', 110, 47);
+M.place('#call', 80, 15);
+M.place('#full', 132, 15);
+
+V.scene((t) => {
+  const chinh = V.cue('chinh', 2.89), gom = V.cue('gom', 6.08), goi = V.cue('goi', 12.17);
+  const a1 = V.wordAt('hướng', 7.47), a2 = V.wordAt('các', 8.45), a3 = V.wordAt('danh', 10.21);
+  const truy = V.wordAt('Truy', 14.32), han = V.wordAt('hạn', 16.08, { after: truy });
+
+  V.show(desk.group, 0.1, { from: 'up', dist: 10, dur: 0.8 });
+  // [[chinh]] khung nét đứt vẽ quanh mặt bàn
+  V.show(win, chinh, { from: 'scale', dur: 0.6, sfx: 'pen' });
+  V.show('#tab', chinh + 0.4, { from: 'pop' });
+  V.show([meterBox], gom, { from: 'fade' });
+
+  // [[gom]] ba thứ rơi xuống bàn đúng lúc được đọc tên
+  [[a1, '#s1'], [a2, '#s2'], [a3, '#s3']].forEach(([at, s]) => V.show(s + ' .card', at, { from: 'drop' }));
+  const fill = 0.28 * V.ease.out(V.p(a1 + 0.5, a1 + 0.9)) + 0.28 * V.ease.out(V.p(a2 + 0.5, a2 + 0.9))
+             + 0.28 * V.ease.out(V.p(a3 + 0.5, a3 + 0.9)) + 0.12 * V.ease.out(V.p(han, han + 0.4));
+  const h = 37 * fill;
+  meter.setAttribute('y', 60.4 - h);
+  meter.setAttribute('height', h);
+  meter.setAttribute('fill', fill > 0.9 ? 'var(--warn)' : 'var(--acc2)');
+
+  // [[goi]] cả khung là một lần gọi model
+  V.show('#call', goi, { from: 'zoom', sfx: 'thud' });
+  // "truy cập tức thì": ba thẻ nháy cùng lúc
+  const k = V.pulse(truy, 0.45);
+  ['#s1', '#s2', '#s3'].forEach((s) => { V.$(s).style.scale = (1 + 0.06 * k).toFixed(3); });
+  if (k > 0) V.sfx('click', truy, 0.6);
+  // "chỗ chứa có hạn": thước chạm đỏ, rung
+  V.show('#full', han, { from: 'pop', sfx: false });
+  V.shake(han + 0.1, 0.6);
+
+  V.camera([
+    { at: 0, zoom: 1.12 },
+    { at: chinh, zoom: 1, dur: 0.9 },
+    { at: han - 0.15, on: meterBox, zoom: 1.3, strength: 0.7, dur: 0.6 },
+  ]);
+});
+</script>
+</body>
+</html>

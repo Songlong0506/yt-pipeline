@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #hop { width: 20vmin; }
+  .cap { position: absolute; transform: translate(-50%, -50%); text-align: center; white-space: nowrap;
+         font-family: var(--head); font-size: 3.4vmin; font-weight: 800; }
+  #cap1 { color: var(--acc3); } #cap2 { color: var(--acc2); } #cap3 { color: var(--acc); }
+  #cmt { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 1.6vmin;
+         font-size: 3.8vmin; font-weight: 700; padding: 1.8vmin 3vmin; white-space: nowrap; }
+  #cmt .icon { color: var(--acc2); font-size: 4.6vmin; }
+  @media (orientation: portrait) { #hop { width: 22vmin; } .cap { font-size: 3.6vmin; } #cmt { font-size: 4.2vmin; white-space: normal; width: 70vmin; text-align: center; } }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="cap" id="cap1">Mật khẩu ở lại Google</div>
+  <div class="cap" id="cap2">Vé giới hạn &amp; hết hạn</div>
+  <div class="cap" id="cap3">Bạn toàn quyền cắt</div>
+  <div class="card" id="cmt"><i data-icon="chat"></i><span id="cmtx"></span></div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = M.art();
+const cc = P ? [[45, 34], [45, 66], [45, 98]] : [[34, 36], [80, 36], [126, 36]];
+const cw = P ? 72 : 44, ch = P ? 26 : 38;
+
+function cardBox(cx, cy) {
+  const g = M.mk('g', {}, svg);
+  M.mk('rect', { x: cx - cw / 2, y: cy - ch / 2, width: cw, height: ch, rx: 3, fill: 'var(--surface)', stroke: 'var(--stroke)', 'stroke-width': 0.8, style: 'filter: drop-shadow(.7vmin .8vmin 0 rgba(42,36,29,.5))' }, g);
+  return g;
+}
+// card 1 — két khoá
+const c1 = cardBox(cc[0][0], cc[0][1]); c1.id = 'c1';
+M.vault(c1, cc[0][0] - 9, cc[0][1] - 12, 18, 16, 'var(--acc3)');
+// card 2 — vé + đồng hồ cát
+const c2 = cardBox(cc[1][0], cc[1][1]); c2.id = 'c2';
+M.ticket(c2, cc[1][0] - 2, cc[1][1] - 5, 22, 12, 'var(--acc2)');
+const hg = M.hourglass(c2, cc[1][0] + 13, cc[1][1] - 5, 7, 'var(--acc)');
+// card 3 — công tắc quyền + nút gỡ
+const c3 = cardBox(cc[2][0], cc[2][1]); c3.id = 'c3';
+(function toggle(cx, cy) {
+  M.mk('rect', { x: cx - 8, y: cy - 10, width: 16, height: 7, rx: 3.5, fill: 'color-mix(in srgb, var(--ok) 40%, var(--surface))', stroke: 'var(--stroke)', 'stroke-width': 0.5 }, c3);
+  M.mk('circle', { cx: cx + 4.5, cy: cy - 6.5, r: 3.2, fill: '#fffaf0', stroke: 'var(--stroke)', 'stroke-width': 0.5 }, c3);
+  M.cross(c3, cx, cy + 6, 4.4, 'var(--warn)');
+})(cc[2][0], cc[2][1]);
+
+M.place('#cap1', cc[0][0], cc[0][1] + ch / 2 - (P ? 4 : 5));
+M.place('#cap2', cc[1][0], cc[1][1] + ch / 2 - (P ? 4 : 5));
+M.place('#cap3', cc[2][0], cc[2][1] + ch / 2 - (P ? 4 : 5));
+M.place('#cmt', P ? 45 : 80, P ? 128 : 76);
+M.place('#hop', P ? 74 : 138, P ? 128 : 76);
+
+V.scene((t) => {
+  const r1 = V.cue('r1', 1.45), r2 = V.cue('r2', 4.05), r3 = V.cue('r3', 7.19), q = V.cue('q', 11.07);
+
+  V.show('#c1', r1, { from: 'drop' });
+  V.show('#cap1', r1 + 0.4, { from: 'swing' });
+  V.show('#c2', r2, { from: 'drop' });
+  V.show('#cap2', r2 + 0.4, { from: 'swing' });
+  V.show('#c3', r3, { from: 'drop' });
+  V.show('#cap3', r3 + 0.4, { from: 'swing' });
+
+  // [[q]] ô bình luận + con trỏ gõ chữ
+  V.show('#cmt', q, { from: 'pop' });
+  V.type('#cmtx', 'Ứng dụng nào đang giữ vé của bạn?', q + 0.3, 20);
+
+  V.show('#hop', q, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [r1, 'happy'], [q, 'happy']],
+    arm: [[0, 'down'], [q, 'wave']],
+    look: [[0, 'left'], [q, 'center']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: r1, on: '#c1', zoom: 1.16, dur: 0.8 },
+    { at: r2, on: '#c2', zoom: 1.12, dur: 0.8 },
+    { at: r3, on: '#c3', zoom: 1.12, dur: 0.8 },
+    { at: q, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

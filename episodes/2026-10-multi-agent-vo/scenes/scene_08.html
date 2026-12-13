@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .frame { gap: 3vmin; justify-content: flex-start; padding-top: 2vmin; }
+  .head { display: flex; flex-direction: column; align-items: center; gap: 1.4vmin; }
+  .chip.kind { background: color-mix(in srgb, var(--warn) 22%, var(--surface2)); color: var(--warn); font-size: 3vmin; padding: .8vmin 2.4vmin; border-radius: 99vmin; }
+  .stagewrap { position: relative; width: 108vmin; height: 52vmin; display: grid; place-items: center; }
+  #spill { display: flex; align-items: center; gap: 8vmin; }
+  #cup { position: relative; width: 32vmin; height: 44vmin; border: .55vmin solid var(--line); border-top: none;
+         border-radius: 1.6vmin 1.6vmin 5vmin 5vmin; overflow: hidden; }
+  #cuplbl { position: absolute; left: 50%; top: -5vmin; transform: translateX(-50%); font-size: 2.9vmin; font-weight: 800; color: var(--acc3); }
+  #liquid { position: absolute; left: 0; right: 0; bottom: 0; height: 55%; border-radius: 0 0 4.6vmin 4.6vmin; }
+  #drop { position: absolute; left: 50%; top: 0; transform: translateX(-50%); display: flex; align-items: center; gap: 1vmin;
+          background: var(--warn); color: #140a0e; font-size: 2.5vmin; font-weight: 800; padding: .6vmin 1.8vmin; border-radius: 99vmin; white-space: nowrap; }
+  .answers { display: flex; flex-direction: column; gap: 2vmin; }
+  .ans { display: flex; align-items: center; gap: 1.6vmin; font-size: 3.1vmin; font-weight: 600; padding: 1.4vmin 2.4vmin;
+         border-radius: 1.4vmin; background: var(--surface2); border: .25vmin solid var(--line); width: 40vmin; }
+  .ans .dotm { width: 2.4vmin; height: 2.4vmin; border-radius: 50%; background: var(--dim); flex: none; }
+  #stuck { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2vmin; opacity: 0; }
+  #loopwrap { position: relative; width: 44vmin; height: 30vmin; display: grid; place-items: center; }
+  #loopwrap svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #todo { background: var(--surface); border: .35vmin solid var(--warn); border-radius: 1.8vmin; padding: 2vmin 2.8vmin;
+          font-size: 3vmin; font-weight: 700; text-align: center; }
+  #todo .s { color: var(--warn); font-size: 2.6vmin; display: block; }
+  #stucklbl { font-size: 3.4vmin; font-weight: 800; color: var(--warn); }
+  @media (orientation: portrait) {
+    .stagewrap { width: 86vw; height: 54vh; }
+    #spill { flex-direction: column; gap: 3vmin; }
+    .ans { width: 70vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="head">
+      <div class="kicker">Bốn kiểu ngữ cảnh hỏng</div>
+      <div class="chip kind">Kiểu 1 · Nhiễm độc</div>
+    </div>
+    <div class="stagewrap">
+      <div id="spill">
+        <div id="cup">
+          <div id="cuplbl">Ngữ cảnh</div>
+          <div id="liquid"></div>
+          <div id="drop">● thông tin sai</div>
+        </div>
+        <div class="answers" id="answers">
+          <div class="ans"><span class="dotm"></span>Trả lời bước sau</div>
+          <div class="ans"><span class="dotm"></span>Trả lời bước sau</div>
+          <div class="ans"><span class="dotm"></span>Trả lời bước sau</div>
+        </div>
+      </div>
+      <div id="stuck">
+        <div id="loopwrap">
+          <svg viewBox="0 0 100 70" preserveAspectRatio="none">
+            <path id="ring" d="M50 8 A 42 30 0 1 1 49.9 8" fill="none" stroke="var(--warn)" stroke-width="1.3" stroke-linecap="round"/>
+            <circle id="rdot" r="2.4" fill="var(--warn)" opacity="0"/>
+          </svg>
+          <div id="todo">Việc cần làm<span class="s">(mục tiêu sai)</span></div>
+        </div>
+        <div id="stucklbl">kẹt loay hoay hàng giờ</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const poison = V.cue('poison', 2.41), spread = V.cue('spread', 5.01), stuck = V.cue('stuck', 11.50);
+  V.show('#cuplbl', 0.2, { from: 'fade' });
+  V.show('#cup', 0.3, { from: 'up' });
+  V.$$('.ans').forEach((a, i) => V.show(a, 0.6 + i * 0.2, { from: 'right', dist: 4 }));
+  // mặc định mực nước màu tím (ngữ cảnh)
+  const liquid = V.$('#liquid');
+  // giọt mực sai rơi vào
+  const fall = V.ease.in(V.p(poison, poison + 0.7));
+  const drop = V.$('#drop');
+  drop.style.opacity = (V.t >= poison - 0.1) ? (1 - V.p(poison + 0.6, poison + 0.85)) : 0;
+  drop.style.top = `${-7 + 24 * fall}vmin`;
+  // loang đỏ
+  const sp = V.ease.inOut(V.p(spread, spread + 1.4));
+  liquid.style.background = `linear-gradient(color-mix(in srgb, var(--warn) ${sp*70}%, color-mix(in srgb,var(--acc3) 55%, transparent)), color-mix(in srgb, var(--warn) ${sp*45}%, color-mix(in srgb,var(--acc3) 30%, transparent)))`;
+  // các câu trả lời bị nhuộm đỏ lần lượt
+  V.$$('.ans').forEach((a, i) => {
+    const on = V.ease.out(V.p(spread + 0.4 + i * 0.6, spread + 1.0 + i * 0.6));
+    a.style.borderColor = `color-mix(in srgb, var(--warn) ${on*85}%, var(--line))`;
+    a.querySelector('.dotm').style.background = `color-mix(in srgb, var(--warn) ${on*100}%, var(--dim))`;
+    a.style.background = `color-mix(in srgb, var(--warn) ${on*12}%, var(--surface2))`;
+  });
+  // chuyển sang cảnh "kẹt"
+  const toStuck = V.p(stuck - 0.3, stuck + 0.4);
+  V.$('#spill').style.opacity = 1 - 0.82 * toStuck;
+  V.show('#stuck', stuck, { from: 'pop' });
+  V.draw('#ring', stuck + 0.3, 0.8);
+  // điểm chạy vòng quanh (kẹt loay hoay)
+  const spin = (V.p(stuck + 0.8, stuck + 1.8) + Math.max(0, V.t - (stuck + 1.8)) / 1.6) % 1;
+  V.along('#rdot', '#ring', spin);
+  V.$('#rdot').style.opacity = (V.t > stuck + 0.8) ? 1 : 0;
+  V.show('#stucklbl', stuck + 0.6, { from: 'up' });
+});
+</script>
+</body>
+</html>

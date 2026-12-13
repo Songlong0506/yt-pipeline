@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 24vmin; }
+  #sign { font-family: var(--head); font-size: 5vmin; white-space: nowrap; padding: .8vmin 2.4vmin; color: var(--mascot-line); background: var(--spot-ink);
+          border: .4vmin solid var(--mascot-line); border-radius: .8vmin; }
+  #board { font-family: var(--head); font-size: 4.2vmin; white-space: nowrap; padding: .8vmin 1.8vmin; color: var(--mascot-line); background: var(--spot-ink);
+           border: .4vmin solid var(--mascot-line); border-radius: .8vmin; }
+  #wcard { width: 44vmin; font-family: var(--head); font-size: 6vmin; line-height: 1.18; text-align: center; color: var(--ink); }
+  #wcard .icon { font-size: 11vmin; display: block; margin: 0 auto 1.4vmin; color: var(--acc); }
+  #wcard b { font-weight: 400; color: var(--acc); }
+  #wcard small { display: block; font-size: 4vmin; margin-top: 1.4vmin; }
+</style>
+</head>
+<body data-look="spot">
+  <svg id="art"></svg>
+  <div id="sign">ngay_sinh: BẮT BUỘC</div>
+  <div id="board">không có thông tin</div>
+  <div id="wcard"><i data-icon="warning"></i>lệch schema →<br><b>có thể bịa</b><small>tài liệu OpenAI</small></div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+const DARK = 'var(--mascot-line)';
+const WALL = 'color-mix(in srgb, var(--acc3) 55%, var(--spot-ink))';
+const CX = 56;
+
+// hai thành khuôn cao như con hẻm
+[[14, 22], [76, 22]].forEach(([x, w], i) => {
+  const g = T.mk('g', { id: 'w' + i }, svg);
+  T.mk('rect', { x: x + 0.9, y: 2.4, width: w, height: 90, rx: 1.4, fill: DARK, opacity: 0.5 }, g);
+  T.mk('rect', { x, y: 1, width: w, height: 90, rx: 1.4, fill: WALL, stroke: DARK, 'stroke-width': 1.1 }, g);
+  for (let k = 0; k < 4; k++) {
+    T.mk('circle', { cx: x + w / 2, cy: 16 + k * 20, r: 1.5, fill: 'var(--spot-ink)', stroke: DARK, 'stroke-width': 0.6 }, g);
+  }
+});
+
+// khe hình ngày tháng trên vách cuối hẻm
+const slot = T.mk('g', { id: 'slot', 'data-lint-ignore': '' }, svg);
+T.mk('rect', { x: CX - 17, y: 26, width: 34, height: 11, rx: 1.6, fill: DARK, stroke: 'var(--spot-ink)', 'stroke-width': 0.9 }, slot);
+T.text(slot, CX, 31.7, '____-__-__', { size: 4.8, font: 'var(--mono)', weight: 700, fill: 'var(--spot-ink)' });
+
+// nắp sập xuống che tấm bảng
+const lid = T.classic(T.mk('g', { opacity: 0 }, svg));
+T.mk('rect', { x: -19, y: -5.6, width: 38, height: 11.2, rx: 1.8, fill: 'var(--acc)', stroke: DARK, 'stroke-width': 1.1 }, lid);
+T.mk('rect', { x: -4, y: -7.4, width: 8, height: 2.6, rx: 1, fill: 'var(--spot-ink)', stroke: DARK, 'stroke-width': 0.8 }, lid);
+T.mk('path', { d: 'M-3 -3 L3 3 M3 -3 L-3 3', stroke: DARK, 'stroke-width': 1.5, 'stroke-linecap': 'round', fill: 'none' }, lid);
+
+// gạch ngày tháng bị ném vào khe
+const dt = T.brick(svg, CX, 62, '1990-01-01', { w: 30, h: 9, size: 4.4, fill: 'var(--spot-ink)', ink: DARK });
+dt.id = 'dt';
+
+T.place('#sign', CX, 12);
+T.place('#board', CX, 47);
+T.place('#hop', CX, 67);
+T.place('#wcard', 126, 45);
+
+V.scene((t) => {
+  const req = V.cue('req', 2.88), noway = V.cue('noway', 6.59), warn = V.cue('warn', 10.68);
+
+  V.show('#w0', 0.1, { from: 'right', dist: 16, dur: 0.6, sfx: 'thud' });
+  V.show('#w1', 0.2, { from: 'left', dist: 16, dur: 0.6, sfx: 'thud' });
+  V.shake(0.7, 0.7);
+  V.show('#slot', 0.5, { from: 'fade' });
+  V.show('#hop', 0.45, { from: 'drop', dist: 2 });
+
+  // [[req]] biển bắt buộc rơi xuống chắn
+  V.show('#sign', req, { from: 'drop', dist: 2.2 });
+
+  // [[noway]] Hộp giơ bảng → nắp sập
+  const shut = noway + 1;
+  V.show('#board', noway - 0.25, shut + 0.2, { from: 'pop', outDur: 0.06 }); // nắp đè kín: ẩn bảng đúng lúc nắp chạm
+  const lp = T.slam(shut);
+  lid.setAttribute('opacity', lp > 0 ? 1 : 0);
+  lid.setAttribute('transform', `translate(${CX} ${(47 - (1 - lp) * 22).toFixed(2)})`);
+  V.shake(shut + 0.25, 0.8);
+
+  // Hộp đành ném gạch ngày tháng vào khe
+  const throwAt = noway + 2.3;
+  const fp = V.ease.inOut((t - throwAt) / 0.6);
+  dt.at(CX, V.lerp(62, 31.7, fp), Math.sin(fp * Math.PI) * 360 * 0.6, V.lerp(1, 1.05, fp));
+  dt.style.opacity = t >= throwAt ? 1 : 0;
+  V.sfx('swish', throwAt, 0.5);
+  V.sfx('thud', throwAt + 0.55, 0.5);
+
+  // [[warn]] thẻ cảnh báo
+  V.show('#wcard', warn, { from: 'zoom', dur: 0.4 });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [req, 'surprised'], [noway, 'think'], [shut, 'sad'], [throwAt, 'confused'], [warn, 'sad']],
+    arm: [[0, 'down'], [noway - 0.25, 'raise'], [throwAt + 0.1, 'down'], [warn, 'shrug']],
+    look: [[0, 'up'], [req, 'up'], [noway, 'up'], [throwAt, 'up']],
+  });
+
+  V.camera([
+    { at: 0, on: [-22, 0], zoom: 1.14 },
+    { at: noway, on: [-22, 2], zoom: 1.1, dur: 0.7 },
+    { at: throwAt, on: [-22, -2], zoom: 1.12, dur: 0.6 },
+    { at: warn, zoom: 1, dur: 0.7 },
+  ]);
+});
+</script>
+</body>
+</html>

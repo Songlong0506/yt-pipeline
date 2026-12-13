@@ -1,0 +1,228 @@
+{
+  "slug": "2026-11-passkey",
+  "status": "draft",
+  "title": "Passkey: đăng nhập không mật khẩu mà còn an toàn hơn — vì sao?",
+  "title_alternatives": [
+    "Chạm vân tay là vào: passkey giữ gì, và vì sao trang giả bó tay?",
+    "Passkey là gì? Con dấu trong điện thoại thay cho mật khẩu"
+  ],
+  "description": "Chạm vân tay là đăng nhập xong, không gõ mật khẩu — vậy trang web giữ gì của bạn? Video giải thích passkey bằng hình ảnh con dấu và mẫu dấu: khoá riêng nằm yên trong điện thoại, web chỉ giữ khoá công khai, mỗi lần đăng nhập điện thoại đóng dấu lên một đề bài mới. Vì passkey gắn chặt với tên miền, trang lừa đảo không dùng được — và vân tay của bạn không bao giờ rời máy.",
+  "tags": [
+    "passkey",
+    "đăng nhập không mật khẩu",
+    "WebAuthn",
+    "FIDO2",
+    "khoá công khai",
+    "chữ ký số",
+    "lừa đảo trực tuyến",
+    "phishing",
+    "bảo mật tài khoản",
+    "xác thực",
+    "công nghệ"
+  ],
+  "audience_question": "Bấm vân tay là đăng nhập được, không gõ mật khẩu — vậy web lưu gì của mình, và vì sao trang lừa đảo không lấy được?",
+  "thumbnail": {
+    "title": "Passkey",
+    "highlight": "Web không giữ bí mật nào",
+    "kicker": "Đăng nhập không mật khẩu",
+    "icon": "check"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "Trang giả",
+      "highlight": "không lấy được gì",
+      "kicker": "Vì sao passkey an toàn hơn",
+      "icon": "warning"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Passkeys — Security (MDN Web Docs)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Authentication/Passkeys"
+    },
+    {
+      "title": "Passkeys (Google for Developers)",
+      "url": "https://developers.google.com/identity/passkeys"
+    },
+    {
+      "title": "Passkeys — Passwordless Authentication (FIDO Alliance)",
+      "url": "https://fidoalliance.org/passkeys/"
+    },
+    {
+      "title": "Passkey Index 2026 (FIDO Alliance)",
+      "url": "https://fidoalliance.org/passkey-index-2026/"
+    },
+    {
+      "title": "Nâng cấp công nghệ xác thực FIDO 2 trên ứng dụng OCB OMNI (vietnam.vn)",
+      "url": "https://www.vietnam.vn/nang-cap-cong-nghe-xac-thuc-fido-2-tren-ung-dung-ocb-omni"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn mở một trang, [[tap]]chạm vân tay một cái, thế là đăng nhập xong. Không gõ mật khẩu nào cả. Vậy [[what]]trang web đang giữ gì của bạn? Và nếu bạn lỡ vào [[fake]]một trang lừa đảo giống hệt, vì sao nó không lấy được gì?",
+      "visual": "Hình chính: một chiếc điện thoại to (SVG nét run tay, dùng chung trong shared.js) chiếm nửa trái khung, màn hình là trang đăng nhập. Linh vật Hộp đứng cạnh. [[tap]] Hộp chạm ngón tay vào cảm biến, vòng vân tay sáng lên, dấu check bật ra 'Đã đăng nhập' (sfx ding). [[what]] Máy quay lia sang phải: một toà nhà nhỏ nhãn 'Trang web' với cái tủ hồ sơ có dấu hỏi to trên cửa tủ. [[fake]] Bên cạnh toà nhà mọc lên một toà nhà sinh đôi giống hệt nhưng hơi nghiêng, nhãn 'trang giả' màu --warn; Hộp nhìn qua lại hai toà, mood ngạc nhiên.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "chapter": "Vấn đề: bí mật dùng chung",
+      "narration": "Mật khẩu có một điểm yếu gốc rễ: nó là [[shared]]bí mật dùng chung. Bạn biết nó, và web cũng phải giữ thứ gì đó để so mỗi lần bạn gõ. Thế là bí mật có [[two]]hai chỗ để rơi. [[you]]Ở phía bạn, khi bị lừa gõ vào nhầm chỗ. [[srv]]Và ở phía web, khi kho dữ liệu bị hack.",
+      "visual": "[[shared]] Một tờ giấy ghi '••••••' (mật khẩu) xé làm đôi theo đường zigzag: một nửa bay về phía Hộp (bên trái), nửa kia bay vào tủ hồ sơ của 'Trang web' (bên phải), nhãn 'bí mật dùng chung'. [[two]] Hai vòng tròn đỏ nét run tay khoanh quanh hai nửa. [[you]] Camera đẩy cận vào nửa bên trái: một lưỡi câu thả xuống móc lấy tờ giấy, nhãn 'bị lừa gõ nhầm'. [[srv]] Camera lia sang phải: tủ hồ sơ bị cạy bung (V.shake), giấy tờ bay ra, nhãn 'kho bị hack'.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Chỗ rơi phổ biến nhất là trang giả. Trang thật là [[real]]example chấm com. Trang giả đổi [[typo]]chữ l thành số một, nhìn lướt gần như không khác. Bạn gõ mật khẩu, [[steal]]kẻ xấu có ngay. Thêm mã OTP cũng chưa chắc yên: [[otp]]trang giả hỏi luôn mã, rồi đem dùng liền.",
+      "visual": "Cận cảnh hai thanh địa chỉ trình duyệt to xếp chồng, chiếm gần hết khung. [[real]] Thanh trên: 'example.com', viền --ok. [[typo]] Thanh dưới: 'examp1e.com', chữ '1' được khoanh bằng V.mark màu --warn, kính lúp phóng to chữ đó. [[steal]] Ô mật khẩu ở trang giả: chấm '••••' bay theo một mũi tên cong vào túi của một bóng người đội mũ (vẽ tối giản, không giống người thật). [[otp]] Một mẩu giấy 6 số (mã OTP) cũng bay theo cùng đường, nhãn 'cũng bị lừa nốt'.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Passkey sinh ra để bịt cả hai chỗ đó. Và nó không còn là chuyện thử nghiệm. Theo báo cáo năm 2026 của liên minh đứng sau chuẩn passkey, tại các dịch vụ tham gia khảo sát, [[share]]hơn một phần ba lượt đăng nhập thành công đã dùng passkey. [[vn]]Ở Việt Nam, ngân hàng OCB cũng vừa đưa chuẩn xác thực cùng họ với passkey vào ứng dụng.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu --acc2 đặc. Chữ to 'Passkey' bật lên bằng V.words. [[share]] Một biểu đồ tròn khổng lồ vẽ dần (V.draw): 36 phần trăm tô màu, V.count chạy từ 26 lên 36, chú thích nhỏ '2025: ~26% → 2026: 36% lượt đăng nhập thành công · FIDO Passkey Index 2026'. [[vn]] Biểu đồ thu nhỏ sang góc, một chip 'Việt Nam: OCB OMNI dùng FIDO2' trượt vào (chỉ chữ, không logo ngân hàng).",
+      "author_insight": false,
+      "transition": "wipe"
+    },
+    {
+      "id": "05",
+      "chapter": "Cặp khoá: con dấu và mẫu dấu",
+      "narration": "Khi bạn tạo passkey cho một trang, [[pair]]điện thoại sinh ra một cặp khoá đi đôi. [[priv]]Khoá riêng giống một con dấu: cất trong két của điện thoại, không bao giờ rời đi. [[pub]]Khoá công khai giống bản mẫu dấu: gửi lên web, web lưu cùng tài khoản của bạn.",
+      "visual": "Ẩn dụ chủ đạo của tập (vẽ trong shared.js, tái dùng mọi cảnh): CON DẤU (khoá riêng, màu --acc) và MẪU DẤU (tờ giấy in hình dấu, khoá công khai, màu --acc2). Điện thoại to bên trái có một cái két nhỏ vẽ bên trong. [[pair]] Từ điện thoại bật ra hai vật cùng hoa văn (pop): con dấu và tờ mẫu dấu, nối bằng một sợi chỉ đứt nét 'một cặp'. [[priv]] Con dấu rơi vào két (from: 'drop'), cửa két đóng 'cạch' (sfx thud), nhãn 'khoá riêng — không rời máy'. [[pub]] Tờ mẫu dấu bay theo đường cong sang tủ hồ sơ 'Trang web' bên phải, kẹp vào hồ sơ 'Tài khoản của bạn', nhãn 'khoá công khai'. Khung dọc 9:16: điện thoại ở trên, tủ hồ sơ ở dưới, mẫu dấu bay theo chiều dọc.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Bản mẫu dấu này có một tính chất đặc biệt. [[check]]Cầm nó, web kiểm tra được một dấu là thật hay giả. Nhưng [[nocarve]]từ mẫu dấu, không ai khắc lại được con dấu. Nói theo toán, từ khoá công khai không suy ra được khoá riêng. [[nosecret]]Vậy là web không phải giữ bí mật nào của bạn cả.",
+      "visual": "Cận cảnh tờ mẫu dấu to giữa khung. [[check]] Một tờ giấy có dấu đỏ trượt vào đặt cạnh mẫu, hai hoa văn chồng lên khớp nhau, dấu check xanh. [[nocarve]] Một bàn tay kẻ xấu cầm dao khắc thử theo mẫu: khối gỗ ra hình méo mó, dấu x to (V.shake nhẹ), nhãn 'không suy ra được khoá riêng'. [[nosecret]] Camera lùi ra toàn cảnh tủ hồ sơ 'Trang web': mở ra chỉ thấy các tờ mẫu dấu, nhãn to 'không có bí mật nào'. Hộp đứng cạnh bật nắp 'aha' (sfx ding).",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Tạo passkey cũng nhẹ nhàng. Thường thì bạn [[signin]]đăng nhập bằng cách cũ một lần, rồi [[create]]bấm nút 'Tạo passkey'. Điện thoại hỏi mở khoá màn hình, thế là xong. [[where]]Két chứa khoá riêng không nhất thiết là điện thoại: có thể là máy tính, một chiếc khoá cắm cổng USB, hay một ứng dụng quản lý mật khẩu.",
+      "visual": "[[signin]] Màn hình điện thoại to: trang 'Cài đặt bảo mật' sau khi đăng nhập bằng mật khẩu, ô mật khẩu '••••' mờ dần. [[create]] Nút 'Tạo passkey' bật lên (from: 'zoom'), Hộp chạm vào; vòng vân tay quét một cái, con dấu mới tinh rơi vào két (sfx thud). [[where]] Camera lùi ra: quanh điện thoại hiện thêm ba 'két' khác xếp hình vòng cung — laptop, khoá USB nhỏ (vẽ chung chung, không thương hiệu), một ứng dụng hình chiếc két có ổ khoá — mỗi cái chứa một con dấu, nhãn 'két = nơi giữ khoá riêng'.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "chapter": "Đề bài và chữ ký",
+      "narration": "Giờ tới lúc đăng nhập. [[q]]Web gửi xuống một tờ đề bài: một chuỗi ngẫu nhiên vừa tạo, chưa từng dùng. [[unlock]]Điện thoại hỏi bạn mở két. Mở xong, nó [[sign]]đóng dấu lên tờ đề bài, kèm luôn tên trang web đang hỏi. Tờ đã đóng dấu được gửi ngược về web.",
+      "visual": "Bố cục ngang: điện thoại bên trái, 'Trang web' bên phải, một đường ống nối giữa. [[q]] Một tờ giấy 'Đề bài' chạy qua ống sang điện thoại, trên tờ là chuỗi ký tự ngẫu nhiên gõ dần (V.type, ví dụ '7f3a9c…'). [[unlock]] Trên điện thoại hiện vòng vân tay; Hộp chạm vào, cửa két bật mở. [[sign]] Con dấu nhấc ra, đập xuống tờ đề bài (from: 'drop' + V.shake nhỏ + sfx thud), để lại dấu đỏ; bên cạnh dấu có dòng nhỏ 'trang: example.com'. Tờ giấy chạy ngược qua ống về phía web.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Web lấy [[cmp]]mẫu dấu trong tài khoản ra đối chiếu. [[ok]]Khớp, tức là chỉ con dấu thật mới tạo được, và bạn được vào. Để ý nhé: [[stay]]suốt cả quá trình, khoá riêng chưa từng rời điện thoại. Thứ đi trên mạng chỉ là đề bài và chữ ký.",
+      "visual": "Nối liền khung cuối cảnh 08 (transition cut). [[cmp]] Camera đẩy cận vào phía 'Trang web': tờ đề bài đã đóng dấu đặt cạnh tờ mẫu dấu lấy từ tủ hồ sơ, hai hoa văn trượt lại chồng lên nhau. [[ok]] Khớp: dấu check xanh lớn, cánh cửa 'Đăng nhập' mở ra (sfx ding). [[stay]] Camera lùi ra toàn cảnh: két trong điện thoại vẫn đóng, con dấu bên trong, nhãn 'chưa từng rời máy'; trên đường ống chỉ có hai nhãn nhỏ chạy qua lại 'đề bài' và 'chữ ký'.",
+      "author_insight": false,
+      "transition": "cut"
+    },
+    {
+      "id": "10",
+      "narration": "Vì sao đề bài phải mới mỗi lần? Giả sử [[copy]]kẻ xấu chép được một tờ đã đóng dấu hôm qua. [[replay]]Đem nộp lại hôm nay là vô ích, vì web chỉ nhận đúng đề bài nó vừa gửi. Đề bài còn [[expire]]hết hạn sau khoảng mười phút. Kiểu nộp lại đồ cũ này gọi là tấn công phát lại.",
+      "visual": "[[copy]] Bóng kẻ xấu lôi ra một bản photo của tờ đề bài cũ có dấu đỏ, góc giấy ghi 'hôm qua'. [[replay]] Hắn nhét tờ đó vào khe của 'Trang web'; web so với tờ đề bài mới đang chờ (chuỗi khác hẳn), hai chuỗi lệch nhau bị V.mark tô --warn, dấu x to, tờ giấy bị đẩy văng ra (from: 'swing'). [[expire]] Trên tờ đề bài mới hiện một đồng hồ nhỏ đếm 'khoảng 10 phút', chạy hết thì tờ mờ đi. Nhãn cuối 'tấn công phát lại — bị chặn'.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "chapter": "Vân tay đi đâu?",
+      "narration": "Còn vân tay thì sao? [[local]]Vân tay chỉ dùng để mở két ngay trên điện thoại. [[never]]Nó không bao giờ được gửi lên web. [[only]]Web chỉ nhận chữ ký, kèm một xác nhận rằng bạn đã mở khoá thành công. [[pin]]Dùng khuôn mặt, mã số hay hình vẽ mở máy cũng được. Passkey không phải là vân tay.",
+      "visual": "Hình chính: điện thoại khổng lồ choán khung, bên trong thấy két. [[local]] Vòng vân tay to trên màn hình xoay thành chiếc chìa vặn mở két (chìa nằm hẳn trong điện thoại). [[never]] Một mũi tên từ vân tay định chạy ra ngoài về phía 'Trang web' thì đập vào vách điện thoại, bật lại, dấu x (sfx boop). [[only]] Thứ duy nhất đi ra ngoài: tờ chữ ký kèm một chip nhỏ 'đã mở khoá ✓'. [[pin]] Vòng vân tay lần lượt đổi thành khuôn mặt, bàn phím PIN, lưới chín chấm — cả ba đều mở được két. Khung dọc 9:16: điện thoại ở giữa, 'Trang web' thu nhỏ ở trên cùng.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "chapter": "Vì sao trang giả bó tay",
+      "narration": "Mỗi passkey [[bind]]được gắn chặt với tên miền của trang đã tạo ra nó. Giờ bạn lạc vào [[fake]]trang giả, cái tên có số một thay cho chữ l. [[report]]Trình duyệt tự đọc tên miền thật của trang, rồi đưa cho điện thoại so. [[mismatch]]Không khớp, nên chẳng có passkey nào được đem ra dùng. Bạn có muốn bấm nhầm cũng không bấm được.",
+      "visual": "[[bind]] Con dấu trong két được treo một cái thẻ tên khắc 'example.com' bằng sợi xích (nhấn mạnh 'gắn chặt'). [[fake]] Bên phải hiện trang giả với thanh địa chỉ 'examp1e.com' (chữ '1' tô --warn). [[report]] Trình duyệt vẽ như một người gác cổng nhỏ cầm tấm biển 'examp1e.com' chạy vào điện thoại, giơ ra trước két. [[mismatch]] Thẻ tên 'example.com' và biển 'examp1e.com' đặt cạnh nhau, chữ lệch được khoanh đỏ; két khoá chặt thêm một vòng xích, con dấu không nhúc nhích. Hộp bấm thử nút trên điện thoại, nút xám không phản hồi. Khung dọc 9:16: két + thẻ tên ở trên, biển tên miền giả ở dưới.",
+      "author_insight": false,
+      "transition": "wipe"
+    },
+    {
+      "id": "13",
+      "narration": "Còn một lớp nữa. Tên trang nằm [[insig]]ngay trong chữ ký. Giả sử bằng cách nào đó, [[relay]]một chữ ký vẫn được tạo ra trên trang giả. Tên trang giả sẽ nằm trong đó. [[reject]]Web thật đọc ra, thấy lạ, và từ chối. Điểm hay là [[nojudge]]bạn không cần tinh mắt soi địa chỉ nữa: máy kiểm tra thay bạn.",
+      "visual": "[[insig]] Cận cảnh tờ chữ ký: dòng 'trang: …' bên cạnh dấu đỏ được V.mark quét sáng. [[relay]] Tờ chữ ký mang dòng 'trang: examp1e.com' chạy qua một đường vòng từ trang giả về 'Trang web' thật. [[reject]] Ở cửa web thật, một chiếc kính lúp soi dòng tên trang, chữ '1' đỏ rực, cửa đóng sầm (V.shake + sfx thud), dấu x to. [[nojudge]] Hộp thở phào, gỡ kính lúp đưa cho trình duyệt; nhãn 'máy kiểm tra thay bạn'. Khung dọc 9:16: tờ chữ ký ở trên, cửa web ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "chapter": "Nếu web bị hack",
+      "narration": "Giờ tới chỗ rơi thứ hai: web bị hack. Với mật khẩu, [[pw]]kho bị lộ là chuyện lớn. Kẻ trộm có cơ hội lần ra mật khẩu, rồi đem thử ở trang khác, vì nhiều người dùng chung một mật khẩu. Với passkey, [[pk]]kẻ trộm chỉ ôm về một kho mẫu dấu. [[useless]]Mẫu dấu không đăng nhập được, và mỗi trang một cặp khoá riêng.",
+      "visual": "Chia đôi khung, so sánh. [[pw]] Nửa trái 'Mật khẩu': tủ hồ sơ bị cạy, những tờ '••••' bị lôi ra, rồi mũi tên từ đó lan sang ba cánh cửa trang khác (email, mạng xã hội, mua sắm — vẽ icon chung, không logo) đều mở toang. [[pk]] Nửa phải 'Passkey': tủ hồ sơ bị cạy, kẻ trộm ôm về một chồng tờ mẫu dấu. [[useless]] Hắn giơ tờ mẫu dấu trước cánh cửa đăng nhập: cửa không mở, dấu x; ba cánh cửa trang khác mỗi cái có ổ khoá hoa văn khác nhau, nhãn 'mỗi trang một cặp khoá'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Nhưng passkey không phải phép màu. [[write]]Nếu kẻ xấu không chỉ đọc mà còn ghi được vào kho của web, chúng có thể nhét mẫu dấu của chính chúng vào tài khoản bạn. [[device]]Chúng cũng có thể nhắm vào máy của bạn, ví dụ dụ bạn cài một ứng dụng giữ khoá giả mạo. Nên giữ máy sạch vẫn quan trọng.",
+      "visual": "[[write]] Tủ hồ sơ 'Trang web' bị cạy; lần này kẻ xấu không lấy ra mà nhét vào hồ sơ 'Tài khoản của bạn' một tờ mẫu dấu lạ (hoa văn khác, viền --warn), nhãn 'ghi được vào kho = nguy'. [[device]] Camera lia sang điện thoại của Hộp: một biểu tượng ứng dụng 'két' giả (nhìn gần giống két thật nhưng méo) đang được kéo vào màn hình, dấu warning nhấp nháy. Hộp lắc đầu, đẩy ứng dụng đó ra, nhãn 'giữ máy sạch'.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "chapter": "Khác gì 'Đăng nhập bằng Google'",
+      "narration": "Nghe có vẻ giống nút 'Đăng nhập bằng Google'? Thật ra khác hẳn. [[oauth]]Ở đó, Google đứng giữa, xác nhận giúp bạn là ai. [[self]]Với passkey, bạn tự chứng minh bằng chữ ký của chính mình, không qua bên thứ ba. [[vault]]Passkey có cất trong trình quản lý mật khẩu nào, thì đó cũng chỉ là cái két giữ hộ, được mã hoá đầu cuối.",
+      "visual": "Hai cột cạnh nhau. [[oauth]] Cột trái 'Đăng nhập bằng Google': ba bên xếp thành tam giác — Hộp, ứng dụng, một quầy lớn nhãn 'Google' ở giữa làm người trung gian, mũi tên đi vòng qua quầy (gợi lại tập OAuth, không dùng logo Google). [[self]] Cột phải 'Passkey': chỉ có hai bên, Hộp và 'Trang web', nối thẳng bằng một tờ chữ ký, nhãn 'tự chứng minh, không qua ai'. [[vault]] Ở cột phải, quanh két trong điện thoại hiện một lớp vỏ ngoài có ổ khoá, nhãn 'két giữ hộ — mã hoá đầu cuối'.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "chapter": "Đổi máy, mất máy",
+      "narration": "Thế đổi điện thoại thì sao? [[sync]]Passkey có thể được đồng bộ qua trình quản lý mật khẩu, mã hoá đầu cuối. Máy mới đăng nhập cùng tài khoản là có lại đủ. [[laptop]]Muốn vào trên máy tính, bạn duyệt bằng điện thoại đang ở gần. [[ble]]Bluetooth kiểm tra để chắc điện thoại thật sự ở ngay cạnh.",
+      "visual": "[[sync]] Két từ điện thoại cũ (bên trái) được bọc vào phong bì có ổ khoá, bay qua một đám mây nhỏ rồi mở ra trong điện thoại mới (bên phải); con dấu xuất hiện lại trong két mới. [[laptop]] Camera lia xuống: một chiếc laptop, trên màn hình trang đăng nhập; điện thoại đặt cạnh hiện nút 'Duyệt đăng nhập', Hộp chạm vào. [[ble]] Giữa laptop và điện thoại toả ra các vòng sóng Bluetooth ngắn, nhãn 'phải ở gần'; nếu kéo điện thoại ra xa, vòng sóng đứt (minh hoạ).",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Còn mất máy? [[lost]]Nếu passkey nằm trên máy đó mà chưa đồng bộ, nó mất theo máy. Vì vậy nên [[two]]có ít nhất hai passkey: một trên máy dùng hằng ngày, một trên thiết bị dự phòng, như khoá bảo mật cắm cổng USB. [[del]]Lấy lại tài khoản rồi, bạn vào phần cài đặt xoá mẫu dấu cũ đi.",
+      "visual": "[[lost]] Điện thoại rơi khỏi tay Hộp, lăn đi mất (from: 'swing' ra ngoài khung); con dấu trong két biến theo. [[two]] Hai con dấu cùng hiện lên cạnh nhau: một trong điện thoại mới, một trên chiếc khoá USB nhỏ (vẽ chung chung, không thương hiệu), nhãn 'dùng hằng ngày' và 'dự phòng'. [[del]] Cận cảnh tủ hồ sơ 'Trang web': danh sách mẫu dấu 'Điện thoại cũ', 'Khoá USB', 'Điện thoại mới'; Hộp gạch bỏ dòng 'Điện thoại cũ' (data-lint-ignore cho nét gạch), tờ mẫu dấu đó bị rút ra vứt đi.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Vài điều nên để ý khi bật passkey. [[old]]Thứ nhất, còn giữ mật khẩu cũ thì kẻ xấu vẫn có thể lừa lấy mật khẩu đó. [[backup]]Khi đã có passkey dự phòng, hãy cân nhắc xoá mật khẩu nếu trang cho phép. [[recover]]Thứ hai, xem kỹ đường khôi phục tài khoản, vì kẻ xấu sẽ chuyển sang nhắm vào đó.",
+      "visual": "Hộp cầm sổ tay, mood suy tư; từng mục ghi chú dán lên như giấy note. [[old]] Mục 1: ngôi nhà có cửa chính khoá con dấu chắc chắn, nhưng cửa sổ bên hông vẫn mở hé có tấm biển '••••' (mật khẩu cũ), bóng kẻ xấu lẻn về phía cửa sổ. [[backup]] Hộp đóng cửa sổ lại, chip 'có dự phòng rồi → cân nhắc bỏ mật khẩu'. [[recover]] Mục 2: cửa sau nhãn 'khôi phục tài khoản' được V.mark tô --warn, mũi tên kẻ xấu chuyển hướng sang đó, nhãn 'xem kỹ chỗ này'.",
+      "author_insight": true
+    },
+    {
+      "id": "20",
+      "narration": "Còn nếu bạn là lập trình viên làm tính năng này. [[srv]]Đề bài phải tạo ở máy chủ, và chỉ dùng một lần. [[origin]]Luôn kiểm tra tên trang nằm trong chữ ký. [[many]]Cho người dùng xem, đặt tên và xoá từng passkey của họ. Và đừng bỏ cách đăng nhập cũ khi họ chưa có passkey dự phòng.",
+      "visual": "Bối cảnh đổi sang bàn làm việc: màn hình máy chủ vẽ như một chiếc tủ có đèn. [[srv]] Tờ đề bài in ra từ máy chủ (không phải từ trình duyệt), có tem 'dùng 1 lần'. [[origin]] Kính lúp soi dòng 'trang: example.com' trong tờ chữ ký, check xanh. [[many]] Một trang 'Cài đặt — Passkey của bạn' dạng danh sách: 'Điện thoại', 'Laptop', 'Khoá USB', mỗi dòng có nút 'Đổi tên' và 'Xoá'. Cuối cảnh, cửa sổ mật khẩu cũ vẫn để mở, biển nhỏ 'chờ có dự phòng'.",
+      "author_insight": true
+    },
+    {
+      "id": "21",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[r1]]Một: web chỉ giữ mẫu dấu, không giữ bí mật nào. [[r2]]Hai: mỗi lần đăng nhập, điện thoại đóng dấu lên một đề bài mới, khoá riêng không rời máy. [[r3]]Ba: passkey gắn với tên miền, nên trang giả không dùng được, còn vân tay thì ở lại trong máy. [[q]]Bạn đã bật passkey cho tài khoản nào chưa? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Camera lùi ra toàn cảnh cả 'bản đồ' của tập: điện thoại có két bên trái, 'Trang web' với tủ hồ sơ bên phải, trang giả mờ ở góc. [[r1]] Tủ hồ sơ sáng lên, nhãn '1 · web chỉ giữ mẫu dấu'. [[r2]] Tờ đề bài chạy qua ống, con dấu đóng xuống, nhãn '2 · đề bài mới, khoá không rời máy'. [[r3]] Trang giả bị gạch chéo, vòng vân tay nằm yên trong điện thoại, nhãn '3 · gắn tên miền, vân tay ở lại'. [[q]] Ba nhãn dồn lên trên, bên dưới hiện ô bình luận 'Bạn bật passkey cho tài khoản nào?' với con trỏ nhấp nháy; Hộp vẫy tay.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Vì sao trang lừa đảo không lấy được passkey của bạn?",
+      "hook": "Trang giả *bó tay* với passkey",
+      "hook_kicker": "Passkey trong 50 giây",
+      "hook_narration": "Trang lừa đảo giống hệt, mà vẫn không lấy được passkey của bạn. Vì sao?",
+      "scenes": [
+        "12",
+        "13"
+      ],
+      "description": "Passkey gắn chặt với tên miền của trang đã tạo ra nó. Trang giả lệch một chữ thì trình duyệt không đưa passkey ra — và tên trang nằm ngay trong chữ ký, nên web thật cũng tự phát hiện."
+    },
+    {
+      "id": "b",
+      "title": "Chạm vân tay để đăng nhập — web có giữ vân tay của bạn không?",
+      "hook": "Web *không có* vân tay của bạn",
+      "hook_kicker": "Đăng nhập bằng passkey",
+      "hook_narration": "Chạm vân tay là đăng nhập. Vậy web có giữ vân tay của bạn không?",
+      "scenes": [
+        "05",
+        "11"
+      ],
+      "description": "Passkey là một cặp khoá: khoá riêng nằm trong két của điện thoại, web chỉ giữ khoá công khai. Vân tay chỉ mở két ngay trên máy và không bao giờ được gửi lên web."
+    }
+  ]
+}

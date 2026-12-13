@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #rb { font-size: 5vmin; }
+  #rb .m { font-family: var(--mono); font-weight: 700; }
+  #atom { font-size: 5.4vmin; line-height: 1.15; }
+  #atom .s { font-size: 3.6vmin; color: var(--ink); }
+  #warn { font-size: 3.6vmin; }
+  #same { font-size: 3.6vmin; }
+  @media (orientation: portrait) {
+    #rb { font-size: 5.2vmin; }
+    #atom .s { font-size: 4vmin; }
+    #same { font-size: 4.2vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl acc" id="rb"><span class="m">ROLLBACK</span> = quay lui</div>
+  <div class="chp warn" id="warn">lỗi!</div>
+  <div class="lbl ok" id="same">như chưa có gì xảy ra</div>
+  <div class="lbl big acc" id="atom">A — Atomicity<br><span class="s">không thể chia cắt</span></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = G.art();
+const L = P ? {
+  box: [45, 52, 1.05], an: [23, 91, 0.85], binh: [67, 91, 0.85], hover: [45, 27], loop: [28, 22],
+  rb: [45, 26], same: [45, 26], atom: [45, 62], warn: [70, 32],
+} : {
+  box: [80, 48, 1.1], an: [27, 52, 1.05], binh: [133, 52, 1.05], hover: [80, 16], loop: [31, 25],
+  rb: [80, 11], same: [27, 80], atom: [80, 56], warn: [106, 26],
+};
+const an = G.safe(svg, L.an[0], L.an[1], L.an[2], { name: 'An', value: 500000 });
+const binh = G.safe(svg, L.binh[0], L.binh[1], L.binh[2], { name: 'Bình', value: 200000 });
+const bx = G.box(svg, L.box[0], L.box[1], L.box[2]);
+const loop = G.loopArrow(svg, L.box[0], L.box[1], L.loop[0], L.loop[1], { width: 1.6, head: 4, start: -50, sweep: 310 });
+const pend = G.chit(svg, '+ 500.000 Bình', { color: 'var(--acc2)', size: 4 });
+const back = G.chit(svg, '− 500.000 An', { color: 'var(--warn)', size: 4 });
+back.g.setAttribute('data-lint-ignore', '');
+const pile = G.coins(svg, 0, 0, 5, 1.2);
+const bolt = G.bolt(svg, L.box[0] + 3, bx.top + 1, 1.25);
+const okA = G.badge(svg, an.right - 2, an.top + 6, 4, 'ok');
+G.place('#rb', ...L.rb); G.place('#same', ...L.same); G.place('#atom', ...L.atom); G.place('#warn', ...L.warn);
+
+V.scene((t) => {
+  const err = V.cue('error', 0.72), rb = V.cue('rollback', 2.59), undo = V.cue('undo', 5.43), atom = V.cue('atom', 10.1);
+  const chua = V.wordAt('chưa', 8.1, { after: undo });
+
+  V.show(an.g, 0.0, { from: 'fade', dur: 0.3 });
+  V.show(binh.g, 0.0, { from: 'fade', dur: 0.3 });
+  V.show(bx.g, 0.0, { from: 'fade', dur: 0.3 });
+  an.bal.style.fill = t < undo + 0.5 ? 'var(--warn)' : 'var(--ink)';
+  // thẻ thứ hai đang lơ lửng, chưa kịp vào thùng
+  const fall = V.ease.in(V.p(err + 0.3, err + 1.1));
+  pend.at(L.hover[0] + 6 * fall, L.hover[1] + Math.sin(t * 3) * 0.8 + 22 * fall, -6 + 40 * fall);
+  pend.g.style.opacity = (1 - fall).toFixed(3);
+
+  // [[error]] tia sét đánh vào thùng
+  V.show(bolt.g, err, rb - 0.2, { from: 'down', dur: 0.15, dist: 6 });
+  if (t >= err) V.sfx('thud', err, 0.7);
+  V.shake(err + 0.05, 1.2);
+  V.show('#warn', err + 0.2, rb, { from: 'pop' });
+  bx.look(0, t >= err && t < undo ? -1 : 0);
+
+  // [[rollback]] mũi tên vòng vẽ quanh thùng
+  G.drawArrow(loop, rb, 0.9);
+  if (t >= rb) V.sfx('swish', rb, 0.5);
+  V.show('#rb', rb + 0.3, P ? chua - 0.1 : null, { from: 'swing' });
+
+  // [[undo]] thẻ trừ bay ngược ra, xu bay về két An
+  const out = V.ease.inOut(V.p(undo, undo + 0.9));
+  const [qx, qy] = G.arc(out, L.box[0], L.box[1] - 4, an.x, an.winY, 16);
+  back.at(qx, qy, -8 * out);
+  back.g.style.opacity = t >= undo ? (1 - V.p(undo + 0.6, undo + 0.9)).toFixed(3) : 0;
+  const cb = V.ease.inOut(V.p(undo + 0.25, undo + 1.15));
+  const [cx, cy] = G.arc(cb, L.box[0], L.box[1] - 2, an.x, an.y + 2, 18);
+  G.setLocal(pile.L, cx, cy, 1.2);
+  pile.g.style.opacity = t >= undo + 0.25 ? (1 - V.p(undo + 1.1, undo + 1.3)).toFixed(3) : 0;
+  if (t >= undo) V.sfx('whoosh', undo, 0.45);
+  if (t < undo + 1.0) an.set(500000, 'var(--warn)');
+  else V.count(an.bal, 500000, 1000000, undo + 1.0, 0.7, G.fmt);
+  V.show(okA, chua, { from: 'pop' });
+  V.show('#same', chua + 0.1, { from: P ? 'swing' : 'up' });
+
+  // [[atom]] nhãn lớn: không thể chia cắt
+  V.show('#atom', atom, { from: 'zoom', dur: 0.4 });
+  if (t >= atom) V.sfx('ding', atom + 0.2, 0.5);
+
+  V.camera(P ? [
+    { at: 0, on: [0, -2], zoom: 1.08, strength: 1 },
+    { at: undo, zoom: 1.0, dur: 1.0 },
+  ] : [
+    { at: 0, on: [0, -4], zoom: 1.22, strength: 1 },
+    { at: rb, on: [0, 0], zoom: 1.12, strength: 1 },
+    { at: undo, on: [-24, 2], zoom: 1.15, strength: 1, dur: 1.0 },
+    { at: atom - 0.2, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

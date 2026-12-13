@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { position: relative; width: 120vmin; display: grid; place-items: center; }
+  /* lớp nền lớn "những gì AI đã biết" */
+  #know {
+    position: absolute; inset: -6vmin -4vmin; border-radius: 4vmin;
+    background: color-mix(in srgb, var(--acc2) 10%, var(--surface));
+    border: .4vmin solid color-mix(in srgb, var(--acc2) 45%, transparent);
+    display: flex; align-items: flex-start; justify-content: center; padding-top: 4vmin;
+  }
+  #know .lbl { font-size: 4.4vmin; font-weight: 800; letter-spacing: .04em; color: var(--acc2); }
+  #chat { position: relative; width: 82vmin; display: flex; flex-direction: column; gap: 2.4vmin; z-index: 2; }
+  .bubble { padding: 2.6vmin 3.2vmin; border-radius: 2.2vmin; font-size: 3.7vmin; font-weight: 600; line-height: 1.4; }
+  .me { align-self: flex-end; background: var(--surface2); max-width: 64vmin; }
+  .me .tags { display: flex; flex-wrap: wrap; gap: 1vmin; margin-top: 1.4vmin; }
+  .me .tags .chip { background: color-mix(in srgb, var(--acc) 22%, var(--surface)); color: var(--acc); font-size: 2.7vmin; }
+  .bot { align-self: flex-start; background: var(--surface); display: flex; align-items: center; gap: 1.8vmin; color: var(--warn); }
+  .bot .icon { font-size: 5vmin; }
+  #retry { align-self: center; font-size: 3vmin; font-weight: 700; color: var(--dim); }
+  @media (orientation: portrait) {
+    .wrap { width: 92vw; }
+    #chat { width: 86vw; }
+    .me, .bot { font-size: 4.2vmin; }
+    #know .lbl { font-size: 5vmin; }
+  }
+</style>
+</head>
+<body data-duration="17.27">
+  <div class="frame">
+    <div class="wrap">
+      <div id="know"><div class="lbl">những gì AI đã biết</div></div>
+      <div id="chat">
+        <div class="bubble me" id="me">
+          <div id="q">Viết lại đoạn này cho hay hơn</div>
+          <div class="tags" id="tags">
+            <span class="chip" id="t1">+ hãy chi tiết</span>
+            <span class="chip" id="t2">+ đóng vai chuyên gia</span>
+            <span class="chip" id="t3">+ diễn đạt lại</span>
+          </div>
+        </div>
+        <div class="bubble bot" id="bot"><i data-icon="x"></i><span>Vẫn chưa đúng ý</span></div>
+      </div>
+    </div>
+    <div id="retry">đã sửa câu hỏi <span id="n">0</span> lần</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const sua = V.cue('sua', 2.89), van = V.cue('van', 7.44), truoc = V.cue('truoc', 11.24);
+  // khung chat hiện ra
+  V.show('#me', 0.3, { from: 'up', dist: 3 });
+  V.show('#bot', 1.4, { from: 'up', dist: 3 });
+  // sửa câu hỏi: các mảnh ghép thêm lần lượt
+  V.show('#t1', sua, { from: 'pop' });
+  V.show('#t2', sua + 1.4, { from: 'pop' });
+  V.show('#t3', sua + 2.8, { from: 'pop' });
+  // bộ đếm số lần sửa, con trỏ nhấp nháy trong câu hỏi
+  const cnt = Math.round(V.lerp(0, 9, V.ease.out(V.p(sua, van))));
+  V.$('#n').textContent = cnt;
+  const blink = (t > sua && t < van && Math.floor(t * 2.5) % 2 === 0) ? '▌' : '';
+  V.$('#q').textContent = 'Viết lại đoạn này cho hay hơn' + blink;
+  // "vẫn sai": bong bóng lỗi nhấp mạnh ở mốc van
+  const shake = V.pulse(van, 0.5);
+  V.$('#bot').style.transform = `translateX(${Math.sin(shake * Math.PI * 3) * 1.2}vmin)`;
+  // truoc: chat mờ đi, lớp nền "những gì AI đã biết" sáng lên
+  const rev = V.ease.inOut(V.p(truoc, truoc + 1.6));
+  V.$('#chat').style.opacity = 1 - 0.72 * rev;
+  V.$('#retry').style.opacity = 1 - rev;
+  const k = V.$('#know');
+  k.style.opacity = 0.12 + 0.88 * rev;
+  k.querySelector('.lbl').style.opacity = rev;
+});
+</script>
+</body>
+</html>

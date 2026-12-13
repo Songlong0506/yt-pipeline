@@ -1,0 +1,238 @@
+{
+  "slug": "2026-11-may-do-van-ai",
+  "status": "draft",
+  "theme": "paper",
+  "title": "Máy 'bắt bài viết bằng AI' có đáng tin? Nó đoán dựa vào đâu",
+  "title_alternatives": [
+    "Tự viết mà bị báo 'AI viết'? Máy dò thật ra đo cái gì",
+    "Vì sao máy dò AI hay báo oan người viết tiếng Anh như ngoại ngữ"
+  ],
+  "description": "Máy dò văn bản AI không 'nhìn thấy' AI — nó chỉ đo xem câu chữ có dễ đoán quá không. Video giải thích perplexity và nhịp câu, vì sao bài của người viết tiếng Anh như ngoại ngữ, văn khoa học và văn được chuốt bằng AI dễ bị báo nhầm, các nghiên cứu mới nói gì, và vì sao điểm số chỉ nên là cớ để xem kỹ hơn, không phải bằng chứng.",
+  "tags": [
+    "máy dò AI",
+    "AI detector",
+    "phát hiện văn bản AI",
+    "perplexity",
+    "burstiness",
+    "Turnitin",
+    "đạo văn",
+    "liêm chính học thuật",
+    "ChatGPT",
+    "viết luận tiếng Anh",
+    "model ngôn ngữ"
+  ],
+  "audience_question": "Thầy cô dùng công cụ phát hiện văn bản AI chấm bài — nó dựa vào đâu để đoán, và có oan cho người tự viết không?",
+  "thumbnail": {
+    "title": "Oan?",
+    "highlight": "bị báo 'AI viết'",
+    "kicker": "Bài tự viết mà",
+    "icon": "search"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "61%",
+      "highlight": "bài thật bị báo nhầm",
+      "kicker": "Máy dò AI",
+      "icon": "warning"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Liang, Yuksekgonul, Mao, Wu, Zou — GPT detectors are biased against non-native English writers (Stanford, Patterns 2023)",
+      "url": "https://arxiv.org/abs/2304.02819"
+    },
+    {
+      "title": "Anh Do — AI detectors and the fairness gap: read the evidence before you trust the score (HEPI, 27/08/2026)",
+      "url": "https://www.hepi.ac.uk/2026/08/27/ai-detectors-and-the-fairness-gap-read-the-evidence-before-you-trust-the-score/"
+    },
+    {
+      "title": "Van Vlasselaer, Van Droogenbroeck, Spruyt — Who wrote this? Evaluating the reliability of AI detection tools in higher education (Int. J. Educational Integrity, 2026)",
+      "url": "https://link.springer.com/article/10.1007/s40979-026-00226-w"
+    },
+    {
+      "title": "Hadra, Cambridge, Mesbah — Evaluating the accuracy and reliability of AI content detectors in academic contexts (Int. J. Educational Integrity, 2026)",
+      "url": "https://link.springer.com/article/10.1007/s40979-026-00213-1"
+    },
+    {
+      "title": "Vanderbilt University — Guidance on AI Detection and Why We're Disabling Turnitin's AI Detector (16/08/2023)",
+      "url": "https://www.vanderbilt.edu/brightspace/2023/08/16/guidance-on-ai-detection-and-why-were-disabling-turnitins-ai-detector/"
+    },
+    {
+      "title": "OpenAI — New AI classifier for indicating AI-written text (31/01/2023, ngừng 20/07/2023)",
+      "url": "https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/"
+    },
+    {
+      "title": "Benj Edwards — Why AI writing detectors don't work (Ars Technica, 14/07/2023)",
+      "url": "https://arstechnica.com/information-technology/2023/07/why-ai-detectors-think-the-us-constitution-was-written-by-ai/"
+    },
+    {
+      "title": "Wang, Jairath, Shue, Perrotta, Hu — ChatGPT-polished writing boosts the risk of human-authored manuscripts being miscredited as AI-generated (JAAD International, 2025)",
+      "url": "https://www.jaadinternational.org/article/S2666-3287(25)00063-X/fulltext"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn thức trắng một đêm, tự tay viết bài luận. Nộp lên, [[flag]]máy dò báo: phần lớn bài này do AI viết. [[shock]]Bạn chưa hề mở một con chatbot nào. Vậy [[q]]cái máy đó dựa vào đâu để đoán, và nó có thể oan cho bạn không?",
+      "visual": "Ẩn dụ chủ đạo của tập: 'Máy soi chữ' — một cỗ máy to vẽ nét run tay (shared.js), phía trên có ống kính tròn, mặt trước có khe nhận giấy, một đồng hồ kim 'độ dễ đoán' và ba đèn tín hiệu xanh/vàng/đỏ. Mở cảnh: linh vật Hộp (vai người viết) cầm tờ bài luận đầy chữ viết tay, đưa vào khe máy. [[flag]] kim vụt sang vùng đỏ, đèn đỏ bật, màn hình nhỏ trên máy hiện 'NGHI DO AI VIẾT' (không ghi con số phần trăm cụ thể). [[shock]] Hộp giật mình bật nắp, V.shake nhẹ. [[q]] máy quay lùi ra, dấu hỏi lớn viết tay 'Nó dựa vào đâu?' hiện cạnh máy.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Chuyện này không còn hiếm. Một khảo sát năm 2026 ở Anh cho thấy [[use]]94 phần trăm sinh viên đại học đã dùng AI cho bài được chấm điểm. AI càng phổ biến, [[pressure]]nhà trường càng muốn có máy để bắt. Nhưng máy cho ra [[score]]một con số rất tự tin, mà con số tự tin chưa chắc là con số đúng.",
+      "visual": "Bố cục: một giảng đường vẽ đơn giản với hàng chục hình người nhỏ. [[use]] 94 trên 100 hình người lần lượt sáng màu --acc2 (V.count đếm lên 94), nhãn 'dùng AI cho bài được chấm — khảo sát HEPI 2026'. [[pressure]] Máy soi chữ trượt vào từ phải, đặt giữa cửa giảng đường như cổng kiểm tra. [[score]] màn hình máy phóng to (camera đẩy cận), hiện một con số in đậm minh hoạ kèm dấu chấm than; dưới đó dòng chữ viết tay 'tự tin ≠ đúng' được V.mark quét bút dạ.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Điều quan trọng nhất của tập này là: [[nocam]]máy dò không hề nhìn thấy bạn gõ phím. Nó không biết bài được viết ở đâu, lúc nào. [[text]]Trong tay nó chỉ có chữ. Và từ chữ, [[measure]]nó đo một thứ: câu văn có dễ đoán quá hay không.",
+      "visual": "Máy soi chữ ở giữa khung, to. [[nocam]] một bong bóng hình camera và bàn phím hiện cạnh máy rồi bị gạch chéo (data-lint-ignore), nhãn 'không thấy ai gõ'. [[text]] ống kính của máy chiếu một vệt sáng lên một dải chữ duy nhất — chỉ có chữ, không có gì khác. [[measure]] kim đồng hồ 'ĐỘ DỄ ĐOÁN' trên mặt máy phát sáng, camera đẩy cận vào đồng hồ; nhãn dán 'nó chỉ đo cái này'.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "chapter": "Máy dò đo cái gì",
+      "narration": "Thử chơi trò điền từ nhé. [[blank]]Cho mình một ly… Bạn đoán ngay: [[coffee]]cà phê, trà sữa, nước lọc. Rất dễ đoán. Còn nếu câu là [[spider]]cho mình một ly… nhện thì sao? Bất ngờ hẳn. [[name]]Độ bất ngờ đó, tiếng Anh gọi là perplexity, tạm gọi là độ khó đoán.",
+      "visual": "Một tờ giấy lớn với câu viết tay 'Cho mình một ly ____'. [[blank]] ô trống nhấp nháy. [[coffee]] ba thẻ 'cà phê', 'trà sữa', 'nước lọc' bật lên (from: 'drop') kèm cái ly vẽ tay; một thanh đo nhỏ bên cạnh chỉ 'bất ngờ: thấp'. [[spider]] thẻ 'nhện' rơi vào ô trống, ly có con nhện vẽ tay ngộ nghĩnh; thanh đo vọt lên 'bất ngờ: cao', Hộp ngạc nhiên. [[name]] nhãn lớn 'Perplexity = độ khó đoán' hiện phía trên, camera lùi ra.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Máy dò dùng chính một model ngôn ngữ để chấm. [[word]]Nó đọc từng từ trong bài và hỏi: từ này mình có đoán trước được không? [[why]]Mà AI viết văn bằng cách hay chọn những từ dễ xảy ra nhất. Nên [[low]]bài càng ít bất ngờ, máy càng nghiêng về kết luận: chắc là AI.",
+      "visual": "Một câu văn dài chạy ngang khung, đi qua ống kính của máy soi. [[word]] ống kính lướt từ trái sang phải; mỗi từ được tô nền theo mức dễ đoán (nhạt = bất ngờ, đậm --acc = dễ đoán) — V.along cho vệt sáng chạy theo câu. [[why]] bong bóng nhỏ cạnh một con robot vẽ tay: 'AI hay chọn từ dễ xảy ra nhất', một mũi tên chỉ vào các từ đậm màu. [[low]] gần hết câu tô đậm; kim đồng hồ 'độ dễ đoán' trên máy quay sang vùng đỏ, đèn đỏ bật, nhãn 'nghiêng về: AI'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Thước đo thứ hai là nhịp câu, tiếng Anh gọi là burstiness. [[human]]Người viết thường xen kẽ: một câu dài, rồi một câu thật ngắn. [[ai]]Văn máy hay đều đều, câu nào cũng dài na ná nhau. [[flat]]Nhịp càng phẳng, máy càng nghi.",
+      "visual": "Hai đoạn văn được vẽ thành dải thanh ngang (mỗi thanh = một câu, độ dài thanh = độ dài câu). [[human]] dải trên 'người viết': các thanh dài ngắn lộn xộn, vẽ dần bằng V.draw, màu --acc2; phía trên vẽ một đường nhịp nhấp nhô như sóng. [[ai]] dải dưới 'văn máy': các thanh gần bằng nhau, xếp đều tăm tắp, màu --acc3; đường nhịp gần như phẳng. [[flat]] camera đẩy cận vào đường phẳng; nhãn 'Burstiness thấp → nghi AI' và đèn vàng của máy soi bật.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Khi chấm thật, [[split]]công cụ cắt bài thành nhiều đoạn nhỏ, gối lên nhau. [[each]]Mỗi đoạn nhận một điểm từ 0 đến 1, càng gần 1 càng giống văn AI. [[sum]]Rồi nó gộp lại thành một con số phần trăm cho cả bài. [[newer]]Công cụ mới còn học từ hàng triệu bài người viết, đặt cạnh bản do AI viết lại. Nhưng tất cả vẫn chỉ là đoán từ chữ.",
+      "visual": "Tờ bài luận lớn bên trái. [[split]] nét cắt chấm chấm (icon cut) chia bài thành 5–6 khung chữ nhật gối lên nhau, mỗi khung lệch nhẹ. [[each]] mỗi khung nhận một chip điểm '0,1', '0,3', '0,8'… đổi màu từ xanh sang đỏ. [[sum]] các chip bay về phía máy soi, gộp thành một con số phần trăm minh hoạ trên màn hình máy. [[newer]] phía sau máy hiện một chồng sách cao 'hàng triệu bài người viết' đặt cạnh chồng 'bản AI viết lại', mũi tên vào máy; cuối cảnh nhãn viết tay 'vẫn chỉ là đoán từ chữ' được V.mark.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "chapter": "Vì sao người thật bị báo oan",
+      "narration": "Vấn đề là: [[human]]con người cũng có thể viết rất dễ đoán. Ví dụ nổi tiếng: [[const]]người ta dán một đoạn Hiến pháp Mỹ vào một công cụ dò phổ biến. [[verdict]]Nó báo: rất có thể do AI viết toàn bộ. Lý do: [[train]]model đã đọc văn bản này quá nhiều lần, nên câu nào nó cũng đoán trước được.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc. [[human]] V.words chữ động to 'Người thật cũng viết DỄ ĐOÁN', từng từ bật theo giọng. [[const]] một cuộn giấy cổ vẽ tay (không chép chữ thật, chỉ là các dòng gợn sóng) có nhãn 'Hiến pháp Mỹ — 1787' rơi xuống (from: 'drop') vào khe máy soi. [[verdict]] màn hình máy hiện 'Rất có thể do AI viết toàn bộ' với đèn đỏ; V.shake. [[train]] chồng sách 'dữ liệu huấn luyện' với cùng cuộn giấy lặp lại nhiều lần (×10, ×100…), nhãn 'đọc quá nhiều lần → quá dễ đoán'.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Nhóm nào dễ bị oan nhất? Năm 2023, nhóm nghiên cứu ở Stanford [[test]]đưa 91 bài luận thi TOEFL vào bảy công cụ dò. TOEFL là kỳ thi cho người học tiếng Anh như ngoại ngữ. [[fp]]Trung bình, 61 phần trăm số bài do người thật viết bị báo là AI. [[us]]Trong khi bài của học sinh lớp 8 ở Mỹ thì gần như không bị nhầm.",
+      "visual": "Hai chồng bài cạnh nhau trước bảy chiếc máy soi nhỏ xếp hàng. [[test]] chồng trái 'TOEFL — 91 bài' (icon docs), giấy lần lượt đi qua hàng máy. [[fp]] lưới 100 ô vuông: 61 ô chuyển đỏ (V.count lên '61 phần trăm'), nhãn 'bài người thật viết bị báo AI — trung bình 7 công cụ'. [[us]] chồng phải 'học sinh lớp 8 ở Mỹ' đi qua, gần như toàn đèn xanh, nhãn 'gần như không nhầm'. Chip nguồn góc dưới: 'Stanford 2023'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Vì sao? Khi viết bằng ngoại ngữ, ta [[safe]]dùng vốn từ quen, cấu trúc câu an toàn, ít khi chơi chữ. [[pred]]Chính sự cẩn thận đó làm câu văn dễ đoán. Nhóm nghiên cứu thử điều ngược lại: [[simplify]]đơn giản hoá từ ngữ trong bài của học sinh Mỹ. Tỉ lệ bị báo nhầm vọt [[jump]]từ khoảng 5 lên khoảng 57 phần trăm.",
+      "visual": "Hộp (vai người viết tiếng Anh như ngoại ngữ) ngồi viết, bên cạnh một hộp 'vốn từ' nhỏ. [[safe]] các thẻ từ quen thuộc, đơn giản xếp thành câu ngay ngắn; nhãn 'từ quen · câu an toàn'. [[pred]] kim 'độ dễ đoán' của máy soi nhích sang đỏ. [[simplify]] chuyển sang bài của học sinh Mỹ: vài từ cầu kỳ bị thay bằng từ đơn giản (gạch ngang + viết đè, data-lint-ignore). [[jump]] biểu đồ cột: cột 'trước' thấp ~5, cột 'sau' vọt lên ~57 (V.count), màu --warn; V.sfx('rise').",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "transition": "cut",
+      "narration": "Còn khi [[enrich]]nhờ ChatGPT thay từ cho giống người bản xứ, bài TOEFL bị báo nhầm [[drop]]chỉ còn khoảng 12 phần trăm. Nghĩa là: [[paradox]]muốn khỏi bị nghi dùng AI, người viết tiếng Anh như ngoại ngữ lại phải… nhờ AI. [[vn]]Và người Việt mình khi viết bài bằng tiếng Anh nằm đúng trong nhóm này.",
+      "visual": "Match cut từ biểu đồ cột cảnh 10 (cùng trục, cùng vị trí). [[enrich]] một con robot vẽ tay rắc 'từ hoa mỹ' vào bài TOEFL; câu văn đổi từ. [[drop]] cột 'bài TOEFL' tụt từ ~61 xuống ~12 (V.count), đổi sang --ok. [[paradox]] vòng tròn mũi tên khép kín vẽ dần: 'sợ bị nghi AI → nhờ AI → hết bị nghi', Hộp gãi đầu bối rối. [[vn]] một tờ bài luận tiếng Anh có ghi chú nhỏ 'bài của bạn?' trượt vào giữa vòng tròn, camera đẩy cận.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Nhóm thứ hai: [[sci]]văn khoa học. Một nghiên cứu năm 2026 thử hai công cụ dò thương mại. [[hum]]Với bài thuộc nhóm nhân văn, chúng phân loại đúng khoảng 86 đến 96 phần trăm. [[sciacc]]Sang bài khoa học, chỉ còn khoảng 51 đến 58 phần trăm. [[why]]Thuật ngữ dày đặc, câu theo khuôn, trông rất giống văn máy.",
+      "visual": "Hai ngăn kéo tủ hồ sơ vẽ tay: 'Nhân văn' và 'Khoa học'. [[sci]] ngăn 'Khoa học' kéo ra, lộ một trang có công thức, bảng số, thuật ngữ. [[hum]] thanh đo dưới ngăn 'Nhân văn' lấp đầy tới vùng 86–96 (dải màu --acc2). [[sciacc]] thanh dưới ngăn 'Khoa học' chỉ tới vùng 51–58, màu --warn; nhãn 'cùng công cụ'. [[why]] kính lúp soi vào trang khoa học: các cụm thuật ngữ và câu khuôn mẫu được khoanh, nhãn 'trông giống văn máy'.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Nhóm thứ ba: [[own]]bài tự viết, rồi [[polish]]nhờ AI chuốt câu cho mượt. Một nhóm nhà nghiên cứu y khoa thử với các bài báo khoa học đã đăng. [[before]]Bản gốc: gần như tất cả được xem là người viết. [[after]]Sau khi nhờ ChatGPT làm mượt, 75 đến 85 phần trăm bị gắn cờ AI. Ý vẫn là của mình, nhưng chữ đã mang dấu tay của máy.",
+      "visual": "Một trang bài viết tay của Hộp. [[own]] chữ viết tay hiện dần (V.type), nhãn 'tự viết'. [[polish]] một cây bút có tia lấp lánh (icon sparkle) lướt qua, chữ viết tay chuyển dần sang chữ in mượt mà. [[before]] bên trái: chồng 'bản gốc' qua máy soi → đèn xanh, nhãn 'gần như tất cả: người viết'. [[after]] bên phải: chồng 'bản đã làm mượt' → đa số đèn đỏ, V.count '75–85 phần trăm bị gắn cờ'. Cuối cảnh: dấu vân tay nhỏ màu --acc3 in lên trang 'dấu tay của máy'.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "chapter": "Vậy máy dò vô dụng?",
+      "narration": "Nói vậy cho công bằng: máy dò [[notalways]]không phải lúc nào cũng sai. Một nghiên cứu ở Bỉ năm 2026 thử bốn công cụ trên [[human40]]40 bài người thật viết. Người viết đều dùng tiếng Anh như ngoại ngữ. [[zero]]Không công cụ nào báo nhầm bài nào. [[miss]]Nhưng cũng nghiên cứu đó: với bài AI viết trọn vẹn, ba trong bốn công cụ gần như bỏ lọt hết.",
+      "visual": "Cán cân hai đĩa nhỏ ở trên đầu khung làm tiêu đề 'công bằng'. [[notalways]] Hộp giơ tay 'khoan đã'. [[human40]] một hàng 40 tờ giấy nhỏ (icon doc) chạy qua bốn máy soi xếp dọc. [[zero]] cả 40 tờ đều đèn xanh, chip lớn '0 báo nhầm' màu --ok, V.sfx('ding'). [[miss]] hàng thứ hai 'bài AI viết trọn vẹn' chạy qua: ở ba máy, gần hết lọt qua với đèn xanh (sai), một máy bắt được; nhãn 'bỏ lọt' màu --warn. Chip nguồn: 'Bỉ, 2026'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Còn một cái bẫy nữa: [[small]]con số nhỏ trên giấy. Khi ra mắt, Turnitin công bố tỉ lệ báo nhầm khoảng 1 phần trăm. Nghe rất thấp. Nhưng [[vu]]đại học Vanderbilt ở Mỹ nộp khoảng 75 nghìn bài mỗi năm. [[many]]1 phần trăm của số đó là khoảng 750 bài thật có thể bị nghi oan. [[off]]Họ quyết định tắt tính năng dò AI.",
+      "visual": "[[small]] một tờ quảng cáo nhỏ với chữ '1 phần trăm báo nhầm' trông vô hại. [[vu]] camera lùi ra: một lưới chấm rất lớn lấp đầy khung (mỗi chấm = 100 bài, ~750 chấm), nhãn '75 nghìn bài/năm'. [[many]] chấm đỏ rải rác bật lên khắp lưới (V.rand cố định), bộ đếm V.count lên '≈ 750 bài' — mỗi chấm đỏ là một người viết thật. [[off]] một công tắc lớn vẽ tay gạt sang 'TẮT', máy soi nhỏ ở góc tối đèn.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Ngay cả OpenAI, hãng làm ra ChatGPT, cũng từng làm máy dò. [[catch]]Nó chỉ bắt đúng 26 phần trăm bài AI viết, [[wrongly]]và báo nhầm 9 phần trăm bài người viết. [[close]]Giữa năm 2023, OpenAI tự ngừng công cụ này vì độ chính xác thấp. [[varies]]Tóm lại: không có một con số chính xác chung nào. Mỗi công cụ, mỗi loại bài, kết quả lại khác.",
+      "visual": "Hai cái lưới 10×10 cạnh nhau. [[catch]] lưới trái 'bài AI viết': 26 ô sáng 'bắt được', 74 ô mờ 'lọt'. [[wrongly]] lưới phải 'bài người viết': 9 ô đỏ 'báo nhầm'. [[close]] tấm biển 'ĐÃ NGỪNG — 07/2023' treo lên chiếc máy soi nhỏ (from: 'swing'). [[varies]] camera lùi ra: năm máy soi khác nhau, mỗi máy một kim chỉ ở vị trí khác nhau khi soi cùng một tờ bài; nhãn 'không có con số chung'.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "chapter": "Điểm số chỉ là cớ để xem kỹ",
+      "narration": "Vậy dùng điểm số thế nào cho đúng? Hãy hình dung [[scale]]một cán cân bằng chứng. Điểm của máy dò [[weight]]chỉ là một quả cân nhỏ. Nó đủ lý do để [[look]]xem kỹ hơn, chứ không đủ để kết tội. Cần đặt thêm [[drafts]]bản nháp, lịch sử chỉnh sửa, và [[talk]]việc người viết giải thích lại được bài của mình.",
+      "visual": "Hình chính: cán cân bằng chứng to vẽ tay chiếm gần cả khung (ẩn dụ thứ hai của tập). [[scale]] cán cân hiện ra, hai đĩa thăng bằng. [[weight]] một quả cân nhỏ dán nhãn 'điểm máy dò' đặt vào đĩa trái — đĩa chỉ nhích nhẹ. [[look]] kính lúp hiện cạnh quả cân 'đủ để xem kỹ', còn chiếc búa toà mờ đi bị gạch 'chưa đủ kết tội' (data-lint-ignore). [[drafts]] lần lượt rơi vào đĩa (from: 'drop', âm thud): 'bản nháp', 'lịch sử chỉnh sửa'. [[talk]] quả cân cuối 'tự giải thích bài' có bong bóng thoại; cán cân nghiêng rõ.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Đã có sinh viên ở Mỹ bị máy dò nghi oan và phải ra trước hội đồng. [[history]]Bạn ấy mở lịch sử chỉnh sửa trên Google Docs, cho thấy cả quá trình nghiên cứu và viết bài. [[clear]]Hội đồng không tìm thấy bằng chứng gian lận. [[cost]]Nhưng áp lực tự bào chữa vẫn khiến bạn ấy bị những cơn hoảng loạn.",
+      "visual": "Hộp đứng trước một chiếc bàn dài (hội đồng — vẽ các bóng người trừu tượng, không mặt). [[history]] một dải thời gian các phiên bản (icon clock + doc) kéo dài sau lưng Hộp, mỗi mốc là một bản nháp dày dần (không có logo sản phẩm). [[clear]] con dấu 'KHÔNG CÓ BẰNG CHỨNG GIAN LẬN' màu --ok đóng xuống. [[cost]] Hộp vẫn run, vài nét lo âu vẽ tay quanh nó, quả cân 'áp lực' nhỏ treo trên đầu — nhãn 'cái giá của báo oan'.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "chapter": "Kinh nghiệm thực tế",
+      "author_insight": true,
+      "narration": "Nếu bạn là người viết, vài thói quen giúp bạn tự bảo vệ. [[save]]Viết trên công cụ có lưu lịch sử phiên bản, đừng chỉ dán bản cuối vào. [[keep]]Giữ dàn ý, bản nháp, ghi chú nguồn. [[ask]]Định nhờ AI sửa câu thì hỏi trước quy định, và ghi rõ đã dùng vào đâu. [[dont]]Bị báo oan, đừng vội dán bài vào máy dò khác để cãi. Mỗi máy một kết quả, chẳng chứng minh được gì.",
+      "visual": "Bảng ghim kiểu sổ tay 'Túi bằng chứng của người viết', Hộp đứng cạnh chỉ tay. [[save]] thẻ 1: dải phiên bản v1 → v2 → v3 (icon clock), nhãn 'lưu lịch sử phiên bản'. [[keep]] thẻ 2: dàn ý + bản nháp + ghi chú nguồn (icon docs, book) bỏ vào một chiếc túi. [[ask]] thẻ 3: bong bóng 'Được dùng AI tới đâu?' + dòng 'ghi rõ đã dùng'. [[dont]] thẻ 4: ba máy soi nhỏ chỉ ba kết quả khác nhau cho cùng một bài, bị gạch chéo 'đừng cãi bằng máy khác'.",
+      "author_insight": true
+    },
+    {
+      "id": "20",
+      "author_insight": true,
+      "narration": "Nếu bạn là người chấm bài, sai lầm hay gặp nhất là [[number]]coi con số phần trăm như kết luận. Một phép thử đơn giản: [[remove]]bỏ điểm máy dò đi, bạn còn đủ lý do để nghi không? Nếu không, [[chat]]hãy bắt đầu bằng một cuộc trò chuyện. Hỏi người viết vì sao chọn ý này, nguồn này. Câu trả lời đó nói lên nhiều hơn một con số.",
+      "visual": "Lại cán cân bằng chứng từ cảnh 17 (tái dùng shared.js). [[number]] một con số phần trăm to đùng đặt một mình lên đĩa, đè nghiêng cán cân — dấu cảnh báo 'sai lầm hay gặp'. [[remove]] bàn tay nhấc con số ra khỏi đĩa; câu hỏi viết tay 'còn lại gì?' hiện trên đĩa trống. [[chat]] hai bong bóng thoại giữa người chấm (bóng người trừu tượng) và Hộp: 'Vì sao em chọn nguồn này?' — 'Vì…'; bong bóng trả lời rơi vào đĩa thành quả cân nặng hơn.",
+      "author_insight": true
+    },
+    {
+      "id": "21",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[r1]]Một: máy dò không nhìn thấy AI, nó chỉ đo chữ có dễ đoán quá không. [[r2]]Hai: vì vậy văn của người viết tiếng Anh như ngoại ngữ, văn khoa học, văn được AI chuốt lại dễ bị báo nhầm. [[r3]]Ba: điểm số chỉ là cớ để xem kỹ, không phải bằng chứng. [[cta]]Bạn hay người quen từng bị báo viết bằng AI oan chưa? Bạn đã chứng minh bằng cách nào? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Toàn cảnh: máy soi chữ bên trái, cán cân bằng chứng bên phải, Hộp ở giữa. [[r1]] camera đẩy vào đồng hồ 'độ dễ đoán' trên máy, nhãn '1 · chỉ đo độ dễ đoán'. [[r2]] ba tờ giấy nhỏ 'tiếng Anh như ngoại ngữ', 'khoa học', 'được AI chuốt' cùng bật đèn đỏ, nhãn '2 · dễ bị báo nhầm'. [[r3]] camera lia sang cán cân: quả cân 'điểm máy dò' nhỏ, kính lúp bên cạnh, nhãn '3 · cớ để xem kỹ'. [[cta]] camera lùi ra, Hộp bật nắp, nút 'Kể ở phần bình luận' hiện lên.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Máy dò văn bản AI thật ra đo cái gì?",
+      "hook": "Máy dò AI *không nhìn thấy* AI",
+      "hook_kicker": "Giải thích nhanh",
+      "hook_narration": "Máy dò văn bản AI không nhìn thấy AI. Nó chỉ đo một thứ.",
+      "scenes": [
+        "03",
+        "04",
+        "05"
+      ],
+      "description": "Máy dò văn bản AI không biết ai đã gõ phím — nó đo xem câu chữ có dễ đoán quá không (perplexity). Bài càng ít bất ngờ, máy càng nghiêng về 'AI viết'."
+    },
+    {
+      "id": "b",
+      "title": "Vì sao bài tiếng Anh của người Việt dễ bị máy dò AI báo oan",
+      "hook": "Tự viết mà bị báo *AI viết*?",
+      "hook_kicker": "Người viết tiếng Anh như ngoại ngữ",
+      "hook_narration": "Năm 2023, bảy công cụ dò báo nhầm trung bình hơn nửa số bài luận tiếng Anh do người học tiếng Anh tự viết.",
+      "scenes": [
+        "10",
+        "11"
+      ],
+      "description": "Nghiên cứu Stanford 2023: bài luận TOEFL do người thật viết bị bảy công cụ dò báo nhầm trung bình 61 phần trăm. Lý do: viết bằng ngoại ngữ thì dùng từ quen, câu an toàn — tức là dễ đoán."
+    }
+  ]
+}

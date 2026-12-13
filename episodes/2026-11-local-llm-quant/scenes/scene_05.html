@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .cmp { display: flex; gap: 6vmin; align-items: stretch; }
+  .opt { width: 52vmin; display: flex; flex-direction: column; align-items: center; gap: 2.4vmin; padding: 3.2vmin; position: relative; }
+  .opt .tag { font-size: 3.4vmin; font-weight: 800; }
+  .opt .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.2vmin; width: 100%; }
+  .opt .grid span { aspect-ratio: 1; border-radius: .8vmin; }
+  #bad  .grid span { background: color-mix(in srgb, var(--acc3) 70%, var(--surface)); }
+  #good .grid span { background: color-mix(in srgb, var(--acc2) 70%, var(--surface)); }
+  .opt .cap { font-size: 3vmin; font-weight: 600; color: var(--dim); text-align: center; }
+  #bad .tag { color: var(--warn); }
+  #good .tag { color: var(--ok); }
+  .stamp { position: absolute; top: 40%; left: 50%; font-size: 9vmin; font-weight: 900; }
+  #xmark { color: var(--warn); transform: translate(-50%,-50%); }
+  #ckmark { color: var(--ok); transform: translate(-50%,-50%); }
+
+  #title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4vmin; }
+  #title .big { font-size: 10vmin; font-weight: 900; color: var(--acc); letter-spacing: -.01em; }
+  #title .en { font-size: 4.4vmin; font-weight: 600; color: var(--dim); }
+
+  @media (orientation: portrait) {
+    .cmp { flex-direction: column; gap: 3vmin; }
+    .opt { width: 80vw; }
+    #title .big { font-size: 11vmin; text-align: center; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="cmp">
+      <div class="card opt" id="bad">
+        <div class="tag">Bỏ bớt tham số</div>
+        <div class="grid" id="gbad"></div>
+        <div class="cap">model mất hiểu biết → <span class="warn">dốt đi</span></div>
+        <div class="stamp" id="xmark" data-lint-ignore><i data-icon="x"></i></div>
+      </div>
+      <div class="card opt" id="good">
+        <div class="tag">Ghi mỗi số gọn hơn</div>
+        <div class="grid" id="ggood"></div>
+        <div class="cap">giữ đủ tham số, tốn <span class="acc2">ít bit hơn</span></div>
+        <div class="stamp" id="ckmark" data-lint-ignore><i data-icon="check"></i></div>
+      </div>
+    </div>
+    <div id="title">
+      <div class="big">LƯỢNG TỬ HOÁ</div>
+      <div class="en">quantization</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.$('#gbad').innerHTML = Array.from({ length: 24 }, () => '<span></span>').join('');
+V.$('#ggood').innerHTML = Array.from({ length: 24 }, () => '<span></span>').join('');
+V.scene((t) => {
+  const need = V.cue('need', 2.66), idea = V.cue('idea', 6.56), quant = V.cue('quant', 10.97);
+
+  // cách sai: bỏ bớt tham số (một nửa ô biến mất)
+  V.show('#bad', need, quant - 0.4, { from: 'up', outDur: 0.4 });
+  V.$$('#gbad span').forEach((s, i) => {
+    const gone = (i % 2 === 0);
+    s.style.opacity = gone ? (1 - 0.85 * V.ease.inOut(V.p(need + 0.5, need + 1.4))) : 1;
+  });
+  const xm = V.$('#xmark');
+  xm.style.opacity = V.ease.out(V.p(need + 1.3, need + 1.7));
+  xm.style.fontSize = (6 + 3 * V.ease.outBack(V.p(need + 1.3, need + 1.8))) + 'vmin';
+
+  // cách đúng: mỗi ô co nhỏ lại mà vẫn còn đủ
+  V.show('#good', idea, quant - 0.4, { from: 'up', outDur: 0.4 });
+  const sp = V.ease.inOut(V.p(idea + 0.5, idea + 1.5));
+  V.$$('#ggood span').forEach((s) => { s.style.transform = `scale(${1 - 0.32 * sp})`; });
+  const ck = V.$('#ckmark');
+  ck.style.opacity = V.ease.out(V.p(idea + 1.3, idea + 1.7));
+  ck.style.fontSize = (6 + 3 * V.ease.outBack(V.p(idea + 1.3, idea + 1.8))) + 'vmin';
+
+  // thuật ngữ hiện ra
+  V.show('#title .big', quant, { from: 'pop', dur: 0.5 });
+  V.show('#title .en', quant + 0.3, { from: 'up' });
+});
+</script>
+</body>
+</html>

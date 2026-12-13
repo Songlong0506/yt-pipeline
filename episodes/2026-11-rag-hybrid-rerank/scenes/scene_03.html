@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .maplbl { font-family: var(--head); font-size: 3vmin; font-weight: 700; color: var(--acc3); white-space: nowrap; }
+  .dotlbl { font-size: 3.4vmin; font-weight: 800; white-space: nowrap; }
+  .stamp2 { font-family: var(--head); font-size: 5vmin; font-weight: 800; color: var(--acc2); white-space: nowrap;
+            padding: 1vmin 2.4vmin; border: .5vmin solid var(--acc2); border-radius: 1.4vmin; background: var(--surface); }
+  #hop { width: 22vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="maplbl" id="ml">không gian vector · theo nghĩa</div>
+  <div class="dotlbl acc" id="lCar">“xe hơi”</div>
+  <div class="dotlbl acc3" id="lAuto">“ô tô”</div>
+  <div class="stamp2" id="st"><i data-icon="check"></i> Tìm theo nghĩa</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const box = { x: 16, y: 10, w: 104, h: 74 };
+const map = M.vmap(svg, box);
+map.g.id = 'map';
+// chấm nền mờ (cùng seed với cảnh 05/06 để bản đồ nhất quán)
+const rnd = V.rand(7);
+for (let i = 0; i < 26; i++) {
+  const x = box.x + 8 + rnd() * (box.w - 16), y = box.y + 8 + rnd() * (box.h - 16);
+  map.dot(x, y, 'var(--acc3)', 1.1).setAttribute('fill-opacity', 0.28);
+}
+// vòng khoanh cụm "nghĩa xe"
+const halo = map.cloud(58, 46, 'var(--acc3)', 15, 11); halo.id = 'halo';
+// hai chấm sát nhau
+const dCar = map.dot(50, 44, 'var(--acc)', 2.4); dCar.id = 'dCar';
+const dAuto = map.dot(65, 49, 'var(--acc3)', 2.4); dAuto.id = 'dAuto';
+
+M.place('#ml', 44, 15);
+M.place('#lCar', 42, 38);
+M.place('#lAuto', 76, 53);
+M.place('#st', 118, 76);
+M.place('#hop', 138, 40);
+
+V.scene((t) => {
+  const mean = V.cue('mean', 2.46), near = V.cue('near', 4.55), syn = V.cue('syn', 6.63), good = V.cue('good', 9.29);
+
+  V.show('#map', 0.2, { from: 'scale', dur: 0.7 });
+  V.show('#ml', 0.6, { from: 'fade' });
+
+  // [[mean]] chấm "xe hơi"
+  V.show('#dCar', mean, { from: 'pop' });
+  V.show('#lCar', mean + 0.2, { from: 'up' });
+  // [[near]] chấm "ô tô" hiện gần ngay cạnh
+  V.show('#dAuto', near, { from: 'pop' });
+  V.show('#lAuto', near + 0.2, { from: 'up' });
+  // [[syn]] vòng khoanh chung
+  V.draw('#halo', syn, 0.6);
+  // [[good]] con dấu "Tìm theo nghĩa ✓"
+  V.show('#st', good, { from: 'drop', dur: 0.55 });
+
+  V.show('#hop', 0.6, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [near, 'happy'], [good, 'aha']],
+    arm: [[0, 'down'], [mean, 'pointLeft'], [good, 'raise']],
+    look: [[0, 'left'], [good, 'down']],
+  });
+
+  V.camera([
+    { at: 0, on: '#map', zoom: 1.1 },
+    { at: near, on: '#halo', zoom: 1.35, dur: 0.9 },
+    { at: syn, on: '#halo', zoom: 1.3, dur: 0.8 },
+    { at: good, zoom: 1.05, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

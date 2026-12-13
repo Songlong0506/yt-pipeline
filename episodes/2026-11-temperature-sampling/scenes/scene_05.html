@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .res { font-size: 4.4vmin; font-weight: 600; padding: 1vmin 2.2vmin; border-radius: 1.2vmin; white-space: nowrap;
+         background: var(--surface); border: .35vmin solid var(--stroke); box-shadow: var(--shadow, none); display: flex; align-items: center; gap: 1.4vmin; }
+  .res .w { font-weight: 800; color: var(--surface); padding: .2vmin 1.4vmin; border-radius: .8vmin; border: .3vmin solid var(--stroke); }
+  .res .n { font-family: var(--head); font-weight: 400; color: var(--dim); }
+  #r1 .w { background: var(--acc); } #r2 .w { background: var(--acc2); }
+  #sum { font-family: var(--head); font-size: 4.8vmin; white-space: nowrap; }
+  #sum b { color: var(--acc); font-weight: 400; }
+  #hop { width: 21vmin; }
+  @media (orientation: portrait) {
+    .res { font-size: 4.6vmin; padding: .8vmin 1.6vmin; }
+    #sum { font-size: 5.2vmin; }
+    #hop { width: 22vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="note" id="cue1"><i data-icon="target"></i>ô to → dễ trúng</div>
+  <div class="res" id="r1"><span class="n">lần 1</span><span class="w">đẹp</span></div>
+  <div class="res" id="r2"><span class="n">lần 2</span><span class="w">nóng</span></div>
+  <div id="sum">cùng bánh xe, <b>khác cú quay</b></div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const L = P
+  ? { w: [45, 64, 29], hop: [78, 29], r1: [24, 100], r2: [66, 100], sum: [45, 107.5], cue1: [45, 100], rot0: 120 }
+  : { w: [62, 49, 29], hop: [17, 62], r1: [124, 36], r2: [124, 52], sum: [124, 68], cue1: [124, 36], rot0: 0 };
+const svg = T.art();
+const wg = T.mk('g', { id: 'wheel' }, svg);
+const wh = T.wheel(wg, ...L.w, { size: 4.4 });
+const pin = T.pointer(svg, L.w[0], L.w[1] - L.w[2] - 0.4, 1.3);
+pin.id = 'pin';
+const r1 = T.landRot(wh, 0, T.BASE, L.rot0, 2, -0.1);
+const r2 = T.landRot(wh, 1, T.BASE, r1, 3, 0.1);
+
+T.place('#hop', ...L.hop);
+T.place('#r1', ...L.r1);
+T.place('#r2', ...L.r2);
+T.place('#sum', ...L.sum);
+T.place('#cue1', ...L.cue1);
+
+V.scene((t) => {
+  const pick = V.cue('pick', 2.93), chance = V.cue('chance', 5.88), why = V.cue('why', 9.81);
+  const s1 = V.wordAt('quay', 4.6, { after: pick }), d1 = 2.6, s2 = why + 0.9, d2 = 2.0;
+
+  // [[pick]] kim chỉ rơi xuống đỉnh bánh xe
+  V.show(pin, pick, { from: 'drop' });
+  // quay lần 1 → dừng ở "đẹp"; [[why]] quay lần 2 → dừng ở "nóng"
+  let rot = L.rot0;
+  if (t >= s2) rot = r1 + (r2 - r1) * T.spinP(s2, d2);
+  else if (t >= s1) rot = L.rot0 + (r1 - L.rot0) * T.spinP(s1, d1);
+  const land1 = s1 + d1, land2 = s2 + d2;
+  const hl = t >= land2 ? 1 : t >= land1 && t < s2 ? 0 : -1;
+  wh.set(T.BASE, rot, { hl });
+  V.sfx('ding', land1 - 0.1, 0.4);
+  V.sfx('ding', land2 - 0.1, 0.4);
+
+  // [[chance]] ô to thì dễ trúng
+  V.show('#cue1', chance, land1 - 0.1, { from: 'pop' });
+  V.show('#r1', land1 - 0.05, { from: 'pop' });
+  V.show('#r2', land2 - 0.05, { from: 'pop' });
+  V.show('#sum', land2 + 0.5, { from: 'up' });
+
+  V.show('#hop', 0.2, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [pick, 'think'], [land1, 'happy'], [land2, 'surprised'], [land2 + 1.2, 'aha']],
+    arm: P ? [[0, 'down'], [pick, 'pointLeft'], [land1, 'down'], [land2 + 1.2, 'raise']]
+           : [[0, 'down'], [pick, 'point'], [land1, 'down'], [land2 + 1.2, 'raise']],
+    look: P ? [[0, 'left'], [land1, 'down'], [land2, 'left']] : [[0, 'right'], [land1, 'right'], [land2, 'right']],
+  });
+
+  V.camera(P ? [
+    { at: 0, zoom: 1.04 },
+    { at: pick, on: [0, -4], zoom: 1.1 },
+    { at: s1 + 0.3, on: [0, 2], zoom: 1.04, dur: 1 },
+    { at: land2 + 0.3, zoom: 1, dur: 0.9 },
+  ] : [
+    { at: 0, on: [-14, 0], zoom: 1.06 },
+    { at: pick, on: [-18, -10], zoom: 1.14 },
+    { at: s1 + 0.3, on: [-10, 0], zoom: 1.04, dur: 1 },
+    { at: land1, on: [12, 0], zoom: 1.05, dur: 0.9 },
+    { at: land2 + 0.3, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

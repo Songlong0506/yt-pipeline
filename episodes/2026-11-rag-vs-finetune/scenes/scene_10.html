@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .advice { display: flex; flex-direction: column; gap: 2.6vmin; width: 100vmin; }
+  .item { display: flex; align-items: flex-start; gap: 2.2vmin; padding: 2.8vmin 3.2vmin; }
+  .item .icon { font-size: 5.4vmin; flex: none; margin-top: .2vmin; }
+  .item .main { font-size: 4.4vmin; font-weight: 800; line-height: 1.2; }
+  .item .body { display: flex; flex-direction: column; gap: 1.2vmin; }
+  .subs { display: flex; gap: 1.4vmin; margin-top: 1.4vmin; flex-wrap: wrap; }
+  .subs .pill { font-size: 3vmin; color: var(--dim); }
+  #a1 { border-color: color-mix(in srgb, var(--acc2) 60%, transparent); }
+  #a1 .icon { color: var(--acc2); }
+  #a2 { border-color: color-mix(in srgb, var(--acc3) 60%, transparent); }
+  #a2 .icon { color: var(--acc3); }
+  #a3 { border-color: color-mix(in srgb, var(--warn) 35%, transparent); opacity: 1; }
+  #a3 .icon { color: var(--warn); }
+  #a3 .main { color: var(--dim); text-decoration: line-through; text-decoration-color: var(--warn); text-decoration-thickness: .4vmin; }
+  @media (orientation: portrait) {
+    .advice { width: 88vw; gap: 2vmin; }
+    .item .main { font-size: 4.2vmin; }
+    .subs .pill { font-size: 3.4vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Kinh nghiệm thực tế · mẹo đúc kết</div>
+    <div class="advice">
+      <div class="card item" id="a1">
+        <i data-icon="check"></i>
+        <div class="body">
+          <div class="main">Thử <span class="acc2">RAG</span> trước — gần như luôn luôn</div>
+          <div class="subs">
+            <span class="pill" id="s1">rẻ · dựng nhanh</span>
+            <span class="pill" id="s2">lộ ra vấn đề thật nằm ở đâu</span>
+            <span class="pill" id="s3">nhiều khi truy xuất tốt hơn là đủ</span>
+          </div>
+        </div>
+      </div>
+      <div class="card item" id="a2">
+        <i data-icon="check"></i>
+        <div class="main">Chỉ <span class="acc3">fine-tune</span> khi lỗi còn lại là <span class="acc3">hành vi</span></div>
+      </div>
+      <div class="card item" id="a3">
+        <i data-icon="x"></i>
+        <div class="main">Fine-tune để nhồi <span class="warn">dữ kiện</span> — tốn tiền mà vẫn hỏng</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const first = V.cue('first', 3.90), only = V.cue('only', 13.81), notknow = V.cue('notknow', 17.39);
+  V.show('#k', 0.2, { from: 'fade' });
+  V.show('#a1', first, { from: 'up', dist: 4 });
+  V.show('#s1', first + 1.1, { from: 'pop' });
+  V.show('#s2', first + 2.6, { from: 'pop' });
+  V.show('#s3', first + 4.1, { from: 'pop' });
+  V.show('#a2', only, { from: 'up', dist: 4 });
+  V.show('#a3', notknow, { from: 'up', dist: 4 });
+});
+</script>
+</body>
+</html>
