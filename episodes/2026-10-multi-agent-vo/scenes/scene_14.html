@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .stagewrap { position: relative; width: 108vmin; height: 60vmin; display: grid; place-items: center; }
+  /* domino */
+  #dominoes { position: absolute; display: flex; align-items: flex-end; justify-content: center; gap: 6vmin; height: 40vmin; }
+  .tile { position: relative; width: 13vmin; height: 26vmin; border-radius: 1.6vmin; background: var(--surface);
+          border: .35vmin solid color-mix(in srgb, var(--acc) 55%, var(--line)); transform-origin: bottom right;
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vmin; }
+  .tile.first { border-color: var(--warn); }
+  .tile .icon { width: 6vmin; height: 6vmin; color: var(--acc); }
+  .tile.first .icon { color: var(--warn); }
+  .tag { position: absolute; top: -7vmin; left: 50%; transform: translateX(-50%); font-size: 3vmin; font-weight: 800;
+         color: var(--warn); white-space: nowrap; opacity: 0; }
+  .tag.small { font-size: 2.6vmin; }
+  /* nguyên tắc */
+  #principle { position: absolute; width: 86vmin; padding: 5vmin 5vmin; border-radius: 2.8vmin; background: var(--surface);
+               border: .5vmin solid var(--ok); box-shadow: 0 0 7vmin color-mix(in srgb, var(--ok) 18%, transparent);
+               display: flex; align-items: center; gap: 3.4vmin; opacity: 0; }
+  #principle .icon { width: 10vmin; height: 10vmin; color: var(--ok); flex: none; }
+  #principle .txt { font-size: 4.6vmin; font-weight: 800; line-height: 1.25; }
+  #principle .txt .ok { color: var(--ok); }
+  #principle .src { display: block; font-size: 2.7vmin; font-weight: 600; color: var(--dim); margin-top: 1vmin; }
+  @media (orientation: portrait) {
+    .stagewrap { width: 86vw; height: 60vh; }
+    #dominoes { gap: 3.4vmin; height: 30vmin; }
+    .tile { width: 11vmin; height: 22vmin; }
+    #principle { width: 84vw; padding: 5vmin 4vw; flex-direction: column; text-align: center; }
+    #principle .txt { font-size: 5vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="stagewrap">
+      <div id="dominoes"></div>
+      <div id="principle">
+        <i data-icon="check"></i>
+        <div class="txt">Chia sẻ <span class="ok">NGỮ CẢNH ĐẦY ĐỦ</span>, không chỉ vài câu tóm tắt
+          <span class="src">— quy tắc từ đội làm Devin (Cognition)</span></div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const TAGS = ['lỗi nhỏ', '×2', '×4', '×8', '×16'];
+V.$('#dominoes').innerHTML = TAGS.map((tg, i) =>
+  `<div class="tile${i === 0 ? ' first' : ''}" data-i="${i}"><span class="tag${i > 0 ? ' small' : ''}">${tg}</span>${V.icon('cpu')}</div>`).join('');
+const tiles = V.$$('.tile');
+V.scene((t) => {
+  const domino = V.cue('domino', 1.76), principle = V.cue('principle', 6.87);
+  // một transform duy nhất cho mỗi quân: trồi lên khi xuất hiện + đổ nghiêng
+  tiles.forEach((tl, i) => {
+    const appearAt = 0.2 + i * 0.12;
+    const ap = V.ease.out(V.p(appearAt, appearAt + 0.5));
+    tl.style.opacity = ap;
+    tl.style.visibility = ap <= 0.001 ? 'hidden' : 'visible';
+    const t0 = domino + i * 0.6;
+    const fall = V.ease.in(V.p(t0, t0 + 0.55));
+    tl.style.transform = `translateY(${(1 - ap) * 3}vmin) rotate(${fall * 78}deg)`;
+    // nhãn lỗi nhân lên hiện khi quân đổ
+    tl.querySelector('.tag').style.opacity = V.ease.out(V.p(t0, t0 + 0.4)).toFixed(3);
+  });
+  // chuyển sang thẻ nguyên tắc
+  const toP = V.p(principle - 0.3, principle + 0.5);
+  V.$('#dominoes').style.opacity = 1 - toP;
+  V.show('#principle', principle, { from: 'pop', dur: 0.55 });
+});
+</script>
+</body>
+</html>

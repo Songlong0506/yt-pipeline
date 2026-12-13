@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ex { width: 62vmin; padding: 1.8vmin 2.4vmin; display: flex; align-items: center; gap: 2vmin; }
+  .ex .nm { font-family: var(--head); font-size: 4.4vmin; font-weight: 800; white-space: nowrap; }
+  .ex .rk { font-size: 3.2vmin; font-weight: 700; white-space: nowrap; padding: .5vmin 1.6vmin; border-radius: 1vmin;
+            border: .3vmin solid var(--stroke); background: var(--surface); }
+  .rk .vc { color: var(--acc3); } .rk .kc { color: var(--acc); }
+  #exA .nm { color: var(--acc2); } #exB .nm { color: var(--dim); }
+  .blbl { font-size: 3vmin; font-weight: 700; white-space: nowrap; }
+  #lesson { font-family: var(--head); font-size: 5vmin; font-weight: 800; white-space: nowrap; }
+  #star { font-size: 5vmin; color: var(--acc2); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="card ex" id="exA">
+    <span class="nm">A</span>
+    <span class="rk"><span class="vc">#2</span> vector</span>
+    <span class="rk"><span class="kc">#1</span> từ khoá</span>
+  </div>
+  <div class="card ex" id="exB">
+    <span class="nm">B</span>
+    <span class="rk"><span class="vc">#1</span> vector</span>
+    <span class="rk"><span class="kc">#50</span> từ khoá</span>
+  </div>
+  <div class="blbl acc2" id="blA">tổng A</div>
+  <div class="blbl dim" id="blB">tổng B</div>
+  <div id="star">★</div>
+  <div id="lesson"><span class="mark" id="lm">Đồng thuận &gt; đỉnh đơn lẻ</span></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// hai cột tổng điểm (A cao, B thấp)
+const base = 66;
+const barA = M.mk('rect', { x: 118, y: base, width: 11, height: 0, rx: 1, fill: 'var(--acc2)', stroke: M.INK, 'stroke-width': 0.6 }, svg); barA.id = 'barA';
+const barB = M.mk('rect', { x: 136, y: base, width: 11, height: 0, rx: 1, fill: 'var(--dim)', stroke: M.INK, 'stroke-width': 0.6 }, svg); barB.id = 'barB';
+M.mk('line', { x1: 112, y1: base, x2: 152, y2: base, stroke: M.INK, 'stroke-width': 0.5 }, svg);
+
+M.place('#exA', 38, 28);
+M.place('#exB', 38, 50);
+M.place('#blA', 123, 72);
+M.place('#blB', 141, 72);
+M.place('#star', 38, 16);
+M.place('#lesson', 70, 82);
+
+V.scene((t) => {
+  const a = V.cue('a', 2.20), b = V.cue('b', 4.97), win = V.cue('win', 8.11), lesson = V.cue('lesson', 11.68);
+
+  // [[a]] đoạn A: #2 + #1
+  V.show('#exA', a, { from: 'right' });
+  // [[b]] đoạn B: #1 + #50
+  V.show('#exB', b, { from: 'right' });
+
+  // [[win]] cộng theo thứ hạng: A cao hơn hẳn B
+  V.show('#blA', win, { from: 'fade' });
+  V.show('#blB', win, { from: 'fade' });
+  const hA = 34 * V.ease.out(V.p(win, win + 0.7)), hB = 13 * V.ease.out(V.p(win + 0.2, win + 0.9));
+  barA.setAttribute('y', base - hA); barA.setAttribute('height', hA);
+  barB.setAttribute('y', base - hB); barB.setAttribute('height', hB);
+  V.show('#star', win + 0.8, { from: 'drop', dur: 0.5 });
+
+  // [[lesson]] câu đúc kết + bút dạ
+  V.show('#lesson', lesson, { from: 'up' });
+  V.mark('#lm', lesson + 0.5, 0.6);
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: a, on: '#exA', zoom: 1.18, dur: 0.8 },
+    { at: b, on: '#exB', zoom: 1.15, dur: 0.8 },
+    { at: win, on: [30, -6], zoom: 1.1, dur: 0.9 },
+    { at: lesson, zoom: 1.0, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

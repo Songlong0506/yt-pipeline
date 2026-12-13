@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: grid; grid-template-columns: 60vmin 1fr; gap: 5vmin; align-items: center; width: 100%; }
+  .left { display: flex; flex-direction: column; gap: 2.4vmin; }
+  #doc { padding: 2.4vmin 2.8vmin; display: flex; flex-direction: column; gap: 1.2vmin; }
+  #doc .ti { font-size: 3vmin; font-weight: 800; color: var(--acc2); display: flex; align-items: center; gap: 1.2vmin; }
+  #doc .ti .icon { font-size: 3.6vmin; }
+  #doc .chunk { font-size: 3vmin; font-weight: 600; padding: 1vmin 1.6vmin; background: var(--surface2); border-radius: 1vmin; border-left: .5vmin solid var(--acc2); }
+  #q { padding: 2vmin 2.6vmin; display: flex; align-items: center; gap: 1.4vmin; border-left: .6vmin solid var(--acc); }
+  #q .icon { color: var(--acc); font-size: 4vmin; flex: none; }
+  #q .txt { font-size: 3.6vmin; font-weight: 700; }
+  #ans { padding: 2vmin 2.6vmin; display: flex; align-items: center; gap: 1.4vmin; border-left: .6vmin solid var(--ok); }
+  #ans .icon { color: var(--ok); font-size: 4vmin; flex: none; }
+  #ans .txt { font-size: 3.4vmin; font-weight: 700; }
+  svg#plot { width: 100%; height: 72vmin; overflow: visible; }
+  .axis { stroke: var(--line); stroke-width: 0.4; }
+  #ragcard { position: absolute; right: 5vmin; bottom: 6vmin; display: flex; align-items: center; gap: 1.4vmin;
+             padding: 1.6vmin 2.4vmin; border-radius: 1.6vmin; background: var(--surface); border: .3vmin solid var(--acc3); }
+  #ragcard .icon { color: var(--acc3); font-size: 4vmin; }
+  #ragcard .tx { font-size: 3vmin; font-weight: 800; color: var(--acc3); }
+  @media (orientation: portrait) {
+    .layout { grid-template-columns: 1fr; gap: 2.6vmin; }
+    svg#plot { height: 32vh; }
+    #ragcard { right: 50%; transform: translateX(50%); bottom: 24vh; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="layout">
+      <div class="left">
+        <div class="card" id="doc">
+          <div class="ti"><i data-icon="docs"></i>Tài liệu công ty</div>
+          <div class="chunk" id="ck1">Đoạn 1 — quy định nghỉ phép</div>
+          <div class="chunk" id="ck2">Đoạn 2 — chính sách thưởng</div>
+          <div class="chunk" id="ck3">Đoạn 3 — cách đặt phòng họp</div>
+          <div class="chunk" id="ck4">Đoạn 4 — quy trình nghỉ phép</div>
+        </div>
+        <div class="card" id="q"><i data-icon="search"></i><span class="txt">“Nghỉ phép mấy ngày?”</span></div>
+        <div class="card" id="ans"><i data-icon="check"></i><span class="txt">Trả lời dựa trên 3 đoạn gần nhất</span></div>
+      </div>
+      <svg id="plot" viewBox="0 0 130 100" preserveAspectRatio="xMidYMid meet">
+        <line class="axis" x1="6" y1="94" x2="126" y2="94"></line>
+        <line class="axis" x1="10" y1="4" x2="10" y2="98"></line>
+      </svg>
+    </div>
+  </div>
+  <div id="ragcard"><i data-icon="book"></i><span class="tx">Xem tập: RAG là gì →</span></div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const svg = V.$('#plot');
+const mk = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); e.style.transformBox='fill-box'; e.style.transformOrigin='center'; return e; };
+// 6 chấm đoạn tài liệu
+const chunks = [ {x:44,y:40}, {x:92,y:30}, {x:72,y:72}, {x:50,y:52}, {x:104,y:58}, {x:60,y:24} ];
+const Q = { x: 40, y: 48 };
+const dist = (p) => Math.hypot(p.x - Q.x, p.y - Q.y);
+const nearIdx = chunks.map((p, i) => i).sort((a, b) => dist(chunks[a]) - dist(chunks[b])).slice(0, 3);
+const R = Math.max(...nearIdx.map((i) => dist(chunks[i]))) + 3;
+const ring = mk('circle', { cx: Q.x, cy: Q.y, r: R, fill: 'none', stroke: 'var(--acc)', 'stroke-width': 0.6, 'stroke-dasharray': '1.8 1.2' });
+svg.appendChild(ring);
+const dots = chunks.map((p) => { const d = mk('circle', { cx: p.x, cy: p.y, r: 2.4, fill: 'var(--acc2)', stroke: 'var(--bg)', 'stroke-width': 0.7 }); svg.appendChild(d); return d; });
+const links = nearIdx.map((i) => { const l = mk('line', { x1: Q.x, y1: Q.y, x2: chunks[i].x, y2: chunks[i].y, stroke: 'var(--acc)', 'stroke-width': 0.6 }); svg.appendChild(l); return l; });
+const qdot = mk('circle', { cx: Q.x, cy: Q.y, r: 3.2, fill: 'var(--acc)', stroke: 'var(--bg)', 'stroke-width': 0.9 }); svg.appendChild(qdot);
+
+V.scene((t) => {
+  const doan = V.cue('doan', 3.68), hoiban = V.cue('hoiban', 5.26), keo = V.cue('keo', 6.84), rag = V.cue('rag', 10.53);
+  V.show('#doc .ti', 0.3, { from: 'fade' });
+  V.stagger(V.$$('#doc .chunk'), 0.6, 0.25, { from: 'right', dist: 3 });
+  // mỗi đoạn thành một chấm
+  dots.forEach((d, i) => V.show(d, doan + i * 0.18, { from: 'pop', dur: 0.4 }));
+  // câu hỏi thành chấm cam
+  V.show('#q', hoiban, { from: 'up' });
+  V.show(qdot, hoiban + 0.4, { from: 'pop' });
+  // kéo 3 đoạn gần nhất
+  const rp = V.ease.out(V.p(keo, keo + 0.7));
+  ring.setAttribute('r', Math.max(0.01, R * rp)); ring.style.opacity = rp > 0 ? 1 : 0;
+  const hl = V.p(keo + 0.3, keo + 0.9);
+  dots.forEach((d, i) => { const on = nearIdx.includes(i); d.setAttribute('r', on ? 2.4 + 1.3 * hl : 2.4); d.style.opacity = on ? 1 : 1 - 0.5 * hl; });
+  links.forEach((l, i) => V.draw(l, keo + 0.5 + i * 0.15, 0.4));
+  V.show('#ans', keo + 1.0, { from: 'up' });
+  // callout RAG
+  V.show('#ragcard', rag, { from: 'up' });
+});
+</script>
+</body>
+</html>

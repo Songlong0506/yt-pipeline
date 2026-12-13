@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #flash { position: absolute; inset: 0; background: var(--surface); pointer-events: none; opacity: 0; z-index: 3; }
+  #term .mark { padding: 0 .15em; }
+  @media (orientation: portrait) {
+    .lbl { font-size: 4.4vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="chp acc2" id="full">đủ cả 3 file</div>
+  <div class="lbl big" id="term"><span class="mark" id="tm">snapshot</span> = ảnh chụp nhanh</div>
+  <div class="lbl" id="oldl">đời cũ: lưu từng thay đổi</div>
+  <div id="flash"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = G.art();
+const L = P
+  ? { fold: [17, 34, 20], cam: [58, 34, 0.85], ph: [45, 71, 1.4], term: [45, 95.5], full: [45, 48.5], old: [47, 31], oldl: [45, 46] }
+  : { fold: [22, 30, 26], cam: [60, 37, 1], ph: [118, 42, 1.75], term: [118, 74], full: [118, 14], old: [36, 64], oldl: [38, 78] };
+
+const topG = G.mk('g', {}, svg);
+const proj = G.folder(topG, L.fold[0], L.fold[1], L.fold[2], { files: 3 });
+// tấm ảnh nằm sau máy ảnh để "trượt ra" từ khe
+const ph = G.photo(svg, L.ph[0], L.ph[1], L.ph[2], { cap: '3f9c2e' });
+// máy ảnh
+const cam = G.mk('g', {}, svg);
+const CL = G.local(cam, L.cam[0], L.cam[1], L.cam[2]);
+G.mk('rect', { x: -7, y: -14.5, width: 14, height: 6, rx: 1.4, fill: 'var(--stroke)' }, CL);
+G.mk('rect', { x: -17, y: -10, width: 34, height: 23, rx: 2.6, style: 'fill: color-mix(in srgb, var(--acc3) 30%, var(--surface))', stroke: G.INK, 'stroke-width': 0.8 }, CL);
+G.mk('rect', { x: -17, y: 6, width: 34, height: 3, fill: 'var(--acc3)', stroke: G.INK, 'stroke-width': 0.5 }, CL);
+G.mk('circle', { cx: 0, cy: 1, r: 8.6, fill: 'var(--surface)', stroke: G.INK, 'stroke-width': 0.8 }, CL);
+G.mk('circle', { cx: 0, cy: 1, r: 5.6, fill: 'var(--stroke)' }, CL);
+G.mk('circle', { cx: -1.6, cy: -0.6, r: 1.6, fill: 'var(--surface)', opacity: 0.8 }, CL);
+const bulb = G.mk('rect', { x: -14.5, y: -8, width: 6.5, height: 4, rx: 0.8, fill: 'var(--surface)', stroke: G.INK, 'stroke-width': 0.5 }, CL);
+G.mk('rect', { x: 9, y: -12.6, width: 5, height: 2.6, rx: 0.6, fill: 'var(--warn)', stroke: G.INK, 'stroke-width': 0.4 }, CL);
+const burst = G.mk('circle', { cx: -11.2, cy: -6, r: 3, fill: 'var(--surface)', stroke: 'var(--acc)', 'stroke-width': 0.6, opacity: 0 }, CL);
+burst.style.transformBox = 'fill-box';
+// đời cũ: một file + chồng các mảnh thay đổi Δ
+const old = G.mk('g', {}, svg);
+const OL = G.local(old, L.old[0], L.old[1], P ? 1.1 : 1);
+G.doc(OL, -11, 0, 11, 14);
+const slips = [0, 1, 2].map((i) => {
+  const g = G.mk('g', {}, OL);
+  G.mk('rect', { x: i * 5, y: -9 + i * 4.6, width: 13, height: 7, rx: 0.8, fill: 'var(--surface)', stroke: G.INK, 'stroke-width': 0.45 }, g);
+  G.text(g, 6.5 + i * 5, -6.6 + i * 4.6, 'Δ' + (i + 1), { size: 4, font: 'var(--mono)', weight: 700, fill: 'var(--acc)' });
+  return g;
+});
+
+G.place('#term', L.term[0], L.term[1]);
+G.place('#full', L.full[0], L.full[1]);
+G.place('#oldl', L.oldl[0], L.oldl[1]);
+
+V.scene((t) => {
+  const snap = V.cue('snap', 1.46), whole = V.cue('whole', 6.9), term = V.cue('term', 9.87), oldc = V.cue('old', 13.85);
+
+  V.show(proj.g, 0.1, { from: 'pop' });
+  V.show(cam, 0.3, V.cue('old', 13.85) - 0.3, { from: 'pop' });
+
+  // [[snap]] đèn flash loé, tấm ảnh trượt ra khỏi máy
+  const fl = V.pulse(snap, 0.35);
+  V.$('#flash').style.opacity = (fl * 0.75).toFixed(3);
+  burst.style.opacity = fl.toFixed(3);
+  burst.style.scale = (1 + fl * 2.2).toFixed(3);
+  if (t >= snap) V.sfx('click', snap, 0.6);
+  const out = V.ease.outSoft(V.p(snap + 0.25, snap + 1.6));
+  const sx = L.cam[0], sy = L.cam[1] + (P ? 4 : 2);
+  G.setLocal(ph.L, V.lerp(sx, L.ph[0], out), V.lerp(sy, L.ph[1], out), V.lerp(L.ph[2] * 0.45, L.ph[2], out), (1 - out) * -6);
+  ph.g.style.opacity = t >= snap + 0.25 ? 1 : 0;
+  if (t >= snap + 0.25) V.sfx('swish', snap + 0.3, 0.4);
+
+  // [[whole]] trong ảnh là cả dự án — đủ 3 file
+  V.show('#full', whole + 0.3, P ? oldc - 0.3 : null, { from: 'pop' });
+  ph.files.forEach((f, i) => { f.body.style.fill = t >= whole + 0.5 + i * 0.15 ? 'color-mix(in srgb, var(--acc2) 30%, var(--surface))' : ''; });
+
+  // [[term]] snapshot = ảnh chụp nhanh
+  V.show('#term', term, P ? null : oldc - 0.2, { from: 'swing' });
+  V.mark('#tm', term + 0.5, 0.5);
+
+  // [[old]] góc nhỏ: hệ thống đời cũ lưu từng thay đổi
+  const k = V.ease.inOut(V.p(oldc - 0.3, oldc + 0.3));
+  if (P) { topG.style.opacity = (1 - k).toFixed(3); }
+  else { topG.style.opacity = (1 - 0.7 * k).toFixed(3); }
+  V.show(old, oldc, { from: 'fade' });
+  V.stagger(slips, oldc + 0.2, 0.22, { from: 'pop', dur: 0.5, sfx: false });
+  if (t >= oldc + 0.2) V.sfx('thud', oldc + 0.2, 0.4);
+  V.show('#oldl', oldc + 0.6, { from: 'up' });
+
+  V.camera(P ? [
+    { at: 0, on: [0, -40], zoom: 1.15, strength: 1 },
+    { at: snap + 0.6, zoom: 1, dur: 1.0 },
+    { at: whole, on: [0, 2], zoom: 1.2, strength: 1 },
+    { at: term - 0.2, zoom: 1, dur: 0.8 },
+  ] : [
+    { at: 0, on: [-38, -10], zoom: 1.25, strength: 1 },
+    { at: snap + 0.6, zoom: 1, dur: 1.0 },
+    { at: whole, on: [42, -4], zoom: 1.35, strength: 1 },
+    { at: term - 0.2, on: [42, 2], zoom: 1.2, strength: 1, dur: 0.8 },
+    { at: oldc - 0.2, on: [-30, 19], zoom: 1.6, strength: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

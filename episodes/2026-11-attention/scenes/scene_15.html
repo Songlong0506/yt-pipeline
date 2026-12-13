@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #tname { font-family: var(--head); font-size: 4.4vmin; font-weight: 900; color: var(--ink); }
+  .qkv { font-family: var(--head); font-size: 3.2vmin; font-weight: 900; }
+  #emlbl { font-size: 3vmin; font-weight: 800; color: var(--ink); }
+  #seecard { background: var(--surface); border: .3vmin dashed var(--acc3); border-radius: 1vmin; padding: .8vmin 1.6vmin;
+             font-size: 2.8vmin; font-weight: 800; color: var(--acc3); }
+  #seecard .icon { width: 3.4vmin; height: 3.4vmin; vertical-align: -.7vmin; }
+  #deep { font-size: 3vmin; font-weight: 800; color: var(--acc2); }
+  #xeplbl { font-size: 2.9vmin; font-weight: 800; color: var(--dim); }
+</style>
+</head>
+<body data-duration="17.53">
+  <svg id="art"></svg>
+  <div class="lbl" id="tname">Transformer</div>
+  <div class="lbl qkv acc" id="qq">query</div>
+  <div class="lbl qkv" id="kk" style="color:var(--acc3)">key</div>
+  <div class="lbl qkv" id="vv" style="color:var(--acc2)">value</div>
+  <div class="lbl" id="emlbl">embedding của từng từ</div>
+  <div class="lbl" id="seecard"><i data-icon="book"></i> Xem tập: Embedding là gì</div>
+  <div class="lbl" id="deep">độ hiểu</div>
+  <div class="lbl" id="xeplbl">xếp chồng nhiều lớp chú ý</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+
+// ===== Panel A: khối Transformer chứa lưới chú ý =====
+const tA = M.mk("g", {}, svg);
+M.mk("rect", { x: 48, y: 20, width: 64, height: 44, rx: 3, fill: "color-mix(in srgb, var(--acc) 8%, var(--surface))",
+  stroke: "var(--acc)", "stroke-width": 1 }, tA);
+// mini "lớp học" bên trong
+const mx = [58, 72, 86, 100], my = 40;
+mx.forEach((x) => M.mk("rect", { x: x - 3, y: my - 3, width: 6, height: 6, rx: 1, fill: M.BOX, stroke: "var(--mascot-line)", "stroke-width": 0.4 }, tA));
+const innerW = [];
+for (let i = 0; i < mx.length; i++) for (let j = i + 1; j < mx.length; j++)
+  innerW.push(M.wire(tA, mx[i], my - 3, mx[j], my - 3, { color: i === 0 && j === 3 ? "var(--acc)" : "var(--stroke)", bow: -(5 + (j - i) * 4) }));
+
+// ===== Panel B: embedding → query/key/value =====
+const tB = M.mk("g", {}, svg);
+// vector embedding (ô màu)
+const ecol = ["var(--acc)", "var(--acc2)", "var(--acc3)", "var(--warn)", "var(--ok)"];
+ecol.forEach((c, i) => M.mk("rect", { x: 20, y: 34 + i * 4, width: 8, height: 4, fill: c, stroke: "var(--stroke)", "stroke-width": 0.3 }, tB));
+// ba hộp QKV
+const boxes = [["#qq", "var(--acc)", 28], ["#kk", "var(--acc3)", 46], ["#vv", "var(--acc2)", 64]];
+const qkvBox = boxes.map(([id, c, cy]) => {
+  const g = M.mk("rect", { x: 74, y: cy - 6, width: 26, height: 12, rx: 1.5, fill: "color-mix(in srgb, " + c + " 12%, var(--surface))", stroke: c, "stroke-width": 0.8 }, tB);
+  const arr = M.wire(tB, 30, 44, 74, cy, { color: c, bow: (cy - 44) * -0.4 });
+  return { g, arr, cy, c };
+});
+tB.style.opacity = 0;
+
+// ===== Panel C: xếp chồng lớp + thanh độ hiểu =====
+const tC = M.mk("g", {}, svg);
+const layers = [];
+for (let i = 0; i < 5; i++) {
+  const ly = 64 - i * 8;
+  const r = M.mk("rect", { x: 42, y: ly - 6, width: 54, height: 7, rx: 1.4,
+    fill: "color-mix(in srgb, var(--acc3) " + (10 + i * 6) + "%, var(--surface))", stroke: "var(--stroke)", "stroke-width": 0.6 }, tC);
+  layers.push(r);
+}
+const barMax = 42;
+const barBg = M.mk("rect", { x: 112, y: 24, width: 8, height: barMax, rx: 1.5, fill: "color-mix(in srgb, var(--dim) 30%, transparent)" }, tC);
+const bar = M.mk("rect", { x: 112, y: 66, width: 8, height: 0, rx: 1.5, fill: "var(--acc2)" }, tC);
+tC.style.opacity = 0;
+
+M.place("#tname", 80, 15);
+M.place("#emlbl", 24, 56);
+M.place("#qq", 87, 28); M.place("#kk", 87, 46); M.place("#vv", 87, 64);
+M.place("#seecard", 118, 78);
+M.place("#deep", 116, 18);
+M.place("#xeplbl", 62, 78);
+
+V.scene((t) => {
+  const trans = V.cue("trans", 1.85), embed = V.cue("embed", 6.79), xep = V.cue("xep", 11.56);
+
+  // Panel A (0 → embed)
+  const aOut = V.ease.inOut(V.p(embed - 0.5, embed + 0.2));
+  tA.style.opacity = (V.ease.out(V.p(trans - 0.2, trans + 0.5)) * (1 - aOut)).toFixed(3);
+  document.getElementById("tname").style.opacity = tA.style.opacity;
+  V.show("#tname", trans, embed - 0.4, { from: "down" });
+  innerW.forEach((w, k) => { const p = V.ease.out(V.p(trans + 0.5 + k * 0.08, trans + 1.0 + k * 0.08)); w.setAttribute("stroke-width", (0.5 + 1.2 * p).toFixed(2)); });
+
+  // Panel B (embed → xep)
+  const bOut = V.ease.inOut(V.p(xep - 0.5, xep + 0.2));
+  tB.style.opacity = (V.ease.out(V.p(embed, embed + 0.5)) * (1 - bOut)).toFixed(3);
+  ["#emlbl", "#seecard"].forEach((id) => V.show(id, embed + 0.2, xep - 0.3, { from: "up" }));
+  qkvBox.forEach((b, k) => {
+    const p = V.ease.out(V.p(embed + 0.5 + k * 0.3, embed + 1.1 + k * 0.3));
+    b.arr.setAttribute("stroke-width", (0.5 + 1.3 * p).toFixed(2));
+    V.show(boxes[k][0], embed + 0.7 + k * 0.3, xep - 0.3, { from: "right", dist: 4 });
+  });
+
+  // Panel C (xep → hết)
+  tC.style.opacity = V.ease.out(V.p(xep, xep + 0.5)).toFixed(3);
+  layers.forEach((r, k) => V.show(r, xep + 0.2 + k * 0.18, { from: "up", dist: 2 }));
+  const fill = V.ease.out(V.p(xep + 0.6, xep + 2.4));
+  bar.setAttribute("y", (66 - barMax * fill).toFixed(2));
+  bar.setAttribute("height", (barMax * fill).toFixed(2));
+  V.show("#deep", xep + 0.6, { from: "up" });
+  V.show("#xeplbl", xep + 0.4, { from: "up" });
+  if (t >= xep) V.sfx("rise", xep + 0.6, 0.4);
+
+  V.camera([
+    { at: 0, zoom: 1.08 },
+    { at: trans, on: [0, -2], zoom: 1.14, dur: 0.9 },
+    { at: embed, zoom: 1.08, dur: 0.9 },
+    { at: xep, zoom: 1.06, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

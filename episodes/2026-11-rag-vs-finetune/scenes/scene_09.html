@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .tbl { display: grid; grid-template-columns: 34vmin 1fr 1fr; gap: 1.8vmin; width: 118vmin; }
+  .cell { display: flex; align-items: center; gap: 1.2vmin; padding: 2.4vmin 2.6vmin; font-size: 3.4vmin; font-weight: 600; min-height: 11vmin; }
+  .cell .icon { flex: none; font-size: 3.8vmin; }
+  .rlabel { font-weight: 800; background: var(--surface2); color: var(--dim); font-size: 3.2vmin; letter-spacing: .02em; }
+  .hcol { justify-content: center; font-size: 4.4vmin; font-weight: 900; }
+  #hrag { color: var(--acc2); border-color: color-mix(in srgb, var(--acc2) 60%, transparent); }
+  #hft { color: var(--acc3); border-color: color-mix(in srgb, var(--acc3) 60%, transparent); }
+  .hcol .icon { font-size: 5vmin; }
+  .rag { border-color: color-mix(in srgb, var(--acc2) 35%, transparent); }
+  .rag .icon { color: var(--acc2); }
+  .ft { border-color: color-mix(in srgb, var(--acc3) 20%, transparent); color: var(--dim); }
+  .ft .icon { color: var(--warn); }
+  #corner { background: transparent; border: none; }
+  @media (orientation: portrait) {
+    .tbl { width: 94vw; grid-template-columns: 22vw 1fr 1fr; gap: 1.2vmin; }
+    .cell { font-size: 2.9vmin; padding: 1.6vmin; min-height: 0; }
+    .hcol { font-size: 3.6vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Xếp cạnh nhau cho dễ nhớ</div>
+    <div class="tbl">
+      <div class="cell" id="corner"></div>
+      <div class="card cell hcol" id="hrag"><i data-icon="book"></i>RAG</div>
+      <div class="card cell hcol" id="hft"><i data-icon="sparkle"></i>Fine-tune</div>
+
+      <div class="card cell rlabel r1">Cập nhật</div>
+      <div class="card cell rag r1"><i data-icon="check"></i>Sửa lại tài liệu</div>
+      <div class="card cell ft r1"><i data-icon="clock"></i>Train lại từ đầu</div>
+
+      <div class="card cell rlabel r2">Trích nguồn</div>
+      <div class="card cell rag r2"><i data-icon="check"></i>Chỉ rõ đoạn căn cứ</div>
+      <div class="card cell ft r2"><i data-icon="x"></i>Không chỉ được</div>
+
+      <div class="card cell rlabel r3">Chi phí</div>
+      <div class="card cell rag r3"><i data-icon="check"></i>Rẻ, nhanh lúc dựng</div>
+      <div class="card cell ft r3"><i data-icon="warning"></i>Tốn chuẩn bị dữ liệu</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const update = V.cue('update', 2.43), src = V.cue('src', 7.22), cost = V.cue('cost', 10.87);
+  V.show('#k', 0.2, { from: 'fade' });
+  V.show('#corner', 0.3);
+  V.show('#hrag', 0.4, { from: 'pop', dur: 0.5 });
+  V.show('#hft', 0.6, { from: 'pop', dur: 0.5 });
+  V.show(V.$$('.r1'), update, { from: 'up', dist: 3 });
+  V.show(V.$$('.r2'), src, { from: 'up', dist: 3 });
+  V.show(V.$$('.r3'), cost, { from: 'up', dist: 3 });
+});
+</script>
+</body>
+</html>

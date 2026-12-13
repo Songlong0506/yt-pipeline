@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .grid4 { display: grid; grid-template-columns: repeat(2, 42vmin); gap: 2.6vmin; }
+  .tech { display: flex; align-items: center; gap: 2.2vmin; padding: 2.4vmin 3vmin; }
+  .tech .icon { font-size: 5.4vmin; color: var(--acc); flex: none; }
+  .tech .tx { font-size: 3.7vmin; font-weight: 700; line-height: 1.2; }
+  #done { display: flex; align-items: center; gap: 1.8vmin; padding: 2vmin 3.4vmin; margin-top: 1vmin; background: color-mix(in srgb, var(--ok) 14%, var(--surface)); border-color: color-mix(in srgb, var(--ok) 55%, transparent); }
+  #done .icon { font-size: 5.4vmin; color: var(--ok); flex: none; }
+  #done .tx { font-size: 3.8vmin; font-weight: 800; }
+  #done .tx .q { color: var(--dim); font-weight: 600; font-size: 3.1vmin; display: block; }
+  @media (orientation: portrait) {
+    .grid4 { grid-template-columns: 84vw; }
+    .tech .tx { font-size: 4vmin; }
+    #done { width: 84vw; }
+  }
+</style>
+</head>
+<body data-duration="14.70">
+  <div class="frame">
+    <div class="col center" id="head" style="align-items:center; gap:1.4vmin">
+      <div class="kicker" id="k">Prompt làm được gì</div>
+      <div class="h2" id="title">Viết prompt <span class="acc">vẫn rất mạnh</span></div>
+    </div>
+    <div class="grid4">
+      <div class="card tech" id="g1"><i data-icon="target"></i><div class="tx">Ra yêu cầu thật rõ</div></div>
+      <div class="card tech" id="g2"><i data-icon="docs"></i><div class="tx">Cho vài ví dụ mẫu</div></div>
+      <div class="card tech" id="g3"><i data-icon="dots"></i><div class="tx">Suy luận từng bước</div></div>
+      <div class="card tech" id="g4"><i data-icon="user"></i><div class="tx">Gán cho model một vai</div></div>
+    </div>
+    <div class="card" id="done"><i data-icon="check"></i><div class="tx">Prompt khéo là đủ<span class="q">với một câu hỏi đơn, gọn</span></div></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const vd = V.cue('vd', 4.71), hop = V.cue('hop', 10.38);
+  V.settle('#head', vd - 0.6, 0.7);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#title', 0.3, { from: 'up' });
+  V.show('#g1', vd, { from: 'up', dist: 3 });
+  V.show('#g2', vd + 0.5, { from: 'up', dist: 3 });
+  V.show('#g3', vd + 1.0, { from: 'up', dist: 3 });
+  V.show('#g4', vd + 1.5, { from: 'up', dist: 3 });
+  V.show('#done', hop, { from: 'pop' });
+});
+</script>
+</body>
+</html>

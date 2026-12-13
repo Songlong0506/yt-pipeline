@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #wrap { position: relative; width: 100%; height: 76vmin; }
+  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vmin; }
+  /* nogold */
+  #nocard { width: 56vmin; padding: 3.4vmin; position: relative; display: flex; flex-direction: column; gap: 1.4vmin; align-items: center; opacity: .9; }
+  #nocard .lab { font-size: 3.2vmin; font-weight: 800; color: var(--acc2); }
+  #nocard .val { font-size: 3.3vmin; font-weight: 600; color: var(--dim); }
+  #noX { font-size: 16vmin; color: var(--warn); position: absolute; inset: 0; display: grid; place-items: center; }
+  #nocap { font-size: 3.2vmin; font-weight: 700; color: var(--warn); }
+  /* main */
+  #inputs { display: flex; gap: 3vmin; }
+  .inp { width: 48vmin; padding: 2.4vmin 2.8vmin; display: flex; flex-direction: column; gap: 1vmin; }
+  .inp .h { font-size: 2.9vmin; font-weight: 800; display: flex; align-items: center; gap: 1.2vmin; }
+  .inp .b { font-size: 3vmin; font-weight: 600; line-height: 1.35; }
+  #inpQ .h { color: var(--acc); }
+  #inpD .h { color: var(--acc2); }
+  #inpD .icon { color: var(--acc2); }
+  .line { height: 1.4vmin; border-radius: 1vmin; background: #2a3142; }
+  #down { font-size: 4.4vmin; color: var(--dim); transform: rotate(90deg); }
+  #ansbox { width: 92vmin; padding: 2.6vmin 3vmin; display: flex; flex-direction: column; gap: 1.4vmin; }
+  #ansbox .h { font-size: 2.9vmin; font-weight: 800; color: var(--dim); }
+  .sent { font-size: 3.2vmin; font-weight: 600; display: flex; align-items: center; gap: 1.4vmin; }
+  .sent .icon { flex: none; font-size: 3.6vmin; }
+  .sent.ok .icon { color: var(--ok); }
+  .sent.bad { color: var(--warn); }
+  .sent.bad .icon { color: var(--warn); }
+  .sent.bad .note { font-size: 2.7vmin; font-weight: 800; color: var(--warn); margin-left: auto; }
+  #checks { display: flex; gap: 2.4vmin; }
+  .chk { display: flex; align-items: center; gap: 1.2vmin; font-size: 3.2vmin; font-weight: 700; padding: 1.4vmin 2.6vmin; border-radius: 1.4vmin; background: var(--surface2); border: .25vmin solid var(--line); }
+  .chk .icon { color: var(--ok); font-size: 3.6vmin; }
+  @media (orientation: portrait) {
+    #wrap { height: 72vh; }
+    #inputs { flex-direction: column; gap: 1.8vmin; }
+    .inp { width: 82vw; }
+    #ansbox { width: 86vw; }
+    #checks { flex-direction: column; gap: 1.4vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="wrap">
+      <div class="layer" id="nolayer">
+        <div class="card" id="nocard">
+          <div class="lab">Đáp án mẫu</div>
+          <div class="val">viết chuẩn cho từng câu mở… rất tốn công</div>
+          <div id="noX" data-lint-ignore>✕</div>
+        </div>
+        <div id="nocap">không phải lúc nào cũng có</div>
+      </div>
+      <div class="layer" id="main">
+        <div id="inputs">
+          <div class="card inp" id="inpQ"><div class="h"><i data-icon="chat"></i>Câu hỏi</div><div class="b">Đổi trả hàng trong bao lâu?</div></div>
+          <div class="card inp" id="inpD"><div class="h"><i data-icon="docs"></i>Tài liệu lấy được</div><div class="b">“…đổi trả trong 14 ngày, hàng còn tem…”</div></div>
+        </div>
+        <i data-icon="arrow" id="down"></i>
+        <div class="card" id="ansbox">
+          <div class="h">Câu trả lời — có bám đúng tài liệu không?</div>
+          <div class="sent ok" id="s1"><i data-icon="check"></i>“Bạn có 14 ngày để đổi trả.”</div>
+          <div class="sent bad" id="s2"><i data-icon="x"></i>“…và được tặng mã giảm 20%.”<span class="note">không có trong tài liệu → bịa</span></div>
+        </div>
+        <div id="checks">
+          <div class="chk" id="c1"><i data-icon="target"></i>Đúng câu hỏi?</div>
+          <div class="chk" id="c2"><i data-icon="layers"></i>Đủ ý?</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const nogold = V.cue('nogold', 3.34), ground = V.cue('ground', 5.94), plus = V.cue('plus', 13.20);
+  V.show('#nocard', 0.3, { from: 'up' });
+  V.show('#noX', nogold, { from: 'pop', dur: 0.4 });
+  V.show('#nocap', nogold + 0.3, { from: 'fade' });
+  V.hide('#nolayer', ground - 0.4, { to: 'up', dist: 6, dur: 0.4 });
+  // grounding
+  V.show('#inpQ', ground, { from: 'right', dist: 3 });
+  V.show('#inpD', ground + 0.35, { from: 'left', dist: 3 });
+  V.show('#down', ground + 0.9, { from: 'fade' });
+  V.show('#ansbox', ground + 1.1, { from: 'up', dist: 3 });
+  V.show('#s1', ground + 1.6, { from: 'right', dist: 2 });
+  V.show('#s2', ground + 2.5, { from: 'right', dist: 2 });
+  V.show('#c1', plus, { from: 'up', dist: 3 });
+  V.show('#c2', plus + 0.4, { from: 'up', dist: 3 });
+});
+</script>
+</body>
+</html>

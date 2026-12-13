@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .nlbl { position: absolute; font-family: var(--head); font-weight: 700; font-size: 3.2vmin; white-space: nowrap;
+          text-align: center; display: flex; flex-direction: column; align-items: center; gap: .3vmin; }
+  .nlbl .w { font-size: 3.4vmin; }
+  #fixed { position: absolute; font-family: var(--head); font-weight: 800; font-size: 3.4vmin; color: var(--acc3); white-space: nowrap; }
+  #surp { position: absolute; font-family: var(--head); font-weight: 800; font-size: 3.2vmin; color: var(--warn); white-space: nowrap;
+          background: color-mix(in srgb, var(--warn) 14%, var(--surface)); border: .35vmin solid var(--warn);
+          border-radius: 1vmin; padding: .6vmin 1.6vmin; box-shadow: var(--shadow, none); }
+  #nochange { position: absolute; font-family: var(--head); font-weight: 700; font-size: 2.9vmin; color: var(--warn); white-space: nowrap; }
+  #ban { position: absolute; font-family: var(--head); font-weight: 900; font-size: 4.4vmin; white-space: nowrap; text-align: center; }
+  #ban .hl { color: var(--acc); }
+  #hop { width: 16vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="nlbl" id="l0"><span class="w">🔧</span>bước 1</div>
+  <div class="nlbl" id="l1"><span class="w">🔧</span>bước 2</div>
+  <div class="nlbl" id="l2"><span class="w">🔧</span>bước 3</div>
+  <div id="fixed">↳ thứ tự cố định</div>
+  <div id="surp">⚡ kết quả bất ngờ</div>
+  <div id="nochange">✗ không đổi được bước sau</div>
+  <div id="ban">quyết định = <span class="hl">VÒNG LẶP</span>, không phải công cụ</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const xs = [36, 76, 116], y = 40, nw = 28, nh = 18;
+xs.forEach((x, i) => { const g = M.node(svg, x, y, nw, nh, { color: 'var(--acc3)' }); g.id = 'nd' + i; });
+const a0 = M.arrow(svg, xs[0] + nw / 2, y, xs[1] - nw / 2, y, { sw: 1 }); a0.g.id = 'ar0';
+const a1 = M.arrow(svg, xs[1] + nw / 2, y, xs[2] - nw / 2, y, { sw: 1 }); a1.g.id = 'ar1';
+// kết quả bất ngờ rơi xuống rồi bật ra (không len được vào chuỗi)
+const drop = M.mk('line', { x1: 96, y1: 20, x2: 96, y2: 30, stroke: 'var(--warn)', 'stroke-width': 1, 'stroke-dasharray': '1.5 1.5', 'stroke-linecap': 'round' }, svg);
+drop.id = 'drop';
+
+M.place('#l0', xs[0], y); M.place('#l1', xs[1], y); M.place('#l2', xs[2], y);
+M.place('#fixed', 76, 56); M.place('#surp', 96, 14); M.place('#nochange', 96, 30);
+M.place('#ban', 80, 74); M.place('#hop', 18, 70);
+
+V.scene((t) => {
+  const goi = V.cue('goi', 2.07), co = V.cue('co', 6.26), vi = V.cue('vi', 9.15);
+
+  // gọi công cụ theo chuỗi cố định
+  V.show('#nd0', goi, { from: 'pop', sfx: 'pop' }); V.show('#l0', goi + 0.1, { from: 'up', dist: 2 });
+  V.draw('#ar0', goi + 0.5, 0.35);
+  V.show('#nd1', goi + 0.9, { from: 'pop', sfx: 'pop' }); V.show('#l1', goi + 1.0, { from: 'up', dist: 2 });
+  V.draw('#ar1', goi + 1.4, 0.35);
+  V.show('#nd2', goi + 1.8, { from: 'pop', sfx: 'pop' }); V.show('#l2', goi + 1.9, { from: 'up', dist: 2 });
+
+  V.show('#fixed', co, { from: 'up', dist: 2 });
+
+  // kết quả bất ngờ rơi xuống nhưng không đổi hướng chuỗi
+  V.show('#surp', vi, { from: 'drop' });
+  V.draw('#drop', vi + 0.5, 0.3);
+  V.show('#nochange', vi + 0.9, { from: 'up', dist: 2 });
+  if (t >= vi + 0.9) V.shake(vi + 0.9, 0.6);
+
+  // chốt
+  V.show('#ban', vi + 2.3, { from: 'up' });
+
+  V.show('#hop', 0.6, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [co, 'confused'], [vi + 0.9, 'sad'], [vi + 2.3, 'think']],
+    arm: [[0, 'down'], [co, 'shrug']],
+    look: [[0, 'right'], [vi, 'up'], [vi + 2.3, 'right']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: goi, on: '#nd1', zoom: 1.15, dur: 0.8 },
+    { at: co, on: '#fixed', zoom: 1.12, dur: 0.8 },
+    { at: vi, on: '#surp', zoom: 1.12, dur: 0.8 },
+    { at: vi + 2.3, zoom: 1.0, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

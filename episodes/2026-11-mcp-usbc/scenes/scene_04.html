@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #scene4 { position: relative; width: 120vmin; height: 70vmin; }
+  #svg4 { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #verlbl { position: absolute; left: 75%; top: 24%; translate: -50% -50%;
+            font-size: 2.9vmin; font-weight: 800; color: var(--acc); }
+  #verlbl .pill { border-color: color-mix(in srgb, var(--acc) 70%, transparent); color: var(--acc); }
+  #applbl { position: absolute; left: 25%; top: 64%; translate: -50% -50%;
+            font-size: 2.8vmin; font-weight: 700; color: var(--acc3); }
+  #messlbl { position: absolute; left: 50%; top: 90%; translate: -50% -50%; }
+  #messlbl .pill { border-color: color-mix(in srgb, var(--warn) 70%, transparent); color: var(--warn); font-weight: 800; }
+  @media (orientation: portrait) {
+    #scene4 { width: 92vw; height: 80vh; }
+    #verlbl { top: 20%; } #applbl { top: 60%; } #messlbl { top: 94%; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="scene4">
+      <svg id="svg4" viewBox="0 0 120 72" preserveAspectRatio="none" fill="none"></svg>
+      <div id="verlbl"><span class="pill">phiên bản mới</span></div>
+      <div id="applbl">mã viết tay riêng</div>
+      <div id="messlbl"><span class="pill">một mớ dây chằng chịt</span></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = V.$('#svg4');
+// --- cặp đơn (giai đoạn 1): app ── tool, dây có thể đứt ---
+const pair = MCP.mk('g', { id: 'pair' });
+pair.innerHTML =
+  `<line id="wl" x1="30" y1="36" x2="60" y2="36" stroke="${MCP.HUB}" stroke-width="1" stroke-linecap="round"/>
+   <line id="wr" x1="60" y1="36" x2="90" y2="36" stroke="${MCP.HUB}" stroke-width="1" stroke-linecap="round"/>
+   <circle cx="30" cy="36" r="6" fill="var(--surface2)" stroke="${MCP.APP}" stroke-width="1"/>
+   <circle cx="90" cy="36" r="6" fill="var(--surface2)" stroke="${MCP.TOOL}" stroke-width="1"/>
+   <g id="spark" opacity="0">
+     <line x1="58" y1="33" x2="55" y2="29" stroke="${MCP.BAD}" stroke-width="0.9"/>
+     <line x1="62" y1="33" x2="65" y2="29" stroke="${MCP.BAD}" stroke-width="0.9"/>
+     <line x1="60" y1="31" x2="60" y2="27" stroke="${MCP.BAD}" stroke-width="0.9"/>
+   </g>`;
+svg.appendChild(pair);
+// --- mạng rối (giai đoạn 2) ---
+const mesh = MCP.mk('g', { id: 'mesh', opacity: '0' });
+svg.appendChild(mesh);
+const net = MCP.columns(mesh, 4, 4, { lineColor: MCP.BAD, lw: 0.55, lo: 0.8, bot: 62 });
+// pha trộn đỏ–cam cho mớ dây
+net.lines.forEach((ln, i) => { if (i % 2) ln.el.setAttribute('stroke', MCP.HUB); });
+
+V.scene((t) => {
+  const change = V.cue('change', 3.24), brk = V.cue('break', 6.13), mess = V.cue('mess', 9.41);
+  // giai đoạn 1 hiện ngay
+  const showPair = 1 - V.ease.inOut(V.p(mess - 0.5, mess));
+  pair.style.opacity = showPair;
+
+  // công cụ nhấp nháy "phiên bản mới"
+  const blink = V.pulse(change, 1.4);
+  V.$('#verlbl').style.opacity = V.clamp(V.p(change, change + 0.3)) * showPair;
+  svg.querySelectorAll('circle')[1]?.setAttribute('r', (6 + 1.6 * blink).toFixed(2));
+  V.show('#applbl', 0.4, { from: 'fade' });
+  V.$('#applbl').style.opacity = showPair;
+
+  // dây đứt + chuyển đỏ
+  const bp = V.ease.inOut(V.p(brk, brk + 0.6));
+  const col = bp > 0 ? MCP.BAD : MCP.HUB;
+  V.$('#wl').setAttribute('stroke', col); V.$('#wr').setAttribute('stroke', col);
+  V.$('#wl').setAttribute('x2', (60 - 5 * bp).toFixed(1));
+  V.$('#wr').setAttribute('x1', (60 + 5 * bp).toFixed(1));
+  V.$('#spark').style.opacity = (V.pulse(brk + 0.1, 0.8) * showPair).toFixed(2);
+
+  // thu nhỏ thành mớ rối
+  mesh.style.opacity = V.ease.inOut(V.p(mess, mess + 0.7));
+  V.show('#messlbl', mess + 0.4, { from: 'up' });
+});
+</script>
+</body>
+</html>

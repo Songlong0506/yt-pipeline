@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #sent { font-family: var(--head); font-size: 8.4vmin; white-space: nowrap; }
+  #blank { width: 25vmin; height: 10vmin; border: .45vmin dashed var(--acc); border-radius: 1.2vmin; background: var(--surface); }
+  #nextq { font-family: var(--head); font-size: 4.6vmin; color: var(--acc); white-space: nowrap; }
+  .cand { font-size: 4.4vmin; font-weight: 700; padding: .6vmin 2vmin; border-radius: 1vmin; white-space: nowrap;
+          border: .3vmin solid var(--stroke); color: var(--surface); box-shadow: .4vmin .45vmin 0 rgba(42, 36, 29, .85);
+          display: flex; flex-direction: column; align-items: center; min-width: 19vmin; }
+  .cand .mini { height: .9vmin; border-radius: .5vmin; background: var(--surface); margin-top: .4vmin; }
+  .cand.dk { color: var(--ink); }
+  .ghost { font-size: 3.2vmin; font-weight: 600; color: var(--dim); white-space: nowrap; }
+  #ttl { font-family: var(--head); font-size: 5.8vmin; white-space: nowrap; }
+  .row { position: absolute; display: flex; align-items: center; gap: 2.4vmin; width: 108vmin; height: 8vmin; }
+  .row .tr { flex: 1; height: 5.6vmin; border: .3vmin solid var(--stroke); border-radius: .8vmin; background: var(--surface); overflow: hidden; }
+  .row .bar { height: 100%; border-right: .3vmin solid var(--stroke); }
+  .row .num { width: 12vmin; font-family: var(--mono); font-size: 4.2vmin; font-weight: 700; text-align: right; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="sent">Hôm nay trời rất</div>
+  <div id="blank"></div>
+  <div id="nextq">từ tiếp theo là gì?</div>
+  <div id="ttl">Xác suất từ kế tiếp</div>
+  <div id="ghosts"></div>
+  <div id="rows"></div>
+  <div id="cands"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+T.art();
+const el = (s) => document.querySelector(s);
+el('#sent').style.cssText += 'position:absolute; left:' + (98 / 160 * 100) + '%; top:' + (15 / 90 * 100) + '%; transform: translate(-100%, -50%)';
+T.place('#blank', 112, 15);
+T.place('#nextq', 112, 25.5);
+T.place('#ttl', 80, 27.5);
+
+// hàng của bảng: [nhãn ở cột trái] [thanh] [số]
+const LABELS = ['đẹp', 'nóng', 'xanh', 'buồn', 'từ khác'];
+const ROWY = [37, 45.5, 54, 62.5, 71];
+const SCAT = [[46, 44], [84, 56], [122, 42], [140, 63], [52, 68]];
+const rowsEl = el('#rows'), candsEl = el('#cands');
+const rows = [], cands = [];
+T.WORDS.forEach((w, i) => {
+  const r = document.createElement('div');
+  r.className = 'row';
+  r.innerHTML = `<div style="width:20vmin"></div><div class="tr"><div class="bar" style="background:${w.c}"></div></div><div class="num">0</div>`;
+  rowsEl.appendChild(r);
+  T.place(r, 82, ROWY[i]);
+  rows.push(r);
+  const c = document.createElement('div');
+  c.className = 'cand' + (i >= 3 ? ' dk' : '');
+  c.style.background = w.c;
+  c.innerHTML = `<span>${LABELS[i]}</span><div class="mini" style="width:${(w.p * 22).toFixed(1)}vmin;${i >= 3 ? 'background:var(--ink)' : ''}"></div>`;
+  candsEl.appendChild(c);
+  cands.push(c);
+});
+const GH = [['mát', 24, 52], ['lạnh', 100, 70], ['âm u', 140, 50], ['trong', 70, 76], ['oi', 108, 62], ['khô', 28, 76], ['ẩm', 150, 74], ['lạ', 66, 40]];
+const ghosts = GH.map(([w, x, y]) => {
+  const g = document.createElement('div');
+  g.className = 'ghost'; g.textContent = w;
+  el('#ghosts').appendChild(g);
+  T.place(g, x, y);
+  return g;
+});
+
+V.scene((t) => {
+  const next = V.cue('next', 3.8), prob = V.cue('prob', 6.33), table = V.cue('table', 12.49);
+
+  V.show('#sent', 0.2, { from: 'up' });
+  // [[next]] ô trống ở cuối câu nhấp nháy
+  V.show('#blank', next - 0.3, { from: 'pop' });
+  el('#blank').style.borderColor = t > next && t < prob && Math.floor((t - next) * 3) % 2 ? 'var(--line)' : 'var(--acc)';
+  V.show('#nextq', next + 0.2, prob + 0.3, { from: 'up' });
+
+  // [[prob]] các từ ứng viên bung ra từ ô trống; [[table]] xếp vào cột trái của bảng
+  const tp = V.ease.inOut(V.p(table, table + 0.9));
+  cands.forEach((c, i) => {
+    const at = prob + i * 0.35;
+    const fp = V.ease.outBack(V.p(at, at + 0.7));
+    const k = V.ease.inOut(V.p(table + i * 0.08, table + 0.8 + i * 0.08));
+    const sx = 112 + (SCAT[i][0] - 112) * fp, sy = 15 + (SCAT[i][1] - 15) * fp;
+    const x = sx + (43.5 - sx) * k, y = sy + (ROWY[i] - sy) * k;
+    T.place(c, x, y);
+    V.show(c, at, { from: 'pop', dur: 0.4 });
+    c.querySelector('.mini').style.opacity = (1 - k).toFixed(3);
+  });
+  ghosts.forEach((g, i) => {
+    const at = prob + 1.6 + i * 0.22;
+    const op = 0.32 * V.ease.out(V.p(at, at + 0.4)) * (1 - tp);
+    g.style.opacity = op.toFixed(3);
+  });
+
+  V.show('#ttl', table + 0.3, { from: 'drop' });
+  rows.forEach((r, i) => {
+    const at = table + 0.6 + i * 0.18;
+    V.show(r.querySelector('.tr'), at - 0.1, { from: 'fade', dur: 0.3 });
+    const bp = V.ease.out(V.p(at, at + 0.9));
+    r.querySelector('.bar').style.width = (T.WORDS[i].p / 0.5 * 100 * bp).toFixed(2) + '%';
+    V.show(r.querySelector('.num'), at, { from: 'fade', dur: 0.3 });
+    V.count(r.querySelector('.num'), 0, T.WORDS[i].p, at, 0.9, (v) => v.toFixed(2).replace('.', ','), { sfx: i === 0 });
+  });
+
+  // "từ nào hợp ngữ cảnh hơn thì điểm cao hơn" — nhấn hàng 'đẹp'
+  const hl = V.wordAt('hợp', 15.2, { after: table });
+  rows[0].querySelector('.tr').style.boxShadow = `0 0 0 ${(V.pulse(hl, 1.2) * 1.2).toFixed(2)}vmin var(--acc)`;
+
+  V.camera([
+    { at: 0, on: [0, -30], zoom: 1.18 },
+    { at: next - 0.2, on: [24 * 1.11, -30 * 1.11], zoom: 1.26, dur: 0.8 },
+    { at: prob - 0.15, zoom: 1, dur: 0.8 },
+    { at: table + 0.4, on: [0, 4], zoom: 1.08, dur: 1 },
+  ]);
+});
+</script>
+</body>
+</html>

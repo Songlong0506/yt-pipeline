@@ -1,0 +1,256 @@
+{
+  "slug": "2026-11-virtual-waiting-room",
+  "status": "scheduled",
+  "title": "Săn vé thì web sập? 'Phòng chờ ảo' giữ cho trang bán vé sống sót",
+  "title_alternatives": [
+    "Vì sao mở bán vé là web sập — và vì sao thêm máy chủ không cứu được",
+    "Bấm F5 có giúp bạn lên hàng? Phòng chờ ảo của trang bán vé hoạt động thế nào"
+  ],
+  "description": "Mở bán vé hay flash sale là web báo lỗi hoặc bắt xếp hàng — vì sao không thêm máy chủ cho xong? Video giải thích bằng hình: đám đông dồn tới trong vài giây còn máy chủ mới cần vài phút, kho vé và thanh toán có giới hạn cứng. Phòng chờ ảo hứng người ở rìa mạng, phát số thứ tự rồi cho vào vừa sức — và nó khác giới hạn tần suất, cắt bớt tải ở chỗ nào.",
+  "tags": [
+    "phòng chờ ảo",
+    "virtual waiting room",
+    "săn vé",
+    "flash sale",
+    "web sập",
+    "quá tải",
+    "rate limiting",
+    "giới hạn tần suất",
+    "load shedding",
+    "admission control",
+    "autoscaling",
+    "thiết kế hệ thống",
+    "system design",
+    "lập trình web",
+    "công nghệ"
+  ],
+  "audience_question": "Mở bán vé hay flash sale là web báo lỗi hoặc bắt xếp hàng — vì sao không thêm máy chủ cho xong, và cái hàng chờ đó hoạt động ra sao?",
+  "thumbnail": {
+    "title": "Xếp số",
+    "highlight": "phòng chờ ảo",
+    "kicker": "Săn vé thì web sập?",
+    "icon": "clock"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "Sập",
+      "highlight": "sao không thêm máy chủ?",
+      "kicker": "Ngày mở bán vé",
+      "icon": "bolt"
+    }
+  ],
+  "sources": [
+    {
+      "title": "How Waiting Room makes queueing decisions on Cloudflare's highly distributed network (Cloudflare Blog, 20/09/2023)",
+      "url": "https://blog.cloudflare.com/how-waiting-room-queues/"
+    },
+    {
+      "title": "About — Cloudflare Waiting Room docs",
+      "url": "https://developers.cloudflare.com/waiting-room/about/"
+    },
+    {
+      "title": "Queueing method — Cloudflare Waiting Room docs",
+      "url": "https://developers.cloudflare.com/waiting-room/reference/queueing-methods/"
+    },
+    {
+      "title": "System Design Interview: Design a Virtual Waiting Room for High-Demand Ticket Sales (Benjamin Dickman, 12/09/2026)",
+      "url": "https://benjamindickman.com/blog/system-design-interview-design-a-virtual-waiting-room-for-high-demand-ticket-sales/"
+    },
+    {
+      "title": "Waiting Rooms & Admission Control (syntaqx)",
+      "url": "https://www.syntaqx.com/docs/architecture/admission-control"
+    },
+    {
+      "title": "Introducing AWS Virtual Waiting Room (AWS Compute Blog, 10/02/2022)",
+      "url": "https://aws.amazon.com/blogs/compute/introducing-aws-virtual-waiting-room/"
+    },
+    {
+      "title": "Deep dive: Auto scaling response times on Amazon ECS (AWS Containers Blog, 03/11/2026)",
+      "url": "https://aws.amazon.com/blogs/containers/deep-dive-auto-scaling-response-times-on-amazon-ecs/"
+    },
+    {
+      "title": "Handling Overload — Site Reliability Engineering, chương 21 (Google)",
+      "url": "https://sre.google/sre-book/handling-overload/"
+    },
+    {
+      "title": "429 Too Many Requests (MDN Web Docs)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+    },
+    {
+      "title": "Taylor Swift | The Eras Tour Onsale Explained (Ticketmaster, 19/11/2022)",
+      "url": "https://business.ticketmaster.com/press-release/taylor-swift-the-eras-tour-onsale-explained/"
+    },
+    {
+      "title": "Ticketmaster Breaks Down What Happened During Taylor Swift Ticket Saga (NBC Chicago)",
+      "url": "https://www.nbcchicago.com/news/local/ticketmaster-breaks-down-what-happened-during-taylor-swift-presale-snafu/2999756/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Mười giờ sáng, [[open]]vé concert bắt đầu mở bán. Bạn bấm vào, và [[err]]trang trắng xoá, báo lỗi. Bấm lại lần nữa, [[queue]]giờ lại bắt xếp hàng, phía trước còn cả nghìn người. [[ask]]Sao không thêm máy chủ cho xong nhỉ?",
+      "visual": "Ẩn dụ chủ đạo lần đầu xuất hiện, nhìn ngang như tranh cuộn: bên trái là một đám đông người que nhỏ màu --acc (cam) chen chúc; giữa là cổng ngoài có mái che; xa bên phải là một ngôi nhà 'Quầy bán vé' (--acc3 tím) với vài ô cửa quầy. Linh vật Hộp đứng đầu khung, cầm điện thoại. [[open]] Một chiếc đồng hồ treo tường to chỉ 10:00 kêu 'ding', bảng hiệu 'MỞ BÁN' bật sáng trên quầy; đám đông ùa về phía cổng. [[err]] Máy quay đẩy cận vào điện thoại của Hộp: màn hình trắng trơn với icon warning và dòng 'Lỗi — thử lại sau' (V.shake nhẹ); Hộp mood ngạc nhiên. [[queue]] Màn hình đổi thành trang hàng chờ tự vẽ: thanh tiến độ mảnh và dòng 'Phía trước bạn: 1.000+ người'. [[ask]] Lùi máy ra; một dấu hỏi to bật trên đầu Hộp, cạnh đó là một tủ máy chủ nhỏ có dấu '+' nhấp nháy, nhãn 'thêm máy chủ?'. Khung dọc 9:16: điện thoại của Hộp chiếm nửa trên, đám đông và quầy ở nửa dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Chuyện này xảy ra cả với hãng bán vé rất lớn ở Mỹ. Ngày mười lăm tháng mười một năm hai nghìn không trăm hai mươi hai, [[tm]]Ticketmaster mở bán trước vé tour của Taylor Swift. [[req]]Theo chính hãng, hệ thống nhận ba tỉ rưỡi lượt yêu cầu, [[peak]]gấp bốn lần mức đỉnh trước đó. Họ phải [[slow]]làm chậm, lùi một số đợt bán, và nhiều người chờ hàng giờ liền.",
+      "visual": "Cảnh đổi nhịp `data-look=\"spot\"` (nền màu đặc). Không dùng logo Ticketmaster hay hình ca sĩ — chỉ chữ 'Ticketmaster · 15/11/2022' trên một tấm lịch tự vẽ. [[tm]] Tấm lịch 'drop' xuống giữa khung, phía dưới là chiếc vé giấy to nhãn 'mở bán trước · tour ca nhạc'. [[req]] Bộ đếm khổng lồ V.count chạy lên '3,5 tỉ lượt yêu cầu', chú thích nhỏ 'theo Ticketmaster, 19/11/2022'. [[peak]] Biểu đồ cột đơn giản: cột 'đỉnh trước đó' thấp, cột 'hôm đó' vọt lên cao gấp 4 lần (from: 'up'), nhãn '×4', V.shake. [[slow]] Một chiếc đồng hồ cát lớn lật ngược, cát chảy chậm; chip 'làm chậm · lùi đợt bán' và chip 'chờ hàng giờ'. Khung dọc 9:16: lịch trên, bộ đếm giữa, biểu đồ dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Vì sao thêm máy không kịp",
+      "narration": "Vấn đề đầu tiên là tốc độ dồn tới. Giả sử [[before]]trong một phút trước giờ mở bán, có hai trăm nghìn người cùng vào. [[avg]]Tính trung bình đã hơn ba nghìn yêu cầu mỗi giây. Mà [[spike]]người ta đâu có đến đều. Ai cũng canh đúng giây mười giờ, nên đỉnh còn nhọn hơn nhiều.",
+      "visual": "Hình chính: một biểu đồ lưu lượng vẽ nét tay chiếm gần hết khung, trục ngang là thời gian 9:59 → 10:00, góc có nhãn nhỏ cố định 'ví dụ minh hoạ'. [[before]] Đám đông người que cam từ ngoài khung đổ vào cổng ẩn dụ; bộ đếm V.count '200.000 người · 1 phút'. [[avg]] Một đường ngang phẳng màu --acc2 vẽ dần (V.draw) trên biểu đồ, nhãn 'trung bình: hơn 3.000 yêu cầu/giây'. [[spike]] Đường thật màu --acc vẽ chồng lên: gần như phẳng rồi vọt thành một mũi nhọn dựng đứng đúng ở vạch 10:00 (V.draw nhanh, V.sfx rise); một chiếc đồng hồ nhỏ chỉ 10:00:00 ở chân mũi nhọn, nhãn 'ai cũng canh đúng giây này'. Hộp ôm đầu.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Phản xạ đầu tiên là [[add]]thêm máy chủ. Các nền tảng đám mây có thể tự thêm máy khi tải tăng. Nhưng theo số đo Amazon công bố cho dịch vụ container của họ, với cài đặt mặc định, [[decide]]riêng việc nhận ra cần thêm máy đã mất khoảng sáu phút. [[boot]]Chờ máy mới chạy lên, thêm khoảng sáu phút nữa. [[late]]Còn đám đông thì ập tới chỉ trong vài giây.",
+      "visual": "Hình chính: một dòng thời gian nằm ngang to bản (khung dọc: thẳng đứng), mốc 0 ở trái là 'cơn lũ tới'. [[add]] Hộp kéo một tủ máy chủ mới có nhãn '+1 máy' từ kho ra (from: 'right'), mood quyết tâm. [[decide]] Trên dòng thời gian, đoạn thứ nhất màu --acc3 vẽ dần (V.draw), nhãn 'nhận ra cần thêm máy ≈ 6 phút'; một chiếc kính lúp nhỏ soi biểu đồ CPU. [[boot]] Đoạn thứ hai nối tiếp, nhãn 'máy mới chạy lên ≈ 6 phút nữa'; tủ máy chủ mới có đèn đang nhấp nháy khởi động (tất định theo t). Chú thích nhỏ dưới cùng 'số đo của AWS cho Amazon ECS, cài đặt mặc định'. [[late]] Máy quay lia về mốc 0: đám đông cam đã tràn qua cổng chỉ trong một vạch rất ngắn nhãn 'vài giây'; so sánh: vạch 'vài giây' tí xíu cạnh đoạn '≈ 12 phút' dài dằng dặc; V.shake.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Mà kể cả thêm kịp, [[web]]máy chủ web cũng chưa phải chỗ hẹp nhất. Phía sau là [[stock]]kho vé: mỗi ghế chỉ được bán cho đúng một người, nên mỗi lượt giữ ghế phải được kiểm tra và khoá cẩn thận. Rồi [[pay]]cổng thanh toán của đối tác cũng có sức chịu riêng. [[more]]Thêm bao nhiêu cửa vào sảnh, quầy bán vé vẫn chỉ có bấy nhiêu.",
+      "visual": "Hình chính: mặt cắt ngang ngôi nhà 'Quầy bán vé' phóng to (≥ 50% khung), như một cái phễu: bên trái rộng, bên phải hẹp. [[web]] Phần ngoài cùng là dãy cửa vào lớn nhãn 'máy chủ web' (--acc2), Hộp vừa lắp thêm hai cửa mới. [[stock]] Đi sâu vào trong: một tủ ngăn kéo lớn màu --acc3 nhãn 'kho vé', mỗi ngăn là một ghế có số (A1, A2…); một ngăn được rút ra kèm ổ khoá nhỏ đóng 'cạch' (V.sfx click), nhãn '1 ghế = 1 người'. [[pay]] Cạnh kho là máy quẹt thẻ to nhãn 'cổng thanh toán · sức chịu riêng', chỉ có một khe. [[more]] Lùi máy ra: các cửa ngoài ngày càng nhiều (V.stagger thêm cửa), dòng người cam chảy vào rộng ra, nhưng vẫn dồn ứ ở khúc hẹp kho vé + thanh toán; nhãn 'chỗ hẹp nằm phía sau'. Khung dọc 9:16: phễu xoay dọc, cửa ở trên, kho vé và máy thanh toán ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Tệ hơn, [[slow]]quá tải tự làm mình nặng thêm. Trang chậm, người ta [[f5]]bấm tải lại, mỗi lần bấm lại thêm một yêu cầu. [[pile]]Việc dồn đống, máy hết bộ nhớ rồi sập, [[chain]]những máy bên cạnh phải gánh thay rồi sập nốt. Cuối cùng, [[none]]cho tất cả cùng vào thì không ai mua được.",
+      "visual": "Hình chính: một hàng năm tủ máy chủ vẽ nét tay đứng cạnh nhau giữa khung, mỗi tủ có thanh tải trên nóc. [[slow]] Thanh tải của các tủ dâng lên vàng rồi cam. [[f5]] Từ đám đông bay tới hàng loạt nút 'tải lại' tròn (icon arrow xoay), mỗi nút sinh thêm một chấm cam đập vào tủ (V.stagger nhanh, V.sfx click thưa); nhãn 'mỗi lần bấm = thêm 1 yêu cầu'. [[pile]] Tủ thứ nhất bị chồng giấy việc dồn cao quá nóc, thanh bộ nhớ đỏ --warn, tủ đổ nghiêng (from: 'swing') kèm V.shake. [[chain]] Dòng chấm cam của tủ đổ chuyển sang tủ bên cạnh, tủ đó lại đổ — hiệu ứng domino qua cả hàng (V.stagger). [[none]] Toàn bộ hàng tủ nằm rạp; dòng chữ to dưới đáy 'cho tất cả vào = không ai mua được'; Hộp buông điện thoại.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "chapter": "Phòng chờ ảo",
+      "narration": "Phòng chờ ảo giải bài này bằng một ý đơn giản: [[split]]tách chuyện đến nơi khỏi chuyện được vào mua. Nó [[edge]]đứng ở rìa mạng, trên các máy chủ gần người dùng. Riêng Cloudflare cho biết mạng của họ trải hơn ba trăm thành phố. [[cheap]]Đám đông được giữ ở đó, xem một trang chờ rất nhẹ, [[safe]]chưa chạm tới máy chủ bán vé.",
+      "visual": "Chuyển cảnh wipe sang chương mới. Quay lại tranh cuộn ẩn dụ: đám đông — cổng — quầy bán vé. [[split]] Một đường kẻ dọc nét đứt chia khung làm hai vùng, trái nhãn 'đến nơi', phải nhãn 'được vào mua'. [[edge]] Ở cổng ngoài mọc lên một sảnh chờ lớn màu --acc2 (from: 'drop'), mái nhãn 'phòng chờ · ở rìa mạng'; lùi máy nhanh ra thấy một bản đồ thế giới tối giản với nhiều sảnh chờ nhỏ rải khắp (V.stagger, V.sfx pop), chip 'Cloudflare: hơn 300 thành phố'. [[cheap]] Máy quay đẩy lại vào sảnh: đám đông cam ngồi trên các dãy ghế, mỗi người nhìn một tờ giấy mỏng nhãn 'trang chờ tĩnh · rất nhẹ'. [[safe]] Máy quay lia sang quầy bán vé tím phía sau cửa quay: yên ổn, đèn xanh, chỉ vài người bên trong; nhãn 'chưa bị chạm tới'.",
+      "author_insight": false,
+      "transition": "wipe"
+    },
+    {
+      "id": "08",
+      "narration": "Vào phòng chờ, [[number]]bạn được phát một số thứ tự, lưu ngay trong trình duyệt. Số này ghi lúc bạn tới, nên [[reload]]tải lại trang cũng không mất chỗ. [[poll]]Trang chờ tự hỏi lại định kỳ, với Cloudflare là hai mươi giây một lần, để cập nhật thời gian chờ. [[nof5]]Vậy nên bấm tải lại liên tục chẳng giúp bạn lên hàng nhanh hơn.",
+      "visual": "Cận cảnh trong sảnh chờ. Hình chính: một máy phát số kiểu ngân hàng thật to (≥ 50% khung) cạnh linh vật Hộp. [[number]] Máy nhả ra một tờ phiếu (from: 'down', V.sfx tick), phiếu ghi 'Số 4.217 · vào lúc 10:00:03' và bay vào điện thoại của Hộp, nhãn nhỏ 'lưu trong trình duyệt (cookie)'. [[reload]] Hộp bấm nút tải lại trên điện thoại: màn hình chớp trắng một nhịp rồi hiện lại đúng phiếu 'Số 4.217', dấu check --acc2. [[poll]] Một chiếc đồng hồ nhỏ cạnh điện thoại quay một vòng; mỗi vòng có mũi tên nhỏ bay lên bảng số lớn trên tường 'Đang phục vụ: 3.950' rồi về, nhãn 'tự hỏi lại · 20 giây/lần (Cloudflare)'. [[nof5]] Hộp bấm tải lại dồn dập (ba nút tải lại bật liên tiếp), số trên phiếu vẫn đứng yên 4.217; chip 'F5 không giúp lên hàng' (icon x); Hộp nhún vai. Khung dọc 9:16: máy phát số trên, điện thoại và bảng số dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Rồi phòng chờ [[gate]]cho người vào đều đặn, theo hai con số chủ web đặt sẵn. [[max]]Một: tối đa bao nhiêu người cùng lúc ở bên trong. [[rate]]Hai: bao nhiêu người mới được vào mỗi phút. [[swap]]Ai mua xong, hoặc hết thời gian phiên, thì chỗ trống ấy dành cho người tiếp theo.",
+      "visual": "Hình chính: chiếc cửa quay (turnstile) thật to giữa sảnh chờ và cửa hàng, chiếm giữa khung; sảnh chờ ngọc bên trái, cửa hàng tím bên phải. [[gate]] Cửa quay xoay từng nhịp đều (tất định theo t), mỗi nhịp một người que đi qua, V.sfx tick nhẹ. [[max]] Trên cửa hàng hiện tấm biển số 1 'tối đa cùng lúc: ▢▢▢▢▢▢' với các ô trống dần được lấp kín khi người vào, nhãn 'số người bên trong'. [[rate]] Trên cửa quay hiện tấm biển số 2 'người mới / phút' với một đồng hồ nhỏ đếm nhịp. [[swap]] Một người trong cửa hàng cầm vé đi ra cửa sau (hoặc một đồng hồ cát trên đầu người khác chảy hết và người đó mờ đi, nhãn 'hết phiên'); một ô trên biển 1 trống ra và ngay lập tức cửa quay cho thêm một người vào (máy quay lia theo). Khung dọc 9:16: sảnh chờ trên, cửa quay giữa, cửa hàng dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Hai con số ấy lấy từ đâu? Ví dụ thế này: giả sử [[cap]]khâu bán vé chịu được một nghìn người mua cùng lúc, [[two]]mỗi người mất chừng hai phút. [[eight]]Vậy cứ mỗi giây, khoảng tám chỗ được trả lại, tức là cho vào tám người mới mỗi giây.",
+      "visual": "Bên trong cửa hàng tím, nhìn từ trên xuống, góc có nhãn nhỏ cố định 'ví dụ minh hoạ'. [[cap]] Một lưới 1.000 chấm nhỏ (40 × 25) lấp đầy sàn cửa hàng, nhãn '1.000 người cùng lúc'. [[two]] Một đồng hồ lớn quét một vòng 2 phút, nhãn 'mỗi người ≈ 2 phút'. [[eight]] Phép tính viết tay hiện dần bằng V.type: '1.000 ÷ 120 giây ≈ 8'; đồng thời mỗi nhịp, 8 chấm ở cửa sau tắt đi và 8 chấm mới từ cửa quay sáng lên (tất định theo t); chip '≈ 8 người mới / giây' màu --acc2.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Còn [[clock]]đồng hồ chờ thì tính khá đơn giản: số người phía trước, chia cho tốc độ cho vào. [[ex]]Mười hai nghìn người, mỗi giây vào hai mươi, là khoảng mười phút. Nhưng nếu [[slowpay]]thanh toán chậm lại, tốc độ cho vào phải giảm, và [[longer]]đồng hồ sẽ dài ra. Nên trang chờ tử tế chỉ báo con số ước chừng.",
+      "visual": "Hình chính: một đồng hồ đếm lùi to trên tường sảnh chờ (≥ 50% khung), ý tưởng hình của chủ kênh. [[clock]] Đồng hồ 'zoom' vào, dưới mặt đồng hồ hiện công thức viết tay 'người phía trước ÷ tốc độ cho vào'. [[ex]] Hai số điền vào công thức: '12.000' và '20 / giây'; mặt đồng hồ quay về 'khoảng 10 phút' (V.count), chú thích nhỏ 'ví dụ minh hoạ'. [[slowpay]] Máy quay lia nhanh sang máy thanh toán trong cửa hàng: nó phát ra đồng hồ cát nhỏ, chạy ì ạch; cửa quay xoay chậm lại, số '20' trong công thức tụt thành '10'. [[longer]] Đồng hồ đếm lùi giật ngược lên 'khoảng 20 phút' (V.shake nhẹ), rồi đổi cách hiện thành dải '15–25 phút', nhãn 'chỉ là ước chừng'. Khung dọc 9:16: đồng hồ trên, công thức và cửa quay dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Tới lượt, [[pass]]bạn nhận một tấm vé vào cửa có chữ ký số, tức là không làm giả được, và [[exp]]chỉ dùng được trong một khoảng thời gian. Máy chủ bán vé [[check]]kiểm tra tấm vé này ở mọi lối vào. Ai [[sneak]]mò đường tắt, gọi thẳng vào máy chủ mà không có vé, sẽ bị đẩy về lại phòng chờ.",
+      "visual": "Cận cảnh cửa quay và cửa hàng tím. [[pass]] Từ cửa quay bay ra một tấm thẻ vào cửa to có con dấu chữ ký (icon check trong vòng tròn) đặt vào tay Hộp, nhãn 'vé vào · có chữ ký số'. [[exp]] Góc thẻ có một đồng hồ nhỏ đếm lùi 'còn hiệu lực: 10:00' (minh hoạ), V.mark quét lên dòng hạn. [[check]] Cửa hàng có ba lối vào (cửa chính, cửa sổ 'API', cửa sau 'thanh toán'); ở mỗi lối có một người gác nhỏ quét thẻ, đèn xanh bật lần lượt (V.stagger). [[sneak]] Một người que khác không có thẻ lẻn vòng ra cửa sau; người gác giơ tay chặn (icon x), mũi tên cong đưa người đó bay ngược về ghế trong sảnh chờ (from: 'swing'), nhãn 'không vé → về phòng chờ'.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Còn thứ tự? Cách quen thuộc là [[fifo]]ai đến trước vào trước. Nhưng với vé hiếm có giờ mở bán cố định, nó dễ [[race]]thành cuộc đua từng mili giây, mà bot, tức máy chạy kịch bản tự động, thì nhanh hơn người. Một cách khác là [[pre]]cho vào phòng chờ trước giờ mở, rồi [[lottery]]bốc thăm ngẫu nhiên thứ tự. Đến sớm mười lăm phút hay đến sát giờ, cơ hội như nhau.",
+      "visual": "Bố cục chia đôi (khung dọc: trên dưới). [[fifo]] Nửa trái: một hàng người que thẳng tắp đi qua cửa quay theo thứ tự 1, 2, 3…, nhãn 'đến trước vào trước'. [[race]] Một vạch xuất phát nhãn '10:00:00.000'; một con robot nhỏ (hình hộp có ăng-ten, viền --warn) lao vút qua vạch trước mọi người (from: 'right', V.sfx whoosh), nhãn 'bot nhanh hơn người'; Hộp còn đang bấm. [[pre]] Nửa phải: sảnh chờ mở cửa sớm, đồng hồ chỉ 9:45, người que lục tục vào ngồi; một người tới lúc 9:59. [[lottery]] Tất cả số thứ tự bay vào một lồng quay xổ số, lồng xoay (tất định theo t), rồi nhả ra một hàng mới đã xáo trộn — người tới 9:59 có thể đứng đầu; nhãn 'bốc thăm ngẫu nhiên'.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Một điều hay bị hiểu nhầm: [[inside]]được vào cửa hàng chưa có nghĩa là có vé. Phòng chờ chỉ điều tiết người, không giữ ghế. [[same]]Hai người cùng bấm một ghế, kho vé vẫn phải quyết ai được, và chỉ một người thắng. Còn khi [[soldout]]hết vé, trang chờ nên báo ngay, đừng để mọi người chờ vô ích.",
+      "visual": "Bên trong cửa hàng tím, cận cảnh tủ kho vé. [[inside]] Hộp vừa qua cửa quay, cầm thẻ vào cửa; trên đầu hiện bong bóng 'có vé rồi?' bị gạch thành 'mới được vào thôi' (data-lint-ignore). [[same]] Hai bàn tay (Hộp và một người que khác) cùng chạm vào ngăn ghế 'B7' đúng một lúc; tủ kho vé đóng dấu 'của Hộp' lên ngăn, tay kia bật ra kèm chip 'ghế đã có người' (icon x); nhãn nhỏ 'kho vé quyết · chỉ 1 người thắng'. [[soldout]] Máy quay lia ra sảnh chờ: tấm biển 'HẾT VÉ' (--warn) 'drop' xuống ngay trên bảng số, mọi người que trong sảnh đứng dậy ra về; nhãn 'báo ngay, đừng để chờ vô ích'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "chapter": "Ba lớp bảo vệ",
+      "narration": "Phòng chờ chỉ là một trong ba lớp. [[l1]]Lớp ngoài cùng là giới hạn tần suất: đếm xem từng người gửi bao nhiêu yêu cầu trong một khoảng thời gian. Gửi quá dày, [[code]]máy chủ trả mã bốn trăm hai mươi chín, nghĩa là quá nhiều yêu cầu, [[retry]]kèm lời dặn bao lâu nữa hãy thử lại.",
+      "visual": "Chuyển cảnh wipe sang chương mới. Hình chính: ba vòng rào đồng tâm quanh quầy bán vé, nhìn nghiêng như ba lớp cổng nối tiếp, mỗi lớp một màu (lớp 1 --acc, lớp 2 --acc2, lớp 3 --acc3); hai lớp trong còn mờ. [[l1]] Lớp ngoài sáng lên: một người gác cầm bộ đếm bấm tay, trước mặt là từng người que; trên đầu mỗi người là một cột đếm nhỏ 'yêu cầu / phút'. [[code]] Một người que bấm liên tục, cột đếm vượt vạch đỏ; người gác giơ tấm bảng to '429 · Quá nhiều yêu cầu' (V.sfx boop). [[retry]] Dưới tấm bảng lật ra dòng 'Retry-After: 60' kèm chú thích 'thử lại sau 60 giây' (minh hoạ), một đồng hồ nhỏ đếm lùi trên đầu người đó.",
+      "author_insight": false,
+      "transition": "wipe"
+    },
+    {
+      "id": "16",
+      "narration": "Lớp này chặn được [[bot]]một con bot bấm liên tục. Nhưng nó [[million]]bó tay khi một triệu người tử tế cùng đến. Mỗi người chỉ bấm vài lần, ai cũng dưới hạn mức, mà cộng lại vẫn đè sập hệ thống. Đó là lúc [[l2]]lớp thứ hai, phòng chờ, vào việc. Nó không hỏi bạn bấm bao nhiêu lần, mà hỏi: [[room]]còn chỗ cho thêm một người không?",
+      "visual": "Tiếp tục ba vòng rào. [[bot]] Con robot nhỏ viền --warn bấm như máy khâu; người gác lớp 1 tóm gọn, đặt nó ra ngoài rào, dấu check. [[million]] Lùi máy ra xa: một biển người que cam (rất nhiều chấm nhỏ) tràn tới; trên đầu mỗi người là cột đếm thấp, màu xanh 'dưới hạn mức'; người gác lớp 1 đứng nhìn, không chặn ai; quầy bán vé phía trong rung lên (V.shake), nhãn 'cộng lại vẫn quá tải'. [[l2]] Lớp rào thứ hai (--acc2) sáng lên thành sảnh chờ có cửa quay. [[room]] Câu hỏi to hiện trên cửa quay bằng V.words: 'Còn chỗ cho thêm 1 người?', kèm biển 'số người bên trong' từ cảnh 09. Khung dọc 9:16: rào thành các dải ngang xếp chồng.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "[[l3]]Lớp cuối là cắt bớt tải, khi hệ thống đã quá sức. Lúc ấy phải chọn bỏ việc gì. Google kể họ gắn cho mỗi yêu cầu [[crit]]một trong bốn mức quan trọng, quá tải thì từ chối mức thấp trước. Ở trang bán vé, có thể [[drop]]tắt gợi ý và thống kê trước, [[keep]]giữ lại khâu thanh toán. Và lời từ chối phải rẻ hơn nhiều so với phục vụ.",
+      "visual": "Vào lớp trong cùng (--acc3), bên trong quầy bán vé. [[l3]] Một bảng cầu dao điện to trên tường quầy, kim đồng hồ tải vượt vạch đỏ (V.shake nhẹ). [[crit]] Bốn cầu dao xếp hàng, dán nhãn từ quan trọng nhất đến ít nhất: 'rất quan trọng', 'quan trọng', 'bỏ được', 'bỏ trước'; chú thích nhỏ 'theo sách SRE của Google'. [[drop]] Hai cầu dao thấp nhất gạt xuống lần lượt (V.sfx click); các ô 'gợi ý cho bạn' và 'thống kê' trên màn hình cửa hàng tắt mờ. [[keep]] Cầu dao 'thanh toán' được Hộp giữ chặt, máy thanh toán vẫn sáng --acc2 và chạy đều; kim tải lùi về vùng an toàn. Cuối cảnh: một tấm bảng 'Xin lỗi, thử lại sau' mỏng nhẹ bay ra, nhãn 'từ chối phải rẻ'.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Gom lại, ba lớp trả lời ba câu hỏi khác nhau. [[q1]]Giới hạn tần suất: bạn có đang hỏi quá dày không? [[q2]]Phòng chờ: còn chỗ cho thêm một người không? [[q3]]Cắt bớt tải: quá sức rồi, bỏ bớt việc gì? Hệ thống [[all]]chịu được tải đột biến cần đủ cả ba.",
+      "visual": "Cảnh đổi nhịp `data-look=\"spot\"`. Hình chính: ba tấm biển lớn xếp hàng ngang (khung dọc: xếp dọc), mỗi tấm một màu của ba lớp rào. [[q1]] Tấm 1 (--acc) 'drop' xuống: icon clock + 'Hỏi quá dày?' + chip nhỏ '429'. [[q2]] Tấm 2 (--acc2): icon user + 'Còn chỗ cho 1 người?' + chip 'số thứ tự'. [[q3]] Tấm 3 (--acc3): icon layers + 'Quá sức, bỏ gì?' + chip 'tắt việc phụ'. [[all]] Ba tấm thu nhỏ lại xếp thành ba vòng rào đồng tâm quanh quầy bán vé (nối lại hình cảnh 15), Hộp đứng giữa giơ ba ngón tay, V.sfx ding.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Sai lầm hay gặp nhất: [[dep]]chính trang chờ lại dựa vào hệ thống nó cần bảo vệ. Ví dụ mỗi lần hỏi vị trí lại tra thẳng cơ sở dữ liệu bán vé. Thử tính: [[poll]]một trăm nghìn trình duyệt, cứ năm giây hỏi một lần, là hai mươi nghìn yêu cầu mỗi giây. [[down]]Trang chờ sập trước cả cửa hàng.",
+      "visual": "Hình chính: sảnh chờ ngọc và tủ kho vé tím, nối với nhau bằng một sợi ống to xuyên qua tường (lẽ ra không được có). [[dep]] Ống nối vẽ dần (V.draw) từ bảng số 'Đang phục vụ' trong sảnh tới tủ kho vé, nhãn 'trang chờ hỏi thẳng kho vé' với icon warning. [[poll]] Từ các điện thoại trong sảnh bay lên hàng loạt chấm nhỏ đi qua ống (V.along, lặp tất định theo t); bộ đếm V.count '100.000 trình duyệt × mỗi 5 giây = 20.000 yêu cầu/giây', góc có nhãn 'ví dụ minh hoạ'. [[down]] Ống phình to rồi nứt, tủ kho vé đỏ --warn và nghiêng đổ, kéo theo bảng số trong sảnh tắt phụt (V.shake); con dấu to 'SẬP TRƯỚC' đóng lên sảnh chờ (data-lint-ignore); Hộp ôm mặt.",
+      "author_insight": true
+    },
+    {
+      "id": "20",
+      "narration": "An toàn hơn là [[static]]để trang chờ thành trang tĩnh, đặt sẵn ở các máy chủ rìa mạng, còn phần trả lời vị trí tách hẳn khỏi kho vé. Và [[jitter]]cho mỗi trình duyệt hỏi lệch nhau một chút ngẫu nhiên. Nếu không, [[waves]]cả trăm nghìn máy cùng gõ cửa đúng một nhịp, tạo thành từng đợt sóng tải đều tăm tắp.",
+      "visual": "Tua lại cảnh 19: ống nối bị cắt bỏ (chiếc kéo — icon cut — cắt 'tách'), sảnh chờ đứng độc lập. [[static]] Trang chờ biến thành tờ giấy in sẵn nhân bản ra nhiều sạp nhỏ ngoài rìa mạng (nhãn 'trang tĩnh · CDN'); bảng số có nguồn riêng là một cuốn sổ nhỏ nhãn 'dịch vụ vị trí riêng', không dính kho vé. [[jitter]] Biểu đồ nhỏ dưới khung: các chấm hỏi lại từ các điện thoại rải đều theo thời gian như mưa lất phất (V.rand cố định seed), nhãn 'lệch nhau ngẫu nhiên'. [[waves]] So sánh phía trên: phương án 'cùng một nhịp' — tất cả chấm dồn thành các cột cao đều tăm tắp mỗi 5 giây, mỗi cột đập vào bảng số làm nó rung (V.shake nhẹ, tối đa vài lần), nhãn 'sóng tải'. Khung dọc 9:16: hai biểu đồ xếp trên dưới.",
+      "author_insight": true
+    },
+    {
+      "id": "21",
+      "narration": "Còn hai con số sức chứa, [[test]]hãy lấy từ thử tải, đừng đoán. Đặt theo [[weak]]khâu yếu nhất, thường là kho vé hoặc thanh toán, chứ không phải máy chủ web. Khi [[health]]khâu đó chậm đi, tự hạ tốc độ cho vào, rồi nâng lên từ từ. Ngày thường, [[pass]]để phòng chờ ở chế độ cho đi thẳng, vừa đo lưu lượng thật, vừa sẵn sàng khi cần.",
+      "visual": "Hình chính: bảng điều khiển phòng chờ tự vẽ (không phải giao diện thật) chiếm giữa khung, có hai núm vặn 'tối đa cùng lúc' và 'người mới / phút', cạnh đó là cửa quay. [[test]] Một băng ghi biểu đồ thử tải chạy ra từ máy in nhỏ (nhãn 'thử tải'), Hộp đọc số rồi vặn núm theo; một quả cầu pha lê bị gạch chéo nhãn 'đoán' (data-lint-ignore). [[weak]] Máy quay lia vào trong cửa hàng: máy thanh toán và tủ kho vé được khoanh bút dạ (V.mark), nhãn 'khâu yếu nhất', còn dãy cửa 'máy chủ web' mờ đi. [[health]] Đèn của máy thanh toán chuyển cam (chậm); núm 'người mới / phút' tự xoay giảm nhanh, cửa quay xoay chậm lại; đèn xanh trở lại, núm xoay tăng từng nấc nhỏ (tất định theo t). [[pass]] Công tắc trên bảng gạt sang 'cho đi thẳng', cửa quay mở toang, người que đi qua tự do; một chiếc đồng hồ đo lưu lượng nhỏ vẫn đếm, nhãn 'vẫn đo · sẵn sàng bật'.",
+      "author_insight": true
+    },
+    {
+      "id": "22",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại. [[r1]]Thêm máy chủ không kịp, vì đám đông tới trong vài giây, còn kho vé và thanh toán có giới hạn cứng. [[r2]]Phòng chờ ảo hứng người ở rìa mạng, phát số, rồi cho vào vừa sức. [[r3]]Nó đứng giữa giới hạn tần suất và cắt bớt tải. [[q]]Bạn từng săn vé hay săn sale mà kẹt ở phòng chờ chưa? Đồng hồ chờ có nói đúng không? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Lùi máy ra toàn cảnh tranh cuộn ẩn dụ: đám đông cam — sảnh chờ ngọc ở rìa mạng — cửa quay — quầy bán vé tím, ba vòng rào mờ quanh. [[r1]] Dòng thời gian '≈ 12 phút' từ cảnh 04 bên cạnh mũi nhọn 'vài giây', và khúc hẹp kho vé + thanh toán sáng lên; nhãn 1 'thêm máy không kịp · chỗ hẹp ở phía sau'. [[r2]] Sảnh chờ sáng lên, máy phát số nhả phiếu, cửa quay xoay đều; nhãn 2 'hứng ở rìa · phát số · cho vào vừa sức'. [[r3]] Ba vòng rào sáng lần lượt cam → ngọc → tím, sảnh chờ nằm ở vòng giữa; nhãn 3 'lớp giữa của ba lớp'. [[q]] Mọi thứ dồn lên trên, bên dưới hiện ô bình luận 'Bạn từng kẹt ở phòng chờ chưa?' với con trỏ nhấp nháy (tất định theo t). Hộp vẫy tay.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Mở bán vé là web sập — sao không thêm máy chủ cho xong?",
+      "hook": "Thêm máy chủ *không cứu được*",
+      "hook_kicker": "Vì sao web bán vé hay sập",
+      "hook_narration": "Ngày mở bán vé, web sập. Sao không thêm máy chủ cho xong?",
+      "scenes": [
+        "04",
+        "05"
+      ],
+      "description": "Theo số đo Amazon công bố, với cài đặt mặc định, tự động thêm máy chủ mất khoảng sáu phút để nhận ra và thêm khoảng sáu phút để máy mới chạy — còn đám đông ập tới trong vài giây. Và kể cả thêm kịp, chỗ hẹp nằm ở kho vé và cổng thanh toán phía sau."
+    },
+    {
+      "id": "b",
+      "title": "Bấm F5 có giúp bạn lên hàng nhanh hơn? Phòng chờ ảo hoạt động thế nào",
+      "hook": "Bấm F5 có giúp *lên hàng*?",
+      "hook_kicker": "Phòng chờ ảo trong 1 phút",
+      "hook_narration": "Kẹt ở phòng chờ mua vé, bấm tải lại có giúp bạn lên hàng nhanh hơn không?",
+      "scenes": [
+        "08",
+        "11"
+      ],
+      "description": "Vào phòng chờ ảo, bạn được phát số thứ tự lưu trong trình duyệt nên tải lại không mất chỗ, và bấm F5 cũng không lên hàng nhanh hơn. Đồng hồ chờ = số người phía trước chia cho tốc độ cho vào — chỉ là ước chừng."
+    }
+  ]
+}

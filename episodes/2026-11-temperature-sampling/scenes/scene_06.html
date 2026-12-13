@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #samp { font-size: 4.6vmin; }
+  #samp b { font-family: var(--mono); color: var(--acc); }
+  #kname { font-family: var(--mono); font-size: 5.2vmin; font-weight: 700; white-space: nowrap; color: var(--acc); }
+  #nick { font-size: 4.2vmin; }
+  #nick s { color: var(--dim); text-decoration-thickness: .3vmin; }
+  #hop { width: 18vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="note" id="samp"><b>sampling</b> = bốc chữ</div>
+  <div id="kname">temperature</div>
+  <div class="note a1" id="nick"><s>nhiệt độ</s> → “độ liều”</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+const wg = T.mk('g', { id: 'wheel' }, svg);
+const wh = T.wheel(wg, 48, 44, 25, { size: 4 });
+const pin = T.pointer(wg, 48, 44 - 25.4, 1.1);
+// bảng điều khiển
+const panel = T.mk('g', { id: 'panel' }, svg);
+T.mk('rect', { x: 91, y: 23.5, width: 52, height: 56, rx: 4, fill: 'rgba(42,36,29,.85)' }, panel);
+T.mk('rect', { x: 90, y: 22, width: 52, height: 56, rx: 4, fill: 'var(--surface2)', stroke: T.INK, 'stroke-width': 0.9 }, panel);
+[[94, 26], [138, 26], [94, 74], [138, 74]].forEach(([x, y]) => {
+  T.mk('circle', { cx: x, cy: y, r: 1.1, fill: 'var(--surface)', stroke: T.INK, 'stroke-width': 0.4 }, panel);
+  T.mk('path', { d: `M${x - 0.6} ${y} L${x + 0.6} ${y}`, stroke: T.INK, 'stroke-width': 0.35 }, panel);
+});
+const kn = T.knob(panel, 116, 45, 10, { lo: 'chắc', hi: 'liều', size: 3.8 });
+
+T.place('#samp', 48, 77);
+T.place('#kname', 116, 69.5);
+T.place('#nick', 116, 12);
+T.place('#hop', 150, 66);
+
+V.scene((t) => {
+  const sampling = V.cue('sampling', 2.49), control = V.cue('control', 5.25), temp = V.cue('temp', 9.89);
+  const nump = V.wordAt('núm', 7.2, { after: control });
+  const nick = V.wordAt('nhiệt', 12.2, { after: temp });
+  const play = V.wordAt('chắc', 16.9, { after: nick }), hi = V.wordAt('liều', 17.5, { after: play });
+  const turn = V.wordAt('vặn', 14.8, { after: nick });
+
+  V.show(wg, 0, { from: 'fade', dur: 0.2 });
+  // [[sampling]] nhãn tên gọi dưới bánh xe; bánh xe quay nhẹ một vòng như đang bốc
+  V.show('#samp', sampling, { from: 'swing' });
+  const r = 360 * V.ease.inOut(V.p(sampling + 0.3, sampling + 2.3));
+
+  // [[control]] bảng điều khiển trượt lên từ mép dưới
+  V.show(panel, control, { from: 'up', dist: 40, dur: 0.8, sfx: 'swish' });
+
+  // núm lắc qua lại → hình dạng bánh xe đổi theo (đổi trước khi quay)
+  const wig = t < nump ? 0 : Math.sin((t - nump) * 2.6) * 0.17 * V.ease.out(V.p(nump, nump + 0.6)) * (1 - V.ease.inOut(V.p(temp - 0.4, temp)));
+  // "chơi chắc hay chơi liều": vặn về chắc rồi sang liều
+  const sweep = t < play ? 0 : -0.3 * V.ease.inOut(V.p(play - 0.1, play + 0.35)) + 0.62 * V.ease.inOut(V.p(hi - 0.05, hi + 0.55));
+  const v = 0.5 + wig + sweep;
+  kn.set(v);
+  wh.set(T.temp(Math.pow(2, (v - 0.5) * 4)), r);
+
+  // [[temp]] tên núm + Hộp chỉ vào núm
+  V.show('#kname', temp, { from: 'pop' });
+  V.show('#nick', nick, { from: 'drop' });
+
+  V.show('#hop', control + 0.6, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [temp, 'happy'], [nick, 'think'], [play, 'aha']],
+    arm: [[0, 'down'], [temp, 'pointLeft'], [nick, 'down'], [play, 'pointLeft']],
+    look: [[0, 'left']],
+  });
+
+  V.camera([
+    { at: 0, on: '#wheel', zoom: 1.14 },
+    { at: sampling, on: [-30, 10], zoom: 1.12 },
+    { at: control, zoom: 1, dur: 1 },
+    { at: temp, on: [36, -4], zoom: 1.24 },
+    { at: nick, on: [36, -8], zoom: 1.16 },
+    { at: turn, zoom: 1.02, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

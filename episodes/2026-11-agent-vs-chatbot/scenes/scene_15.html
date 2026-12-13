@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .col { position: absolute; width: 50vmin; box-sizing: border-box; }
+  .col .ttl { font-family: var(--head); font-weight: 900; font-size: 4.4vmin; text-align: center; display: flex;
+              align-items: center; justify-content: center; gap: 1.2vmin; margin-bottom: 1.4vmin; }
+  .col .ttl svg { width: 5vmin; height: 5vmin; }
+  #cL .ttl { color: var(--acc3); } #cR .ttl { color: var(--acc); }
+  .row { font-family: var(--font); font-weight: 600; font-size: 3.2vmin; white-space: nowrap; text-align: center;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: 1vmin; padding: .8vmin 1.4vmin;
+         box-shadow: var(--shadow, none); margin-bottom: 1.2vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="col" id="cL">
+    <div class="ttl"><i data-icon="chat"></i>CHATBOT</div>
+    <div class="row" id="L0">đường đi đoán trước</div>
+    <div class="row" id="L1">tra cứu, hỏi đáp</div>
+    <div class="row" id="L2">chỉ đọc, không động vào</div>
+  </div>
+  <div class="col" id="cR">
+    <div class="ttl"><i data-icon="bolt"></i>AGENT</div>
+    <div class="row" id="R0">bài toán mở</div>
+    <div class="row" id="R1">đụng nhiều hệ thống</div>
+    <div class="row" id="R2">số bước không biết trước</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// cái cân ở giữa, nghiêng theo cột được chiếu sáng
+const scale = M.mk('g', {}, svg);
+const px = 80, py = 42;
+M.mk('polygon', { points: `${px-5} ${py+14} ${px+5} ${py+14} ${px} ${py+2}`, fill: 'color-mix(in srgb, var(--acc) 30%, var(--surface))', stroke: M.INK, 'stroke-width': 0.7 }, scale);
+M.mk('line', { x1: px, y1: py + 14, x2: px, y2: py + 18, stroke: M.INK, 'stroke-width': 0.8 }, scale);
+const beam = M.mk('g', {}, svg);
+beam.style.transformOrigin = px + 'px ' + py + 'px'; beam.style.transformBox = 'view-box';
+M.mk('line', { x1: px - 14, y1: py, x2: px + 14, y2: py, stroke: M.INK, 'stroke-width': 1 }, beam);
+M.mk('circle', { cx: px - 14, cy: py, r: 2.2, fill: 'var(--acc3)', stroke: M.INK, 'stroke-width': 0.5 }, beam);
+M.mk('circle', { cx: px + 14, cy: py, r: 2.2, fill: 'var(--acc)', stroke: M.INK, 'stroke-width': 0.5 }, beam);
+beam.id = 'beam';
+
+M.place('#cL', 34, 52); M.place('#cR', 126, 52);
+
+V.scene((t) => {
+  const dung = V.cue('dung', 2.42), agent = V.cue('agent', 8.22);
+
+  V.show('#cL .ttl', dung - 0.2, { from: 'up', dist: 2 });
+  V.stagger(['#L0', '#L1', '#L2'], dung, 0.45, { from: 'left', dist: 4 });
+
+  V.show('#cR .ttl', agent - 0.2, { from: 'up', dist: 2 });
+  V.stagger(['#R0', '#R1', '#R2'], agent, 0.45, { from: 'right', dist: 4 });
+
+  // cân nghiêng: về chatbot khi nói chatbot, về agent khi nói agent
+  let tilt = 0;
+  if (t >= dung && t < agent) tilt = -11 * V.ease.inOut(V.p(dung, dung + 0.8));
+  else if (t >= agent) tilt = -11 + 22 * V.ease.inOut(V.p(agent, agent + 0.8));
+  document.getElementById('beam').style.rotate = tilt.toFixed(2) + 'deg';
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: dung, on: '#cL', zoom: 1.08, dur: 0.8 },
+    { at: agent, on: '#cR', zoom: 1.08, dur: 0.8 },
+    { at: agent + 2.4, zoom: 1.0, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

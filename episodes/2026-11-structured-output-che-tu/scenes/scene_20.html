@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .art-lb { font-family: var(--head); font-size: 4.6vmin; white-space: nowrap; }
+  #t0 { font-size: 7.4vmin; }
+  #vs { font-family: var(--head); font-size: 18vmin; color: var(--acc); line-height: 1; }
+  #dbt { font-size: 4.6vmin; }
+  #wr { font-size: 4.2vmin; }
+  .use { font-family: var(--head); font-size: 6.4vmin; white-space: nowrap; display: inline-flex; align-items: center; gap: 1.4vmin; }
+  .use .icon { color: var(--ok); font-size: 1.1em; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="art-lb" id="t0">mẹo 3: nghĩ trước, đóng khuôn sau</div>
+  <div class="art-lb" id="pa">ép định dạng → suy luận giảm?</div>
+  <div class="art-lb" id="pb">bài phản biện</div>
+  <div id="vs">?</div>
+  <div class="note a1" id="dbt">còn bàn cãi</div>
+  <div class="note a3" id="wr">model viết theo thứ tự trường</div>
+  <div class="use" id="u1"><i data-icon="check"></i>trích dữ liệu</div>
+  <div class="use" id="u2"><i data-icon="check"></i>phân loại</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+
+// bài báo khoa học có biểu đồ đi xuống
+function paper(x, y, w, h, withChart) {
+  const g = T.mk('g', {}, svg);
+  T.mk('rect', { x: x - w / 2 + 1, y: y - h / 2 + 1.2, width: w, height: h, rx: 1, fill: T.INK }, g);
+  T.mk('rect', { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 1, fill: 'var(--surface)', stroke: T.INK, 'stroke-width': 1 }, g);
+  T.mk('rect', { x: x - w / 2 + 4, y: y - h / 2 + 4, width: w * 0.62, height: 2.4, rx: 0.8, fill: T.INK }, g);
+  for (let k = 0; k < 2; k++) T.line(g, x - w / 2 + 4, y - h / 2 + 10 + k * 3.6, x + w / 2 - 4, y - h / 2 + 10 + k * 3.6, { sw: 0.7 });
+  if (withChart) {
+    const cy0 = y + h / 2 - 5, cx0 = x - w / 2 + 6, cw = w - 12, ch = h * 0.42;
+    T.line(g, cx0, cy0, cx0 + cw, cy0, { sw: 0.8 });
+    T.line(g, cx0, cy0, cx0, cy0 - ch, { sw: 0.8 });
+    g.__p = T.mk('path', { d: `M${cx0 + 2} ${cy0 - ch * 0.9} L${cx0 + cw * 0.34} ${cy0 - ch * 0.72} L${cx0 + cw * 0.62} ${cy0 - ch * 0.42} L${cx0 + cw * 0.92} ${cy0 - ch * 0.18}`, fill: 'none', stroke: 'var(--warn)', 'stroke-width': 1.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+  } else {
+    for (let k = 2; k < 6; k++) T.line(g, x - w / 2 + 4, y - h / 2 + 10 + k * 3.6, x + w / 2 - 4, y - h / 2 + 10 + k * 3.6, { sw: 0.7 });
+  }
+  return g;
+}
+const pA = paper(42, 40, 50, 52, true); pA.id = 'pA';
+const pB = paper(118, 40, 50, 52, false); pB.id = 'pB';
+T.place('#pa', 42, 76);
+T.place('#pb', 118, 76);
+T.place('#vs', 80, 34);
+T.place('#dbt', 80, 56);
+
+// hai trường JSON đổi chỗ
+const fX = 62, Y1 = 30, Y2 = 52;
+const fieldL = T.brick(svg, fX, Y2, '"lập_luận": …', { w: 62, h: 15, size: 5.4, fill: T.TEAL });
+fieldL.id = 'fL';
+const fieldA = T.brick(svg, fX, Y1, '"đáp_án": …', { w: 62, h: 15, size: 5.4, fill: T.ORANGE });
+fieldA.id = 'fA';
+const dirA = T.arrow(svg, 104, 20, 104, 64, { sw: 1.4, head: 3.2 });
+T.place('#wr', 62, 72);
+T.place('#u1', 131, 34);
+T.place('#u2', 131, 52);
+T.place('#t0', 80, 43);
+
+V.scene((t) => {
+  const pap = V.cue('paper', 1.9), debate = V.cue('debate', 6.52), order = V.cue('order', 9.82), when = V.cue('when', 15.47);
+
+  V.show('#t0', 0.15, pap - 0.25, { from: 'pop' });
+
+  // [[paper]] bài báo + biểu đồ đi xuống
+  V.show('#pA', pap - 0.2, order - 0.2, { from: 'drop', dist: 2.2 });
+  V.draw(pA.__p, pap + 0.7, 0.9);
+  V.show('#pa', pap + 1.5, order - 0.2, { from: 'swing' });
+
+  // [[debate]] bài phản biện + dấu hỏi
+  V.show('#pB', debate - 0.1, order - 0.2, { from: 'drop', dist: 2.2 });
+  V.show('#pb', debate + 0.5, order - 0.2, { from: 'swing' });
+  V.show('#vs', debate + 0.75, order - 0.2, { from: 'zoom', dur: 0.35 });
+  V.show('#dbt', debate + 1.05, order - 0.2, { from: 'swing' });
+
+  // [[order]] đổi chỗ hai trường, mũi tên chiều viết
+  V.show('#fA', order + 0.05, { from: 'pop' });
+  V.show('#fL', order + 0.2, { from: 'pop' });
+  const sw = V.ease.inOut((t - order - 1.3) / 0.8);
+  fieldA.at(fX + Math.sin(sw * Math.PI) * 15, V.lerp(Y1, Y2, sw));
+  fieldL.at(fX - Math.sin(sw * Math.PI) * 15, V.lerp(Y2, Y1, sw));
+  V.sfx('swish', order + 1.3, 0.5);
+  T.drawArrow(dirA, order + 2.2, 0.6);
+  V.show('#wr', order + 2.5, { from: 'swing' });
+
+  // [[when]] hai trường hợp rất hợp
+  V.show('#u1', when, { from: 'pop', sfx: 'ding' });
+  V.show('#u2', when + 0.6, { from: 'pop', sfx: 'ding' });
+
+  V.camera([
+    { at: 0, zoom: 1.03 },
+    { at: pap, on: [-30, 2], zoom: 1.12, dur: 0.7 },
+    { at: debate, on: [10, 2], zoom: 1.03, dur: 0.7 },
+    { at: order, on: [-8, 2], zoom: 1.08, dur: 0.7 },
+    { at: when, zoom: 1, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

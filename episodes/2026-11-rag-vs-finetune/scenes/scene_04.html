@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; align-items: center; justify-content: center; gap: 3vmin; width: 100%; }
+  .conds { display: flex; flex-direction: column; gap: 2.2vmin; }
+  .cond { width: 56vmin; display: flex; align-items: center; gap: 2vmin; padding: 2.2vmin 2.6vmin; font-size: 3.4vmin; font-weight: 600; line-height: 1.3; }
+  .cond .icon { font-size: 4.6vmin; color: var(--acc2); flex: none; }
+  .cond b { font-weight: 800; }
+  #merge { font-size: 7vmin; color: var(--acc2); flex: none; }
+  #rag { width: 42vmin; padding: 4vmin 3vmin; display: flex; flex-direction: column; align-items: center; gap: 1.4vmin; text-align: center;
+         border-color: color-mix(in srgb, var(--acc2) 70%, transparent); box-shadow: 0 0 5vmin color-mix(in srgb, var(--acc2) 15%, transparent); }
+  #rag .icon { font-size: 9vmin; color: var(--acc2); }
+  #rag .nm { font-size: 7vmin; font-weight: 900; color: var(--acc2); line-height: 1; }
+  #rag .sub { font-size: 3vmin; font-weight: 600; color: var(--dim); }
+  @media (orientation: portrait) {
+    #k { margin-top: 3vh; }
+    .layout { flex-direction: column; gap: 1.6vmin; }
+    .conds { gap: 2vmin; }
+    .cond { width: 84vw; font-size: 4vmin; }
+    .cond .icon { font-size: 5.4vmin; }
+    #merge { transform: rotate(90deg); font-size: 6vmin; }
+    #rag { width: 70vw; padding: 2.6vmin; }
+    #rag .nm { font-size: 9vmin; }
+    #rag .sub { font-size: 3.6vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k" style="color:var(--acc2)">Nhánh 1 · Đổi KIẾN THỨC</div>
+    <div class="layout">
+      <div class="conds">
+        <div class="card cond" id="c1"><i data-icon="x"></i><div>Trả lời <b>sai / thiếu</b> dữ kiện trong tài liệu</div></div>
+        <div class="card cond" id="c2"><i data-icon="clock"></i><div>Dữ kiện <b>hay đổi</b>: giá, chính sách, tồn kho</div></div>
+        <div class="card cond" id="c3"><i data-icon="doc"></i><div>Cần <b>trích nguồn</b>: trang nào, tài liệu nào</div></div>
+      </div>
+      <div id="merge"></div>
+      <div class="card" id="rag">
+        <i data-icon="book"></i>
+        <div class="nm">RAG</div>
+        <div class="sub">tra tài liệu ngay lúc trả lời</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.$('#merge').innerHTML = V.icon('arrow');
+V.scene((t) => {
+  const wrong = V.cue('wrong', 4.73), change = V.cue('change', 7.87), source = V.cue('source', 10.85), rag = V.cue('rag', 15.56);
+  V.show('#k', 0.2, { from: 'fade' });
+  V.show('#c1', wrong, { from: 'right', dist: 4 });
+  V.show('#c2', change, { from: 'right', dist: 4 });
+  V.show('#c3', source, { from: 'right', dist: 4 });
+  V.show('#merge', rag - 0.5, { from: 'fade' });
+  V.show('#rag', rag, { from: 'pop', dur: 0.55 });
+});
+</script>
+</body>
+</html>

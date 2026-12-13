@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 2.2vmin; width: 100%; }
+  svg#plot { width: 72vmin; height: 62vmin; overflow: visible; }
+  .axis { stroke: var(--line); stroke-width: 0.5; }
+  #note { padding: 1.8vmin 3vmin; font-size: 3.8vmin; font-weight: 800; color: var(--warn); text-align: center; display: flex; align-items: center; gap: 1.4vmin; }
+  #note .icon { font-size: 4.4vmin; flex: none; }
+  @media (orientation: portrait) {
+    svg#plot { width: 86vw; height: 44vh; }
+    #note { font-size: 4.2vmin; max-width: 86vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="kicker" id="k">Hướng đi cũng mang ý nghĩa</div>
+      <svg id="plot" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+        <line class="axis" x1="12" y1="90" x2="96" y2="90"></line>
+        <line class="axis" x1="12" y1="90" x2="12" y2="8"></line>
+      </svg>
+      <div id="note" class="card"><i data-icon="warning"></i>gần đúng — không chính xác tuyệt đối</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = V.$('#plot');
+const P = ANALOGY.pts;
+const node = {};
+for (const [k, p] of Object.entries(P)) {
+  const g = mkSVG('g', {});
+  const d = mkSVG('circle', { cx: p.x, cy: p.y, r: 2.8, fill: p.c, stroke: 'var(--bg)', 'stroke-width': 0.9 });
+  const ylab = (k === 'dan_ba' || k === 'nu_hoang') ? p.y - 4.5 : p.y + 6;
+  const tx = mkSVG('text', { x: p.x, y: ylab, 'text-anchor': 'middle', fill: p.c, 'font-size': 4, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, sans-serif' });
+  tx.textContent = p.t; g.append(d, tx); svg.appendChild(g); node[k] = { g, d, tx };
+}
+const upArrow = (a, b, col) => {
+  const line = mkSVG('line', { x1: a.x, y1: a.y - 3, x2: b.x, y2: b.y + 3.2, stroke: col, 'stroke-width': 1.1 });
+  const head = mkSVG('polygon', { points: `${b.x - 2.4},${b.y + 5} ${b.x + 2.4},${b.y + 5} ${b.x},${b.y + 2.4}`, fill: col });
+  svg.append(line, head); return { line, head };
+};
+// hai mũi tên song song (đổi giới tính)
+const arrL = upArrow(P.dan_ong, P.dan_ba, 'var(--acc3)');
+const arrR = upArrow(P.vua, P.nu_hoang, 'var(--acc)');
+// cạnh hình bình hành (nét đứt)
+const side1 = mkSVG('line', { x1: P.dan_ong.x, y1: P.dan_ong.y, x2: P.vua.x, y2: P.vua.y, stroke: 'var(--mute)', 'stroke-width': 0.5, 'stroke-dasharray': '1.8 1.3' });
+const side2 = mkSVG('line', { x1: P.dan_ba.x, y1: P.dan_ba.y, x2: P.nu_hoang.x, y2: P.nu_hoang.y, stroke: 'var(--mute)', 'stroke-width': 0.5, 'stroke-dasharray': '1.8 1.3' });
+svg.append(side1, side2);
+// nhãn "đổi giới tính" ở giữa hai mũi tên
+const midx = (P.dan_ong.x + P.vua.x) / 2, midy = (P.dan_ong.y + P.dan_ba.y) / 2;
+const chg = mkSVG('text', { x: midx, y: midy, 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 4.2, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, sans-serif' }); chg.textContent = 'đổi giới tính';
+svg.appendChild(chg);
+// vòng quanh kết quả (gần đúng)
+const ring = mkSVG('circle', { cx: P.nu_hoang.x, cy: P.nu_hoang.y, r: 5, fill: 'none', stroke: 'var(--warn)', 'stroke-width': 0.8, 'stroke-dasharray': '1.8 1.2' });
+svg.appendChild(ring);
+
+V.scene((t) => {
+  const huong = V.cue('huong', 1.09), chuyen = V.cue('chuyen', 4.41), gandung = V.cue('gandung', 8.28);
+  V.show('#k', 0.1, { from: 'fade' });
+  Object.values(node).forEach((n, i) => V.show(n.g, 0.4 + i * 0.15, { from: 'pop' }));
+  // hai mũi tên song song
+  V.draw(arrL.line, huong, 0.5); arrL.head.style.opacity = V.clamp((V.t - huong - 0.4) / 0.4);
+  V.draw(arrR.line, huong + 0.3, 0.5); arrR.head.style.opacity = V.clamp((V.t - huong - 0.7) / 0.4);
+  // hình bình hành + nhãn đổi giới tính
+  V.draw(side1, chuyen, 0.4); V.draw(side2, chuyen + 0.2, 0.4);
+  V.show(chg, chuyen + 0.3, { from: 'pop' });
+  // gần đúng: vòng nở ra + ghi chú
+  const gp = V.ease.out(V.p(gandung, gandung + 1.0));
+  ring.setAttribute('r', 5 + 4 * gp); ring.style.opacity = V.clamp((V.t - gandung) / 0.4);
+  V.show('#note', gandung + 0.3, { from: 'up' });
+});
+</script>
+</body>
+</html>

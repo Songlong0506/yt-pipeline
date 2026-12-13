@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .llbl { font-family: var(--head); font-size: 3.2vmin; font-weight: 800; white-space: nowrap; }
+  .vc { color: var(--acc3); } .kc { color: var(--acc); } .mc { color: var(--ink); }
+  .rname { font-size: 2.9vmin; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .rwin { color: var(--acc2); font-weight: 800; }
+  #cut { font-family: var(--head); font-size: 4.2vmin; font-weight: 800; color: var(--ink); white-space: nowrap;
+         padding: 1vmin 2.4vmin; border: .45vmin solid var(--acc2); border-radius: 1.4vmin; background: var(--surface); box-shadow: var(--shadow, none); }
+  #cut b { color: var(--acc2); font-size: 5vmin; }
+  #cutsrc { font-size: 2.9vmin; color: var(--dim); white-space: nowrap; }
+  .rrf { font-family: var(--head); font-size: 3.4vmin; font-weight: 800; color: var(--acc2); white-space: nowrap; }
+  @media (orientation: portrait) { .rname { font-size: 3.2vmin; } .llbl { font-size: 3.6vmin; } #cut { font-size: 4.6vmin; } #cutsrc { font-size: 3.3vmin; } }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="llbl vc" id="lblV">Vector</div>
+  <div class="llbl kc" id="lblK">Từ khoá</div>
+  <div class="llbl mc" id="lblM">Gộp theo thứ hạng</div>
+  <div class="rrf" id="rrf">RRF</div>
+  <div class="rname rwin" id="nameV">TS-999</div>
+  <div class="rname rwin" id="nameK">TS-999</div>
+  <div class="rname rwin" id="nameM">Reset TS-999</div>
+  <div id="cut"><b>~49%</b> tìm trượt giảm</div>
+  <div id="cutsrc">nguồn: Anthropic</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = M.art();
+const L = P ? {
+  vec: [6, 38, 38, 5.5], key: [48, 38, 38, 5.5], merge: [24, 68, 42, 6],
+  lblV: [25, 32], lblK: [67, 32], lblM: [40, 62], rrf: [74, 62],
+  cut: [45, 94], cutsrc: [45, 102], camV: [0, -32], camM: [0, -4],
+} : {
+  vec: [10, 16, 34, 7], key: [10, 54, 34, 7], merge: [104, 30, 46, 9],
+  lblV: [27, 11], lblK: [27, 49], lblM: [127, 24], rrf: [92, 45],
+  cut: [60, 81], cutsrc: [60, 88], camV: [-30, 0], camM: [34, 0],
+};
+const listV = M.rankList(svg, L.vec[0], L.vec[1], 3, { w: L.vec[2], rowH: L.vec[3], gap: 1.4 });
+listV.rows.forEach(r => r.badge.setAttribute('fill', 'color-mix(in srgb, var(--acc3) 22%, var(--surface))'));
+const listK = M.rankList(svg, L.key[0], L.key[1], 3, { w: L.key[2], rowH: L.key[3], gap: 1.4 });
+listK.rows.forEach(r => r.badge.setAttribute('fill', 'color-mix(in srgb, var(--acc) 22%, var(--surface))'));
+const listM = M.rankList(svg, L.merge[0], L.merge[1], 3, { w: L.merge[2], rowH: L.merge[3], gap: 1.6 });
+// đoạn đúng: #2 ở vector, #1 ở từ khoá, #1 ở gộp
+const rV = listV.rows[1], rK = listK.rows[0], rM = listM.rows[0];
+[rV, rK].forEach(r => { r.rect.setAttribute('fill', 'color-mix(in srgb, var(--acc2) 20%, var(--surface))'); r.rect.setAttribute('stroke', 'var(--acc2)'); });
+rM.rect.setAttribute('fill', 'color-mix(in srgb, var(--acc2) 26%, var(--surface))'); rM.rect.setAttribute('stroke', 'var(--acc2)'); rM.rect.setAttribute('stroke-width', '0.9');
+// mũi tên hội tụ về đỉnh danh sách gộp
+const aV = M.arrow(svg, rV.x + rV.w, rV.cy, rM.x, rM.cy, 'var(--acc2)', 0.6); aV.id = 'aV';
+const aK = M.arrow(svg, rK.x + rK.w, rK.cy, rM.x, rM.cy, 'var(--acc2)', 0.6); aK.id = 'aK';
+
+M.place('#lblV', ...L.lblV); M.place('#lblK', ...L.lblK); M.place('#lblM', ...L.lblM); M.place('#rrf', ...L.rrf);
+M.place('#nameV', (rV.textX + rV.x + rV.w) / 2, rV.cy);
+M.place('#nameK', (rK.textX + rK.x + rK.w) / 2, rK.cy);
+M.place('#nameM', (rM.textX + rM.x + rM.w) / 2, rM.cy);
+M.place('#cut', ...L.cut); M.place('#cutsrc', ...L.cutsrc);
+
+V.scene((t) => {
+  const rank = V.cue('rank', 2.83), logic = V.cue('logic', 4.54), both = V.cue('both', 7.21), cut = V.cue('cut', 10.82);
+
+  // [[rank]] hai danh sách chỉ còn thứ hạng
+  V.show(listV.g, rank, { from: 'up', dur: 0.5 });
+  V.show('#lblV', rank, { from: 'fade' });
+  V.show(listK.g, rank + 0.3, { from: 'up', dur: 0.5 });
+  V.show('#lblK', rank + 0.3, { from: 'fade' });
+
+  // [[logic]] đoạn đúng sáng lên ở cả hai danh sách
+  V.show('#nameV', logic, { from: 'fade' });
+  V.show('#nameK', logic + 0.2, { from: 'fade' });
+
+  // [[both]] cộng dồn → trồi lên đỉnh danh sách gộp
+  V.show('#lblM', both - 0.2, { from: 'fade' });
+  V.show('#rrf', both - 0.1, { from: 'pop' });
+  V.show(listM.g, both, { from: 'left', dur: 0.6 });
+  V.draw('#aV', both + 0.4, 0.4);
+  V.draw('#aK', both + 0.5, 0.4);
+  V.show('#nameM', both + 0.9, { from: 'pop' });
+  if (t >= both + 0.9) { const k = V.pulse(both + 0.9, 0.8); M.shift(rM.g, 0, -1.5 * k); }
+
+  // [[cut]] chip kết quả
+  V.show('#cut', cut, { from: 'drop', dur: 0.55 });
+  V.show('#cutsrc', cut + 0.4, { from: 'fade' });
+
+  V.camera([
+    { at: 0, zoom: P ? 1.0 : 1.05 },
+    { at: rank, on: L.camV, zoom: 1.12, dur: 0.8 },
+    { at: both, on: L.camM, zoom: 1.1, dur: 0.9 },
+    { at: cut, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

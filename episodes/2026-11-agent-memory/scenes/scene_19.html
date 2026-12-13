@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #title { margin-bottom: .6vmin; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3vmin; }
+  .sum { display: flex; gap: 2.4vmin; align-items: center; padding: 2.8vmin 3vmin; width: 62vmin; }
+  .sum .icon { font-size: 6.4vmin; flex: none; }
+  .sum .n { font-size: 2.5vmin; font-weight: 800; letter-spacing: .1em; color: var(--dim); }
+  .sum .tx { font-size: 3.7vmin; font-weight: 700; line-height: 1.3; }
+  #s1 .icon, #s3 .icon { color: var(--acc); }
+  #s2 .icon, #s4 .icon { color: var(--acc2); }
+  #cta { font-size: 4.2vmin; padding: 2vmin 4vmin; gap: 1.8vmin; margin-top: 2vmin; text-align: center; text-wrap: balance;
+         border-color: color-mix(in srgb, var(--acc) 70%, transparent);
+         background: color-mix(in srgb, var(--acc) 14%, var(--surface2)); }
+  #cta .icon { color: var(--acc); font-size: 5vmin; flex: none; }
+  @media (orientation: portrait) {
+    .grid { grid-template-columns: 1fr; gap: 1.8vmin; }
+    .sum { width: 84vw; }
+    #cta { font-size: 4vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="h2" id="title">Gom lại <span class="acc">bốn ý</span></div>
+    <div class="grid">
+      <div class="card sum" id="s1"><i data-icon="clock"></i><div><div class="n">01</div><div class="tx">Ngắn hạn = bàn trong phiên</div></div></div>
+      <div class="card sum" id="s2"><i data-icon="db"></i><div><div class="n">02</div><div class="tx">Dài hạn = tủ ngoài, còn mãi</div></div></div>
+      <div class="card sum" id="s3"><i data-icon="arrow"></i><div><div class="n">03</div><div class="tx">Lấy đúng vài mẩu lên bàn</div></div></div>
+      <div class="card sum" id="s4"><i data-icon="target"></i><div><div class="n">04</div><div class="tx">Tủ to không bằng nhớ khéo</div></div></div>
+    </div>
+    <div class="pill" id="cta"><i data-icon="chat"></i>Bạn muốn agent nhớ gì về mình nhất? Kể ở bình luận nhé!</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const t1 = V.cue('t1', 1.43), t2 = V.cue('t2', 4.73), t3 = V.cue('t3', 7.79),
+        t4 = V.cue('t4', 11.21), cta = V.cue('cta', 15.54);
+  V.show('#title', 0.2, { from: 'up' });
+  V.show('#s1', t1, { from: 'pop' });
+  V.show('#s2', t2, { from: 'pop' });
+  V.show('#s3', t3, { from: 'pop' });
+  V.show('#s4', t4, { from: 'pop' });
+  V.show('#cta', cta - 0.3, { from: 'up' });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .stack { display: flex; flex-direction: column; align-items: center; gap: 3.4vmin; width: 100%; }
+  #tbl { display: flex; align-items: center; gap: 2.6vmin; padding: 2.4vmin 3.4vmin; }
+  #tbl .icon { font-size: 6vmin; color: var(--acc2); }
+  #tbl .lbl { font-size: 3.4vmin; font-weight: 600; color: var(--dim); }
+  #tbl .big { font-size: 6.2vmin; font-weight: 800; color: var(--ink); line-height: 1; }
+  #tbl .u { font-size: 3vmin; color: var(--dim); font-weight: 600; }
+  #q { width: 80vmin; padding: 2.8vmin 3.2vmin; display: flex; flex-direction: column; gap: 2vmin; }
+  #q .code { font-size: 3.2vmin; }
+  .status { position: relative; height: 6vmin; width: 100%; }
+  .status > span { position: absolute; left: 0; top: 50%; translate: 0 -50%; display: flex; align-items: center; gap: 1.8vmin; font-size: 4.2vmin; font-weight: 800; }
+  #spin { width: 5vmin; height: 5vmin; color: var(--warn); }
+  #slow { color: var(--warn); }
+  #done .icon { width: 5vmin; height: 5vmin; color: var(--ok); }
+  #fast { color: var(--acc2); }
+  #idx { width: 80vmin; padding: 2.4vmin 3.2vmin; font-size: 3.4vmin; border-color: color-mix(in srgb, var(--acc) 70%, transparent); }
+  #gain { font-size: 3.6vmin; font-weight: 800; background: color-mix(in srgb, var(--acc2) 16%, var(--surface2)); border-color: color-mix(in srgb, var(--acc2) 55%, transparent); color: var(--acc2); }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Index cơ sở dữ liệu</div>
+    <div class="stack">
+      <div class="card" id="tbl">
+        <i data-icon="db"></i>
+        <div class="lbl">Bảng người dùng</div>
+        <div><span class="big" id="cnt">0</span> <span class="u">dòng</span></div>
+      </div>
+      <div class="card" id="q">
+        <div class="code">SELECT * FROM users WHERE <span class="k">tên</span> = <span class="s">'Lan'</span>;</div>
+        <div class="status">
+          <span id="busy">
+            <svg id="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 3a9 9 0 1 1-6.4 2.6"/></svg>
+            <span id="slow">3,2 giây…</span>
+          </span>
+          <span id="done">
+            <i data-icon="check"></i><span id="fast">0,02 giây</span>
+          </span>
+        </div>
+      </div>
+      <div class="card code" id="idx"></div>
+      <div class="pill" id="gain">⚡ nhanh gấp ~100 lần</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const IDX = "CREATE INDEX idx_ten ON users(<span class=\"k\">tên</span>);";
+V.scene((t) => {
+  const big = V.cue('big', 1.46), one = V.cue('one', 6.46), fast = V.cue('fast', 8.97);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#tbl', big, { from: 'up' });
+  V.count('#cnt', 0, 1000000, big, 1.4);
+  V.show('#q', big + 0.5, { from: 'up' });
+  // trạng thái "đang chạy" (quay) cho tới khi có index
+  V.show('#busy', big + 0.8, fast, { from: 'fade' });
+  V.$('#spin').style.rotate = (t * 420) + 'deg';
+  // gõ câu lệnh tạo index
+  V.show('#idx', one, { from: 'up', dist: 3 });
+  V.typeHTML('#idx', IDX, one + 0.2, 34, { cursor: false });
+  // kết quả: nhanh vọt
+  V.show('#done', fast, { from: 'pop' });
+  V.show('#gain', fast + 0.5, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

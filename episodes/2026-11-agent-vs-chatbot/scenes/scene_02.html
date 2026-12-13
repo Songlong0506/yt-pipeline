@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .bubble { font-family: var(--head); font-weight: 700; font-size: 3.4vmin; white-space: nowrap;
+            background: var(--surface2); border: .35vmin solid var(--stroke); border-radius: 1.4vmin;
+            padding: 1.2vmin 2.2vmin; box-shadow: var(--shadow, none); }
+  .side { font-family: var(--head); font-weight: 800; font-size: 3.8vmin; white-space: nowrap; }
+  .side.cb { color: var(--acc3); } .side.ag { color: var(--acc); }
+  .card2 { font-family: var(--font); font-weight: 600; font-size: 3vmin; text-align: center;
+           background: var(--surface); border: .35vmin solid var(--stroke); border-radius: 1vmin;
+           padding: 1.2vmin 1.8vmin; box-shadow: var(--shadow, none); white-space: nowrap; display: flex;
+           align-items: center; gap: 1vmin; }
+  .card2 svg { width: 3.8vmin; height: 3.8vmin; }
+  .stop { font-family: var(--head); font-weight: 800; font-size: 3.4vmin; color: var(--warn);
+          border: .4vmin solid var(--warn); border-radius: .9vmin; padding: .6vmin 1.8vmin; white-space: nowrap; }
+  .pill2 { font-family: var(--head); font-weight: 700; font-size: 2.9vmin; white-space: nowrap;
+           background: color-mix(in srgb, var(--acc) 14%, var(--surface)); border: .3vmin solid var(--acc);
+           border-radius: .9vmin; padding: .6vmin 1.4vmin; display: flex; align-items: center; gap: .8vmin; color: var(--ink); }
+  .pill2 svg { width: 3.2vmin; height: 3.2vmin; color: var(--acc); }
+  .tulam { font-family: var(--head); font-weight: 800; font-size: 3.4vmin; color: var(--ok); white-space: nowrap; }
+  @media (orientation: portrait) {
+    .bubble { font-size: 3.6vmin; } .side { font-size: 4vmin; } .card2 { font-size: 3.2vmin; }
+    .pill2 { font-size: 3.2vmin; } .stop, .tulam { font-size: 3.6vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="bubble" id="ask">“Mình muốn đổi cái áo này”</div>
+  <div class="side cb" id="cbt"><i data-icon="chat"></i> CHATBOT</div>
+  <div class="side ag" id="agt"><i data-icon="bolt"></i> AGENT</div>
+  <div class="card2" id="policy"><i data-icon="doc"></i> Chính sách đổi trả</div>
+  <div class="stop" id="stop">DỪNG.</div>
+  <div class="pill2" id="s1"><i data-icon="db"></i> tra đơn</div>
+  <div class="pill2" id="s2"><i data-icon="doc"></i> tạo nhãn</div>
+  <div class="pill2" id="s3"><i data-icon="chat"></i> gửi email</div>
+  <div class="tulam" id="tulam">↳ tự làm</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const port = V.portrait;
+const divX = port ? 45 : 80;
+const divTop = port ? 34 : 30, divBot = port ? 112 : 84;
+// vạch chia hai bên
+const divline = M.mk('line', { x1: divX, y1: divTop, x2: divX, y2: divBot, stroke: M.INK,
+  'stroke-width': 0.5, 'stroke-dasharray': '2 2', opacity: 0.5 }, svg);
+// gói hàng + mũi tên quay đầu (đổi trả) cạnh bong bóng
+const pkgX = port ? 66 : 104, pkgY = port ? 29 : 15;
+const pkg = M.mk('g', {}, svg);
+M.mk('rect', { x: pkgX - 4, y: pkgY - 3.5, width: 8, height: 7, rx: 1, fill: 'color-mix(in srgb, var(--acc) 20%, var(--surface))', stroke: M.INK, 'stroke-width': 0.6 }, pkg);
+M.mk('line', { x1: pkgX - 4, y1: pkgY - 0.8, x2: pkgX + 4, y2: pkgY - 0.8, stroke: M.INK, 'stroke-width': 0.5 }, pkg);
+const retarrow = M.mk('path', { d: `M ${pkgX+6} ${pkgY-5} q 7 0 7 6 q 0 6 -7 6`, fill: 'none', stroke: 'var(--acc)', 'stroke-width': 0.9, 'stroke-linecap': 'round' }, pkg);
+M.mk('polyline', { points: `${pkgX+4.2} ${pkgY+4.4} ${pkgX+6} ${pkgY+7.2} ${pkgX+8.6} ${pkgY+6}`, fill: 'none', stroke: 'var(--acc)', 'stroke-width': 0.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, pkg);
+pkg.id = 'pkg';
+
+if (port) {
+  M.place('#ask', 45, 29); M.place('#cbt', 24, 46); M.place('#agt', 66, 46);
+  M.place('#policy', 24, 66); M.place('#stop', 24, 90);
+  M.place('#s1', 66, 62); M.place('#s2', 66, 76); M.place('#s3', 66, 90); M.place('#tulam', 66, 104);
+} else {
+  M.place('#ask', 80, 15); M.place('#cbt', 40, 32); M.place('#agt', 120, 32);
+  M.place('#policy', 40, 52); M.place('#stop', 40, 72);
+  M.place('#s1', 120, 48); M.place('#s2', 120, 61); M.place('#s3', 120, 74); M.place('#tulam', 120, 85);
+}
+
+V.scene((t) => {
+  const doi = V.cue('doi', 1.89), doc = V.cue('doc', 4.60), tu = V.cue('tu', 8.21);
+
+  V.show('#ask', 0.2, { from: 'up' });
+  V.show('#pkg', doi, { from: 'pop' });
+  V.show(divline, doc - 0.3, { from: 'fade' });
+
+  // CHATBOT: đọc chính sách rồi dừng
+  V.show('#cbt', doc - 0.2, { from: 'up', dist: 2 });
+  V.show('#policy', doc + 0.2, { from: 'down', dist: 4 });
+  V.show('#stop', doc + 1.1, { from: 'pop', sfx: 'thud' });
+
+  // AGENT: tự làm chuỗi việc
+  V.show('#agt', tu - 0.2, { from: 'up', dist: 2 });
+  V.show('#s1', tu + 0.15, { from: 'left', dist: 4 });
+  V.show('#s2', tu + 0.6, { from: 'left', dist: 4 });
+  V.show('#s3', tu + 1.05, { from: 'left', dist: 4 });
+  V.show('#tulam', tu + 1.55, { from: 'pop' });
+
+  V.camera([
+    { at: 0, zoom: 1.08, on: '#ask' },
+    { at: doc, on: '#policy', zoom: 1.12, dur: 0.8 },
+    { at: tu, on: '#s2', zoom: 1.12, dur: 0.8 },
+    { at: tu + 1.7, zoom: 1, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

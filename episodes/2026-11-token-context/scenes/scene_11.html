@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #tips { display: flex; flex-direction: column; gap: 3vmin; }
+  #tips .kic { color: var(--dim); }
+  .tip { display: flex; align-items: center; gap: 2.4vmin; padding: 2.6vmin 3.4vmin; width: 86vmin; font-size: 4.2vmin; font-weight: 700; }
+  .tip .ck { width: 6vmin; height: 6vmin; border-radius: 50%; display: grid; place-items: center; flex: none;
+             background: color-mix(in srgb, var(--ok) 20%, var(--surface2)); color: var(--ok); font-size: 3.6vmin; }
+  .tip .icon { color: var(--acc2); font-size: 5vmin; flex: none; margin-left: auto; }
+  .tip .struck { position: relative; }
+  /* khung cửa sổ rỗng cho phần chuyển cảnh */
+  #winq { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+          width: 96vmin; height: 46vmin; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vmin; }
+  #winq .q { font-size: 13vmin; font-weight: 900; color: var(--acc3); line-height: 1; }
+  #winq .cap { font-size: 3.8vmin; font-weight: 700; color: var(--ink); text-align: center; text-wrap: balance; max-width: 76vmin; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="tips">
+      <div class="kicker kic">Muốn đỡ tốn token?</div>
+      <div class="card tip" id="tip1"><span class="ck">✓</span><span>Hỏi gọn, trả lời ngắn khi không cần dài</span><i data-icon="cut"></i></div>
+      <div class="card tip" id="tip2"><span class="ck">✓</span><span>Bỏ bớt tài liệu thừa khỏi câu hỏi</span><i data-icon="x"></i></div>
+    </div>
+    <div class="win" id="winq">
+      <div class="q">?</div>
+      <div class="cap">Nhưng rốt cuộc, AI đọc được <span class="acc3">bao nhiêu trong một lần gọi?</span></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const ngan = V.cue('ngan', 1.76), xoa = V.cue('xoa', 4.76), bao = V.cue('bao', 9.42);
+  V.show('.kicker.kic', 0.2, { from: 'fade' });
+  V.show('#tip1', ngan, { from: 'right' });
+  V.show('#tip2', xoa, { from: 'right' });
+  // [[bao]] danh sách mờ đi, khung cửa sổ rỗng trượt vào
+  V.hide('#tips', bao - 0.1, { to: 'up', dist: 6, dur: 0.5 });
+  V.show('#winq', bao + 0.2, { from: 'pop', dur: 0.6 });
+  V.show('#winq .cap', bao + 0.6, { from: 'up' });
+});
+</script>
+</body>
+</html>

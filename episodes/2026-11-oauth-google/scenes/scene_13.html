@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lab { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-family: var(--head);
+         font-size: 3.4vmin; padding: .8vmin 2vmin; border-radius: .7vmin; background: var(--surface);
+         border: .3vmin solid var(--stroke); box-shadow: var(--shadow, none); font-weight: 800; }
+  #gLab { background: #cfe0ff; } #aLab { background: #ffe58a; }
+  .step { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 1.6vmin; white-space: nowrap; }
+  .step .num { width: 6.2vmin; height: 6.2vmin; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center;
+               font-family: var(--head); font-size: 4vmin; font-weight: 800; color: var(--surface); }
+  .step .tx { font-size: 3.4vmin; font-weight: 700; padding: .8vmin 1.8vmin; border-radius: .7vmin;
+              background: var(--surface); border: .3vmin solid var(--stroke); box-shadow: var(--shadow, none); }
+  .step.c1 .num { background: var(--acc); } .step.c2 .num { background: var(--acc3); }
+  .step.c3 .num { background: var(--acc2); } .step.c4 .num { background: var(--ok); }
+  #pwLab { position: absolute; transform: translate(-50%, -50%); font-size: 3.2vmin; font-weight: 800; color: var(--acc3); white-space: nowrap; }
+  @media (orientation: portrait) { .lab, .step .tx { font-size: 4vmin; } }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lab" id="aLab">Ứng dụng</div>
+  <div class="lab" id="gLab">Google</div>
+  <div class="step c1" id="s1"><span class="num">1</span><span class="tx">xin phép</span></div>
+  <div class="step c2" id="s2"><span class="num">2</span><span class="tx">cho phép</span></div>
+  <div class="step c3" id="s3"><span class="num">3</span><span class="tx">cấp vé</span></div>
+  <div class="step c4" id="s4"><span class="num">4</span><span class="tx">lấy dữ liệu</span></div>
+  <div id="pwLab">mật khẩu không nhúc nhích</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = M.art();
+const aBase = P ? [24, 56] : [22, 60];
+const G = P ? { cx: 66, base: 56, w: 40, h: 34 } : { cx: 138, base: 60, w: 38, h: 34 };
+const booth = M.booth(svg, aBase[0], aBase[1], P ? 24 : 26, P ? 26 : 30, { color: 'var(--acc)' });
+booth.group.id = 'booth';
+const goog = M.google(svg, G.cx, G.base, G.w, G.h);
+goog.group.id = 'goog';
+const vw = G.w * 0.24, vh = G.h * 0.4;
+const vpos = [G.cx, G.base - G.h * 0.58];
+const vault = M.vault(svg, vpos[0] - vw / 2, vpos[1], vw, vh);
+vault.group.id = 'vault';
+M.key(svg, vpos[0], vpos[1] + vh / 2, vw * 0.5, 'var(--acc)');
+
+// các mũi tên nối App <-> Google ở bốn độ cao
+const xa = aBase[0] + (P ? 14 : 15), xg = G.cx - (P ? 22 : 21);
+const rows = P ? [20, 34, 74, 88] : [20, 34, 74, 88];
+const mkArr = (y, dir, color, id) => {
+  const a = dir > 0 ? [xa, y] : [xg, y], b = dir > 0 ? [xg, y] : [xa, y];
+  const r = M.arrow(svg, a[0], a[1], b[0], b[1], { bend: -3, color, width: 0.7 });
+  r.group.id = id; return r;
+};
+const ar1 = mkArr(rows[0], 1, 'var(--acc)', 'ar1');
+const ar3 = mkArr(rows[2], -1, 'var(--acc2)', 'ar3');
+const ar4 = mkArr(rows[3], 1, 'var(--ok)', 'ar4');
+
+M.place('#aLab', aBase[0], aBase[1] + (P ? 8 : 9));
+M.place('#gLab', G.cx, G.base + (P ? 8 : 8));
+M.place('#pwLab', G.cx, vpos[1] + vh + (P ? 4 : 4));
+const mid = (xa + xg) / 2;
+M.place('#s1', mid, rows[0] - 5);
+M.place('#s2', xg - (P ? 10 : 12), rows[1] + 3);
+M.place('#s3', mid, rows[2] - 5);
+M.place('#s4', mid, rows[3] - 5);
+
+V.scene((t) => {
+  const s1 = V.cue('s1', 2.38), s2 = V.cue('s2', 4.80), s3 = V.cue('s3', 7.41), s4 = V.cue('s4', 10.20);
+
+  V.show('#booth', 0.3, { from: 'up' });
+  V.show('#aLab', 0.6, { from: 'pop' });
+  V.show('#goog', 0.4, { from: 'up' });
+  V.show('#gLab', 0.7, { from: 'pop' });
+  V.show('#vault', 0.9, { from: 'fade' });
+  V.show('#pwLab', 1.1, { from: 'fade' });
+
+  // bốn bước hiện lần lượt
+  const step = (arr, badge, at) => {
+    if (arr) { V.show(arr.group, at, { from: 'fade' }); V.draw(arr.line, at, 0.4); }
+    V.show(badge, at + 0.2, { from: 'pop' });
+    if (V.p(at, at + 0.05) > 0) V.sfx('pop', at, 0.5);
+  };
+  step(ar1, '#s1', s1);
+  // bước 2: Hộp đăng nhập tại Google — badge + nhấn vào vault
+  V.show('#s2', s2 + 0.2, { from: 'pop' });
+  if (V.p(s2, s2 + 0.05) > 0) V.sfx('pop', s2, 0.5);
+  step(ar3, '#s3', s3);
+  step(ar4, '#s4', s4);
+
+  // két "mật khẩu" nhấn nhẹ ở cuối, khẳng định không đổi
+  const mk = V.pulse(V.voiceEnd() - 1.0, 1.0);
+  V.$('#vault').style.filter = mk > 0.05 ? `drop-shadow(0 0 ${(2 * mk).toFixed(2)}vmin var(--acc3))` : '';
+
+  V.camera([
+    { at: 0, zoom: 1.06 },
+    { at: s1, on: '#s1', zoom: 1.16, dur: 0.8 },
+    { at: s2, on: '#vault', zoom: 1.18, dur: 0.8 },
+    { at: s3, on: '#s3', zoom: 1.16, dur: 0.8 },
+    { at: s4, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

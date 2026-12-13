@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .tl { font-family: var(--head); font-size: 3.6vmin; color: var(--dim); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="tl" id="old">← cũ</div>
+  <div class="tl" id="new">mới →</div>
+  <div class="chp acc" id="cha">cha</div>
+  <div class="chp" id="c0">0 cha</div>
+  <div class="chp" id="c1">1 cha</div>
+  <div class="chp acc" id="c2">2 cha = merge</div>
+  <div class="lbl big acc" id="hist">lịch sử = chuỗi mũi tên cha</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const rope = G.line(svg, 6, 154, 21, 3);
+const S = 0.9, Y = 37;
+const caps = ['a1f3', '7b2e', 'c94d', 'e05a', '3f9c'];
+const xs = [20, 48, 76, 104, 132];
+const arrowsG = G.mk('g', {}, svg);
+const C = xs.map((x, i) => G.photo(svg, x, Y + (i % 2 ? 0.8 : 0), S, { cap: caps[i], pin: true }));
+const B = G.photo(svg, 77, 69, S, { cap: '58d1' });
+const A = {
+  c21: G.parentArrow(arrowsG, C[1], C[0]),
+  c32: G.parentArrow(arrowsG, C[2], C[1]),
+  c43: G.parentArrow(arrowsG, C[3], C[2]),
+  c54: G.parentArrow(arrowsG, C[4], C[3]),
+  c4b: G.arrow(arrowsG, [C[3].left + 1, C[3].bottom - 2, B.right + 1.2, B.y - 3], { bend: -3, width: 0.7, head: 2.4 }),
+  b2: G.arrow(arrowsG, [B.left - 0.8, B.y - 2, C[1].right - 2, C[1].bottom + 1.2], { bend: -3, width: 0.7, head: 2.4 }),
+};
+
+G.place('#old', 15, 11); G.place('#new', 145, 11);
+G.place('#cha', 118, 30.5);
+G.place('#c0', 20, 54); G.place('#c1', 76, 53);
+G.place('#c2', 125, 55);
+G.place('#hist', 124, 74);
+
+V.scene((t) => {
+  const par = V.cue('parent', 3.13), first = V.cue('first', 5.94), one = V.cue('one', 7.6), two = V.cue('two', 10.17), hist = V.cue('history', 12.38);
+
+  V.draw(rope, 0.1, 0.8);
+  V.show('#old', 0.6, { from: 'fade' }); V.show('#new', 0.8, { from: 'fade' });
+  V.stagger(C.slice(0, 4).map((c) => c.g), 0.4, 0.35, { from: 'pop', dur: 0.7 });
+  V.show(B.g, 1.9, { from: 'pop', dur: 0.7, sfx: false });
+
+  // [[parent]] tấm mới nhất ghi "cha của tôi là tấm trước"
+  V.show(C[4].g, par - 0.2, { from: 'pop' });
+  G.drawArrow(A.c54, par + 0.4, 0.5);
+  V.show('#cha', par + 0.8, { from: 'pop' });
+  // [[first]] tấm đầu tiên: 0 cha
+  V.show('#c0', first + 0.3, { from: 'pop' });
+  // [[one]] commit thường: 1 cha
+  G.drawArrow(A.c21, one - 0.4, 0.4);
+  G.drawArrow(A.c32, one, 0.4);
+  V.show('#c1', one + 0.3, { from: 'pop' });
+  // [[two]] commit merge: hai mũi tên về hai cha
+  G.drawArrow(A.b2, two - 0.5, 0.4);
+  G.drawArrow(A.c43, two, 0.4);
+  G.drawArrow(A.c4b, two + 0.25, 0.4);
+  V.show('#c2', two + 0.6, { from: 'pop' });
+  const hiM = t >= two && t < hist ? 1 : 0;
+  C[3].frame.style.stroke = hiM ? 'var(--acc)' : 'var(--photo-line, var(--stroke))';
+  // [[history]] lùi ra: cả chuỗi mũi tên cha chính là lịch sử
+  Object.values(A).forEach((a, i) => {
+    const on = t >= hist + 0.15 * i;
+    a.line.style.stroke = on ? 'var(--acc)' : ''; a.head.style.fill = on ? 'var(--acc)' : ''; a.head.style.stroke = on ? 'var(--acc)' : '';
+  });
+  if (t >= hist) V.sfx('rise', hist, 0.4);
+  V.show('#hist', hist + 0.6, { from: 'swing' });
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: par - 0.3, on: C[4].g, zoom: 1.4, dur: 0.9 },
+    { at: first - 0.2, on: C[0].g, zoom: 1.45, dur: 1.0 },
+    { at: one - 0.2, on: C[2].g, zoom: 1.4, dur: 0.9 },
+    { at: two - 0.4, on: [16, 12], zoom: 1.25, strength: 1, dur: 0.9 },
+    { at: hist, zoom: 1, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  :root { --ink0: color-mix(in srgb, var(--spot-bg) 30%, #1a0f08); --b1: color-mix(in srgb, var(--spot-bg) 55%, #2a0d00); }
+  #hop { width: 15vmin; }
+  #hd { font-family: var(--head); font-size: 12vmin; white-space: nowrap; color: var(--ink); }
+  #hd b { font-weight: 400; color: var(--acc); }
+  .cw { position: absolute; }
+  .c3 { width: 40vmin; background: var(--spot-ink); color: var(--ink0); border-radius: 2vmin; border: .5vmin solid var(--ink0);
+        box-shadow: .8vmin .9vmin 0 var(--ink0); overflow: hidden; text-align: center; }
+  .c3 .band { height: 9vmin; display: flex; align-items: center; justify-content: center; gap: 1.6vmin; color: var(--spot-ink);
+              font-family: var(--font); font-weight: 900; font-size: 5vmin; }
+  .c3 .band .icon { font-size: 5.6vmin; }
+  .c3 .q { font-family: var(--head); font-size: 6vmin; line-height: 1.1; padding: 2.6vmin 2vmin 1.6vmin; min-height: 18vmin;
+           display: flex; align-items: center; justify-content: center; text-wrap: balance; }
+  .c3 .tagw { padding-bottom: 2.6vmin; }
+  .c3 .tag { display: inline-block; font-family: var(--font); font-weight: 800; font-size: 3.6vmin; padding: .6vmin 1.8vmin;
+             border-radius: 99vmin; background: var(--ink0); color: var(--spot-ink); }
+  #k1 .band { background: var(--b1); } #k2 .band { background: var(--acc2); } #k3 .band { background: var(--acc3); }
+</style>
+</head>
+<body data-look="spot">
+  <svg id="art"></svg>
+  <div id="hd">Ba lớp, <b>ba câu hỏi</b></div>
+  <div class="cw" id="w1"><div class="c3" id="k1"><div class="band"><i data-icon="clock"></i>1</div><div class="q">Hỏi quá dày?</div><div class="tagw"><span class="tag" id="g1">429</span></div></div></div>
+  <div class="cw" id="w2"><div class="c3" id="k2"><div class="band"><i data-icon="user"></i>2</div><div class="q">Còn chỗ cho 1 người?</div><div class="tagw"><span class="tag" id="g2">số thứ tự</span></div></div></div>
+  <div class="cw" id="w3"><div class="c3" id="k3"><div class="band"><i data-icon="layers"></i>3</div><div class="q">Quá sức, bỏ gì?</div><div class="tagw"><span class="tag" id="g3">tắt việc phụ</span></div></div></div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = Q.art();
+const INK0 = 'var(--ink0)';
+// ba vòng rào đồng tâm quanh quầy bán vé (hiện ở [[all]])
+const rings = Q.mk('g', {}, svg);
+const RC = [80, 63];
+const RS = [[48, 16, 'var(--b1)'], [35, 11.5, 'var(--acc2)'], [22, 7.5, 'var(--acc3)']];
+const ringEls = RS.map(([rx, ry, c]) => {
+  const g = Q.mk('g', {}, rings);
+  Q.mk('ellipse', { cx: RC[0], cy: RC[1], rx, ry, fill: 'none', stroke: INK0, 'stroke-width': 2.6 }, g);
+  Q.mk('ellipse', { cx: RC[0], cy: RC[1], rx, ry, fill: 'none', stroke: c, 'stroke-width': 1.6, 'stroke-dasharray': '2.2 1.2' }, g);
+  return g;
+});
+const shopG = Q.mk('g', {}, svg);
+const shop = Q.shop(shopG, RC[0], RC[1] + 4, 0.42);
+shop.signTxt.setAttribute('data-lint-ignore', '');
+shopG.style.filter = 'drop-shadow(0 0 1.2vmin var(--spot-ink))'; // nổi trên nền màu đặc
+
+Q.place('#hd', 80, 45);
+const POS = [[30, 50], [80, 50], [130, 50]];
+['#w1', '#w2', '#w3'].forEach((w, i) => Q.place(w, POS[i][0], POS[i][1]));
+Q.place('#hop', 138, 69);
+
+V.scene((t) => {
+  const q1 = V.cue('q1', 2.91), q2 = V.cue('q2', 5.49), q3 = V.cue('q3', 7.71), all = V.cue('all', 10.65);
+  const gom = V.wordAt('Gom', 0.2);
+
+  V.words('#hd', gom + 0.1, { gap: 0.18, from: 'pop' });
+  V.$('#hd').style.opacity = 1 - V.p(q1 - 0.5, q1 - 0.1);
+  // [[q1]] [[q2]] [[q3]] ba tấm biển lần lượt rơi xuống
+  [q1, q2, q3].forEach((at, i) => {
+    V.show('#k' + (i + 1), at - 0.15, { from: 'drop' });
+    V.show('#g' + (i + 1), at + 0.6, all - 0.1, { from: 'pop' });
+  });
+  // [[all]] thu nhỏ, xếp lên hàng trên; ba vòng rào hiện quanh quầy
+  const k = V.ease.inOut(V.p(all - 0.1, all + 0.7));
+  const vm = 100 / 90; // 1 đơn vị SVG ≈ 1.11vmin
+  ['#w1', '#w2', '#w3'].forEach((w, i) => {
+    const tx = [-8, 0, 8][i] * k, ty = (21 - POS[i][1]) * k;
+    V.$(w).style.transform = `translate(-50%, -50%) translate(${(tx * vm).toFixed(2)}vmin, ${(ty * vm).toFixed(2)}vmin) scale(${(1 - 0.3 * k).toFixed(3)})`;
+  });
+  ringEls.forEach((g, i) => V.show(g, all + 0.4 + i * 0.25, { from: 'scale', sfx: 'pop' }));
+  V.show(shopG, all + 1.1, { from: 'pop' });
+  if (t >= all + 1.3) V.sfx('ding', all + 1.3, 0.6);
+
+  V.show('#hop', all + 1.0, { from: 'up', dist: 6 });
+  V.mascot('#hop', { mood: [[0, 'happy'], [all + 1.3, 'aha']], arm: [[0, 'raise']], look: 'left' });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: q1 - 0.3, on: [-44, 4], zoom: 1.16, dur: 0.7 },
+    { at: q2 - 0.3, on: [0, 4], zoom: 1.16, dur: 0.7 },
+    { at: q3 - 0.3, on: [44, 4], zoom: 1.16, dur: 0.7 },
+    { at: all - 0.2, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

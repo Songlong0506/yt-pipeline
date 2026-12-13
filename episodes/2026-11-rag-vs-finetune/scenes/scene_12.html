@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .steps { display: flex; align-items: stretch; justify-content: center; gap: 2vmin; width: 100%; }
+  .step { width: 40vmin; padding: 3vmin 2.8vmin; display: flex; flex-direction: column; gap: 1.6vmin; }
+  .step .num { width: 6vmin; height: 6vmin; border-radius: 50%; display: grid; place-items: center; font-size: 3.6vmin; font-weight: 900; }
+  .step .ttl { display: flex; align-items: center; gap: 1.4vmin; font-size: 3.8vmin; font-weight: 800; line-height: 1.15; }
+  .step .ttl .icon { font-size: 4.6vmin; flex: none; }
+  .step .sub { font-size: 3vmin; font-weight: 600; color: var(--dim); line-height: 1.35; }
+  #s1 .num { background: color-mix(in srgb, var(--acc2) 30%, var(--surface2)); color: var(--acc2); }
+  #s1 { border-color: color-mix(in srgb, var(--acc2) 55%, transparent); }
+  #s1 .ttl, #s1 .ttl .icon { color: var(--acc2); }
+  #s2 .num { background: color-mix(in srgb, var(--acc) 30%, var(--surface2)); color: var(--acc); }
+  #s2 .ttl .icon { color: var(--acc); }
+  #s3 .num { background: color-mix(in srgb, var(--acc2) 30%, var(--surface2)); color: var(--acc2); }
+  #s3 { border-color: color-mix(in srgb, var(--acc2) 55%, transparent); }
+  #s3 .nest { display: inline-flex; align-items: center; gap: 1vmin; background: color-mix(in srgb, var(--acc3) 22%, var(--surface2));
+              color: var(--acc3); border: .25vmin solid color-mix(in srgb, var(--acc3) 55%, transparent); border-radius: 1.4vmin;
+              padding: 1.2vmin 1.8vmin; font-size: 3vmin; font-weight: 800; }
+  #s3 .inrag { font-size: 3vmin; color: var(--acc2); font-weight: 700; margin-top: .6vmin; }
+  .arr { align-self: center; font-size: 5vmin; color: var(--dim); flex: none; }
+  #foot { font-size: 3.4vmin; font-weight: 700; text-align: center; }
+  #foot .acc2 { font-weight: 800; } #foot .acc3 { font-weight: 800; }
+  @media (orientation: portrait) {
+    .steps { flex-direction: column; align-items: center; gap: 1.6vmin; }
+    .step { width: 80vw; }
+    .arr { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Cách làm thường thấy · đúng thứ tự</div>
+    <div class="steps">
+      <div class="card step" id="s1">
+        <div class="num">1</div>
+        <div class="ttl"><i data-icon="book"></i>Dựng RAG trước</div>
+        <div class="sub">Cho chạy được và đúng dữ kiện đã</div>
+      </div>
+      <div class="arr" id="arr1"></div>
+      <div class="card step" id="s2">
+        <div class="num">2</div>
+        <div class="ttl"><i data-icon="search"></i>Soi lỗi còn lại</div>
+        <div class="sub">Thường là lệch định dạng hoặc giọng chưa chuẩn</div>
+      </div>
+      <div class="arr" id="arr2"></div>
+      <div class="card step" id="s3">
+        <div class="num">3</div>
+        <div class="ttl"><span class="nest"><i data-icon="sparkle"></i>Fine-tune model nhỏ</span></div>
+        <div class="sub">Vá đúng mấy lỗi hành vi đó</div>
+        <div class="inrag">↳ chạy ngay trong pipeline RAG</div>
+      </div>
+    </div>
+    <div id="foot">Dữ kiện <span class="acc2">tươi từ RAG</span> · hành vi <span class="acc3">chuẩn từ fine-tune</span></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.$('#arr1').innerHTML = V.icon('arrow');
+V.$('#arr2').innerHTML = V.icon('arrow');
+V.scene((t) => {
+  const s1 = V.cue('s1', 2.32), s2 = V.cue('s2', 5.56), s3 = V.cue('s3', 9.15);
+  V.show('#k', 0.2, { from: 'fade' });
+  V.show('#s1', s1, { from: 'up', dist: 4 });
+  V.show('#arr1', s2 - 0.3, { from: 'fade' });
+  V.show('#s2', s2, { from: 'up', dist: 4 });
+  V.show('#arr2', s3 - 0.3, { from: 'fade' });
+  V.show('#s3', s3, { from: 'up', dist: 4 });
+  V.show('#s3 .inrag', s3 + 1.6, { from: 'fade' });
+  V.show('#foot', s3 + 3.0, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

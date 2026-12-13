@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .cols { display: flex; gap: 3.5vmin; align-items: stretch; }
+  .kcard { width: 42vmin; padding: 2.8vmin; display: flex; flex-direction: column; gap: 2vmin; }
+  .kcard .ht { font-size: 3.4vmin; font-weight: 800; color: var(--acc3); text-align: center; }
+  .kcard .body { display: flex; flex-direction: column; gap: 1.4vmin; align-items: center; flex: 1; justify-content: center; }
+  .mini { font-size: 2.9vmin; font-weight: 700; padding: 1.2vmin 2vmin; border-radius: 1.2vmin; background: var(--surface2); width: 100%; text-align: center; }
+  .mini.gold { color: var(--acc2); border: .25vmin solid color-mix(in srgb, var(--acc2) 45%, transparent); }
+  .mini.crit { color: var(--ink); }
+  .scoreline { display: flex; align-items: center; gap: 1vmin; font-size: 3.6vmin; font-weight: 900; color: var(--acc2); }
+  .pairrow { display: flex; gap: 1.6vmin; width: 100%; }
+  .ab { flex: 1; font-size: 3.4vmin; font-weight: 900; padding: 1.6vmin 0; border-radius: 1.2vmin; background: var(--surface2); text-align: center; }
+  .ab.win { color: var(--bg); background: var(--ok); }
+  .kcard .foot { font-size: 2.9vmin; font-weight: 700; color: var(--dim); text-align: center; }
+  @media (orientation: portrait) {
+    .cols { flex-direction: column; gap: 2vmin; }
+    .kcard { width: 82vw; flex-direction: row; align-items: center; gap: 2.4vmin; }
+    .kcard .ht { width: 24vw; text-align: left; }
+    .kcard .body { flex-direction: row; flex-wrap: wrap; }
+    .mini { width: auto; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="cols">
+      <div class="card kcard" id="col1">
+        <div class="ht">Chấm 1 câu</div>
+        <div class="body">
+          <div class="mini">Câu trả lời</div>
+          <div class="mini crit">+ Tiêu chí</div>
+          <div class="scoreline">→ 8đ</div>
+        </div>
+        <div class="foot">không cần đáp án mẫu</div>
+      </div>
+      <div class="card kcard" id="col2">
+        <div class="ht">Có đáp án mẫu</div>
+        <div class="body">
+          <div class="mini">Câu trả lời</div>
+          <div class="mini gold">+ Đáp án mẫu</div>
+          <div class="scoreline">→ 9đ</div>
+        </div>
+        <div class="foot">bám sát hơn</div>
+      </div>
+      <div class="card kcard" id="col3">
+        <div class="ht">So cặp</div>
+        <div class="body">
+          <div class="pairrow">
+            <div class="ab win" id="abA">A ✓</div>
+            <div class="ab" id="abB">B</div>
+          </div>
+          <div class="scoreline" style="color:var(--ok)">A tốt hơn</div>
+        </div>
+        <div class="foot">A hay B?</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const one = V.cue('one', 2.11), ref = V.cue('ref', 4.92), pair = V.cue('pair', 7.20);
+  V.show('#col1', one, { from: 'up' });
+  V.show('#col2', ref, { from: 'up' });
+  V.show('#col3', pair, { from: 'up' });
+});
+</script>
+</body>
+</html>

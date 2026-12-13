@@ -1,0 +1,225 @@
+{
+  "slug": "2026-11-agent-memory",
+  "status": "rendered",
+  "theme": "dark",
+  "title": "AI agent 'nhớ' bằng cách nào? Bộ nhớ ngắn và dài hạn",
+  "title_alternatives": [
+    "Bộ nhớ của AI agent: vì sao nó nhớ bạn xuyên phiên",
+    "Bàn làm việc & tủ hồ sơ: cách AI agent 'nhớ'"
+  ],
+  "description": "Vì sao agent nhớ việc đang làm trong phiên, lại còn nhớ sở thích của bạn từ tuần trước? Video tách rõ hai hệ: bộ nhớ ngắn hạn chính là cửa sổ ngữ cảnh của phiên (hết phiên là quên), còn bộ nhớ dài hạn là kho lưu bên ngoài — khi cần mới lấy đúng một mẩu nhét vào prompt. Bạn sẽ hiểu agent 'nhớ xuyên phiên' bằng cách nào, và vì sao kho to không bằng chọn lưu gì cho khéo.",
+  "tags": [
+    "agent memory",
+    "bộ nhớ AI",
+    "AI agent",
+    "short-term memory",
+    "long-term memory",
+    "context window",
+    "cửa sổ ngữ cảnh",
+    "RAG",
+    "LLM",
+    "cá nhân hoá AI"
+  ],
+  "audience_question": "Vì sao agent nhớ được việc đang làm trong phiên, lại còn nhớ cả sở thích của bạn từ tuần trước?",
+  "thumbnail": {
+    "title": "NHỚ?",
+    "highlight": "Bàn làm việc & tủ hồ sơ",
+    "kicker": "Bộ nhớ của AI agent",
+    "icon": "layers"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "XUYÊN PHIÊN",
+      "highlight": "Agent nhớ bạn kiểu gì?",
+      "kicker": "Ngắn hạn vs dài hạn",
+      "icon": "db"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Phil Schmid — Memory in Agents",
+      "url": "https://www.philschmid.de/memory-in-agents"
+    },
+    {
+      "title": "Mem0 — Memory in Agents: What, Why and How",
+      "url": "https://mem0.ai/blog/memory-in-agents-what-why-and-how"
+    },
+    {
+      "title": "LangChain — Memory overview (docs)",
+      "url": "https://docs.langchain.com/oss/python/concepts/memory"
+    },
+    {
+      "title": "Liu et al. (2023) — Lost in the Middle: How Language Models Use Long Contexts",
+      "url": "https://arxiv.org/abs/2307.03172"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn giao cho một AI agent một việc nhiều bước. Đang làm dở, nó vẫn [[nho]]nhớ rõ tới đâu, cần gì tiếp. Lạ hơn: tuần sau bạn quay lại, nó còn [[so]]nhớ cả sở thích bạn từng nói — dù phiên cũ đã đóng từ lâu. Hai kiểu nhớ này chạy bằng hai cơ chế khác hẳn nhau. Vậy rốt cuộc agent 'nhớ' bằng cách nào?",
+      "visual": "Bên trái một cái bàn làm việc nhỏ với vài tờ giấy (phiên hiện tại); bên phải một tủ hồ sơ đứng ngoài bàn. [[nho]] mấy tờ giấy trên bàn sáng lên, nhãn 'đang làm tới đây'. [[so]] một ngăn kéo tủ bật ra, một hồ sơ cũ nhô lên, nhãn 'sở thích tuần trước'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "02",
+      "narration": "Nhiều người gộp tất cả thành một thứ mơ hồ gọi là 'trí nhớ của AI'. Thật ra có [[hai]]hai hệ tách bạch. [[ngan]]Bộ nhớ ngắn hạn: những gì agent giữ ngay trong phiên đang chạy. [[dai]]Bộ nhớ dài hạn: kho lưu bên ngoài, vẫn còn sau khi phiên đóng. Tập trước ta nói về cửa sổ ngữ cảnh trong một lần gọi. Hôm nay trả lời câu khác: làm sao agent nhớ [[xuyen]]xuyên nhiều phiên.",
+      "visual": "Hai thẻ lớn cạnh nhau. [[hai]] một vạch chia dọc kẻ giữa. [[ngan]] thẻ trái 'NGẮN HẠN — trong phiên', icon clock. [[dai]] thẻ phải 'DÀI HẠN — xuyên phiên', icon db. [[xuyen]] một mũi tên cong nối từ phiên này sang phiên kế tiếp phía dưới.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "03",
+      "narration": "Hình dung bằng một chỗ làm việc cho dễ. [[ban]]Bộ nhớ ngắn hạn là cái bàn trước mặt — chỉ đặt được vài tờ giấy của phiên này. [[tu]]Bộ nhớ dài hạn là cái tủ hồ sơ bên cạnh — chứa được rất nhiều, nhưng nằm ngoài bàn. [[lay]]Khi gặp việc liên quan, đúng một hồ sơ được rút ra, đặt lên bàn, rồi agent mới trả lời. Cả video xoay quanh hình ảnh này.",
+      "visual": "Cảnh trung tâm của tập: bàn (trái) + tủ hồ sơ (phải). [[ban]] cái bàn sáng lên với 3 tờ giấy, nhãn 'bàn = ngắn hạn'. [[tu]] tủ hồ sơ sáng lên với nhiều ngăn, nhãn 'tủ = dài hạn'. [[lay]] một hồ sơ trượt từ tủ sang đặt lên bàn, có mũi tên.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "04",
+      "chapter": "Bộ nhớ ngắn hạn",
+      "narration": "Nhìn kỹ cái bàn trước. Bộ nhớ ngắn hạn thực ra [[chinh]]chính là cửa sổ ngữ cảnh của phiên — đúng khái niệm tập trước. [[gom]]Trên bàn có ba thứ: lời hướng dẫn hệ thống, các câu đã trao đổi trong phiên, và danh sách công cụ agent được phép dùng. [[goi]]Tất cả nằm gọn trong một lần gọi model. Truy cập tức thì, nhưng chỗ chứa có hạn.",
+      "visual": "Phóng to cái bàn. [[chinh]] một khung chữ nhật bao quanh bàn, nhãn 'cửa sổ ngữ cảnh'. [[gom]] ba chồng giấy xếp lên bàn lần lượt: 'hướng dẫn hệ thống', 'hội thoại phiên này', 'công cụ'. [[goi]] cả khung được bọc nhãn 'một lần gọi model', mép phải có vạch 'đầy'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "05",
+      "narration": "Điểm mấu chốt: hết phiên là [[quen]]quên sạch. Bản thân model không tự giữ lại gì giữa các lần gọi. [[dong]]Đóng phiên, cái bàn bị dọn trắng. [[moi]]Mở phiên mới, nó bắt đầu lại từ con số không — trừ khi có ai đó chủ động đưa thông tin cũ lên bàn lại. Đây chính là lý do ta cần tới cái tủ.",
+      "visual": "[[quen]] mấy tờ giấy trên bàn nhạt dần. [[dong]] một tấm 'ĐÓNG PHIÊN' kéo ngang, bàn trống trơn. [[moi]] bàn mới hiện ra sạch bong, nhãn 'phiên mới — bắt đầu từ 0', một dấu hỏi nhỏ. Tủ hồ sơ vẫn đứng nguyên bên cạnh, chưa động tới.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "06",
+      "chapter": "Bộ nhớ dài hạn",
+      "narration": "Giờ tới cái tủ. [[kho]]Bộ nhớ dài hạn là một kho lưu nằm ngoài model — thường là một cơ sở dữ liệu. [[con]]Phiên đóng, bàn bị dọn, nhưng dữ liệu trong tủ vẫn còn nguyên. [[tuan]]Nên tuần sau, tháng sau, agent vẫn mở tủ lấy lại được. Bàn là trí nhớ chớp nhoáng; tủ là trí nhớ lâu dài.",
+      "visual": "Chuyển trọng tâm sang tủ hồ sơ. [[kho]] tủ được dán nhãn 'kho ngoài model', bên dưới icon db. [[con]] phía xa một cái bàn bị dọn trắng (phiên cũ), nhưng tủ vẫn đầy hồ sơ. [[tuan]] một dải thời gian 'tuần sau · tháng sau' chạy qua, tủ không đổi.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "07",
+      "narration": "Chính cái tủ ngoài này tạo ra cảm giác agent 'học' được bạn. [[luu]]Nó lưu sở thích, thói quen, những việc đã làm cùng bạn. [[canhan]]Nhờ vậy lần sau nó cá nhân hoá câu trả lời, thay vì bắt bạn khai lại từ đầu. Nhưng tủ thì to, mà bàn thì nhỏ — [[noi]]làm sao nối được hai cái với nhau?",
+      "visual": "[[luu]] các ngăn tủ hiện nhãn: 'sở thích', 'thói quen', 'việc đã làm'. [[canhan]] một hồ sơ bay sang khung chat, câu trả lời hiện ra có dòng 'đúng ý bạn' tô ngọc. [[noi]] cận cảnh bàn nhỏ bên cạnh tủ to, một dấu hỏi lớn giữa hai cái.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "08",
+      "chapter": "Lấy ra đúng lúc",
+      "narration": "Nối bằng hai chiều. Chiều ghi vào trước. Sau mỗi lần trò chuyện, agent [[rut]]rút ra những mẩu đáng giữ — chứ không cất nguyên cả đoạn chat dài. [[nhan]]Mỗi mẩu được gắn một cái nhãn mô tả rồi xếp vào tủ. [[gop]]Thông tin trùng hoặc đã cũ thì gộp lại, tránh để tủ phình ra vô tội vạ.",
+      "visual": "Chiều ghi (write). [[rut]] một đoạn chat dài bên trái, vài câu quan trọng được tô sáng và tách ra thành các mẩu nhỏ. [[nhan]] mỗi mẩu gắn một thẻ nhãn (metadata) rồi trượt vào ngăn tủ. [[gop]] hai mẩu giống nhau chập lại thành một, icon gộp.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "09",
+      "narration": "Chiều đọc ra mới là chỗ thú vị. Khi bạn hỏi một việc, trước khi trả lời, agent [[tim]]lùng trong tủ xem có hồ sơ nào liên quan. [[xep]]Nó xếp hạng các hồ sơ theo độ liên quan, [[chen]]chọn vài mẩu đúng nhất rồi chèn thẳng vào prompt. Chỉ sau đó model mới sinh câu trả lời — với đúng một phần nhỏ của tủ đang nằm trên bàn.",
+      "visual": "Chiều đọc (read). [[tim]] một câu hỏi phát ra tia quét vào tủ, vài hồ sơ phát sáng. [[xep]] các hồ sơ xếp thành danh sách có thanh điểm 'độ liên quan'. [[chen]] hai hồ sơ đầu bảng trượt lên bàn và nhập vào khung prompt, rồi câu trả lời hiện ra.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "10",
+      "narration": "Lấy một ví dụ xâu chuỗi lại. Tuần trước bạn bảo: [[thich]]'mình thích trả lời ngắn gọn, có ví dụ'. Mẩu đó được cất vào tủ. [[hoi]]Tuần này, phiên hoàn toàn mới, bạn hỏi một câu chẳng liên quan gì tới chuyện cũ. [[keo]]Agent vẫn lặng lẽ kéo mẩu sở thích đó lên bàn, nên trả lời gọn và kèm ví dụ — đúng gu bạn, dù bạn chẳng nhắc lại.",
+      "visual": "Timeline hai cột. [[thich]] cột 'tuần trước': bong bóng 'thích trả lời ngắn gọn, có ví dụ' rơi vào tủ. [[hoi]] cột 'tuần này': bàn mới tinh, một câu hỏi khác hẳn. [[keo]] mẩu sở thích tự trượt từ tủ lên bàn mới, câu trả lời hiện ra ngắn gọn kèm icon ví dụ.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "11",
+      "narration": "Để ý một điều cốt lõi: bộ nhớ dài hạn [[khong]]không nằm trong đầu model. [[mot]]Mỗi lần, chỉ một lát cắt liên quan được kéo vào cửa sổ ngữ cảnh mà thôi. [[giong]]Cách làm này giống hệt RAG mà ta đã bàn: không nhồi cả kho vào, chỉ lấy ra đúng thứ cần, đúng lúc cần.",
+      "visual": "[[khong]] một cái đầu robot với dấu gạch chéo lên chữ 'chứa sẵn mọi ký ức'. [[mot]] tủ khổng lồ nhưng chỉ một hồ sơ sáng nằm trên bàn, phần còn lại tối. [[giong]] nhãn 'giống RAG' nối tủ sang bàn sang prompt bằng mũi tên.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "12",
+      "chapter": "Ba loại ký ức",
+      "narration": "Hồ sơ trong tủ thường chia ba loại, mượn ý từ trí nhớ con người. [[sukien]]Thứ nhất, ký ức dữ kiện: các sự thật rời rạc. Ví dụ: 'bạn thích viết bằng Python'. [[hay]]Đây là loại hay dùng nhất để cá nhân hoá, vì nó gọn và dễ tra.",
+      "visual": "Tủ chia ba ngăn có nhãn. [[sukien]] ngăn 'KÝ ỨC DỮ KIỆN' sáng lên, bên trong thẻ 'thích viết bằng Python', icon user. Hai ngăn kia mờ. [[hay]] một ngôi sao nhỏ đánh dấu 'dùng nhiều nhất' trên ngăn này.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "13",
+      "narration": "[[hai2]]Thứ hai, ký ức trải nghiệm: chuyện đã xảy ra, theo thứ tự, kèm kết quả. Ví dụ: 'lần trước đổi cấu hình xong thì hệ thống chậm hẳn'. [[giup]]Loại này giúp agent học từ việc đã làm, như những ví dụ mẫu có thật để lần sau tránh vết xe đổ.",
+      "visual": "[[hai2]] ngăn giữa 'KÝ ỨC TRẢI NGHIỆM' sáng lên, bên trong một dải mốc thời gian 'đổi cấu hình rồi chậm', icon clock. [[giup]] một mũi tên vòng từ mốc cũ sang quyết định mới, nhãn 'học từ lần trước'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "14",
+      "narration": "[[ba]]Thứ ba, ký ức quy trình: cách làm một việc, các quy tắc đã thành nếp. Ví dụ: 'luôn chạy kiểm thử trước khi đề xuất triển khai'. [[nep]]Nó định hình cách agent hành xử, chứ không chỉ là một dữ kiện lẻ nằm im trong tủ.",
+      "visual": "[[ba]] ngăn 'KÝ ỨC QUY TRÌNH' sáng lên, bên trong một quy tắc dạng nếu-thì 'nếu sắp triển khai thì chạy kiểm thử trước', icon check. [[nep]] quy tắc này phủ một lớp mờ lên toàn bộ hành vi agent, nhãn 'định hình cách làm'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "15",
+      "chapter": "Vì sao cần kho riêng",
+      "narration": "Tới đây sẽ có người hỏi: cửa sổ ngữ cảnh giờ to tới hàng triệu token, [[sao]]sao không nhét luôn mọi thứ vào, khỏi cần tủ cho mệt? [[ba2]]Nghe thì hợp lý, nhưng ta phải trả giá ở ba chỗ.",
+      "visual": "[[sao]] một cửa sổ ngữ cảnh khổng lồ, bị đổ ào vào đủ thứ giấy tờ, nhãn 'nhét hết vào?'. [[ba2]] ba dấu hỏi lớn xếp hàng chờ, báo hiệu ba cái giá sắp nói.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "16",
+      "narration": "[[tien]]Một: càng nhiều token, càng tốn tiền và càng chậm — mỗi lượt gọi lại phải gánh cả đống. [[lac]]Hai: nhồi quá dài thì model dễ lạc ở giữa, đúng như tập trước — đầu cuối nhớ rõ, khúc giữa rơi rụng. [[nhieu]]Ba: lắm thông tin thừa gây nhiễu, model khó lọc ra đúng thứ đang cần giữa một mớ hỗn độn.",
+      "visual": "Ba thẻ giá xếp dọc. [[tien]] thẻ 'TỐN & CHẬM' với icon đồng hồ tiền tăng. [[lac]] thẻ 'LẠC Ở GIỮA' với đường cong chữ U võng xuống giữa. [[nhieu]] thẻ 'NHIỄU' với một hồ sơ cần thiết chìm trong đống giấy xám.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "17",
+      "narration": "Vì thế người ta tách riêng cái tủ. [[thay]]Thay vì gửi lại toàn bộ lịch sử ở mỗi lượt, agent chỉ [[rut2]]rút đúng vài mẩu liên quan đặt lên bàn. [[theo]]Chi phí khi đó tăng theo độ liên quan, chứ không tăng theo độ dài cuộc trò chuyện. Bàn luôn gọn, mà vẫn có đủ thứ cần.",
+      "visual": "So sánh hai bên. [[thay]] bên trái 'nhồi cả lịch sử' — cửa sổ phình to, đỏ. [[rut2]] bên phải 'chỉ lấy mẩu liên quan' — bàn gọn, vài hồ sơ, xanh. [[theo]] hai thanh chi phí: trái tăng theo độ dài, phải phẳng và thấp.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "18",
+      "chapter": "Kinh nghiệm thực tế",
+      "author_insight": true,
+      "narration": "Vài điều thực dụng khi tự làm bộ nhớ cho agent. Sai lầm hay gặp là [[tatca]]lưu lại mọi thứ 'cho chắc' — tủ nhanh chóng đầy rác, tra gì cũng ra nhiễu. [[chon]]Nên chọn lọc: ưu tiên sở thích ổn định, quyết định quan trọng và quy tắc lặp lại; bỏ qua chi tiết vụn của một lần duy nhất. [[cu]]Thông tin cũ thì cập nhật hoặc xoá, đừng để hai mẩu mâu thuẫn chồng lên nhau. Và nhớ: mỗi mẩu kéo lên bàn đều chiếm chỗ — [[gia]]nhồi nhiều quá, chính thứ quan trọng lại bị lu mờ.",
+      "visual": "Dựng dần một 'quy tắc lưu bộ nhớ'. [[tatca]] một cái tủ bị nhồi tràn giấy lộn xộn, dấu cảnh báo. [[chon]] một bộ lọc giữ lại ba thẻ 'sở thích ổn định', 'quyết định quan trọng', 'quy tắc lặp lại', gạt bỏ mấy mẩu vụn. [[cu]] một mẩu cũ bị gạch, thay bằng mẩu mới, icon cập nhật. [[gia]] cái bàn quá đầy khiến một tờ quan trọng bị che mờ.",
+      "min_duration": 0
+    },
+    {
+      "id": "19",
+      "chapter": "Tóm tắt",
+      "narration": "Gom lại bốn ý. [[t1]]Bộ nhớ ngắn hạn là cửa sổ ngữ cảnh của phiên — hết phiên là quên. [[t2]]Bộ nhớ dài hạn là cái tủ ngoài, vẫn còn sau khi phiên đóng. [[t3]]Khi cần, agent lấy đúng vài mẩu liên quan đặt lên bàn rồi mới trả lời. [[t4]]Và tủ to không bằng việc chọn lưu gì cho khéo. Bạn muốn agent nhớ điều gì về mình nhất? [[cta]]Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Bốn chip hiện lần lượt. [[t1]] 'Ngắn hạn = bàn trong phiên', icon clock. [[t2]] 'Dài hạn = tủ ngoài', icon db. [[t3]] 'Lấy đúng mẩu lên bàn', mũi tên tủ sang bàn. [[t4]] 'Tủ to không bằng nhớ khéo', tủ to mờ cạnh một tủ gọn sáng. [[cta]] nút 'Để lại bình luận' sáng lên ở cuối.",
+      "author_insight": false,
+      "min_duration": 0
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "AI agent nhớ bạn xuyên phiên bằng cách nào?",
+      "hook": "Agent nhớ bạn *xuyên phiên* kiểu gì?",
+      "hook_kicker": "Bộ nhớ của AI agent",
+      "hook_narration": "Vì sao agent nhớ cả sở thích của bạn từ tuần trước?",
+      "scenes": [
+        "03",
+        "09"
+      ],
+      "description": "Bộ nhớ ngắn hạn là cái bàn trong phiên (hết phiên là quên); dài hạn là cái tủ hồ sơ bên ngoài. Khi cần, agent rút đúng một mẩu liên quan đặt lên bàn rồi mới trả lời."
+    },
+    {
+      "id": "b",
+      "title": "Cửa sổ triệu token — vẫn cần bộ nhớ riêng?",
+      "hook": "Triệu token vẫn *không* nhét hết được",
+      "hook_kicker": "Bộ nhớ AI agent",
+      "hook_narration": "Cửa sổ to hàng triệu token, sao vẫn cần bộ nhớ riêng?",
+      "scenes": [
+        "16",
+        "17"
+      ],
+      "description": "Nhét mọi thứ vào context trả giá ba chỗ: tốn và chậm, lạc ở giữa, và nhiễu. Bộ nhớ riêng giúp chỉ lấy đúng mẩu liên quan — chi phí tăng theo độ liên quan, không theo độ dài."
+    }
+  ]
+}

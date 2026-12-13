@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 15vmin; }
+  .rl { font-size: 3.8vmin; display: flex; align-items: center; gap: 1.4vmin; }
+  .rl .n { display: inline-block; width: 4.6vmin; height: 4.6vmin; line-height: 4.6vmin; border-radius: 50%; text-align: center;
+           color: var(--surface); font-family: var(--font); font-weight: 800; font-size: 3.2vmin; flex: none; }
+  #r1 .n { background: var(--acc3); } #r2 .n { background: var(--acc2); } #r3 .n { background: var(--acc); }
+  #cmt { width: 92vmin; display: flex; gap: 2.4vmin; align-items: center; padding: 2.2vmin 2.6vmin; }
+  #cmt .av { width: 8vmin; height: 8vmin; border-radius: 50%; background: var(--acc); flex: none; display: flex; align-items: center; justify-content: center;
+             color: var(--surface); font-size: 5vmin; }
+  #cmt .tx { flex: 1; }
+  #cmt .ph { font-family: var(--font); font-size: 3vmin; font-weight: 600; color: var(--dim); }
+  #cmt .q { font-family: var(--head); font-size: 5vmin; line-height: 1.15; white-space: nowrap; }
+  #cur { display: inline-block; width: .5vmin; height: 5vmin; background: var(--acc); vertical-align: -0.8vmin; margin-left: .6vmin; }
+  .mini { font-family: var(--mono); font-weight: 800; font-size: 3.4vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="chp acc mini" id="few">vài giây</div>
+  <div class="chp acc3 mini" id="twelve">≈ 12 phút</div>
+  <div class="lbl sm rl" id="r1"><span class="n">1</span>thêm máy không kịp · chỗ hẹp ở phía sau</div>
+  <div class="lbl sm rl" id="r2"><span class="n">2</span>hứng ở rìa · phát số · cho vào vừa sức</div>
+  <div class="lbl sm rl" id="r3"><span class="n">3</span>lớp giữa của ba lớp</div>
+  <div class="card" id="cmt"><div class="av"><i data-icon="user"></i></div>
+    <div class="tx"><div class="ph">Viết bình luận…</div><div class="q">Bạn từng kẹt ở phòng chờ chưa?<span id="cur"></span></div></div></div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = Q.art();
+const GY = 52;
+// ba vòng rào mờ (vẽ trước, nằm sau tranh)
+const RC = [88, 40];
+const RINGS = [[70, 22, 'var(--acc)'], [48, 15, 'var(--acc2)'], [24, 9, 'var(--acc3)']];
+const rings = RINGS.map(([rx, ry, c]) => Q.mk('ellipse', { cx: RC[0], cy: RC[1], rx, ry, fill: 'none', stroke: c, 'stroke-width': 1.3, 'stroke-dasharray': '2.6 1.6' }, svg));
+// toàn cảnh tranh cuộn: đám đông — phòng chờ — cửa quay — quầy bán vé
+const scene = Q.local(svg, 0, 0, 1);
+Q.mk('line', { x1: 6, y1: GY + 0.4, x2: 154, y2: GY + 0.4, stroke: Q.INK, 'stroke-width': 0.6, 'stroke-linecap': 'round' }, scene);
+const crowd = Q.crowd(scene, 20, 49, 22, 6, 12, 5, 0.8);
+const hallW = Q.mk('g', {}, scene);
+const hall = Q.hall(hallW, 50, GY, 0.68, { w: 36, label: false });
+const tsW = Q.mk('g', {}, scene);
+const ts = Q.turnstile(tsW, 72, GY, 0.8);
+const shopW = Q.mk('g', {}, scene);
+const shop = Q.shop(shopW, 96, GY, 0.62);
+shop.signTxt.setAttribute('data-lint-ignore', '');
+const slip = Q.slip(scene, '4.217', null, { w: 16, h: 9, fs: 4 });
+// Hộp vẫy tay
+Q.place('#hop', 138, 46);
+Q.place('#few', 20, 33);
+Q.place('#twelve', 96, 15.5);
+Q.place('#r1', 64, 62);
+Q.place('#r2', 64, 70);
+Q.place('#r3', 64, 78);
+Q.place('#cmt', 72, 72);
+
+V.scene((t) => {
+  const r1 = V.cue('r1', 1.08), r2 = V.cue('r2', 5.84), r3 = V.cue('r3', 9.31), q = V.cue('q', 11.69);
+
+  V.show(scene, 0, { from: 'fade', dur: 0.3 });
+  rings.forEach((r) => { r.style.opacity = 0.25; });
+  crowd.forEach((c, i) => c.p.at(c.bx, c.by - Math.abs(Math.sin(t * 6 + i)) * 0.4 * (t < r2 ? 1 : 0)));
+  // [[r1]] thêm máy không kịp: vài giây vs ≈ 12 phút; chỗ hẹp sáng lên
+  V.show('#few', r1 + 0.2, { from: 'pop' });
+  V.show('#twelve', r1 + 0.6, { from: 'pop' });
+  const g1 = t > r1 + 0.8 && t < r2 ? V.pulse((t - r1 - 0.8) % 1.2, 1.2) : 0;
+  shopW.style.filter = g1 > 0 ? `drop-shadow(0 0 ${(1.4 * g1).toFixed(2)}vmin var(--warn))` : '';
+  V.show('#r1', r1 + 0.4, { from: 'right' });
+  // [[r2]] phòng chờ sáng lên, phát số, cửa quay xoay đều
+  const g2 = t > r2 && t < r3 ? 0.6 + 0.4 * Math.sin((t - r2) * 4) : 0;
+  hallW.style.filter = g2 > 0 ? `drop-shadow(0 0 ${(1.3 * g2).toFixed(2)}vmin var(--acc2))` : '';
+  const sp = V.ease.outBack(V.p(r2 + 0.3, r2 + 0.8));
+  slip.at(50, V.lerp(40, 24, sp), sp * 1, -6);
+  Q.op(slip.g, sp > 0 ? 1 - V.p(r3, r3 + 0.4) : 0);
+  ts.set(-30 + Math.max(0, t - r2) * 150);
+  V.show('#r2', r2 + 0.4, { from: 'right' });
+  // [[r3]] ba vòng rào sáng lần lượt cam → ngọc → tím; phòng chờ ở vòng giữa
+  rings.forEach((r, i) => {
+    const k = V.ease.inOut(V.p(r3 + i * 0.35, r3 + 0.4 + i * 0.35));
+    r.style.opacity = (0.25 + 0.75 * k).toFixed(3);
+    r.setAttribute('stroke-width', (1.3 + 0.8 * k + (i === 1 ? 0.6 * V.pulse(r3 + 1.3, 0.8) : 0)).toFixed(2));
+    if (t >= r3 + i * 0.35) V.sfx('pop', r3 + i * 0.35, 0.35);
+  });
+  V.show('#r3', r3 + 0.5, { from: 'right' });
+  // [[q]] dồn lên trên; ô bình luận hiện ở dưới
+  ['#r1', '#r2', '#r3'].forEach((s) => Q.op(s, 1 - V.p(q - 0.4, q)));
+  V.show('#cmt', q + 0.2, { from: 'up', dist: 8 });
+  V.$('#cur').style.opacity = t > q + 0.6 && Math.floor(t * 2.2) % 2 ? 1 : 0;
+
+  V.show('#hop', 0.3, { from: 'up', dist: 5 });
+  V.mascot('#hop', {
+    mood: [[0, 'happy'], [r1, 'neutral'], [r2, 'happy'], [r3 + 1.2, 'aha'], [q, 'happy']],
+    arm: [[0, 'down'], [r1, 'pointLeft'], [r3, 'raise'], [q, 'wave']],
+    look: [[0, 'left'], [q, 'down']],
+    talk: false,
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: r1, on: [10, -12], zoom: 1.1, dur: 0.9 },
+    { at: r2, on: [-26, -10], zoom: 1.15, dur: 0.9 },
+    { at: r3 - 0.2, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #k { margin-bottom: 1vmin; }
+  #window { position: relative; padding: 5.5vmin 5vmin 4vmin; border: .5vmin solid var(--acc);
+            border-radius: 3vmin; background: color-mix(in srgb, var(--acc) 7%, var(--surface)); }
+  #wlabel { position: absolute; top: -3vmin; left: 4vmin; background: var(--bg);
+            color: var(--acc); font-size: 3vmin; font-weight: 800; letter-spacing: .1em;
+            text-transform: uppercase; padding: .4vmin 1.6vmin; border-radius: 1vmin; }
+  .stacks { display: flex; gap: 3vmin; }
+  .item { width: 34vmin; padding: 3vmin 2.4vmin; display: flex; flex-direction: column;
+          align-items: center; gap: 1.6vmin; text-align: center; background: var(--surface2); }
+  .item .icon { font-size: 6vmin; color: var(--acc2); }
+  .item .lb { font-size: 3.5vmin; font-weight: 700; line-height: 1.3; }
+  #fill { position: absolute; top: 4vmin; bottom: 4vmin; right: 1.3vmin; width: 1.6vmin;
+          border-radius: 1vmin; background: var(--surface); overflow: hidden; }
+  #fillbar { position: absolute; left: 0; right: 0; bottom: 0; background: var(--acc); border-radius: 1vmin; }
+  #filltxt { position: absolute; right: 3.2vmin; top: 3vmin; font-size: 2.7vmin; font-weight: 700; color: var(--acc); }
+  #callbar { font-size: 3.6vmin; margin-top: 3vmin; gap: 1.4vmin; }
+  #callbar .icon { color: var(--acc3); font-size: 4.4vmin; }
+  @media (orientation: portrait) {
+    .stacks { flex-direction: column; gap: 2vmin; }
+    .item { width: 66vw; flex-direction: row; gap: 3vmin; text-align: left; padding: 2.2vmin 3vmin; }
+    .item .icon { font-size: 7vmin; flex: none; }
+    #filltxt { font-size: 3vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Bộ nhớ ngắn hạn · nhìn kỹ cái bàn</div>
+    <div class="card" id="window">
+      <div id="wlabel">cửa sổ ngữ cảnh</div>
+      <div class="stacks">
+        <div class="card item" id="i1"><i data-icon="book"></i><div class="lb">Hướng dẫn hệ thống</div></div>
+        <div class="card item" id="i2"><i data-icon="chat"></i><div class="lb">Hội thoại phiên này</div></div>
+        <div class="card item" id="i3"><i data-icon="bolt"></i><div class="lb">Công cụ được dùng</div></div>
+      </div>
+      <div id="fill"><div id="fillbar"></div></div>
+      <div id="filltxt"></div>
+    </div>
+    <div class="pill" id="callbar"><i data-icon="cpu"></i>Tất cả gọn trong <b class="acc3" style="margin-left:.4vmin">một lần gọi model</b></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const chinh = V.cue('chinh', 2.89), gom = V.cue('gom', 6.08), goi = V.cue('goi', 12.17);
+  V.show('#k', 0.1, { from: 'fade' });
+  // [[chinh]] khung cửa sổ ngữ cảnh
+  V.show('#window', chinh, { from: 'scale' });
+  V.show('#wlabel', chinh + 0.3, { from: 'fade' });
+  // [[gom]] ba chồng giấy lần lượt
+  V.show('#i1', gom, { from: 'up', dist: 3 });
+  V.show('#i2', gom + 0.5, { from: 'up', dist: 3 });
+  V.show('#i3', gom + 1.0, { from: 'up', dist: 3 });
+  // [[goi]] một lần gọi model + mép phải "gần đầy"
+  V.show('#callbar', goi, { from: 'up' });
+  const fp = V.ease.out(V.p(goi, goi + 1.0));
+  V.$('#fillbar').style.height = (86 * fp) + '%';
+  if (fp > 0.3) { V.$('#filltxt').textContent = 'gần đầy'; }
+  V.show('#filltxt', goi + 0.7, { from: 'fade' });
+});
+</script>
+</body>
+</html>

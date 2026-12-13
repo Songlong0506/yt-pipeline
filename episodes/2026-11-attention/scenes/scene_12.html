@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .rl { font-size: 2.9vmin; font-weight: 800; }
+  #r1 { color: var(--acc); } #r2 { color: var(--acc2); } #r3 { color: var(--acc3); }
+  #multi { font-family: var(--head); font-size: 3.8vmin; font-weight: 900; color: var(--ink); }
+  #multi b { color: var(--acc); }
+</style>
+</head>
+<body data-duration="12.97">
+  <svg id="art"></svg>
+  <div class="lbl rl" id="r1">chủ ngữ → động từ</div>
+  <div class="lbl rl" id="r2">tính từ → danh từ</div>
+  <div class="lbl rl" id="r3">đại từ → danh từ</div>
+  <div class="lbl" id="multi">nhiều đầu chú ý <b>(multi-head)</b></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const CY = 46;
+const WORDS = ["mèo", "trèo", "cây", "nó", "cao"];
+const row = M.classRow(svg, WORDS, CY, { cls: (i) => (i === 3 ? "noi" : i === 0 ? "meo" : i === 2 ? "cay" : "") });
+const y = CY - row.w * 0.5;
+
+// ba lớp dây, mỗi lớp một màu + độ cao cung khác nhau để không đè nhau
+const rel = [
+  { a: 0, b: 1, color: "var(--acc)", bow: -11, lbl: "#r1" },  // mèo→trèo
+  { a: 4, b: 2, color: "var(--acc2)", bow: -20, lbl: "#r2" }, // cao→cây
+  { a: 3, b: 0, color: "var(--acc3)", bow: -30, lbl: "#r3" }, // nó→mèo
+];
+const wires = rel.map((d) => {
+  const w = M.wire(svg, row[d.a].x, y, row[d.b].x, y, { color: d.color, bow: d.bow });
+  w.style.opacity = 0;
+  return w;
+});
+
+M.place("#r1", (row[0].x + row[1].x) / 2, y - 7);
+M.place("#r2", (row[4].x + row[2].x) / 2, y - 24);
+M.place("#r3", (row[3].x + row[0].x) / 2, y - 35);
+M.place("#multi", 80, CY + row.w * 0.9 + 9);
+
+V.scene((t) => {
+  const ailam = V.cue("ailam", 2.25), aibo = V.cue("aibo", 2.94),
+        daitu = V.cue("daitu", 4.32), nhieu = V.cue("nhieu", 7.60);
+  const cues = [ailam, aibo, daitu];
+
+  row.forEach((r, i) => {
+    V.show(r.stu.g, 0.1 + i * 0.07, { from: "up" });
+    V.show(r.name, 0.25 + i * 0.07, { from: "up", dist: 1.5 });
+  });
+
+  // mỗi lớp dây bật lần lượt theo cue, rồi [[nhieu]] cùng sáng
+  wires.forEach((w, k) => {
+    const p = V.ease.out(V.p(cues[k], cues[k] + 0.5));
+    w.style.opacity = (0.95 * p).toFixed(3);
+    w.setAttribute("stroke-width", (0.6 + 1.8 * p).toFixed(2));
+    if (t >= cues[k] && t < cues[k] + 0.2) V.sfx("pop", cues[k], 0.4);
+    V.show(rel[k].lbl, cues[k] + 0.2, nhieu + 2.2, { from: "up" });
+  });
+
+  // [[nhieu]] nhấn mạnh cả ba cùng sáng
+  wires.forEach((w, k) => {
+    const gl = V.pulse(nhieu + k * 0.12, 0.7);
+    if (t >= nhieu) w.setAttribute("stroke-width", (2.4 + gl * 1.2).toFixed(2));
+  });
+  V.show("#multi", nhieu + 0.3, { from: "up" });
+  if (t >= nhieu) V.sfx("rise", nhieu, 0.45);
+
+  V.camera([
+    { at: 0, zoom: 1.08 },
+    { at: ailam, on: [0, -4], zoom: 1.14, dur: 0.8 },
+    { at: daitu, on: [0, -8], zoom: 1.12, dur: 0.9 },
+    { at: nhieu, zoom: 1.04, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

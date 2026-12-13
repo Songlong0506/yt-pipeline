@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 20vmin; }
+  #q { font-family: var(--head); font-size: 13vmin; line-height: 1; color: var(--acc); }
+  #runs { font-size: 4.8vmin; }
+  .chp { font-size: 3.8vmin; }
+  #runs .n { font-family: var(--mono); font-weight: 700; color: var(--acc3); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="chp warn" id="k1">lỗi chương trình</div>
+  <div class="chp warn" id="k2">mạng rớt</div>
+  <div class="chp warn" id="k3">ổ đĩa đầy</div>
+  <div class="lbl" id="runs">chạy <span class="n" id="rn">1</span> lượt</div>
+  <div class="mascot" id="hop"></div>
+  <div id="q">?</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const Y = 44, HH = 16;
+const strip = G.mk('g', {}, svg);
+const gap = G.mk('rect', { x: 46, y: Y - HH / 2, width: 68, height: HH, fill: 'color-mix(in srgb, var(--acc) 14%, var(--surface))', stroke: 'var(--acc)', 'stroke-width': 0.6, 'stroke-dasharray': '2 1.4' }, strip);
+G.mk('rect', { x: 10, y: Y - HH / 2, width: 36, height: HH, rx: 1.4, fill: 'color-mix(in srgb, var(--warn) 16%, var(--surface))', stroke: G.INK, 'stroke-width': 0.7 }, strip);
+G.mk('rect', { x: 114, y: Y - HH / 2, width: 36, height: HH, rx: 1.4, fill: 'color-mix(in srgb, var(--acc2) 16%, var(--surface))', stroke: G.INK, 'stroke-width': 0.7 }, strip);
+G.text(strip, 28, Y, 'Trừ An', { size: 5.2 });
+G.text(strip, 132, Y, 'Cộng Bình', { size: 5.2 });
+// ba vết cắt răng cưa
+const cutX = [60, 80, 100];
+const cuts = cutX.map((x) => G.mk('path', { d: `M${x} ${Y - 11} l1.6 3 l-3 3 l3 3 l-3 3 l3 3 l-3 3 l1.4 3`, fill: 'none', stroke: 'var(--warn)', 'stroke-width': 1.1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg));
+// con bọ · wifi gãy · ổ đĩa đầy
+const bug = G.bug(svg, 0, 0, 1.2);
+const wifi = G.mk('g', {}, svg);
+const WL = G.local(wifi, 80, 24, 1);
+[9, 6, 3].forEach((r) => G.mk('path', { d: `M${-r} ${-r * 0.2} A${r} ${r} 0 0 1 ${r} ${-r * 0.2}`, fill: 'none', stroke: G.INK, 'stroke-width': 1, 'stroke-linecap': 'round' }, WL));
+G.mk('circle', { cx: 0, cy: 1.6, r: 1.1, fill: G.INK }, WL);
+G.mk('line', { x1: -7, y1: -8, x2: 7, y2: 3, stroke: 'var(--warn)', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, WL);
+const dsk = G.mk('g', {}, svg);
+G.disk(dsk, 100, 64, 1, 'var(--warn)');
+G.place('#k1', 58, 75); G.place('#k2', 101, 20); G.place('#k3', 104, 76);
+G.place('#runs', 130, 12);
+G.place('#hop', 80, 69);
+G.place('#q', 96, 62);
+
+V.scene((t) => {
+  const bugT = V.cue('bug', 2.2), net = V.cue('net', 3.13), dk = V.cue('disk', 3.68), ask = V.cue('ask', 10.96);
+  const lau = V.wordAt('lâu', 6.6), hiem = V.wordAt('hiểm', 9.9);
+
+  V.show(strip, 0.1, { from: 'pop' });
+  // [[bug]] con bọ bò vào khe, cắt một nhát
+  const walk = V.ease.out(V.p(bugT - 0.5, bugT + 0.2));
+  G.setLocal(bug.L, 60, V.lerp(74, 58, walk), 1.2, Math.sin(t * 14) * 6 * (walk < 1 ? 1 : 0));
+  V.show(bug.g, bugT - 0.5, ask - 0.3, { from: 'fade' });
+  [bugT + 0.2, net + 0.25, dk + 0.25].forEach((at, i) => {
+    V.draw(cuts[i], at, 0.25);
+    if (t >= at) V.sfx('click', at, 0.8);
+  });
+  V.show('#k1', bugT + 0.1, ask - 0.3, { from: 'up' });
+  // [[net]] wifi gãy rơi xuống
+  V.show(wifi, net - 0.2, ask - 0.3, { from: 'drop', dur: 0.6 });
+  V.show('#k2', net + 0.2, ask - 0.3, { from: 'down' });
+  // [[disk]] ổ đĩa đầy trượt vào
+  V.show(dsk, dk - 0.15, ask - 0.3, { from: 'left', dist: 8 });
+  V.show('#k3', dk + 0.3, ask - 0.3, { from: 'up' });
+
+  // chạy đủ lâu, đủ nhiều lượt
+  V.show('#runs', lau - 0.2, { from: 'swing' });
+  if (t < lau + 0.3) V.$('#rn').textContent = '1';
+  else V.count('#rn', 1, 1000000, lau + 0.3, 2.2, G.fmt);
+  // … sớm muộn cũng bị cắt đúng chỗ hiểm
+  const hot = V.ease.inOut(V.p(hiem - 0.2, hiem + 0.3));
+  gap.style.fill = `color-mix(in srgb, var(--warn) ${(14 + 18 * hot).toFixed(1)}%, var(--surface))`;
+  gap.style.stroke = hot > 0.5 ? 'var(--warn)' : 'var(--acc)';
+  const sp = V.pulse(hiem + 0.2, 0.5);
+  gap.setAttribute('stroke-width', (0.6 + sp * 0.8).toFixed(2));
+  if (t >= hiem) V.sfx('boop', hiem, 0.4);
+
+  // [[ask]] đẩy cận vào khe, Hộp ló ra với dấu hỏi
+  V.show('#hop', ask - 0.2, { from: 'up', dist: 10 });
+  V.show('#q', ask + 0.4, { from: 'pop' });
+  V.mascot('#hop', { mood: [[0, 'confused'], [ask + 0.3, 'think']], arm: [[0, 'down'], [ask + 0.3, 'think']], look: 'up' });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: bugT - 0.4, on: [0, 4], zoom: 1.2, strength: 1 },
+    { at: lau - 0.3, zoom: 1.0, dur: 1.0 },
+    { at: ask - 0.3, on: [0, 6], zoom: 1.35, strength: 1, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

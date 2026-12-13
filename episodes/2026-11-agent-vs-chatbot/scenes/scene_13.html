@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #risk { position: absolute; font-family: var(--head); font-weight: 800; font-size: 3vmin; white-space: nowrap; color: var(--warn);
+          background: color-mix(in srgb, var(--warn) 14%, var(--surface)); border: .35vmin solid var(--warn);
+          border-radius: 1vmin; padding: .6vmin 1.6vmin; box-shadow: var(--shadow, none); }
+  #gate { position: absolute; font-family: var(--head); font-weight: 900; font-size: 3.2vmin; color: var(--warn); white-space: nowrap; }
+  #userbox { position: absolute; display: flex; flex-direction: column; align-items: center; gap: .6vmin; }
+  #userbox .u { color: var(--acc3); } #userbox .u svg { width: 8vmin; height: 8vmin; }
+  #userbox .yn { display: flex; gap: 1.4vmin; font-family: var(--head); font-weight: 900; font-size: 4vmin; }
+  #userbox .y { color: var(--ok); } #userbox .n { color: var(--warn); }
+  #bubble { position: absolute; font-family: var(--head); font-weight: 700; font-size: 3.2vmin; white-space: nowrap;
+            background: var(--surface2); border: .35vmin solid var(--stroke); border-radius: 1.4vmin;
+            padding: 1vmin 2vmin; box-shadow: var(--shadow, none); }
+  #tudong { position: absolute; font-family: var(--head); font-weight: 900; font-size: 4.2vmin; white-space: nowrap; }
+  #tudong .a { color: var(--acc); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="risk">huỷ đơn · hoàn tiền · thanh toán</div>
+  <div id="gate">CHỜ NGƯỜI DUYỆT</div>
+  <div id="userbox">
+    <span class="u"><i data-icon="user"></i></span>
+    <span class="yn"><span class="y">✓</span><span class="n">✗</span></span>
+  </div>
+  <div id="bubble">“Bạn xác nhận chứ?”</div>
+  <div id="tudong">tự động <span class="a">≠</span> thả nổi</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const cx = 54, cy = 42, r = 20;
+const loop = M.mk('g', {}, svg);
+M.mk('circle', { cx, cy, r, fill: 'none', stroke: M.INK, 'stroke-width': 0.4, 'stroke-dasharray': '1.6 2.4', opacity: 0.4 }, loop);
+M.mk('path', { d: M.arcPath(cx, cy, r, -72, 232), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, loop);
+loop.appendChild(M.arcHead(svg, cx, cy, r, 232, { color: 'var(--acc)', sw: 1.6, size: 3.4 }));
+loop.id = 'loop';
+const track = M.mk('path', { d: `M ${cx-r} ${cy} A ${r} ${r} 0 1 1 ${cx+r} ${cy} A ${r} ${r} 0 1 1 ${cx-r} ${cy}`, fill: 'none', stroke: 'none' }, svg);
+const dot = M.mk('circle', { cx, cy: cy - r, r: 2.6, fill: 'var(--acc)', stroke: M.INK, 'stroke-width': 0.6 }, svg); dot.id = 'dot';
+// thanh chắn hạ xuống chặn vòng (bên phải vòng)
+const bar = M.mk('g', {}, svg);
+M.mk('rect', { x: cx + r - 3, y: cy - 12, width: 6, height: 24, rx: 1, fill: 'color-mix(in srgb, var(--warn) 24%, var(--surface))', stroke: 'var(--warn)', 'stroke-width': 1 }, bar);
+for (let i = 0; i < 3; i++) M.mk('line', { x1: cx + r - 3, y1: cy - 8 + i * 8, x2: cx + r + 3, y2: cy - 8 + i * 8, stroke: 'var(--warn)', 'stroke-width': 0.4, opacity: 0.6 }, bar);
+bar.id = 'bar';
+
+M.place('#risk', cx, cy - r - 8);
+M.place('#gate', cx + r + 2, 70);
+M.place('#userbox', 108, 48); M.place('#bubble', 108, 24);
+M.place('#tudong', 80, 82);
+
+V.scene((t) => {
+  const huy = V.cue('huy', 2.46), chot = V.cue('chot', 5.13), dung = V.cue('dung', 9.81);
+
+  V.show('#loop', 0.3, { from: 'scale', dur: 0.6 });
+
+  // điểm chạy quanh vòng tới khi gặp chốt
+  const stopT = chot + 0.4;
+  if (t >= 0.6 && t < stopT) {
+    const p = ((t - 0.6) / 2.2) % 1;
+    V.along('#dot', track, p);
+    V.show('#dot', 0.6, { from: 'fade', dur: 0.2 });
+  } else if (t >= stopT) {
+    // dừng ở đỉnh thanh chắn
+    V.along('#dot', track, 0.0);
+    document.getElementById('dot').style.opacity = 1;
+  } else {
+    document.getElementById('dot').style.opacity = 0;
+  }
+
+  // bước rủi ro cao
+  V.show('#risk', huy, { from: 'drop', sfx: 'boop' });
+
+  // thanh chắn hạ xuống + nhãn + người duyệt
+  V.show('#bar', chot, { from: 'down', dist: 8, sfx: 'thud' });
+  V.show('#gate', chot + 0.3, { from: 'up', dist: 2 });
+  V.show('#userbox', chot + 0.6, { from: 'right', dist: 5 });
+
+  // hỏi xác nhận + chốt
+  V.show('#bubble', dung, { from: 'pop' });
+  V.show('#tudong', dung + 1.0, { from: 'up' });
+
+  V.camera([
+    { at: 0, on: '#loop', zoom: 1.1 },
+    { at: huy, on: '#risk', zoom: 1.15, dur: 0.8 },
+    { at: chot, on: '#bar', zoom: 1.12, dur: 0.8 },
+    { at: dung, on: '#bubble', zoom: 1.08, dur: 0.8 },
+    { at: dung + 1.2, zoom: 1.0, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

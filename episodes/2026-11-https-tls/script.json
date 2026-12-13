@@ -1,0 +1,223 @@
+{
+  "slug": "2026-11-https-tls",
+  "status": "rendered",
+  "title": "Cái khoá xanh trên trình duyệt: HTTPS giấu dữ liệu bằng cách nào?",
+  "title_alternatives": [
+    "Ổ khoá trên thanh địa chỉ KHÔNG có nghĩa là web an toàn — vậy nó nghĩa là gì?",
+    "Cái bắt tay TLS: vì sao người ở giữa không đọc được mật khẩu bạn gõ"
+  ],
+  "description": "Cái ổ khoá trên thanh địa chỉ thực sự giấu điều gì? Video giải thích cái bắt tay TLS bằng hình: một chiếc 'ổ khoá mở sẵn' ai cũng bấm khoá được nhưng chỉ máy chủ mở được, dùng để trao một bí mật chung — rồi chuyển sang mã hoá đối xứng nhanh. Và nói thẳng: ổ khoá nghĩa là 'đã mã hoá', không phải 'web này tốt'.",
+  "tags": [
+    "HTTPS",
+    "TLS",
+    "ổ khoá trình duyệt",
+    "mã hoá",
+    "mã hoá bất đối xứng",
+    "khoá công khai",
+    "chứng chỉ SSL",
+    "tấn công người đứng giữa",
+    "lừa đảo trực tuyến",
+    "bảo mật",
+    "công nghệ"
+  ],
+  "audience_question": "Thấy cái ổ khoá là 'an toàn' — nhưng nó thực sự che giấu điều gì, và vì sao người ở giữa không đọc được mật khẩu mình gõ?",
+  "thumbnail": {
+    "title": "HTTPS",
+    "highlight": "thật ra giấu được gì?",
+    "kicker": "Cái ổ khoá trên trình duyệt",
+    "icon": "search"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "Ổ khoá",
+      "highlight": "≠ web an toàn",
+      "kicker": "Hiểu lầm phổ biến nhất",
+      "icon": "warning"
+    }
+  ],
+  "sources": [
+    {
+      "title": "HTTPS Explained: What the Padlock Actually Protects (Arnav Sharma, DEV Community)",
+      "url": "https://dev.to/arnavsharma2711/https-explained-what-the-padlock-actually-protects-2he3"
+    },
+    {
+      "title": "TLS Handshake Explained: How HTTPS Actually Works (Labeeb Ahmad, DEV Community)",
+      "url": "https://dev.to/labeeb-ahmad/tls-handshake-explained-how-https-actually-works-1eo0"
+    },
+    {
+      "title": "What happens in a TLS handshake? (Cloudflare Learning Center)",
+      "url": "https://www.cloudflare.com/learning/ssl/what-happens-in-a-tls-handshake/"
+    },
+    {
+      "title": "RFC 8446 — The Transport Layer Security (TLS) Protocol Version 1.3 (IETF)",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446.html"
+    },
+    {
+      "title": "An Update on the Lock Icon (Chromium Blog, 05/2023)",
+      "url": "https://blog.chromium.org/2023/05/an-update-on-lock-icon.html"
+    },
+    {
+      "title": "Cyber Actors Exploit 'Secure' Websites In Phishing Campaigns (FBI IC3, PSA 06/2019)",
+      "url": "https://www.ic3.gov/PSA/2019/PSA190610"
+    },
+    {
+      "title": "Challenge Types (Let's Encrypt docs)",
+      "url": "https://letsencrypt.org/docs/challenge-types/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Ngồi quán cà phê, [[wifi]]bắt wifi miễn phí, bạn đăng nhập tài khoản ngân hàng. Trên thanh địa chỉ có [[lock]]một cái ổ khoá nhỏ. Thấy nó, ta yên tâm. Nhưng [[what]]cái ổ khoá ấy thực sự đang giấu điều gì — và điều gì nó không hề hứa?",
+      "visual": "Cảnh quán cà phê vẽ nét tay: linh vật Hộp ngồi trước một laptop lớn chiếm giữa khung (≥ 50%). [[wifi]] Một biểu tượng sóng wifi to treo trên trần quán toả sóng xuống laptop, nhãn 'wifi miễn phí'. [[lock]] Máy quay đẩy cận vào thanh địa chỉ của laptop: ổ khoá nhỏ (vẽ SVG, màu --acc2) bật 'pop' cạnh dòng 'https://nganhang-vidu…' (tên giả, không logo thật); Hộp mood vui, thở phào. [[what]] Ổ khoá phóng to choán khung, hai dấu hỏi to hiện hai bên: 'giấu gì?' và 'không hứa gì?'; Hộp nghiêng đầu ngạc nhiên.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "chapter": "Vấn đề: bưu thiếp không phong bì",
+      "narration": "Không có ổ khoá, tức là HTTP thường, dữ liệu đi như [[card]]một tấm bưu thiếp. Nó chuyền qua [[hops]]cục phát wifi của quán, qua nhà mạng, qua nhiều trạm khác. Ai cầm trên tay cũng [[read]]đọc được: mật khẩu, cookie — mẩu vé giúp web nhớ bạn đã đăng nhập. Tệ hơn, họ còn [[edit]]sửa được. Đã từng có nhà mạng chèn quảng cáo vào trang người dùng đang xem.",
+      "visual": "Ẩn dụ chủ đạo lần đầu xuất hiện: bên trái là trình duyệt (Hộp cầm laptop), bên phải là Máy chủ (tủ máy chủ vẽ tay, nhãn 'Máy chủ'), giữa là một con đường dài. [[card]] Một tấm bưu thiếp to (chữ đọc rõ: 'mật khẩu: ••••' viết lộ ra 'matkhau123') rời Hộp đi trên đường. [[hops]] Bưu thiếp lần lượt dừng ở 3 trạm nhỏ trên đường: 'wifi quán', 'nhà mạng', '…trạm khác' (máy quay lia theo). [[read]] Ở trạm giữa xuất hiện Kẻ Rình — bóng người trùm mũ vẽ SVG (không phải người thật), cầm kính lúp soi bưu thiếp; chip 'mật khẩu', 'cookie' sáng lên. [[edit]] Kẻ Rình dán đè một mẩu 'QUẢNG CÁO' lên bưu thiếp (from: 'drop', V.shake nhẹ).",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Còn khi có ổ khoá, đa số chúng ta nghĩ: [[safe]]'web này an toàn'. Nhưng một nghiên cứu của đội Chrome năm 2021 cho thấy [[eleven]]chỉ khoảng mười một phần trăm người tham gia hiểu đúng nghĩa của nó. Video này sẽ mở cái ổ khoá ra: [[how]]nó giấu dữ liệu bằng cách nào, và [[limit]]nó không bảo vệ bạn khỏi điều gì.",
+      "visual": "Cảnh đổi nhịp `data-look=\"spot\"` (nền màu đặc). [[safe]] Chữ động to (V.words) 'Ổ khoá = an toàn?' bật từng từ, ổ khoá SVG lớn ở giữa. [[eleven]] Một lưới 100 hình người nhỏ (chấm tròn có đầu, vẽ bằng code); chỉ 11 hình sáng màu --acc2, còn lại mờ; V.count đếm 0 → 11 kèm chữ 'phần trăm hiểu đúng' và chú thích nhỏ 'Chrome, 2021'. [[how]] Ổ khoá bật nắp 'tách', bên trong lộ ra các bánh răng nhỏ — nhãn 'bên trong làm gì'. [[limit]] Bên cạnh hiện tấm biển gạch chéo, nhãn 'không bảo vệ khỏi…'.",
+      "author_insight": false,
+      "transition": "push"
+    },
+    {
+      "id": "04",
+      "chapter": "Bài toán: nói thầm giữa đám đông",
+      "narration": "Bài toán là thế này. Trình duyệt và máy chủ muốn nói thầm, nhưng [[spy]]mọi lời đều đi ngang qua kẻ nghe lén. Cách quen thuộc nhất: [[box]]bỏ thư vào hộp, khoá bằng một chiếc chìa, [[twin]]hai bên giữ hai chiếc chìa giống hệt nhau. Kiểu này gọi là mã hoá đối xứng — rất nhanh, máy tính làm trong chớp mắt.",
+      "visual": "Bố cục ẩn dụ chủ đạo (dùng lại mọi cảnh, vẽ trong shared.js): Hộp + laptop bên trái 'Trình duyệt', tủ 'Máy chủ' bên phải, Kẻ Rình đứng giữa con đường. [[spy]] Kẻ Rình phóng to, kính lúp quét qua đường (máy quay đẩy cận vào hắn). [[box]] Một chiếc hộp gỗ nhỏ có ổ khoá đóng xuất hiện ở tay Hộp, lá thư rơi vào trong (from: 'drop'). [[twin]] Lùi máy ra toàn cảnh: hai chiếc chìa màu --acc2 giống hệt nhau bật 'pop' ở hai đầu (một trong tay Hộp, một ở Máy chủ), nhãn 'chìa giống nhau = đối xứng'. Biểu tượng bolt nhỏ cạnh nhãn 'rất nhanh'.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Nhưng vướng ngay một chỗ. Hai bên chưa từng gặp nhau, [[send]]làm sao trao chiếc chìa chung? Gửi nó qua đường truyền ư? [[copy]]Kẻ nghe lén chỉ cần chép lại một bản, rồi mở được mọi hộp về sau. [[stuck]]Muốn nói thầm thì cần chìa chung, mà muốn trao chìa chung thì lại phải nói thầm được trước đã.",
+      "visual": "Cùng bố cục ẩn dụ. [[send]] Chiếc chìa --acc2 của Máy chủ bắt đầu bay dọc con đường về phía Hộp (V.along theo đường cong). [[copy]] Đi ngang Kẻ Rình, chiếc chìa loé sáng; hắn giơ lên một bản sao y hệt (hiện 'pop' trong tay hắn), nhãn 'chép một bản'; sau lưng hắn một dãy hộp bật nắp lần lượt (V.stagger). [[stuck]] Máy quay lùi ra: hai mũi tên cong nối vòng tròn giữa hai nhãn 'cần chìa chung' ⇄ 'cần nói thầm trước' — vòng lặp luẩn quẩn; Hộp gãi đầu bối rối.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "chapter": "Ổ khoá mở sẵn",
+      "narration": "Lời giải rất khéo: [[open]]ổ khoá mở sẵn. Máy chủ phát cho bất kỳ ai những chiếc ổ khoá đang mở, gọi là khoá công khai. [[anyone]]Ai cũng bấm khoá được, kể cả kẻ nghe lén. Nhưng [[key]]chiếc chìa để mở thì chỉ máy chủ giữ, gọi là khoá riêng. Hai thứ đi thành cặp nhưng khác nhau, nên gọi là mã hoá bất đối xứng.",
+      "visual": "Hình chính: một chiếc ổ khoá mở sẵn thật to màu --acc (cam), càng khoá mở hé, choán giữa khung. [[open]] Ổ khoá 'drop' xuống, sau đó Máy chủ phân phát nhiều ổ khoá mở giống hệt bay ra mọi hướng (V.stagger), nhãn 'khoá công khai'. [[anyone]] Một chiếc rơi vào tay Kẻ Rình; hắn bấm khoá thử 'cạch' — được (V.sfx click), chip 'ai cũng khoá được'. [[key]] Máy quay lia sang Máy chủ: một chiếc chìa màu --acc3 (tím) được cất vào ngăn kéo có khoá, nhãn 'khoá riêng — chỉ máy chủ giữ'. Cuối cảnh: ổ khoá cam và chìa tím đặt cạnh nhau, nhãn 'một cặp, khác nhau = bất đối xứng'.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Giờ trình duyệt [[secret]]nghĩ ra một bí mật ngẫu nhiên, bỏ vào hộp, rồi [[snap]]bấm ổ khoá của máy chủ lại. Chiếc hộp đi ngang qua kẻ nghe lén. [[peek]]Hắn thấy hộp, nhưng không có chìa, đành chịu. [[unlock]]Tới nơi, máy chủ dùng khoá riêng mở ra. Thế là hai bên cùng có một bí mật chung, mà bí mật ấy chưa từng lộ mặt trên đường.",
+      "visual": "Cùng bố cục ẩn dụ, máy quay theo chiếc hộp. [[secret]] Trên đầu Hộp hiện bong bóng ý nghĩ chứa một ngôi sao nhỏ --acc2 (icon sparkle) nhãn 'bí mật ngẫu nhiên'; ngôi sao rơi vào hộp gỗ. [[snap]] Hộp bấm chiếc ổ khoá cam lên hộp — 'cạch' (V.sfx click), càng khoá đóng lại. [[peek]] Hộp gỗ trượt ngang Kẻ Rình; hắn soi kính lúp, lắc chiếc hộp, trên đầu hiện dấu x — 'không có chìa'. [[unlock]] Tới Máy chủ: chìa tím mở ổ khoá, ngôi sao bay ra. Hai ngôi sao --acc2 giống nhau sáng ở hai đầu, nhãn 'bí mật chung' (V.sfx ding).",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Vậy sao không dùng ổ khoá mở sẵn cho mọi thứ luôn? Vì [[slow]]mã bất đối xứng chậm hơn nhiều, không hợp để chở cả trang web, ảnh hay video. Nên ổ khoá chỉ làm đúng một việc: [[deliver]]trao bí mật chung. Từ bí mật đó, hai bên [[switch]]tự tạo ra cặp chìa đối xứng, rồi chuyển sang kiểu mã nhanh cho phần còn lại.",
+      "visual": "So sánh hai làn đường lớn chiếm khung. [[slow]] Làn trên: chiếc ổ khoá cam kéo một xe đẩy chất đầy 'ảnh', 'video', 'trang web' bò chậm như ốc (icon clock), nhãn 'bất đối xứng: chậm'. [[deliver]] Ổ khoá cam bỏ xe đẩy, chỉ mang một ngôi sao 'bí mật chung' chạy qua — nhãn 'chỉ làm một việc'. [[switch]] Ngôi sao biến thành hai chiếc chìa --acc2 ở hai đầu; làn dưới: dòng hộp dữ liệu chạy vèo vèo (icon bolt), nhãn 'đối xứng: nhanh'. Hộp gật đầu 'aha' (bật nắp).",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "chapter": "Ổ khoá này của ai?",
+      "narration": "Khoan, còn một lỗ hổng. Nếu [[swap]]kẻ ở giữa chặn ổ khoá của máy chủ, rồi đưa cho bạn ổ khoá của chính hắn thì sao? Bạn khoá bí mật bằng ổ của hắn. [[relay]]Hắn mở ra đọc, khoá lại bằng ổ thật rồi chuyển tiếp. Hai đầu không ai hay biết. Kiểu này gọi là [[mitm]]tấn công người đứng giữa.",
+      "visual": "Cùng bố cục ẩn dụ, ánh sáng tối hơn một chút. [[swap]] Chiếc ổ khoá cam đang bay từ Máy chủ về Hộp thì bị Kẻ Rình chộp lấy, giấu ra sau lưng; hắn đưa ra một ổ khoá trông gần giống nhưng màu --warn, có vết xước nhỏ. [[relay]] Hộp khoá ngôi sao bằng ổ giả; hộp gỗ tới Kẻ Rình — hắn mở, chép ngôi sao, khoá lại bằng ổ cam thật rồi đẩy tiếp sang Máy chủ (mũi tên vòng). Hai đầu Hộp và Máy chủ vẫn mỉm cười, không hay biết. [[mitm]] Nhãn to giữa khung 'tấn công người đứng giữa' (V.mark quét bút dạ), V.shake nhẹ.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Để chặn trò đó, ổ khoá của máy chủ luôn đi kèm [[cert]]một tấm giấy chứng nhận, gọi là chứng chỉ. Trên đó ghi tên miền, và có [[seal]]chữ ký của một tổ chức cấp chứng chỉ. Trình duyệt có sẵn [[list]]danh sách những tổ chức đáng tin. Nó soi chữ ký, [[match]]xem tên miền có khớp, còn hạn không. Kẻ ở giữa không giả được chữ ký ấy.",
+      "visual": "Hình chính: tấm chứng chỉ to như tờ giấy khen (viền hoa văn vẽ tay) buộc vào ổ khoá cam. [[cert]] Chứng chỉ trượt vào giữa khung (V.settle), dòng 'Tên miền: nganhang-vidu.vn' (tên giả). [[seal]] Một con dấu tròn đóng 'thụp' xuống góc (from: 'drop', V.sfx thud, data-lint-ignore), nhãn 'chữ ký tổ chức cấp chứng chỉ'. [[list]] Bên trái, trong laptop của Hộp mở ra một cuốn sổ nhỏ (icon book) liệt kê vài con dấu mẫu, nhãn 'danh sách tin cậy có sẵn'. [[match]] Ba dòng kiểm tra bật dấu check lần lượt: 'chữ ký đúng', 'tên miền khớp', 'còn hạn'. Cuối cảnh: ổ khoá giả màu --warn của Kẻ Rình đưa tới — không có con dấu, hiện icon x đỏ.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "chapter": "Cái bắt tay TLS",
+      "narration": "Ghép tất cả lại, ta có [[hs]]cái bắt tay TLS, xảy ra trước cả khi trang web kịp hiện. [[hello]]Trình duyệt chào: tôi hỗ trợ những kiểu mã hoá này. [[reply]]Máy chủ đáp: chọn kiểu này, kèm chứng chỉ của tôi. [[check]]Trình duyệt kiểm tra chứng chỉ. [[keys]]Hai bên chốt bí mật chung, tính ra cặp chìa phiên. [[fin]]Cuối cùng, mỗi bên gửi một lời xác nhận đã mã hoá, để chắc không ai sửa gì giữa chừng.",
+      "visual": "Thanh tiến trình 'bắt tay' to chạy ngang phía trên khung, chia 5 nấc; phía dưới là bố cục ẩn dụ (Hộp — đường — Máy chủ) với các bong bóng thoại bay qua lại. [[hs]] Hai bàn tay vẽ tay chạm nhau ở giữa, nhãn 'bắt tay TLS', thanh tiến trình xuất hiện. [[hello]] Nấc 1 sáng: bong bóng từ Hộp 'Chào! Tôi dùng được: …' kèm 3 chip nhỏ. [[reply]] Nấc 2: bong bóng từ Máy chủ 'Chọn kiểu này' + tấm chứng chỉ có con dấu. [[check]] Nấc 3: kính lúp của Hộp soi chứng chỉ, dấu check. [[keys]] Nấc 4: ngôi sao 'bí mật chung' ở hai đầu biến thành hai chìa --acc2. [[fin]] Nấc 5: hai phong bì nhỏ có niêm 'xác nhận' đi ngược chiều nhau, thanh tiến trình đầy 100, V.sfx ding.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Bản mới, TLS một chấm ba, còn khéo hơn. [[half]]Mỗi bên góp một nửa bí mật tạm thời, rồi [[mix]]tự tính ra cùng một kết quả. Bí mật chung không hề đi trên đường. Khoá riêng của máy chủ [[sign]]chỉ còn dùng để ký, chứng minh 'đúng là tôi'. Nhờ vậy, [[past]]lỡ sau này khoá riêng bị lộ, các cuộc trò chuyện cũ vẫn không giải được.",
+      "visual": "Cùng bố cục ẩn dụ, nhãn nhỏ 'TLS 1.3' góc trên. [[half]] Ở mỗi đầu hiện một nửa ngôi sao (nửa trái ở Hộp, nửa phải ở Máy chủ), mỗi bên gửi đi một 'mảnh gợi ý' nhỏ màu --acc3 qua đường — Kẻ Rình nhìn mảnh gợi ý, dấu hỏi trên đầu. [[mix]] Ở mỗi đầu, hai nửa ghép 'tách' thành ngôi sao trọn vẹn --acc2 cùng lúc; trên đường không có ngôi sao nào (nhãn 'bí mật không đi trên đường'). [[sign]] Chìa tím của Máy chủ biến thành cây bút ký lên chứng chỉ, nhãn 'chỉ dùng để ký'. [[past]] Một dãy hộp cũ xếp chồng có nhãn 'hôm qua', 'tuần trước'; dù chìa tím rơi vào tay Kẻ Rình, các hộp vẫn khoá, icon check.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "chapter": "Đường ống mã hoá",
+      "narration": "Bắt tay xong, [[pipe]]một đường ống mã hoá nối hai đầu. [[flow]]Mật khẩu bạn gõ, cookie đăng nhập, cả đường dẫn trang con đều chảy bên trong. [[gib]]Kẻ nghe lén nhìn vào chỉ thấy một chuỗi ký tự loằng ngoằng. Và nếu hắn [[tamper]]sửa dù chỉ một chút, bên nhận phát hiện ngay và cắt kết nối. Vậy ổ khoá hứa ba điều: [[three]]giấu nội dung, chống sửa, và đúng tên miền.",
+      "visual": "Hình chính: một đường ống lớn màu --acc2 nối Hộp và Máy chủ, chạy ngang khung (V.draw vẽ dần). [[pipe]] Ống được vẽ, hai đầu có chìa --acc2 cắm vào như ổ cắm. [[flow]] Các hạt dữ liệu có nhãn 'mật khẩu', 'cookie', '/tai-khoan' trôi trong ống (V.along). [[gib]] Kẻ Rình áp kính lúp vào thành ống: bên trong kính lúp chỉ hiện chữ 'x7#Qa!9…' (V.type). [[tamper]] Hắn dùng tua vít chọc vào ống; đầu nhận đỏ lên, icon warning, ống ngắt 'phựt' (V.shake). [[three]] Lùi máy ra, ba chip lớn: 'giấu nội dung', 'chống sửa', 'đúng tên miền'.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "chapter": "Những gì ổ khoá không giấu",
+      "narration": "Nhưng ống mã hoá không làm bạn tàng hình. Kẻ ở giữa vẫn thấy [[domain]]bạn đang vào tên miền nào, [[ip]]địa chỉ của máy chủ, [[size]]bao nhiêu dữ liệu đi qua và vào lúc nào. Còn nữa: [[arrive]]tới được máy chủ rồi, dữ liệu lại thành chữ rõ. Ổ khoá chỉ bảo vệ trên đường đi. Bên kia làm gì với dữ liệu, ổ khoá không quản.",
+      "visual": "Cùng đường ống --acc2. Bên ngoài ống dán các 'nhãn hành lý' mà Kẻ Rình vẫn đọc được. [[domain]] Nhãn 1 trên ống: 'đang vào: nganhang-vidu.vn'. [[ip]] Nhãn 2: 'tới địa chỉ máy chủ'. [[size]] Nhãn 3: một cột đo lưu lượng nhấp nhô + đồng hồ (icon clock) 'bao nhiêu, lúc nào'. Kẻ Rình ghi chép vào sổ. [[arrive]] Máy quay lia sang đầu Máy chủ: dữ liệu ra khỏi ống thành tờ giấy chữ rõ 'mật khẩu…', nhãn 'tới nơi = chữ rõ'; vạch đánh dấu 'ổ khoá chỉ bảo vệ đoạn này' trên chiều dài ống.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "chapter": "Ổ khoá không có nghĩa là web tốt",
+      "narration": "Và đây là hiểu lầm lớn nhất. Chứng chỉ chỉ chứng minh [[own]]bên kia đang quản lý tên miền đó, không nói gì về việc họ tử tế hay lừa đảo. Ngày nay chứng chỉ [[free]]được cấp miễn phí và tự động. Rất tốt cho cả web, nhưng web lừa đảo cũng có. Đội Chrome ghi nhận [[phish]]gần như mọi trang lừa đảo đều dùng HTTPS. FBI cũng từng cảnh báo: đừng tin một trang chỉ vì nó có ổ khoá.",
+      "visual": "Hai cửa hàng vẽ tay đứng cạnh nhau chiếm khung, cùng treo ổ khoá + chứng chỉ có con dấu. [[own]] Tấm chứng chỉ phóng to, chỉ một dòng được V.mark: 'quản lý tên miền ✓'; các dòng 'tử tế?', 'trung thực?' trống trơn có dấu hỏi. [[free]] Một máy bán hàng tự động nhả ra chứng chỉ liên tục (V.stagger), nhãn 'miễn phí, tự động'. [[phish]] Cửa hàng bên phải lộ mặt: biển hiệu 'nganhamg-vidu.vn' (sai một chữ, tên giả), bên trong là cái lưỡi câu (icon warning) — nhưng ổ khoá vẫn sáng như cửa hàng thật; nhãn 'trang lừa đảo cũng có ổ khoá'. Hộp lùi lại, mood ngạc nhiên.",
+      "author_insight": false,
+      "transition": "wipe"
+    },
+    {
+      "id": "16",
+      "narration": "Chính vì hiểu lầm này, [[tune]]từ bản một trăm mười bảy năm 2023, Chrome đã thay ổ khoá trên thanh địa chỉ bằng một biểu tượng trung tính, trông như nút chỉnh cài đặt. Ý họ rất rõ: [[default]]mã hoá giờ là chuyện bình thường, không phải huy hiệu 'web đáng tin'. Còn [[http]]trang không mã hoá vẫn bị gắn nhãn 'không an toàn'.",
+      "visual": "Cảnh đổi nhịp `data-look=\"spot\"`, cận cảnh thanh địa chỉ to choán khung. [[tune]] Ổ khoá trên thanh địa chỉ xoay một vòng rồi biến thành biểu tượng hai thanh trượt chỉnh (vẽ SVG tự vẽ, không chụp giao diện thật), chú thích nhỏ 'Chrome 117 · 2023'. [[default]] Chữ động to V.words: 'Mã hoá = mặc định' — rồi một huy hiệu 'web đáng tin' bị gạch ngang (data-lint-ignore). [[http]] Thanh địa chỉ thứ hai trượt lên bên dưới với 'http://…' và nhãn 'Không an toàn' màu --warn.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Vậy dùng ổ khoá thế nào cho đúng? [[url]]Thứ nhất: nhìn tên miền, đừng nhìn ổ khoá. Giả sử một trang mang tên ngân hàng nhưng lệch một chữ cái, [[same]]ổ khoá vẫn hiện y như thật. [[link]]Thứ hai: với ngân hàng hay ví điện tử, hãy tự gõ địa chỉ hoặc dùng dấu trang, thay vì bấm đường link trong tin nhắn lạ.",
+      "visual": "Hình chính: kính lúp khổng lồ của Hộp đặt lên thanh địa chỉ. [[url]] Kính lúp dời từ ổ khoá (mờ đi) sang phần tên miền, nhãn 'nhìn tên miền' (V.mark). [[same]] Hai thanh địa chỉ xếp trên dưới: 'nganhang-vidu.vn' và 'nganhamg-vidu.vn' (tên giả) — cả hai có ổ khoá giống hệt; chữ cái lệch được khoanh đỏ bằng nét bút. [[link]] Bên phải: một tin nhắn điện thoại có đường link bị gạch chéo (icon x), cạnh đó là ngôi sao dấu trang + bàn phím gõ địa chỉ có dấu check. Hộp chỉ tay vào dấu trang.",
+      "author_insight": true
+    },
+    {
+      "id": "18",
+      "narration": "[[warn]]Thứ ba: gặp trang cảnh báo chứng chỉ màu đỏ, nhất là trên wifi lạ, đừng bấm 'vẫn tiếp tục'. Đó có thể chính là dấu hiệu có kẻ đứng giữa. [[work]]Và lưu ý: máy tính công ty có thể được cài sẵn chứng chỉ riêng để kiểm tra lưu lượng. Khi đó ổ khoá vẫn hiện như thường, nhưng [[reader]]có người đọc được nội dung.",
+      "visual": "[[warn]] Trang cảnh báo đỏ to (icon warning, chữ 'Kết nối không riêng tư' tự viết), nút nhỏ 'vẫn tiếp tục' bị Hộp đặt tay chặn lại, mood nghiêm; thoáng hiện bóng Kẻ Rình mờ phía sau trang. [[work]] Cảnh chuyển sang laptop có dán nhãn 'máy công ty', một tấm chứng chỉ thứ hai được cắm vào cuốn sổ 'danh sách tin cậy' của trình duyệt. [[reader]] Đường ống mã hoá vẫn có ổ khoá ở đầu, nhưng giữa ống có một trạm kiểm tra nhãn 'trạm soi của công ty', mở ra đọc rồi khoá lại.",
+      "author_insight": true
+    },
+    {
+      "id": "19",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại. [[r1]]Ổ khoá mở sẵn dùng để trao bí mật chung giữa đám đông. [[r2]]Rồi mã đối xứng nhanh lo phần dữ liệu, kèm chứng chỉ để chắc đúng máy chủ. [[r3]]Nhưng ổ khoá chỉ nghĩa là 'đã mã hoá', không phải 'web này tốt'. [[q]]Bạn đã từng gặp một trang lừa đảo mà vẫn có ổ khoá chưa? Nó giả dạng thế nào? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Lùi máy ra toàn cảnh ẩn dụ (Hộp — đường ống — Máy chủ, Kẻ Rình đứng ngoài ống). [[r1]] Ổ khoá cam + ngôi sao 'bí mật chung' sáng lên, nhãn 1. [[r2]] Hai chìa --acc2 + đường ống + tấm chứng chỉ có con dấu sáng lên, nhãn 2. [[r3]] Ổ khoá trên thanh địa chỉ với nhãn 'đã mã hoá ✓' và 'web tốt?' có dấu hỏi, nhãn 3. [[q]] Mọi thứ dồn lên trên, bên dưới hiện ô bình luận 'Trang lừa đảo nào vẫn có ổ khoá?' với con trỏ nhấp nháy (tất định theo t). Hộp vẫy tay.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Có ổ khoá trên trình duyệt KHÔNG có nghĩa là web an toàn",
+      "hook": "Ổ khoá *không có nghĩa* là an toàn",
+      "hook_kicker": "Hiểu lầm về HTTPS",
+      "hook_narration": "Thấy ổ khoá trên trình duyệt là yên tâm? Khoan đã.",
+      "scenes": [
+        "15",
+        "17"
+      ],
+      "description": "Ổ khoá chỉ chứng minh kết nối được mã hoá tới đúng tên miền — trang lừa đảo cũng có. Nhìn tên miền, đừng nhìn ổ khoá."
+    },
+    {
+      "id": "b",
+      "title": "Ổ khoá mở sẵn: cách trình duyệt trao bí mật khi có kẻ nghe lén",
+      "hook": "Trao bí mật khi *có kẻ nghe lén*",
+      "hook_kicker": "HTTPS hoạt động thế nào",
+      "hook_narration": "Làm sao trao một bí mật cho máy chủ, khi mọi lời đều có người nghe lén?",
+      "scenes": [
+        "06",
+        "07"
+      ],
+      "description": "Máy chủ phát ổ khoá mở sẵn (khoá công khai) cho bất kỳ ai, nhưng chỉ nó giữ chìa (khoá riêng). Trình duyệt khoá bí mật vào hộp — kẻ nghe lén thấy hộp mà không mở được."
+    }
+  ]
+}

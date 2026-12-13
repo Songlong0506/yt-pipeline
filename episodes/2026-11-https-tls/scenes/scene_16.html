@@ -1,0 +1,120 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .bt { position: absolute; font-family: var(--mono); font-weight: 800; white-space: nowrap; color: #2a241d; }
+  #u1 { font-size: 6.4vmin; }
+  #u2 { font-size: 4.6vmin; }
+  #nsafe { position: absolute; font-size: 4.4vmin; font-weight: 800; white-space: nowrap; color: #c8321e; }
+  #ver { position: absolute; font-size: 3.8vmin; font-weight: 800; white-space: nowrap; }
+  #neutral { font-size: 4vmin; }
+  #big { position: absolute; font-family: var(--head); font-size: 10vmin; white-space: nowrap; }
+  #big .acc { color: var(--acc); }
+  #badgeT { position: absolute; font-family: var(--head); font-size: 4.2vmin; white-space: nowrap; color: #2a241d; }
+</style>
+</head>
+<body data-look="spot">
+  <svg id="art"></svg>
+  <div class="bt" id="u1">nganhang-vidu.vn</div>
+  <div class="bt" id="u2">http://trang-vidu.vn</div>
+  <div id="nsafe">Không an toàn</div>
+  <div id="ver">Chrome 117 · 2023</div>
+  <div class="tag sm" id="neutral">trung tính, như nút chỉnh</div>
+  <div id="big">Mã hoá <span class="acc">=</span> mặc định</div>
+  <div id="badgeT" data-lint-ignore>web đáng tin</div>
+  <svg id="ov" data-lint-ignore></svg>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = S.art();
+const ov = S.layer('ov');
+const DK = '#2a241d';
+// thanh địa chỉ 1 (to)
+const B1 = { x: 12, y: 20, w: 136, h: 20 };
+const bar1 = S.mk('g', { id: 'bar1' }, svg);
+S.mk('rect', { x: B1.x, y: B1.y, width: B1.w, height: B1.h, rx: B1.h / 2, fill: S.PAPER, stroke: DK, 'stroke-width': 1 }, bar1);
+const IX = B1.x + 12, IY = B1.y + B1.h / 2;
+S.mk('line', { x1: IX + 8, y1: B1.y + 4, x2: IX + 8, y2: B1.y + B1.h - 4, stroke: DK, 'stroke-width': 0.5, opacity: 0.4 }, bar1);
+// ổ khoá xoay một vòng rồi biến mất
+const lm = S.free(S.mk('g', {}, svg));
+S.padlock(lm, 0, 0, 9, 'var(--acc2)');
+// biểu tượng "tune": hai thanh trượt
+const tuneG = S.free(S.mk('g', {}, svg));
+const knobs = [];
+[-2.4, 2.4].forEach((dy, i) => {
+  S.mk('line', { x1: -5.5, y1: dy, x2: 5.5, y2: dy, stroke: DK, 'stroke-width': 1, 'stroke-linecap': 'round' }, tuneG);
+  knobs.push(S.mk('circle', { cx: i ? 2.6 : -2.2, cy: dy, r: 1.6, fill: S.PAPER, stroke: DK, 'stroke-width': 0.9 }, tuneG));
+});
+tuneG.setAttribute('transform', `translate(${IX} ${IY}) scale(1.25)`);
+S.wrap(tuneG, 'tune');
+// thanh địa chỉ 2 (http)
+const B2 = { x: 26, y: 68, w: 108, h: 14 };
+const bar2 = S.mk('g', { id: 'bar2' }, svg);
+S.mk('rect', { x: B2.x, y: B2.y, width: B2.w, height: B2.h, rx: B2.h / 2, fill: S.PAPER, stroke: DK, 'stroke-width': 0.9 }, bar2);
+const wx = B2.x + 8, wy = B2.y + B2.h / 2;
+S.mk('path', { d: `M${wx} ${wy - 3.6} l3.6 6.4 l-7.2 0 Z`, fill: '#ffd9cf', stroke: '#c8321e', 'stroke-width': 0.7, 'stroke-linejoin': 'round' }, bar2);
+S.mk('path', { d: `M${wx} ${wy - 1.6} v2 M${wx} ${wy + 1.8} v0.1`, stroke: '#c8321e', 'stroke-width': 0.7, 'stroke-linecap': 'round' }, bar2);
+S.mk('line', { x1: B2.x + 45, y1: B2.y + 3, x2: B2.x + 45, y2: B2.y + B2.h - 3, stroke: DK, 'stroke-width': 0.5, opacity: 0.4 }, bar2);
+// huy hiệu "web đáng tin" bị gạch
+const badge = S.mk('g', { id: 'badge' }, svg);
+const BX = 126, BY = 56;
+S.mk('path', { d: `M${BX - 25} ${BY - 6} h50 l-3.4 6 l3.4 6 h-50 l3.4 -6 Z`, fill: 'var(--acc)', stroke: DK, 'stroke-width': 0.8, 'stroke-linejoin': 'round' }, badge);
+const strike = S.mk('path', { id: 'strike', d: `M${BX - 24} ${BY + 4.5} L${BX + 24} ${BY - 4.5}`, stroke: DK, 'stroke-width': 1.4, 'stroke-linecap': 'round', fill: 'none' }, ov);
+
+S.place('#u1', IX + 46, IY);
+S.place('#ver', IX + 8, B1.y + B1.h + 6);
+S.place('#neutral', IX + 56, B1.y + B1.h + 6.5);
+S.place('#big', 60, 56);
+S.place('#badgeT', BX, BY);
+S.place('#u2', B2.x + 72, wy);
+S.place('#nsafe', B2.x + 26, wy);
+
+V.scene((t) => {
+  const tune = V.cue('tune', 1.43), dflt = V.cue('default', 9.12), http = V.cue('http', 12.35);
+  const neu = V.wordAt('trung', tune + 4, { after: tune });
+  const knob = V.wordAt('chỉnh', neu + 1.5, { after: neu });
+
+  V.show('#bar1', 0, { from: 'up', dist: 6 });
+  V.show('#u1', 0.25, { from: 'fade' });
+
+  // [[tune]] ổ khoá xoay một vòng rồi hoá thành hai thanh trượt
+  const sp = V.ease.inOut(V.p(tune, tune + 0.9));
+  const sc = 1 - V.ease.in(V.p(tune + 0.6, tune + 0.95));
+  lm.setAttribute('transform', `translate(${IX} ${IY}) rotate(${(sp * 360).toFixed(1)}) scale(${(sc * 1.1).toFixed(3)})`);
+  lm.style.visibility = sc > 0.01 ? 'visible' : 'hidden';
+  V.show('#tune', tune + 0.9, { from: 'pop', sfx: 'pop' });
+  V.show('#ver', tune + 1.3, { from: 'up' });
+  if (t > tune) V.sfx('swish', tune, 0.6);
+  // "trung tính, như nút chỉnh": hai núm trượt qua lại
+  V.show('#neutral', neu, dflt - 0.3, { from: 'pop' });
+  const kp = V.ease.inOut(V.p(knob, knob + 0.5)) * (1 - V.ease.inOut(V.p(knob + 0.9, knob + 1.4)));
+  knobs[0].setAttribute('cx', (-2.2 + kp * 4.2).toFixed(2));
+  knobs[1].setAttribute('cx', (2.6 - kp * 4.6).toFixed(2));
+  if (t > knob) V.sfx('click', knob, 0.5);
+
+  // [[default]] chữ động to + huy hiệu bị gạch
+  V.words('#big', dflt, { from: 'pop', gap: 0.2 });
+  V.show('#badge', dflt + 1.1, { from: 'drop' });
+  V.show('#badgeT', dflt + 1.1, { from: 'drop' });
+  V.draw(strike, dflt + 1.7, 0.35);
+  if (t > dflt + 1.7) V.sfx('pen', dflt + 1.7);
+
+  // [[http]] thanh địa chỉ thứ hai trượt lên
+  V.show('#bar2', http, { from: 'up', dist: 14 });
+  V.show('#u2', http + 0.2, { from: 'up', dist: 14 });
+  V.show('#nsafe', http + 0.6, { from: 'pop', sfx: 'boop' });
+
+  V.camera([
+    { at: 0, on: S.vm(52, 34), zoom: 1.35 },
+    { at: tune, on: S.vm(IX + 8, IY + 3), zoom: 1.9, dur: 0.8 },
+    { at: neu - 0.2, on: S.vm(44, 32), zoom: 1.45, dur: 0.8 },
+    { at: dflt - 0.3, on: S.vm(80, 46), zoom: 1.0, dur: 0.9 },
+    { at: http, on: S.vm(80, 52), zoom: 1.02, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

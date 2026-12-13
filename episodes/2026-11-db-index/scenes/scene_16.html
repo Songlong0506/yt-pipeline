@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: grid; grid-template-columns: 52vmin 1fr; gap: 6vmin; align-items: center; width: 100%; }
+  .left { display: flex; flex-direction: column; gap: 2.4vmin; }
+  #insert { padding: 2vmin 2.8vmin; font-size: 3.2vmin; border-color: color-mix(in srgb, var(--acc) 60%, transparent); }
+  #tbl { padding: 2vmin 2.6vmin; display: flex; flex-direction: column; gap: .6vmin; }
+  #tbl .ttl { font-size: 2.7vmin; font-weight: 800; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
+  #tbl .r { font-size: 3vmin; font-weight: 600; }
+  #tbl .r.new { color: var(--acc); }
+  .idxrow { display: flex; gap: 1.6vmin; flex-wrap: wrap; }
+  .ic { padding: 1vmin 1.8vmin; font-size: 2.7vmin; font-weight: 700; border-radius: 1vmin; background: var(--surface2); border: .3vmin solid var(--line); color: var(--dim); }
+  #wclock { display: flex; align-items: center; gap: 1.4vmin; font-size: 3vmin; font-weight: 800; color: var(--warn); }
+  #wclock .clk { width: 4.6vmin; height: 4.6vmin; }
+  .right { display: flex; flex-direction: column; align-items: center; gap: 1.6vmin; }
+  svg#scale { width: 56vmin; height: 44vmin; overflow: visible; }
+  .pantext { font-size: 3.4px; font-weight: 800; font-family: "Be Vietnam Pro", sans-serif; }
+  #tradelbl { font-size: 4.4vmin; font-weight: 800; color: var(--acc); }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Cái giá khi ghi dữ liệu</div>
+    <div class="layout">
+      <div class="left">
+        <div class="card code" id="insert"><span class="k">INSERT</span> INTO users … <span class="c">✎ thêm 1 dòng</span></div>
+        <div class="card" id="tbl">
+          <div class="ttl">Bảng</div>
+          <div class="r">Minh · An · Hoa</div>
+          <div class="r new" id="newrow">+ Khánh (dòng mới)</div>
+        </div>
+        <div class="idxrow">
+          <div class="ic" id="ic1">Index: tên</div>
+          <div class="ic" id="ic2">Index: email</div>
+          <div class="ic" id="ic3">Index: ngày</div>
+        </div>
+        <div id="updtag" style="opacity:0; font-size:2.9vmin; font-weight:700; color:var(--acc)">↻ phải cập nhật cả 3 index</div>
+        <div id="wclock"><svg class="clk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span>ghi chậm hơn một nhịp</span></div>
+      </div>
+      <div class="right">
+        <svg id="scale" viewBox="0 0 100 80" preserveAspectRatio="xMidYMid meet">
+          <line x1="50" y1="12" x2="50" y2="64" stroke="var(--line)" stroke-width="1.4"/>
+          <path d="M40 70 H60 M50 64 V70" stroke="var(--dim)" stroke-width="1.4" fill="none"/>
+          <g id="beam">
+            <line x1="18" y1="20" x2="82" y2="20" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/>
+            <g id="panL">
+              <line x1="18" y1="20" x2="18" y2="34" stroke="var(--dim)" stroke-width="0.8"/>
+              <path d="M8 34 H28 L24 42 H12 Z" fill="color-mix(in srgb, var(--acc2) 22%, var(--surface2))" stroke="var(--acc2)" stroke-width="1"/>
+              <text class="pantext" x="18" y="50" text-anchor="middle" fill="var(--acc2)">Đọc nhanh</text>
+            </g>
+            <g id="panR">
+              <line x1="82" y1="20" x2="82" y2="34" stroke="var(--dim)" stroke-width="0.8"/>
+              <path d="M72 34 H92 L88 42 H76 Z" fill="color-mix(in srgb, var(--acc) 22%, var(--surface2))" stroke="var(--acc)" stroke-width="1"/>
+              <text class="pantext" x="82" y="50" text-anchor="middle" fill="var(--acc)">Ghi chậm</text>
+              <text class="pantext" x="82" y="55.5" text-anchor="middle" fill="var(--acc)">+ tốn chỗ</text>
+            </g>
+          </g>
+        </svg>
+        <div id="tradelbl" style="opacity:0">⚖ một sự đánh đổi</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const write = V.cue('write', 2.56), both = V.cue('both', 4.96), slow = V.cue('slow', 8.63), trade = V.cue('trade', 11.64);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#insert', write, { from: 'up' });
+  V.show('#tbl', write + 0.3, { from: 'up' });
+  // dòng mới + mọi index nhấp nháy "cập nhật"
+  V.show('#newrow', both, { from: 'left', dist: 3 });
+  ['#ic1', '#ic2', '#ic3'].forEach((id, i) => {
+    const w = Math.max(V.pulse(both + 0.2 + i * 0.3, 0.7), t >= both ? 0.25 : 0);
+    const el = V.$(id);
+    el.style.borderColor = `color-mix(in srgb, var(--acc) ${Math.round(w * 90)}%, var(--line))`;
+    el.style.color = w > 0.5 ? 'var(--acc)' : (t >= both ? 'var(--ink)' : 'var(--dim)');
+  });
+  V.show('#updtag', both + 0.2, { from: 'fade' });
+  V.show('#wclock', slow, { from: 'up', dist: 2 });
+  V.$('#wclock .clk').style.rotate = (t * 120) + 'deg';
+  // cân nghiêng nhẹ (đánh đổi), beam tilt
+  const tilt = (t >= trade) ? 6 * Math.sin(V.clamp((t - trade) / 0.8) * Math.PI) : 0;
+  V.$('#beam').style.rotate = tilt + 'deg';
+  V.$('#beam').style.transformOrigin = '50px 20px';
+  V.$('#beam').style.transformBox = 'view-box';
+  V.show('#tradelbl', trade + 0.3, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #title { display: inline-flex; align-items: center; gap: 1.6vmin; font-size: 3.4vmin; font-weight: 800;
+           padding: 1.4vmin 3vmin; border-radius: 1.4vmin; background: var(--surface2); }
+  #title .icon { color: var(--acc); font-size: 4vmin; }
+  .bars { display: flex; flex-direction: column; gap: 3vmin; width: 104vmin; }
+  .bar { display: flex; align-items: center; gap: 2.4vmin; }
+  .bar .nm { width: 24vmin; flex: none; font-size: 3.4vmin; font-weight: 800; text-align: right; }
+  .bar.inn .nm { color: var(--acc2); }
+  .bar.outt .nm { color: var(--acc); }
+  .track { height: 7vmin; border-radius: 1.2vmin; background: var(--surface2); flex: 1; position: relative; overflow: hidden; }
+  .fill { height: 100%; border-radius: 1.2vmin; width: 0; }
+  .bar.inn .fill { background: var(--acc2); }
+  .bar.outt .fill { background: var(--acc); }
+  .bar .tag { font-size: 2.9vmin; font-weight: 700; color: var(--dim); width: 28vmin; flex: none; }
+  #grow { display: flex; align-items: center; gap: 3vmin; }
+  #ans { width: 56vmin; min-height: 10vmin; padding: 2vmin 2.6vmin; display: flex; flex-direction: column; gap: 1.2vmin; }
+  #ans .ln { height: 1.6vmin; border-radius: 1vmin; background: #2a3142; width: 92%; }
+  #cost { display: flex; flex-direction: column; align-items: center; gap: 1vmin; }
+  #cost .ic { font-size: 5vmin; color: var(--acc); }
+  #cost .lb { font-size: 3vmin; font-weight: 800; color: var(--acc); }
+  #cost .sub { font-size: 2.6vmin; color: var(--dim); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="title"><i data-icon="bolt"></i>Giá niêm yết / 1 triệu token</div>
+    <div class="bars">
+      <div class="bar inn"><span class="nm">Token vào</span><div class="track"><div class="fill" id="fIn"></div></div><span class="tag">rẻ hơn</span></div>
+      <div class="bar outt"><span class="nm">Token ra</span><div class="track"><div class="fill" id="fOut"></div></div><span class="tag" id="tagOut">đắt hơn vài lần</span></div>
+    </div>
+    <div id="grow">
+      <div class="card" id="ans"></div>
+      <div id="cost"><div class="ic" id="arrowUp">↑</div><div class="lb">hoá đơn phình</div><div class="sub">nhanh hơn bạn tưởng</div></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.$('#ans').innerHTML = Array.from({ length: 5 }, (_, i) => `<div class="ln" id="aln${i}" style="width:${70 + (i * 11) % 26}%"></div>`).join('');
+V.scene((t) => {
+  const trieu = V.cue('trieu', 1.30), dat = V.cue('dat', 5.14), tang = V.cue('tang', 8.77);
+  V.show('#title', trieu, { from: 'up' });
+  V.show('.bars', dat - 0.6, { from: 'up' });
+  // [[dat]] token ra cao gấp mấy lần token vào
+  const pb = V.ease.out(V.p(dat, dat + 1.3));
+  V.$('#fIn').style.width = (22 * pb) + '%';
+  V.$('#fOut').style.width = (82 * pb) + '%';
+  V.show('#tagOut', dat + 1.0, { from: 'left' });
+  // [[tang]] câu trả lời dài dần, hoá đơn vọt lên
+  V.show('#grow', tang - 0.3, { from: 'up' });
+  const lns = V.$$('#ans .ln');
+  lns.forEach((el, i) => V.show(el, tang + i * 0.28, { from: 'right', dur: 0.3 }));
+  const pc = V.p(tang, tang + 2.0);
+  V.$('#arrowUp').style.transform = `translateY(${-1.6 * Math.sin(pc * Math.PI)}vmin) scale(${1 + 0.25 * pc})`;
+});
+</script>
+</body>
+</html>

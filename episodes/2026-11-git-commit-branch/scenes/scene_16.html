@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #log { padding: 1.2vmin 2vmin 1.4vmin; background: var(--surface); border: .35vmin solid var(--stroke); border-radius: .6vmin 1.4vmin 1.4vmin .6vmin;
+         box-shadow: var(--shadow, none); border-left: 1.4vmin solid var(--acc3); }
+  #log .t { font-family: var(--head); font-size: 4.4vmin; color: var(--acc3); margin-bottom: .4vmin; }
+  #log .r { font-family: var(--mono); font-size: 3.4vmin; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+  #log .r span { color: var(--dim); font-weight: 500; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="chp dim" id="orph">không còn gì trỏ tới</div>
+  <div class="chp" id="rew">◀◀ tua lại</div>
+  <div class="chp ok" id="safe">an toàn</div>
+  <div id="log"><div class="t">reflog</div>
+    <div class="r" id="r0">HEAD@{0} <span>main</span></div>
+    <div class="r" id="r1">HEAD@{1} <span>4c7e</span></div>
+    <div class="r" id="r2">HEAD@{2} <span>9d0b</span></div></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const S = 0.85, Y = 33;
+const xs = [22, 50, 78, 106];
+const rope = G.line(svg, 6, 130, 18.5, 2.2);
+const arrowsG = G.mk('g', {}, svg);
+const C = xs.map((x, i) => G.photo(svg, x, Y, S, { cap: ['a1f3', '7b2e', 'c94d', '3f9c'][i], pin: true }));
+C.slice(1).forEach((c, i) => G.parentArrow(arrowsG, c, C[i]));
+const orphan = G.mk('g', {}, svg);
+const oArrows = G.mk('g', {}, orphan);
+const D1 = G.photo(orphan, 66, 66, S, { cap: '9d0b', tint: 'var(--warn)' });
+const D2 = G.photo(orphan, 94, 66, S, { cap: '4c7e', tint: 'var(--warn)' });
+G.arrow(oArrows, [D1.left + 2, D1.top - 0.8, C[1].x + 3, C[1].bottom + 1.2], { bend: -3, width: 0.7, head: 2.4 });
+G.parentArrow(oArrows, D2, D1);
+const main = G.tag(svg, 'main', G.C.main);
+const [mx, my] = G.tagSpot(C[3], main, 0, 'right');
+main.at(mx, my);
+const save = G.tag(svg, 'thu-nghiem', G.C.feature);
+const [sx, sy, sr] = G.tagSpot(D2, save, 0, 'top');
+save.at(sx, sy, sr);
+const pin = G.headPin(svg, { pole: 6 });
+// cây chổi dọn rác
+const broom = G.mk('g', {}, svg);
+const BL = G.local(broom, 0, 0);
+G.mk('line', { x1: 0, y1: -16, x2: 4, y2: 0, stroke: 'color-mix(in srgb, var(--acc) 50%, var(--stroke))', 'stroke-width': 1.2, 'stroke-linecap': 'round' }, BL);
+G.mk('path', { d: 'M-1 -1 L9 -1 L12 7 L-4 7 Z', fill: 'color-mix(in srgb, var(--acc) 35%, var(--surface))', stroke: G.INK, 'stroke-width': 0.5, 'stroke-linejoin': 'round' }, BL);
+[0, 2.5, 5, 7.5].forEach((x) => G.mk('line', { x1: x - 1.5, y1: 1, x2: x - 2.5, y2: 6.5, stroke: G.INK, 'stroke-width': 0.3 }, BL));
+// mũi tên từ sổ reflog về chỗ HEAD từng đứng
+const LX = 124;
+const rArrows = [
+  G.arrow(svg, [LX - 4, 63, mx + 1, my + 4.5], { bend: 6, color: 'var(--acc3)', width: 0.55, head: 1.8, dash: '1.2 0.8' }),
+  G.arrow(svg, [LX - 4, 68.5, D2.right + 1, D2.y - 2], { bend: 3, color: 'var(--acc3)', width: 0.55, head: 1.8, dash: '1.2 0.8' }),
+  G.arrow(svg, [LX - 4, 74, D1.x + 2, D1.bottom + 1], { bend: -10, color: 'var(--acc3)', width: 0.55, head: 1.8, dash: '1.2 0.8' }),
+];
+
+G.place('#orph', 124, 52);
+G.place('#rew', 40, 86 - 6);
+G.place('#safe', 117, 50);
+G.place('#log', 138, 68);
+
+V.scene((t) => {
+  const leave = V.cue('leave', 2.21), orph = V.cue('orphan', 3.14), gc = V.cue('gc', 6.12), stick = V.cue('stick', 8.94), rl = V.cue('reflog', 12.29);
+
+  // [[leave]] HEAD nhảy từ ảnh mới nhất của nhánh nhỏ về main
+  const go = V.ease.inOut(V.p(leave, leave + 0.8));
+  const [hx, hy] = G.arc(go, D2.x, D2.top, mx + 1.5, my - main.h / 2, 10);
+  pin.at(hx, hy, Math.sin(Math.PI * go) * 12);
+  if (t >= leave + 0.8) V.sfx('click', leave + 0.8, 0.5);
+
+  // [[orphan]] nhánh nhỏ mất chỗ bám, xám đi, trôi lơ lửng
+  const gray = V.ease.inOut(V.p(orph, orph + 0.6));
+  // [[gc]] chổi quét qua, nhánh mờ dần · [[stick]] tua lại: nhánh rõ lại
+  const sweep = V.p(gc, gc + 1.8);
+  const fade = V.ease.inOut(V.p(gc + 0.6, gc + 1.6));
+  const back = V.ease.inOut(V.p(stick - 0.1, stick + 0.4));
+  const k = gray * (1 - back);
+  orphan.style.filter = k > 0.01 ? `grayscale(${k.toFixed(2)})` : '';
+  orphan.style.opacity = (1 - 0.45 * k - 0.4 * fade * (1 - back)).toFixed(3);
+  const fl = k * Math.sin(t * 1.6);
+  G.shift(orphan, 0, fl * 1.4, fl * 1.2);
+  V.show('#orph', orph + 0.5, stick - 0.2, { from: 'pop' });
+  broom.style.opacity = sweep > 0 && sweep < 1 ? 1 : 0;
+  G.setLocal(BL, 30 + 100 * sweep, 76, 1, Math.sin(t * 14) * 8);
+  if (sweep > 0 && sweep < 1) V.sfx('swish', gc, 0.5, 1.6);
+  V.show('#rew', stick - 0.2, stick + 0.9, { from: 'pop', sfx: false });
+  V.show(save.g, stick + 0.5, { from: 'pop', dur: 0.6, sfx: false });
+  if (t >= stick + 0.5) V.sfx('ding', stick + 0.9, 0.55);
+  V.show('#safe', stick + 1.0, rl - 0.3, { from: 'pop', sfx: false });
+
+  // [[reflog]] cuốn sổ ghi lại HEAD từng đứng ở đâu
+  V.show('#log', rl - 0.1, { from: 'swing' });
+  V.stagger(['#r0', '#r1', '#r2'], rl + 0.4, 0.3, { from: 'right', dist: 2, sfx: false });
+  rArrows.forEach((a, i) => G.drawArrow(a, rl + 0.6 + i * 0.3, 0.45));
+
+  V.camera([
+    { at: 0, on: [12, 14], zoom: 1.2, strength: 1 },
+    { at: leave, zoom: 1.05, dur: 0.8 },
+    { at: orph + 0.2, on: [0, 18], zoom: 1.2, strength: 1, dur: 0.9 },
+    { at: rl - 0.2, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

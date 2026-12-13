@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .note { font-family: var(--head); font-size: 3.8vmin; padding: .8vmin 1.8vmin; white-space: nowrap;
+          background: #fff8ec; color: #2a241d; border: .3vmin solid var(--stroke); border-radius: .6vmin; box-shadow: var(--shadow, none); }
+  #knobLbl { background: #e7e3ff; }
+  #lowLbl { background: #ffe9c7 !important; }
+  #highLbl { background: #ffd9df !important; } #highLbl .icon { color: var(--warn); }
+  #sweetLbl { background: #d7f0df !important; } #sweetLbl .icon { color: var(--ok); }
+  #endL, #endR { font-size: 3vmin; font-weight: 700; color: var(--dim); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="note" id="knobLbl">độ bám câu chữ</div>
+  <div class="note" id="lowLbl">tự do · dễ lạc đề</div>
+  <div class="note" id="highLbl"><i data-icon="warning"></i>bám sát · dễ gắt</div>
+  <div class="note" id="sweetLbl"><i data-icon="check"></i>vừa phải · cân bằng</div>
+  <div id="endL">thấp</div>
+  <div id="endR">cao</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const fr = M.frame(svg, 56, 7, 48, 38);
+fr.group.id = 'frame';
+// ba trạng thái mèo chồng lên, bật theo phase
+const catSoft = M.cat(fr.inner, fr.cx, fr.cy + 1, 1.3, { fill: 'var(--acc2)' });          // thấp: đẹp nhưng thiếu mũ
+const wrapHarsh = M.mk('g', {}, fr.inner);
+const catHarsh = M.cat(wrapHarsh, fr.cx, fr.cy + 1, 1.3, { helmet: true });                // cao: méo, gắt
+const catMid = M.cat(fr.inner, fr.cx, fr.cy + 1, 1.3, { helmet: true });                    // vừa: cân đối
+const burn = M.mk('rect', { x: fr.x, y: fr.y, width: fr.w, height: fr.h, fill: '#fff3d0', opacity: 0 }, fr.inner);
+catSoft.style.opacity = 0; wrapHarsh.style.opacity = 0; catMid.style.opacity = 0;
+
+// thanh trượt
+const trY = 58, cLeft = 32, cMid = 80, cRight = 128;
+M.mk('rect', { x: 28, y: trY - 2, width: 104, height: 4, rx: 2, fill: 'var(--surface2)', stroke: M.INK, 'stroke-width': 0.5 }, svg);
+M.mk('rect', { x: 71, y: trY - 2, width: 18, height: 4, rx: 2, fill: 'color-mix(in srgb, var(--ok) 55%, var(--surface))' }, svg);  // vùng ngọt
+const knob = M.mk('circle', { cx: cMid, cy: trY, r: 4.4, fill: 'var(--acc)', stroke: M.INK, 'stroke-width': 0.8 }, svg);
+knob.style.transformBox = 'view-box';
+
+M.place('#knobLbl', 30, 16);
+M.place('#lowLbl', 80, 72);
+M.place('#highLbl', 80, 72);
+M.place('#sweetLbl', 80, 72);
+M.place('#endL', 30, 70);
+M.place('#endR', 130, 70);
+
+V.scene((t) => {
+  const strength = V.cue('strength', 2.44), low = V.cue('low', 5.71), high = V.cue('high', 11.24), sweet = V.cue('sweet', 16.33);
+
+  V.show(fr.group, 0.2, { from: 'pop', dur: 0.6 });
+  V.show(knob, 0.4, { from: 'pop' });
+  V.show('#knobLbl', strength, { from: 'up' });
+  V.show('#endL', 0.6, { from: 'fade' });
+  V.show('#endR', 0.6, { from: 'fade' });
+
+  // vị trí núm: giữa → trái (low) → phải (high) → giữa (sweet)
+  let kx = cMid;
+  kx = V.lerp(kx, cLeft, V.ease.inOut(V.p(low, low + 0.7)));
+  kx = V.lerp(kx, cRight, V.ease.inOut(V.p(high, high + 0.7)));
+  kx = V.lerp(kx, cMid, V.ease.inOut(V.p(sweet, sweet + 0.7)));
+  knob.setAttribute('cx', kx.toFixed(2));
+  if (V.p(low, low + 0.05) > 0 && V.p(low, low + 0.05) < 1) V.sfx('tick', low, 0.4);
+  if (V.p(high, high + 0.05) > 0 && V.p(high, high + 0.05) < 1) V.sfx('tick', high, 0.4);
+  if (V.p(sweet, sweet + 0.05) > 0 && V.p(sweet, sweet + 0.05) < 1) V.sfx('tick', sweet, 0.4);
+
+  // trạng thái mèo theo phase (crossfade trừ dần — luôn có đúng một mèo hiện)
+  const eLow = V.ease.inOut(V.p(low, low + 0.5));
+  const eHigh = V.ease.inOut(V.p(high, high + 0.5));
+  const eSweet = V.ease.inOut(V.p(sweet, sweet + 0.5));
+  const inMid = V.clamp(1 - eLow);          // trước low: mèo cân đối mặc định
+  const inLow = V.clamp(eLow - eHigh);      // low: mèo đẹp, thiếu mũ
+  const inHigh = V.clamp(eHigh - eSweet);   // high: mèo gắt, méo
+  const inSweet = eSweet;                   // sweet: mèo cân đối
+  catSoft.style.opacity = inLow.toFixed(3);
+  wrapHarsh.style.opacity = inHigh.toFixed(3);
+  wrapHarsh.style.filter = 'saturate(3) contrast(1.5)';
+  const wob = Math.sin(t * 7) * 3 * inHigh;
+  wrapHarsh.setAttribute('transform', `translate(${fr.cx} ${fr.cy}) skewX(${wob.toFixed(2)}) scale(${(1 + 0.04 * Math.sin(t * 9)).toFixed(3)}) translate(${-fr.cx} ${-fr.cy})`);
+  burn.style.opacity = (inHigh * 0.3).toFixed(3);
+  catMid.style.opacity = Math.max(inSweet, inMid).toFixed(3);
+
+  V.show('#lowLbl', low + 0.3, high - 0.3, { from: 'up' });
+  V.show('#highLbl', high + 0.3, sweet - 0.3, { from: 'up' });
+  V.show('#sweetLbl', sweet + 0.3, { from: 'up' });
+
+  V.camera([
+    { at: 0, zoom: 1.06 },
+    { at: low, on: '#frame', zoom: 1.12, dur: 0.8 },
+    { at: sweet, on: '#frame', zoom: 1.12, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

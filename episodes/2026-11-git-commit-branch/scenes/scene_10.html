@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  :root { --photo-bg: var(--spot-ink); --photo-line: color-mix(in srgb, var(--spot-bg) 30%, black); --photo-ink: color-mix(in srgb, var(--spot-bg) 30%, black); }
+  #card { padding: 1.4vmin 2.4vmin; background: color-mix(in srgb, black 22%, transparent); border: .35vmin solid var(--spot-ink); border-radius: 1vmin; }
+  #card .p { font-family: var(--mono); font-size: 3.2vmin; color: var(--acc); margin-bottom: .6vmin; white-space: nowrap; }
+  #card .c { font-family: var(--mono); font-size: 3.2vmin; font-weight: 700; white-space: pre; color: var(--spot-ink); }
+  #card .nl { color: var(--acc); }
+  #big { font-family: var(--head); font-size: 18vmin; line-height: 1; white-space: nowrap; color: var(--acc); }
+  .bl { position: absolute; font-family: var(--font); font-size: 3.4vmin; font-weight: 700; white-space: nowrap; color: var(--spot-ink); }
+  @media (orientation: portrait) {
+    #card .p, #card .c { font-size: 3.5vmin; }
+    #big { font-size: 15vmin; }
+    .bl { font-size: 3.5vmin; }
+  }
+</style>
+</head>
+<body data-look="spot">
+  <svg id="art"></svg>
+  <div id="card"><div class="p">.git/refs/heads/feature</div><div class="c" id="code"></div></div>
+  <div id="big">41 byte</div>
+  <div class="bl" id="b1">chép cả thư mục: vài giây tới vài phút</div>
+  <div class="bl" id="b2">Git: ghi 41 byte — tức thì</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = G.art();
+const SHA = '1a410efbd13591db07496601ebc7a059dd55cfe9';
+V.$('#code').innerHTML = P
+  ? SHA.slice(0, 20) + '\n' + SHA.slice(20) + '<span class="nl">↵</span>'
+  : SHA + '<span class="nl">↵</span>';
+const L = P
+  ? { ph: [45, 37.5, 1.0], card: [45, 63.5], big: [45, 80.5], bar: [10, 80, 93.5, 101.5] }
+  : { ph: [38, 37, 1.45], card: [112, 23], big: [112, 46], bar: [16, 150, 67, 77] };
+const ph = G.photo(svg, L.ph[0], L.ph[1], L.ph[2], { cap: '1a410e' });
+const tg = G.tag(svg, 'feature', G.C.feature, { size: P ? 4 : 4.6, ink: 'var(--spot-ink)' });
+const [tx, ty] = [ph.right - tg.w / 2 + 4, ph.top + 1];
+tg.at(tx, ty, -10);
+const link = G.mk('path', {
+  d: P ? `M${tx} ${ty + 4} Q${tx + 6} ${ty + 10} ${L.card[0] + 20} ${L.card[1] - 8}`
+       : `M${tx + tg.w / 2} ${ty} Q${tx + 20} ${ty - 10} ${L.card[0] - 40} ${L.card[1]}`,
+  fill: 'none', stroke: 'var(--spot-ink)', 'stroke-width': 0.5, 'stroke-dasharray': '1.2 1', opacity: 0.8 }, svg);
+const [bx0, bx1, by1, by2] = L.bar;
+const bar1 = G.mk('rect', { x: bx0, y: by1 - 3.8, width: bx1 - bx0, height: 7.6, rx: 1.2, style: 'fill: color-mix(in srgb, var(--spot-ink) 22%, transparent)', stroke: 'var(--spot-ink)', 'stroke-width': 0.4 }, svg);
+const bar2 = G.mk('rect', { x: bx0, y: by2 - 3.8, width: 6, height: 7.6, rx: 1.2, fill: 'var(--acc2)', stroke: 'var(--spot-ink)', 'stroke-width': 0.4 }, svg);
+bar1.style.transformBox = bar2.style.transformBox = 'fill-box';
+bar1.style.transformOrigin = bar2.style.transformOrigin = 'left center';
+
+G.place('#card', L.card[0], L.card[1]);
+G.place('#big', L.big[0], L.big[1]);
+const b1 = V.$('#b1'), b2 = V.$('#b2');
+b1.style.left = ((bx0 + 2.5) / G.W * 100) + '%'; b1.style.top = (by1 / G.H * 100) + '%'; b1.style.transform = 'translateY(-50%)';
+b2.style.left = ((bx0 + 8.5) / G.W * 100) + '%'; b2.style.top = (by2 / G.H * 100) + '%'; b2.style.transform = 'translateY(-50%)';
+
+V.scene((t) => {
+  const label = V.cue('label', 2.39), file = V.cue('file', 5.54), size = V.cue('size', 9.81), fast = V.cue('fast', 11.48);
+
+  V.show(ph.g, 0.1, { from: 'pop' });
+  // [[label]] nhãn "feature" đập vào góc ảnh
+  V.show(tg.g, label, { from: 'pop', dur: 0.6, sfx: false });
+  V.shake(label + 0.35, 0.7);
+  // [[file]] bên trong nhãn: một dòng mã 40 ký tự + dấu xuống dòng
+  V.draw(link, file - 0.3, 0.5);
+  V.show('#card', file, { from: 'swing' });
+  // [[size]] 41 byte
+  V.words('#big', size, { gap: 0.25, from: 'zoom', dur: 0.4 });
+  if (t >= size) V.sfx('ding', size + 0.3, 0.6);
+  // [[fast]] chép cả thư mục so với ghi 41 byte
+  const g1 = V.ease.out(V.p(fast, fast + 1.6));
+  bar1.style.scale = `${Math.max(0.001, g1).toFixed(4)} 1`;
+  bar1.style.opacity = t >= fast ? 1 : 0;
+  b1.style.opacity = V.p(fast + 0.3, fast + 0.7).toFixed(3);
+  bar2.style.opacity = t >= fast + 1.0 ? 1 : 0;
+  bar2.style.scale = `${V.ease.outBack(V.p(fast + 1.0, fast + 1.3)).toFixed(4)} 1`;
+  b2.style.opacity = V.p(fast + 1.2, fast + 1.5).toFixed(3);
+  if (t >= fast + 1.0) V.sfx('pop', fast + 1.0, 0.5);
+
+  V.camera(P ? [
+    { at: 0, on: [-3, -20], zoom: 1.08, strength: 1 },
+    { at: file - 0.2, zoom: 1, dur: 0.8 },
+  ] : [
+    { at: 0, on: [-46, -8], zoom: 1.3, strength: 1 },
+    { at: file - 0.3, on: [16, -16], zoom: 1.12, strength: 1, dur: 0.9 },
+    { at: fast - 0.3, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

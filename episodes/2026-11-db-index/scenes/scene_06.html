@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; align-items: center; gap: 5vmin; justify-content: center; }
+  #azbadge { display: flex; flex-direction: column; align-items: center; gap: 1vmin; color: var(--acc2); }
+  #azbadge .l { font-size: 4.6vmin; font-weight: 900; }
+  #azbadge .icon { width: 6vmin; height: 10vmin; }
+  #phone { width: 66vmin; padding: 2.4vmin; display: flex; flex-direction: column; gap: 0; position: relative; }
+  #phone .ttl { font-size: 2.9vmin; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); padding: .6vmin 2vmin 1.4vmin; }
+  .prow { display: grid; grid-template-columns: 5vmin 1fr auto; align-items: center; gap: 2vmin;
+          padding: 1.2vmin 2vmin; border-radius: 1.2vmin; font-size: 3.6vmin; }
+  .prow .ltr { font-weight: 800; color: var(--mute); font-size: 3vmin; }
+  .prow .nm { font-weight: 700; }
+  .prow .tel { font-family: var(--mono); color: var(--dim); font-size: 3.1vmin; }
+  #ptr { position: absolute; left: -7vmin; width: 6vmin; height: 6vmin; color: var(--acc); }
+  #label { font-size: 4.2vmin; font-weight: 800; margin-top: 1vmin; }
+  #label b { color: var(--acc2); }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Danh bạ điện thoại</div>
+    <div class="layout">
+      <div id="azbadge">
+        <div class="l">A</div>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg>
+        <div class="l">Z</div>
+      </div>
+      <div class="card" id="phone">
+        <div class="ttl">Danh bạ</div>
+        <svg id="ptr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </div>
+    </div>
+    <div id="label" style="opacity:0">Bí quyết: dữ liệu đã <b>sắp xếp sẵn</b></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const TELS = ['0902 111', '0903 222', '0904 333', '0905 444', '0906 555', '0907 666', '0908 777', '0909 888'];
+const LAN = ROWS_SORTED.findIndex((r) => r.name === 'Lan');
+const rows = ROWS_SORTED.map((r, i) => {
+  const el = document.createElement('div');
+  el.className = 'prow';
+  el.innerHTML = `<span class="ltr">${r.name[0]}</span><span class="nm">${r.name}</span><span class="tel">${TELS[i]}</span>`;
+  V.$('#phone').appendChild(el);
+  return el;
+});
+V.scene((t) => {
+  const phone = V.cue('phone', 1.46), direct = V.cue('direct', 5.10),
+        secret = V.cue('secret', 8.61), sorted = V.cue('sorted', 10.81);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#phone', phone, { from: 'up' });
+  V.stagger(rows, phone + 0.2, 0.08, { from: 'right', dist: 3 });
+
+  // mở thẳng tới vần L — các dòng trước L mờ đi
+  const dim = V.clamp((t - direct) / 0.5);
+  rows.forEach((el, i) => {
+    if (i < LAN) el.style.opacity = t >= direct ? (1 - 0.7 * dim) : el.style.opacity;
+    el.style.background = (i === LAN && t >= direct) ? 'color-mix(in srgb, var(--acc) 18%, var(--surface))' : 'transparent';
+    if (i === LAN && t >= direct) el.querySelector('.nm').style.color = 'var(--acc)';
+    else el.querySelector('.nm').style.color = '';
+  });
+  // con trỏ nhảy tới hàng Lan
+  if (t >= direct) {
+    V.$('#ptr').style.opacity = V.clamp((t - direct) / 0.3);
+    V.$('#ptr').style.top = (rows[LAN].offsetTop + rows[LAN].offsetHeight / 2 - V.$('#ptr').getBoundingClientRect().height / 2) + 'px';
+  } else V.$('#ptr').style.opacity = 0;
+
+  // nhấn mạnh "đã sắp xếp": khung glow + badge A→Z + từng dòng sáng theo thứ tự
+  const glow = V.pulse(secret + 0.1, 1.0);
+  V.$('#phone').style.boxShadow = `0 0 ${6 * glow}vmin color-mix(in srgb, var(--acc) ${40 * glow}%, transparent)`;
+  V.show('#azbadge', sorted, { from: 'left', dist: 3 });
+  if (t >= sorted) {
+    rows.forEach((el, i) => {
+      const w = V.pulse(sorted + 0.1 + i * 0.07, 0.5);
+      el.querySelector('.ltr').style.color = w > 0.1 ? 'var(--acc2)' : '';
+    });
+  }
+  V.show('#label', sorted + 0.3, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

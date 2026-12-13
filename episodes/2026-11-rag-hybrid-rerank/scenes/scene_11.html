@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #q { font-family: var(--head); font-size: 3.6vmin; font-weight: 800; white-space: nowrap; text-align: center;
+       padding: 1.4vmin 2vmin; border: .45vmin solid var(--stroke); border-radius: 1.2vmin; background: var(--surface); box-shadow: var(--shadow, none); }
+  .lane { font-family: var(--head); font-size: 3.4vmin; font-weight: 800; white-space: nowrap; }
+  .vlane { color: var(--acc3); }
+  .klane { color: var(--acc); }
+  #qmark { font-family: var(--head); font-size: 8vmin; font-weight: 800; color: var(--dim); }
+  .tk { font-size: 3vmin; font-weight: 700; color: var(--dim); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="q">câu hỏi</div>
+  <div class="lane vlane" id="laneV">Theo nghĩa (vector)</div>
+  <div class="lane klane" id="laneK">Theo từ khoá (BM25)</div>
+  <div class="tk" id="tkV">vài chục ứng viên</div>
+  <div class="tk" id="tkK">vài chục ứng viên</div>
+  <div id="qmark">?</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// hai làn song song (băng mũi tên)
+const laneTop = M.arrow(svg, 34, 30, 74, 26, 'var(--acc3)', 1.1); laneTop.id = 'laneTop';
+const laneBot = M.arrow(svg, 34, 60, 74, 64, 'var(--acc)', 1.1); laneBot.id = 'laneBot';
+// hai danh sách 5 thẻ
+const listV = M.rankList(svg, 80, 12, 5, { w: 44, rowH: 5.6, gap: 1.2, badge: true }); listV.g.id = 'listV';
+listV.rows.forEach(r => { r.badge.setAttribute('fill', 'color-mix(in srgb, var(--acc3) 24%, var(--surface))'); });
+const listK = M.rankList(svg, 80, 56, 5, { w: 44, rowH: 5.6, gap: 1.2, badge: true }); listK.g.id = 'listK';
+listK.rows.forEach(r => { r.badge.setAttribute('fill', 'color-mix(in srgb, var(--acc) 24%, var(--surface))'); });
+
+M.place('#q', 20, 45);
+M.place('#laneV', 52, 18);
+M.place('#laneK', 52, 72);
+M.place('#tkV', 102, 44);
+M.place('#tkK', 102, 88);
+M.place('#qmark', 140, 45);
+
+V.scene((t) => {
+  const par = V.cue('par', 2.06), two = V.cue('two', 4.91), topk = V.cue('topk', 8.71);
+
+  V.show('#q', 0.4, { from: 'right' });
+
+  // [[par]] tách thành hai làn song song
+  V.draw('#laneTop', par, 0.5);
+  V.draw('#laneBot', par + 0.15, 0.5);
+  V.show('#laneV', par + 0.3, { from: 'up' });
+  V.show('#laneK', par + 0.3, { from: 'down' });
+
+  // [[two]] mỗi làn đổ ra danh sách
+  V.show('#listV', two, { from: 'left', dur: 0.6 });
+  V.show('#listK', two + 0.3, { from: 'left', dur: 0.6 });
+
+  // [[topk]] vài chục ứng viên + dấu ? chờ gộp
+  V.show('#tkV', topk, { from: 'fade' });
+  V.show('#tkK', topk + 0.2, { from: 'fade' });
+  V.show('#qmark', topk + 0.6, { from: 'pop' });
+
+  V.camera([
+    { at: 0, on: '#q', zoom: 1.25 },
+    { at: par, zoom: 1.1, dur: 0.8 },
+    { at: two, on: [18, 0], zoom: 1.12, dur: 0.9 },
+    { at: topk, zoom: 1.0, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

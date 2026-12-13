@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #scene7 { position: relative; width: 112vmin; height: 66vmin; }
+  #gExpand { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vmin; }
+  .mrow { display: flex; align-items: center; gap: 2.6vmin; width: 58vmin; }
+  .ini { font-size: 11vmin; font-weight: 900; line-height: 1; width: 11vmin; text-align: center; }
+  .word b { font-size: 6vmin; font-weight: 800; }
+  .word i { display: block; font-size: 3.2vmin; font-style: normal; color: var(--dim); font-weight: 600; }
+  #note { font-size: 3.4vmin; font-weight: 600; color: var(--ink); margin-top: 1vmin; }
+  #note .acc3 { font-weight: 800; }
+  #pills { display: flex; gap: 2vmin; margin-top: 1vmin; }
+  #pills .pill { font-size: 3.2vmin; font-weight: 700; }
+
+  #gIdea { position: absolute; inset: 0; }
+  .ilines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+  .inode { position: absolute; translate: -50% -50%; width: 11vmin; height: 11vmin; z-index: 2;
+           border-radius: 2.4vmin; display: grid; place-items: center; background: var(--surface);
+           border: .35vmin solid color-mix(in srgb, var(--nc) 70%, transparent); color: var(--nc); font-size: 5.8vmin; }
+  #hub { position: absolute; left: 50%; top: 42%; translate: -50% -50%; white-space: nowrap; z-index: 3;
+         width: 30vmin; height: 20vmin; display: grid; place-items: center; border-radius: 3vmin;
+         background: color-mix(in srgb, var(--acc) 20%, var(--surface2)); border: .5vmin solid var(--acc);
+         font-size: 9vmin; font-weight: 900; color: var(--acc); box-shadow: 0 0 7vmin color-mix(in srgb, var(--acc) 24%, transparent); }
+  #ideaLbl { position: absolute; left: 50%; top: 84%; translate: -50% -50%; white-space: nowrap; z-index: 3;
+             font-size: 3.6vmin; font-weight: 800; }
+  @media (orientation: portrait) {
+    #scene7 { width: 80vw; height: 74vh; }
+    .mrow { width: 72vw; gap: 4vw; }
+    .ini { font-size: 15vw; width: 15vw; } .word b { font-size: 8vw; } .word i { font-size: 4vw; }
+    #note { font-size: 4.2vw; text-align: center; max-width: 74vw; }
+    #pills { flex-direction: column; align-items: center; } #pills .pill { font-size: 4.2vw; }
+    .inode { width: 13vw; height: 13vw; font-size: 7vw; }
+    #hub { width: 32vw; height: 22vw; font-size: 11vw; }
+    #ideaLbl { font-size: 4.6vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker">MCP là gì</div>
+    <div id="scene7">
+      <div id="gExpand">
+        <div class="mrow" id="r1"><span class="ini acc">M</span><div class="word"><b>Model</b><i>mô hình AI</i></div></div>
+        <div class="mrow" id="r2"><span class="ini acc2">C</span><div class="word"><b>Context</b><i>ngữ cảnh, dữ liệu</i></div></div>
+        <div class="mrow" id="r3"><span class="ini acc3">P</span><div class="word"><b>Protocol</b><i>giao thức</i></div></div>
+        <div id="note"><span class="acc3">Protocol</span> = giao thức: một bộ quy ước chung</div>
+        <div id="pills"><span class="pill">Chuẩn mở (open standard)</span><span class="pill">Anthropic · 2024</span></div>
+      </div>
+      <div id="gIdea">
+        <svg class="ilines" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none"></svg>
+        <div id="hub">MCP</div>
+        <div id="ideaLbl">tất cả nói chung <span class="acc">một ngôn ngữ</span></div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const idea = V.$('#gIdea');
+const svg = V.$('.ilines');
+// 6 node quanh thẻ MCP (trái = app tím, phải = công cụ ngọc)
+const NODES = [
+  { x: 14, y: 20, icon: 'chat', nc: MCP.APP }, { x: 14, y: 42, icon: 'cpu', nc: MCP.APP }, { x: 14, y: 64, icon: 'sparkle', nc: MCP.APP },
+  { x: 86, y: 20, icon: 'db', nc: MCP.TOOL }, { x: 86, y: 42, icon: 'search', nc: MCP.TOOL }, { x: 86, y: 64, icon: 'doc', nc: MCP.TOOL },
+];
+const els = NODES.map((n) => {
+  const ln = MCP.mk('line', { x1: n.x, y1: n.y, x2: 50, y2: 42, stroke: MCP.HUB, 'stroke-width': 0.6, 'stroke-opacity': 0.85 });
+  svg.appendChild(ln);
+  const d = document.createElement('div');
+  d.className = 'inode'; d.style.left = n.x + '%'; d.style.top = n.y + '%';
+  d.style.setProperty('--nc', n.nc); d.innerHTML = V.icon(n.icon);
+  idea.appendChild(d);
+  return { ln, d };
+});
+
+V.scene((t) => {
+  const expand = V.cue('expand', 3.60), standard = V.cue('standard', 8.45), idea_ = V.cue('idea', 12.51);
+  // giai đoạn expand + standard
+  const fade = 1 - V.ease.inOut(V.p(idea_ - 0.5, idea_));
+  V.$('#gExpand').style.opacity = fade;
+  V.show('#r1', expand, { from: 'right', dist: 4 });
+  V.show('#r2', expand + 0.4, { from: 'right', dist: 4 });
+  V.show('#r3', expand + 0.8, { from: 'right', dist: 4 });
+  V.show('#note', expand + 1.4, { from: 'up' });
+  V.show('#pills', standard, { from: 'up' });
+
+  // giai đoạn idea: hub + node hướng vào
+  const show = V.ease.inOut(V.p(idea_, idea_ + 0.6));
+  idea.style.opacity = show;
+  V.show('#hub', idea_, { from: 'pop', dur: 0.5 });
+  els.forEach((e, i) => {
+    V.show(e.d, idea_ + 0.3 + i * 0.1, { from: 'pop', dur: 0.4 });
+    V.draw(e.ln, idea_ + 0.4 + i * 0.1, 0.5);
+  });
+  V.show('#ideaLbl', idea_ + 1.2, { from: 'up' });
+});
+</script>
+</body>
+</html>

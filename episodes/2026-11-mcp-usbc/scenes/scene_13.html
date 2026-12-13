@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #srv { display: inline-flex; align-items: center; gap: 1.6vmin; font-size: 4.4vmin; font-weight: 800; color: var(--acc); }
+  #srv .icon { font-size: 5.2vmin; }
+  .cards { display: flex; gap: 3vmin; }
+  .cards .card { width: 40vmin; display: flex; flex-direction: column; gap: 1.4vmin; align-items: flex-start;
+                 border-top: .7vmin solid var(--nc); }
+  .cards .icon { font-size: 6.4vmin; color: var(--nc); }
+  .cards .h3 { color: var(--nc); }
+  .cards .small { color: var(--dim); }
+  #c1 { --nc: var(--acc); } #c2 { --nc: var(--acc2); } #c3 { --nc: var(--acc3); }
+  @media (orientation: portrait) {
+    .cards { flex-direction: column; gap: 2vh; }
+    .cards .card { width: 72vw; flex-direction: row; align-items: center; gap: 3vw; border-top: none; border-left: .7vmin solid var(--nc); }
+    .cards .icon { font-size: 9vw; }
+    #srv { font-size: 5.6vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="srv"><i data-icon="cpu"></i>MCP Server mở ra 3 thứ</div>
+    <div class="cards">
+      <div class="card" id="c1">
+        <i data-icon="bolt"></i>
+        <div class="h3">Tools — Công cụ</div>
+        <div class="small">việc AI gọi để làm:<br>tra cứu · gửi mail</div>
+      </div>
+      <div class="card" id="c2">
+        <i data-icon="doc"></i>
+        <div class="h3">Resources — Tài nguyên</div>
+        <div class="small">dữ liệu để AI đọc:<br>tệp · bản ghi</div>
+      </div>
+      <div class="card" id="c3">
+        <i data-icon="book"></i>
+        <div class="h3">Prompts — Mẫu lệnh</div>
+        <div class="small">lệnh dựng sẵn:<br>dùng lại cho gọn</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const tools = V.cue('tools', 2.68), res = V.cue('res', 6.10), prompts = V.cue('prompts', 9.16);
+  V.show('#srv', 0.2, { from: 'up' });
+  V.show('#c1', tools, { from: 'up', dur: 0.5 });
+  V.show('#c2', res, { from: 'up', dur: 0.5 });
+  V.show('#c3', prompts, { from: 'up', dur: 0.5 });
+});
+</script>
+</body>
+</html>

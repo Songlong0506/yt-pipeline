@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #title { text-wrap: balance; }
+  .demo { display: flex; align-items: center; gap: 4vmin; }
+  #chat { width: 72vmin; display: flex; flex-direction: column; gap: 1.8vmin; }
+  .bubble { padding: 2.2vmin 2.8vmin; border-radius: 1.8vmin; font-size: 3.4vmin; font-weight: 600; line-height: 1.35; }
+  .me { align-self: flex-end; background: var(--surface2); max-width: 56vmin; }
+  .bot { align-self: flex-start; background: var(--surface); max-width: 66vmin; display: flex; gap: 1.6vmin; align-items: flex-start; }
+  .bot .ic { font-size: 4.4vmin; flex: none; margin-top: .2vmin; }
+  .bot.old .ic { color: var(--warn); }
+  .bot.new { background: color-mix(in srgb, var(--ok) 12%, var(--surface)); border: .3vmin solid color-mix(in srgb, var(--ok) 45%, transparent); }
+  .bot.new .ic { color: var(--ok); }
+  .bot .src { display: block; margin-top: 1vmin; font-size: 2.6vmin; color: var(--acc2); font-weight: 700; }
+  #doc { width: 42vmin; padding: 3vmin; display: flex; flex-direction: column; gap: 1.6vmin; align-items: center; text-align: center; }
+  #doc .icon { font-size: 8vmin; color: var(--acc2); }
+  #doc .dt { font-size: 4vmin; font-weight: 800; }
+  #doc .tag { font-size: 2.8vmin; font-weight: 700; padding: .8vmin 2vmin; border-radius: 99vmin; }
+  @media (orientation: portrait) {
+    .demo { flex-direction: column-reverse; gap: 2.6vmin; }
+    #chat { width: 86vw; }
+    #doc { width: 72vw; }
+    .me, .bot { font-size: 3.8vmin; max-width: 86vw; }
+    #title { font-size: 5.6vmin; }
+  }
+</style>
+</head>
+<body data-duration="22.47">
+  <div class="frame">
+    <div class="h2 center" id="title">Prompt hay cỡ nào cũng <span class="warn">không bù được thông tin thiếu</span></div>
+    <div class="demo">
+      <div id="chat">
+        <div class="bubble me" id="q">Gói Pro có gì thay đổi không?</div>
+        <div class="bubble bot old" id="botOld"><i class="ic" data-icon="x"></i><span>Gói Pro vẫn như trước, không có gì mới đâu.<span class="src" style="color:var(--warn)">chắc nịch — nhưng theo dữ liệu cũ lúc huấn luyện</span></span></div>
+        <div class="bubble bot new" id="botNew"><i class="ic" data-icon="check"></i><span>Gói Pro vừa thêm tính năng và đổi giá — theo trang bảng giá mới nhất.<span class="src">nguồn: bảng giá tháng này</span></span></div>
+      </div>
+      <div class="card" id="doc">
+        <i data-icon="doc"></i>
+        <div class="dt">Bảng giá mới</div>
+        <div class="tag" id="doctag">chưa nạp vào</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const khong = V.cue('khong', 1.66), vd = V.cue('vd', 4.24), tai = V.cue('tai', 11.70), them = V.cue('them', 15.39);
+  V.show('#title', khong, { from: 'up' });
+  // câu hỏi + câu trả lời cũ (sai nhưng tự tin)
+  V.show('#q', vd, { from: 'up', dist: 3 });
+  V.show('#botOld', vd + 0.6, { from: 'up', dist: 3 });
+  // tài liệu "bảng giá mới" hiện mờ bên cạnh, chưa nạp
+  const docP = V.show('#doc', tai, { from: 'left', dist: 4 });
+  const dim = t < them ? 0.5 : 1;
+  V.$('#doc').style.filter = `grayscale(${t < them ? 0.6 : 0})`;
+  if (docP > 0.01) V.$('#doc').style.opacity = Math.min(docP, dim);
+  // them: nạp tài liệu vào ngữ cảnh → câu trả lời đúng, có nguồn
+  const load = V.ease.inOut(V.p(them, them + 0.8));
+  V.$('#doc').style.borderColor = `color-mix(in srgb, var(--acc2) ${75 * load}%, var(--line))`;
+  V.$('#doc').style.boxShadow = `0 0 ${6 * load}vmin color-mix(in srgb, var(--acc2) ${30 * load}%, transparent)`;
+  V.$('#doctag').style.background = load > 0.5 ? 'color-mix(in srgb, var(--acc2) 22%, var(--surface))' : 'var(--surface2)';
+  V.$('#doctag').style.color = load > 0.5 ? 'var(--acc2)' : 'var(--dim)';
+  V.$('#doctag').textContent = load > 0.5 ? 'đã nạp vào ngữ cảnh' : 'chưa nạp vào';
+  // câu trả lời cũ mờ đi, câu trả lời mới thế chỗ
+  V.$('#botOld').style.opacity = 1 - 0.65 * load;
+  V.$('#botOld').style.filter = `grayscale(${load})`;
+  // câu trả lời mới chỉ chiếm chỗ từ lúc xuất hiện (tránh khoảng trống trước đó)
+  V.$('#botNew').style.display = t >= them + 0.45 ? 'flex' : 'none';
+  V.show('#botNew', them + 0.5, { from: 'up', dist: 3 });
+});
+</script>
+</body>
+</html>

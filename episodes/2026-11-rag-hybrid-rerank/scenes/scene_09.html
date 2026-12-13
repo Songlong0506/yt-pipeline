@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .qcard { width: 40vmin; padding: 2.4vmin 3vmin; font-size: 4.2vmin; font-weight: 800; line-height: 1.25; text-align: center; }
+  #ask { color: var(--acc); }
+  #title { color: var(--acc3); }
+  .klbl { font-size: 2.8vmin; font-weight: 700; color: var(--dim); white-space: nowrap; }
+  #bigx { font-family: var(--head); font-size: 9vmin; font-weight: 800; color: var(--warn); }
+  #same { font-size: 3.4vmin; font-weight: 700; color: var(--dim); white-space: nowrap; }
+  #hop { width: 22vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="klbl" id="askL">người dùng hỏi</div>
+  <div class="card qcard" id="ask">“trả hàng bị hỏng”</div>
+  <div class="klbl" id="titleL">bài viết tên là</div>
+  <div class="card qcard" id="title">“Chính sách hoàn tiền cho sản phẩm lỗi”</div>
+  <div id="bigx"><i data-icon="x"></i></div>
+  <div id="same">cùng một chuyện · không chữ nào trùng</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// tia dò qua dò lại giữa hai thẻ (BM25 tìm từ chung)
+const scan = M.mk('line', { x1: 52, y1: 46, x2: 108, y2: 46, stroke: 'var(--acc)', 'stroke-width': 0.8,
+  'stroke-dasharray': '2 1.6', 'stroke-linecap': 'round', opacity: 0 }, svg); scan.id = 'scan';
+
+M.place('#askL', 36, 24);
+M.place('#ask', 36, 42);
+M.place('#titleL', 118, 20);
+M.place('#title', 118, 42);
+M.place('#bigx', 80, 46);
+M.place('#same', 80, 74);
+M.place('#hop', 80, 78);
+
+V.scene((t) => {
+  const blind = V.cue('blind', 2.01), ask = V.cue('ask', 3.24), title = V.cue('title', 4.88), x = V.cue('x', 7.95);
+
+  // [[ask]] câu hỏi trái
+  V.show('#askL', ask - 0.3, { from: 'fade' });
+  V.show('#ask', ask, { from: 'right' });
+  // [[title]] tiêu đề phải
+  V.show('#titleL', title - 0.3, { from: 'fade' });
+  V.show('#title', title, { from: 'left' });
+
+  // [[blind]]/dò qua dò lại tìm từ chung — không thấy
+  if (t >= title + 0.3 && t < x) {
+    scan.setAttribute('opacity', 0.9);
+    const sw = 50 + Math.sin((t - title) * 3) * 6;
+    scan.setAttribute('x2', sw);
+  } else scan.setAttribute('opacity', 0);
+
+  // [[x]] dấu X đỏ to
+  V.show('#bigx', x, { from: 'pop', dur: 0.5 });
+  if (t >= x) V.shake(x + 0.05, 0.5);
+  V.show('#same', x + 0.5, { from: 'up' });
+
+  V.show('#hop', 0.4, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [blind, 'think'], [x, 'sad']],
+    arm: [[0, 'down'], [ask, 'pointLeft'], [title, 'point'], [x, 'shrug']],
+    look: [[0, 'center'], [ask, 'left'], [title, 'right'], [x, 'down']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: ask, on: '#ask', zoom: 1.2, dur: 0.8 },
+    { at: title, on: '#title', zoom: 1.2, dur: 0.8 },
+    { at: x, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

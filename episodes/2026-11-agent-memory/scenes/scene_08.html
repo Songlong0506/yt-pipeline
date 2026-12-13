@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #k { margin-bottom: 1.2vmin; }
+  .flow { display: flex; align-items: center; gap: 2.4vmin; }
+  #chat { width: 58vmin; padding: 2.8vmin 3vmin; display: flex; flex-direction: column; gap: 1.4vmin; }
+  #chat .ttl { font-size: 2.8vmin; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+  .line { font-size: 3.2vmin; font-weight: 500; line-height: 1.35; color: var(--dim); }
+  .line.keep { color: var(--ink); }
+  .line.keep b { background: color-mix(in srgb, var(--acc) 34%, transparent); color: var(--ink); padding: 0 .2em; border-radius: .4vmin; font-weight: 700; }
+  .arr { color: var(--mute); font-size: 4.6vmin; flex: none; }
+  .arr .lb { font-size: 2.5vmin; font-weight: 700; color: var(--acc); display: block; text-align: center; }
+  .pieces { display: flex; flex-direction: column; gap: 2vmin; }
+  .piece { padding: 1.8vmin 2.2vmin; display: flex; flex-direction: column; gap: .9vmin; background: var(--surface2); width: 44vmin; }
+  .piece .tag { font-size: 2.5vmin; font-weight: 800; color: var(--acc3); letter-spacing: .04em; }
+  .piece .pt { font-size: 3.2vmin; font-weight: 600; }
+  #store { display: flex; flex-direction: column; align-items: center; gap: 1.2vmin; flex: none; }
+  #store .icon { font-size: 9vmin; color: var(--acc2); }
+  #store .lb { font-size: 3vmin; font-weight: 700; color: var(--acc2); }
+  #dedupe { display: flex; align-items: center; gap: 2vmin; margin-top: 2.2vmin; padding: 1.4vmin 2.6vmin; }
+  #dedupe .d { font-size: 2.9vmin; font-weight: 700; padding: .8vmin 1.6vmin; background: var(--surface2); border-radius: 1vmin; }
+  #dedupe .icon { font-size: 4.2vmin; color: var(--acc); }
+  #dedupe .cap { font-size: 3vmin; font-weight: 700; color: var(--acc); margin-left: .6vmin; }
+  @media (orientation: portrait) {
+    .flow { flex-direction: column; gap: 1.6vmin; }
+    #chat, .piece { width: 80vw; }
+    .arr { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Lấy ra đúng lúc · chiều GHI vào</div>
+    <div class="flow">
+      <div class="card" id="chat">
+        <div class="ttl">Đoạn chat</div>
+        <div class="line" id="l1">“Chào, hôm nay trời mưa quá nhỉ.”</div>
+        <div class="line keep" id="l2">“Dự án này mình <b>viết bằng Python</b>.”</div>
+        <div class="line" id="l3">“Ờ tiện thể hỏi chút…”</div>
+        <div class="line keep" id="l4">“Mình <b>thích trả lời ngắn gọn</b>.”</div>
+      </div>
+      <div class="arr" id="arr1"><span id="arr1i"></span><span class="lb">rút</span></div>
+      <div class="pieces" id="pieces">
+        <div class="piece" id="p1"><div class="tag"># ngôn ngữ</div><div class="pt">viết bằng Python</div></div>
+        <div class="piece" id="p2"><div class="tag"># sở thích</div><div class="pt">thích trả lời ngắn gọn</div></div>
+      </div>
+      <div class="arr" id="arr2"><span id="arr2i"></span></div>
+      <div id="store"><i data-icon="db"></i><div class="lb">vào tủ</div></div>
+    </div>
+    <div class="card pill" id="dedupe">
+      <div class="d">Python</div><div class="d">Python</div>
+      <span class="icon" id="ddi"></span>
+      <div class="d" style="border:.2vmin solid var(--acc)">Python</div>
+      <span class="cap">gộp bản trùng / cũ</span>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.$('#arr1i').innerHTML = V.icon('arrow');
+V.$('#arr2i').innerHTML = V.icon('arrow');
+V.$('#ddi').innerHTML = V.icon('layers');
+V.scene((t) => {
+  const rut = V.cue('rut', 3.95), nhan = V.cue('nhan', 7.23), gop = V.cue('gop', 10.08);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#chat', 0.3, { from: 'right', dist: 4 });
+  V.stagger([V.$('#l1'), V.$('#l3')], 0.5, 0.25, { from: 'fade' });
+  // [[rut]] câu quan trọng sáng lên
+  V.show('#l2', rut, { from: 'fade' });
+  V.show('#l4', rut + 0.5, { from: 'fade' });
+  V.show('#arr1', rut + 0.7, { from: 'fade' });
+  // [[nhan]] mẩu + nhãn trượt vào tủ
+  V.show('#p1', nhan, { from: 'right', dist: 4 });
+  V.show('#p2', nhan + 0.6, { from: 'right', dist: 4 });
+  V.show('#arr2', nhan + 1.0, { from: 'fade' });
+  V.show('#store', nhan + 1.2, { from: 'pop' });
+  // [[gop]] hai mẩu giống nhau chập lại
+  V.show('#dedupe', gop, { from: 'up' });
+});
+</script>
+</body>
+</html>

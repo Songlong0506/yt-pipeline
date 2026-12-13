@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 20vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl" id="here">bạn đang ở đây</div>
+  <div class="lbl" id="here2">bạn đang ở đây</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const S = 0.95, Y = 44;
+const rope = G.line(svg, 6, 128, 29, 2.5);
+const xs = [18, 44, 70, 96];
+const arrowsG = G.mk('g', {}, svg);
+const C = xs.map((x, i) => G.photo(svg, x, Y, S, { cap: ['a1f3', '7b2e', 'c94d', '3f9c'][i], pin: true }));
+C.slice(1).forEach((c, i) => G.parentArrow(arrowsG, c, C[i]));
+const main = G.tag(svg, 'main', G.C.main);
+const test = G.tag(svg, 'testing', G.C.testing);
+const [mx, my] = G.tagSpot(C[3], main, 0, 'right');
+const [tx, ty] = G.tagSpot(C[3], test, 1, 'right');
+main.at(mx, my); test.at(tx, ty);
+const pin = G.headPin(svg, { pole: 8 });
+// chuỗi tra cứu ở đáy: HEAD → main → ● commit → ▲ tree → ■ file
+const row = G.mk('g', {}, svg);
+const RY = 76;
+const nodes = [];
+const n0 = G.mk('g', {}, row);
+G.mk('rect', { x: 18, y: RY - 3.6, width: 16, height: 7.2, rx: 1.1, fill: 'var(--ink)' }, n0);
+G.text(n0, 26, RY + 0.1, 'HEAD', { font: 'var(--mono)', size: 3.8, weight: 800, fill: 'var(--bg)' });
+nodes.push(n0);
+const mt = G.tag(row, 'main', G.C.main); mt.at(50, RY); nodes.push(mt.g);
+const n2 = G.mk('g', {}, row); G.commitShape(n2, 70, RY, 4); nodes.push(n2);
+const n3 = G.mk('g', {}, row); G.treeShape(n3, 88, RY + 0.5, 4.4); nodes.push(n3);
+const n4 = G.mk('g', {}, row); [104, 113, 122].forEach((x) => G.blobShape(n4, x, RY, 3.2)); nodes.push(n4);
+const rowArrows = [[34.5, 43], [57, 65], [74.5, 83], [93, 100]].map(([a, b]) => G.arrow(row, [a, RY, b, RY], { width: 0.6, head: 1.8 }));
+const rowLbl = [['', 26], ['', 50], ['commit', 70], ['tree', 88], ['file', 113]].map(([s, x]) => s ? G.text(row, x, RY + 8, s, { size: 3.4, fill: 'var(--dim)' }) : null);
+
+G.place('#hop', 141, 64);
+G.place('#here2', mx + 1.5, my - main.h / 2 - 20);
+
+V.scene((t) => {
+  const head = V.cue('head', 3.04), tob = V.cue('tobranch', 6.7), chain = V.cue('chain', 12.09);
+
+  V.draw(rope, 0.05, 0.6);
+  V.stagger(C.map((c) => c.g), 0.15, 0.2, { from: 'pop', dur: 0.6, sfx: false });
+  if (t >= 0.2) V.sfx('thud', 0.25, 0.35);
+  V.show(main.g, 1.1, { from: 'pop' });
+  V.show(test.g, 1.5, { from: 'pop' });
+
+  // [[head]] Hộp cầm biển HEAD bước vào khung
+  V.show('#hop', head - 0.4, { from: 'left', dist: 30, dur: 0.9 });
+  V.mascot('#hop', {
+    mood: [[0, 'happy'], [tob, 'happy'], [chain, 'aha']],
+    arm: [[0, 'raise'], [tob, 'pointLeft']],
+    look: [[0, 'left'], [chain, [-0.6, 0.6]]],
+  });
+  const walk = V.ease.outSoft(V.p(head - 0.4, head + 0.5));
+  const hx = 133 + 33 * (1 - walk), hy = 54;
+  const go = V.ease.inOut(V.p(tob, tob + 1.0));
+  const [gx, gy] = G.arc(go, hx, hy, mx + 1.5, my - main.h / 2, 10);
+  pin.at(gx, gy, Math.sin(Math.PI * go) * -12);
+  pin.g.style.opacity = t >= head - 0.4 ? 1 : 0;
+  if (t >= tob + 1.0) V.sfx('click', tob + 1.0, 0.5);
+  V.show('#here', head + 0.6, tob - 0.2, { from: 'pop' });
+  G.place('#here', hx + 2, hy - 20);
+  V.show('#here2', tob + 1.1, chain - 0.3, { from: 'pop', sfx: false });
+
+  // [[chain]] Git lần theo chuỗi: HEAD → main → commit → tree → file
+  V.show(row, chain - 0.4, { from: 'fade' });
+  nodes.forEach((n, i) => {
+    const at = chain + 0.1 + i * 0.55;
+    const k = V.pulse(at, 0.5);
+    n.style.opacity = t >= at ? 1 : 0.25;
+    G.shift(n, 0, -2 * k);
+    if (t >= at) V.sfx('tick', at, 0.4);
+    if (i) G.drawArrow(rowArrows[i - 1], at - 0.3, 0.3);
+  });
+  rowLbl.forEach((l, i) => { if (l) l.style.opacity = t >= chain + 0.1 + i * 0.55 ? 1 : 0; });
+  C[3].frame.style.stroke = t >= chain + 1.2 ? 'var(--acc)' : 'var(--photo-line, var(--stroke))';
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: head - 0.3, on: [36, -2], zoom: 1.3, strength: 1, dur: 1.0 },
+    { at: tob + 1.4, on: [20, -4], zoom: 1.2, strength: 1, dur: 0.9 },
+    { at: chain - 0.3, on: [-6, 18], zoom: 1.25, strength: 1, dur: 0.9 },
+    { at: chain + 3.4, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

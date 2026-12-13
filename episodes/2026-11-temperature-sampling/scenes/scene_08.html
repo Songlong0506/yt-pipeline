@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #kname { font-family: var(--mono); font-size: 4.4vmin; font-weight: 700; white-space: nowrap; color: var(--acc); }
+  #kval { font-family: var(--mono); font-size: 4.4vmin; font-weight: 700; white-space: nowrap; }
+  .res { font-size: 4.4vmin; font-weight: 600; padding: .8vmin 1.8vmin; border-radius: 1.2vmin; white-space: nowrap;
+         background: var(--surface); border: .35vmin solid var(--stroke); box-shadow: var(--shadow, none); display: flex; align-items: center; gap: 1.2vmin; }
+  .res .n { font-family: var(--head); color: var(--dim); }
+  .res .w { font-weight: 800; color: var(--surface); padding: .1vmin 1.3vmin; border-radius: .8vmin; border: .3vmin solid var(--stroke); }
+  #s1 .w { color: var(--ink); }
+  #sum { font-family: var(--head); font-size: 4.8vmin; white-space: nowrap; text-align: center; line-height: 1.15; }
+  #sum b { color: var(--warn); font-weight: 400; }
+  @media (orientation: portrait) {
+    .res { font-size: 4.4vmin; padding: .6vmin 1.2vmin; gap: .8vmin; }
+    .res .n { display: none; }
+    #sum { font-size: 5.4vmin; }
+    #kname, #kval { font-size: 5vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="kname">temperature</div>
+  <div id="kval">≈ 1</div>
+  <div class="res" id="s0"><span class="n">lần 1</span><span class="w" style="background:var(--acc)">đẹp</span></div>
+  <div class="res" id="s1"><span class="n">lần 2</span><span class="w" style="background:var(--mute)">buồn</span></div>
+  <div class="res" id="s2"><span class="n">lần 3</span><span class="w" style="background:var(--acc3)">xanh</span></div>
+  <div id="sum">quay phát nào<br class="hide-portrait"> cũng <b>khó đoán</b></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const L = P
+  ? { k: [23.5, 32, 7], kname: [62, 28], kval: [62, 36], w: [45, 69, 24.5], res: [[18, 101], [45, 101], [72, 101]], sum: [45, 108.5] }
+  : { k: [28, 40, 11], kname: [28, 64], kval: [28, 71], w: [84, 47, 29], res: [[137, 28], [137, 42], [137, 56]], sum: [137, 71] };
+const svg = T.art();
+const kn = T.knob(svg, ...L.k, { size: P ? 3.4 : 3.8 });
+kn.g.id = 'knob';
+const wg = T.mk('g', { id: 'wheel' }, svg);
+const wh = T.wheel(wg, ...L.w, { size: 4.4 });
+const pin = T.pointer(wg, L.w[0], L.w[1] - L.w[2] - 0.4, 1.2);
+['#kname', '#kval', '#sum'].forEach((s) => T.place(s, ...L[s.slice(1)]));
+L.res.forEach((p, i) => T.place('#s' + i, ...p));
+
+const T0 = 1, T1 = 3.5;
+const PF = T.temp(T1);
+const HITS = [0, 3, 2];
+V.scene((t) => {
+  const high = V.cue('high', 0.92), flat = V.cue('flat', 3.27), risk = V.cue('risk', 6.85);
+
+  // [[high]] núm vặn lên cao
+  const kp = V.ease.inOut(V.p(high, high + 1.1));
+  kn.set(0.5 + 0.45 * kp);
+  document.querySelector('#kval').textContent = kp < 0.5 ? '≈ 1' : 'cao';
+  V.show('#kval', 0, { from: 'fade', dur: 0.01 });
+  if (kp > 0) V.sfx('tick', high, 0.35, 1);
+
+  // bánh xe bị kéo giãn: [[flat]] các ô xích lại gần bằng nhau
+  const m = V.ease.inOut(V.p(high + 0.3, flat + 0.9));
+  const Tv = Math.exp(Math.log(T0) + (Math.log(T1) - Math.log(T0)) * m);
+  const probs = T.temp(Tv);
+
+  // [[risk]] quay ba lần — ba từ khác nhau
+  const spins = [0, 1, 2].map((i) => ({ at: risk + 0.1 + i * 1.5, dur: 1.25 }));
+  let rot = 0, from = 0;
+  const rots = spins.map((s, i) => (from = T.landRot(wh, HITS[i], PF, from, 2, [-0.2, 0.1, 0.15][i])));
+  let hl = -1;
+  spins.forEach((s, i) => {
+    if (t >= s.at) rot = (i ? rots[i - 1] : 0) + (rots[i] - (i ? rots[i - 1] : 0)) * T.spinP(s.at, s.dur);
+    if (t >= s.at + s.dur) hl = HITS[i];
+    V.show('#s' + i, s.at + s.dur - 0.05, { from: 'pop' });
+  });
+  wh.set(probs, rot, { hl });
+  V.show('#sum', spins[2].at + spins[2].dur + 0.2, { from: 'up' });
+  V.show('#kname', 0, { from: 'fade', dur: 0.01 });
+
+  V.camera(P ? [
+    { at: 0, zoom: 1.02 },
+    { at: high, on: [-12, -30], zoom: 1.08 },
+    { at: flat - 0.3, on: [0, 10], zoom: 1.1 },
+    { at: risk, zoom: 1, dur: 0.9 },
+  ] : [
+    { at: 0, zoom: 1.02 },
+    { at: high, on: '#knob', zoom: 1.2 },
+    { at: flat - 0.3, on: [1, 0], zoom: 1.04 },
+    { at: risk, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

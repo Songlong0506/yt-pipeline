@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 19vmin; }
+  #detW { position: absolute; }
+  #det { font-family: var(--head); font-size: 13vmin; color: var(--warn); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="detW"><div id="det">detached HEAD</div></div>
+  <div class="chp warn" id="nolab">không qua nhãn nào</div>
+  <div class="lbl warn" id="only">chỉ có HEAD đang giữ</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const S = 0.85, Y = 33;
+const xs = [22, 50, 78, 106];
+const rope = G.line(svg, 6, 130, 18.5, 2.2);
+const arrowsG = G.mk('g', {}, svg);
+const C = xs.map((x, i) => G.photo(svg, x, Y, S, { cap: ['a1f3', '7b2e', 'c94d', '3f9c'][i], pin: true }));
+C.slice(1).forEach((c, i) => G.parentArrow(arrowsG, c, C[i]));
+const D1 = G.photo(svg, 66, 66, S, { cap: '9d0b', tint: 'var(--warn)' });
+const D2 = G.photo(svg, 94, 66, S, { cap: '4c7e', tint: 'var(--warn)' });
+const aD1 = G.arrow(arrowsG, [D1.left + 2, D1.top - 0.8, C[1].x + 3, C[1].bottom + 1.2], { bend: -3, width: 0.7, head: 2.4 });
+const aD2 = G.parentArrow(arrowsG, D2, D1);
+const main = G.tag(svg, 'main', G.C.main);
+const [mx, my] = G.tagSpot(C[3], main, 0, 'right');
+main.at(mx, my);
+const pin = G.headPin(svg, { pole: 6 });
+
+const detW = V.$('#detW');
+G.place('#nolab', 50, 51);
+G.place('#only', 124, 52);
+G.place('#hop', 143, 70);
+
+V.scene((t) => {
+  const det = V.cue('detached', 1.7), dir = V.cue('direct', 6.89), work = V.cue('work', 10.3), only = V.cue('only', 12.57);
+
+  V.draw(rope, 0.05, 0.6);
+  V.stagger(C.map((c) => c.g), 0.1, 0.15, { from: 'pop', dur: 0.6, sfx: false });
+  if (t >= 0.15) V.sfx('thud', 0.2, 0.35);
+  V.show(main.g, 0.8, { from: 'pop' });
+  V.show(pin.g, 1.0, { from: 'pop', sfx: false });
+  V.show('#hop', 0.3, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [det, 'surprised'], [det + 1.6, 'think'], [only, 'confused']],
+    arm: [[0, 'down'], [det, 'raise'], [det + 1.6, 'think'], [dir, 'pointLeft']],
+    look: [[0, 'left'], [det, 'center'], [dir, [-1, -0.5]], [work, [-1, 0.4]]],
+  });
+
+  // [[detached]] chữ to hiện lên rồi thu về góc
+  V.show('#det', det, { from: 'zoom', dur: 0.4 });
+  const shrink = V.ease.inOut(V.p(det + 1.6, det + 2.4));
+  detW.style.left = V.lerp(50, 22, shrink) + '%';
+  detW.style.top = V.lerp(62, 89, shrink) + '%';
+  detW.style.transform = `translate(-50%, -50%) scale(${V.lerp(1, 0.42, shrink).toFixed(3)})`;
+  detW.style.opacity = (1 - V.p(only - 0.3, only + 0.2)).toFixed(3);
+
+  // [[direct]] HEAD rời nhãn main, cắm thẳng vào một ảnh cũ
+  const go = V.ease.inOut(V.p(dir - 0.2, dir + 0.8));
+  const onMain = [mx + 1.5, my - main.h / 2];
+  const onC2 = [C[1].x, C[1].top];
+  // [[work]] commit được bình thường: hai ảnh mới mọc ra, HEAD trượt theo
+  const s1 = V.ease.inOut(V.p(work + 0.5, work + 1.0)), s2 = V.ease.inOut(V.p(work + 1.4, work + 1.9));
+  let hp;
+  if (s1 <= 0) hp = G.arc(go, onMain[0], onMain[1], onC2[0], onC2[1], 10);
+  else if (s2 <= 0) hp = G.arc(s1, onC2[0], onC2[1], D1.x, D1.top, 6);
+  else hp = G.arc(s2, D1.x, D1.top, D2.x, D2.top, 6);
+  pin.at(hp[0], hp[1], Math.sin(Math.PI * (s2 > 0 ? s2 : s1 > 0 ? s1 : go)) * -10);
+  if (t >= dir + 0.8) V.sfx('click', dir + 0.8, 0.5);
+  V.show('#nolab', dir + 0.9, work, { from: 'pop', sfx: false });
+  V.show(D1.g, work, { from: 'pop' });
+  G.drawArrow(aD1, work + 0.2, 0.35);
+  V.show(D2.g, work + 0.9, { from: 'pop' });
+  G.drawArrow(aD2, work + 1.1, 0.35);
+
+  // [[only]] chỉ có mỗi HEAD đang giữ nhánh nhỏ
+  V.show('#only', only + 0.3, { from: 'swing' });
+  pin.board.style.fill = t >= only ? 'var(--warn)' : '';
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: dir - 0.3, on: [-10, -10], zoom: 1.2, strength: 1, dur: 0.9 },
+    { at: work - 0.1, on: [0, 8], zoom: 1.1, strength: 1, dur: 0.9 },
+    { at: only, on: [18, 16], zoom: 1.35, strength: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

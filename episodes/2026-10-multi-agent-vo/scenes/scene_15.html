@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .frame { gap: 2.4vmin; justify-content: flex-start; padding-top: 2vmin; }
+  .head { display: flex; flex-direction: column; align-items: center; gap: 1.2vmin; }
+  .badge { display: inline-flex; align-items: center; gap: 1vmin; font-size: 2.7vmin; font-weight: 800; letter-spacing: .1em;
+           text-transform: uppercase; color: var(--acc); }
+  .badge .icon { width: 3.6vmin; height: 3.6vmin; }
+  #htitle { font-size: 5vmin; font-weight: 800; }
+  .list { display: flex; flex-direction: column; gap: 2vmin; width: 100%; align-items: center; }
+  .item { display: flex; align-items: center; gap: 2.8vmin; width: 98vmin; padding: 2.2vmin 3vmin; border-radius: 2vmin;
+          background: var(--surface); border: .3vmin solid var(--line); }
+  .item.alert { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 9%, var(--surface)); }
+  .ibox { flex: none; width: 8vmin; height: 8vmin; border-radius: 1.6vmin; display: grid; place-items: center; background: var(--surface2); }
+  .ibox .icon { width: 5vmin; height: 5vmin; color: var(--ok); }
+  .item.alert .ibox .icon { color: var(--warn); }
+  .itext { flex: 1; }
+  .itext .t { font-size: 3.6vmin; font-weight: 800; }
+  .itext .t .warn { color: var(--warn); }
+  .itext .s { font-size: 2.8vmin; font-weight: 500; color: var(--dim); margin-top: .4vmin; }
+  .item.alert .itext .t { font-size: 4vmin; }
+  /* mini minh hoạ bên phải */
+  .mini { flex: none; display: flex; align-items: center; gap: 1.6vmin; }
+  .bar { width: 3.2vmin; border-radius: .8vmin; background: var(--acc3); }
+  .sq { width: 3.2vmin; height: 3.2vmin; border-radius: .6vmin; background: var(--acc); }
+  .mini .arr { width: 4vmin; height: 4vmin; color: var(--dim); }
+  .grp { display: flex; align-items: center; gap: .8vmin; }
+  .dot { width: 2.4vmin; height: 2.4vmin; border-radius: 50%; background: var(--ok); }
+  .ln { width: 2.6vmin; height: .5vmin; background: var(--ok); }
+  .tangle .icon { width: 7vmin; height: 7vmin; color: var(--mute); }
+  @media (orientation: portrait) {
+    .item { width: 86vw; gap: 2vmin; padding: 2vmin; }
+    .mini { display: none; }
+    .itext .t { font-size: 4vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="head">
+      <div class="badge"><i data-icon="user"></i>Góc nhìn thực tế</div>
+      <div id="htitle">Giữ cho hệ agent <span class="acc">tỉnh táo</span></div>
+    </div>
+    <div class="list" id="list">
+      <div class="item" id="i1">
+        <div class="ibox"><i data-icon="check"></i></div>
+        <div class="itext"><div class="t">Thu gọn ngữ cảnh</div><div class="s">bỏ bớt lịch sử và kết quả cũ không còn cần</div></div>
+        <div class="mini"><div class="bar" style="height:9vmin"></div><i data-icon="arrow" class="arr"></i><div class="bar" style="height:3.4vmin"></div></div>
+      </div>
+      <div class="item" id="i2">
+        <div class="ibox"><i data-icon="check"></i></div>
+        <div class="itext"><div class="t">Bớt công cụ</div><div class="s">chỉ chừa lại những cái thật sự dùng tới</div></div>
+        <div class="mini"><div class="grp"><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div></div><i data-icon="arrow" class="arr"></i><div class="sq"></div></div>
+      </div>
+      <div class="item alert" id="i3">
+        <div class="ibox"><i data-icon="warning"></i></div>
+        <div class="itext"><div class="t">1 agent đã loạn <span class="warn">× nhiều agent = loạn hơn</span></div><div class="s">nhân bản không tự chữa được cái gốc</div></div>
+      </div>
+      <div class="item" id="i4">
+        <div class="ibox"><i data-icon="check"></i></div>
+        <div class="itext"><div class="t">Mặc định: một agent đơn luồng</div><div class="s">một mạch ngữ cảnh liền mạch, chạy tuần tự</div></div>
+        <div class="mini">
+          <div class="grp"><div class="dot"></div><div class="ln"></div><div class="dot"></div><div class="ln"></div><div class="dot"></div></div>
+          <div class="tangle"><i data-icon="dots"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const trim = V.cue('trim', 4.23), fewer = V.cue('fewer', 8.10), multiply = V.cue('multiply', 12.56), single = V.cue('single', 17.58);
+  V.show('.badge', 0.2, { from: 'fade' });
+  V.show('#htitle', 0.35, { from: 'up' });
+  V.show('#i1', trim, { from: 'right', dist: 5 });
+  V.show('#i2', fewer, { from: 'right', dist: 5 });
+  V.show('#i3', multiply, { from: 'pop', dur: 0.5 });
+  V.show('#i4', single, { from: 'right', dist: 5 });
+  // nhấn nhẹ thẻ cảnh báo
+  const pulse = V.pulse(multiply + 0.3, 1);
+  V.$('#i3').style.boxShadow = `0 0 ${5*pulse}vmin color-mix(in srgb, var(--warn) 35%, transparent)`;
+  // làm mờ "mớ agent rối" cạnh sơ đồ đơn luồng
+  const fade = V.ease.inOut(V.p(single + 0.8, single + 1.8));
+  V.$('#i4 .tangle').style.opacity = 1 - 0.55 * fade;
+});
+</script>
+</body>
+</html>

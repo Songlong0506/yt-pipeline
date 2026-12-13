@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #hop { width: 30vmin; }
+  .gbtn { display: flex; align-items: center; gap: 2.4vmin; white-space: nowrap;
+          font-size: 5.4vmin; font-weight: 700; padding: 2.6vmin 4vmin; }
+  .gbadge { width: 6.4vmin; height: 6.4vmin; border-radius: 50%; flex: none;
+            display: flex; align-items: center; justify-content: center;
+            font-family: var(--head); font-size: 4.4vmin; font-weight: 800; color: var(--acc);
+            background: var(--surface); border: .35vmin solid var(--stroke); }
+  .pwcard { display: flex; flex-direction: column; gap: 1.6vmin; align-items: flex-start; padding: 2.6vmin 3vmin; }
+  .pwcard .lab { font-size: 3.1vmin; font-weight: 700; color: var(--dim); }
+  .pwbox { display: flex; align-items: center; gap: 1.4vmin; width: 42vmin; height: 7vmin;
+           border: .4vmin dashed var(--stroke); border-radius: 1.2vmin; padding: 0 2vmin;
+           font-size: 4vmin; color: var(--mute); }
+  .pwbox .icon { color: var(--warn); font-size: 4.6vmin; margin-left: auto; }
+  .pwnote { display: flex; align-items: center; gap: 1.2vmin; font-size: 3.4vmin; font-weight: 700; color: var(--warn); }
+  .pwnote .q { font-family: var(--head); font-size: 6vmin; color: var(--acc); }
+  @media (orientation: portrait) {
+    #hop { width: 40vmin; }
+    .gbtn { font-size: 5vmin; }
+    .pwbox { width: 54vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="card gbtn" id="btn"><span class="gbadge">G</span>Đăng nhập bằng Google</div>
+  <div class="card pwcard" id="pw">
+    <div class="lab">Mật khẩu Google</div>
+    <div class="pwbox" id="pwbox"><span id="pwdots"></span><i data-icon="x"></i></div>
+    <div class="pwnote"><span class="q">?</span>bạn chưa hề gõ</div>
+  </div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = M.art();
+const L = P
+  ? { btn: [45, 42], pw: [46, 96], hop: [50, 70] }
+  : { btn: [74, 33], pw: [78, 64], hop: [24, 60] };
+M.place('#btn', ...L.btn);
+M.place('#pw', ...L.pw);
+M.place('#hop', ...L.hop);
+
+V.scene((t) => {
+  const btn = V.cue('btn', 2.04), nopw = V.cue('nopw', 7.18);
+  const press = btn + 0.5;
+
+  // nút "Đăng nhập bằng Google" — hình chính
+  V.show('#btn', 0.5, { from: 'drop' });
+  // chạm nút: nảy nhẹ + sáng viền
+  const k = V.pulse(press, 0.5);
+  const el = V.$('#btn');
+  el.style.boxShadow = k > 0.02 ? `0 0 ${(2 + 5 * k).toFixed(2)}vmin color-mix(in srgb, var(--acc) ${(70 * k).toFixed(0)}%, transparent), var(--shadow)` : '';
+  if (k > 0.5) V.sfx('click', press, 0.6);
+
+  // [[nopw]] ô mật khẩu rỗng — bằng chứng "chưa gõ"
+  V.show('#pw', nopw, { from: 'pop' });
+
+  V.show('#hop', 0.3, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [btn, 'happy'], [nopw, 'surprised'], [nopw + 1.4, 'confused']],
+    arm: [[0, 'down'], [btn, 'point'], [nopw, 'raise']],
+    look: [[0, 'center'], [btn - 0.2, 'up'], [nopw, 'right']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: btn, on: '#btn', zoom: 1.28, dur: 0.8 },
+    { at: nopw, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

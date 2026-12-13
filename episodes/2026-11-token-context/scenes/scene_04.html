@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .stage2 { display: flex; flex-direction: column; align-items: center; gap: 5vmin; }
+  #sentence { font-size: 6vmin; font-weight: 700; }
+  .toks { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.8vmin; max-width: 120vmin; }
+  .toks .tok { font-size: 4.4vmin; padding: 1.4vmin 2.4vmin; }
+  .tok.whole { border-color: color-mix(in srgb, var(--acc2) 80%, transparent); color: var(--acc2); }
+  .tok.piece { border-color: color-mix(in srgb, var(--acc) 80%, transparent); color: var(--acc); }
+  .note { display: flex; gap: 6vmin; }
+  .note .n { font-size: 3.4vmin; font-weight: 700; display: flex; align-items: center; gap: 1.4vmin; }
+  .note .whole-l { color: var(--acc2); }
+  .note .piece-l { color: var(--acc); }
+  .dotc { width: 2.4vmin; height: 2.4vmin; border-radius: .6vmin; border: .4vmin solid currentColor; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="stage2">
+      <div id="sentence">"Mình đang học về <span class="acc">tokenization</span>"</div>
+      <div class="toks" id="toks"></div>
+      <div class="note">
+        <div class="n whole-l" id="nw"><span class="dotc"></span>chữ quen = một mảnh</div>
+        <div class="n piece-l" id="np"><span class="dotc"></span>chữ lạ = nhiều mảnh ghép lại</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+// token thứ 0 "Mình" là mảnh trọn; token 4-5-6 là tokenization bị vỡ
+const PIECES = [
+  { t: 'Mình', k: '' }, { t: 'đang', k: '' }, { t: 'học', k: '' }, { t: 'về', k: '' },
+  { t: 'token', k: 'p' }, { t: 'iza', k: 'p' }, { t: 'tion', k: 'p' },
+];
+V.$('#toks').innerHTML = PIECES.map((o, i) =>
+  `<span class="tok" id="tk${i}">${o.t}</span>`).join('');
+const tks = PIECES.map((_, i) => V.$('#tk' + i));
+
+V.scene((t) => {
+  const manh = V.cue('manh', 5.46), motmanh = V.cue('motmanh', 8.11), nhieumanh = V.cue('nhieumanh', 10.38);
+  // câu hiện rồi rung nhẹ trước khi tách
+  V.show('#sentence', 0.3, { from: 'up' });
+  const shake = V.pulse(manh - 0.4, 0.4);
+  V.$('#sentence').style.transform = `translateX(${Math.sin(V.t * 40) * shake * 1.2}vmin)`;
+  V.hide('#sentence', manh - 0.05, { to: 'up', dur: 0.3 });
+  // [[manh]] tách thành các viên token
+  tks.forEach((el, i) => V.show(el, manh + i * 0.12, { from: 'pop', dur: 0.4 }));
+  // [[motmanh]] viên "Mình" nổi bật
+  tks[0].classList.toggle('whole', t >= motmanh);
+  if (V.pulse(motmanh, 0.5) > 0) tks[0].style.transform = `scale(${1 + 0.12 * V.pulse(motmanh, 0.5)})`;
+  V.show('#nw', motmanh, { from: 'up' });
+  // [[nhieumanh]] ba mảnh của tokenization nổi bật
+  [4, 5, 6].forEach((i, k) => {
+    tks[i].classList.toggle('piece', t >= nhieumanh);
+    if (V.pulse(nhieumanh + k * 0.12, 0.5) > 0) tks[i].style.transform = `scale(${1 + 0.12 * V.pulse(nhieumanh + k * 0.12, 0.5)})`;
+  });
+  V.show('#np', nhieumanh, { from: 'up' });
+});
+</script>
+</body>
+</html>

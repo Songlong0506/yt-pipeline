@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #k { margin-bottom: 1.2vmin; }
+  .flow { display: flex; align-items: center; gap: 2.2vmin; }
+  .stage { display: flex; flex-direction: column; gap: 1.6vmin; }
+  #s1 { align-items: center; width: 34vmin; padding: 3vmin 2.4vmin; gap: 1.4vmin; text-align: center; }
+  #s1 .icon { font-size: 8vmin; color: var(--acc); }
+  #s1 .q { font-size: 3.3vmin; font-weight: 700; }
+  #s2 { width: 60vmin; padding: 2.8vmin 3vmin; gap: 1.8vmin; }
+  #s2 .ttl { font-size: 2.8vmin; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .rank { display: flex; align-items: center; gap: 1.6vmin; }
+  .rank .nm { font-size: 3vmin; font-weight: 600; width: 30vmin; }
+  .rank .track { flex: 1; height: 2.6vmin; background: var(--surface2); border-radius: 2vmin; overflow: hidden; }
+  .rank .bar { height: 100%; width: 0; border-radius: 2vmin; background: var(--mute); }
+  .rank.top .nm { color: var(--acc2); font-weight: 800; }
+  .rank.top .bar { background: var(--acc2); }
+  .rank .ck { width: 3.4vmin; color: var(--acc2); font-size: 3.4vmin; opacity: 0; flex: none; }
+  .arr { color: var(--mute); font-size: 4.4vmin; flex: none; display: flex; flex-direction: column; align-items: center; }
+  .arr .lb { font-size: 2.5vmin; font-weight: 700; color: var(--acc); }
+  #s3 { width: 44vmin; padding: 2.8vmin 3vmin; gap: 1.6vmin; background: #1b2140; }
+  #s3 .ttl { font-size: 2.7vmin; font-weight: 800; color: var(--acc3); letter-spacing: .06em; }
+  #s3 .ans { font-size: 3.3vmin; font-weight: 700; line-height: 1.4; }
+  #s3 .ans .icon { color: var(--acc2); }
+  @media (orientation: portrait) {
+    .flow { flex-direction: column; gap: 1.4vmin; }
+    #s1, #s2, #s3 { width: 84vw; }
+    #s1 { flex-direction: row; justify-content: center; }
+    .rank .nm { width: 44vw; font-size: 3.4vmin; }
+    .arr { transform: rotate(90deg); }
+    .arr .lb { transform: rotate(-90deg); }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Lấy ra đúng lúc · chiều ĐỌC ra</div>
+    <div class="flow">
+      <div class="card stage" id="s1">
+        <i data-icon="search"></i>
+        <div class="q">Câu hỏi của bạn</div>
+      </div>
+      <div class="arr" id="arr1"><span id="arr1i"></span><span class="lb">tìm</span></div>
+      <div class="card stage" id="s2">
+        <div class="ttl">Xếp theo độ liên quan</div>
+        <div class="rank top" id="r1"><div class="nm">sở thích trả lời</div><div class="track"><div class="bar" data-w="94"></div></div><span class="ck" id="ck1"></span></div>
+        <div class="rank top" id="r2"><div class="nm">từng dùng Python</div><div class="track"><div class="bar" data-w="80"></div></div><span class="ck" id="ck2"></span></div>
+        <div class="rank" id="r3"><div class="nm">lịch họp tuần trước</div><div class="track"><div class="bar" data-w="22"></div></div><span class="ck"></span></div>
+      </div>
+      <div class="arr" id="arr2"><span id="arr2i"></span><span class="lb">chèn</span></div>
+      <div class="card stage" id="s3">
+        <div class="ttl">2 mẩu đúng nhất → prompt</div>
+        <div class="ans" id="ans"></div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.$('#arr1i').innerHTML = V.icon('arrow');
+V.$('#arr2i').innerHTML = V.icon('arrow');
+V.$('#ans').innerHTML = V.icon('check') + ' Trả lời gọn, kèm ví dụ';
+V.scene((t) => {
+  const tim = V.cue('tim', 4.46), xep = V.cue('xep', 6.71), chen = V.cue('chen', 8.77);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#s1', 0.3, { from: 'pop' });
+  // [[tim]] tia quét vào tủ → hiện danh sách ứng viên
+  V.show('#arr1', tim, { from: 'fade' });
+  V.show('#s2', tim + 0.2, { from: 'up', dist: 3 });
+  V.stagger([V.$('#r1'), V.$('#r2'), V.$('#r3')], tim + 0.5, 0.2, { from: 'fade' });
+  // [[xep]] thanh điểm độ liên quan chạy
+  const fp = V.ease.out(V.p(xep, xep + 0.9));
+  V.$$('.rank .bar').forEach((b) => { b.style.width = (fp * parseFloat(b.dataset.w)) + '%'; });
+  V.$('#ck1').style.opacity = V.p(xep + 0.8, xep + 1.1);
+  V.$('#ck2').style.opacity = V.p(xep + 1.0, xep + 1.3);
+  V.$('#ck1').innerHTML = V.icon('check');
+  V.$('#ck2').innerHTML = V.icon('check');
+  // [[chen]] hai hồ sơ đầu bảng → prompt → câu trả lời
+  V.show('#arr2', chen, { from: 'fade' });
+  V.show('#s3', chen + 0.2, { from: 'left', dist: 4 });
+  V.show('#ans', chen + 1.2, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; align-items: center; gap: 6vmin; }
+  /* khung chat bên trái */
+  #chat { width: 58vmin; display: flex; flex-direction: column; gap: 2.4vmin; }
+  .msg { display: flex; gap: 2vmin; align-items: flex-start; }
+  .who { flex: none; width: 7vmin; height: 7vmin; border-radius: 50%; display: grid; place-items: center;
+         font-size: 2.4vmin; font-weight: 800; }
+  .user .who { background: var(--surface2); color: var(--ink); }
+  .ai .who { background: color-mix(in srgb, var(--acc3) 30%, var(--surface2)); color: var(--acc3); }
+  .bubble { font-size: 3.3vmin; font-weight: 500; line-height: 1.4; padding: 1.8vmin 2.4vmin; border-radius: 1.8vmin;
+            background: var(--surface2); max-width: 44vmin; }
+  .ai .bubble { background: #1b2140; min-height: 6vmin; }
+  .ai .bubble.bad { border: .3vmin solid var(--warn); }
+  /* tài liệu bên phải */
+  #doc { width: 50vmin; height: 70vmin; padding: 3vmin; display: flex; flex-direction: column; gap: 2vmin; position: relative; }
+  #doc .name { display: flex; align-items: center; gap: 1.2vmin; font-size: 3vmin; font-weight: 700; }
+  #doc .name .icon { color: var(--acc3); font-size: 3.4vmin; }
+  .rows { display: flex; flex-direction: column; gap: 2.1vmin; margin-top: 1vmin; }
+  .ln { height: 1.7vmin; border-radius: 1vmin; background: #2a3142; width: 90%; position: relative; }
+  .ln.hot { background: color-mix(in srgb, var(--acc2) 70%, #2a3142); }
+  .ln.cold { opacity: .32; }
+  .tag { position: absolute; right: -4.5vmin; top: -1.4vmin; font-size: 4.2vmin; font-weight: 900; }
+  .tag.ok { color: var(--acc2); }
+  .tag.q { color: var(--warn); }
+  /* đồng hồ tiền */
+  #meter { position: absolute; left: 3vmin; bottom: 3vmin; display: flex; align-items: center; gap: 1.4vmin;
+           padding: 1.4vmin 2.4vmin; border-radius: 1.4vmin; background: color-mix(in srgb, var(--acc) 16%, var(--surface2));
+           border: .3vmin solid color-mix(in srgb, var(--acc) 70%, transparent); }
+  #meter .icon { color: var(--acc); font-size: 4vmin; }
+  #meter .mv { font-family: var(--mono); font-weight: 700; font-size: 3.6vmin; color: var(--acc); }
+  #meter .mu { font-size: 2.6vmin; color: var(--dim); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="layout">
+      <div id="chat">
+        <div class="msg user" id="q"><div class="who">Bạn</div><div class="bubble">Chi tiết ở giữa tài liệu nói gì?</div></div>
+        <div class="msg ai" id="a"><div class="who">AI</div><div class="bubble" id="ans"></div></div>
+      </div>
+      <div class="card" id="doc">
+        <div class="name"><i data-icon="doc"></i>Tài liệu dài</div>
+        <div class="rows" id="rows"></div>
+      </div>
+    </div>
+  </div>
+  <div id="meter"><i data-icon="clock"></i><span class="mv" id="mv">0</span><span class="mu">đ / lượt hỏi</span></div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const N = 13, MID = 6;
+V.$('#rows').innerHTML = Array.from({ length: N }, (_, i) =>
+  `<div class="ln" style="width:${72 + (i * 13) % 24}%"><span class="tag"></span></div>`).join('');
+const rows = V.$$('.ln');
+
+V.scene((t) => {
+  const dung = V.cue('dung', 4.79), giua = V.cue('giua', 7.39), tien = V.cue('tien', 12.09);
+  V.show('#doc', 0.15, { from: 'right' });
+  V.stagger(rows, 0.4, 0.05, { from: 'fade', dur: 0.4 });
+  V.show('#q', 0.9, { from: 'right' });
+
+  // [[dung]] dòng đầu & dòng cuối sáng ngọc, dấu tick — trả lời trơn tru
+  const top = rows[0], bot = rows[N - 1];
+  top.classList.toggle('hot', t >= dung);
+  bot.classList.toggle('hot', t >= dung);
+  const tagOk = (el) => { const g = el.querySelector('.tag'); g.className = 'tag ok'; g.textContent = '✓'; };
+  if (t >= dung) { tagOk(top); tagOk(bot); }
+  V.show(top.querySelector('.tag'), dung, { from: 'pop', dur: 0.4 });
+  V.show(bot.querySelector('.tag'), dung + 0.15, { from: 'pop', dur: 0.4 });
+
+  // [[giua]] dòng giữa mờ đi, dấu hỏi đỏ, AI trả lời sai
+  const mid = rows[MID];
+  mid.classList.toggle('cold', t >= giua);
+  const mg = mid.querySelector('.tag');
+  if (t >= giua) { mg.className = 'tag q'; mg.textContent = '?'; }
+  V.show(mg, giua, { from: 'pop', dur: 0.4 });
+  V.show('#a', giua + 0.2, { from: 'right' });
+  V.$('#a .bubble').classList.toggle('bad', t >= giua + 0.3);
+  V.type('#ans', 'Ơ… chỗ đó hình như là…', giua + 0.4, 26, { cursorHold: 0.5 });
+
+  // [[tien]] đồng hồ tiền nhảy số mỗi lượt hỏi
+  V.show('#meter', tien, { from: 'up' });
+  V.count('#mv', 0, 380, tien + 0.1, 1.6);
+  if (V.pulse(tien + 1.8, 0.5) > 0) V.$('#meter').style.transform = `scale(${1 + 0.06 * V.pulse(tien + 1.8, 0.5)})`;
+});
+</script>
+</body>
+</html>

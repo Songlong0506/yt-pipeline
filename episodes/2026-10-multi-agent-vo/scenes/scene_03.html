@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #ctx { position: relative; width: 112vmin; padding: 7vmin 5vmin 5vmin; border-radius: 3vmin;
+         border: .45vmin dashed color-mix(in srgb, var(--acc3) 70%, var(--line));
+         background: color-mix(in srgb, var(--acc3) 6%, transparent); }
+  #ctxlbl { position: absolute; left: 4vmin; top: -2.6vmin; background: var(--bg);
+            padding: .4vmin 2.2vmin; font-size: 3vmin; font-weight: 800; color: var(--acc3); border-radius: 99vmin;
+            border: .3vmin solid color-mix(in srgb, var(--acc3) 70%, var(--line)); }
+  .inner { display: flex; align-items: center; gap: 6vmin; }
+  #model { flex: none; width: 34vmin; height: 34vmin; border-radius: 3vmin; background: var(--surface);
+           border: .4vmin solid color-mix(in srgb, var(--acc) 70%, var(--line));
+           display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vmin;
+           box-shadow: 0 0 6vmin color-mix(in srgb, var(--acc) 15%, transparent); }
+  #model .icon { width: 13vmin; height: 13vmin; color: var(--acc); }
+  #model .t { font-size: 3.6vmin; font-weight: 800; letter-spacing: .04em; }
+  .parts { flex: 1; display: flex; flex-direction: column; gap: 1.8vmin; }
+  .part { display: flex; align-items: center; gap: 2vmin; padding: 1.8vmin 2.6vmin; border-radius: 1.6vmin;
+          background: var(--surface2); border: .25vmin solid var(--line); font-size: 3.2vmin; font-weight: 600; }
+  .part .icon { width: 4vmin; height: 4vmin; color: var(--acc2); flex: none; }
+  #seen { margin-top: 3vmin; font-size: 3.2vmin; font-weight: 700; color: var(--dim); text-align: center; }
+  @media (orientation: portrait) {
+    #ctx { width: 86vw; padding: 7vmin 4vw 5vmin; }
+    .inner { flex-direction: column; gap: 3vmin; }
+    #model { width: 30vmin; height: 30vmin; }
+    .parts { width: 100%; }
+    .part { font-size: 3.6vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="ctx">
+      <div id="ctxlbl">Ngữ cảnh (context)</div>
+      <div class="inner">
+        <div id="model"><i data-icon="cpu"></i><div class="t">MODEL</div></div>
+        <div class="parts" id="parts"></div>
+      </div>
+      <div id="seen">đây là tất cả model nhìn thấy</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const PARTS = [
+  ['chat', 'Câu hỏi hiện tại'],
+  ['clock', 'Lịch sử trò chuyện'],
+  ['doc', 'Tài liệu vừa tra cứu'],
+  ['layers', 'Danh sách công cụ'],
+  ['check', 'Kết quả các bước trước'],
+];
+V.$('#parts').innerHTML = PARTS.map(([ic, tx]) => `<div class="part"><i data-icon="${ic}"></i><span>${tx}</span></div>`).join('');
+V.$$('#parts [data-icon]').forEach(i => i.replaceWith(Object.assign(document.createElement('span'), { innerHTML: V.icon(i.dataset.icon) }).firstChild));
+V.scene((t) => {
+  const context = V.cue('context', 1.11), parts = V.cue('parts', 5.76);
+  V.show('#model', 0.3, { from: 'pop' });
+  V.show('#ctxlbl', context, { from: 'down', dist: 3 });
+  // khung ngữ cảnh "bật sáng" khi được nhắc tới
+  const lit = V.ease.out(V.p(context, context + 0.6));
+  V.$('#ctx').style.borderColor = `color-mix(in srgb, var(--acc3) ${70 + 20*lit}%, var(--line))`;
+  // năm thẻ bay vào xếp lần lượt
+  V.$$('.part').forEach((p, i) => V.show(p, parts + i * 0.5, { from: 'right', dist: 6 }));
+  // dòng kết
+  V.show('#seen', parts + PARTS.length * 0.5 + 0.3, { from: 'fade' });
+  const glow = V.ease.out(V.p(parts + PARTS.length * 0.5, parts + PARTS.length * 0.5 + 0.8));
+  V.$('#ctx').style.boxShadow = `0 0 ${8*glow}vmin color-mix(in srgb, var(--acc3) ${22*glow}%, transparent)`;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #wlbl { font-size: 2.9vmin; font-weight: 800; color: var(--acc); }
+  #donutpct { font-family: var(--head); font-weight: 900; font-size: 4.2vmin; color: var(--acc); }
+  #donutsub { font-size: 3vmin; font-weight: 700; color: var(--dim); }
+  .mw { font-size: 3.1vmin; font-weight: 800; }
+  @media (orientation: portrait) {
+    #wlbl { font-size: 3.6vmin; } #donutpct { font-size: 5.4vmin; } #donutsub { font-size: 3.2vmin; } .mw { font-size: 3.4vmin; }
+  }
+</style>
+</head>
+<body data-duration="15.47">
+  <svg id="art"></svg>
+  <div class="lbl" id="wlbl">trọng số chú ý (softmax)</div>
+  <div class="lbl" id="donutpct">0%</div>
+  <div class="lbl" id="donutsub">nó → mèo</div>
+  <div class="lbl mw acc" id="mMeo">mèo 80%</div>
+  <div class="lbl mw" id="mCay" style="color:var(--acc3)">cây 8%</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const P = V.portrait;
+const CY = P ? 50 : 50;
+const WORDS = ["mèo", "trèo", "cây", "nó", "mệt"];
+const NO = 3, MEO = 0;
+const W = { 0: 0.80, 1: 0.05, 2: 0.08, 4: 0.07 }; // trọng số nó→bạn
+const row = M.classRow(svg, WORDS, CY, { cls: (i) => (i === NO ? "noi" : i === MEO ? "meo" : "") });
+const no = row[NO].stu;
+
+// dây từ nó tới từng bạn
+const wires = row.filter((r) => r.i !== NO).map((r) => ({
+  r, p: M.wire(svg, no.side(-1)[0], no.side(-1)[1], r.stu.side(r.x < no.cx ? 1 : -1)[0], r.stu.side(r.x < no.cx ? 1 : -1)[1],
+    { color: r.i === MEO ? "var(--acc)" : "var(--stroke)", bow: -(10 + Math.abs(r.x - no.cx) * 0.15) }),
+}));
+
+// donut tỉ lệ
+const dc = P ? [M.W / 2, 92] : [30, 28], R = P ? 12 : 12;
+const C = 2 * Math.PI * R;
+M.mk("circle", { cx: dc[0], cy: dc[1], r: R, fill: "none", stroke: "color-mix(in srgb, var(--dim) 45%, transparent)", "stroke-width": 4 }, svg);
+const arc = M.mk("circle", { cx: dc[0], cy: dc[1], r: R, fill: "none", stroke: "var(--acc)", "stroke-width": 4,
+  "stroke-linecap": "round", transform: `rotate(-90 ${dc[0]} ${dc[1]})`, "stroke-dasharray": `0 ${C}` }, svg);
+
+M.place("#wlbl", dc[0], dc[1] - R - 5);
+M.place("#donutpct", dc[0], dc[1] - 1.5);
+M.place("#donutsub", dc[0], dc[1] + 3.5);
+M.place("#mMeo", row[MEO].x, CY - row.w * 0.78);
+M.place("#mCay", row[2].x, CY - row.w * 0.78);
+
+V.scene((t) => {
+  const khop = V.cue("khop", 2.56), dam = V.cue("dam", 6.81), tong = V.cue("tong", 8.84);
+
+  row.forEach((r, i) => {
+    V.show(r.stu.g, 0.15 + i * 0.08, { from: "up" });
+    V.show(r.name, 0.3 + i * 0.08, { from: "up", dist: 1.5 });
+  });
+
+  // [[khop]] mọi dây hiện (đậm theo trọng số), [[dam]] mèo đậm hẳn
+  wires.forEach(({ r, p }) => {
+    const appear = V.ease.out(V.p(khop + 0.1, khop + 0.7));
+    const emph = r.i === MEO ? V.ease.out(V.p(dam, dam + 0.6)) : 0;
+    const base = r.i === MEO ? 0.8 : (0.5 + W[r.i] * 4);
+    const wdt = (base + emph * 3.2) * appear;
+    p.setAttribute("stroke-width", Math.max(0.3, wdt).toFixed(2));
+    p.style.opacity = (appear * (r.i === MEO ? 1 : 0.5)).toFixed(3);
+  });
+  if (t >= dam) V.sfx("ding", dam, 0.55);
+  V.show("#mMeo", dam + 0.2, { from: "pop" });
+  V.show("#mCay", dam + 0.5, { from: "pop" });
+
+  // donut điền tới 80% — bắt đầu đếm khi dây 'mèo' đậm lên ([[dam]]) cho khớp nhịp, kết ở [[tong]]
+  const fill = V.ease.out(V.p(dam + 0.2, tong + 0.8));
+  arc.setAttribute("stroke-dasharray", `${(fill * 0.8 * C).toFixed(2)} ${C}`);
+  document.getElementById("donutpct").textContent = Math.round(fill * 80) + "%";
+  V.show("#wlbl", tong + 0.2, { from: "down" });
+  V.show("#donutsub", tong + 0.3, { from: "fade" });
+
+  V.camera([
+    { at: 0, zoom: P ? 1.0 : 1.05 },
+    { at: khop, on: row[NO].stu.g, zoom: P ? 1.08 : 1.2, dur: 0.9 },
+    { at: dam, on: [P ? 0 : -14, P ? -6 : 0], zoom: P ? 1.05 : 1.15, dur: 0.9 },
+    { at: tong, zoom: P ? 1.0 : 1.04, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

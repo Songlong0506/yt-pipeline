@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; align-items: center; justify-content: center; gap: 3vmin; width: 100%; }
+  .conds { display: flex; flex-direction: column; gap: 2.2vmin; }
+  .cond { width: 56vmin; display: flex; align-items: center; gap: 2vmin; padding: 2.2vmin 2.6vmin; font-size: 3.4vmin; font-weight: 600; line-height: 1.3; }
+  .cond .icon { font-size: 4.6vmin; color: var(--acc3); flex: none; }
+  .cond b { font-weight: 800; }
+  #c1 .icon { color: var(--ok); }
+  #merge { font-size: 7vmin; color: var(--acc3); flex: none; }
+  #ft { width: 42vmin; padding: 4vmin 3vmin; display: flex; flex-direction: column; align-items: center; gap: 1.4vmin; text-align: center;
+        border-color: color-mix(in srgb, var(--acc3) 70%, transparent); box-shadow: 0 0 5vmin color-mix(in srgb, var(--acc3) 15%, transparent); }
+  #ft .icon { font-size: 9vmin; color: var(--acc3); }
+  #ft .nm { font-size: 6.4vmin; font-weight: 900; color: var(--acc3); line-height: 1; }
+  #ft .sub { font-size: 3vmin; font-weight: 600; color: var(--dim); }
+  @media (orientation: portrait) {
+    .layout { flex-direction: column; gap: 2.4vmin; }
+    .cond { width: 84vw; font-size: 4vmin; }
+    .cond .icon { font-size: 5.4vmin; }
+    #merge { transform: rotate(90deg); font-size: 6vmin; }
+    #ft { width: 70vw; padding: 3.4vmin; }
+    #ft .nm { font-size: 8.4vmin; }
+    #ft .sub { font-size: 3.6vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k" style="color:var(--acc3)">Nhánh 2 · Đổi HÀNH VI</div>
+    <div class="layout">
+      <div class="conds">
+        <div class="card cond" id="c1"><i data-icon="check"></i><div>Dữ kiện <b>đã đúng</b> — chỉ cách trình bày chưa ổn</div></div>
+        <div class="card cond" id="c2"><i data-icon="chat"></i><div>Giọng lúc <b>trang trọng</b>, lúc <b>suồng sã</b></div></div>
+        <div class="card cond" id="c3"><i data-icon="layers"></i><div>Cần đúng <b>một khuôn</b> cố định (JSON…)</div></div>
+      </div>
+      <div id="merge"></div>
+      <div class="card" id="ft">
+        <i data-icon="sparkle"></i>
+        <div class="nm">Fine-tune</div>
+        <div class="sub">khóa hành vi vào trong model</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.$('#merge').innerHTML = V.icon('arrow');
+V.scene((t) => {
+  const right = V.cue('right', 4.10), tone = V.cue('tone', 7.46), format = V.cue('format', 11.38), ft = V.cue('ft', 16.60);
+  V.show('#k', 0.2, { from: 'fade' });
+  V.show('#c1', right, { from: 'left', dist: 4 });
+  // giọng nhấp nhô
+  const c2 = V.$('#c2');
+  V.show('#c2', tone, { from: 'left', dist: 4 });
+  c2.style.marginLeft = `${1.2 * Math.sin((t - tone) * 4) * (t > tone && t < ft ? 1 : 0)}vmin`;
+  V.show('#c3', format, { from: 'left', dist: 4 });
+  V.show('#merge', ft - 0.5, { from: 'fade' });
+  V.show('#ft', ft, { from: 'pop', dur: 0.55 });
+});
+</script>
+</body>
+</html>

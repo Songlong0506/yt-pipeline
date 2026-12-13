@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .kicker.top { color: var(--acc3); }
+  #winbox { width: 112vmin; height: 34vmin; padding: 3vmin 3.4vmin; display: flex; align-items: center; gap: 1.2vmin;
+            position: relative; flex-wrap: wrap; align-content: center; }
+  #winbox .tok { font-size: 3vmin; }
+  /* vạch trần ở mép phải */
+  #ceil { position: absolute; right: 2vmin; top: 2vmin; bottom: 2vmin; width: 0; border-right: .6vmin solid var(--acc);
+          display: flex; align-items: flex-start; }
+  #ceillbl { position: absolute; right: 2.4vmin; top: -4.4vmin; font-size: 2.8vmin; font-weight: 800; color: var(--acc); white-space: nowrap; }
+  .legend { display: flex; gap: 4vmin; font-size: 3vmin; font-weight: 700; }
+  .legend .it { display: flex; align-items: center; gap: 1.2vmin; }
+  .legend .sw { width: 3vmin; height: 3vmin; border-radius: .6vmin; }
+  .legend .sw.in { background: var(--acc2); }
+  .legend .sw.out { background: var(--acc); }
+  #dayl { position: absolute; left: 2vmin; bottom: -5vmin; font-size: 2.9vmin; font-weight: 800; color: var(--warn); }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker top">Cửa sổ ngữ cảnh</div>
+    <div class="win" id="winbox">
+      <div id="ceil"></div>
+      <div id="ceillbl">TRẦN · tối đa 1 lần gọi</div>
+      <div id="dayl">phần cũ nhất bị đẩy ra</div>
+    </div>
+    <div class="legend">
+      <div class="it"><span class="sw in"></span>Token vào (bạn gửi)</div>
+      <div class="it"><span class="sw out"></span>Token ra (model trả)</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const N = 26, INN = 16;
+const box = V.$('#winbox');
+const toks = [];
+for (let i = 0; i < N; i++) {
+  const s = document.createElement('span');
+  s.className = 'tok ' + (i < INN ? 'in' : 'out');
+  s.setAttribute('data-lint-ignore', ''); // viên token trang trí, cố ý rơi chồng khi bị đẩy ra
+  s.textContent = '▦';
+  box.insertBefore(s, V.$('#ceil'));
+  toks.push(s);
+}
+V.scene((t) => {
+  const tran = V.cue('tran', 2.28), ca = V.cue('ca', 6.32), day = V.cue('day', 10.01);
+  V.show('.kicker.top', 0.2, { from: 'fade' });
+  V.show('#winbox', 0.5, { from: 'up' });
+  V.show('.legend', 0.9, { from: 'up' });
+  // [[tran]] vạch trần sáng lên
+  V.show('#ceil', tran, { from: 'fade', dur: 0.4 });
+  V.show('#ceillbl', tran + 0.1, { from: 'down' });
+  // [[ca]] token vào + ra cùng đổ đầy
+  toks.forEach((el, i) => V.show(el, ca + i * 0.07, { from: 'pop', dur: 0.3 }));
+  // [[day]] viên cũ nhất (trái) rơi ra khỏi khung, mờ dần
+  const dropN = 4;
+  for (let i = 0; i < dropN; i++) {
+    const el = toks[i];
+    const p = V.ease.in(V.p(day + i * 0.12, day + i * 0.12 + 0.7));
+    el.style.transform = `translateY(${p * 12}vmin)`;
+    el.style.opacity = 1 - p;
+  }
+  V.show('#dayl', day + 0.2, { from: 'up' });
+});
+</script>
+</body>
+</html>

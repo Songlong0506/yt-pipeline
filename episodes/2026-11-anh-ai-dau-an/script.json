@@ -1,0 +1,235 @@
+{
+  "slug": "2026-11-anh-ai-dau-an",
+  "status": "draft",
+  "theme": "paper",
+  "title": "Ảnh này do AI vẽ? Dấu ẩn trong từng điểm ảnh và 'giấy khai sinh' số",
+  "title_alternatives": [
+    "Công cụ kiểm ảnh AI báo 'không phát hiện' — vì sao chưa chắc là ảnh thật",
+    "Chụp màn hình là mất dấu AI? Giấy khai sinh C2PA và hoa văn ẩn SynthID"
+  ],
+  "description": "Ảnh do AI tạo giờ thường mang hai loại dấu: 'giấy khai sinh' C2PA có chữ ký số kẹp theo file, và hoa văn ẩn SynthID dệt vào điểm ảnh. Video giải thích mỗi loại ghi gì, vì sao chụp màn hình là rơi mất tấm thẻ mà hoa văn vẫn còn, và vì sao kết quả 'không phát hiện' của công cụ kiểm gần như chưa nói lên điều gì.",
+  "tags": [
+    "ảnh AI",
+    "kiểm tra ảnh AI",
+    "SynthID",
+    "SynthID Detector",
+    "C2PA",
+    "Content Credentials",
+    "watermark",
+    "dấu ẩn",
+    "nguồn gốc ảnh",
+    "ảnh giả",
+    "ChatGPT",
+    "Gemini",
+    "deepfake"
+  ],
+  "audience_question": "Giờ có công cụ kiểm ảnh có phải do AI tạo — nó đọc được gì trong ảnh, và vì sao 'không phát hiện' chưa chắc là ảnh thật?",
+  "thumbnail": {
+    "title": "AI vẽ?",
+    "highlight": "dấu ẩn trong điểm ảnh",
+    "kicker": "Kiểm ảnh AI",
+    "icon": "search"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "Rơi!",
+      "highlight": "chụp màn hình là mất dấu",
+      "kicker": "Giấy khai sinh số",
+      "icon": "warning"
+    }
+  ],
+  "sources": [
+    {
+      "title": "OpenAI Help Center — Provenance signals in OpenAI-generated content (cập nhật 10/2026)",
+      "url": "https://help.openai.com/en/articles/8912793-provenance-signals-in-openai-generated-content"
+    },
+    {
+      "title": "Anand Sundaramoorthy — A Real-World Robustness Evaluation of AI-Image Provenance: C2PA vs SynthID (Zenodo, bản preprint 13/09/2026)",
+      "url": "https://doi.org/10.5281/zenodo.22734203"
+    },
+    {
+      "title": "Google — Google expands SynthID Detector for AI content (07/10/2026)",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/synth-id-ai-content/"
+    },
+    {
+      "title": "Ryan Whitwam — Google rolls out improved SynthID AI content detector, now available globally (Ars Technica, 07/10/2026)",
+      "url": "https://arstechnica.com/ai/2026/10/google-rolls-out-improved-synthid-ai-content-detector-now-available-globally/"
+    },
+    {
+      "title": "Google DeepMind — SynthID",
+      "url": "https://deepmind.google/models/synthid/"
+    },
+    {
+      "title": "Sven Gowal, Pushmeet Kohli — Identifying AI-generated images with SynthID (Google DeepMind, 29/08/2023)",
+      "url": "https://deepmind.google/discover/blog/identifying-ai-generated-images-with-synthid/"
+    },
+    {
+      "title": "C2PA — FAQs (Content Credentials)",
+      "url": "https://c2pa.org/faqs/"
+    },
+    {
+      "title": "Karissa Bell — Google's AI detection website is now available (Engadget, 07/10/2026)",
+      "url": "https://www.engadget.com/2279565/google-synth-id-detector-ai-detection-website-is-now-available/"
+    },
+    {
+      "title": "AI Native Lab — SynthID Detector là gì? Kiểm tra ảnh, video, âm thanh AI (12/10/2026)",
+      "url": "https://ainativelab.org/cap-nhat-ai/synthid-detector-kiem-tra-anh-ai"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Nhóm chat gia đình vừa chuyền nhau [[photo]]một bức ảnh gây sốc. Bạn nghi ảnh do AI vẽ, bèn [[check]]thả vào công cụ kiểm tra. Kết quả: [[none]]không phát hiện dấu hiệu AI. Vậy là ảnh thật? [[q]]Chưa chắc. Hôm nay mình mở hộp xem công cụ đó thật ra đọc được gì.",
+      "visual": "Ẩn dụ chủ đạo của tập (vẽ trong shared.js, nét run tay): 'Bức ảnh' — khung ảnh polaroid to vẽ phong cảnh đơn giản (đồi, mặt trời, một cái cây — không có người thật, không có logo); 'Tấm thẻ khai sinh' ghim vào góc khung bằng kẹp giấy; 'Hoa văn' — lưới chấm/vân sóng mờ màu --acc3 chỉ hiện khi soi; 'Máy soi' — kính lúp lớn có đèn tín hiệu. Mở cảnh: khung điện thoại vẽ tay ở giữa, màn hình là luồng chat với vài bong bóng tin nhắn trừu tượng (các vạch gợn sóng). [[photo]] bức ảnh trượt lên trong luồng chat (from: 'drop'), kèm vài icon chấm than nhỏ quanh như đang gây xôn xao. Linh vật Hộp (vai người xem) đứng cạnh, nheo mắt nghi ngờ. [[check]] Hộp kéo bức ảnh ra khỏi điện thoại, thả vào khe của Máy soi. [[none]] đèn máy soi bật xám, màn hình nhỏ hiện 'KHÔNG PHÁT HIỆN'. [[q]] Hộp nghiêng đầu, dấu hỏi lớn viết tay 'Ảnh thật?' — chữ 'thật' bị gạch một nét rồi viết đè 'chưa chắc' (data-lint-ignore). Camera lùi ra.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Ảnh AI giờ [[real]]giống thật tới mức mắt thường rất khó phân biệt. Nên các hãng đã [[open]]mở trang cho bạn tải ảnh lên kiểm tra, Google có, OpenAI cũng có. [[myth]]Nhiều người tưởng đó là máy dò mọi ảnh AI. Nhưng chính trang của Google ghi rõ: [[not]]nó không phải.",
+      "visual": "Hai bức ảnh phong cảnh vẽ tay đặt cạnh nhau, gần như giống hệt, nhãn 'ảnh chụp?' và 'ảnh AI?'. [[real]] một cái kính mắt to (mắt người) lướt qua hai bức, phía trên hiện '???' — không chỉ ra được bức nào. [[open]] hai Máy soi trượt vào từ hai bên, mỗi máy dán nhãn chữ đơn giản 'Google' và 'OpenAI' (chỉ chữ, không logo), có khe 'tải ảnh lên'. [[myth]] một bong bóng suy nghĩ lớn: 'máy dò MỌI ảnh AI' với tia sáng lấp lánh. [[not]] con dấu đỏ 'KHÔNG PHẢI' đóng chéo lên bong bóng (data-lint-ignore), V.shake nhẹ, âm thud.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Đây là điểm khác với máy dò văn bản AI mà kênh từng nói. [[guess]]Máy dò văn đoán sau khi bài đã viết xong. [[stamp]]Còn với ảnh, dấu được gắn ngay lúc AI tạo ra nó. Công cụ kiểm chỉ đi tìm dấu đó. Và có [[two]]hai loại dấu rất khác nhau: [[cert]]một tấm giấy khai sinh, và một hoa văn ẩn.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc. [[guess]] bên trái: tờ giấy chữ viết + một cái máy nhỏ đội mũ thám tử đứng *sau* tờ giấy, mũi tên thời gian 'viết xong → đoán', nhãn 'đoán sau'. [[stamp]] bên phải: bức ảnh vừa 'ra lò' từ một cái máy in AI, đúng lúc đó một con dấu đóng xuống (from: 'drop'), nhãn 'gắn lúc tạo'. Camera lia sang phải. [[two]] V.words chữ động to 'HAI LOẠI DẤU'. [[cert]] bức ảnh lớn ở giữa: tấm thẻ khai sinh bật ra ở góc (from: 'swing') nhãn 'giấy khai sinh', rồi lưới hoa văn mờ màu --acc3 phủ lên bức ảnh nhãn 'hoa văn ẩn'. Hộp ló ra ở góc, bật nắp 'aha'.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "chapter": "Giấy khai sinh của bức ảnh",
+      "narration": "Loại thứ nhất tên là Content Credentials, theo một chuẩn mở tên C2PA. [[card]]Hình dung nó như tấm thẻ ghim vào góc bức ảnh. Trên thẻ ghi: [[tool]]công cụ nào tạo ra ảnh, [[when]]tạo lúc nào, đã qua những lần chỉnh sửa gì. [[camera]]Không chỉ AI dùng chuẩn này: hãng máy ảnh và các toà soạn cũng dùng để chứng nhận nguồn gốc ảnh.",
+      "visual": "Hình chính: bức ảnh polaroid to chiếm ~60% khung, lệch trái. [[card]] tấm thẻ khai sinh rơi xuống, kẹp giấy ghim vào góc phải trên (âm pen); camera đẩy cận vào tấm thẻ. Tấm thẻ kiểu giấy tờ có dòng kẻ, tiêu đề 'GIẤY KHAI SINH · C2PA'. [[tool]] dòng 1 gõ chữ (V.type): 'Tạo bởi: công cụ AI'. [[when]] dòng 2: 'Lúc: 09:41, 19/05' (giờ/ngày minh hoạ) và dòng 3: 'Đã sửa: cắt, chỉnh sáng' với icon clock. [[camera]] camera lùi ra: cạnh bức ảnh xuất hiện thêm một chiếc máy ảnh vẽ tay và một tờ báo gấp đôi, mỗi thứ cũng có một tấm thẻ nhỏ cùng kiểu — nhãn 'cả máy ảnh, toà soạn'.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Tấm thẻ này không ai sửa lén được, vì nó có [[sign]]chữ ký số. Thẻ chứa [[hash]]một dấu vân tay, tiếng Anh gọi là hash, tính từ chính bức ảnh. Rồi hãng ký lên thẻ bằng khoá bí mật. Chỉ cần [[edit]]sửa một điểm ảnh, hay một chữ trên thẻ, dấu vân tay sẽ lệch và [[break]]chữ ký báo hỏng ngay. Muốn làm giả, phải phá được mật mã hiện đại.",
+      "visual": "Cận cảnh tấm thẻ khai sinh to giữa khung, bức ảnh mờ phía sau. [[sign]] một chữ ký viết tay được vẽ dần (V.draw) ở chân thẻ, cạnh con dấu tròn có icon chìa khoá, nhãn 'ký bằng khoá bí mật'. [[hash]] từ bức ảnh, một mũi tên chạy vào ô vân tay trên thẻ: ô vân tay vẽ dạng dấu vân tay xoắn + chuỗi ký tự ngắn kiểu 'a3f9…', nhãn 'dấu vân tay (hash)'. [[edit]] một cây bút chì chấm vào một điểm ảnh trên bức ảnh (điểm ảnh đổi màu --acc); vân tay trên thẻ lập tức tính lại thành chuỗi khác, hai chuỗi đặt cạnh nhau, ký tự lệch tô --warn. [[break]] chữ ký nứt đôi (đường nứt zigzag), dấu X đỏ, nhãn 'chữ ký báo hỏng'; V.shake nhỏ. Cuối cảnh: ổ khoá to vẽ tay 'giả = phá mật mã'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Tấm thẻ có một điểm yếu lớn: [[clip]]nó chỉ được kẹp theo file, không nằm trong hình. Bạn [[shot]]chụp màn hình bức ảnh, máy tạo ra một file mới tinh, [[fall]]và tấm thẻ rơi mất. [[convert]]Đổi định dạng file, hay đăng lên một số nền tảng, cũng có thể lột thẻ đi.",
+      "visual": "Cảnh nằm trong Short — phải đẹp cả ở 9:16 (portrait: bức ảnh ở nửa trên, điện thoại ở nửa dưới). Bức ảnh với tấm thẻ ghim góc ở giữa. [[clip]] camera đẩy cận vào cái kẹp giấy: mũi tên chỉ thẻ nằm *ngoài* mép ảnh, nhãn 'kẹp theo file, không ở trong hình'. [[shot]] một khung điện thoại vẽ tay trượt tới, chớp trắng như chụp màn hình (âm click), bên trong điện thoại xuất hiện bản sao bức ảnh — nhưng không có thẻ. [[fall]] tấm thẻ bung kẹp, lắc lư rơi xuống đáy khung (from: 'swing' rồi rơi, âm swish), Hộp ngạc nhiên đưa tay chụp hụt. [[convert]] hai thẻ nhỏ nữa rơi theo từ hai biểu tượng: mũi tên đổi định dạng 'PNG → JPG' và một đám mây 'tải lên mạng xã hội'.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Thẻ rơi dễ tới mức nào? Tháng 9 năm 2026, một nhà nghiên cứu thử [[ten]]mười ảnh AI của ChatGPT và Gemini. Mỗi ảnh đi qua [[steps]]bốn thao tác quen thuộc: xuất qua Canva, chụp màn hình, gửi WhatsApp, đăng Instagram. [[zero]]Lần nào tấm thẻ cũng mất ngay ở bước đầu tiên. Không lần nào sống sót.",
+      "visual": "Bố cục dây chuyền nằm ngang. [[ten]] một chồng 10 bức ảnh nhỏ (mỗi bức có thẻ ghim góc) xuất hiện bên trái (V.stagger), nhãn '10 ảnh AI — 5 ChatGPT, 5 Gemini'. [[steps]] bốn trạm vẽ tay trên băng chuyền, mỗi trạm một icon chung chung kèm chữ (không logo): 'xuất file', 'chụp màn hình', 'gửi tin nhắn', 'đăng mạng xã hội'. Một bức ảnh chạy theo băng chuyền (V.along). [[zero]] ngay tại trạm đầu tiên, tấm thẻ bong ra rơi xuống thùng rác dưới băng chuyền; các bức ảnh tiếp theo cũng vậy. Bảng đếm lớn góc phải: 'thẻ còn lại: 0 / 50 lần kiểm' (V.count từ 50 về 0, màu --warn). Chip nguồn nhỏ: 'thử nghiệm 09/2026 · bản preprint'.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "chapter": "Hoa văn dệt trong điểm ảnh",
+      "narration": "Loại dấu thứ hai đi theo hướng ngược lại. [[synth]]SynthID của Google DeepMind không ghim thẻ bên ngoài, mà [[weave]]dệt một hoa văn mờ vào chính các điểm ảnh, ngay lúc ảnh được tạo. [[eye]]Mắt người không thấy, nhưng máy đọc được. Google cho biết đã gắn dấu này cho [[count]]hơn 180 tỉ ảnh và video.",
+      "visual": "Cảnh nằm trong Short — phải đẹp cả ở 9:16. Bức ảnh to giữa khung, không có thẻ. [[synth]] nhãn viết tay 'SynthID' hiện phía trên. [[weave]] camera đẩy cận vào bức ảnh: phóng to thấy các ô điểm ảnh vuông; một khung cửi/kim chỉ vẽ tay luồn qua, để lại hoa văn sóng màu --acc3 chạy xuyên qua các ô (V.draw). [[eye]] camera lùi ra: ở cỡ bình thường hoa văn gần như biến mất (opacity rất thấp), cái kính mắt 'mắt người' lướt qua — không thấy gì; rồi Máy soi (kính lúp) quét qua — trong vòng kính, hoa văn sáng rõ. [[count]] bộ đếm V.count lên '180 tỉ+' kèm nhãn 'ảnh và video đã gắn dấu — theo Google'.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Làm sao giấu mà không hỏng ảnh? Google dùng [[two]]hai mạng học sâu huấn luyện cùng nhau: [[embed]]một mạng gắn dấu, [[detect]]một mạng đọc dấu. Chúng được tối ưu để dấu vừa khó thấy bằng mắt, vừa dễ đọc bằng máy. [[corner]]Dấu nằm trong chính điểm ảnh, không phải logo ở góc, nên thêm bộ lọc màu hay nén JPEG, dấu vẫn còn.",
+      "visual": "Sơ đồ ngang lớn. [[two]] hai 'bộ não' vẽ tay (icon cpu cách điệu) nối với nhau bằng sợi dây, nhãn 'huấn luyện cùng nhau'. [[embed]] bộ não trái 'mạng gắn dấu': bức ảnh trơn đi vào → bức ảnh có hoa văn mờ đi ra (mũi tên V.draw). [[detect]] bộ não phải 'mạng đọc dấu': nhận bức ảnh có hoa văn → đèn xanh 'có dấu'. Hai thanh trượt nhỏ phía dưới: 'khó thấy bằng mắt' và 'dễ đọc bằng máy', cùng kéo lên cao. [[corner]] chuyển: bên trái một bức ảnh có logo ở góc bị kéo cắt mất góc (icon cut) — logo biến mất, nhãn 'logo ở góc: cắt là mất'; bên phải bức ảnh có hoa văn đi qua hai biến đổi 'bộ lọc màu' (ảnh ngả màu) và 'nén JPEG' (ảnh hơi vỡ ô) — kính lúp vẫn thấy hoa văn, dấu check --ok.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Quay lại thử nghiệm tháng 9. Qua [[same]]đúng các thao tác đã lột sạch tấm thẻ, [[survive]]hoa văn SynthID vẫn còn ở mọi bước. Kể cả khi chuyền qua nhiều thao tác liên tiếp. Với một điều kiện: đọc bằng máy soi của đúng hãng tạo ra ảnh. Nhưng [[limit]]nó không bất tử. OpenAI nói rõ: [[heavy]]cắt quá mạnh, nén quá nặng có thể làm dấu không còn đọc được.",
+      "visual": "Tái dùng băng chuyền bốn trạm của cảnh 07 (shared.js), lần này bức ảnh mang hoa văn --acc3. [[same]] bức ảnh lại chạy qua băng chuyền; thùng rác dưới trạm đầu vẫn chứa đống thẻ cũ. [[survive]] ở mỗi trạm, kính lúp nhỏ soi lên bức ảnh — hoa văn vẫn sáng, dấu check --ok lần lượt bật trên 4 trạm; rồi một vòng mũi tên 'nhiều thao tác liên tiếp' và check cuối. Bên cạnh, một Máy soi có nhãn 'cùng hãng' đứng ở cuối băng chuyền. [[limit]] dấu chấm than lớn viết tay bật lên cạnh máy soi, nhãn 'không bất tử'. [[heavy]] một chiếc kéo khổng lồ cắt đi gần hết bức ảnh, rồi một cái máy ép 'nén nặng' đè bẹp phần còn lại (V.shake); kính lúp soi mảnh vụn — hoa văn đứt đoạn, đèn xám 'không đọc được'.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Vậy tìm thấy dấu thì biết được gì? [[found]]Ảnh nhiều khả năng do AI của hãng đó tạo ra, hoặc đã qua tay AI chỉnh sửa. [[notwho]]Dấu không cho biết ai làm, làm để làm gì. [[howmuch]]Nó cũng không cho biết AI vẽ cả bức hay chỉ sửa một góc. [[truth]]Và nó không nói nội dung trong ảnh đúng hay sai. Google cũng thừa nhận đôi khi máy báo nhầm.",
+      "visual": "Máy soi to bên trái, màn hình hiện 'CÓ DẤU' đèn xanh. Bên phải là một tờ 'phiếu kết quả' dài vẽ tay. [[found]] dòng 1 có dấu check --ok: 'AI của hãng này tạo hoặc đã sửa'. [[notwho]] dòng 2 có dấu hỏi: bóng người trừu tượng không mặt + 'ai làm? để làm gì?' — ô trống. [[howmuch]] dòng 3: bức ảnh nhỏ chia đôi, một nửa tô --acc3, nửa kia trơn, với dấu hỏi 'AI làm bao nhiêu phần?'. [[truth]] dòng 4: cái cân đúng/sai nhỏ với dấu hỏi. Cuối cảnh: chip nhỏ màu --warn 'đôi khi báo nhầm'.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Hai lớp dấu bổ sung cho nhau. [[cardside]]Giấy khai sinh ghi nhiều chi tiết, có chữ ký, nhưng dễ rơi. [[weaveside]]Hoa văn ẩn ít thông tin hơn, nhưng bám chặt vào hình. Vì thế [[both]]ảnh tạo bằng ChatGPT bây giờ mang cả hai.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc, bố cục đối xứng hai nửa. [[cardside]] nửa trái: tấm thẻ khai sinh to, ba nhãn nhỏ bật quanh 'chi tiết', 'có chữ ký' (check) và 'dễ rơi' (mũi tên rơi, --warn). [[weaveside]] nửa phải: mảnh hoa văn --acc3 to, nhãn 'ít thông tin' và 'bám chặt' (icon kẹp/neo). [[both]] hai nửa trượt vào giữa ghép lên một bức ảnh duy nhất: thẻ ghim góc + hoa văn phủ trong ảnh; nhãn 'ảnh ChatGPT: có cả hai' (từ 05/2026); V.sfx('ding').",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "chapter": "Vì sao 'không phát hiện' chưa chắc là thật",
+      "narration": "Giờ tới điểm then chốt. [[lens]]Mỗi máy soi chỉ nhận ra hoa văn mà nó được dạy. Trong thử nghiệm tháng 9, [[gemini]]ứng dụng Gemini chỉ đọc được dấu của Google. Công cụ kiểm của OpenAI chỉ đọc được dấu của OpenAI. Cùng một ảnh ChatGPT có SynthID, [[miss]]máy của Google vẫn báo: không thấy.",
+      "visual": "Hai Máy soi đứng cạnh nhau, mỗi máy có 'ổ khoá hoa văn' riêng: máy trái nhãn 'Google' khắc hoa văn sóng tròn màu --acc2, máy phải nhãn 'OpenAI' khắc hoa văn chéo răng cưa màu --acc (chỉ chữ, không logo). [[lens]] camera đẩy cận vào ống kính máy trái: bên trong thấy đúng một mẫu hoa văn được 'in sẵn', nhãn 'chỉ biết hoa văn mình được dạy'. [[gemini]] camera lùi: một bức ảnh mang hoa văn sóng tròn đi vào máy trái → đèn xanh; cùng bức đó vào máy phải → đèn xám. Rồi ngược lại với bức hoa văn răng cưa. [[miss]] một bức ảnh nhãn 'ảnh ChatGPT' (hoa văn răng cưa) bị đưa vào máy Google → màn hình 'KHÔNG THẤY', Hộp tròn mắt nhìn sang máy OpenAI đang có thể đọc được nó.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Ngày 7 tháng 10 năm 2026, Google mở trang [[site]]SynthID Detector cho mọi người. Trang này đọc được dấu của [[partners]]Google và các đối tác như OpenAI, NVIDIA. Đây là bước tiến lớn: [[one]]một chỗ kiểm được nhiều hãng. Nhưng [[club]]nó vẫn chỉ đọc được dấu của những hãng trong nhóm. Và mỗi người chỉ được kiểm khoảng mười lần một ngày.",
+      "visual": "[[site]] một Máy soi lớn hơn hẳn trượt vào giữa (from: 'zoom'), nhãn 'SynthID Detector — 07/10/2026'. [[partners]] trên thân máy lần lượt gắn thêm các 'ổ khoá hoa văn' nhỏ: sóng tròn 'Google', răng cưa 'OpenAI', chấm lưới 'NVIDIA', và một ổ '…' cho đối tác khác (V.stagger, âm pop). [[one]] các bức ảnh mang ba loại hoa văn khác nhau cùng đi vào → đều đèn xanh. [[club]] camera lùi ra: quanh máy vẽ một vòng tròn rào chấm chấm nhãn 'nhóm đối tác'; bên ngoài vòng rào có những bức ảnh khác đứng xếp hàng, nhãn mờ 'ngoài nhóm'. Góc dưới: chip nhỏ 'khoảng 10 lần kiểm / ngày'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Còn ảnh từ ngoài nhóm thì sao? [[other]]Có hãng dùng loại dấu khác, như Meta. [[nomark]]Có hãng không gắn dấu nào. [[local]]Có những model mở, ai cũng tải về chạy trên máy riêng, ảnh làm ra không mang cả tấm thẻ. [[old]]Ngay ảnh ChatGPT làm trước tháng 5 năm 2026 cũng nhiều khả năng chưa có SynthID. Máy soi nhìn những ảnh này, chỉ thấy trống trơn.",
+      "visual": "Cảnh nằm trong Short — phải đẹp cả ở 9:16 (portrait: bốn bức ảnh xếp lưới 2×2 dưới máy soi). Máy soi lớn ở trên, bốn bức ảnh lần lượt bước tới. [[other]] bức 1 có hoa văn hình thoi màu --acc2 khác hẳn, nhãn 'dấu loại khác (vd. Meta)' — máy soi không khớp ổ khoá, đèn xám. [[nomark]] bức 2 trơn tru, nhãn 'không gắn dấu' — đèn xám. [[local]] bức 3 bước ra từ một chiếc máy tính để bàn vẽ tay có nhãn 'model mở chạy trên máy riêng', không thẻ, không hoa văn — đèn xám. [[old]] bức 4 có tờ lịch nhỏ 'trước 05/2026', nhãn 'ảnh ChatGPT đời cũ' — đèn xám. Cuối cảnh: cả bốn bức đứng thành hàng, kính lúp quét qua — trong vòng kính trống trơn; nhãn 'cả bốn đều là ảnh AI'.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Chính OpenAI liệt kê vì sao một ảnh AI vẫn ra kết quả âm tính. [[list]]Ảnh làm trước khi có dấu, hoặc bằng công cụ không hỗ trợ. [[stripped]]Thẻ bị lột khi tải lên tải xuống. Hay hoa văn bị nén, cắt tới hỏng. Nên [[rule]]tìm thấy dấu là manh mối mạnh. Còn [[empty]]không thấy dấu thì gần như chưa nói lên điều gì.",
+      "visual": "Cảnh nằm trong Short — phải đẹp cả ở 9:16. Màn hình kết quả to của Máy soi ở trên: 'KHÔNG PHÁT HIỆN'. [[list]] phía dưới một danh sách viết tay kiểu sổ tay, từng dòng bật lên (V.stagger, from: 'drop'): 'làm trước khi có dấu' (icon clock), 'công cụ không hỗ trợ' (icon x). [[stripped]] hai dòng tiếp: 'thẻ bị lột' (tấm thẻ rơi nhỏ), 'hoa văn bị nén, cắt hỏng' (hoa văn đứt đoạn). [[rule]] chuyển sang hai cột cân: cột trái 'CÓ DẤU' với quả cân nặng màu --acc2 'manh mối mạnh'. [[empty]] cột phải 'KHÔNG THẤY' với quả cân gần như rỗng, gần như không trọng lượng, nhãn 'chưa nói lên điều gì'; V.mark quét bút dạ dưới dòng này.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Có một hướng đi ngược lại đáng chú ý: [[real]]thay vì đánh dấu ảnh AI, hãy ký giấy khai sinh cho ảnh thật ngay lúc chụp. Chuẩn C2PA cho phép [[cam]]máy ảnh tự ký ngay trong máy, không cần mạng. [[pixel]]Điện thoại Pixel của Google là một trong số ít thiết bị đã làm việc này. Khi đó câu hỏi đổi thành: [[ask]]ảnh này có giấy khai sinh từ máy ảnh không?",
+      "visual": "[[real]] một mũi tên lớn vẽ tay quay ngược 180 độ (V.draw); nhãn cũ 'đánh dấu ảnh AI' mờ đi, nhãn mới 'ký cho ảnh THẬT' hiện lên. [[cam]] chiếc máy ảnh vẽ tay to giữa khung; khi bấm chụp (chớp trắng, âm click), một bức ảnh trượt ra kèm tấm thẻ khai sinh đã có chữ ký; bên cạnh máy là icon wifi bị gạch 'không cần mạng' (data-lint-ignore). [[pixel]] một chiếc điện thoại vẽ tay chung chung (không logo) nhãn chữ 'Pixel' cũng chụp ra một bức ảnh có thẻ; nhãn nhỏ 'một trong số ít thiết bị'. [[ask]] camera lùi ra; Hộp cầm bức ảnh, lật xem góc: dấu hỏi lớn 'có giấy khai sinh từ máy ảnh không?'.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "chapter": "Kinh nghiệm thực tế",
+      "author_insight": true,
+      "narration": "Từ đó rút ra vài thói quen khi kiểm ảnh. Sai lầm hay gặp nhất: [[shot]]chụp màn hình rồi mới đem đi kiểm, tức là tự tay làm rơi tấm thẻ. [[orig]]Hãy tìm bản gốc, bản đăng sớm nhất, càng ít qua tay càng tốt. [[multi]]Kiểm ở trang đọc được nhiều hãng, và ở công cụ của chính hãng nếu bạn đoán được ảnh từ đâu ra.",
+      "visual": "Bảng ghim kiểu sổ tay 'Kiểm ảnh cho đúng', Hộp đứng cạnh chỉ tay. [[shot]] thẻ 1: điện thoại chụp màn hình → tấm thẻ rơi, dấu X đỏ to, nhãn 'sai lầm hay gặp: chụp màn hình rồi mới kiểm'. [[orig]] thẻ 2: một chuỗi ảnh nối nhau như dây chuyền chia sẻ (bản gốc → bản chuyển tiếp → bản chụp lại, mỗi bản mờ dần); kính lúp chỉ vào bản đầu tiên, nhãn 'tìm bản gốc, bản sớm nhất'. [[multi]] thẻ 3: Máy soi lớn 'nhiều hãng' cạnh một máy soi nhỏ 'của chính hãng', mũi tên đưa cùng một bức ảnh vào cả hai.",
+      "author_insight": true
+    },
+    {
+      "id": "19",
+      "author_insight": true,
+      "narration": "Khi kết quả là không phát hiện, [[back]]hãy quay về những câu hỏi cũ. Ai đăng ảnh đầu tiên? Có nguồn đáng tin nào khác đưa tin không? Chi tiết trong ảnh có hợp lý không? [[label]]Còn nếu bạn là người tạo ảnh bằng AI, hãy tự ghi rõ là ảnh minh hoạ. [[notlabel]]Dấu ẩn là để máy đọc, nó không thay được dòng nhãn mà người xem nhìn thấy.",
+      "visual": "[[back]] màn hình 'KHÔNG PHÁT HIỆN' thu nhỏ vào góc; ba bong bóng câu hỏi viết tay bật quanh bức ảnh (V.stagger): 'ai đăng đầu tiên?' (icon user), 'nguồn khác đưa tin?' (icon docs), 'chi tiết có hợp lý?' (icon search). [[label]] chuyển góc nhìn: Hộp ngồi cạnh một bức ảnh vừa tạo bằng AI, tự dán lên mép dưới một dải nhãn rõ ràng 'Ảnh minh hoạ tạo bằng AI'. [[notlabel]] so sánh: bên trái hoa văn ẩn với icon robot 'máy đọc', bên phải dải nhãn với icon con mắt 'người đọc'; dấu '≠' viết tay ở giữa, nhãn 'không thay thế nhau'.",
+      "author_insight": true
+    },
+    {
+      "id": "20",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[r1]]Một: giấy khai sinh C2PA ghi chi tiết và có chữ ký, nhưng chụp màn hình là rơi. [[r2]]Hai: hoa văn SynthID dệt trong điểm ảnh, chịu được nén và cắt nhẹ. [[r3]]Ba: máy soi chỉ thấy dấu nó biết, nên không phát hiện chưa chắc là ảnh thật. [[cta]]Còn bạn, gặp ảnh nghi là AI, bạn thường kiểm bằng cách nào? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Toàn cảnh: bức ảnh lớn ở giữa (thẻ ghim góc + hoa văn mờ), Máy soi bên phải, Hộp bên trái. [[r1]] camera đẩy vào tấm thẻ, thẻ lắc rồi rơi; nhãn '1 · thẻ chi tiết nhưng dễ rơi'. [[r2]] camera lia vào giữa bức ảnh, kính lúp hiện hoa văn --acc3; nhãn '2 · hoa văn bám trong điểm ảnh'. [[r3]] camera lia sang Máy soi: đèn xám 'KHÔNG PHÁT HIỆN' với dấu hỏi; nhãn '3 · âm tính ≠ ảnh thật'. [[cta]] camera lùi ra, Hộp bật nắp, nút 'Bạn kiểm ảnh thế nào? → bình luận' hiện lên.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Chụp màn hình có xoá được dấu ảnh AI không?",
+      "hook": "Chụp màn hình là *rơi* giấy khai sinh",
+      "hook_kicker": "Dấu ảnh AI",
+      "hook_narration": "Ảnh AI thường mang hai loại dấu. Chụp màn hình thì một loại rơi mất ngay.",
+      "scenes": [
+        "06",
+        "08"
+      ],
+      "description": "Giấy khai sinh C2PA chỉ kẹp theo file — chụp màn hình là tạo file mới và tấm thẻ rơi mất. Còn hoa văn ẩn SynthID được dệt vào chính các điểm ảnh, mắt không thấy nhưng máy vẫn đọc được."
+    },
+    {
+      "id": "b",
+      "title": "Công cụ kiểm ảnh AI báo 'không phát hiện' có nghĩa là gì?",
+      "hook": "Không phát hiện *chưa chắc* là ảnh thật",
+      "hook_kicker": "Kiểm ảnh AI",
+      "hook_narration": "Công cụ kiểm ảnh AI chỉ đọc được dấu của một nhóm hãng nhất định.",
+      "scenes": [
+        "15",
+        "16"
+      ],
+      "description": "Có hãng dùng dấu khác, có hãng không gắn dấu, model mở chạy trên máy riêng thì không có gì để đọc. Tìm thấy dấu là manh mối mạnh; không thấy dấu thì gần như chưa nói lên điều gì."
+    }
+  ]
+}

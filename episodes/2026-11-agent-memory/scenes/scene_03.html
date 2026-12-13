@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #k { margin-bottom: 1.4vmin; }
+  svg#hero { width: 142vmin; height: 76vmin; overflow: visible; }
+  svg#hero text { font-family: "Be Vietnam Pro", sans-serif; }
+  @media (orientation: portrait) {
+    svg#hero { width: 92vw; height: 52vh; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Một chỗ làm việc</div>
+    <svg id="hero" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = V.$('#hero');
+const mk = MEM.mk;
+const dk = MEM.desk(svg, 50, 80, { papers: 3 });
+const cab = MEM.cabinet(svg, 128, 22, 50, 80, 3);
+
+// quầng sáng dưới bàn và quanh tủ
+const gDesk = mk("ellipse", { cx: 50, cy: 70, rx: 32, ry: 20, fill: "var(--acc)", "fill-opacity": 0 }, svg);
+svg.insertBefore(gDesk, dk.group);
+const gCab = mk("rect", { x: 124, y: 18, width: 58, height: 88, rx: 5, fill: "var(--acc2)", "fill-opacity": 0 }, svg);
+svg.insertBefore(gCab, dk.group);
+
+// mũi tên tủ → bàn
+const arr = mk("path", { d: "M120 58 C 100 58, 92 58, 80 58", fill: "none",
+  stroke: "var(--acc2)", "stroke-width": 2.2, "stroke-linecap": "round" }, svg);
+const arrHead = mk("path", { d: "M85 53 L79 58 L85 63", fill: "none",
+  stroke: "var(--acc2)", "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round" }, svg);
+
+// hồ sơ được rút từ tủ đặt lên bàn (đích trên bàn; trượt vào từ phía tủ)
+const fileG = mk("g", {}, svg);
+MEM.sheet(fileG, 42, 56, 16, 21, "var(--acc2)");
+
+// nhãn
+const lblDesk = mk("text", { x: 50, y: 50, "text-anchor": "middle", fill: "var(--acc)",
+  "font-size": 5.6, "font-weight": 800 }, svg);
+lblDesk.textContent = "bàn = ngắn hạn";
+const lblCab = mk("text", { x: 153, y: 15, "text-anchor": "middle", fill: "var(--acc2)",
+  "font-size": 5.6, "font-weight": 800 }, svg);
+lblCab.textContent = "tủ = dài hạn";
+
+V.scene((t) => {
+  const ban = V.cue('ban', 2.38), tu = V.cue('tu', 6.30), lay = V.cue('lay', 10.60);
+  V.show('#k', 0.1, { from: 'fade' });
+
+  // [[ban]] bàn sáng lên
+  V.show(dk.surface, ban, { from: 'up', dist: 3 });
+  V.show(dk.legs[0], ban, { from: 'fade' });
+  V.show(dk.legs[1], ban, { from: 'fade' });
+  V.stagger(dk.papers, ban + 0.3, 0.16, { from: 'pop' });
+  gDesk.style.opacity = 0.12 + 0.14 * V.pulse(ban + 0.2, 1.6);
+  V.show(lblDesk, ban + 0.3, { from: 'up', dist: 2 });
+
+  // [[tu]] tủ sáng lên
+  V.show(cab.body, tu, { from: 'fade' });
+  V.stagger(cab.drawers.map(d => d.g), tu + 0.2, 0.12, { from: 'scale' });
+  gCab.style.opacity = 0.1 + 0.12 * V.pulse(tu + 0.2, 1.6);
+  V.show(lblCab, tu + 0.3, { from: 'fade' });
+
+  // [[lay]] một hồ sơ trượt từ tủ lên bàn
+  V.draw(arr, lay, 0.5);
+  V.draw(arrHead, lay + 0.3, 0.2);
+  const p = V.ease.inOut(V.p(lay + 0.2, lay + 1.1));
+  fileG.style.opacity = V.p(lay + 0.1, lay + 0.3);
+  const dx = 92 * (1 - p), dy = -2 * (1 - p);
+  fileG.setAttribute("transform", `translate(${dx} ${dy})`);
+});
+</script>
+</body>
+</html>

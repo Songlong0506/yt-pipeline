@@ -1,0 +1,133 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 24vmin; }
+  .dat { position: absolute; font-family: var(--mono); font-size: 3.2vmin; font-weight: 800; white-space: nowrap; padding: .3vmin 1.2vmin;
+         border-radius: .8vmin; background: var(--surface); border: .25vmin solid var(--acc2); }
+  #gib { position: absolute; font-family: var(--mono); font-size: 4.6vmin; font-weight: 800; white-space: nowrap; padding: 1vmin 2.2vmin;
+         background: var(--surface); border: .4vmin solid var(--stroke); border-radius: 1.6vmin; box-shadow: var(--shadow, none); color: var(--dim); min-width: 26vmin; }
+  #c1, #c2, #c3 { font-size: 5.6vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="dat" id="d0">mật khẩu</div>
+  <div class="dat" id="d1">cookie</div>
+  <div class="dat" id="d2">/tai-khoan</div>
+  <div id="gib"></div>
+  <div class="tag acc2 big3" id="c1">giấu nội dung</div>
+  <div class="tag acc2 big3" id="c2">chống sửa</div>
+  <div class="tag acc2 big3" id="c3">đúng tên miền</div>
+  <svg id="ov"></svg>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = S.art();
+const ov = S.layer('ov');
+const PY = 58, X1 = 38, XB = 80, X2 = 128, R = 6.2;
+const srv = S.server(svg, 145, 78, 18, 42); srv.g.id = 'srv';
+// Kẻ Rình đứng sau ống
+const spy = S.spy(svg, 92, 80, 40, -1); spy.g.id = 'spy';
+// đường ống: hai đoạn nối nhau (đoạn phải bị chọc đứt)
+const pA = S.pipe(svg, X1, XB, PY, R); pA.g.id = 'pA';
+const pBm = S.free(S.mk('g', {}, svg));
+const pB = S.pipe(pBm, XB, X2, PY, R);
+pB.bandL.remove();
+pA.bandR.remove();
+// chìa cắm ở hai đầu
+const kL = S.key(svg, 27, PY, 12, 'var(--acc2)'); S.wrap(kL, 'kL');
+const kRm = S.free(S.mk('g', {}, svg)); S.key(kRm, 0, 0, 12, 'var(--acc2)');
+kRm.setAttribute('transform', `translate(${X2 + 11} ${PY}) scale(-1 1)`); S.wrap(kRm, 'kR');
+// kính lúp + tua vít ở lớp trước
+ov.appendChild(spy.glass); S.wrap(spy.glass, 'glassW');
+const sd = S.free(S.mk('g', {}, ov));
+S.mk('rect', { x: -1.2, y: 0, width: 2.4, height: 9, rx: 0.8, fill: 'var(--acc)', stroke: S.INK, 'stroke-width': 0.5 }, sd);
+S.mk('path', { d: 'M-0.5 0 L-0.5 -7 L0 -8 L0.5 -7 L0.5 0 Z', fill: '#b9b2a6', stroke: S.INK, 'stroke-width': 0.4 }, sd);
+S.wrap(sd, 'sd');
+const crack = S.mk('path', { id: 'crack', d: `M${XB - 1} ${PY - R - 2} l2 3 l-2 2.5 l2.4 3 l-2 2.6 l2 3`, fill: 'none', stroke: 'var(--warn)', 'stroke-width': 0.8, 'stroke-linecap': 'round' }, ov);
+const warn = S.mk('g', { id: 'warn' }, ov);
+S.mk('path', { d: `M${X2 - 4} ${PY - 20} l6 -10.4 l6 10.4 Z`, fill: S.tint('var(--warn)', 25, S.PAPER), stroke: 'var(--warn)', 'stroke-width': 0.9, 'stroke-linejoin': 'round' }, warn);
+S.mk('path', { d: `M${X2 + 2} ${PY - 27} v3.6 M${X2 + 2} ${PY - 21.8} v0.3`, stroke: 'var(--warn)', 'stroke-width': 1, 'stroke-linecap': 'round' }, warn);
+// đường nối từ kính lúp tới bong bóng
+const lead = S.mk('path', { id: 'lead', d: 'M76 50 L64 39', stroke: S.INK, 'stroke-width': 0.5, 'stroke-dasharray': '1 1', fill: 'none' }, ov);
+
+S.place('#hop', 14, 50);
+S.place('#gib', 60, 33);
+S.place('#c1', 40, 14); S.place('#c2', 82, 14); S.place('#c3', 124, 14);
+
+V.scene((t) => {
+  const pipe = V.cue('pipe', 1.1), flow = V.cue('flow', 2.98), gib = V.cue('gib', 6.73), tamper = V.cue('tamper', 10.1), three = V.cue('three', 14.62);
+  const brk = tamper + 0.9, fix = three - 0.4;
+
+  V.show('#hop', 0.1, { from: 'drop' });
+  V.show('#srv', 0.2, { from: 'up' });
+  V.show('#spy', 0.4, { from: 'up', dist: 6 });
+  V.show('#glassW', 0.5, { from: 'pop' });
+  S.blink(srv, t);
+
+  // [[pipe]] vẽ ống, hai chìa cắm hai đầu
+  S.drawPipe(pA, pipe, 0.5);
+  [pB.body, pB.shine, pB.e1, pB.e2].forEach((p) => V.draw(p, pipe + 0.5, 0.5));
+  V.show(pB.bandR, pipe + 1.0, { from: 'pop', sfx: false });
+  V.show('#kL', pipe + 0.2, { from: 'left', dist: 6 });
+  V.show('#kR', pipe + 1.1, { from: 'right', dist: 6 });
+
+  // đứt ống khi bị chọc, nối lại khi tổng kết
+  const br = V.ease.outBack(V.p(brk, brk + 0.35)) * (1 - V.ease.inOut(V.p(fix, fix + 0.5)));
+  pBm.setAttribute('transform', `translate(${(br * 4).toFixed(2)} ${(br * 2).toFixed(2)}) rotate(${(br * 4).toFixed(2)} ${XB} ${PY})`);
+  pB.body.style.stroke = br > 0.3 ? S.tint('var(--warn)', 35, S.PAPER) : '';
+  pB.bandR.style.fill = br > 0.3 ? 'var(--warn)' : '';
+
+  // [[flow]] dữ liệu chảy trong ống
+  ['#d0', '#d1', '#d2'].forEach((s, i) => {
+    const run = (t - flow) * 9 + i * 30;
+    const p = ((run % 90) + 90) % 90 / 90;
+    const x = V.lerp(X1 + 8, X2 - 8, p);
+    S.place(s, x, PY);
+    const on = t > flow + i * 0.3 && t < brk;
+    V.$(s).style.opacity = on ? Math.min(1, Math.sin(p * Math.PI) * 3).toFixed(2) : 0;
+    V.$(s).style.visibility = on ? 'visible' : 'hidden';
+  });
+
+  // [[gib]] kính lúp áp vào ống: chỉ thấy ký tự loằng ngoằng
+  const gl = V.ease.inOut(V.p(gib - 0.3, gib + 0.2)) * (1 - V.ease.inOut(V.p(tamper - 0.6, tamper - 0.2)));
+  S.shift(spy.glass, gl * 4, V.lerp(-12, 2, gl));
+  V.show('#gib', gib + 0.2, tamper - 0.3, { from: 'pop' });
+  V.type('#gib', 'x7#Qa!9%kZ…', gib + 0.5, 12);
+  V.show('#lead', gib + 0.2, tamper - 0.3, { from: 'fade' });
+
+  // [[tamper]] chọc tua vít → đầu nhận đỏ lên, ống ngắt "phựt"
+  const sp = V.ease.inOut(V.p(tamper, tamper + 0.5));
+  const jab = t > tamper + 0.5 && t < brk + 0.2 ? Math.sin((t - tamper) * 22) * 0.8 : 0;
+  sd.setAttribute('transform', `translate(${(V.lerp(70, 77, sp) + jab).toFixed(2)} ${V.lerp(80, PY + R + 7.5, sp).toFixed(2)}) rotate(-20)`);
+  V.show('#sd', tamper, fix, { from: 'pop' });
+  V.draw(crack, brk, 0.25);
+  V.$('#crack').style.visibility = t > fix ? 'hidden' : '';
+  V.show('#warn', brk + 0.2, fix, { from: 'pop', sfx: 'boop' });
+  V.shake(brk, 0.9);
+
+  // [[three]] ba lời hứa
+  V.stagger(['#c1', '#c2', '#c3'], three, 0.5, { from: 'drop' });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [pipe + 0.8, 'happy'], [gib + 1, 'happy'], [brk, 'surprised'], [three, 'aha']],
+    look: [[0, 'right'], [gib, [0.8, 0.3]]],
+    arm: [[0, 'down'], [three + 1.2, 'raise']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.03 },
+    { at: flow, on: S.vm(64, PY), zoom: 1.2, dur: 1 },
+    { at: gib, on: S.vm(68, 46), zoom: 1.4, dur: 0.9 },
+    { at: tamper, on: S.vm(92, 54), zoom: 1.3, dur: 0.9 },
+    { at: three - 0.2, zoom: 1, dur: 1 },
+  ]);
+});
+</script>
+</body>
+</html>

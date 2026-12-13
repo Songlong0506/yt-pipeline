@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .stagewrap { position: relative; width: 108vmin; height: 64vmin; display: grid; place-items: center; }
+  /* vòng lặp một agent */
+  #loop { position: absolute; width: 62vmin; aspect-ratio: 100 / 86; }
+  /* .pos giữ vị trí + căn giữa; phần tử bên trong để V.show điều khiển transform */
+  .pos { position: absolute; transform: translate(-50%, -50%); }
+  #loop svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .node { background: var(--surface2); border: .3vmin solid var(--line);
+          border-radius: 1.6vmin; padding: 1.4vmin 2.2vmin; font-size: 3vmin; font-weight: 700; white-space: nowrap; }
+  #p1 { left: 50%; top: 13.95%; } #n1 { color: var(--acc); }
+  #p2 { left: 21%; top: 75.6%; }  #n2 { color: var(--acc2); }
+  #p3 { left: 79%; top: 75.6%; }  #n3 { color: var(--acc3); }
+  #plbl { left: 50%; top: 53.5%; }
+  #looplbl { font-size: 3.2vmin; font-weight: 800; color: var(--dim); }
+  /* đội agent */
+  .agent { width: 21vmin; padding: 2.4vmin 1.4vmin; border-radius: 2.2vmin; background: var(--surface);
+           border: .35vmin solid color-mix(in srgb, var(--acc) 55%, var(--line));
+           display: flex; flex-direction: column; align-items: center; gap: 1vmin; }
+  .ag-ic { font-size: 5vmin; color: var(--acc); display: grid; place-items: center; }
+  .ag-ic .icon { width: 1em; height: 1em; }
+  .ag-nm { font-size: 2.8vmin; font-weight: 700; }
+  #team { display: flex; flex-direction: column; align-items: center; gap: 2vmin; }
+  #team .top { font-size: 3.4vmin; font-weight: 800; }
+  #team .conn { width: 93vmin; height: 6vmin; overflow: visible; }
+  #team .row4 { display: flex; gap: 3vmin; }
+  #pq { left: 50%; top: 50%; }
+  #qmark { font-size: 34vmin; font-weight: 900; color: var(--warn); line-height: 1;
+           text-shadow: 0 0 9vmin color-mix(in srgb, var(--bg) 85%, transparent), 0 0 14vmin color-mix(in srgb, var(--warn) 45%, transparent); }
+  @media (orientation: portrait) {
+    .stagewrap { width: 84vw; height: 66vh; }
+    #loop { width: 80vw; }
+    #team .row4 { flex-wrap: wrap; width: 80vw; justify-content: center; }
+    #team .conn { display: none; }
+    .agent { width: 36vw; }
+    #qmark { font-size: 50vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="stagewrap">
+      <div id="loop">
+        <svg viewBox="0 0 100 86" preserveAspectRatio="none">
+          <circle id="guide" cx="50" cy="46" r="34" fill="none" stroke="transparent"/>
+          <g fill="none" stroke="var(--dim)" stroke-width=".7" stroke-linecap="round">
+            <path id="arc1" d="M50 12 A 34 34 0 0 1 79 65"/>
+            <path id="arc2" d="M79 65 A 34 34 0 0 1 21 65"/>
+            <path id="arc3" d="M21 65 A 34 34 0 0 1 50 12"/>
+          </g>
+          <circle id="dot" r="2.4" fill="var(--acc)" opacity="0"/>
+        </svg>
+        <div class="pos" id="plbl"><div id="looplbl">1 agent</div></div>
+        <div class="pos" id="p1"><div class="node" id="n1">Nghĩ</div></div>
+        <div class="pos" id="p2"><div class="node" id="n2">Gọi công cụ</div></div>
+        <div class="pos" id="p3"><div class="node" id="n3">Đọc kết quả</div></div>
+      </div>
+
+      <div id="team" style="opacity:0">
+        <div class="top">Một việc lớn → chia cho <span class="acc">đội</span></div>
+        <!-- 4 thẻ rộng 21vmin, cách 3vmin → tâm thẻ ở 10.5 / 34.5 / 58.5 / 82.5 trên 93vmin -->
+        <svg class="conn" viewBox="0 0 93 6" preserveAspectRatio="none">
+          <g fill="none" stroke="var(--line)" stroke-width=".35">
+            <path d="M46.5 0 V3 M10.5 6 V3 H82.5 V6 M34.5 3 V6 M58.5 3 V6"/>
+          </g>
+        </svg>
+        <div class="row4" id="row4"></div>
+      </div>
+
+      <div class="pos" id="pq"><div id="qmark" data-lint-ignore style="opacity:0">?</div></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const LABELS = ['Nghiên cứu', 'Viết', 'Kiểm tra', 'Tổng hợp'];
+V.$('#row4').innerHTML = LABELS.map(l => AV.agent(l)).join('');
+V.scene((t) => {
+  const act = V.cue('act', 3.29), team = V.cue('team', 7.43), but = V.cue('but', 13.68);
+  // vòng lặp
+  V.show('#looplbl', 0.2, { from: 'fade' });
+  V.show('#n1', 0.5, { from: 'pop' });
+  V.show('#n2', 0.8, { from: 'pop' });
+  V.show('#n3', 1.1, { from: 'pop' });
+  V.draw('#arc1', 1.3, 0.4); V.draw('#arc2', 1.6, 0.4); V.draw('#arc3', 1.9, 0.4);
+  // một nhịp chạy quanh vòng
+  const lap = V.p(act, act + 2.6);
+  V.along('#dot', '#guide', lap);
+  V.$('#dot').style.opacity = (lap > 0 && lap < 1) ? 1 : 0;
+  // chuyển sang đội agent
+  const toTeam = V.p(team - 0.1, team + 0.5);
+  V.$('#loop').style.opacity = 1 - toTeam;
+  V.show('#team', team, { from: 'up', dist: 5 });
+  V.$$('#row4 .agent').forEach((a, i) => V.show(a, team + 0.35 + i * 0.28, { from: 'pop' }));
+  // dấu hỏi lớn
+  V.show('#qmark', but, { from: 'pop', dur: 0.5 });
+  V.$('#qmark').style.opacity = 0.9 * V.ease.out(V.p(but, but + 0.5));
+});
+</script>
+</body>
+</html>

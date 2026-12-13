@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #kick { position: absolute; font-family: var(--head); font-weight: 800; font-size: 3vmin; letter-spacing: .12em;
+          text-transform: uppercase; color: var(--acc); white-space: nowrap; }
+  .card3 { position: absolute; background: var(--surface); border: .4vmin solid var(--stroke); border-radius: 1.4vmin;
+           box-shadow: var(--shadow, none); padding: 1.6vmin 2.2vmin; text-align: center; white-space: nowrap;
+           font-family: var(--head); font-weight: 800; font-size: 3.6vmin; }
+  .card3 .s { display: block; font-weight: 600; font-size: 2.9vmin; color: var(--ok); margin-top: .5vmin; }
+  #sticker { background: color-mix(in srgb, var(--acc) 18%, var(--surface)); border-color: var(--acc); color: var(--acc); font-size: 4vmin; }
+  .stair { position: absolute; font-family: var(--head); font-weight: 700; font-size: 3.2vmin; white-space: nowrap;
+           border-radius: 1vmin; padding: .8vmin 1.6vmin; box-shadow: var(--shadow, none); }
+  #st0 { background: color-mix(in srgb, var(--acc3) 16%, var(--surface)); border: .35vmin solid var(--acc3); color: var(--acc3); }
+  #st1 { background: color-mix(in srgb, var(--acc2) 16%, var(--surface)); border: .35vmin solid var(--acc2); color: var(--acc2); }
+  #st2 { background: color-mix(in srgb, var(--acc) 16%, var(--surface)); border: .35vmin solid var(--acc); color: var(--acc); }
+  #climb { position: absolute; font-family: var(--head); font-weight: 800; font-size: 3vmin; color: var(--dim); white-space: nowrap; }
+  #botbox { position: absolute; font-family: var(--head); font-weight: 700; font-size: 3.2vmin; white-space: nowrap;
+            background: var(--surface); border: .35vmin solid var(--acc3); border-radius: 1vmin; padding: .8vmin 1.6vmin; box-shadow: var(--shadow, none); color: var(--acc3); }
+  #messy { position: absolute; font-family: var(--head); font-weight: 800; font-size: 3.4vmin; color: var(--warn); white-space: nowrap; }
+  #trap { position: absolute; font-family: var(--head); font-weight: 800; font-size: 4vmin; color: var(--warn); white-space: nowrap; text-decoration: line-through; text-decoration-color: var(--warn); }
+  #good { position: absolute; font-family: var(--head); font-weight: 900; font-size: 5vmin; color: var(--ok); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="kick">Kinh nghiệm thực tế</div>
+  <!-- beat 1 -->
+  <div class="card3" id="under">chatbot + vài luật nếu-thì<span class="s">nhẹ tênh — nhanh, rẻ, dễ kiểm soát</span></div>
+  <div class="card3" id="sticker">cần AGENT?!</div>
+  <!-- beat 2 -->
+  <div class="stair" id="st0">prompt đơn giản</div>
+  <div class="stair" id="st1">thêm tra cứu</div>
+  <div class="stair" id="st2">mới tới agent</div>
+  <div id="climb">↑ chỉ leo khi cần</div>
+  <!-- beat 3 -->
+  <div id="botbox">nhét vào chatbot</div>
+  <div id="messy">⚠ bung ra chắp vá</div>
+  <!-- beat 4 -->
+  <div id="trap">chọn theo tên đang hot</div>
+  <div id="good">✓ chọn theo BÀI TOÁN</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// bậc thang (beat 2)
+const stairs = M.mk('g', {}, svg); stairs.id = 'stairs';
+[[30, 68], [66, 58], [102, 48]].forEach(([x, y]) => {
+  M.mk('rect', { x, y, width: 30, height: 90 - y, fill: 'color-mix(in srgb, var(--acc) 8%, var(--surface))', stroke: M.INK, 'stroke-width': 0.5 }, stairs);
+});
+// mũi tên đi lên dọc bậc thang
+const climbArrow = M.arrow(svg, 28, 70, 118, 40, { color: 'var(--acc)', sw: 1 }); climbArrow.g.id = 'climbArrow';
+// scribble rối (beat 3)
+const scrib = M.mk('path', { d: 'M86 40 q8 -6 14 2 q6 8 -4 10 q-10 2 -2 10 q8 7 16 -2 q7 -8 -2 -12', fill: 'none', stroke: 'var(--warn)', 'stroke-width': 1.1, 'stroke-linecap': 'round' }, svg); scrib.id = 'scrib';
+
+document.getElementById('kick').style.cssText += 'left:50%;top:11%;transform:translate(-50%,-50%);';
+M.place('#under', 80, 50); M.place('#sticker', 80, 42);
+M.place('#st0', 45, 62); M.place('#st1', 81, 52); M.place('#st2', 117, 42); M.place('#climb', 80, 80);
+M.place('#botbox', 55, 50); M.place('#messy', 100, 70);
+M.place('#trap', 80, 40); M.place('#good', 80, 58);
+
+V.scene((t) => {
+  const tuong = V.cue('tuong', 3.84), bat = V.cue('bat', 10.52),
+        nguoc = V.cue('nguoc', 15.79), dau = V.cue('dau', 22.62);
+
+  V.show('#kick', 0.2, { from: 'up', dist: 2 });
+
+  // beat 1: bóc nhãn "cần AGENT?!" lộ ra phương án đơn giản
+  V.show('#sticker', tuong, tuong + 2.2, { from: 'drop' });
+  V.show('#under', tuong + 1.8, bat, { from: 'pop' });
+
+  // beat 2: bậc thang — chỉ leo khi cần
+  V.show('#stairs', bat, nguoc, { from: 'up', dur: 0.6 });
+  V.show('#st0', bat + 0.2, nguoc, { from: 'up', dist: 3 });
+  V.show('#st1', bat + 0.7, nguoc, { from: 'up', dist: 3 });
+  V.show('#st2', bat + 1.2, nguoc, { from: 'up', dist: 3 });
+  if (t < nguoc) V.draw('#climbArrow', bat + 1.8, 0.6);
+  else document.getElementById('climbArrow').style.opacity = 0;
+  V.show('#climb', bat + 2.2, nguoc, { from: 'up', dist: 2 });
+
+  // beat 3: việc nhiều bước nhét vào chatbot → chắp vá
+  V.show('#botbox', nguoc, dau, { from: 'left', dist: 4 });
+  if (t >= nguoc && t < dau) V.draw('#scrib', nguoc + 0.6, 0.8);
+  else document.getElementById('scrib').style.opacity = 0;
+  V.show('#messy', nguoc + 1.0, dau, { from: 'pop', sfx: 'boop' });
+
+  // beat 4: đừng chọn theo tên hot, chọn theo bài toán
+  V.show('#trap', dau, { from: 'up' });
+  V.show('#good', dau + 1.2, { from: 'pop', sfx: 'ding' });
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: tuong, on: '#sticker', zoom: 1.12, dur: 0.8 },
+    { at: bat, on: '#stairs', zoom: 1.08, dur: 0.9 },
+    { at: nguoc, on: '#scrib', zoom: 1.12, dur: 0.9 },
+    { at: dau, on: '#good', zoom: 1.1, dur: 0.9 },
+    { at: dau + 1.6, zoom: 1.02, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

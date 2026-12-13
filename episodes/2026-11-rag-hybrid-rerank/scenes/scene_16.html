@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .half { font-family: var(--head); font-size: 3.8vmin; font-weight: 800; white-space: nowrap; }
+  .inlbl { font-size: 3vmin; font-weight: 700; white-space: nowrap; }
+  .boxlbl { font-family: var(--head); font-size: 3.2vmin; font-weight: 800; white-space: nowrap; }
+  .note { font-size: 2.9vmin; font-weight: 700; white-space: nowrap; }
+  #scoreNum { font-family: var(--head); font-size: 5.4vmin; font-weight: 800; color: var(--acc2); white-space: nowrap; }
+  #clock { color: var(--warn); width: 5vmin; height: 5vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="half acc3" id="hBi">Lúc tìm</div>
+  <div class="half acc2" id="hCross">Bước xếp lại</div>
+  <div class="inlbl acc3" id="bq1">câu hỏi</div>
+  <div class="inlbl acc3" id="bd1">đoạn</div>
+  <div class="note dim" id="biNote">mã hoá riêng · nhanh, hời hợt</div>
+  <div class="inlbl acc2" id="cq1">câu hỏi</div>
+  <div class="inlbl acc2" id="cd1">đoạn</div>
+  <div class="boxlbl" id="oneBox">đọc cùng lúc</div>
+  <div id="scoreNum">0,94</div>
+  <div class="note warn" id="crossNote"><i data-icon="clock" id="clock"></i> nặng &amp; chậm hơn</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// ===== Trái: bi-encoder (hai hộp riêng → hai vector → đo khoảng cách) =====
+const gBi = M.mk('g', {}, svg); gBi.id = 'gBi';
+const box1 = M.mk('rect', { x: 14, y: 30, width: 16, height: 11, rx: 1.5, fill: 'var(--surface)', stroke: M.INK, 'stroke-width': 0.7 }, gBi);
+const box2 = M.mk('rect', { x: 36, y: 30, width: 16, height: 11, rx: 1.5, fill: 'var(--surface)', stroke: M.INK, 'stroke-width': 0.7 }, gBi);
+M.arrow(gBi, 18, 27, 22, 30, 'var(--acc3)', 0.5); M.arrow(gBi, 44, 27, 44, 30, 'var(--acc3)', 0.5);
+const dotA = M.mk('circle', { cx: 24, cy: 52, r: 2.2, fill: 'var(--acc3)', stroke: M.INK, 'stroke-width': 0.3 }, gBi); dotA.id = 'dotA';
+const dotB = M.mk('circle', { cx: 42, cy: 50, r: 2.2, fill: 'var(--acc3)', stroke: M.INK, 'stroke-width': 0.3 }, gBi); dotB.id = 'dotB';
+M.arrow(gBi, 22, 41.5, 24, 49.5, 'var(--dim)', 0.4); M.arrow(gBi, 44, 41.5, 42, 47.5, 'var(--dim)', 0.4);
+const distLine = M.mk('line', { x1: 24, y1: 52, x2: 42, y2: 50, stroke: 'var(--dim)', 'stroke-width': 0.6, 'stroke-dasharray': '1.6 1.2' }, gBi); distLine.id = 'distLine';
+// ===== Phải: cross-encoder (một hộp lớn → một điểm) =====
+const gCross = M.mk('g', {}, svg); gCross.id = 'gCross';
+const bigBox = M.mk('rect', { x: 92, y: 30, width: 44, height: 20, rx: 2.4, fill: 'color-mix(in srgb, var(--acc2) 12%, var(--surface))', stroke: 'var(--acc2)', 'stroke-width': 1.1 }, gCross); bigBox.id = 'bigBox';
+M.arrow(gCross, 102, 26, 106, 30, 'var(--acc2)', 0.5); M.arrow(gCross, 126, 26, 122, 30, 'var(--acc2)', 0.5);
+const scoreArr = M.arrow(gCross, 114, 50, 114, 58, 'var(--acc2)', 0.7); scoreArr.id = 'scoreArr';
+
+M.place('#hBi', 33, 16);
+M.place('#hCross', 114, 16);
+M.place('#bq1', 20, 24); M.place('#bd1', 44, 24);
+M.place('#biNote', 33, 66);
+M.place('#cq1', 104, 24); M.place('#cd1', 124, 24);
+M.place('#oneBox', 114, 40);
+M.place('#scoreNum', 114, 65);
+M.place('#crossNote', 114, 78);
+
+V.scene((t) => {
+  const bi = V.cue('bi', 1.85), cross = V.cue('cross', 6.22), deep = V.cue('deep', 8.66);
+
+  // [[bi]] hai hộp riêng → hai vector → khoảng cách
+  V.show('#hBi', bi - 0.3, { from: 'up' });
+  V.show('#bq1', bi, { from: 'fade' }); V.show('#bd1', bi + 0.15, { from: 'fade' });
+  V.show(box1, bi + 0.3, { from: 'pop' }); V.show(box2, bi + 0.45, { from: 'pop' });
+  V.show('#dotA', bi + 0.8, { from: 'pop' }); V.show('#dotB', bi + 0.95, { from: 'pop' });
+  V.draw('#distLine', bi + 1.2, 0.4);
+  V.show('#biNote', bi + 1.4, { from: 'fade' });
+
+  // [[cross]] một hộp lớn đọc cùng lúc
+  V.show('#hCross', cross - 0.3, { from: 'up' });
+  V.show('#cq1', cross, { from: 'fade' }); V.show('#cd1', cross + 0.15, { from: 'fade' });
+  V.show('#bigBox', cross + 0.3, { from: 'pop', dur: 0.6 });
+  V.show('#oneBox', cross + 0.6, { from: 'fade' });
+
+  // [[deep]] một điểm liên quan nhảy lên + đồng hồ (chậm)
+  V.draw('#scoreArr', deep, 0.3);
+  V.show('#scoreNum', deep + 0.2, { from: 'drop', dur: 0.5 });
+  V.show('#crossNote', deep + 0.8, { from: 'up' });
+
+  V.camera([
+    { at: 0, on: '#gBi', zoom: 1.22 },
+    { at: cross, on: '#gCross', zoom: 1.18, dur: 0.9 },
+    { at: deep, on: '#gCross', zoom: 1.2, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

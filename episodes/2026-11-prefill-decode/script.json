@@ -1,0 +1,229 @@
+{
+  "slug": "2026-11-prefill-decode",
+  "status": "approved",
+  "title": "Vì sao AI hiện chữ từng chữ — và vì sao chữ đầu lâu nhất?",
+  "title_alternatives": [
+    "Prefill và decode: chuyện gì xảy ra trước khi AI gõ chữ đầu tiên",
+    "Vì sao app AI lúc nhanh lúc chậm? Hai pha 'đọc đề' và 'viết bài'"
+  ],
+  "description": "Hỏi AI, nó gõ ra từng chữ chứ không hiện cả đoạn — và quãng chờ lâu nhất luôn là trước chữ đầu tiên. Video này mở ra hai pha bên trong model: 'đọc đề' (prefill) đọc song song cả prompt, rồi 'viết bài' (decode) sinh từng token một. Kèm theo đó là chuyện máy chủ gộp nhiều người vào một mẻ (batching), và cách đo, cách làm app AI của bạn đỡ chậm.",
+  "tags": [
+    "AI",
+    "LLM",
+    "prefill",
+    "decode",
+    "TTFT",
+    "time to first token",
+    "streaming",
+    "batching",
+    "KV cache",
+    "token",
+    "tốc độ AI",
+    "làm app AI"
+  ],
+  "audience_question": "Hỏi AI, nó 'gõ' ra từng chữ chứ không hiện cả đoạn; mà chữ đầu tiên hay chờ lâu nhất — chuyện gì đang diễn ra bên trong?",
+  "thumbnail": {
+    "title": "Chờ…",
+    "highlight": "vì sao chữ đầu lâu nhất",
+    "kicker": "Prefill & decode",
+    "icon": "clock"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "2 pha",
+      "highlight": "đọc đề rồi mới viết bài",
+      "kicker": "Bên trong AI",
+      "icon": "bolt"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Kwon et al. (SOSP 2023) — Efficient Memory Management for Large Language Model Serving with PagedAttention (vLLM)",
+      "url": "https://arxiv.org/abs/2309.06180"
+    },
+    {
+      "title": "Databricks (MosaicML) — LLM Inference Performance Engineering: Best Practices",
+      "url": "https://www.databricks.com/blog/llm-inference-performance-engineering-best-practices"
+    },
+    {
+      "title": "Anyscale — How continuous batching enables 23x throughput in LLM inference while reducing p50 latency",
+      "url": "https://www.anyscale.com/blog/continuous-batching-llm-inference"
+    },
+    {
+      "title": "Baseten — How to optimize LLM inference speed and reduce costs in production",
+      "url": "https://www.baseten.co/blog/how-to-optimize-llm-inference-speed-and-reduce-costs-in-production/"
+    },
+    {
+      "title": "Future AGI — LLM Inference in 2026: How Prompts Become Responses",
+      "url": "https://futureagi.com/blog/llm-inference-human-prompts-2025/"
+    },
+    {
+      "title": "Anthropic Docs — Reducing latency",
+      "url": "https://docs.anthropic.com/en/docs/test-and-evaluate/strengthen-guardrails/reduce-latency"
+    },
+    {
+      "title": "OpenAI Docs — Conversation state",
+      "url": "https://platform.openai.com/docs/guides/conversation-state"
+    },
+    {
+      "title": "OpenAI Docs — Reasoning models",
+      "url": "https://platform.openai.com/docs/guides/reasoning"
+    }
+  ],
+  "theme": "paper",
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn gõ câu hỏi, bấm gửi. [[wait]]Vài giây chỉ có ba chấm nhấp nháy. [[first]]Rồi chữ đầu bật ra, [[flow]]phần còn lại chảy đều như có ai đang gõ. Sao AI không hiện cả đoạn một lần? Và sao chờ lâu nhất lại là chữ đầu?",
+      "visual": "Một khung chat to chiếm gần hết khung hình; Hộp ngồi cạnh, vừa bấm nút gửi (câu hỏi gõ sẵn trong ô chat). [[wait]] bong bóng trả lời chỉ có ba chấm nhấp nháy, một đồng hồ nhỏ góc bong bóng đếm giây; Hộp gõ ngón tay sốt ruột, mắt lim dim. [[first]] chữ đầu tiên bật ra kèm âm 'ding', Hộp giật mình mở to mắt. [[flow]] các chữ tiếp theo hiện đều đặn từng mảnh (âm gõ phím nhẹ). Câu hỏi cuối: hai dấu hỏi lớn bật lên — một trỏ vào dòng chữ đang chảy ('từng chữ?'), một trỏ vào quãng ba chấm ('chữ đầu lâu?').",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Nhiều người nghĩ hiệu ứng gõ chữ chỉ là trang trí, cho có vẻ đang nghĩ. [[real]]Không phải đâu. Nó phản ánh đúng cách model làm việc. Bên trong có [[two]]hai pha khác hẳn nhau: [[read]]đọc đề, rồi [[write]]viết bài. Hiểu hai pha này, bạn sẽ biết vì sao app AI lúc nhanh lúc chậm.",
+      "visual": "Ra mắt ẩn dụ chủ đạo 'bàn thi của Hộp'. Mở đầu: dòng chữ đang chảy trong khung chat ở cảnh trước, gắn nhãn 'chỉ để trang trí?'. [[real]] nhãn bị gạch bằng một nét bút dạ, máy quay lùi ra cho thấy phía sau khung chat là một chiếc bàn thi. [[two]] bàn chia hai nửa. [[read]] nửa trái: một tờ đề bài to có thanh tiến trình 'đọc đề' chạy dưới chân (màu tím). [[write]] nửa phải: một chiếc máy đánh chữ to, tờ giấy đang nhô lên (màu cam). Hộp ngồi giữa, quay đầu nhìn từ trái sang phải.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Viết bài: từng token một",
+      "narration": "Bắt đầu từ pha viết bài. Model không viết theo câu, mà theo từng [[token]]token — một mảnh chữ, có khi trọn một từ, có khi chỉ nửa từ. Mỗi lượt, nó [[guess]]đoán ra đúng một token, [[append]]gắn vào cuối bài, rồi dựa vào mọi thứ đã có để đoán token tiếp theo. [[stop]]Cứ thế lặp lại, tới khi nó tự viết ra dấu hiệu 'hết bài'.",
+      "visual": "Máy quay đẩy cận vào chiếc máy đánh chữ (chiếm ≥ 60% khung). [[token]] một phím chữ được phóng to, trên phím là một mảnh chữ, nhãn 'token = mảnh chữ'. [[guess]] búa gõ của máy đánh chữ bật lên đúng một lần. [[append]] mảnh chữ in lên tờ giấy ở cuối dòng; một mũi tên cong vòng từ cuối dòng ngược về máy ('dựa vào mọi thứ đã có'), rồi lặp thêm 2–3 nhịp gõ, mỗi nhịp một mảnh. [[stop]] một con dấu 'HẾT' đóng vào cuối tờ giấy. Bản 9:16: máy đánh chữ ở nửa trên, tờ giấy kéo dài xuống nửa dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Sao không đoán mười token một lúc cho nhanh? [[chain]]Vì token sau phụ thuộc token trước. Lấy câu 'Thủ đô của Việt Nam là…'. [[ha]]Phải chốt xong chữ 'Hà', [[noi]]model mới biết tiếp theo nên là 'Nội'. Bước nào cũng phải đợi bước trước. [[name]]Pha này có tên là decode — và vì thế nó chỉ đi được từng bước một.",
+      "visual": "Câu 'Thủ đô của Việt Nam là …' nằm ngang trên tờ giấy. [[chain]] dưới câu hiện một dãy quân domino, mỗi quân là một ô token còn trống; nhãn 'sau phụ thuộc trước'. [[ha]] quân domino đầu đổ, ô trống đầu tiên hiện chữ 'Hà'. [[noi]] quân thứ hai chỉ đổ SAU đó, hiện chữ 'Nội'; các quân phía sau vẫn đứng chờ, mờ hơn. Chip nhỏ góc khung: 'ví dụ minh hoạ'. [[name]] nhãn lớn 'decode = viết bài, từng bước một' dán ngang dãy domino. Bản 9:16: dãy domino xếp theo chiều dọc, đổ từ trên xuống.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Còn chuyện chữ hiện dần trên màn hình? [[stream]]App chỉ việc gửi cho bạn từng token ngay khi nó vừa ra lò. Cách này gọi là streaming. [[nostream]]Nếu tắt đi, bạn vẫn phải chờ y như vậy — chỉ là nhìn màn hình trống cho tới khi xong cả đoạn. [[feel]]Streaming không làm model nhanh hơn, nhưng làm bạn bớt sốt ruột hơn hẳn.",
+      "visual": "Từ máy đánh chữ, một băng giấy chạy sang một màn hình điện thoại to. [[stream]] mỗi nhịp gõ, một mảnh chữ bay thẳng từ máy vào màn hình — nhãn 'streaming: có token nào gửi ngay token đó'. [[nostream]] màn hình xẻ đôi: bên trái vẫn chảy chữ; bên phải là một màn hình trống chỉ có vòng xoay chờ, hai bên dùng chung MỘT đồng hồ đếm giây ở giữa; tới cuối, màn hình phải hiện cả đoạn một lần. [[feel]] cờ về đích ở hai bên cắm cùng một vạch thời gian; nhãn 'cùng tổng thời gian — khác cảm giác chờ'. Hộp bên trái mỉm cười, Hộp bên phải ngáp.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Vậy viết nhanh cỡ nào? Người ta đo bằng [[tpot]]thời gian cho mỗi token. Một ví dụ trong bài của đội kỹ sư Databricks: [[ten]]một trăm mili giây một token, tức mười token mỗi giây. [[read]]Cỡ đó là bốn trăm năm mươi từ tiếng Anh mỗi phút — nhanh hơn tốc độ đọc của phần đông chúng ta. Nên một khi chữ đã chảy, bạn thường đọc không theo kịp.",
+      "visual": "Cảnh đổi nhịp: một chiếc máy đếm nhịp (metronome) to đặt cạnh máy đánh chữ. [[tpot]] nhãn 'thời gian mỗi token' gắn vào quả lắc. [[ten]] quả lắc đánh đều, mỗi nhịp máy đánh chữ in một token; đồng hồ số đếm lên tới '10 token / giây' (V.count), nhãn nhỏ '100 ms mỗi token'. [[read]] Hộp cầm tờ giấy cố đọc, mắt đảo nhanh, giọt mồ hôi; chữ trên tờ giấy chạy nhanh hơn ánh mắt của Hộp; nhãn '≈ 450 từ/phút — nhanh hơn ta đọc'.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "chapter": "Đọc đề: chờ chữ đầu tiên",
+      "narration": "Giờ tua lại. Trước khi gõ được phím đầu tiên, model phải [[exam]]đọc đề. Mà đề đâu chỉ là câu bạn vừa gõ. [[stack]]Nó gồm lời dặn ngầm của app, tài liệu bạn đính kèm, và cả lịch sử trò chuyện. Vì model không tự nhớ gì giữa các lượt, nên cả cuộc chat được đưa lại vào đề mỗi lần. [[prefill]]Pha đọc đề này có tên là prefill.",
+      "visual": "Máy quay lia sang nửa trái của bàn thi: tờ đề. [[exam]] tờ đề phóng to, Hộp cầm kính lúp. [[stack]] tờ đề hoá ra là một chồng giấy dày, các lớp lần lượt trượt vào chồng lên nhau theo lời đọc (V.wordAt): 'lời dặn của app' (dày), 'tài liệu đính kèm' (dày nhất), 'lịch sử chat' (dày), và trên cùng là một mẩu nhỏ xíu 'câu hỏi của bạn' được tô bút dạ. Mũi tên vòng nhỏ ở lớp 'lịch sử chat': 'đưa lại vào đề mỗi lượt'. [[prefill]] thanh tiến trình 'prefill = đọc đề' xuất hiện dưới chân chồng giấy, bắt đầu chạy. Bản 9:16: chồng giấy đứng dọc giữa khung, thanh tiến trình ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Đọc đề khác viết bài ở một điểm then chốt. [[known]]Đề đã có sẵn từ đầu tới cuối, nên model [[parallel]]đọc mọi token cùng một lúc, song song, chẳng ai phải chờ ai. Vừa đọc, nó vừa [[notes]]ghi vào một cuốn sổ nháp những gì đã hiểu về từng token. Sổ này có tên là key-value cache. [[reuse]]Nhờ nó, lúc viết bài, model không phải đọc lại đề từ đầu.",
+      "visual": "Đối lập với dãy domino ở cảnh 04. [[known]] tờ đề trải phẳng, mọi dòng đều đã có chữ (nhãn 'có sẵn hết'). [[parallel]] tất cả các dòng sáng lên CÙNG MỘT LÚC như một hàng đèn bật đồng loạt; nhãn 'song song'; một mini-thumbnail dãy domino đổ lần lượt ở góc để so sánh. [[notes]] một cuốn sổ nháp mở ra cạnh tờ đề, các dòng ghi chú chép vào sổ; nhãn 'sổ nháp = KV cache'. [[reuse]] mũi tên từ sổ nháp nối sang máy đánh chữ; tờ đề mờ đi và gập lại — 'không cần đọc lại'.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Đọc song song nên tính ra từng token, đọc đề rất rẻ. Trong một phép đo của Databricks, [[in512]]thêm năm trăm mười hai token vào đề [[out8]]còn làm chậm ít hơn viết thêm tám token trả lời. [[but]]Nhưng rẻ đâu phải miễn phí. Đề dài cỡ cả một bộ tài liệu, hay lịch sử chat dằng dặc, [[long]]thì thanh đọc đề chạy lâu thấy rõ.",
+      "visual": "Cảnh 'spot' (data-look=\"spot\", nền màu đặc) — đổi nhịp mạnh. Một chiếc cân đĩa thật to giữa khung. [[in512]] đĩa trái hạ xuống một chồng giấy cao ghi '512 token đọc thêm' (V.words). [[out8]] đĩa phải chỉ có 8 phím máy đánh chữ ghi '8 token viết thêm' — vậy mà đĩa phải lại nặng hơn, cân nghiêng hẳn về phải (from: 'drop', V.shake nhẹ). [[but]] chữ to 'rẻ ≠ miễn phí' bật lên. [[long]] chồng giấy bên trái phình cao vượt khung, thanh tiến trình 'đọc đề' dưới chân nó bò chậm hẳn lại, kèm đồng hồ cát.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Vì thế có một kiểu chậm rất dễ nhận ra. [[short]]Mở chat mới, hỏi một câu ngắn: theo Anyscale, đọc một đề ngắn tốn cỡ ngang viết một token, nên chữ đầu gần như tới ngay. [[paste]]Nhưng khi bạn vừa dán vào một file dài, [[chat]]hay cuộc chat đã kéo qua mấy chục lượt, đề phình to theo — [[dots]]và quãng ba chấm thường cũng kéo dài ra.",
+      "visual": "Hai khung chat đặt cạnh nhau, mỗi khung có một thanh 'đọc đề' nhỏ ở dưới. [[short]] khung trái: chat mới, chỉ một câu hỏi ngắn; thanh đọc đề vụt đầy trong chớp mắt, chữ trả lời bật ra gần như ngay (nhãn 'đề ngắn ≈ một nhịp gõ'). [[paste]] khung phải: một tập tài liệu dày rơi vào ô chat (from: 'drop'). [[chat]] phía trên khung phải, lịch sử chat cuộn dài lên tận mép khung. [[dots]] thanh đọc đề ở khung phải bò chậm, bong bóng trả lời chỉ có ba chấm nhấp nháy kéo dài; Hộp ở khung phải chống cằm chờ.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Vậy quãng chờ trước chữ đầu gồm những gì? Người ta gọi nó là [[ttft]]time to first token — thời gian tới token đầu tiên. Nó gồm [[queue]]lúc yêu cầu xếp hàng chờ tới lượt trên máy chủ, [[read]]cộng lúc đọc đề, cộng bước viết ra token đầu. [[think]]Với model có chế độ suy nghĩ, còn thêm một đoạn nháp ngầm, viết xong mới tới chữ đầu bạn thấy.",
+      "visual": "Một trục thời gian nằm ngang to xuyên khung, đầu trái là nút 'Gửi', đầu phải là 'chữ đầu tiên'. [[ttft]] một ngoặc lớn ôm toàn bộ đoạn này, nhãn 'TTFT = thời gian tới token đầu'. [[queue]] khúc đầu tiên mọc lên: một hàng các phong bì yêu cầu xếp hàng trước cửa máy chủ (xám). [[read]] khúc thứ hai: thanh 'đọc đề' (tím), rồi một khúc nhỏ 'token 1' (cam). [[think]] một khúc đứt nét 'nháp ngầm' (chỉ ở model suy nghĩ) chen vào trước 'token 1', đẩy chữ đầu lùi xa hơn; Hộp nhìn theo, nhíu mày. Bản 9:16: trục thời gian xoay dọc từ trên xuống.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Ghép lại thành một phép tính gọn. [[total]]Tổng thời gian chờ bằng thời gian tới chữ đầu, [[plus]]cộng thời gian mỗi token nhân với số token trả lời. Chữ đầu là cái chờ một cục, dồn hết vào lúc mở màn — [[gap]]nên nó thường là quãng lặng dài nhất. [[long]]Nhưng với câu trả lời dài, tổng thời gian lại nằm chủ yếu ở phần viết bài.",
+      "visual": "Trục thời gian của cảnh trước co lại thành một thanh dài nằm ngang (match cut). [[total]] nhãn 'tổng thời gian =' ở đầu thanh; khúc đầu là một khối liền to 'chờ chữ đầu'. [[plus]] phía sau là một dãy vạch nhỏ đều nhau, mỗi vạch là một token, nhãn 'thời gian mỗi token × số token'. [[gap]] máy quay đẩy cận vào khối 'chờ chữ đầu': nó là khoảng trống dài nhất trên thanh, chữ 'quãng lặng dài nhất'. [[long]] máy quay lùi ra: dãy vạch token kéo dài gấp nhiều lần khối đầu, tô màu cam, nhãn 'câu dài: phần viết bài chiếm phần lớn'.",
+      "author_insight": false,
+      "transition": "cut"
+    },
+    {
+      "id": "13",
+      "chapter": "Một máy chủ, nhiều người",
+      "narration": "Còn một chuyện lạ. Mỗi bước viết bài chỉ ra một token, vậy mà chip GPU vẫn bận. Vì mỗi bước, [[brain]]toàn bộ 'bộ não' của model — hàng tỉ con số — phải được [[load]]lôi từ bộ nhớ ra để dùng. [[slow]]Khâu chuyển dữ liệu này mới tốn thời gian, còn khâu tính toán thì nhanh. Nên con chip hay phải ngồi chờ hàng.",
+      "visual": "Bối cảnh mới: phòng máy chủ, nhưng vẫn là nét vẽ sổ tay. [[brain]] một tủ hồ sơ khổng lồ chiếm nửa trái khung, nhãn 'bộ não model: hàng tỉ con số'. [[load]] một xe đẩy chở cả tủ chạy chậm rì rì dọc một đường ray sang con chip GPU ở bên phải (nhãn 'chuyển dữ liệu: chậm'). [[slow]] tới nơi, con chip gõ 'tách' ra đúng một token trong chớp mắt (nhãn 'tính: nhanh'), rồi lại ngồi chờ chuyến xe tiếp theo; con chip vẽ mặt ngồi gõ ngón tay — đồng hồ cát cạnh nó.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Đọc đề thì ngược lại. [[compute]]Cả đề, có khi hàng nghìn token, được tính cùng lúc, nên con chip được dùng hết sức — đọc đề nặng về tính toán, còn viết bài nặng về chuyển dữ liệu. [[clash]]Vì hai kiểu nặng khác nhau, một người gửi đề siêu dài có thể làm khựng nhịp chữ của những người đang viết chung máy. [[split]]Vì thế, có những hệ thống tách hẳn hai pha ra hai nhóm chip riêng.",
+      "visual": "Con chip GPU ở cảnh trước, giờ chia đôi màn hình. [[compute]] bên trái 'đọc đề': rất nhiều token đổ vào chip cùng lúc, chip chạy hết công suất (đồng hồ đo kim vọt lên đỏ, nhãn 'nặng về tính'); bên phải 'viết bài': xe đẩy chở tủ 'bộ não' chạy tới, nhãn 'nặng về chuyển dữ liệu'. [[clash]] một chồng đề khổng lồ của người khác chen vào chip; các máy đánh chữ của những người đang viết khựng lại (V.shake nhẹ, chữ đang chảy dừng giữa chừng, nhãn 'khựng'). [[split]] một bức vách trượt xuống tách hai nhóm chip: 'nhóm đọc đề' và 'nhóm viết bài', mũi tên chuyển sổ nháp (KV cache) từ nhóm này sang nhóm kia; máy đánh chữ lại chảy đều.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Quay lại pha viết bài: chip ngồi chờ hàng thì thật phí. Nên máy chủ dùng một mẹo: [[batch]]gộp nhiều người vào chung một mẻ. Lôi 'bộ não' ra một lần, [[many]]rồi dùng nó viết token tiếp theo cho cả chục người cùng lúc. Mỗi nhịp gõ, bài của ai cũng nhích thêm một token. [[name]]Mẹo này gọi là batching — nhờ nó, mỗi câu trả lời rẻ hơn hẳn.",
+      "visual": "Ẩn dụ băng chuyền. [[batch]] một băng chuyền dài chạy ngang dưới một máy đánh chữ cỡ lớn; nhiều tờ giấy (mỗi tờ gắn một avatar người dùng khác nhau, vẽ đơn giản) nằm song song trên băng. [[many]] tủ 'bộ não' được đẩy tới MỘT lần; máy đánh chữ gõ một nhịp, và trên MỌI tờ giấy cùng in thêm một token (một hàng mảnh chữ bật lên đồng loạt). Lặp 2–3 nhịp. [[name]] nhãn lớn 'batching = gộp mẻ'; Hộp đứng cạnh băng chuyền, bật nắp 'aha' (V.sfx ding).",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Cách gộp mẻ kiểu cũ có một điểm dở: [[static]]gom một mẻ, rồi đợi bài dài nhất viết xong mới nhận mẻ mới. Ai xong sớm thì để lại chỗ trống. [[cont]]Cách mới gọi là continuous batching: sau mỗi nhịp, bài nào xong thì rời băng chuyền, [[join]]yêu cầu mới nhảy vào ngay. Người đến sau chỉ phải chờ một nhịp, chứ không chờ cả mẻ.",
+      "visual": "Băng chuyền ở cảnh trước. [[static]] kiểu cũ: một số tờ giấy đã có dấu 'HẾT' nhưng vẫn nằm trên băng, để lại các ô trống xám; một hàng người mới đứng ngoài hàng rào chờ, đồng hồ cát; nhãn 'kiểu cũ: chờ cả mẻ'. [[cont]] hàng rào mở ra; tờ nào có dấu 'HẾT' trượt khỏi băng ngay sau nhịp gõ. [[join]] tờ giấy mới của người đang chờ trượt vào đúng ô vừa trống ở nhịp kế tiếp; nhãn 'continuous batching: chỉ chờ một nhịp'.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Nhưng gộp mẻ có cái giá của nó. [[trade]]Mẻ càng đông, máy chủ phục vụ càng nhiều người, nhưng chữ của mỗi người chảy chậm đi. Databricks đo trên một GPU: [[x64]]nâng mẻ lên sáu mươi tư, tổng lượng việc tăng mười bốn lần, nhưng mỗi yêu cầu chậm đi bốn lần. [[full]]Còn khi máy chủ quá tải, yêu cầu mới khó chen vào ngay — chữ đầu tới muộn hơn.",
+      "visual": "Một cái bập bênh to: đầu trái 'phục vụ được nhiều người', đầu phải 'chữ của mỗi người nhanh'. [[trade]] càng nhiều tờ giấy chất lên băng chuyền thì đầu trái nâng, đầu phải hạ. [[x64]] hai cột số đếm (V.count): 'tổng lượng việc ×14' (ngọc) và 'chậm mỗi yêu cầu ×4' (cam), chip nhỏ 'mẻ 64 · một GPU · số đo Databricks'. [[full]] băng chuyền kín đặc không còn ô trống, hàng phong bì yêu cầu mới dồn ứ ngoài cửa, Hộp trong hàng nhìn đồng hồ — thanh 'chờ chữ đầu' của cảnh 12 dài ra.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "chapter": "Kinh nghiệm thực tế",
+      "narration": "Một sai lầm hay gặp khi làm app AI: [[total]]chỉ đo tổng thời gian, rồi kết luận là model chậm. Hãy [[split]]tách làm hai con số: thời gian tới chữ đầu, và tốc độ mỗi token. [[first]]Chữ đầu chậm thì soi vào đề: lời dặn hệ thống có phình to không, có nhét nguyên tài liệu, cả lịch sử dài không? [[trim]]Cắt bớt, chỉ gửi phần thật sự liên quan.",
+      "visual": "[[total]] một đồng hồ bấm giờ to duy nhất ghi 'tổng: chậm!', Hộp chỉ tay đổ lỗi vào model, nhãn 'sai lầm hay gặp'. [[split]] đồng hồ tách đôi thành hai mặt: 'tới chữ đầu' (tím) và 'mỗi token' (cam). [[first]] máy quay đẩy cận vào mặt 'tới chữ đầu', rồi lia sang chồng giấy đề ở cảnh 07: các lớp 'lời dặn hệ thống', 'tài liệu nguyên khối', 'lịch sử dài' được khoanh đỏ. [[trim]] một chiếc kéo cắt bỏ các phần thừa, chồng giấy mỏng hẳn, thanh 'đọc đề' chạy nhanh lên.",
+      "author_insight": true
+    },
+    {
+      "id": "19",
+      "narration": "[[slow]]Còn nếu chữ chảy chậm hay tổng thời gian dài, hãy soi vào câu trả lời. Dặn nó trả lời gọn hơn, [[cap]]đặt giới hạn độ dài, hoặc thử một model nhỏ hơn. [[ui]]Giao diện chat thì luôn bật streaming. [[bg]]Còn việc chạy ngầm, như xử lý hàng loạt tài liệu, thì chẳng ai ngồi nhìn chữ đầu. Cứ gộp mẻ to cho rẻ, chờ lâu chút cũng không sao.",
+      "visual": "[[slow]] máy quay chuyển sang mặt đồng hồ 'mỗi token' (cam), cạnh đó là tờ giấy trả lời dài lê thê. [[cap]] một vạch kẻ 'giới hạn độ dài' cắt ngang tờ giấy, phần thừa mờ đi; cạnh đó một máy đánh chữ cỡ nhỏ gắn nhãn 'model nhỏ hơn'. [[ui]] khung chat ở cảnh 01 hiện lại với công tắc 'streaming: BẬT'. [[bg]] cảnh chia đôi: bên kia là một băng chuyền đêm khuya chất đầy tài liệu (trăng khuyết trên cửa sổ), nhãn 'việc chạy ngầm: ưu tiên rẻ'; Hộp ngủ gật bên cạnh, mỉm cười.",
+      "author_insight": true
+    },
+    {
+      "id": "20",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[r1]]Một: đọc đề làm song song, nhưng đề càng dài, chữ đầu càng lâu. [[r2]]Hai: viết bài thì tuần tự, mỗi lần một token. [[r3]]Ba: máy chủ gộp nhiều người chung một mẻ cho rẻ, đổi lại chữ chảy chậm hơn chút. [[cta]]Bạn từng chờ mãi chữ đầu chưa — lúc đó đề của bạn dài cỡ nào? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Máy quay lùi ra toàn cảnh bàn thi của Hộp, nay có thêm băng chuyền phía sau. [[r1]] tờ đề với thanh 'đọc đề' sáng lên, nhãn 'song song — đề dài thì chờ lâu'. [[r2]] máy đánh chữ sáng lên, gõ một nhịp, nhãn 'tuần tự — từng token'. [[r3]] băng chuyền sáng lên, nhãn 'gộp mẻ — rẻ hơn, chậm hơn chút'. [[cta]] một bong bóng bình luận to bật ra, Hộp vẫy tay chào.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Vì sao AI hiện chữ ra từng chữ một?",
+      "hook": "AI viết *từng token một*",
+      "hook_kicker": "Bên trong AI",
+      "hook_narration": "Vì sao AI không hiện cả đoạn một lần, mà gõ ra từng chữ?",
+      "scenes": [
+        "03",
+        "04"
+      ],
+      "description": "Model ngôn ngữ chỉ đoán ra đúng một token mỗi lượt, gắn vào cuối rồi mới đoán tiếp — vì token sau phụ thuộc token trước. Pha 'viết bài' này gọi là decode, và nó chỉ đi được từng bước một."
+    },
+    {
+      "id": "b",
+      "title": "Vì sao chờ chữ đầu tiên của AI là lâu nhất?",
+      "hook": "Chữ đầu chậm vì AI đang *đọc đề*",
+      "hook_kicker": "Giải thích 50 giây",
+      "hook_narration": "Hỏi AI, sao lúc nào chờ lâu nhất cũng là chữ đầu tiên?",
+      "scenes": [
+        "07",
+        "11"
+      ],
+      "description": "Trước chữ đầu, model phải đọc hết đề: lời dặn của app, tài liệu đính kèm, cả lịch sử chat. Cộng thêm thời gian xếp hàng trên máy chủ — và với model suy nghĩ, một đoạn nháp ngầm. Đó là quãng chờ TTFT."
+    }
+  ]
+}

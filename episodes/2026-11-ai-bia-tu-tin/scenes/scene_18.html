@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; gap: 4vmin; align-items: center; width: 100%; }
+  .recap { display: flex; gap: 3vmin; align-items: stretch; justify-content: center; }
+  .rc { width: 46vmin; background: var(--surface); border: .3vmin solid var(--line); border-radius: 2.4vmin;
+        padding: 3vmin; display: flex; flex-direction: column; gap: 1.8vmin; }
+  .rc .no { width: 7vmin; height: 7vmin; border-radius: 50%; background: var(--acc); color: #2b1405;
+            font-size: 4vmin; font-weight: 900; display: grid; place-items: center; }
+  .rc .txt { font-size: 3.8vmin; font-weight: 700; line-height: 1.3; }
+  .rc .vis { display: flex; align-items: center; gap: 1.4vmin; margin-top: auto; }
+  .mini { display: flex; gap: 1vmin; align-items: flex-end; height: 8vmin; }
+  .mini .b { width: 3.4vmin; border-radius: .6vmin; }
+  .mini .conf { height: 100%; background: var(--acc); }
+  .mini .corr { height: 45%; background: var(--acc2); }
+  .mini .neq { font-size: 4vmin; font-weight: 900; margin: 0 .6vmin; align-self: center; }
+  .chip2 { font-size: 3vmin; font-weight: 800; padding: .6vmin 1.8vmin; border-radius: 99vmin; }
+  .chip2.idk { color: var(--ink); background: var(--surface2); border: .25vmin solid var(--acc3); }
+  .chip2.src { color: var(--acc2); background: color-mix(in srgb, var(--acc2) 18%, var(--surface)); border: .25vmin solid var(--acc2); }
+  .rc .ic { font-size: 6vmin; color: var(--acc); }
+  #cta { display: inline-flex; align-items: center; gap: 1.8vmin; font-size: 4.6vmin; font-weight: 800;
+         color: #2b1405; background: var(--acc); padding: 2vmin 4vmin; border-radius: 99vmin; }
+  #cta .ic { width: 1.1em; height: 1.1em; }
+  @media (orientation: portrait) {
+    .recap { flex-direction: column; }
+    .rc { width: 82vw; }
+    #cta { font-size: 5.2vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="kicker" id="k">Tóm tắt</div>
+      <div class="recap">
+        <div class="rc" id="r1">
+          <div class="no">1</div>
+          <div class="txt">Được dạy để <span class="acc">đoán</span>, không được dạy im lặng</div>
+          <div class="vis"><i class="ic" data-icon="clock"></i><span class="small">như thi không trừ điểm</span></div>
+        </div>
+        <div class="rc" id="r2">
+          <div class="no">2</div>
+          <div class="txt">Tự tin <span class="acc2">≠</span> đúng</div>
+          <div class="vis"><div class="mini"><div class="b conf"></div><span class="neq">≠</span><div class="b corr"></div></div></div>
+        </div>
+        <div class="rc" id="r3">
+          <div class="no">3</div>
+          <div class="txt">Cho phép nói “không biết” + bắt dẫn nguồn</div>
+          <div class="vis"><span class="chip2 idk">không biết</span><span class="chip2 src">[1]</span></div>
+        </div>
+      </div>
+      <div id="cta"><i class="ic" data-icon="chat"></i>Để lại bình luận</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const r1 = V.cue('r1', 1.36), r2 = V.cue('r2', 5.49), r3 = V.cue('r3', 7.36), cta = V.cue('cta', 10.76);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#r1', r1, { from: 'up' });
+  V.show('#r2', r2, { from: 'up' });
+  V.show('#r3', r3, { from: 'up' });
+  V.show('#cta', cta, { from: 'pop', dur: 0.5 });
+});
+</script>
+</body>
+</html>

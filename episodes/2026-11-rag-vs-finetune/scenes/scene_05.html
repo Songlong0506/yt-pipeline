@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .top { display: flex; align-items: center; justify-content: center; gap: 3vmin; }
+  #ask { display: flex; align-items: center; gap: 1.8vmin; padding: 2.4vmin 3vmin; font-size: 3.6vmin; font-weight: 700; }
+  #ask .icon { font-size: 4.6vmin; color: var(--acc); flex: none; }
+  #policy { position: relative; display: flex; align-items: center; gap: 1.4vmin; padding: 2.2vmin 2.6vmin; font-size: 3.1vmin; font-weight: 700; }
+  #policy .icon { font-size: 4vmin; color: var(--acc); }
+  #stamp { position: absolute; right: -2vmin; top: -2.8vmin; font-size: 3vmin; font-weight: 800; color: var(--warn);
+           border: .4vmin solid var(--warn); border-radius: 1vmin; padding: .3vmin 1.2vmin; transform: rotate(-8deg);
+           background: color-mix(in srgb, var(--bg) 70%, transparent); }
+  .opts { display: flex; gap: 3vmin; width: 100%; justify-content: center; }
+  .opt { width: 54vmin; padding: 3vmin; display: flex; flex-direction: column; gap: 1.6vmin; }
+  .opt .hd { display: flex; align-items: center; gap: 1.4vmin; font-size: 4vmin; font-weight: 800; }
+  .opt .hd .icon { font-size: 5vmin; flex: none; }
+  .opt .ln { font-size: 3.1vmin; font-weight: 600; line-height: 1.35; }
+  #ftopt { opacity: 1; border-color: var(--line); }
+  #ftopt .hd, #ftopt .hd .icon { color: var(--dim); }
+  #ftopt .tag { color: var(--warn); font-weight: 800; }
+  #ragopt { border-color: color-mix(in srgb, var(--acc2) 70%, transparent); }
+  #ragopt .hd, #ragopt .hd .icon { color: var(--acc2); }
+  #ragopt .cite { align-self: flex-start; background: var(--acc2); color: var(--bg); font-weight: 800; }
+  @media (orientation: portrait) {
+    #policy, .opt .ln { font-size: 3.5vmin; }
+    #stamp { font-size: 3.3vmin; top: -4.6vmin; }
+    #policy { margin-top: 5vmin; }
+    .opt .pill { font-size: 3.4vmin; align-self: flex-start; }
+    .top { flex-direction: column; gap: 2.4vmin; }
+    #ask { font-size: 4vmin; width: 84vw; }
+    .opts { flex-direction: column; align-items: center; gap: 2vmin; }
+    .opt { width: 84vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k" style="color:var(--acc2)">Ví dụ · chatbot quy định nội bộ</div>
+    <div class="top">
+      <div class="card" id="ask"><i data-icon="chat"></i>“Nghỉ phép năm được mấy ngày?”</div>
+      <div class="card" id="policy"><i data-icon="doc"></i>Quy định nội bộ<span id="stamp">cập nhật hằng tháng</span></div>
+    </div>
+    <div class="opts">
+      <div class="card opt" id="ftopt">
+        <div class="hd"><i data-icon="cpu"></i>Fine-tune</div>
+        <div class="ln">Mỗi lần sửa phải <span class="tag">train lại cả model</span></div>
+        <div class="pill">chậm · tốn</div>
+      </div>
+      <div class="card opt" id="ragopt">
+        <div class="hd"><i data-icon="book"></i>RAG</div>
+        <div class="ln">Chỉ cập nhật <b>một dòng</b> trong file quy định</div>
+        <div class="pill cite">Trả lời kèm: §4.2 · trang 7</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const month = V.cue('month', 5.95), retrain = V.cue('retrain', 8.63), edit = V.cue('edit', 12.03);
+  V.show('#k', 0.2, { from: 'fade' });
+  V.show('#ask', 0.5, { from: 'up' });
+  V.show('#policy', month, { from: 'up', dist: 3 });
+  const sp = V.ease.outBack(V.p(month + 0.4, month + 0.8));
+  V.$('#stamp').style.opacity = V.p(month + 0.4, month + 0.55);
+  V.$('#stamp').style.transform = `rotate(-8deg) scale(${0.4 + 0.6 * sp})`;
+  V.show('#ftopt', retrain, { from: 'up', dist: 4 });
+  // vòng xoay train lại chậm chạp, mờ
+  const gear = V.$('#ftopt').querySelector('.icon');
+  gear.style.transformBox = 'fill-box'; gear.style.transformOrigin = 'center';
+  gear.style.transform = `rotate(${Math.max(0, t - retrain) * 45}deg)`;
+  V.show('#ragopt', edit, { from: 'up', dist: 4 });
+  V.show('#ragopt .cite', edit + 1.2, { from: 'pop' });
+});
+</script>
+</body>
+</html>

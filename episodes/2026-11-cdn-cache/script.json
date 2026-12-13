@@ -1,0 +1,245 @@
+{
+  "slug": "2026-11-cdn-cache",
+  "status": "draft",
+  "title": "Vì sao web tải nhanh dù server ở tận bên kia địa cầu? CDN và cache",
+  "title_alternatives": [
+    "Lần đầu mở web thì chậm, lần sau lại nhanh — cache làm gì ở giữa?",
+    "CDN là gì? Vì sao dữ liệu không phải băng qua Thái Bình Dương mỗi lần bạn bấm"
+  ],
+  "description": "Máy chủ đặt ở Mỹ mà mở từ Việt Nam vẫn nhanh — dữ liệu ở đâu ra? Video giải thích bằng hình: cache là giữ sẵn bản sao (vì sao lần đầu chậm, lần sau nhanh), CDN là đặt bản sao ở kho biên gần bạn. Và ranh giới quan trọng nhất: ảnh, CSS thì nên cache, còn dữ liệu cá nhân thì tuyệt đối không.",
+  "tags": [
+    "CDN",
+    "cache",
+    "bộ nhớ đệm",
+    "tốc độ tải trang",
+    "độ trễ mạng",
+    "latency",
+    "Cache-Control",
+    "máy chủ biên",
+    "edge server",
+    "web performance",
+    "lập trình web",
+    "công nghệ"
+  ],
+  "audience_question": "Server đặt ở Mỹ mà mình ở Việt Nam mở vẫn nhanh — nội dung ở đâu ra, chẳng lẽ chạy nửa vòng Trái Đất mỗi lần?",
+  "thumbnail": {
+    "title": "CDN",
+    "highlight": "dữ liệu ở gần bạn",
+    "kicker": "Server ở Mỹ, vì sao vẫn nhanh?",
+    "icon": "rocket"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "Cache",
+      "highlight": "lần sau nhanh hơn",
+      "kicker": "Vì sao lần đầu mở web chậm?",
+      "icon": "clock"
+    }
+  ],
+  "sources": [
+    {
+      "title": "What is caching? How is a website cached? (Cloudflare Learning Center)",
+      "url": "https://www.cloudflare.com/learning/cdn/what-is-caching/"
+    },
+    {
+      "title": "What is a CDN? (Cloudflare Learning Center)",
+      "url": "https://www.cloudflare.com/learning/cdn/what-is-a-cdn/"
+    },
+    {
+      "title": "What is a Content Delivery Network (CDN)? (Akamai Glossary)",
+      "url": "https://www.akamai.com/glossary/what-is-a-cdn"
+    },
+    {
+      "title": "HTTP caching (MDN Web Docs)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    },
+    {
+      "title": "Default cache behavior (Cloudflare Cache docs)",
+      "url": "https://developers.cloudflare.com/cache/concepts/default-cache-behavior/"
+    },
+    {
+      "title": "Primer on Latency and Bandwidth — High Performance Browser Networking (Ilya Grigorik, O'Reilly)",
+      "url": "https://hpbn.co/primer-on-latency-and-bandwidth/"
+    },
+    {
+      "title": "Building Blocks of TCP — High Performance Browser Networking (Ilya Grigorik, O'Reilly)",
+      "url": "https://hpbn.co/building-blocks-of-tcp/"
+    },
+    {
+      "title": "What happens in a TLS handshake? (Cloudflare Learning Center)",
+      "url": "https://www.cloudflare.com/learning/ssl/what-happens-in-a-tls-handshake/"
+    },
+    {
+      "title": "Update on Christmas Issues (Valve / Steam News, 30/12/2015)",
+      "url": "https://store.steampowered.com/news/19852/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn ở Sài Gòn, [[click]]bấm vào một trang web có máy chủ tận bên Mỹ. [[page]]Trang hiện ra gần như ngay. Nhưng [[far]]từ đây sang bờ Tây nước Mỹ là khoảng mười ba nghìn cây số đường chim bay. [[ask]]Chẳng lẽ mỗi cú bấm, dữ liệu lại băng qua cả Thái Bình Dương?",
+      "visual": "Ẩn dụ chủ đạo lần đầu xuất hiện: bản đồ thế giới vẽ nét tay (lục địa đơn giản, nhìn từ giữa Thái Bình Dương) chiếm gần hết khung. Bên trái là Việt Nam với ngôi nhà nhỏ của linh vật Hộp, bên phải là bờ Tây nước Mỹ với một nhà máy lớn có ống khói, nhãn 'máy chủ gốc' (màu --acc3 tím). [[click]] Máy quay đẩy cận vào Hộp đang cầm điện thoại, ngón tay bấm, V.sfx click. [[page]] Màn hình điện thoại bật 'pop' một trang web (khung chữ nhật + ảnh minh hoạ tự vẽ), Hộp mood vui. [[far]] Máy quay lùi ra toàn bản đồ: một đường cong nét đứt màu --acc (cam) vẽ dần (V.draw) từ nhà Hộp qua Thái Bình Dương tới nhà máy, nhãn '≈ 13.000 km' đếm lên bằng V.count. [[ask]] Dấu hỏi to bật trên đầu Hộp, Hộp nghiêng đầu ngạc nhiên.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "chapter": "Vấn đề: khoảng cách",
+      "narration": "Thử tính nhé. Tín hiệu trong [[fiber]]cáp quang chạy khoảng hai trăm nghìn cây số mỗi giây, cỡ hai phần ba tốc độ ánh sáng. [[trip]]Đi mười ba nghìn cây số rồi quay về, mất ít nhất khoảng một trăm ba mươi mili giây. [[real]]Đó là khi cáp chạy thẳng tắp. Thực tế cáp đi vòng, qua nhiều trạm chuyển tiếp, nên còn lâu hơn.",
+      "visual": "Cùng bản đồ ẩn dụ. [[fiber]] Máy quay đẩy cận vào đường cáp dưới đáy biển: một ống cáp lớn cắt ngang, bên trong là một tia sáng nhỏ chạy (V.along), nhãn '≈ 200.000 km/giây'. [[trip]] Lùi máy ra: một chấm sáng --acc chạy từ nhà Hộp sang nhà máy rồi quay về; một đồng hồ bấm giờ to (icon clock phóng lớn) ở góc đếm từ 0 lên '≈ 130 ms' (V.count), chú thích nhỏ 'đường thẳng lý tưởng'. [[real]] Đường cáp thẳng biến thành đường ngoằn ngoèo đi vòng qua 3–4 trạm chuyển tiếp nhỏ (hình tháp tín hiệu); đồng hồ nhảy tiếp lên và hiện dấu '+…', nhãn 'thực tế: lâu hơn'.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Mà mở một trang đâu chỉ một lượt đi về. [[tcp]]Bắt tay để mở kết nối: một lượt. [[tls]]Bắt tay mã hoá: thường thêm một lượt. [[get]]Rồi mới gửi yêu cầu và chờ trang về: thêm một lượt nữa. Sau đó [[more]]còn ảnh, CSS, script. Trong khi độ trễ chỉ cần quá khoảng một hai trăm mili giây là người dùng đã thấy khựng.",
+      "visual": "Hình chính: một 'cầu thang' các chuyến đi về xếp chồng, mỗi bậc là một mũi tên đi–về giữa Hộp (trái) và nhà máy gốc (phải), chiếm ≥ 50% khung. [[tcp]] Bậc 1 vẽ dần, nhãn 'mở kết nối · 1 lượt', V.sfx tick. [[tls]] Bậc 2, nhãn 'bắt tay mã hoá · thường +1 lượt' (có ổ khoá nhỏ). [[get]] Bậc 3, nhãn 'gửi yêu cầu · +1 lượt'. Một thanh tổng thời gian bên cạnh dài ra sau mỗi bậc. [[more]] Một loạt chip nhỏ 'ảnh', 'CSS', 'script' rơi xuống (from: 'drop') nối thêm bậc; thanh tổng thời gian vượt qua vạch đỏ đánh dấu 'thấy khựng ≈ 100–200 ms'; Hộp ôm đầu, mood mệt.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "chapter": "Cache: giữ sẵn bản sao",
+      "narration": "Bí mật đầu tiên có tên là [[cache]]cache: giữ sẵn một bản sao, để lần sau khỏi phải đi lấy lại. Giống như [[fridge]]mua một thùng nước về, cất sẵn trong tủ lạnh. Trình duyệt cũng làm vậy. Lần đầu vào trang, nó [[save]]lưu logo, ảnh, file CSS xuống ổ cứng máy bạn. Lần sau, nó [[local]]lấy luôn trong máy, chẳng cần đi đâu cả.",
+      "visual": "Chuyển cảnh vào trong nhà Hộp. Hình chính: một chiếc tủ lạnh vẽ nét tay thật to (≥ 50% khung) cạnh Hộp. [[cache]] Chữ động 'cache = giữ sẵn bản sao' bật từng từ (V.words) dán trên cửa tủ như mẩu giấy nhớ. [[fridge]] Một thùng nước 'drop' vào tủ, cửa tủ đóng 'phịch' (V.sfx thud). [[save]] Tủ lạnh 'biến hình' thành ổ cứng máy tính (cùng khung, nhãn 'cache trình duyệt'); ba vật bay vào xếp lên kệ: logo tự vẽ, một tấm ảnh, tờ giấy nhãn 'style.css' (V.stagger). [[local]] Mũi tên ngắn màu --acc2 từ kệ tới màn hình điện thoại của Hộp, nhãn 'lấy trong máy — 0 km'; con đường dài sang Mỹ mờ hẳn đi. Khung dọc 9:16: tủ lạnh ở trên, kệ đồ và điện thoại xếp dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Đây là lý do [[first]]lần đầu vào một trang thường chậm hơn. Tủ còn trống, thứ gì cũng phải đi lấy. Dân kỹ thuật gọi là [[miss]]cache miss, tức là trượt. Từ lần thứ hai, đồ đã có sẵn: [[hit]]cache hit, tức là trúng. Còn nếu bạn [[clear]]xoá cache của trình duyệt, trang sẽ tải lại như lần đầu tiên.",
+      "visual": "Hai khung đặt cạnh nhau (khung dọc: trên dưới): 'Lần 1' và 'Lần 2', mỗi khung là tủ lạnh/kệ cache nhỏ + đồng hồ. [[first]] Khung 'Lần 1': tủ trống trơn, đồng hồ quay dài. [[miss]] Con dấu to 'TRƯỢT — cache miss' màu --acc đóng 'cộp' lên khung 1 (data-lint-ignore, V.shake nhẹ); mũi tên dài đi ra khỏi khung về phía Mỹ. [[hit]] Khung 'Lần 2': kệ đầy đồ, đồng hồ dừng gần như ngay; con dấu 'TRÚNG — cache hit' màu --acc2, V.sfx ding; Hộp bật nắp 'aha'. [[clear]] Một cây chổi quét sạch kệ ở khung 2 (from: 'swing'), khung 2 trở lại trống như khung 1, nhãn 'xoá cache = như lần đầu'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Nhưng giữ bản sao bao lâu? Mỗi file máy chủ gửi về đều kèm [[label]]một dòng ghi chú, giống nhãn hạn dùng trên chai nước. Ví dụ: [[week]]giữ một tuần. Còn hạn, [[fresh]]bản sao được coi là còn tươi, cứ thế dùng luôn. Quá hạn, [[stale]]nó bị coi là đã cũ, phải kiểm tra lại trước khi dùng.",
+      "visual": "Cận cảnh một chai nước to choán giữa khung (đồ trong tủ lạnh của Hộp). [[label]] Một nhãn dán bay lên thân chai, trên nhãn là dòng code `Cache-Control: max-age=604800` (font .code). [[week]] Dưới dòng code hiện chú thích dịch nghĩa 'giữ 1 tuần' (604800 giây), V.mark quét bút dạ. [[fresh]] Một tờ lịch nhỏ cạnh chai lật trang ngày 1 → 6, chai sáng màu --acc2, chip 'còn tươi — dùng luôn' (icon check). [[stale]] Lịch lật sang ngày 8, chai ngả màu xám, chip 'đã cũ — kiểm tra lại' (icon warning); Hộp cầm chai lên soi.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Kiểm tra lại cũng rất nhẹ. Trình duyệt hỏi máy chủ: [[ask]]bản mình đang giữ mang mã này, còn đúng không? Nếu file chưa đổi, máy chủ chỉ đáp [[nm]]ba trăm lẻ bốn, nghĩa là chưa thay đổi, chứ không gửi lại cả file. Chỉ khi [[new]]file thật sự đã khác, máy chủ mới gửi bản mới.",
+      "visual": "Bố cục bản đồ ẩn dụ thu nhỏ: Hộp bên trái, nhà máy gốc bên phải, giữa là đường dài. [[ask]] Một bong bóng thoại nhỏ bay từ Hộp sang nhà máy: 'mã bản mình giữ: 33a64df5 — còn đúng?' (nhãn nhỏ 'ETag'). [[nm]] Từ nhà máy bay về một tấm thẻ mỏng tí xíu '304 · chưa thay đổi' (gói nhỏ), đặt cạnh một thùng hàng to bị gạch chéo 'không gửi lại cả file' (data-lint-ignore); chai nước trong tay Hộp sáng lại --acc2. [[new]] Biến thể: nhà máy gửi về một thùng hàng to có nhãn '200 · bản mới', Hộp đổi chai cũ lấy chai mới. Máy quay lia theo các gói tin.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "chapter": "CDN: kho biên gần bạn",
+      "narration": "Nhưng tủ lạnh nhà bạn [[only]]chỉ giúp chính bạn, và chỉ từ lần thứ hai. Lần đầu của mỗi người vẫn phải sang tận Mỹ. Bí mật thứ hai giải chỗ này: [[cdn]]CDN, tức là mạng phân phối nội dung. Thay vì chỉ một máy chủ, người ta [[edges]]đặt bản sao trên các máy chủ biên rải khắp thế giới, ở gần người dùng. Mình gọi chúng là kho biên.",
+      "visual": "Quay lại bản đồ thế giới toàn cảnh. [[only]] Quanh nhà Hộp hiện một vòng tròn nhỏ nhãn 'chỉ mình bạn'; ở các nước khác, nhiều linh vật Hộp nhỏ khác (cùng hình, khác màu viền) đều kéo những đường cam dài về nhà máy gốc ở Mỹ — nhà máy rung lên vì quá tải. [[cdn]] Cảnh đổi nhịp nhanh: chữ to 'CDN' bật giữa khung (from: 'zoom'), dưới là chú thích 'mạng phân phối nội dung'. [[edges]] Chữ thu nhỏ lên góc; khắp bản đồ lần lượt 'drop' xuống các tiệm tạp hoá nhỏ màu --acc2 (V.stagger, V.sfx pop), nhãn 'máy chủ biên'.",
+      "author_insight": false,
+      "transition": "wipe"
+    },
+    {
+      "id": "09",
+      "narration": "Hình dung thế này: [[shop]]tiệm tạp hoá đầu ngõ. Muốn mua chai nước, bạn đâu cần tới tận nhà máy. Tiệm đã nhập sẵn hàng. Riêng Cloudflare, một mạng CDN lớn, cho biết [[cities]]họ có máy chủ ở hơn ba trăm ba mươi thành phố. Còn [[origin]]máy chủ gốc ở Mỹ vẫn giữ bản chính, nơi chủ trang web sửa nội dung.",
+      "visual": "Máy quay đẩy cận vào một tiệm tạp hoá gần nhà Hộp (vẽ nét tay, mái hiên sọc, kệ đầy chai nước), chiếm ≥ 50% khung. [[shop]] Hộp đi bộ vài bước tới tiệm, cầm chai nước ra (mood vui); phía xa mờ mờ là nhà máy bên kia đại dương với nhãn 'khỏi đi'. [[cities]] Lùi máy ra toàn bản đồ: các chấm kho biên --acc2 dày lên khắp các châu lục, bộ đếm V.count '335+ thành phố' kèm chú thích nhỏ 'theo Cloudflare'. [[origin]] Máy quay lia sang nhà máy gốc ở Mỹ màu --acc3: bên trong có cuốn sổ to 'bản chính', một cây bút đang sửa; nhãn 'chủ web sửa ở đây'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Khi bạn gõ địa chỉ, [[dns]]hệ thống tên miền, cuốn danh bạ của Internet, chỉ đường tới kho biên gần bạn nhất. [[hit]]Kho có sẵn bản sao thì trả ngay. [[miss]]Chưa có thì kho biên sang máy chủ gốc lấy một lần, rồi giữ lại. [[next]]Người sau trong cùng khu vực vào là trúng luôn. Vẫn là lần đầu chậm, lần sau nhanh, nhưng giờ là cho cả khu vực.",
+      "visual": "Bản đồ thu gọn: nhà Hộp (VN) — tiệm kho biên gần đó — nhà máy gốc (Mỹ) xa bên phải. [[dns]] Một tấm biển chỉ đường nhãn 'hệ thống tên miền (DNS)' cắm trước nhà Hộp, mũi tên chỉ về tiệm gần nhất. [[hit]] Đường ngắn --acc2 từ Hộp tới tiệm, chai nước về ngay; chip 'trúng' (V.sfx ding). [[miss]] Biến thể: kệ tiệm trống; xe tải nhỏ của tiệm chạy theo đường cam dài sang nhà máy gốc (V.along) rồi chở thùng hàng về, xếp lên kệ (nhãn 'lấy 1 lần, giữ lại'). [[next]] Ba linh vật Hộp nhỏ khác trong khu vực lần lượt tới tiệm lấy hàng (V.stagger), mỗi người một chip 'trúng'; vòng tròn bao khu vực nhãn 'cả khu vực được nhanh'.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Gom lại, dữ liệu có [[three]]ba chỗ để lấy. Gần nhất là [[fridge]]tủ lạnh nhà bạn, tức cache của trình duyệt. Kế đến là [[shop]]tiệm đầu ngõ, tức kho biên của CDN. Xa nhất là [[factory]]nhà máy, tức máy chủ gốc. Yêu cầu đi từ gần tới xa. Chỗ gần đã có thì khỏi phải đi tiếp.",
+      "visual": "Hình chính: ba tầng xếp từ trái sang phải trên một thước đo khoảng cách lớn chạy ngang khung (khung dọc: xếp từ dưới lên trên). [[three]] Thước đo vẽ dần (V.draw), ba ô trống hiện lên, nhãn '3 chỗ để lấy'. [[fridge]] Ô 1 (sát Hộp): tủ lạnh, nhãn 'cache trình duyệt · trong máy bạn'. [[shop]] Ô 2: tiệm tạp hoá --acc2, nhãn 'kho biên CDN · gần bạn'. [[factory]] Ô 3 (xa nhất, cuối thước): nhà máy --acc3, nhãn 'máy chủ gốc · bên Mỹ'. Cuối cảnh: một chấm yêu cầu chạy từ Hộp, gõ cửa tủ lạnh trước, rồi tiệm; ở tiệm có hàng thì dừng lại và quay về, đoạn đường tới nhà máy mờ đi, nhãn 'có rồi thì khỏi đi tiếp'.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Nhanh hơn bao nhiêu? Lấy một ví dụ minh hoạ. Giả sử [[far]]sang Mỹ, mỗi lượt đi về mất cỡ hai trăm mili giây. Còn nếu [[near]]kho biên đặt ngay trong nước, một lượt có thể chỉ còn vài chục mili giây. Mà mở một trang cần nhiều lượt. [[times]]Mỗi lượt rút ngắn, cộng lại thành khác biệt bạn cảm nhận được ngay.",
+      "visual": "Cảnh đổi nhịp `data-look=\"spot\"` (nền màu đặc). Hình chính: một chiếc đồng hồ bấm giờ khổng lồ giữa khung. Góc dưới có chú thích nhỏ cố định 'ví dụ minh hoạ'. [[far]] Kim đồng hồ quét dài, số V.count chạy lên '≈ 200 ms', nhãn 'sang Mỹ' với đường cam dài thu nhỏ bên cạnh. [[near]] Đồng hồ 'rút' lại: số tụt nhanh xuống '≈ 20 ms' (V.count ngược), nhãn 'kho biên trong nước', đường --acc2 rất ngắn; V.sfx swish. [[times]] Bên dưới hiện hai cột 'cầu thang' (như cảnh 03): cột 'xa' gồm 3 bậc dài màu cam, cột 'gần' gồm 3 bậc rất ngắn màu ngọc; cột ngắn bật xong trước, Hộp giơ tay ăn mừng.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Máy chủ gốc cũng được [[rest]]thở phào. Phần lớn yêu cầu dừng ở kho biên, nên gốc đỡ việc, chủ web đỡ tiền băng thông. Khi [[rush]]nhiều người cùng xin một file mà kho chưa có, kho biên chỉ hỏi gốc đúng một lần, rồi chia cho tất cả. Còn khi lượng truy cập tăng vọt, [[spread]]nhiều kho cùng gánh, thay vì dồn hết về một chỗ.",
+      "visual": "Máy quay đặt vào nhà máy gốc (--acc3). [[rest]] Nhà máy trước đó rung lắc với hàng dài người xếp hàng; các tiệm kho biên hiện lên chặn bớt dòng người, hàng ngắn lại, nhà máy thở ra một làn khói nhẹ, nhãn 'gốc đỡ việc · đỡ tiền băng thông'. [[rush]] Cận cảnh một tiệm kho biên: năm Hộp nhỏ cùng lúc xin một thùng chưa có; chỉ một mũi tên duy nhất đi sang nhà máy (nhãn 'hỏi gốc 1 lần'), thùng về rồi chia ra năm phần (V.stagger). [[spread]] Lùi ra bản đồ: một cơn 'lũ' chấm cam tràn tới, được tách ra chảy vào nhiều tiệm khác nhau thay vì dồn vào nhà máy; nhãn 'rải ra nhiều kho'.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "chapter": "Cái gì nên cache?",
+      "narration": "Vậy thứ gì hợp để bày lên kệ? [[static]]Ảnh, CSS, script, phông chữ: ai tải về cũng giống hệt nhau, lại ít khi đổi. Chính Cloudflare, nếu bạn không chỉnh gì, [[ext]]chỉ cache các loại file tĩnh như ảnh, CSS, script. [[html]]Còn trang HTML và dữ liệu JSON thì không.",
+      "visual": "Hình chính: kệ hàng của tiệm kho biên phóng to choán khung, hai ngăn. [[static]] Ngăn trên lần lượt được bày (V.stagger) các 'hộp hàng' có nhãn: 'ảnh .jpg', 'style.css', 'app.js', 'phông chữ .woff2' — tất cả giống hệt nhau cho mọi khách, chip 'ai cũng như nhau · ít đổi' màu --acc2. [[ext]] Một tấm bảng nhỏ 'Mặc định của Cloudflare' treo cạnh kệ, liệt kê đuôi file '.jpg .png .css .js …' với dấu check. [[html]] Ngăn dưới: hai hộp 'trang .html' và 'dữ liệu .json' bị đặt ra ngoài kệ, nhãn 'mặc định: không cache' (icon x); Hộp gật gù.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Còn [[personal]]số dư tài khoản, giỏ hàng, trang hồ sơ của bạn thì khác. Mỗi người một bản. [[shelf]]Bày lên kệ chung là người sau lấy nhầm đồ của người trước. Nên máy chủ dán nhãn [[private]]riêng tư: chỉ trình duyệt của chính bạn được giữ. Hoặc nhãn [[nostore]]không lưu: không ai được giữ bản sao cả.",
+      "visual": "Cùng kệ hàng tiệm kho biên. [[personal]] Ba phong bì cá nhân màu --warn bay tới, mỗi cái có tên giả: 'Số dư: An', 'Giỏ hàng: Bình', 'Hồ sơ: Chi' (tên minh hoạ). [[shelf]] Một phong bì 'Số dư: An' bị đặt lên kệ chung; một Hộp nhỏ khác (khách sau) cầm nhầm nó lên, mắt tròn ngạc nhiên, V.shake nhẹ, icon warning. [[private]] Tua lại: phong bì được dán nhãn 'Cache-Control: private' và đi thẳng vào chiếc tủ lạnh nhỏ trong nhà của đúng người đó (cache trình duyệt), bỏ qua kệ chung; nhãn 'chỉ máy bạn'. [[nostore]] Phong bì thứ hai dán nhãn 'no-store' và tan biến sau khi đọc, nhãn 'không ai giữ'. Khung dọc 9:16: kệ ở trên, phong bì và tủ lạnh ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Lấy nhầm có xảy ra thật không? Có. [[xmas]]Giáng sinh năm 2015, Steam đang bị tấn công, và đối tác cache của họ đổi cấu hình. Một cấu hình [[wrong]]lỡ cache cả trang của người đã đăng nhập. [[leak]]Trong khoảng một tiếng rưỡi, trang của khoảng ba mươi tư nghìn người có thể đã hiện cho người khác: địa chỉ, lịch sử mua hàng, email.",
+      "visual": "Cảnh đổi nhịp `data-look=\"spot\"`, cận cảnh. Không dùng logo Steam — chỉ ghi chữ 'Steam · 25/12/2015' trên một tấm lịch tự vẽ. [[xmas]] Tấm lịch 'drop' xuống với ngày 25/12/2015; xung quanh là các mũi tên tấn công dồn dập (icon bolt) đập vào một cửa hàng trực tuyến vẽ tay. [[wrong]] Một công tắc to nhãn 'cấu hình cache' bị gạt sang vị trí sai; trang 'Tài khoản của tôi' bị sao chép lên kệ chung (data-lint-ignore cho chồng lấn), V.shake. [[leak]] Đồng hồ 'khoảng 1,5 giờ' và V.count đếm '≈ 34.000 người'; ba chip --warn hiện lần lượt: 'địa chỉ', 'lịch sử mua', 'email'; chú thích nhỏ 'nguồn: Valve, 30/12/2015'. Khung dọc 9:16: lịch trên, đồng hồ và bộ đếm giữa, chip dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Vậy những trang riêng tư ấy [[still]]lúc nào cũng phải chạy sang tận Mỹ? Đúng, phần dữ liệu của riêng bạn vẫn phải hỏi máy chủ gốc. Nhưng [[parts]]một trang web gồm nhiều mảnh. [[near]]Ảnh, CSS, script vẫn lấy ở kho gần. [[far]]Chỉ mảnh riêng của bạn mới phải đi xa. Nên kể cả trang tài khoản cũng được lợi từ CDN.",
+      "visual": "Quay lại bản đồ thu gọn: nhà Hộp (VN) — tiệm kho biên gần — nhà máy gốc (Mỹ). [[still]] Hộp cầm một phong bì --warn 'Số dư của tôi', dấu hỏi trên đầu, nhìn về phía nhà máy xa. [[parts]] Trang 'Tài khoản' trên điện thoại Hộp phóng to rồi 'nổ' thành các mảnh ghép xếp hàng: 'logo', 'ảnh', 'style.css', 'app.js', và một mảnh viền --warn 'số dư của bạn'. [[near]] Các mảnh tĩnh bay theo đường ngắn --acc2 tới tiệm kho biên và quay về ngay (V.stagger). [[far]] Chỉ riêng mảnh --warn đi theo đường cam dài sang nhà máy gốc rồi về (V.along); các mảnh ghép lại thành trang hoàn chỉnh, nhãn 'chỉ phần riêng đi xa'.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Lỗi hay gặp nhất khi bật cache là [[old]]cache cũ. Bạn sửa file CSS, đưa lên máy chủ, nhưng người dùng vẫn thấy giao diện cũ. Vì bản sao trên máy họ còn hạn, và [[cant]]máy chủ không có cách nào với tới để xoá nó. Bạn bấm [[f5]]tải lại mạnh, thấy đúng rồi. Nhưng đó chỉ là máy của bạn.",
+      "visual": "Bố cục chia đôi: trái là máy của 'chủ web' (laptop), phải là điện thoại của một người dùng (Hộp nhỏ). [[old]] Trên laptop, file 'style.css' được sửa màu nút từ cam sang ngọc rồi bay lên nhà máy gốc; nhưng điện thoại người dùng vẫn hiện nút màu cam, con dấu 'CACHE CŨ' đóng lên (data-lint-ignore). [[cant]] Từ nhà máy, một bàn tay vươn dài về phía điện thoại nhưng bị chặn bởi bức tường nhãn 'còn hạn: 1 năm', không chạm được (icon x). [[f5]] Laptop chủ web nhấp nháy 'tải lại mạnh' → nút trên laptop thành ngọc, dấu check; máy quay lia sang điện thoại người dùng: vẫn cam. Hộp nhỏ nhún vai.",
+      "author_insight": true
+    },
+    {
+      "id": "19",
+      "narration": "Mẹo phổ biến là [[rename]]đổi tên file mỗi khi nội dung đổi, ví dụ gắn số phiên bản, hoặc một mã rút ra từ nội dung, vào cuối tên. [[newcopy]]Tên mới là một bản sao mới, bản cũ tự bị bỏ qua. Nhờ vậy [[long]]ảnh, CSS, script cứ việc cache thật lâu, cả năm cũng được, mà không lo kẹt bản cũ.",
+      "visual": "Hình chính: hai tờ giấy file to đặt cạnh nhau trên kệ tiệm kho biên. [[rename]] Tờ 'style.css' được viết lại thành 'style.v124.css' (V.type), một con dấu nhỏ 'mã nội dung: a1b2…' đóng ở góc. [[newcopy]] Tờ cũ 'style.v123.css' trượt ra sau và mờ dần (nhãn 'bỏ qua'), tờ mới sáng --acc2 lên kệ; điện thoại của Hộp nhỏ giờ hiện nút màu ngọc (nối tiếp cảnh 18), dấu check. [[long]] Nhãn hạn dùng trên kệ đổi thành 'giữ 1 năm' với tờ lịch dày cả năm lật nhanh, chip 'không kẹt bản cũ'.",
+      "author_insight": true
+    },
+    {
+      "id": "20",
+      "narration": "Nhưng đổi tên file thì ai báo cho trình duyệt? Chính [[menu]]trang HTML, giống tờ thực đơn ghi tên các file cần tải. Thực đơn thì không đổi tên được, nên [[check]]hãy đặt nó ở chế độ luôn hỏi lại máy chủ. Chưa đổi thì chỉ tốn một câu ba trăm lẻ bốn rất nhẹ. Còn khi cần gấp, CDN thường có [[purge]]nút xoá cache trên kho biên.",
+      "visual": "Hình chính: một tờ thực đơn to nhãn 'index.html' chiếm giữa khung, trên đó liệt kê 'style.v124.css', 'app.v88.js', 'logo.v3.png'. [[menu]] Thực đơn 'swing' vào, các dòng tên file lần lượt được V.mark tô; mũi tên nhỏ từ mỗi dòng chỉ sang kệ tiệm. [[check]] Góc thực đơn dán nhãn 'Cache-Control: no-cache · luôn hỏi lại'; bong bóng từ Hộp bay về nhà máy 'còn đúng không?', nhà máy trả về tấm thẻ tí xíu '304'. [[purge]] Máy quay lia sang bảng điều khiển kho biên (tự vẽ, không giao diện thật) với nút to 'Xoá cache'; Hộp bấm nút, kệ tiệm trống trơn rồi được nạp hàng mới, V.sfx click.",
+      "author_insight": true
+    },
+    {
+      "id": "21",
+      "narration": "Và trước khi bật kiểu [[all]]cache mọi thứ trên CDN, hãy [[exclude]]loại trừ mọi trang có đăng nhập, giỏ hàng, thanh toán. [[test]]Thử bằng hai tài khoản trên hai trình duyệt khác nhau. Nếu tài khoản này thấy tên của tài khoản kia, tắt ngay. Cache sai chỗ không làm web chậm đi, mà làm lộ dữ liệu.",
+      "visual": "Hình chính: một công tắc khổng lồ nhãn 'Cache mọi thứ' trên bảng điều khiển kho biên. [[all]] Tay Hộp chạm vào công tắc, khựng lại (mood nghiêm). [[exclude]] Một danh sách 'Loại trừ' trượt ra cạnh công tắc với ba dòng có ổ khoá: '/dang-nhap', '/gio-hang', '/thanh-toan' (đường dẫn minh hoạ). [[test]] Hai cửa sổ trình duyệt đặt cạnh nhau: trái 'Tài khoản A', phải 'Tài khoản B'; cửa sổ B hiện dòng 'Xin chào, A' tô --warn, icon warning nhấp, công tắc tự bật về 'TẮT' (V.shake). Cuối cảnh: chữ to dưới đáy 'Cache sai chỗ = lộ dữ liệu'.",
+      "author_insight": true
+    },
+    {
+      "id": "22",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại. [[r1]]Cache là giữ sẵn bản sao, nên lần đầu chậm, lần sau nhanh. [[r2]]CDN đặt bản sao ở kho biên gần bạn, nên dữ liệu khỏi băng qua đại dương. [[r3]]Hãy cache thứ giống nhau cho mọi người, đừng cache thứ của riêng ai. [[q]]Bạn từng dính lỗi cache cũ chưa, sửa xong mà người dùng vẫn thấy bản cũ? Bạn xử lý thế nào? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Lùi máy ra toàn cảnh bản đồ ẩn dụ: nhà Hộp + tủ lạnh (VN), các tiệm kho biên --acc2, nhà máy gốc --acc3 (Mỹ). [[r1]] Tủ lạnh nhà Hộp sáng lên, nhãn 1 'cache: giữ sẵn bản sao'. [[r2]] Các tiệm kho biên sáng lên, đường ngắn --acc2 thay đường cam dài, nhãn 2 'CDN: bản sao ở gần bạn'. [[r3]] Kệ tiệm với hộp 'ảnh/CSS' (check) và phong bì cá nhân --warn bị chặn (x), nhãn 3 'giống nhau → cache · riêng tư → không'. [[q]] Mọi thứ dồn lên trên, bên dưới hiện ô bình luận 'Bạn từng dính lỗi cache cũ chưa?' với con trỏ nhấp nháy (tất định theo t). Hộp vẫy tay.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Vì sao mở web lần đầu thì chậm, lần sau lại nhanh?",
+      "hook": "Lần đầu chậm, *lần sau nhanh* — vì sao?",
+      "hook_kicker": "Cache giải thích trong 1 phút",
+      "hook_narration": "Vì sao mở một trang web lần đầu thì chậm, lần sau lại nhanh?",
+      "scenes": [
+        "04",
+        "05"
+      ],
+      "description": "Cache là giữ sẵn bản sao: lần đầu tủ còn trống nên phải đi lấy (cache miss), lần sau có sẵn trong máy (cache hit). Xoá cache thì trang tải lại như lần đầu."
+    },
+    {
+      "id": "b",
+      "title": "Thứ tuyệt đối không được cache — Steam từng trả giá năm 2015",
+      "hook": "Cache nhầm chỗ là *lộ dữ liệu*",
+      "hook_kicker": "Cache và dữ liệu cá nhân",
+      "hook_narration": "Có một thứ tuyệt đối không được bày lên kệ cache chung.",
+      "scenes": [
+        "15",
+        "16"
+      ],
+      "description": "Ảnh, CSS thì nên cache. Còn số dư, giỏ hàng, trang hồ sơ thì mỗi người một bản — phải đánh dấu private hoặc no-store. Giáng sinh 2015, một cấu hình cache sai đã làm trang tài khoản của khoảng 34 nghìn người dùng Steam có thể hiện cho người khác."
+    }
+  ]
+}

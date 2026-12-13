@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hash { font-family: var(--mono); font-size: 4vmin; font-weight: 700; white-space: pre; padding: 1vmin 1.8vmin;
+          background: var(--surface); border: .35vmin solid var(--stroke); border-radius: .8vmin; box-shadow: var(--shadow, none); min-width: 100vmin; }
+  #hash.chg { color: var(--acc3); border-color: var(--acc3); }
+  #hk { font-family: var(--head); font-size: 3.6vmin; color: var(--dim); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="hk">tên = mã băm 40 ký tự</div>
+  <div id="hash"><span id="hs"></span></div>
+  <div class="lbl acc" id="fpl">tên = vân tay của nội dung</div>
+  <div class="chp acc2" id="once">trùng vân tay → cất 1 lần</div>
+  <div class="lbl acc3" id="newl">đồ vật mới</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const H1 = '83baae61804e65cc73a7201a7252750c76066a30';
+const H2 = '63d7bf04c588cbbc5f5de9442dd074746c22b18c';
+function fingerprint(parent, cx, cy, s, color) {
+  const g = G.mk('g', {}, parent);
+  const paths = [];
+  for (let i = 0; i < 6; i++) {
+    const r = 1 + i * 0.9;
+    const gap = (i % 2 ? 0.5 : 0.25) * Math.PI;
+    const a0 = -Math.PI / 2 + gap, a1 = 3 * Math.PI / 2 - gap * 0.4;
+    const p = (a) => `${(cx + Math.cos(a) * r * s).toFixed(2)} ${(cy + Math.sin(a) * r * 1.3 * s).toFixed(2)}`;
+    paths.push(G.mk('path', { d: `M${p(a0)} A${(r * s).toFixed(2)} ${(r * 1.3 * s).toFixed(2)} 0 1 1 ${p(a1)}`, fill: 'none', stroke: color, 'stroke-width': 0.55, 'stroke-linecap': 'round' }, g));
+  }
+  return { g, paths };
+}
+function bigBlob(parent, color, txt, fpColor) {
+  const g = G.mk('g', {}, parent);
+  const L = G.local(g, 0, 0);
+  const sq = G.mk('rect', { x: -14, y: -14, width: 28, height: 28, rx: 2, fill: color, stroke: G.INK, 'stroke-width': 0.8 }, L);
+  G.mk('rect', { x: -11, y: -11, width: 22, height: 9, rx: 1, fill: 'var(--surface)', stroke: G.INK, 'stroke-width': 0.4 }, L);
+  const text = G.text(L, 0, -6.4, '', { font: 'var(--mono)', size: 4, weight: 700 });
+  text.innerHTML = txt;
+  [2, 6].forEach((y, i) => G.mk('line', { x1: -10, x2: i ? -2 : 1, y1: y, y2: y, stroke: 'var(--surface)', 'stroke-width': 1, 'stroke-linecap': 'round', opacity: 0.8 }, L));
+  const fp = fingerprint(L, 6.5, 6.2, 1, fpColor || 'var(--surface)');
+  return { g, L, sq, text, fp };
+}
+const A = bigBlob(svg, 'var(--acc2)', 'version 1');
+const B = bigBlob(svg, 'var(--acc2)', 'version 1');
+const N = bigBlob(svg, 'var(--acc3)', 'version 1<tspan style="fill: var(--warn); font-size: 7px">.</tspan>');
+svg.insertBefore(B.g, A.g); svg.insertBefore(N.g, A.g);
+// dấu vân tay to "đè" lên chữ ở cue finger
+const bigFp = fingerprint(svg, 127, 30, 2.2, 'var(--acc)');
+
+G.place('#hk', 80, 55); G.place('#hash', 80, 63);
+G.place('#fpl', 127, 10); G.place('#once', 80, 74); G.place('#newl', 112, 74);
+
+V.scene((t) => {
+  const hash = V.cue('hash', 1.6), finger = V.cue('finger', 5.71), match = V.cue('match', 7.67), change = V.cue('change', 11.07);
+
+  // vị trí các ô blob theo thời gian
+  const split = V.ease.inOut(V.p(match, match + 0.6)), join = V.ease.inOut(V.p(match + 1.2, match + 2.0));
+  const ax = 80 - 26 * split * (1 - join);
+  const out = V.ease.outSoft(V.p(change + 0.4, change + 1.1));
+  const S = 1.45;
+  G.setLocal(A.L, ax - 32 * out, 28, S);
+  G.setLocal(B.L, 106 - 26 * join, 28, S);
+  G.setLocal(N.L, 48 + 64 * out, 28, S);
+  V.show(A.g, 0.1, { from: 'pop' });
+  B.g.style.opacity = t < match + 0.3 ? 0 : t < match + 1.9 ? 1 : 1 - V.p(match + 1.9, match + 2.2);
+  N.g.style.opacity = t >= change + 0.4 ? 1 : 0;
+
+  // [[hash]] gõ dần mã băm 40 ký tự dưới ô blob
+  V.show('#hk', hash - 0.3, { from: 'up' });
+  V.show('#hash', hash - 0.2, { from: 'up', sfx: false });
+  const chg = t >= change + 0.2;
+  V.$('#hash').classList.toggle('chg', chg);
+  if (!chg) V.type('#hs', H1, hash, 16);
+  else {
+    // xáo trộn rồi dừng ở mã mới
+    const p = V.p(change + 0.2, change + 1.0);
+    const rnd = V.rand(Math.floor(t * 20));
+    const hex = '0123456789abcdef';
+    V.$('#hs').textContent = H2.split('').map((ch, i) => (i / 40 < p ? ch : hex[Math.floor(rnd() * 16)])).join('');
+    if (p < 1) V.sfx('tick', change + 0.2, 0.45, 0.8);
+  }
+  // [[finger]] vân tay vẽ dần — tên chính là vân tay của nội dung
+  bigFp.paths.forEach((pa, i) => V.draw(pa, finger + i * 0.08, 0.5));
+  bigFp.g.style.opacity = 1 - V.p(match - 0.3, match);
+  V.show('#fpl', finger + 0.5, match - 0.2, { from: 'swing' });
+  A.fp.paths.forEach((pa, i) => V.draw(pa, finger + 0.4 + i * 0.05, 0.4));
+  B.fp.paths.forEach((pa) => { pa.style.opacity = 1; });
+
+  // [[match]] hai ô giống hệt → trùng vân tay → nhập làm một
+  V.show('#once', match + 2.0, change, { from: 'pop' });
+  if (t >= match + 2.0) V.sfx('pop', match + 2.0, 0.5);
+
+  // [[change]] sửa một dấu chấm → vân tay đổi hẳn → đồ vật mới
+  N.fp.g.setAttribute('transform', 'scale(-1 1) rotate(180)');
+  if (t >= change + 0.4) V.sfx('ding', change + 0.5, 0.6);
+  V.show('#newl', change + 0.9, { from: 'pop', sfx: false });
+
+  V.camera([
+    { at: 0, on: [0, -8], zoom: 1.3, strength: 1 },
+    { at: hash, on: [0, 8], zoom: 1.15, strength: 1, dur: 1.0 },
+    { at: finger - 0.2, on: [16, -6], zoom: 1.2, strength: 1 },
+    { at: match - 0.1, zoom: 1.05, dur: 0.8 },
+    { at: change, on: [0, 2], zoom: 1, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

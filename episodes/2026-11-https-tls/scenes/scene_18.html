@@ -1,0 +1,155 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 22vmin; }
+  #wTitle { position: absolute; font-family: var(--head); font-size: 6.4vmin; white-space: nowrap; color: var(--warn); }
+  #wSub { position: absolute; font-size: 3.4vmin; font-weight: 700; white-space: nowrap; color: var(--dim); }
+  #btnBack { position: absolute; font-size: 3.6vmin; font-weight: 800; white-space: nowrap; padding: 1.2vmin 2.6vmin; border-radius: 1vmin;
+             background: var(--acc2); color: var(--surface); border: .35vmin solid var(--stroke); }
+  #btnGo { position: absolute; font-size: 3.2vmin; font-weight: 700; white-space: nowrap; color: var(--dim); text-decoration: underline; }
+  #tCo { font-size: 4vmin; }
+  #tBook { font-size: 3.8vmin; }
+  #tStation { font-size: 4.2vmin; }
+  #doc { position: absolute; font-family: var(--mono); font-size: 3.2vmin; font-weight: 800; white-space: nowrap; line-height: 1.4;
+         padding: 1vmin 1.6vmin; background: #fffdf6; border: .35vmin solid var(--stroke); border-radius: .6vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="wTitle">Kết nối không riêng tư</div>
+  <div id="wSub">chứng chỉ không hợp lệ</div>
+  <div id="btnBack">Quay lại</div>
+  <div id="btnGo">vẫn tiếp tục</div>
+  <div class="tag acc3" id="tCo">máy công ty</div>
+  <div class="tag sm" id="tBook">danh sách tin cậy</div>
+  <div class="tag acc3" id="tStation">trạm soi của công ty</div>
+  <div id="doc">mật khẩu: meo123</div>
+  <div class="mascot" id="hop"></div>
+  <svg id="ov"></svg>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = S.art();
+const ov = S.layer('ov');
+
+// ---- phần 1: trang cảnh báo đỏ, Kẻ Rình thấp thoáng phía sau
+const spy = S.spy(svg, 24, 84, 46, -1); spy.g.id = 'spy';
+const win = S.mk('g', { id: 'win' }, svg);
+S.mk('rect', { x: 34, y: 8, width: 96, height: 74, rx: 2.4, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.9 }, win);
+S.mk('path', { d: 'M34 16 h96', stroke: S.INK, 'stroke-width': 0.6 }, win);
+[0, 1, 2].forEach((k) => S.mk('circle', { cx: 39 + k * 3.6, cy: 12, r: 1.1, fill: S.tint('var(--ink)', 30, S.PAPER), stroke: S.INK, 'stroke-width': 0.3 }, win));
+S.mk('rect', { x: 35, y: 16.4, width: 94, height: 65, rx: 1.6, fill: S.tint('var(--warn)', 10, S.PAPER) }, win);
+const tri = S.mk('g', { id: 'tri' }, svg);
+S.mk('path', { d: 'M82 22 l11 19 l-22 0 Z', fill: S.tint('var(--warn)', 28, S.PAPER), stroke: 'var(--warn)', 'stroke-width': 1.4, 'stroke-linejoin': 'round' }, tri);
+S.mk('path', { d: 'M82 28.5 v6 M82 38 v0.2', stroke: 'var(--warn)', 'stroke-width': 1.8, 'stroke-linecap': 'round' }, tri);
+const block = S.cross(ov, 112, 70, 4.6); S.wrap(block, 'block');
+
+// ---- phần 2: máy công ty + sổ "danh sách tin cậy"
+const lap = S.laptop(svg, 50, 78, 54); lap.g.id = 'lap';
+const book = S.mk('g', { id: 'book' }, svg);
+const BX = 112, BY = 44;
+S.mk('path', { d: `M${BX} ${BY - 16} q-14 -4 -28 0 v34 q14 -4 28 0 Z`, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.8, 'stroke-linejoin': 'round' }, book);
+S.mk('path', { d: `M${BX} ${BY - 16} q14 -4 28 0 v34 q-14 -4 -28 0 Z`, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.8, 'stroke-linejoin': 'round' }, book);
+[0, 1, 2].forEach((k) => {
+  S.cert(book, BX - 14, BY - 8 + k * 10, 14, 8);
+  S.seal(book, BX - 9.5, BY - 6 + k * 10, 1.4);
+});
+S.mk('rect', { id: 'slot', x: BX + 6, y: BY - 12, width: 16, height: 10, rx: 0.8, fill: 'none', stroke: S.INK, 'stroke-width': 0.5, 'stroke-dasharray': '1.2 1' }, book);
+const extra = S.free(S.mk('g', {}, ov));
+const ec = S.cert(extra, 0, 0, 16, 10);
+S.mk('circle', { cx: 4.4, cy: 2, r: 2, fill: 'var(--acc3)', stroke: S.INK, 'stroke-width': 0.4 }, extra);
+const extraW = S.wrap(extra, 'extra');
+
+// ---- phần 3: ống mã hoá + trạm soi ở giữa
+const PY = 52;
+const pp = S.pipe(svg, 26, 136, PY, 6); pp.g.id = 'pp';
+const lock3 = S.padlock(svg, 18, PY, 10, 'var(--acc2)'); S.wrap(lock3.g, 'lock3');
+const st = S.mk('g', { id: 'st' }, svg);
+S.mk('rect', { x: 70, y: 32, width: 24, height: 34, rx: 1.2, fill: S.tint('var(--acc3)', 22, S.PAPER), stroke: S.INK, 'stroke-width': 0.9 }, st);
+S.mk('path', { d: 'M67 33 L82 24 L97 33 Z', fill: S.tint('var(--acc3)', 55, S.PAPER), stroke: S.INK, 'stroke-width': 0.9, 'stroke-linejoin': 'round' }, st);
+const hatch = S.free(S.mk('g', {}, st));
+S.mk('rect', { x: 73, y: 40, width: 18, height: 22, rx: 0.8, fill: S.tint('var(--ink)', 30, S.PAPER), stroke: S.INK, 'stroke-width': 0.6 }, hatch);
+S.mk('circle', { cx: 88, cy: 51, r: 0.8, fill: S.INK }, hatch);
+// con mắt soi
+const eye = S.mk('g', { id: 'eye' }, ov);
+S.mk('path', { d: 'M106 25 q8 -7 16 0 q-8 7 -16 0 Z', fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.8 }, eye);
+S.mk('circle', { cx: 114, cy: 25, r: 2.4, fill: 'var(--acc3)', stroke: S.INK, 'stroke-width': 0.5 }, eye);
+
+S.place('#wTitle', 82, 50);
+S.place('#wSub', 82, 58.5);
+S.place('#btnBack', 66, 70);
+S.place('#btnGo', 104, 70);
+S.place('#tCo', 50, 84);
+S.place('#tBook', BX, 70);
+S.place('#tStation', 82, 15);
+S.place('#doc', 114, 36);
+S.place('#hop', 138, 68);
+
+V.scene((t) => {
+  const warn = V.cue('warn', 0.35), work = V.cue('work', 7.33), reader = V.cue('reader', 13.4);
+  const midd = V.wordAt('kẻ', warn + 5.4, { after: warn + 2 });
+  const p3 = V.wordAt('Khi', reader - 2.6, { after: work + 1 });
+  const out1 = work - 0.2, out2 = p3 - 0.2;
+
+  // [[warn]] trang cảnh báo
+  V.show('#win', warn, out1, { from: 'zoom' });
+  V.show('#tri', warn + 0.3, out1, { from: 'pop', sfx: 'boop' });
+  V.show('#wTitle', warn + 0.6, out1, { from: 'up' });
+  V.show('#wSub', warn + 0.9, out1, { from: 'fade' });
+  V.show('#btnBack', warn + 1.2, out1, { from: 'pop' });
+  V.show('#btnGo', warn + 1.4, out1, { from: 'fade' });
+  V.show('#hop', 0.2, { from: 'right', dist: 12 });
+  V.show('#block', warn + 2.6, out1, { from: 'pop', sfx: 'thud' });
+  // bóng Kẻ Rình ló ra sau trang
+  V.show('#spy', midd - 0.2, out1, { from: 'right', dist: 10, dur: 0.6 });
+  V.$('#spy').style.filter = 'opacity(.55)';
+
+  // [[work]] máy công ty: cắm thêm một chứng chỉ vào sổ tin cậy
+  V.show('#lap', work, out2, { from: 'up', dist: 8 });
+  V.show('#tCo', work + 0.4, out2, { from: 'drop' });
+  V.show('#book', work + 0.5, out2, { from: 'pop' });
+  V.show('#tBook', work + 0.8, out2, { from: 'fade' });
+  const ins = work + 1.5, ep = V.ease.inOut(V.p(ins, ins + 1.0));
+  const exX = V.lerp(50, BX + 14, ep), exY = V.lerp(52, BY - 7, ep) - Math.sin(ep * Math.PI) * 14;
+  extra.setAttribute('transform', `translate(${exX.toFixed(2)} ${exY.toFixed(2)}) rotate(${((1 - ep) * -18).toFixed(1)})`);
+  V.show('#extra', ins, out2, { from: 'pop' });
+  if (t > ins + 1.0) V.sfx('click', ins + 1.0, 0.7);
+
+  // phần 3: ổ khoá vẫn hiện, nhưng giữa ống có trạm soi
+  V.show('#pp', p3, { from: 'fade', dur: 0.3 });
+  V.show('#lock3', p3 + 0.1, { from: 'pop' });
+  lock3.g.style.filter = V.pulse(p3 + 0.7, 0.6) > 0.01 ? `drop-shadow(0 0 ${(V.pulse(p3 + 0.7, 0.6) * 1.4).toFixed(2)}vmin var(--acc2))` : '';
+  V.show('#st', p3 + 0.4, { from: 'drop' });
+  V.show('#tStation', p3 + 0.9, { from: 'pop' });
+  // [[reader]] mở cửa trạm, đọc, khoá lại
+  const op = V.ease.outBack(V.p(reader, reader + 0.35)) * (1 - V.ease.inOut(V.p(reader + 1.6, reader + 1.9)));
+  hatch.setAttribute('transform', `translate(${(op * 14).toFixed(2)} 0)`);
+  V.show('#doc', reader + 0.25, reader + 1.7, { from: 'left', dist: 10 });
+  V.show('#eye', reader + 0.3, reader + 1.8, { from: 'pop' });
+  const look = Math.sin((t - reader) * 6) * 1.6;
+  if (eye.children[1]) eye.children[1].setAttribute('cx', (114 + look).toFixed(2));
+  if (t > reader + 1.9) V.sfx('click', reader + 1.9, 0.7);
+
+  V.mascot('#hop', {
+    mood: [[0, 'think'], [warn + 2.6, 'think'], [work, 'neutral'], [ins + 1, 'surprised'], [p3, 'neutral'], [reader + 0.3, 'surprised']],
+    look: [[0, 'left'], [p3, [-0.8, -0.3]]],
+    arm: [[0, 'down'], [warn + 2.2, 'pointLeft'], [out1, 'down']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.03 },
+    { at: warn + 2.2, on: S.vm(112, 64), zoom: 1.35, dur: 0.8 },
+    { at: midd - 0.3, on: S.vm(60, 54), zoom: 1.1, dur: 0.9 },
+    { at: work, zoom: 1.04, dur: 0.6 },
+    { at: ins - 0.2, on: S.vm(86, 50), zoom: 1.12, dur: 0.8 },
+    { at: p3, zoom: 1.02, dur: 0.6 },
+    { at: reader - 0.2, on: S.vm(90, 44), zoom: 1.18, dur: 0.6 },
+  ]);
+});
+</script>
+</body>
+</html>

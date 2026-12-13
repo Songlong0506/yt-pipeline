@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .frame { gap: 2.8vmin; }
+  #src { display: flex; align-items: center; gap: 1.6vmin; font-size: 3.4vmin; font-weight: 700; }
+  #src .icon { font-size: 4.6vmin; color: var(--acc); }
+  #down { font-size: 4.6vmin; color: var(--dim); transform: rotate(90deg); }
+  #deck { padding: 2.8vmin; display: flex; flex-direction: column; gap: 1.8vmin; width: 108vmin; }
+  #deck .dt { font-size: 3vmin; font-weight: 800; color: var(--acc2); }
+  .chips { display: flex; flex-wrap: wrap; gap: 1.6vmin; }
+  .qc { font-size: 2.9vmin; font-weight: 600; padding: 1.2vmin 2vmin; border-radius: 1.2vmin; background: var(--surface2); border: .25vmin solid var(--line); }
+  .qc.bad { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 55%, transparent); }
+  .qc.add { color: var(--acc2); border-color: var(--acc2); font-weight: 800; }
+  #meta { display: flex; align-items: center; gap: 2.2vmin; }
+  #count { font-size: 4.4vmin; font-weight: 900; color: var(--acc2); }
+  #loop { display: flex; align-items: center; gap: 2vmin; font-size: 3vmin; font-weight: 700; }
+  #loop .box { padding: 1.2vmin 2.2vmin; border-radius: 1.2vmin; background: var(--surface2); }
+  #loop .icon { font-size: 4vmin; color: var(--acc); }
+  #loop .tag { color: var(--acc); }
+  @media (orientation: portrait) {
+    #deck { width: 84vw; }
+    .qc { font-size: 3.2vmin; }
+    #loop { flex-direction: column; gap: 1.4vmin; font-size: 3.2vmin; }
+    #loop .icon { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="src"><i data-icon="chat"></i>Log · câu hỏi thật của người dùng</div>
+    <i data-icon="arrow" id="down"></i>
+    <div class="card" id="deck">
+      <div class="dt">Bộ đề</div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div id="meta">
+      <span id="count">20</span>
+      <span class="pill">bắt đầu nhỏ · 20–50 ca</span>
+    </div>
+    <div id="loop">
+      <span class="box">Lỗi mới ngoài thật</span>
+      <i data-icon="arrow" class="icon"></i>
+      <span class="box">+1 ca test</span>
+      <span class="tag">→ lỗi cũ không lặp lại</span>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const BASE = [
+  { t: 'Đổi trả trong bao lâu?' },
+  { t: 'ship hoả tốc k?', bad: true },
+  { t: 'Bảo hành mấy tháng?' },
+  { t: 'giá sỉ bao nhiu', bad: true },
+  { t: 'Có hỗ trợ trả góp không?' },
+  { t: 'thời tiết hôm nay', bad: true },
+];
+V.$('#chips').innerHTML = BASE.map((c, i) => `<span class="qc ${c.bad ? 'bad' : ''}" id="qc${i}">${c.bad ? '⚠ ' : ''}${c.t}</span>`).join('')
+  + `<span class="qc add" id="qcAdd">＋ ca mới từ lỗi thật</span>`;
+V.scene((t) => {
+  const real = V.cue('real', 1.76), small = V.cue('small', 6.63), grow = V.cue('grow', 10.88);
+  V.show('#src', real, { from: 'down', dist: 3 });
+  V.show('#down', real + 0.4, { from: 'fade' });
+  V.show('#deck', real + 0.5, { from: 'up' });
+  BASE.forEach((c, i) => V.show('#qc' + i, real + 0.8 + i * 0.35, { from: 'pop', dur: 0.4 }));
+  V.show('#meta', small, { from: 'up', dist: 3 });
+  V.count('#count', 20, 50, small + 0.2, 1.1, (v) => Math.round(v) + '');
+  V.show('#loop', grow, { from: 'up', dist: 3 });
+  V.show('#qcAdd', grow + 0.6, { from: 'pop', dur: 0.5 });
+});
+</script>
+</body>
+</html>

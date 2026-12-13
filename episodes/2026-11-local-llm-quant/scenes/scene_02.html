@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; align-items: flex-end; gap: 9vmin; }
+  .blocks { display: flex; align-items: flex-end; gap: 4vmin; }
+  .mblock { width: 21vmin; border-radius: 2vmin 2vmin 1vmin 1vmin; display: flex; flex-direction: column;
+            justify-content: flex-end; align-items: center; gap: 1.2vmin; padding: 2.4vmin 0; position: relative;
+            background: linear-gradient(180deg, color-mix(in srgb, var(--acc3) 34%, var(--surface)) , var(--surface)); border: .25vmin solid var(--line); }
+  .mblock .n { font-size: 5vmin; font-weight: 800; color: var(--ink); }
+  .mblock .u { font-size: 2.8vmin; font-weight: 600; color: var(--dim); }
+  #m7  { height: 20vmin; }
+  #m13 { height: 29vmin; }
+  #m70 { height: 44vmin; border-color: color-mix(in srgb, var(--acc) 50%, transparent); }
+  #weight { position: absolute; top: -9vmin; left: 50%; transform: translateX(-50%); font-size: 8vmin; color: var(--acc); }
+
+  /* panel chi tiết bên phải */
+  .detail { position: relative; width: 48vmin; height: 46vmin; }
+  .dpanel { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 2vmin; }
+  #grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1vmin; }
+  #grid span { font-family: var(--mono); font-size: 2.3vmin; color: var(--acc3); text-align: center; padding: .4vmin 0;
+               background: var(--surface2); border-radius: .8vmin; }
+  .dlabel { font-size: 3.2vmin; font-weight: 600; line-height: 1.4; }
+  .dlabel b { color: var(--acc3); }
+
+  /* RAM meter */
+  .ramwrap { display: flex; align-items: flex-end; gap: 3vmin; height: 46vmin; }
+  #ram { width: 14vmin; height: 100%; background: var(--surface2); border: .25vmin solid var(--line);
+         border-radius: 1.4vmin; position: relative; overflow: visible; }
+  #ramfill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--warn); border-radius: 0 0 1.2vmin 1.2vmin; }
+  #limit { position: absolute; left: -1.5vmin; right: -1.5vmin; border-top: .5vmin dashed var(--ink); }
+  #limit span { position: absolute; right: 0; top: -4vmin; font-size: 2.6vmin; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .ramcap { font-size: 3vmin; font-weight: 600; color: var(--dim); }
+
+  @media (orientation: portrait) {
+    .wrap { flex-direction: column; align-items: center; gap: 5vmin; }
+    .mblock { width: 24vw; }
+    .detail { width: 80vw; height: 38vmin; }
+    #grid { grid-template-columns: repeat(8, 1fr); }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="blocks">
+        <div class="mblock" id="m7"><div class="n">7</div><div class="u">tỉ</div></div>
+        <div class="mblock" id="m13"><div class="n">13</div><div class="u">tỉ</div></div>
+        <div class="mblock" id="m70"><div class="n">70</div><div class="u">tỉ</div><div id="weight">⬇</div></div>
+      </div>
+
+      <div class="detail">
+        <!-- param: lưới số -->
+        <div class="dpanel" id="d-param">
+          <div class="card" style="padding:2.4vmin"><div id="grid"></div></div>
+          <div class="dlabel">Tham số = <b>con số model học được</b> khi huấn luyện</div>
+        </div>
+        <!-- heavy: RAM có giới hạn -->
+        <div class="dpanel" id="d-ram">
+          <div class="ramwrap">
+            <div id="ram"><div id="ramfill"></div><div id="limit"><span>giới hạn RAM</span></div></div>
+            <div class="ramcap">Càng nhiều tham số<br>→ càng <span class="warn">nặng</span>,<br>mà RAM thì <span class="warn">có hạn</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+// lưới số tham số (giá trị cố định để tất định)
+const seed = V.rand(7);
+const nums = Array.from({ length: 36 }, () => {
+  const v = (seed() * 2 - 1);
+  return (v < 0 ? '−' : '') + Math.abs(v).toFixed(2).replace('.', ',');
+});
+V.$('#grid').innerHTML = nums.map((n) => `<span>${n}</span>`).join('');
+
+V.scene((t) => {
+  const param = V.cue('param', 5.02), heavy = V.cue('heavy', 11.86);
+
+  // ba khối model to dần
+  V.show('#m7', 0.3, { from: 'up', dist: 6 });
+  V.show('#m13', 0.6, { from: 'up', dist: 6 });
+  V.show('#m70', 0.9, { from: 'up', dist: 6 });
+
+  // param: lưới số hiện ra, các số nhấp nháy nhẹ lần lượt
+  V.show('#d-param', param, heavy - 0.4, { from: 'right', dist: 6, outDur: 0.4 });
+  V.$$('#grid span').forEach((s, i) => {
+    const a = param + 0.2 + (i % 12) * 0.03;
+    s.style.opacity = 0.35 + 0.65 * V.ease.out(V.p(a, a + 0.4));
+  });
+
+  // heavy: quả tạ đè khối 70B + RAM tràn giới hạn
+  const w = V.$('#weight');
+  const wp = V.ease.outBack(V.p(heavy, heavy + 0.45));
+  w.style.opacity = V.p(heavy, heavy + 0.15);
+  w.style.transform = `translateX(-50%) translateY(${-6 * (1 - wp)}vmin)`;
+  V.$('#m70').style.borderColor = V.t >= heavy ? 'color-mix(in srgb, var(--warn) 70%, transparent)' : '';
+
+  V.show('#d-ram', heavy + 0.1, { from: 'up', dist: 5 });
+  // giới hạn ở 42%, model 70B lấp vượt lên 100% (tràn)
+  V.$('#limit').style.bottom = '42%';
+  const rp = V.ease.out(V.p(heavy + 0.2, heavy + 1.4));
+  V.$('#ramfill').style.height = (100 * rp) + '%';
+});
+</script>
+</body>
+</html>

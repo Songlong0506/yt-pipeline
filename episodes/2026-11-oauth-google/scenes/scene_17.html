@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #hop { width: 20vmin; }
+  .row { position: absolute; transform: translate(-50%, -50%); width: 86vmin; display: flex; align-items: center; gap: 2.6vmin;
+         padding: 2.2vmin 3vmin; }
+  .row .bi { width: 9vmin; height: 9vmin; border-radius: 1.8vmin; flex: none; display: flex; align-items: center; justify-content: center; font-size: 5.6vmin; }
+  .row .bi.a3 { background: color-mix(in srgb, var(--acc3) 18%, var(--surface)); color: var(--acc3); }
+  .row .bi.wn { background: color-mix(in srgb, var(--warn) 18%, var(--surface)); color: var(--warn); }
+  .row .bi.a2 { background: color-mix(in srgb, var(--acc2) 18%, var(--surface)); color: var(--acc2); }
+  .row .tx { display: flex; flex-direction: column; gap: .4vmin; }
+  .row .hd { font-size: 4.2vmin; font-weight: 800; line-height: 1.1; }
+  .row .sb { font-size: 3.2vmin; font-weight: 600; color: var(--dim); }
+  .row .sb .acc { font-weight: 800; }
+  @media (orientation: portrait) { #hop { width: 22vmin; } .row { width: 82vmin; } }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="card row" id="r1"><span class="bi a3"><i data-icon="layers"></i></span><span class="tx"><span class="hd">Đừng lẫn hai việc</span><span class="sb">bấm “đăng nhập” chủ yếu là <span class="acc">cho phép</span></span></span></div>
+  <div class="card row" id="r2"><span class="bi wn"><i data-icon="warning"></i></span><span class="tx"><span class="hd">Token như tiền mặt</span><span class="sb">lưu lộ trong log = <span class="acc">bị trộm ngay</span></span></span></div>
+  <div class="card row" id="r3"><span class="bi a2"><i data-icon="target"></i></span><span class="tx"><span class="hd">Xin scope tối thiểu</span><span class="sb">xin càng ít, <span class="acc">rủi ro càng nhỏ</span></span></span></div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = M.art();
+const L = P
+  ? { r: [[45, 36], [45, 66], [45, 96]], hop: [45, 128] }
+  : { r: [[80, 24], [80, 46], [80, 68]], hop: [136, 80] };
+['#r1', '#r2', '#r3'].forEach((s, i) => M.place(s, ...L.r[i]));
+M.place('#hop', ...L.hop);
+
+V.scene((t) => {
+  const mix = V.cue('mix', 1.65), cash = V.cue('cash', 6.51), least = V.cue('least', 13.42);
+
+  V.show('#r1', mix, { from: 'right', dist: 5 });
+  V.show('#r2', cash, { from: 'right', dist: 5 });
+  V.show('#r3', least, { from: 'right', dist: 5 });
+  if (V.p(mix, mix + 0.05) > 0) V.sfx('pop', mix, 0.5);
+  if (V.p(cash, cash + 0.05) > 0) V.sfx('pop', cash, 0.5);
+  if (V.p(least, least + 0.05) > 0) V.sfx('pop', least, 0.5);
+
+  V.show('#hop', 0.5, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [mix, 'think'], [cash, 'surprised'], [cash + 1.2, 'neutral'], [least, 'happy']],
+    look: [[0, 'left'], [mix, 'left'], [least, 'left']],
+    arm: [[0, 'down'], [least, 'pointLeft']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: mix, on: '#r1', zoom: 1.14, dur: 0.8 },
+    { at: cash, on: '#r2', zoom: 1.14, dur: 0.8 },
+    { at: least, on: '#r3', zoom: 1.12, dur: 0.8 },
+    { at: least + 2.2, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

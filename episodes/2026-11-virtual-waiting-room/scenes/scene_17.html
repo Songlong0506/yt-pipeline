@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 14vmin; }
+  .lvl { font-family: var(--head); font-size: 3.6vmin; line-height: 1.05; text-align: center; white-space: nowrap; color: var(--ink); }
+  .feat { font-size: 3.4vmin; }
+  #ly3 { font-family: var(--head); font-size: 4.4vmin; white-space: nowrap; color: var(--acc3); }
+  #ly3 .n { display: inline-block; width: 5vmin; height: 5vmin; line-height: 5vmin; border-radius: 50%; text-align: center; background: var(--acc3);
+            color: var(--surface); font-family: var(--font); font-weight: 800; font-size: 3.4vmin; margin-right: 1vmin; vertical-align: .2vmin; }
+  .tile { font-family: var(--font); font-weight: 700; font-size: 3.2vmin; white-space: nowrap; padding: .6vmin 1.4vmin; border-radius: .8vmin;
+          background: var(--surface2); border: .25vmin solid var(--stroke); }
+  #sorry { font-size: 3.4vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="ly3"><span class="n">3</span>cắt bớt tải</div>
+  <div class="note" id="src">theo sách SRE của Google</div>
+  <div class="lvl" id="v0">bỏ<br>trước</div>
+  <div class="lvl" id="v1">bỏ<br>được</div>
+  <div class="lvl" id="v2">quan<br>trọng</div>
+  <div class="lvl" id="v3">rất<br>quan trọng</div>
+  <div class="chp feat" id="f0">gợi ý</div>
+  <div class="chp feat" id="f1">thống kê</div>
+  <div class="chp feat" id="f2">giữ ghế</div>
+  <div class="chp acc2 feat" id="f3">thanh toán</div>
+  <div class="tile" id="t0">gợi ý cho bạn</div>
+  <div class="tile" id="t1">thống kê</div>
+  <div class="ex" id="ex">ví dụ</div>
+  <div class="lbl sm" id="sorry">Xin lỗi, thử lại sau</div>
+  <div class="chp acc" id="cheap">từ chối phải rẻ</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = Q.art();
+// đồng hồ tải
+const GX = 26, GYc = 76, GR = 16;
+const gauge = Q.mk('g', {}, svg);
+const arcD = (a0, a1, r) => {
+  const p = (a) => [GX + Math.cos(Math.PI * (1 - a)) * r, GYc - Math.sin(Math.PI * (1 - a)) * r];
+  const [x0, y0] = p(a0), [x1, y1] = p(a1);
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+};
+Q.mk('path', { d: `${arcD(0, 1, GR)} Z`, fill: 'var(--surface)', stroke: Q.INK, 'stroke-width': 0.7 }, gauge);
+Q.mk('path', { d: arcD(0.02, 0.6, GR - 2.2), fill: 'none', stroke: 'var(--ok)', 'stroke-width': 2.4 }, gauge);
+Q.mk('path', { d: arcD(0.6, 0.8, GR - 2.2), fill: 'none', stroke: 'color-mix(in srgb, var(--acc) 70%, #e8b400)', 'stroke-width': 2.4 }, gauge);
+Q.mk('path', { d: arcD(0.8, 0.98, GR - 2.2), fill: 'none', stroke: 'var(--warn)', 'stroke-width': 2.4 }, gauge);
+const needle = Q.mk('line', { x1: GX, y1: GYc, x2: GX - (GR - 4), y2: GYc, stroke: Q.INK, 'stroke-width': 1, 'stroke-linecap': 'round' }, gauge);
+needle.style.transformBox = 'view-box'; needle.style.transformOrigin = `${GX}px ${GYc}px`;
+Q.mk('circle', { cx: GX, cy: GYc, r: 1.4, fill: Q.INK }, gauge);
+// bảng cầu dao
+const panel = Q.mk('rect', { x: 48, y: 9, width: 104, height: 46, rx: 2, fill: 'color-mix(in srgb, var(--acc3) 14%, var(--surface))', stroke: 'var(--acc3)', 'stroke-width': 0.9 }, svg);
+const BX = [62, 86, 110, 134];
+const brk = BX.map((x) => {
+  const g = Q.mk('g', {}, svg);
+  Q.mk('rect', { x: x - 6, y: 24, width: 12, height: 20, rx: 1.4, fill: Q.C.steel, stroke: Q.INK, 'stroke-width': 0.6 }, g);
+  Q.mk('rect', { x: x - 2, y: 27, width: 4, height: 14, rx: 1, fill: 'var(--stroke)' }, g);
+  const lever = Q.mk('rect', { x: x - 3.4, y: 27, width: 6.8, height: 6, rx: 1, fill: 'var(--surface)', stroke: Q.INK, 'stroke-width': 0.5 }, g);
+  const led = Q.mk('circle', { cx: x, cy: 46.6, r: 0.9, fill: 'var(--ok)', stroke: Q.INK, 'stroke-width': 0.25 }, g);
+  return { g, lever, led, x };
+});
+// màn hình cửa hàng + máy thanh toán
+const scr = Q.mk('rect', { x: 52, y: 60, width: 52, height: 20, rx: 1.6, fill: 'var(--surface)', stroke: Q.INK, 'stroke-width': 0.7 }, svg);
+const pay = Q.payTerm(svg, 118, 81, 0.9);
+
+Q.place('#ly3', 26, 52);
+Q.place('#src', 100, 5.8);
+['v0', 'v1', 'v2', 'v3'].forEach((k, i) => Q.place('#' + k, BX[i], 16.5));
+['f0', 'f1', 'f2', 'f3'].forEach((k, i) => Q.place('#' + k, BX[i], 50.5));
+Q.place('#t0', 68, 70); Q.place('#t1', 92, 70);
+Q.place('#ex', 141, 58);
+Q.place('#sorry', 78, 70);
+Q.place('#cheap', 26, 33);
+Q.place('#hop', 146, 70);
+
+V.scene((t) => {
+  const l3 = V.cue('l3', 0.35), crit = V.cue('crit', 6.24), drop = V.cue('drop', 10.65), keep = V.cue('keep', 12.13);
+  const re = V.wordAt('rẻ', 15.6);
+  const off = [drop + 0.3, drop + 0.8];
+
+  // [[l3]] lớp cuối: kim tải vượt vạch đỏ
+  V.show(gauge, l3, { from: 'pop' });
+  V.show('#ly3', l3 + 0.3, { from: 'swing' });
+  let load = 0.3 + 0.65 * V.ease.out(V.p(l3 + 0.2, l3 + 1.4));
+  load -= 0.14 * V.ease.inOut(V.p(off[0], off[0] + 0.6)) + 0.14 * V.ease.inOut(V.p(off[1], off[1] + 0.6));
+  load -= 0.12 * V.ease.inOut(V.p(keep + 0.6, keep + 1.4));
+  const jit = load > 0.8 ? Math.sin(t * 31) * 0.015 : 0;
+  needle.style.rotate = ((load + jit) * 180).toFixed(2) + 'deg';
+  V.shake(l3 + 1.3, 0.5);
+  // [[crit]] bốn cầu dao, bốn mức quan trọng
+  V.show(panel, crit - 0.4, { from: 'scale' });
+  brk.forEach((b, i) => {
+    V.show(b.g, crit + (3 - i) * 0.18, { from: 'pop', sfx: false });
+    V.show('#v' + i, crit + 0.2 + (3 - i) * 0.18, { from: 'up' });
+    V.show('#f' + i, crit + 0.6 + (3 - i) * 0.18, { from: 'up' });
+    // [[drop]] gạt hai cầu dao thấp nhất
+    const d = i < 2 ? V.ease.outBack(V.p(off[i], off[i] + 0.3)) : 0;
+    b.lever.setAttribute('y', (27 + 8 * d).toFixed(2));
+    b.led.setAttribute('fill', d > 0.5 ? 'var(--warn)' : 'var(--ok)');
+    if (i < 2 && t >= off[i]) V.sfx('click', off[i], 0.9);
+  });
+  V.show('#src', crit + 0.9, { from: 'fade' });
+  V.show('#ex', drop - 0.3, { from: 'fade' });
+  // màn hình cửa hàng: các ô phụ tắt mờ
+  const chon = V.wordAt('chọn', 3.4);
+  V.show(scr, chon - 0.4, { from: 'up', sfx: false });
+  V.show('#t0', chon - 0.2, { from: 'pop' });
+  V.show('#t1', chon, { from: 'pop' });
+  V.$('#t0').style.filter = `opacity(${1 - 0.75 * V.p(off[0], off[0] + 0.3)})`;
+  V.$('#t1').style.filter = `opacity(${1 - 0.75 * V.p(off[1], off[1] + 0.3)})`;
+  // [[keep]] Hộp giữ chặt cầu dao thanh toán, máy thanh toán vẫn chạy đều
+  V.show(pay.g, chon + 0.3, { from: 'up' });
+  pay.screen.style.fill = t > keep ? `color-mix(in srgb, var(--acc2) ${(40 + 20 * Math.sin(t * 4)).toFixed(0)}%, var(--surface))` : '';
+  brk[3].g.style.filter = t > keep ? `drop-shadow(0 0 ${(0.6 + 0.3 * Math.sin(t * 5)).toFixed(2)}vmin var(--acc2))` : '';
+  // từ chối phải rẻ: tờ giấy mỏng bay ra
+  const fly = V.ease.out(V.p(re - 1.0, re + 0.4));
+  V.show('#sorry', re - 1.0, { from: 'pop' });
+  V.$('#sorry').style.transform = `translate(-50%, -50%) translate(0vmin, ${(-13 * fly).toFixed(2)}vmin) rotate(${(-5 * fly).toFixed(1)}deg)`;
+  V.show('#cheap', re - 0.2, { from: 'pop' });
+
+  V.show('#hop', chon + 0.5, { from: 'up', dist: 5 });
+  V.mascot('#hop', {
+    mood: [[0, 'confused'], [crit, 'think'], [keep, 'think'], [keep + 1, 'happy']],
+    arm: [[0, 'down'], [keep - 0.1, 'pointLeft']],
+    look: 'left',
+  });
+
+  V.camera([
+    { at: 0, on: [-46, 26], zoom: 1.25 },
+    { at: chon - 0.6, on: [-10, 16], zoom: 1.08, dur: 1.0 },
+    { at: crit - 0.5, on: [20, -14], zoom: 1.12, dur: 0.9 },
+    { at: drop - 0.3, on: [0, 14], zoom: 1.12, dur: 0.8 },
+    { at: keep - 0.2, on: [40, 4], zoom: 1.15, dur: 0.8 },
+    { at: re - 1.2, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

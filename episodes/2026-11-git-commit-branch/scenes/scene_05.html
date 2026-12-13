@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .card2 { font-family: var(--head); font-size: 4.4vmin; line-height: 1.2; padding: 1.2vmin 2.4vmin; white-space: nowrap;
+           background: var(--surface); border: .35vmin solid var(--stroke); border-radius: .9vmin; box-shadow: var(--shadow, none); }
+  .card2 .t { font-size: 5.2vmin; }
+  .card2 .s { font-family: var(--font); font-size: 3.2vmin; font-weight: 600; color: var(--dim); }
+  .card2 .ls { font-family: var(--mono); font-size: 3.2vmin; font-weight: 600; line-height: 1.5; margin-top: .4vmin; }
+  .sq { color: var(--acc2); }
+  #lc .t { color: var(--acc); } #lt .t { color: var(--acc3); } #lb .t { color: var(--acc2); }
+  #ask { font-family: var(--head); font-size: 5vmin; white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="ask">ba loại đồ vật</div>
+  <div class="card2" id="lb"><div class="t">blob = nội dung file</div><div class="s">không có tên file</div></div>
+  <div class="card2" id="lt"><div class="t">tree = thư mục</div>
+    <div class="ls">README <span class="dim">→</span> <span class="sq">■</span><br>app.js <span class="dim">→</span> <span class="sq">■</span><br>style.css <span class="dim">→</span> <span class="sq">■</span></div></div>
+  <div class="card2" id="lc"><div class="t">commit</div><div class="s">trỏ tới tree gốc</div><div class="s">người viết · thời gian · lời nhắn</div></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const ph = G.photo(svg, 26, 46, 1.3, { cap: '3f9c2e' });
+// đường "tách lớp" từ tấm ảnh sang bản vẽ
+const guide = G.mk('g', {}, svg);
+[[ph.right, ph.top, 66, 10], [ph.right, ph.bottom, 60, 80]].forEach(([a, b, c, d]) =>
+  G.mk('line', { x1: a, y1: b, x2: c, y2: d, stroke: 'var(--dim)', 'stroke-width': 0.4, 'stroke-dasharray': '1 1' }, guide));
+const X = 80;
+// bóng mờ của ba hình (gợi ý "ba loại") rồi lần lượt tô màu
+const ghost = G.mk('g', {}, svg);
+[G.commitShape(ghost, X, 17, 6, 'none'), G.treeShape(ghost, X, 45, 7.5, 'none'),
+ ...[-16, 0, 16].map((dx) => G.blobShape(ghost, X + dx, 72, 5, 'none'))].forEach((s) => { s.setAttribute('stroke-dasharray', '1.2 1'); s.setAttribute('stroke', 'var(--mute)'); });
+const blobs = [-16, 0, 16].map((dx) => {
+  const g = G.mk('g', {}, svg);
+  G.blobShape(g, X + dx, 72, 5);
+  [-2, 0, 2].forEach((dy, i) => G.mk('line', { x1: X + dx - 3, x2: X + dx + (i === 2 ? 0.5 : 3), y1: 72 + dy, y2: 72 + dy, stroke: 'var(--surface)', 'stroke-width': 0.55, 'stroke-linecap': 'round', opacity: 0.85 }, g));
+  return g;
+});
+const treeG = G.mk('g', {}, svg);
+G.treeShape(treeG, X, 45, 7.5);
+const comG = G.mk('g', {}, svg);
+G.commitShape(comG, X, 17, 6);
+const tArrows = [-16, 0, 16].map((dx) => G.arrow(svg, [X + dx * 0.25, 52, X + dx, 65.5], { bend: dx * 0.08, width: 0.6, head: 2 }));
+const cArrow = G.arrow(svg, [X, 23.5, X, 36.5], { width: 0.6, head: 2 });
+
+G.place('#ask', 26, 16);
+G.place('#lb', 128, 72); G.place('#lt', 128, 45); G.place('#lc', 126, 17);
+
+V.scene((t) => {
+  const blob = V.cue('blob', 3.78), tree = V.cue('tree', 6.51), com = V.cue('commit', 9.96);
+  const ba = V.wordAt('ba', 2.4);
+
+  V.show(ph.g, 0.1, { from: 'pop' });
+  V.show(guide, 0.9, { from: 'fade' });
+  V.show('#ask', ba - 0.1, { from: 'pop' });
+  V.show(ghost, ba, { from: 'fade', dur: 0.4 });
+
+  // [[blob]] ba ô vuông ở đáy: nội dung file, không có tên
+  V.stagger(blobs, blob, 0.15, { from: 'pop' });
+  V.show('#lb', blob + 0.5, { from: 'swing' });
+  // [[tree]] tam giác: tên từng file, trỏ xuống blob
+  V.show(treeG, tree, { from: 'pop' });
+  tArrows.forEach((a, i) => G.drawArrow(a, tree + 0.5 + i * 0.15, 0.4));
+  V.show('#lt', tree + 0.4, { from: 'swing' });
+  // [[commit]] hình tròn trên cùng: trỏ tới tree gốc + thông tin người viết
+  V.show(comG, com, { from: 'pop' });
+  G.drawArrow(cArrow, com + 0.4, 0.4);
+  V.show('#lc', com + 0.4, { from: 'swing' });
+
+  V.camera([
+    { at: 0, on: ph.g, zoom: 1.3 },
+    { at: blob - 0.3, on: [30, 28], zoom: 1.3, strength: 1, dur: 1.0 },
+    { at: tree - 0.2, on: [30, 0], zoom: 1.25, strength: 1, dur: 0.9 },
+    { at: com - 0.2, on: [30, -24], zoom: 1.25, strength: 1, dur: 0.9 },
+    { at: com + 2.2, zoom: 1, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

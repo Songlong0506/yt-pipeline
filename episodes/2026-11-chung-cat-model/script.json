@@ -1,0 +1,284 @@
+{
+  "slug": "2026-11-chung-cat-model",
+  "status": "draft",
+  "title": "Model nhỏ 'học lỏm' model lớn: chưng cất AI là gì?",
+  "title_alternatives": [
+    "Vì sao model rẻ giỏi gần bằng model lớn? Chuyện thầy đọc, trò chép",
+    "Chưng cất AI: trò chép được giọng thầy, nhưng hụt ở đâu?"
+  ],
+  "description": "Vì sao một model nhỏ, rẻ lại có thể giỏi gần bằng model lớn? Video kể chưng cất như một lớp học: thầy khổng lồ đọc đáp án, trò tí hon chép lên bảng. Bạn sẽ thấy vì sao bảng xác suất của thầy dạy được cả thứ chưa hỏi, vì sao trò chép giọng rất nhanh mà vẫn hụt ở những ô thầy chưa trả lời, và hai phía của cuộc tranh cãi quanh việc học từ model người khác.",
+  "tags": [
+    "chưng cất AI",
+    "knowledge distillation",
+    "model distillation",
+    "model nhỏ",
+    "model lớn",
+    "nhãn mềm",
+    "soft label",
+    "Alpaca",
+    "học máy",
+    "LLM",
+    "AI",
+    "giải thích AI"
+  ],
+  "audience_question": "Vì sao một model nhỏ, rẻ lại có thể giỏi gần bằng model lớn — và học từ câu trả lời của model khác thì có sao không?",
+  "thumbnail": {
+    "title": "Học lỏm",
+    "highlight": "từ model lớn",
+    "kicker": "Chưng cất AI",
+    "icon": "layers"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "Ô trống",
+      "highlight": "trò đoán sai ở đây",
+      "kicker": "Chưng cất AI",
+      "icon": "warning"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Hinton, Vinyals & Dean (2015) — Distilling the Knowledge in a Neural Network",
+      "url": "https://arxiv.org/abs/1503.02531"
+    },
+    {
+      "title": "Stanford CRFM (2023) — Alpaca: A Strong, Replicable Instruction-Following Model",
+      "url": "https://crfm.stanford.edu/2023/03/13/alpaca.html"
+    },
+    {
+      "title": "Gudibande và cộng sự (2023) — The False Promise of Imitating Proprietary LLMs",
+      "url": "https://arxiv.org/abs/2305.15717"
+    },
+    {
+      "title": "Stanton và cộng sự (2021) — Does Knowledge Distillation Really Work?",
+      "url": "https://arxiv.org/abs/2106.05945"
+    },
+    {
+      "title": "Sanh và cộng sự (2019) — DistilBERT, a distilled version of BERT",
+      "url": "https://arxiv.org/abs/1910.01108"
+    },
+    {
+      "title": "DeepSeek — DeepSeek-R1 README (các bản Distill và giấy phép)",
+      "url": "https://github.com/deepseek-ai/DeepSeek-R1"
+    },
+    {
+      "title": "Anthropic (2026) — Detecting and preventing distillation attacks",
+      "url": "https://www.anthropic.com/news/detecting-and-preventing-distillation-attacks"
+    },
+    {
+      "title": "Anthropic — Commercial Terms of Service (mục Use Restrictions)",
+      "url": "https://www.anthropic.com/legal/commercial-terms"
+    },
+    {
+      "title": "SecurityBrief Asia (25/02/2026) — Anthropic accuses Chinese AI labs of illicit Claude copying",
+      "url": "https://securitybrief.asia/story/anthropic-accuses-chinese-ai-labs-of-illicit-claude-copying"
+    },
+    {
+      "title": "BBW.vn, theo Bloomberg (03/07/2026) — Kỹ thuật 'chưng cất' AI là gì và tại sao nó đang là nỗi lo của ngành công nghệ?",
+      "url": "https://bbw.vn/ky-thuat-chung-cat-ai-la-gi-va-tai-sao-no-dang-la-noi-lo-cua-nganh-cong-nghe-59007.html"
+    },
+    {
+      "title": "Decrypt (23/02/2026) — Critics Mock Anthropic's Claims Chinese AI Labs Are Stealing Its Data",
+      "url": "https://decrypt.co/358911/critics-mock-anthropics-claims-chinese-ai-labs-stealing-data"
+    },
+    {
+      "title": "Fortune (24/02/2026) — Anthropic, DeepSeek, distillation và tranh cãi bản quyền",
+      "url": "https://fortune.com/2026/02/24/anthropic-china-deepseek-theft-claude-distillation-copyright-national-security/"
+    },
+    {
+      "title": "Deccan Chronicle, theo Bloomberg (01/10/2026) — OpenAI Blames Moonshot AI for Mass Data Extraction on Its AI Models",
+      "url": "https://www.deccanchronicle.com/amp/technology/openai-blames-moonshot-ai-for-mass-data-extraction-on-its-ai-models-1992180"
+    },
+    {
+      "title": "DataCamp — Chưng cất LLM (bản tiếng Việt)",
+      "url": "https://www.datacamp.com/vi/blog/distillation-llm"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Năm hai không hai ba, một nhóm ở Stanford làm ra một model nhỏ với [[cost]]chưa tới sáu trăm đô la. Trong bài so sánh mù do chính nhóm chấm, nó [[score]]thắng chín mươi lượt, thua tám mươi chín lượt trước một model lớn của OpenAI.",
+      "visual": "Linh vật Hộp tí hon đứng cạnh một tủ máy chủ khổng lồ, chiếm trọn khung. [[cost]]: thẻ giá 'dưới 600 đô' rơi xuống (drop) đè lên Hộp. [[score]]: bảng điểm lớn lật số 90 : 89, Hộp bật nắp 'aha'. Chữ nhỏ dưới bảng: 'nhóm tác giả tự chấm'. Không dùng logo hãng nào."
+    },
+    {
+      "id": "02",
+      "narration": "Bí quyết nằm ở người thầy. Model nhỏ đó [[copy]]học từ chính câu trả lời của model lớn. Kỹ thuật này gọi là [[name]]chưng cất: một model mạnh làm thầy, một model nhỏ làm trò, và trò học theo đáp án của thầy.",
+      "visual": "Thiết lập ẩn dụ chủ đạo của tập: lớp học. Một thầy giáo khổng lồ hình khối (không giống người thật) đứng bên trái, đọc từ cuốn sổ to; Hộp tí hon đứng trên ghế, cầm phấn trước tấm bảng. [[copy]]: một dòng chữ bay từ miệng thầy xuống bảng. [[name]]: máy quay lùi ra toàn cảnh, nhãn lớn 'Chưng cất' dán lên bảng, hai nhãn 'Thầy' và 'Trò'."
+    },
+    {
+      "id": "03",
+      "chapter": "Vì sao đáng biết",
+      "narration": "Nhiều model giá rẻ bạn đang dùng ra đời nhờ cách này. Nó cũng là [[fight]]tâm điểm một cuộc tranh cãi lớn trong ngành. Nhưng trước khi nói chuyện đó, phải gỡ một hiểu nhầm [[confuse]]rất hay gặp.",
+      "visual": "Spot (data-look=\"spot\"), chữ động to với V.words: 'Rẻ hơn' rồi 'Tranh cãi hơn'. [[fight]]: hai chữ va vào nhau, rung máy (V.shake). [[confuse]]: dấu hỏi lớn bật ra giữa khung."
+    },
+    {
+      "id": "04",
+      "narration": "Chưng cất hay bị nhầm với lượng tử hoá. [[quant]]Lượng tử hoá là ghi cùng một model bằng ít chữ số hơn. Còn [[teach]]chưng cất là dạy hẳn một model khác. Trò vẫn học bằng cách sửa sai dần, chỉ khác là [[key]]đáp án mẫu giờ đến từ thầy.",
+      "visual": "Chia đôi khung bằng một đường kẻ tay. Trái, [[quant]]: một cuốn sách bị ép mỏng đi, vẫn là cuốn đó, nhãn 'cùng một model'. Phải, [[teach]]: thầy và Hộp, hai cơ thể tách biệt, nhãn 'model khác'. [[key]]: tờ đáp án có chữ 'của thầy' đóng dấu lên bài của Hộp."
+    },
+    {
+      "id": "05",
+      "chapter": "Thầy đọc, trò chép",
+      "narration": "Quy trình có ba bước. [[q]]Bước một, chuẩn bị thật nhiều câu hỏi. Alpaca, tên model nhỏ lúc nãy, bắt đầu từ [[seed]]một trăm bảy mươi lăm cặp hỏi đáp do người viết, rồi nhờ model lớn sinh thêm câu hỏi.",
+      "visual": "Băng chuyền giấy chạy ngang khung qua lớp học, số '1' to ở góc. [[q]]: các tờ câu hỏi xuất hiện trên băng. [[seed]]: một xấp nhỏ ghi '175' đặt vào máy, phía bên kia đổ ra dòng câu hỏi dài. Máy quay lia theo băng chuyền."
+    },
+    {
+      "id": "06",
+      "narration": "[[a]]Bước hai, thầy trả lời từng câu. Alpaca thu được [[n]]khoảng năm mươi hai nghìn cặp hỏi đáp, tốn dưới năm trăm đô tiền gọi model. [[train]]Bước ba, trò luyện trên các cặp đó cho tới khi trả lời giống thầy.",
+      "visual": "Băng chuyền tiếp tục, số '2': [[a]] thầy khổng lồ cúi xuống, viết đáp án vào từng tờ. [[n]]: bộ đếm chạy tới 52.000, nhãn 'dưới 500 đô'. Số '3', [[train]]: Hộp chép lên bảng, hai dòng chữ của thầy và của Hộp dần giống nhau."
+    },
+    {
+      "id": "07",
+      "narration": "Nhưng trò đâu phải tờ giấy trắng. Alpaca [[base]]dựng trên Llama bảy tỉ tham số, một model có sẵn. Luyện thêm chỉ mất [[time]]khoảng ba giờ, dưới một trăm đô. Nên con số sáu trăm đô [[note]]chưa tính công làm model nền.",
+      "visual": "Cận cảnh Hộp mở nắp: bên trong là một khối lớn nhãn 'model nền Llama'. [[base]]: khối nền phát sáng. [[time]]: đồng hồ quay ba vòng, nhãn '3 giờ, dưới 100 đô'. [[note]]: thẻ giá 'dưới 600 đô' của cảnh 01 hiện lại, gạch chân, kèm chú thích 'chưa tính model nền'."
+    },
+    {
+      "id": "08",
+      "narration": "Model nền đã biết tiếng, biết nhiều kiến thức chung. Cái trò [[style]]học thêm từ thầy là cách làm theo yêu cầu: hiểu đề, rồi trả lời có đầu có đuôi. Kỹ thuật này [[old]]không mới, và trước thời chatbot đã có kết quả rõ ràng.",
+      "visual": "Hai ngăn trong Hộp: ngăn lớn 'kiến thức có sẵn', ngăn nhỏ 'cách trả lời'. [[style]]: mũi tên từ thầy chỉ vào đúng ngăn nhỏ, ngăn nhỏ đầy lên. [[old]]: một tờ lịch lật ngược về trước, chuyển sang cảnh sau."
+    },
+    {
+      "id": "09",
+      "narration": "[[bert]]DistilBERT là bản chưng cất của model BERT. Theo nhóm tác giả, nó [[size]]nhỏ hơn bốn mươi phần trăm, [[speed]]nhanh hơn sáu mươi phần trăm. Vậy mà nó [[keep]]giữ được chín mươi bảy phần trăm năng lực hiểu ngôn ngữ.",
+      "visual": "Biểu đồ lớn ba cặp thanh so sánh model gốc và bản chưng cất, thanh vẽ tay: [[size]] kích thước (100 và 60), [[speed]] tốc độ (100 và 160), [[keep]] năng lực (100 và 97). Máy quay đẩy cận vào từng cặp theo cue. Hộp nhỏ giơ tay ở cặp cuối."
+    },
+    {
+      "id": "10",
+      "chapter": "Đáp án mềm",
+      "narration": "Nhưng chỉ đọc đáp án thì thầy chưa dạy hết. Năm hai không mười lăm, Geoffrey Hinton và cộng sự chỉ ra một thứ quý hơn: [[shape]]cách thầy phân vân giữa các đáp án.",
+      "visual": "Thầy khổng lồ nghiêng đầu, phía trên hiện một đám mây suy nghĩ chứa nhiều đáp án mờ đậm khác nhau. [[shape]]: máy quay đẩy cận vào đám mây, các đáp án tách ra thành cột. Không vẽ chân dung người thật; chỉ hiện chữ tên bài báo 2015."
+    },
+    {
+      "id": "11",
+      "narration": "Thử với ảnh một chiếc xe BMW. Thầy chắc đây là BMW. Nhưng [[truck]]thầy vẫn dành một xác suất rất nhỏ cho xe tải rác. Và [[carrot]]nhỏ hơn nhiều lần nữa cho củ cà rốt.",
+      "visual": "Hình chính: chiếc xe hơi vẽ tay chung chung, không logo, nhãn chữ 'BMW'. Bên phải là biểu đồ cột dựng dần: cột BMW cao vút. [[truck]]: hiện xe tải rác vẽ tay với cột rất thấp. [[carrot]]: hiện củ cà rốt với cột gần như bằng không. Tỉ lệ cột mang tính minh hoạ, ghi 'minh hoạ'."
+    },
+    {
+      "id": "12",
+      "narration": "Những con số nhỏ đó biết kể chuyện. [[similar]]Xe hơi giống xe tải hơn giống cà rốt. [[hard]]Chỉ chép đáp án cuối thì trò biết đúng một chữ. [[soft]]Chép cả bảng xác suất thì trò học được thứ gì giống thứ gì.",
+      "visual": "Bảng của Hộp chia đôi. [[similar]]: đường nối ngắn giữa xe hơi và xe tải, đường nối dài tới cà rốt. [[hard]]: bên trái chỉ một ô chữ 'BMW', nhãn 'đáp án cứng'. [[soft]]: bên phải cả biểu đồ cột thu nhỏ chép lên bảng, nhãn 'đáp án mềm', V.mark quét qua."
+    },
+    {
+      "id": "13",
+      "narration": "Có điều, các xác suất đó bé tí, gần như không tác động tới việc học. Nên người ta [[temp]]vặn một cái núm gọi là nhiệt độ. [[flat]]Cột cao thấp xuống, cột bé nhô lên, và trò mới nhìn thấy chúng.",
+      "visual": "Cận cảnh biểu đồ cột với một núm vặn lớn nhãn 'nhiệt độ'. [[temp]]: núm xoay. [[flat]]: cột cao hạ dần, các cột bé trồi lên rõ ràng, chuyển động mượt theo t. Hộp ghé mắt nhìn."
+    },
+    {
+      "id": "14",
+      "narration": "Thí nghiệm đẹp nhất là bài nhận chữ số viết tay. Nhóm tác giả [[hide]]giấu hết chữ số ba khỏi bài học của trò. Trò không thấy số ba lần nào, chỉ thấy [[shadow]]bóng của nó trong bảng xác suất thầy cho các số khác.",
+      "visual": "Lưới lớn các chữ số viết tay (SVG nét run). [[hide]]: toàn bộ số 3 bị kéo đi, để lại chỗ trống. [[shadow]]: trên các số 2, 5, 8 hiện một bóng mờ hình số 3 như chiếc bóng đổ lên. Hộp nheo mắt nhìn bóng."
+    },
+    {
+      "id": "15",
+      "narration": "Lúc đầu, phần lớn lỗi của trò rơi vào số ba. Nhóm tác giả [[knob]]chỉnh tăng một thông số cho riêng lớp số ba. Kết quả, trò [[win]]đúng chín mươi tám phẩy sáu phần trăm các số ba, thứ nó chưa từng được dạy.",
+      "visual": "Thước đo lớn giữa khung. Đầu cảnh, kim ở vùng đỏ, nhãn 'lỗi dồn vào số 3'. [[knob]]: một tay chỉnh núm nhỏ nhãn 'lớp số 3'. [[win]]: kim vọt lên, V.count tới 98,6%, Hộp bật nắp 'aha', V.sfx ding."
+    },
+    {
+      "id": "16",
+      "chapter": "Những ô bỏ trống",
+      "narration": "Vậy sao trò vẫn hụt? Vì khi học qua khung chat, [[words]]trò chỉ thấy chữ thầy đã chọn. Thầy từng [[hidden]]phân vân những từ nào, trò không thấy. Phần lớn đáp án mềm đã mất.",
+      "visual": "Spot, nền màu đặc. Khung chat lớn với một câu trả lời hiện ra ([[words]]). [[hidden]]: phía sau mỗi từ hé ra biểu đồ cột mờ rồi bị một tấm màn kéo xuống che mất. Dòng cuối: 'chỉ còn chữ'."
+    },
+    {
+      "id": "17",
+      "narration": "Hãy hình dung [[board]]một bảng đáp án khổng lồ. Câu nào đã được hỏi, [[filled]]ô đó có chữ của thầy. Nhưng câu hỏi trên đời thì vô tận, nên [[empty]]phần lớn các ô vẫn để trống.",
+      "visual": "HÌNH CHỦ ĐẠO: tấm bảng lưới chiếm toàn khung, Hộp tí hon đứng dưới chân bảng, thầy khổng lồ đọc ở bên cạnh. [[board]]: máy quay lùi ra để thấy bảng rộng mênh mông. [[filled]]: một vùng ô sáng lên có chữ, thầy đọc tới đâu ô đầy tới đó. [[empty]]: máy quay lia sang phần bảng vắng tanh, các ô trống kéo dài ra ngoài khung."
+    },
+    {
+      "id": "18",
+      "narration": "Gặp ô trống, trò đâu có biết đó là ô trống. Nó [[guess]]đoán bằng model nền, nhưng [[tone]]vẫn nói bằng giọng tự tin của thầy. Alpaca từng [[wrong]]khẳng định thủ đô Tanzania là Dar es Salaam, trong khi thủ đô đã là Dodoma.",
+      "visual": "Tiếp tấm bảng ở cảnh 17, máy quay đẩy cận vào một ô trống. [[guess]]: Hộp trèo lên, viết vào ô trống bằng nét run. [[tone]]: chữ trong ô được tô đậm, kèm huy hiệu 'chắc chắn'. [[wrong]]: ô hiện 'Thủ đô Tanzania: Dar es Salaam', con dấu X đỏ đè lên (data-lint-ignore), bên cạnh ghi 'Dodoma'."
+    },
+    {
+      "id": "19",
+      "narration": "Một nghiên cứu năm hai không hai ba đo đúng chuyện này. Người chấm thấy [[vote]]khoảng bảy mươi phần trăm câu trả lời của trò ngang bằng hoặc hơn ChatGPT. Nghe thì trò đã bắt kịp, nhưng [[catch]]đó mới là phần giọng văn.",
+      "visual": "Ba người chấm hình hộp giơ bảng điểm. [[vote]]: thanh ngang chạy tới 70%, nhãn 'nghe ngang ChatGPT'. [[catch]]: máy quay lia xuống dưới thanh, một chiếc mặt nạ mỉm cười rơi khỏi mặt Hộp, nhãn 'giọng văn'."
+    },
+    {
+      "id": "20",
+      "narration": "Đo bằng bài câu hỏi kiến thức thì khác. Llama bảy tỉ đạt [[llama]]mười bảy điểm, ChatGPT đạt [[gpt]]ba mươi mốt điểm. Còn trò chép tràn lan đủ mọi loại hội thoại lại [[broad]]tụt xuống còn mười điểm.",
+      "visual": "Biểu đồ cột lớn, ba cột dựng lần lượt theo cue: Llama 7 tỉ (17), ChatGPT (31), Trò chép rộng (10). Cột cuối màu --warn và rơi xuống (from: 'drop'). Nhãn 'điểm bài câu hỏi kiến thức'. Máy quay đẩy cận cột thứ ba."
+    },
+    {
+      "id": "21",
+      "narration": "Đổi cách dạy thì khác. Khi trò [[narrow]]chỉ luyện đúng dạng câu hỏi đó, điểm lên hai mươi hai. Còn [[more]]chép thêm đáp án tràn lan thì hầu như không giúp. Điều giúp nhiều hơn là [[bigger]]một model nền to hơn.",
+      "visual": "Tiếp biểu đồ cảnh 20. [[narrow]]: cột 'chép đúng việc' mọc lên 22, cạnh cột 17. [[more]]: một chồng giấy cao đổ vào cột 'chép rộng' nhưng cột đứng yên. [[bigger]]: Hộp phình to hơn, nhãn 'model nền to hơn'."
+    },
+    {
+      "id": "22",
+      "narration": "Nên kết luận kỹ thuật khá rõ. [[style]]Giọng văn trò chép rất nhanh. [[skill]]Một việc hẹp thì trò chép được khá tốt. Còn [[wide]]năng lực rộng phải dựa vào nền đủ mạnh. Một nghiên cứu khác còn thấy [[fidelity]]trò đủ sức cũng chưa chắc khớp hẳn thầy.",
+      "visual": "Ba bậc thang lớn, Hộp nhảy từng bậc: [[style]] bậc thấp 'Giọng văn' có dấu tick, [[skill]] bậc giữa 'Việc hẹp' có dấu tick, [[wide]] bậc cao 'Năng lực rộng' có dấu hỏi và nền phình to bên dưới. [[fidelity]]: hai đường cong của thầy và trò gần nhau nhưng không chồng khít."
+    },
+    {
+      "id": "23",
+      "chapter": "Vì sao thành chuyện lớn",
+      "narration": "Bản thân chưng cất là chuyện thường. Anthropic gọi đó là [[legit]]phương pháp huấn luyện hợp pháp và phổ biến. Các hãng vẫn tự chưng cất model của mình thành bản rẻ hơn. [[open]]DeepSeek còn ghi rõ trong giấy phép rằng model của họ được phép đem chưng cất.",
+      "visual": "Xưởng chưng cất hình ống nghiệm vẽ tay: một bình lớn nhỏ giọt xuống bình bé (không logo). [[legit]]: dán nhãn 'chuyện thường trong ngành'. [[open]]: một tờ giấy phép mở ra, dòng 'cho phép chưng cất' được V.mark quét."
+    },
+    {
+      "id": "24",
+      "narration": "Tranh cãi nằm ở chỗ khác. Tháng hai năm hai không hai sáu, Anthropic [[claim]]cáo buộc DeepSeek, Moonshot và MiniMax. Công ty này nói có [[num]]hơn mười sáu triệu lượt trao đổi qua khoảng hai mươi tư nghìn tài khoản gian lận. [[openai]]OpenAI cũng đưa ra cáo buộc tương tự.",
+      "visual": "Lớp học chuyển thành tòa án vẽ tay, chỉ có chữ, không logo. [[claim]]: ba thẻ tên chữ thường hiện lên kèm nhãn lớn 'CÁO BUỘC' để rõ đây là lời của một bên. [[num]]: hai bộ đếm 16 triệu và 24.000. [[openai]]: thẻ thứ hai 'cáo buộc tương tự'."
+    },
+    {
+      "id": "25",
+      "narration": "Làm sao nhận ra? Theo Anthropic, dấu hiệu là [[pattern]]hình dạng của lưu lượng. Một câu lệnh vô hại, nhưng [[repeat]]biến thể của nó lặp lại hàng chục nghìn lần trên hàng trăm tài khoản phối hợp. Có yêu cầu còn [[trace]]đòi Claude viết ra chuỗi suy luận.",
+      "visual": "Bản đồ lưu lượng: nhiều chấm tài khoản. [[pattern]]: máy quay lùi ra, các chấm xếp thành hình rõ rệt. [[repeat]]: một câu lệnh nhân bản thành hàng chục dòng giống nhau. [[trace]]: một cuộn giấy dài ghi 'các bước suy luận' bị kéo ra."
+    },
+    {
+      "id": "26",
+      "narration": "[[side_a]]Một phía nói đây là tài khoản gian lận, vi phạm điều khoản, và model chưng cất có thể mất hàng rào an toàn. [[side_b]]Phía kia nói các hãng lớn cũng học từ dữ liệu trên mạng mà không xin phép. Và [[proof]]bằng chứng chủ yếu là gián tiếp, rất khó chứng minh.",
+      "visual": "Cân hai đĩa vẽ tay chiếm trọn khung, luôn giữ thăng bằng. [[side_a]]: đĩa trái đặt ba nhãn 'tài khoản giả', 'điều khoản', 'mất an toàn'. [[side_b]]: đĩa phải đặt 'học từ dữ liệu mạng', 'không xin phép'. [[proof]]: dấu hỏi lớn lơ lửng trên cán cân, cân không nghiêng về bên nào."
+    },
+    {
+      "id": "27",
+      "narration": "Video này không phân xử. Các bài báo được trích [[noreply]]chưa ghi nhận phản hồi từ những công ty bị nêu tên. Còn đúng sai về pháp lý [[law]]vẫn chưa ngã ngũ. Thứ chắc chắn hơn là phần kỹ thuật bạn vừa xem.",
+      "visual": "Cán cân từ cảnh 26 thu nhỏ và lùi về sau. [[noreply]]: ba ô thoại trống hiện lên. [[law]]: một tờ văn bản có dấu '?' đóng lên (data-lint-ignore). Cuối cảnh, Hộp quay lại lớp học, chỉ tay về tấm bảng."
+    },
+    {
+      "id": "28",
+      "chapter": "Góc nhìn thực tế",
+      "author_insight": true,
+      "narration": "Khi cân nhắc thay model lớn bằng model nhỏ, sai lầm hay gặp là [[ear]]chấm bằng cảm giác. Đọc thấy trôi chảy là tưởng đủ tốt, đúng cái bẫy của người chấm lúc nãy. Hãy [[held]]giữ riêng một bộ câu hỏi thầy chưa từng trả lời, rồi đo trò trên đúng bộ đó.",
+      "visual": "Tấm bảng đáp án quay lại. [[ear]]: Hộp đeo tai nghe gật gù trước một đoạn văn trơn tru, có dấu X nhỏ. [[held]]: một tờ đề có niêm phong 'chưa từng hỏi' đặt lên đúng vùng ô trống, Hộp làm bài, các ô hiện đúng/sai."
+    },
+    {
+      "id": "29",
+      "author_insight": true,
+      "narration": "Chưng cất đáng làm khi [[narrow]]việc hẹp, lặp lại và đo được, như phân loại yêu cầu hỗ trợ hay trích thông tin. [[wide]]Đừng mong nó thay model lớn cho câu hỏi mở và kiến thức hiếm. Và [[terms]]đọc điều khoản của model làm thầy trước, vì có hãng cấm dùng để huấn luyện model cạnh tranh.",
+      "visual": "Ba tấm thẻ to xếp theo lượt, máy quay lia sang từng thẻ. [[narrow]]: thẻ dấu tick với hình ống hẹp và băng chuyền lặp. [[wide]]: thẻ X với biển câu hỏi rộng mênh mông. [[terms]]: một tờ điều khoản được kính lúp soi tới dòng 'huấn luyện model cạnh tranh'."
+    },
+    {
+      "id": "30",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại: [[r1]]thầy trả lời, trò chép theo. [[r2]]Bảng xác suất có thể dạy cả thứ chưa hỏi, còn chữ trần thì khó hơn nhiều. [[r3]]Trò giỏi giọng văn trước, giỏi việc hẹp sau, và vẫn hụt ở những ô thầy chưa trả lời.",
+      "visual": "Toàn cảnh lớp học, máy quay lùi ra hết cỡ. [[r1]]: thầy đọc, Hộp chép. [[r2]]: biểu đồ cột mềm xuất hiện rồi thu về góc bảng. [[r3]]: ba bậc thang và vùng ô trống sáng lên trên tấm bảng."
+    },
+    {
+      "id": "31",
+      "narration": "Câu hỏi cho bạn: [[q1]]bạn đã từng dùng model nhỏ thay model lớn cho việc gì, và nó hụt ở đâu? Theo bạn, [[q2]]học từ câu trả lời của model khác có khác học từ dữ liệu trên mạng không? Để lại bình luận nhé.",
+      "visual": "Hộp cầm phấn chỉ vào một ô trống duy nhất giữa tấm bảng, ô hiện chữ 'Bạn thì sao?'. [[q1]]: câu hỏi một viết tay lên bảng. [[q2]]: câu hỏi hai viết tiếp, Hộp nghiêng đầu."
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Model nhỏ chép đáp án model lớn thì hụt ở đâu?",
+      "hook": "Trò chép giỏi, nhưng hụt ở *ô trống*",
+      "hook_kicker": "Chưng cất AI",
+      "hook_narration": "Model nhỏ có thể học bằng cách chép đáp án của model lớn. Vậy nó hụt ở đâu?",
+      "scenes": ["17", "18", "19"],
+      "description": "Model nhỏ học bằng cách chép đáp án của model lớn, nhưng những câu chưa từng được hỏi thì sao? Bản đầy đủ trên kênh Mở Hộp Đen."
+    },
+    {
+      "id": "b",
+      "title": "Model chưa từng thấy số 3 mà vẫn nhận ra số 3",
+      "hook": "Chưa từng thấy *số 3* vẫn nhận ra",
+      "hook_kicker": "Thí nghiệm chưng cất",
+      "hook_narration": "Một model nhỏ chưa từng thấy số ba, vẫn nhận ra số ba. Nó học từ cách một model lớn phân vân, tức là thầy nghĩ mỗi hình giống những số nào.",
+      "scenes": ["14", "15"],
+      "description": "Thí nghiệm năm 2015 của Hinton và cộng sự: giấu hết số 3 khỏi bài học của model nhỏ. Bản đầy đủ trên kênh Mở Hộp Đen."
+    }
+  ]
+}

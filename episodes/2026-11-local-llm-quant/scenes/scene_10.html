@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 6vmin; width: 116vmin; }
+  .head { text-align: center; }
+  .head .k { font-size: 2.9vmin; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+  .head .h { font-size: 5.4vmin; font-weight: 800; margin-top: .6vmin; }
+
+  /* thước đo chất lượng (dùng chung cảnh 10 & 11) */
+  #meterhost { width: 100%; position: relative; padding-top: 12vmin; }
+  .qm-track { position: relative; height: 5vmin; border-radius: 2.5vmin; overflow: visible;
+              background: linear-gradient(90deg, var(--warn) 0%, #e6c86e 55%, var(--ok) 100%); }
+  .qm-fill { display: none; }
+  .qm-tick { position: absolute; top: -1vmin; bottom: -1vmin; width: 0; border-left: .25vmin dashed rgba(255,255,255,.35); }
+  .qm-tick span { position: absolute; top: 6.4vmin; left: 0; transform: translateX(-50%); font-size: 2.6vmin; color: var(--dim); font-weight: 600; white-space: nowrap; }
+  .qm-cap { position: absolute; font-size: 2.7vmin; font-weight: 700; color: var(--dim); top: 7vmin; }
+  .qmark { position: absolute; bottom: 6vmin; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+  .qmark .flag { padding: 1.2vmin 2.4vmin; border-radius: 1.2vmin; font-weight: 800; text-align: center; line-height: 1.15; color: var(--bg); }
+  .qmark .flag .lv { font-size: 4vmin; } .qmark .flag .dl { font-size: 2.7vmin; opacity: .9; }
+  .qmark .pin { width: 0; height: 2.6vmin; border-left: .5vmin solid; }
+
+  /* so sánh chat */
+  .chat2 { display: flex; gap: 4vmin; align-items: stretch; }
+  .cbub { width: 48vmin; padding: 2.6vmin 3vmin; display: flex; flex-direction: column; gap: 1vmin; }
+  .cbub .who { font-size: 2.7vmin; font-weight: 700; color: var(--acc3); }
+  .cbub .txt { font-size: 3.2vmin; font-weight: 500; line-height: 1.4; }
+  .verdict { display: flex; align-items: center; gap: 1.4vmin; font-size: 3.4vmin; font-weight: 700; color: var(--ok); }
+
+  @media (orientation: portrait) {
+    .wrap { width: 86vw; }
+    .chat2 { flex-direction: column; } .cbub { width: 100%; }
+    .head .h { font-size: 5.6vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="head"><div class="k">Mất bao nhiêu chất lượng?</div><div class="h">Q8 và Q4 — gần như không đáng kể</div></div>
+      <div id="meterhost"></div>
+      <div class="chat2" id="chat2">
+        <div class="card cbub" id="cb1"><div class="who">Bản gốc (16-bit)</div><div class="txt">Thủ đô Việt Nam là Hà Nội, nằm bên sông Hồng.</div></div>
+        <div class="card cbub" id="cb2"><div class="who">Bản Q4</div><div class="txt">Thủ đô Việt Nam là Hà Nội, nằm bên sông Hồng.</div></div>
+      </div>
+      <div class="verdict" id="verdict"><i data-icon="check"></i>Trò chuyện thường ngày: khó mà phân biệt</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const M = buildQualityMeter('#meterhost');
+const host = V.$('#meterhost');
+host.insertAdjacentHTML('beforeend',
+  '<div class="qm-cap" style="left:0; transform:translateX(-10%)">kém hơn</div>' +
+  '<div class="qm-cap" style="right:0; transform:translateX(10%)">chất lượng còn lại →</div>');
+function mark(pct, lv, dl, color) {
+  const d = document.createElement('div');
+  d.className = 'qmark';
+  d.innerHTML = `<div class="flag" style="background:${color}"><div class="lv">${lv}</div><div class="dl">${dl}</div></div><div class="pin" style="border-color:${color}"></div>`;
+  d.style.left = M.xFor(pct) + '%';
+  host.appendChild(d);
+  return d;
+}
+const mQ8 = mark(99.5, 'Q8', '−0,5%', 'var(--ok)');
+const mQ4 = mark(98, 'Q4', '−1 đến 3%', '#e6c86e');
+
+V.scene((t) => {
+  const q8 = V.cue('q8', 2.29), q4 = V.cue('q4', 7.02), feel = V.cue('feel', 9.93);
+  V.show('.head', 0.2, { from: 'up' });
+  V.show('#meterhost .qm-track', 0.6, { from: 'fade' });
+  V.$$('#meterhost .qm-tick').forEach((tk, i) => V.show(tk, 0.8 + i * 0.08, { from: 'fade' }));
+  V.$$('#meterhost .qm-cap').forEach((c) => V.show(c, 0.9, { from: 'fade' }));
+  V.show(mQ8, q8, { from: 'down', dist: 4 });
+  V.show(mQ4, q4, { from: 'down', dist: 4 });
+  V.show('#cb1', feel, { from: 'up' });
+  V.show('#cb2', feel + 0.25, { from: 'up' });
+  V.show('#verdict', feel + 1.0, { from: 'up' });
+});
+</script>
+</body>
+</html>

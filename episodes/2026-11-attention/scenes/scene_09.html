@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #res { display: flex; align-items: center; gap: 1vmin; background: var(--surface); border: .4vmin solid var(--acc);
+         border-radius: 1vmin; padding: .6vmin 2vmin; box-shadow: .4vmin .5vmin 0 var(--acc); }
+  #res .w { font-family: var(--head); font-size: 5vmin; font-weight: 900; color: var(--acc); }
+  #res .icon { width: 5vmin; height: 5vmin; color: var(--acc2); opacity: .55; }
+  #reslbl { font-size: 3vmin; font-weight: 800; color: var(--acc2); }
+  #tronlbl { font-size: 2.9vmin; font-weight: 800; color: var(--dim); }
+  @media (orientation: portrait) {
+    #res .w { font-size: 6vmin; } #res .icon { width: 6vmin; height: 6vmin; } #reslbl { font-size: 3.6vmin; } #tronlbl { font-size: 3.4vmin; }
+  }
+</style>
+</head>
+<body data-duration="17.93">
+  <svg id="art"></svg>
+  <div class="lbl" id="res"><span class="w">nó</span><i data-icon="target"></i></div>
+  <div class="lbl" id="reslbl">“nó” đã mang nghĩa con mèo</div>
+  <div class="lbl" id="tronlbl">trộn value theo trọng số</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const P = V.portrait;
+const CY = 48;
+const WORDS = ["mèo", "trèo", "cây", "nó", "mệt"];
+const NO = 3, MEO = 0;
+const WT = { 0: 0.80, 1: 0.05, 2: 0.08, 4: 0.07 };
+const row = M.classRow(svg, WORDS, CY, { cls: (i) => (i === NO ? "noi" : i === MEO ? "meo" : "") });
+const no = row[NO].stu;
+
+// phễu trước 'nó'
+const fx = no.cx, fy = CY - no.w * 0.62;
+const funnel = M.mk("path", { d: `M${fx - 7} ${fy - 6} L${fx + 7} ${fy - 6} L${fx + 2.2} ${fy + 1} L${fx + 2.2} ${fy + 5} L${fx - 2.2} ${fy + 5} L${fx - 2.2} ${fy + 1} Z`,
+  fill: "color-mix(in srgb, var(--acc2) 10%, var(--surface))", stroke: "var(--stroke)", "stroke-width": 0.5 }, svg);
+funnel.style.opacity = 0;
+
+// dây + dòng value từ mỗi bạn về phễu
+const streams = row.filter((r) => r.i !== NO).map((r) => {
+  const sp = r.stu.side(r.x < no.cx ? 1 : -1);
+  const path = M.wire(svg, sp[0], sp[1], fx, fy - 2, { color: r.i === MEO ? "var(--acc)" : "var(--stroke)", bow: -(8 + Math.abs(r.x - fx) * 0.12) });
+  path.style.opacity = 0.0;
+  const big = r.i === MEO;
+  const dots = [0, 1].map((k) => M.mk("circle", { r: big ? 1.9 : 1.0, fill: big ? "var(--acc)" : "var(--acc3)" }, svg));
+  return { r, path, dots, big };
+});
+
+M.place("#res", no.cx, CY - 1);
+M.place("#reslbl", no.cx, CY + no.w * 0.9 + 9);
+M.place("#tronlbl", no.cx, fy - 11);
+
+V.scene((t) => {
+  const trom = V.cue("trom", 2.94), tron = V.cue("tron", 7.76), pha = V.cue("pha", 12.02);
+
+  row.forEach((r, i) => {
+    V.show(r.stu.g, 0.15 + i * 0.07, { from: "up" });
+    V.show(r.name, 0.3 + i * 0.07, { from: "up", dist: 1.5 });
+  });
+
+  // [[trom]] dây hiện + dòng value chảy về phễu (dây đậm → dòng to/nhanh)
+  const flowOn = t >= trom - 0.1 && t < pha + 0.2;
+  streams.forEach(({ r, path, dots, big }) => {
+    const app = V.ease.out(V.p(trom + 0.1, trom + 0.7));
+    path.style.opacity = (app * (big ? 0.95 : 0.4)).toFixed(3);
+    path.setAttribute("stroke-width", (big ? 2.8 : 0.5 + WT[r.i] * 4).toFixed(2));
+    dots.forEach((d, k) => {
+      if (!flowOn) { d.style.opacity = 0; return; }
+      const speed = big ? 0.55 : 0.32;
+      const pr = ((t - trom) * speed + k * 0.5) % 1;
+      V.along(d, path, pr);
+      d.style.opacity = (0.9 * app).toFixed(3);
+    });
+  });
+
+  // [[tron]] phễu hiện + trộn
+  const funIn = V.ease.out(V.p(tron, tron + 0.6));
+  funnel.style.opacity = (funIn * (1 - V.ease.inOut(V.p(pha, pha + 0.5)))).toFixed(3);
+  V.show("#tronlbl", tron + 0.2, pha - 0.2, { from: "down" });
+  if (t >= tron) V.sfx("boop", tron + 0.1, 0.4);
+
+  // [[pha]] thẻ kết quả 'nó' + icon mèo mờ
+  V.show("#res", pha, { from: "pop" });
+  V.show("#reslbl", pha + 0.5, { from: "up" });
+  if (t >= pha) V.sfx("ding", pha, 0.5);
+
+  V.camera([
+    { at: 0, zoom: P ? 1.0 : 1.05 },
+    { at: trom, zoom: P ? 1.03 : 1.12, dur: 1.0 },
+    { at: tron, on: row[NO].stu.g, zoom: P ? 1.1 : 1.3, dur: 0.9 },
+    { at: pha, on: row[NO].stu.g, zoom: P ? 1.12 : 1.32, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

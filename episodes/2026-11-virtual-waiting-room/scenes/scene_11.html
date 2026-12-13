@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #face { text-align: center; line-height: 1; }
+  #face .k { font-family: var(--head); font-size: 4.2vmin; color: var(--dim); }
+  #mins { font-family: var(--head); font-size: 11vmin; color: var(--acc2); white-space: nowrap; }
+  #mins.warn { color: var(--warn); }
+  #face .u { font-family: var(--head); font-size: 5vmin; color: var(--ink); }
+  #fx { font-size: 4.2vmin; }
+  #fx b, #vx b { font-weight: 400; }
+  #vx { font-family: var(--mono); font-weight: 800; font-size: 4.2vmin; white-space: nowrap; }
+  #rate { color: var(--acc2); display: inline-block; }
+  #rate.slow { color: var(--warn); }
+  #about { font-size: 4vmin; }
+  @media (orientation: portrait) {
+    #fx { font-size: 3.5vmin; }
+    #vx { font-size: 3.8vmin; }
+    #mins { font-size: 10vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="face"><div class="k">khoảng</div><div id="mins">0</div><div class="u">phút</div></div>
+  <div class="lbl" id="fx">người phía trước <b class="acc3">÷</b> tốc độ cho vào</div>
+  <div class="lbl" id="vx">12.000 <b class="acc3">÷</b> <span id="rate">20</span>/giây</div>
+  <div class="ex" id="ex">ví dụ minh hoạ</div>
+  <div class="chp acc" id="about">chỉ là ước chừng</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = Q.art();
+const L = P ? {
+  dial: [45, 40, 18], fx: [45, 66.5], vx: [45, 75.5], ex: [70, 21.5], about: [45, 87],
+  ts: [16, 99, 0.95], pay: [72, 99, 0.72], hg: [72, 75.5, 0.42], ground: [6, 99, 84],
+  cam: { clock: [0, -8], pay: [0, 30], back: [0, -6] },
+} : {
+  dial: [56, 37, 23], fx: [56, 70], vx: [56, 79], ex: [140, 9], about: [104, 21],
+  ts: [104, 74, 1.4], pay: [134, 74, 1.15], hg: [134, 36, 0.55], ground: [86, 74, 154],
+  cam: { clock: [-24, -6], pay: [46, 6], back: [-18, -2] },
+};
+const [DX, DY, DR] = L.dial;
+// mặt đồng hồ chờ trên tường sảnh
+const dial = Q.mk('g', {}, svg);
+Q.mk('circle', { cx: DX, cy: DY, r: DR + 2.2, fill: 'var(--acc2)', stroke: Q.INK, 'stroke-width': 0.7 }, dial);
+Q.mk('circle', { cx: DX, cy: DY, r: DR, fill: 'var(--surface)', stroke: Q.INK, 'stroke-width': 0.6 }, dial);
+for (let i = 0; i < 30; i++) {
+  const a = i / 30 * Math.PI * 2;
+  Q.mk('line', { x1: DX + Math.sin(a) * DR * 0.86, y1: DY - Math.cos(a) * DR * 0.86, x2: DX + Math.sin(a) * DR * 0.95, y2: DY - Math.cos(a) * DR * 0.95, stroke: Q.INK, 'stroke-width': i % 5 ? 0.3 : 0.7 }, dial);
+}
+const arcR = DR * 0.76;
+const arcPath = (a0, a1) => {
+  const p = (a) => [DX + Math.sin(a * Math.PI * 2) * arcR, DY - Math.cos(a * Math.PI * 2) * arcR];
+  const [x0, y0] = p(a0), [x1, y1] = p(Math.max(a0 + 0.001, a1));
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${arcR} ${arcR} 0 ${a1 - a0 > 0.5 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+};
+const arc = Q.mk('path', { d: '', fill: 'none', stroke: 'var(--acc2)', 'stroke-width': 2.6, 'stroke-linecap': 'round' }, dial);
+const band = Q.mk('path', { d: '', fill: 'none', stroke: 'color-mix(in srgb, var(--acc) 45%, transparent)', 'stroke-width': 4.4, 'stroke-linecap': 'round' }, dial);
+// cửa quay + máy thanh toán trong cửa hàng
+Q.mk('line', { x1: L.ground[0], y1: L.ground[1] + 0.4, x2: L.ground[2], y2: L.ground[1] + 0.4, stroke: Q.INK, 'stroke-width': 0.6, 'stroke-linecap': 'round' }, svg);
+const ts = Q.turnstile(svg, L.ts[0], L.ts[1], L.ts[2]);
+const pay = Q.payTerm(svg, L.pay[0], L.pay[1], L.pay[2]);
+const hg = Q.hourglass(svg, L.hg[0], L.hg[1], L.hg[2]);
+
+Q.place('#face', DX, DY);
+['fx', 'vx', 'ex', 'about'].forEach((k) => Q.place('#' + k, L[k][0], L[k][1]));
+
+V.scene((t) => {
+  const clock = V.cue('clock', 0.54), ex = V.cue('ex', 4.72), slowpay = V.cue('slowpay', 8.31), longer = V.cue('longer', 10.76);
+
+  // [[clock]] đồng hồ chờ phóng to + công thức
+  V.show(dial, clock - 0.3, { from: 'zoom', dur: 0.5 });
+  V.show('#face', clock, { from: 'fade' });
+  V.show('#fx', clock + 1.2, { from: 'up' });
+  // [[ex]] điền số: 12.000 ÷ 20/giây ≈ 10 phút
+  V.show('#vx', ex, { from: 'pop' });
+  V.show('#ex', ex + 0.3, { from: 'swing' });
+  let mins = 0;
+  if (t < longer) mins = 10 * V.ease.out(V.p(ex + 0.8, ex + 2.0));
+  else mins = 10 + 10 * V.ease.outBack(V.p(longer, longer + 0.45));
+  const range = V.ease.inOut(V.p(longer + 1.8, longer + 2.4));
+  if (t >= ex + 0.8) V.sfx('tick', ex + 0.8, 0.4, 1.2);
+  V.$('#mins').textContent = range > 0.5 ? '15–25' : t < ex + 0.8 ? '?' : String(Math.round(mins));
+  V.$('#mins').classList.toggle('warn', t >= longer && range <= 0.5);
+  V.$('#mins').style.fontSize = range > 0.5 ? (P ? '7.4vmin' : '8.4vmin') : '';
+  arc.setAttribute('d', arcPath(0, Math.max(0.001, mins / 30)));
+  arc.style.opacity = (mins > 0.05 ? 1 : 0) * (1 - 0.6 * range);
+  band.setAttribute('d', arcPath(15 / 30, 15 / 30 + (10 / 30) * Math.max(0.001, range)));
+  band.style.opacity = range > 0 ? 1 : 0;
+  V.shake(longer + 0.1, 0.8);
+  V.show('#about', longer + 2.2, { from: 'pop' });
+
+  // cửa quay xoay đều, chậm lại khi thanh toán chậm
+  V.show(ts.g, 0.2, { from: 'up', sfx: false });
+  V.show(pay.g, 0.3, { from: 'up', sfx: false });
+  const sp = (a, b, u) => Math.max(0, Math.min(u, b) - a);
+  const ang = -30 + 220 * sp(0, slowpay + 0.4, t) + 90 * sp(slowpay + 0.4, 1e9, t);
+  ts.set(ang);
+  // [[slowpay]] máy thanh toán phát ra đồng hồ cát, tốc độ 20 → 10
+  V.show(hg.g, slowpay, { from: 'pop' });
+  hg.set(V.p(slowpay + 0.3, V.D + 6));
+  pay.screen.style.fill = t > slowpay ? 'color-mix(in srgb, var(--warn) 30%, var(--surface))' : '';
+  pay.led.setAttribute('fill', t > slowpay ? (Math.floor(t * 2) % 2 ? 'var(--warn)' : 'var(--acc)') : 'var(--ok)');
+  const drop = t >= slowpay + 0.7;
+  V.$('#rate').textContent = drop ? '10' : '20';
+  V.$('#rate').classList.toggle('slow', drop);
+  V.$('#rate').style.scale = (1 + 0.35 * V.pulse(slowpay + 0.7, 0.4)).toFixed(3);
+  if (t >= slowpay + 0.7) V.sfx('boop', slowpay + 0.7, 0.5);
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: clock - 0.2, on: L.cam.clock, zoom: 1.22, dur: 0.7 },
+    { at: clock + 1.0, zoom: 1.04, dur: 0.9 },
+    { at: slowpay - 0.2, on: L.cam.pay, zoom: 1.22, dur: 0.8 },
+    { at: longer - 0.3, on: L.cam.back, zoom: 1.1, dur: 0.8 },
+    { at: longer + 2.0, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

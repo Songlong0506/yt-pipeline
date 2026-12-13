@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .demo { display: flex; align-items: center; gap: 7vmin; }
+  .loopbox { position: relative; width: 60vmin; height: 60vmin; flex: none; }
+  .loopbox svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  /* .pin đặt tâm chấm đúng trên vòng tròn; .lnode bên trong để V.show điều khiển */
+  .pin { position: absolute; width: 0; height: 0; }
+  .lnode { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+  .lnode .dot { position: absolute; left: -2.6vmin; top: -2.6vmin; width: 5.2vmin; height: 5.2vmin; box-sizing: border-box; border-radius: 50%; background: var(--surface2); border: .5vmin solid var(--acc); display: grid; place-items: center; color: var(--acc); font-size: 2.8vmin; font-weight: 800; }
+  .lnode .ln { position: absolute; font-size: 3vmin; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+  /* nhãn quay vào trong vòng */
+  #nd0 .ln { left: 0; top: 4vmin; transform: translateX(-50%); }
+  #nd1 .ln { right: 4vmin; top: 0; transform: translateY(-50%); }
+  #nd2 .ln { left: 0; bottom: 4vmin; transform: translateX(-50%); }
+  #nd3 .ln { left: 4vmin; top: 0; transform: translateY(-50%); }
+  #tray { width: 44vmin; display: flex; flex-direction: column; gap: 1.4vmin; }
+  #tray .th { font-size: 3vmin; font-weight: 800; color: var(--acc2); letter-spacing: .04em; }
+  #tray .box { min-height: 34vmin; padding: 2vmin; border-radius: 1.8vmin; border: .35vmin dashed color-mix(in srgb, var(--acc2) 50%, transparent); display: flex; flex-direction: column; gap: 1.2vmin; justify-content: flex-end; }
+  #tray .inf { padding: 1.4vmin 2vmin; border-radius: 1vmin; background: var(--surface2); font-size: 2.9vmin; font-weight: 600; display: flex; align-items: center; gap: 1vmin; }
+  #tray .inf .icon { color: var(--acc2); font-size: 3.4vmin; flex: none; }
+  #ask { align-self: center; font-size: 3.4vmin; font-weight: 800; color: var(--acc); margin-top: .6vmin; }
+  @media (orientation: portrait) {
+    .demo { flex-direction: column; gap: 3vmin; }
+    .loopbox { width: 64vw; height: 64vw; }
+    #tray { width: 84vw; }
+    #tray .box { min-height: 24vmin; }
+  }
+</style>
+</head>
+<body data-duration="17.70">
+  <div class="frame">
+    <div class="h2 center" id="title">Agent hỏng ở <span class="acc">quản lý ngữ cảnh</span></div>
+    <div class="demo">
+      <div class="loopbox" id="loop">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+          <circle id="runner" cx="50" cy="8" r="3" fill="var(--acc)"/>
+        </svg>
+        <div class="pin" style="left:50%; top:8%"><div class="lnode" id="nd0"><div class="dot">1</div><div class="ln">đọc</div></div></div>
+        <div class="pin" style="left:92%; top:50%"><div class="lnode" id="nd1"><div class="dot">2</div><div class="ln">quyết định</div></div></div>
+        <div class="pin" style="left:50%; top:92%"><div class="lnode" id="nd2"><div class="dot">3</div><div class="ln">gọi công cụ</div></div></div>
+        <div class="pin" style="left:8%; top:50%"><div class="lnode" id="nd3"><div class="dot">4</div><div class="ln">nhận kết quả</div></div></div>
+      </div>
+      <div id="tray">
+        <div class="th">NGỮ CẢNH</div>
+        <div class="box" id="box">
+          <div class="inf" id="if1"><i data-icon="doc"></i>+ thông tin mới</div>
+          <div class="inf" id="if2"><i data-icon="doc"></i>+ thông tin mới</div>
+          <div class="inf" id="if3"><i data-icon="doc"></i>+ thông tin mới</div>
+        </div>
+        <div id="ask">giữ hay bỏ?</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const vong = V.cue('vong', 7.05), de = V.cue('de', 11.83);
+  V.show('#title', 0.2, { from: 'up' });
+  V.show('#loop', 1.0, { from: 'fade' });
+  // bốn chặng hiện lần lượt
+  ['#nd0', '#nd1', '#nd2', '#nd3'].forEach((n, i) => V.show(n, vong + i * 0.45, { from: 'pop' }));
+  // điểm sáng chạy quanh vòng tròn (bắt đầu sau khi các node hiện)
+  const spin = V.p(vong + 1.8, V.D);
+  const ang = -Math.PI / 2 + spin * Math.PI * 2 * 2.2; // ~2 vòng
+  const r = 42, cx = 50, cy = 50;
+  const run = V.$('#runner');
+  run.setAttribute('cx', cx + r * Math.cos(ang));
+  run.setAttribute('cy', cy + r * Math.sin(ang));
+  run.style.opacity = t > vong + 1.6 ? 1 : 0;
+  // tray đầy dần + câu hỏi "giữ hay bỏ"
+  V.show('#tray', de - 0.3, { from: 'left', dist: 4 });
+  V.show('#if1', de + 0.2, { from: 'up', dist: 2 });
+  V.show('#if2', de + 1.2, { from: 'up', dist: 2 });
+  V.show('#if3', de + 2.2, { from: 'up', dist: 2 });
+  V.show('#ask', de + 3.0, { from: 'pop' });
+});
+</script>
+</body>
+</html>

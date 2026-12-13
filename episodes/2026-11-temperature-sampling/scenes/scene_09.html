@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .tl { font-family: var(--mono); font-size: 4.6vmin; font-weight: 700; }
+  .tl b { color: var(--acc); }
+  #demo { font-size: 3.4vmin; font-weight: 700; padding: .5vmin 1.6vmin; border-radius: 99vmin; white-space: nowrap;
+          border: .3vmin dashed var(--stroke); color: var(--dim); background: var(--surface); }
+  #lead { font-family: var(--head); font-size: 4.8vmin; white-space: nowrap; text-align: center; }
+  #lead b { color: var(--acc); font-weight: 400; }
+  .big { font-family: var(--head); font-size: 5.4vmin; white-space: nowrap; }
+  .big b { color: var(--acc); font-weight: 400; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="demo">ví dụ minh hoạ</div>
+  <div class="note tl" id="tlL">temperature <b>0,2</b></div>
+  <div class="note tl" id="tlR">temperature <b>1,2</b></div>
+  <div class="big" id="bL">đẹp ≈ <b>90%</b></div>
+  <div class="big" id="bR">đẹp ≈ <b>40%</b></div>
+  <div id="lead">“đẹp” vẫn <b>đứng đầu</b> cả hai</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+const gL = T.mk('g', { id: 'wl' }, svg), gR = T.mk('g', { id: 'wr' }, svg);
+const wL = T.wheel(gL, 40, 46, 23, { size: 4.2, pct: true, minShow: 0.07 });
+const wR = T.wheel(gR, 120, 46, 23, { size: 4.2, pct: true, minShow: 0.095 });
+const PL = [0.90, 0.06, 0.02, 0.005, 0.015], PR = [0.40, 0.255, 0.165, 0.08, 0.10];
+// mũi tên nối hai ô "đẹp" (vòng qua phía dưới)
+const link = T.arrow(svg, 48, 27, 132, 33, { color: 'var(--acc)', sw: 0.9, curve: 10 });
+
+T.place('#demo', 22, 82);
+T.place('#tlL', 26, 16);
+T.place('#tlR', 134, 16);
+T.place('#bL', 40, 76);
+T.place('#bR', 120, 76);
+T.place('#lead', 80, 9);
+
+V.scene((t) => {
+  const t02 = V.cue('t02', 4.16), t12 = V.cue('t12', 9.32), note = V.cue('note', 15.38);
+
+  V.show('#demo', 0.3, { from: 'pop' });
+  // [[t02]] bánh xe trái: "đẹp" chiếm gần trọn vòng
+  V.show(gL, 0.5, { from: 'pop' });
+  V.show('#tlL', t02 - 0.1, { from: 'swing' });
+  const mL = V.ease.inOut(V.p(t02 + 0.3, t02 + 1.6));
+  const hl = t > note ? 0 : -1;
+  wL.set(T.mixP(T.BASE, PL, mL), -12, { hl });
+  V.show('#bL', t02 + 1.6, { from: 'up' });
+
+  // [[t12]] bánh xe phải: "đẹp" vẫn lớn nhất nhưng chỉ còn chừng 40%
+  V.show(gR, t12 - 0.3, { from: 'pop' });
+  V.show('#tlR', t12 - 0.1, { from: 'swing' });
+  const mR = V.ease.inOut(V.p(t12 + 0.3, t12 + 1.4));
+  wR.set(T.mixP(T.BASE, PR, mR), 0, { hl });
+  V.show('#bR', t12 + 1.5, { from: 'up' });
+
+  // [[note]] nối hai ô "đẹp"
+  T.drawArrow(link, note, 0.8);
+  V.show('#lead', note + 0.5, { from: 'pop' });
+
+  V.camera([
+    { at: 0, zoom: 1.02 },
+    { at: t02, on: '#wl', zoom: 1.2 },
+    { at: t12, on: '#wr', zoom: 1.2 },
+    { at: note - 0.2, zoom: 1, dur: 1 },
+  ]);
+});
+</script>
+</body>
+</html>

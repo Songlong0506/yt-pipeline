@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .frame { gap: 5vmin; }
+  #evalword { font-size: 17vmin; font-weight: 900; color: var(--acc); line-height: 1; letter-spacing: -.02em; }
+  #evalsub { font-size: 3.6vmin; font-weight: 600; color: var(--dim); margin-top: 1.4vmin; text-align: center; }
+  .chips { display: flex; gap: 3vmin; }
+  .ch { font-size: 4.2vmin; font-weight: 700; padding: 1.8vmin 3.4vmin; border-radius: 1.6vmin; background: var(--surface2); border: .3vmin solid var(--line); }
+  .ch.c1 { color: var(--acc); border-color: color-mix(in srgb, var(--acc) 55%, transparent); }
+  .ch.c2 { color: var(--acc2); border-color: color-mix(in srgb, var(--acc2) 55%, transparent); }
+  .ch.c3 { color: var(--acc3); border-color: color-mix(in srgb, var(--acc3) 55%, transparent); }
+  #swap { display: flex; align-items: center; gap: 3.5vmin; }
+  #vague { display: flex; flex-direction: column; align-items: center; gap: 1.2vmin; padding: 2.8vmin 3.6vmin; width: 42vmin; }
+  #vague .face { font-size: 6vmin; color: var(--dim); font-weight: 800; }
+  #vague .lbl { font-size: 3.4vmin; font-weight: 700; color: var(--dim); display: flex; align-items: center; gap: 1vmin; }
+  #vague .lbl .icon { color: var(--warn); }
+  #swaparrow { font-size: 6vmin; color: var(--dim); flex: none; }
+  #score { width: 42vmin; display: flex; flex-direction: column; gap: 1vmin; padding: 2.8vmin 3.6vmin; align-items: center; }
+  #score .num { font-size: 7vmin; font-weight: 900; color: var(--acc2); line-height: 1; }
+  #score .lbl { font-size: 3.2vmin; font-weight: 700; color: var(--ok); display: flex; align-items: center; gap: 1vmin; }
+  @media (orientation: portrait) {
+    #evalword { font-size: 22vmin; }
+    .chips { flex-direction: column; gap: 1.8vmin; align-items: center; }
+    #swap { flex-direction: column; gap: 2vmin; }
+    #swaparrow { transform: rotate(90deg); }
+    #vague, #score { width: 72vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="center">
+      <div id="evalword">eval</div>
+      <div id="evalsub">= đánh giá / đo lường</div>
+    </div>
+    <div class="chips">
+      <div class="ch c1" id="ch1">đúng</div>
+      <div class="ch c2" id="ch2">bám nguồn</div>
+      <div class="ch c3" id="ch3">đầy đủ</div>
+    </div>
+    <div id="swap">
+      <div class="card" id="vague">
+        <div class="face">~ thấy ổn? ~</div>
+        <div class="lbl"><i data-icon="x"></i>cảm nhận</div>
+      </div>
+      <i data-icon="arrow" id="swaparrow"></i>
+      <div class="card glow-acc" id="score">
+        <div class="num">87<span style="font-size:.5em;color:var(--dim)">/100</span></div>
+        <div class="lbl"><i data-icon="check"></i>lặp lại được</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const ev = V.cue('eval', 1.88), mean = V.cue('mean', 3.25), swap = V.cue('swap', 8.34);
+  V.show('#evalword', ev, { from: 'pop', dur: 0.5 });
+  V.show('#evalsub', ev + 0.4, { from: 'fade' });
+  V.show('#ch1', mean, { from: 'up', dist: 3 });
+  V.show('#ch2', mean + 0.4, { from: 'up', dist: 3 });
+  V.show('#ch3', mean + 0.8, { from: 'up', dist: 3 });
+  V.show('#vague', swap, { from: 'right', dist: 3 });
+  V.show('#swaparrow', swap + 0.5, { from: 'fade' });
+  V.show('#score', swap + 0.9, { from: 'left', dist: 3 });
+});
+</script>
+</body>
+</html>

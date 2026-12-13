@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; gap: 4.5vmin; align-items: center; }
+  .sent { display: flex; align-items: center; gap: 1.6vmin; font-size: 5.6vmin; font-weight: 700; flex-wrap: wrap; justify-content: center; }
+  #blank { min-width: 20vmin; padding: .4vmin 2.6vmin; border-bottom: .7vmin dashed var(--acc);
+           color: var(--acc2); text-align: center; }
+  #predlabel { display: flex; align-items: center; gap: 1.4vmin; font-size: 3.4vmin; font-weight: 700; color: var(--acc); }
+  #predlabel .ar { width: 5vmin; color: var(--acc); }
+  #count { font-size: 4.2vmin; font-weight: 800; }
+  #count .pill { background: var(--surface2); border: .3vmin solid color-mix(in srgb, var(--acc3) 55%, transparent);
+                 color: var(--acc3); padding: 1.2vmin 3vmin; border-radius: 99vmin; }
+  #idk { position: relative; font-size: 4.8vmin; font-weight: 800; color: var(--dim);
+         background: var(--surface); border: .3vmin solid var(--line); border-radius: 2vmin; padding: 2vmin 3.6vmin; }
+  #strike { position: absolute; left: 6%; right: 6%; top: 50%; height: .7vmin; background: var(--warn);
+            transform-origin: left center; }
+  #idklabel { font-size: 3.2vmin; font-weight: 700; color: var(--warn); }
+  @media (orientation: portrait) {
+    .sent { font-size: 6vmin; }
+    #idk { font-size: 5.4vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Vì sao model đoán bừa</div>
+    <div class="wrap">
+      <div class="sent">
+        <span>Thủ đô Việt Nam là</span>
+        <span id="blank">&nbsp;</span>
+      </div>
+      <div id="predlabel"><span class="ar" id="ar"></span><span>đoán từ tiếp theo</span></div>
+      <div id="count"><span class="pill">lặp lại hàng tỉ lần</span></div>
+      <div class="col" style="align-items:center; gap:1.6vmin;">
+        <div id="idkbox"><div id="idk">“mình không biết”<div id="strike" data-lint-ignore></div></div></div>
+        <div id="idklabel">chưa một lần được dạy</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.$('#ar').innerHTML = V.icon('arrow');
+V.scene((t) => {
+  const predict = V.cue('predict', 4.70), count = V.cue('count', 10.02), never = V.cue('never', 11.90);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('.sent', 0.4, { from: 'up' });
+  // điền "Hà Nội" vào chỗ trống
+  V.type('#blank', 'Hà Nội', predict, 10, { cursor: false });
+  V.show('#predlabel', predict + 0.2, { from: 'fade' });
+  // bộ đếm
+  V.show('#count', count, { from: 'pop', dur: 0.5 });
+  const pu = V.pulse(count + 0.1, 0.6);
+  V.$('#count').style.transform = `scale(${1 + 0.06 * pu})`;
+  // "mình không biết" hiện rồi bị gạch chéo + mờ
+  V.show('#idkbox', never, { from: 'up' });
+  const sp = V.ease.out(V.p(never + 0.5, never + 1.0));
+  V.$('#strike').style.transform = `scaleX(${sp})`;
+  V.$('#idk').style.opacity = 1 - 0.5 * V.ease.inOut(V.p(never + 0.9, never + 1.4));
+  V.show('#idklabel', never + 1.0, { from: 'fade' });
+});
+</script>
+</body>
+</html>

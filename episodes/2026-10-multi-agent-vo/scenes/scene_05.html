@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .stagewrap { position: relative; width: 100vmin; height: 70vmin; display: grid; place-items: center; }
+  #cup { position: relative; width: 46vmin; height: 60vmin; border: .6vmin solid var(--line);
+         border-top: none; border-radius: 2vmin 2vmin 7vmin 7vmin; background: color-mix(in srgb, var(--surface) 60%, transparent); overflow: hidden; }
+  #liquid { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 0 0 6.4vmin 6.4vmin;
+            background: linear-gradient(color-mix(in srgb, var(--acc3) 55%, transparent), color-mix(in srgb, var(--acc3) 30%, transparent)); }
+  #cuplbl { position: absolute; left: 50%; top: -5vmin; transform: translateX(-50%); font-size: 3.2vmin; font-weight: 800; color: var(--acc3); }
+  #limit { position: absolute; left: 0; right: 0; top: 15%; border-top: .5vmin dashed var(--warn); }
+  #limit span { position: absolute; right: 2vmin; top: 1vmin; font-size: 2.7vmin; font-weight: 700; color: var(--warn); }
+  .chip { position: absolute; left: 50%; top: 0; transform: translateX(-50%); font-size: 2.9vmin; font-weight: 700;
+          padding: 1.2vmin 2.4vmin; border-radius: 1.2vmin; background: var(--surface2); border: .25vmin solid var(--line); white-space: nowrap; }
+  #note { position: absolute; right: 2vmin; bottom: 8vmin; max-width: 34vmin; font-size: 3.1vmin; font-weight: 700;
+          color: var(--dim); text-align: left; }
+  @media (orientation: portrait) {
+    .stagewrap { width: 86vw; height: 64vh; }
+    #cup { width: 54vw; height: 48vh; }
+    #note { position: static; max-width: 80vw; text-align: center; margin-top: 2vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="stagewrap">
+      <div id="cup">
+        <div id="cuplbl">Ngữ cảnh</div>
+        <div id="liquid" style="height:0"></div>
+        <div id="limit"><span>giới hạn</span></div>
+      </div>
+      <div class="chip" id="c0">trả lời cũ</div>
+      <div class="chip" id="c1">trang tài liệu</div>
+      <div class="chip" id="c2">log lỗi</div>
+      <div class="chip" id="c3">kết quả công cụ</div>
+      <div id="note">không phải chữ nào cũng được đọc kỹ như nhau</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const step = V.cue('step', 2.84), fill = V.cue('fill', 8.02);
+  V.show('#cuplbl', 0.2, { from: 'fade' });
+  V.show('#cup', 0.3, { from: 'up' });
+  const land = [];
+  const gap = (fill - step) / 4;
+  // mỗi mẩu chữ rơi từ miệng cốc xuống rồi tan vào mực nước
+  V.$$('.chip').forEach((c, i) => {
+    const t0 = step + i * gap;        // bắt đầu rơi
+    const t1 = t0 + 0.7;              // chạm mặt nước
+    land.push(t1);
+    const p = V.ease.in(V.p(t0, t1));
+    c.style.opacity = (V.t >= t0 - 0.05) ? (1 - V.p(t1 - 0.1, t1 + 0.25)) : 0;
+    c.style.top = `${-8 + 46 * p}vmin`;
+  });
+  // mực nước dâng theo từng bước (mỗi mẩu +~21%)
+  let level = 0;
+  land.forEach((lt, i) => { level += 0.21 * V.ease.out(V.p(lt, lt + 0.5)); });
+  level = Math.min(level, 0.8);
+  V.$('#liquid').style.height = `${level * 100}%`;
+  // vạch giới hạn + ghi chú nhấn ở [[fill]]
+  V.show('#limit', fill - 0.3, { from: 'fade' });
+  const warnP = V.ease.out(V.p(fill, fill + 0.6));
+  V.$('#limit').style.opacity = 0.4 + 0.6 * warnP;
+  V.show('#note', fill + 0.3, { from: 'left', dist: 4 });
+});
+</script>
+</body>
+</html>

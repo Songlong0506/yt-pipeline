@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 4vmin; }
+  .bars { display: flex; align-items: flex-end; gap: 7vmin; }
+  .unit { display: flex; flex-direction: column; align-items: center; gap: 2vmin; }
+  .bar { width: 20vmin; height: 48vmin; background: var(--surface2); border: .25vmin solid var(--line);
+         border-radius: 1.6vmin; position: relative; overflow: hidden; }
+  .fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; border-radius: 0 0 1.3vmin 1.3vmin;
+          display: flex; align-items: flex-start; justify-content: center; padding-top: 1.6vmin; }
+  #f16 .fill { background: color-mix(in srgb, var(--acc) 85%, transparent); }
+  #f8  .fill { background: color-mix(in srgb, var(--acc3) 80%, transparent); }
+  #f4  .fill { background: color-mix(in srgb, var(--acc2) 85%, transparent); }
+  .face { width: 7vmin; height: 7vmin; opacity: 0; }
+  .lab { text-align: center; }
+  .lab .b { font-size: 3.8vmin; font-weight: 800; }
+  .lab .s { font-size: 3vmin; font-weight: 600; color: var(--dim); }
+  #banner .pill { font-size: 3.6vmin; padding: 1.4vmin 3.4vmin; }
+  #banner .pill b { color: var(--acc2); }
+
+  @media (orientation: portrait) {
+    .bars { gap: 4vmin; }
+    .bar { width: 22vw; height: 42vmin; }
+    .lab .b { font-size: 3.6vmin; } .lab .s { font-size: 2.8vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="bars">
+        <div class="unit"><div class="bar" id="f16"><div class="fill"><svg class="face"></svg></div></div>
+          <div class="lab"><div class="b acc">16-bit</div><div class="s">14 GB · đầy</div></div></div>
+        <div class="unit"><div class="bar" id="f8"><div class="fill"><svg class="face"></svg></div></div>
+          <div class="lab"><div class="b acc3">8-bit</div><div class="s">~7 GB · một nửa</div></div></div>
+        <div class="unit"><div class="bar" id="f4"><div class="fill"><svg class="face"></svg></div></div>
+          <div class="lab"><div class="b acc2">4-bit</div><div class="s">~4 GB · một phần tư</div></div></div>
+      </div>
+      <div id="banner"><div class="pill">Vẫn là <b>một model</b> đó — chỉ ghi gọn lại</div></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const FACE = '<circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
+  '<circle cx="8.5" cy="10" r="1.3" fill="currentColor"/><circle cx="15.5" cy="10" r="1.3" fill="currentColor"/>' +
+  '<path d="M8 14.5c1.2 1.6 6.8 1.6 8 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>';
+V.$$('.face').forEach((s) => { s.setAttribute('viewBox', '0 0 24 24'); s.style.color = 'var(--bg)'; s.innerHTML = FACE; });
+
+V.scene((t) => {
+  const b16 = V.cue('bar16', 2.31), b8 = V.cue('bar8', 4.20), b4 = V.cue('bar4', 5.98), same = V.cue('same', 7.77);
+  const grow = (sel, at, to) => {
+    const u = V.$(sel); V.show(u.closest('.unit'), at - 0.2, { from: 'up' });
+    u.querySelector('.fill').style.height = (to * V.ease.out(V.p(at, at + 0.9))) + '%';
+  };
+  grow('#f16', b16, 100);
+  grow('#f8', b8, 50);
+  grow('#f4', b4, 25);
+  // khuôn mặt model giống hệt hiện trên mỗi thanh
+  V.$$('.face').forEach((s, i) => { s.style.opacity = V.ease.out(V.p(same + i * 0.12, same + 0.5 + i * 0.12)); });
+  V.show('#banner', same + 0.5, { from: 'up' });
+});
+</script>
+</body>
+</html>

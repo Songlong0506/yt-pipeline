@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .nlbl { font-family: var(--head); font-weight: 700; font-size: 3.4vmin; white-space: nowrap; text-align: center;
+          display: flex; flex-direction: column; align-items: center; gap: .6vmin; }
+  .nlbl svg { width: 5vmin; height: 5vmin; }
+  #stopw { font-family: var(--head); font-weight: 900; font-size: 3.8vmin; color: var(--warn); white-space: nowrap; }
+  .banner { font-family: var(--head); font-weight: 800; font-size: 4.4vmin; white-space: nowrap; text-align: center; }
+  .banner .sub { display: block; font-weight: 600; font-size: 3vmin; color: var(--dim); margin-top: .6vmin; }
+  #hop { width: 16vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="nlbl" id="l0" style="color:var(--acc3)"><i data-icon="chat"></i>Bạn hỏi</div>
+  <div class="nlbl" id="l1" style="color:var(--acc)"><i data-icon="cpu"></i>Model</div>
+  <div class="nlbl" id="l2" style="color:var(--acc2)"><i data-icon="doc"></i>Trả lời</div>
+  <div id="stopw">DỪNG</div>
+  <div class="banner" id="ban">vào chữ → ra chữ<span class="sub">nói cách làm, không tự làm</span></div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const xs = [30, 78, 122], y = 38, nw = 30, nh = 18;
+const nodes = xs.map((x, i) => {
+  const g = M.node(svg, x, y, nw, nh, { color: ['var(--acc3)', 'var(--acc)', 'var(--acc2)'][i] });
+  g.id = 'nd' + i; return g;
+});
+const a1 = M.arrow(svg, xs[0] + nw / 2, y, xs[1] - nw / 2, y, { color: M.INK, sw: 1 }); a1.g.id = 'ar1';
+const a2 = M.arrow(svg, xs[1] + nw / 2, y, xs[2] - nw / 2, y, { color: M.INK, sw: 1 }); a2.g.id = 'ar2';
+// bức tường DỪNG sau ô trả lời
+const wall = M.mk('g', {}, svg);
+M.mk('rect', { x: 142, y: 24, width: 5, height: 28, rx: 1, fill: 'color-mix(in srgb, var(--warn) 24%, var(--surface))', stroke: 'var(--warn)', 'stroke-width': 1 }, wall);
+for (let i = 0; i < 4; i++) M.mk('line', { x1: 142, y1: 31 + i * 7, x2: 147, y2: 31 + i * 7, stroke: 'var(--warn)', 'stroke-width': 0.4, opacity: 0.6 }, wall);
+wall.id = 'wall';
+
+M.place('#l0', xs[0], y); M.place('#l1', xs[1], y); M.place('#l2', xs[2], y);
+M.place('#stopw', 150, 16); M.place('#ban', 80, 72); M.place('#hop', 20, 72);
+
+V.scene((t) => {
+  const mot = V.cue('mot', 2.11), dung = V.cue('dung', 4.90), chu = V.cue('chu', 7.72);
+
+  // một nhịp: hỏi → model → trả lời
+  V.show('#nd0', mot, { from: 'pop', sfx: 'pop' }); V.show('#l0', mot + 0.1, { from: 'up', dist: 2 });
+  V.draw('#ar1', mot + 0.5, 0.4);
+  V.show('#nd1', mot + 0.9, { from: 'pop', sfx: 'pop' }); V.show('#l1', mot + 1.0, { from: 'up', dist: 2 });
+  V.draw('#ar2', mot + 1.4, 0.4);
+  V.show('#nd2', mot + 1.8, { from: 'pop', sfx: 'pop' }); V.show('#l2', mot + 1.9, { from: 'up', dist: 2 });
+
+  // bức tường DỪNG dựng lên
+  V.show('#wall', dung, { from: 'right', dist: 6, sfx: 'thud' });
+  V.show('#stopw', dung + 0.2, { from: 'down', dist: 3 });
+
+  // câu chốt
+  V.show('#ban', chu, { from: 'up' });
+
+  V.show('#hop', 0.5, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [mot, 'happy'], [dung, 'neutral'], [chu, 'think']],
+    arm: [[0, 'down'], [dung, 'shrug']],
+    look: [[0, 'right'], [dung, 'right'], [chu, 'up']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: mot, on: '#nd0', zoom: 1.2, dur: 0.7 },
+    { at: mot + 1.8, on: '#nd2', zoom: 1.18, dur: 0.8 },
+    { at: dung, on: '#wall', zoom: 1.15, dur: 0.7 },
+    // lùi ra trước khi câu chốt hiện, để chú thích bên trái không bị cắt mép
+    { at: Math.max(dung + 0.8, chu - 0.8), zoom: 1.02, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "long": {
+    "id": "LKTj_lPuqEM",
+    "url": "https://youtu.be/LKTj_lPuqEM",
+    "publishAt": "2026-11-13",
+    "manual": true
+  },
+  "shorts": {
+    "a": {
+      "id": "7wdVClZIr8c",
+      "url": "https://youtube.com/shorts/7wdVClZIr8c",
+      "publishAt": "2026-11-13",
+      "manual": true
+    },
+    "b": {
+      "id": "ZbH01owEkF8",
+      "url": "https://youtube.com/shorts/ZbH01owEkF8",
+      "publishAt": "2026-11-13",
+      "manual": true
+    }
+  },
+  "manual": true
+}

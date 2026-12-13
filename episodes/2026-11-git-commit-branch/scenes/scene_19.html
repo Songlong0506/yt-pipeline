@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .mascot { width: 15vmin; }
+  .lbl.two { text-align: center; line-height: 1.15; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="chp acc2" id="b41">chỉ 41 byte</div>
+  <div class="lbl" id="sh">đã chia sẻ thì <span class="mark">đừng rebase</span></div>
+  <div class="lbl sm acc2" id="lA">A′ B′ C′</div>
+  <div class="lbl sm dim" id="lB">A B C</div>
+  <div class="mascot" id="hopL"></div>
+  <div class="mascot" id="hopR"></div>
+  <div class="lbl sm warn two" id="lw">chưa commit<br>dễ mất</div>
+  <div class="lbl sm ok two" id="lo">đã commit<br>khó mất</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+// mẹo 1: nhãn dự phòng
+const ph = G.photo(svg, 26, 42, 1.0, { cap: '9fceb02', capFont: 'var(--mono)' });
+const main = G.tag(svg, 'main', G.C.main);
+const [mx, my, mr] = G.tagSpot(ph, main, 0, 'top'); main.at(mx, my, mr);
+const bk = G.tag(svg, 'du-phong', G.C.feature);
+const bEnd = G.tagSpot(ph, bk, 0.15, 'right');
+// mẹo 2: hai máy, hai lịch sử
+const fan = (cx, tint, dashed) => {
+  const g = G.mk('g', {}, svg);
+  [-1, 0, 1].forEach((k) => {
+    const L = G.local(g, cx + k * 4.5, 32 + Math.abs(k) * 1.2, 1, k * 12);
+    const p = G.photo(L, 0, 0, 0.45, { files: 2, cap: '', tint });
+    if (dashed) p.frame.setAttribute('stroke-dasharray', '1 0.8');
+  });
+  return g;
+};
+const fanL = fan(66, 'var(--acc2)', false), fanR = fan(94, 'var(--mute)', false);
+const spark = G.mk('g', {}, svg);
+G.text(spark, 80, 33, '≠', { size: 11, weight: 800, fill: 'var(--warn)' });
+[[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => G.mk('path', { d: `M${80 + a * 5} ${32 + b * 5} l${a * 2.4} ${b * 2.4}`, stroke: 'var(--warn)', 'stroke-width': 0.8, 'stroke-linecap': 'round' }, spark));
+// mẹo 3: tờ nháp bay và tấm ảnh ghim chặt
+const draftW = G.mk('g', {}, svg);
+const draftL = G.local(draftW, 116, 36);
+const draft = G.doc(draftL, 0, 0, 17, 21, 'var(--surface)', { lines: 4 });
+draft.body.setAttribute('stroke', 'var(--warn)'); draft.body.setAttribute('stroke-dasharray', '1.4 1');
+const kept = G.photo(svg, 142, 36, 0.8, { pin: true, cap: 'commit', capFont: 'var(--head)' });
+
+G.place('#b41', 26, 63);
+G.place('#sh', 80, 17);
+G.place('#lA', 66, 44); G.place('#lB', 94, 44);
+G.place('#hopL', 66, 57); G.place('#hopR', 94, 57);
+G.place('#lw', 116, 59); G.place('#lo', 142, 59);
+
+V.scene((t) => {
+  const bu = V.cue('backup', 3.49), sh = V.cue('shared', 6.31), un = V.cue('uncommitted', 13.14);
+  const neq = V.wordAt('lệch', sh + 4.2);
+  const hard = V.wordAt('khó', un + 2.2);
+
+  V.show(ph.g, 0.2, { from: 'pop' });
+  V.show(main.g, 0.8, { from: 'pop' });
+
+  // [[backup]] dán nhãn dự phòng lên ảnh hiện tại
+  const p = V.ease.out(V.p(bu, bu + 0.8));
+  bk.at(V.lerp(bEnd[0] + 14, bEnd[0], p), V.lerp(bEnd[1] + 16, bEnd[1], p), bEnd[2] + (1 - p) * 30);
+  bk.g.style.opacity = t >= bu ? 1 : 0;
+  if (t >= bu + 0.7) V.sfx('pop', bu + 0.7, 0.5);
+  V.show('#b41', bu + 1.4, { from: 'pop' });
+
+  // [[shared]] máy bạn có ảnh mới, máy đồng nghiệp vẫn giữ ảnh cũ
+  V.show('#hopL', sh, { from: 'drop', sfx: false });
+  V.show('#hopR', sh + 0.2, { from: 'drop' });
+  V.show('#sh', sh + 0.6, { from: 'swing' });
+  V.mark('#sh .mark', sh + 1.4, 0.6);
+  V.show(fanL, sh + 1.8, { from: 'pop' });
+  V.show('#lA', sh + 2.1, { from: 'fade', sfx: false });
+  V.show(fanR, sh + 2.6, { from: 'pop' });
+  V.show('#lB', sh + 2.9, { from: 'fade', sfx: false });
+  V.show(spark, neq, { from: 'pop', sfx: 'thud' });
+  V.shake(neq, 0.6);
+  V.mascot('#hopL', { mood: [[0, 'happy'], [neq, 'surprised']], look: [[0, 'right']], arm: [[0, 'wave'], [neq, 'shrug']], talk: [sh + 1.8, sh + 3.0] });
+  V.mascot('#hopR', { mood: [[0, 'neutral'], [neq, 'surprised']], look: [[0, 'left']], talk: [sh + 3.0, sh + 4.0] });
+
+  // [[uncommitted]] tờ nháp phất phơ, tấm ảnh được ghim chặt
+  V.show(draftW, un - 0.3, { from: 'fade', sfx: 'whoosh' });
+  const fl = Math.max(0, t - un);
+  G.setLocal(draftL, 116 + Math.sin(fl * 2.1) * 2.2, 36 + Math.sin(fl * 3.3) * 2.6 - fl * 0.8, 1, Math.sin(fl * 2.6) * 9);
+  V.show('#lw', un + 0.6, { from: 'pop' });
+  V.show(kept.g, un + 0.2, { from: 'pop' });
+  V.show('#lo', hard, { from: 'pop', sfx: 'ding' });
+
+  V.camera([
+    { at: 0, on: [-54, -2], zoom: 1.7, strength: 1 },
+    { at: sh - 0.3, on: [0, -7], zoom: 1.65, strength: 1, dur: 1.0 },
+    { at: un - 0.4, on: [49, -5], zoom: 1.75, strength: 1, dur: 0.9 },
+    { at: hard + 0.4, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

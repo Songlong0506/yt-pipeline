@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .frame { gap: 2.4vmin; justify-content: flex-start; padding-top: 2vmin; }
+  .kicker { color: var(--acc); }
+  .stagewrap { position: relative; width: 112vmin; height: 60vmin; display: flex; align-items: center; justify-content: center; gap: 16vmin; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 2vmin; }
+  .agent { width: 24vmin; padding: 2vmin; border-radius: 2.2vmin; background: var(--surface);
+           border: .35vmin solid color-mix(in srgb, var(--acc) 60%, var(--line)); display: flex; align-items: center; justify-content: center; gap: 1.4vmin; }
+  .agent .icon { width: 5.4vmin; height: 5.4vmin; color: var(--acc); }
+  .agent .nm { font-size: 3.2vmin; font-weight: 800; }
+  .ctx { position: relative; width: 36vmin; min-height: 32vmin; border-radius: 2vmin; padding: 3.4vmin 2vmin 2vmin;
+         border: .4vmin dashed color-mix(in srgb, var(--acc3) 65%, var(--line)); background: color-mix(in srgb, var(--acc3) 6%, transparent);
+         display: flex; flex-direction: column; gap: 1.2vmin; }
+  .ctx .lbl { position: absolute; left: 50%; top: -2.4vmin; transform: translateX(-50%); background: var(--bg); padding: 0 1.6vmin;
+              font-size: 2.5vmin; font-weight: 800; color: var(--acc3); white-space: nowrap; }
+  .mini { font-size: 2.6vmin; font-weight: 600; padding: .9vmin 1.4vmin; border-radius: 1vmin; background: color-mix(in srgb, var(--acc3) 16%, var(--surface2)); }
+  #qB { position: absolute; left: 50%; top: 52%; transform: translate(-50%,-50%); font-size: 13vmin; font-weight: 900; color: var(--warn); opacity: 0; }
+  #empty { font-size: 2.6vmin; font-weight: 600; color: var(--mute); text-align: center; margin-top: 2vmin; }
+  #note { position: absolute; display: flex; align-items: center; gap: 1vmin; background: var(--acc); color: #140a0e;
+          font-size: 2.5vmin; font-weight: 800; padding: .8vmin 1.8vmin; border-radius: 1.2vmin; opacity: 0; z-index: 5; white-space: nowrap; }
+  #wrong { position: absolute; width: 22vmin; height: 16vmin; opacity: 0; }
+  #wrong .icon { color: var(--warn); }
+  #wronglbl { position: absolute; font-size: 2.8vmin; font-weight: 800; color: var(--warn); opacity: 0; white-space: nowrap; }
+  @media (orientation: portrait) {
+    .stagewrap { flex-direction: column; gap: 8vmin; width: 86vw; height: 62vh; }
+    .ctx { width: 60vw; min-height: 18vh; }
+    #wrong, #wronglbl { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker">Thêm agent = nhân lỗi</div>
+    <div class="stagewrap">
+      <div class="col" id="colA">
+        <div class="agent"><i data-icon="cpu"></i><div class="nm">Agent A</div></div>
+        <div class="ctx" id="ctxA">
+          <div class="lbl">ngữ cảnh đầy đủ</div>
+          <div class="mini m">Câu hỏi gốc</div>
+          <div class="mini m">Quyết định 1</div>
+          <div class="mini m">Lý do chọn</div>
+          <div class="mini m">Tài liệu tra</div>
+          <div class="mini m">Kết quả bước trước</div>
+        </div>
+      </div>
+      <div class="col" id="colB">
+        <div class="agent"><i data-icon="cpu"></i><div class="nm">Agent B</div></div>
+        <div class="ctx" id="ctxB">
+          <div class="lbl">ngữ cảnh gần như trống</div>
+          <div id="empty">chỉ có mẩu tóm tắt</div>
+          <div id="qB">?</div>
+        </div>
+      </div>
+      <div id="note" data-lint-ignore><i data-icon="doc"></i>tóm tắt ngắn</div>
+      <svg id="wrong" viewBox="0 0 44 32" preserveAspectRatio="none">
+        <path id="wpath" d="M4 4 C 4 22 20 24 40 26" fill="none" stroke="var(--warn)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 2.6"/>
+        <path id="wx" d="M36 22 l8 8 M44 22 l-8 8" stroke="var(--warn)" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <div id="wronglbl">hiểu sai → làm lệch</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.$('#note').querySelector('i')?.replaceWith(Object.assign(document.createElement('span'),{innerHTML:V.icon('doc')}).firstChild);
+function center(el, wrap) { const r = el.getBoundingClientRect(), w = wrap.getBoundingClientRect(); return { x: r.left - w.left + r.width/2, y: r.top - w.top + r.height/2, r, w }; }
+V.scene((t) => {
+  const handoff = V.cue('handoff', 5.13), lost = V.cue('lost', 8.51);
+  V.show('#colA', 0.3, { from: 'right', dist: 6 });
+  V.$$('#ctxA .m').forEach((m, i) => V.show(m, 0.6 + i * 0.18, { from: 'up', dist: 3 }));
+  V.show('#colB', 0.6, { from: 'left', dist: 6 });
+  V.$('#empty').style.opacity = V.ease.out(V.p(1.2, 1.8)) * (1 - V.p(lost + 0.3, lost + 0.7));
+
+  // mẩu tóm tắt bay từ A sang B
+  const sw = V.$('.stagewrap');
+  const a = center(V.$('#ctxA'), sw), b = center(V.$('#ctxB'), sw);
+  const note = V.$('#note');
+  const travel = V.ease.inOut(V.p(handoff, handoff + 1.3));
+  if (V.t > handoff - 0.1) {
+    note.style.opacity = (1 - V.p(handoff + 1.3, handoff + 1.6)) * (travel > 0 ? 1 : 0);
+    const nx = a.x + (b.x - a.x) * travel, ny = a.y + (b.y - a.y) * travel;
+    note.style.left = `${nx}px`; note.style.top = `${ny}px`; note.style.transform = 'translate(-50%,-50%)';
+  }
+
+  // lost: ngữ cảnh của A xám lại & rơi rụng
+  const dropP = V.ease.in(V.p(lost, lost + 1.4));
+  V.$$('#ctxA .m').forEach((m, i) => {
+    const d = dropP * (0.6 + i * 0.16);
+    m.style.opacity = 1 - d;
+    m.style.transform = `translateY(${d * 10}vmin)`;
+    m.style.background = `color-mix(in srgb, var(--mute) ${dropP*70}%, color-mix(in srgb, var(--acc3) 16%, var(--surface2)))`;
+  });
+  V.$('#ctxA').style.borderColor = `color-mix(in srgb, var(--mute) ${dropP*80}%, color-mix(in srgb, var(--acc3) 65%, var(--line)))`;
+
+  // B hoang mang rồi rẽ sai
+  V.show('#qB', lost + 0.6, { from: 'pop' });
+  V.$('#qB').style.opacity = V.ease.out(V.p(lost + 0.6, lost + 1.0)) * (1 - V.p(lost + 3.2, lost + 3.6));
+  // mũi tên rẽ sai đặt dưới B
+  const wrong = V.$('#wrong'), wl = V.$('#wronglbl');
+  wrong.style.left = `${b.x - 2}px`; wrong.style.top = `${b.y + b.r.height/2 - 1}px`; wrong.style.transform = 'translateX(-10%)';
+  wl.style.left = `${b.x}px`; wl.style.top = `${b.y + b.r.height/2 + 15}px`; wl.style.transform = 'translateX(-50%)';
+  const wp = V.p(lost + 2.4, lost + 2.8);
+  wrong.style.opacity = wp;
+  V.draw('#wpath', lost + 2.4, 0.7);
+  V.show('#wx', lost + 3.0, { from: 'pop' });
+  V.show('#wronglbl', lost + 3.0, { from: 'fade' });
+});
+</script>
+</body>
+</html>

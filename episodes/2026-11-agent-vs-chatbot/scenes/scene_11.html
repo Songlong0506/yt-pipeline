@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .block { position: absolute; background: var(--surface); border: .4vmin solid var(--stroke);
+           border-radius: 1.4vmin; box-shadow: var(--shadow, none); padding: 1.8vmin 2vmin; width: 40vmin;
+           box-sizing: border-box; text-align: center; }
+  .block .ttl { font-family: var(--head); font-weight: 800; font-size: 3.8vmin; }
+  .block .emo { font-size: 7vmin; line-height: 1.1; margin: .4vmin 0; }
+  .block .note { font-size: 2.9vmin; color: var(--dim); }
+  #mcp .ttl { color: var(--acc3); } #multi .ttl { color: var(--acc3); }
+  #center { width: 46vmin; border-color: var(--acc); box-shadow: .7vmin .8vmin 0 var(--acc); z-index: 2; }
+  #center .ttl { color: var(--acc); }
+  #center .kick { font-family: var(--head); font-weight: 800; font-size: 2.8vmin; color: var(--acc);
+                  letter-spacing: .1em; }
+  #looplbl { position: absolute; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="block" id="mcp">
+    <div class="ttl">MCP</div>
+    <div class="emo">🔌</div>
+    <div class="note">chuẩn CẮM công cụ</div>
+  </div>
+  <div class="block" id="multi">
+    <div class="ttl">multi-agent</div>
+    <div class="emo">🤖🤖🤖</div>
+    <div class="note">nhiều agent — tập khác</div>
+  </div>
+  <div class="block" id="center">
+    <div class="kick">TẬP NÀY</div>
+    <div class="ttl">agent đơn</div>
+    <div class="emo" id="loopemo"></div>
+    <div class="note">khác chatbot ở <b>cái vòng</b></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// vòng lặp nhỏ trong thẻ giữa (vẽ bằng SVG riêng để nét đẹp)
+const loopemo = document.getElementById('loopemo');
+loopemo.innerHTML = '<svg viewBox="0 0 40 30" style="width:14vmin;height:10vmin"><circle cx="20" cy="15" r="10" fill="none" stroke="var(--stroke)" stroke-width="0.7" stroke-dasharray="1.6 2.4" opacity="0.4"/><path d="' +
+  M.arcPath(20, 15, 10, -74, 226) + '" fill="none" stroke="var(--acc)" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+M.place('#mcp', 30, 44); M.place('#multi', 130, 44); M.place('#center', 80, 46);
+
+V.scene((t) => {
+  const mcp = V.cue('mcp', 2.34), multi = V.cue('multi', 6.97), chinh = V.cue('chinh', 12.61);
+
+  V.show('#mcp', mcp, { from: 'left', dist: 5 });
+  V.show('#multi', multi, { from: 'right', dist: 5 });
+
+  // thẻ giữa bừng sáng, hai bên mờ đi
+  V.show('#center', chinh, { from: 'pop', sfx: 'ding' });
+  const d = V.ease.inOut(V.p(chinh, chinh + 0.7));
+  if (t >= chinh) {
+    document.getElementById('mcp').style.opacity = (1 - 0.6 * d).toFixed(3);
+    document.getElementById('multi').style.opacity = (1 - 0.6 * d).toFixed(3);
+  }
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: mcp, on: '#mcp', zoom: 1.15, dur: 0.8 },
+    { at: multi, on: '#multi', zoom: 1.15, dur: 0.8 },
+    { at: chinh, on: '#center', zoom: 1.12, dur: 0.9 },
+    { at: chinh + 1.4, zoom: 1.02, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

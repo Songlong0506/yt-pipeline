@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #shp { font-size: 4.6vmin; }
+  #dc { font-size: 3.8vmin; text-align: center; }
+  #quo { font-family: var(--head); font-size: 5.4vmin; text-align: center; padding: 1.6vmin 3vmin; background: var(--surface); border: .4vmin solid var(--stroke);
+         border-radius: 1.2vmin; box-shadow: var(--shadow, none); white-space: nowrap; line-height: 1.2; }
+  #quo b { font-weight: 400; color: var(--acc); }
+  #quo small { display: block; font-size: 4vmin; color: var(--dim); }
+  #free { font-size: 3.9vmin; }
+  @media (orientation: portrait) {
+    #quo { font-size: 5.2vmin; } #quo small { font-size: 4vmin; } #shp { font-size: 4.8vmin; } #dc { font-size: 4vmin; }
+    #free { font-size: 4vmin; display: block; white-space: normal; text-align: center; line-height: 1.15; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="note a3" id="shp">chỉ biết hình dạng</div>
+  <div class="paper" id="dc">Hồ sơ<br>Minh · 1990</div>
+  <div class="note a2" id="free">giữa hai dấu nháy:<br class="hide-landscape"> nắp mở hết</div>
+  <div id="quo"><b>"can still contain mistakes"</b><small>vẫn có thể sai sót · tài liệu OpenAI</small></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = T.art();
+const L = P ? {
+  mold: [45, 53, 76, 50], shp: [45, 24], dc: [19, 86], free: [58, 86], quo: [45, 103],
+  sl: { y: 12, w: 62, h: 10 }, sz: 4.2, eyes: [-14, 14], ey: -8,
+} : {
+  mold: [74, 38, 100, 54], shp: [74, 7.6], dc: [142, 44], free: [74, 73], quo: [80, 79],
+  sl: { y: 12, w: 74, h: 11 }, sz: 5.2, eyes: [-16, 16], ey: -10,
+};
+L.slotText = '"ngay_sinh": "    "'; // NBSP: SVG gộp các dấu cách thường thành một
+T.place('#shp', ...L.shp);
+T.place('#dc', ...L.dc);
+T.place('#free', ...L.free);
+T.place('#quo', ...L.quo);
+
+const m = T.mold(svg, L.mold[0], L.mold[1], L.mold[2], L.mold[3], { slot: null });
+m.id = 'mold';
+const b = m.__inner;
+// khe: chỉ có đường viền hình dạng
+const outline = T.mk('rect', { x: -L.sl.w / 2, y: L.sl.y - L.sl.h / 2, width: L.sl.w, height: L.sl.h, rx: 2, fill: 'var(--bg2)', stroke: T.INK, 'stroke-width': 1 }, b);
+const ST = T.text(b, 0, L.sl.y + 0.3, L.slotText, { size: L.sz, font: 'var(--mono)', weight: 700, fill: 'var(--acc3)' });
+// vùng giữa hai dấu nháy
+const CW = 0.6 * L.sz, FW = 4 * CW, FX = 6.5 * CW; // 19 ký tự mono: khoảng trống giữa hai dấu nháy là ký tự thứ 14–17
+const hl = T.mk('rect', { x: FX - FW / 2, y: L.sl.y - L.sl.h / 2 + 1, width: FW, height: L.sl.h - 2, rx: 1, fill: 'var(--mark)', opacity: 0 }, b);
+b.insertBefore(hl, ST);
+// nắp mở ngay trên khe
+const lids = [-1, 0, 1].map((k) => {
+  const g = T.classic(T.mk('g', { opacity: 0 }, b));
+  T.mk('rect', { x: -3.2, y: -1.2, width: 6.4, height: 2.4, rx: 0.8, fill: 'var(--acc)', stroke: T.INK, 'stroke-width': 0.7 }, g);
+  g.__x = FX + k * (FW / 3);
+  return g;
+});
+// mắt của khuôn + băng bịt mắt
+const eyes = L.eyes.map((ex) => {
+  const g = T.classic(T.mk('g', {}, b));
+  T.mk('ellipse', { cx: ex, cy: L.ey, rx: 6.5, ry: 7, fill: 'var(--surface)', stroke: T.INK, 'stroke-width': 1 }, g);
+  T.mk('circle', { cx: ex, cy: L.ey + 0.5, r: 2.6, fill: T.INK }, g);
+  return g;
+});
+const band = T.mk('g', { id: 'band' }, b);
+const bw = L.mold[2] / 2;
+T.mk('rect', { x: -bw - 2, y: L.ey - 5.4, width: bw * 2 + 4, height: 11, rx: 1.2, fill: 'var(--ink)', stroke: T.INK, 'stroke-width': 0.8 }, band);
+T.mk('path', { d: `M${bw + 2} ${L.ey} l6 -5 l1.5 5.4 l-1.5 5.2 Z`, fill: 'var(--ink)' }, band);
+
+// tia nhìn không tới hồ sơ
+const miss = T.mk('g', { id: 'miss' }, svg);
+if (!P) T.mk('path', { d: 'M126 26 Q134 18 138 30', fill: 'none', stroke: 'var(--warn)', 'stroke-width': 1, 'stroke-dasharray': '2 2', 'stroke-linecap': 'round' }, miss);
+
+V.scene((t) => {
+  const shape = V.cue('shape', 1.73), blind = V.cue('blind', 5.48), quote = V.cue('quote', 11.39);
+  const hai = V.wordAt('đoạn', blind + 3.2, { after: blind + 1 });
+
+  V.show('#mold', 0.1, { from: 'zoom', dur: 0.4 });
+  V.show('#shp', shape + 0.25, { from: 'swing' });
+  const pu = V.pulse(shape + 0.3, 1.2);
+  outline.setAttribute('stroke-width', 1 + pu * 1.4);
+  outline.setAttribute('stroke', pu > 0.02 ? 'var(--acc3)' : T.INK);
+
+  // [[blind]] băng bịt mắt rơi xuống, hồ sơ đặt ngay cạnh
+  V.show('#dc', blind - 0.15, { from: 'swing' });
+  V.show('#band', blind + 0.45, { from: 'drop', dist: 1.8, dur: 0.6 });
+  V.show('#miss', blind + 1.1, { from: 'fade' });
+
+  // lia vào đoạn giữa hai dấu nháy
+  const on = t >= hai;
+  hl.setAttribute('opacity', on ? V.clamp((t - hai) * 3) * 0.75 : 0);
+  lids.forEach((g, i) => {
+    const at = hai + 0.3 + i * 0.12;
+    const p = V.ease.outBack((t - at) / 0.4);
+    g.setAttribute('opacity', t >= at ? 1 : 0);
+    g.setAttribute('transform', `translate(${g.__x} ${L.sl.y - L.sl.h / 2 - 4}) rotate(${(-60 - i * 10) * V.clamp(p)})`);
+    V.sfx('click', at, 0.35);
+  });
+  V.show('#free', hai + 0.55, quote - 0.15, { from: 'swing' });
+
+  // [[quote]] thẻ trích dẫn
+  V.show('#quo', quote, { from: 'drop', dist: 2 });
+
+  V.camera(P ? [
+    { at: 0, zoom: 1 },
+    { at: blind, on: [0, 2], zoom: 1.06, dur: 0.7 },
+    { at: hai, on: [4, 4], zoom: 1.06, dur: 0.8 },
+    { at: quote, on: [0, 4], zoom: 1, dur: 0.7 },
+  ] : [
+    { at: 0, on: [0, -2], zoom: 1.06 },
+    { at: blind, on: [10, -8], zoom: 1.06, dur: 0.8 },
+    { at: hai, on: [8, 8], zoom: 1.32, dur: 0.8 },
+    { at: quote, on: [0, 2], zoom: 1, dur: 0.7 },
+  ]);
+});
+</script>
+</body>
+</html>

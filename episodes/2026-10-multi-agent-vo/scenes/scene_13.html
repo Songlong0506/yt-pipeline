@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .frame { gap: 3.4vmin; }
+  #title { font-size: 4.2vmin; font-weight: 700; }
+  #title .acc { color: var(--acc); }
+  .stagewrap { position: relative; width: 112vmin; height: 52vmin; display: flex; align-items: center; justify-content: center; gap: 6vmin; }
+  .panel { position: relative; width: 48vmin; height: 44vmin; border-radius: 2.4vmin; background: var(--surface);
+           border: .35vmin solid var(--line); overflow: hidden; display: flex; flex-direction: column; }
+  .phead { display: flex; align-items: center; justify-content: space-between; padding: 1.4vmin 2vmin; border-bottom: .25vmin solid var(--line); }
+  .phead .who { font-size: 2.8vmin; font-weight: 800; }
+  .ok-pill { display: inline-flex; align-items: center; gap: .8vmin; font-size: 2.4vmin; font-weight: 700; color: var(--ok); }
+  .ok-pill .icon { width: 3.2vmin; height: 3.2vmin; }
+  .art { flex: 1; position: relative; }
+  /* nền pixel cổ điển */
+  #pixels { position: absolute; inset: 2vmin; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(6, 1fr); gap: .4vmin; }
+  .px { border-radius: .3vmin; }
+  .style-tag { position: absolute; left: 50%; bottom: 1.4vmin; transform: translateX(-50%); font-size: 2.4vmin; font-weight: 700; color: var(--dim); white-space: nowrap; }
+  /* nhân vật hiện đại */
+  #hero { position: absolute; inset: 0; display: grid; place-items: center; }
+  #hero svg { width: 60%; height: 80%; }
+  #seam { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; display: none; flex-direction: column; align-items: center; gap: 1vmin; }
+  #seam .neq { font-size: 11vmin; font-weight: 900; color: var(--warn); line-height: 1;
+               text-shadow: 0 0 6vmin var(--bg), 0 0 10vmin color-mix(in srgb, var(--warn) 50%, transparent); }
+  #botlbl { font-size: 3.6vmin; font-weight: 800; }
+  #botlbl .ok { color: var(--ok); } #botlbl .warn { color: var(--warn); }
+  @media (orientation: portrait) {
+    .stagewrap { flex-direction: column; gap: 3vmin; width: 86vw; height: 60vh; }
+    .panel { width: 72vw; height: 24vh; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="title">Nhờ một <span class="acc">đội agent</span> cùng làm một game</div>
+    <div class="stagewrap">
+      <div class="panel" id="pL">
+        <div class="phead"><span class="who">Agent 1</span><span class="ok-pill"><i data-icon="check"></i>đúng</span></div>
+        <div class="art"><div id="pixels"></div><div class="style-tag">nền pixel · cổ điển</div></div>
+      </div>
+      <div class="panel" id="pR">
+        <div class="phead"><span class="who">Agent 2</span><span class="ok-pill"><i data-icon="check"></i>đúng</span></div>
+        <div class="art">
+          <div id="hero">
+            <svg viewBox="0 0 60 80">
+              <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="var(--acc3)"/><stop offset="1" stop-color="var(--acc)"/>
+              </linearGradient></defs>
+              <circle id="h1" cx="30" cy="20" r="13" fill="url(#g)"/>
+              <rect id="h2" x="14" y="34" width="32" height="40" rx="15" fill="url(#g)"/>
+              <circle cx="25" cy="18" r="2.4" fill="#0d0f14"/><circle cx="35" cy="18" r="2.4" fill="#0d0f14"/>
+            </svg>
+          </div>
+          <div class="style-tag">nhân vật · hiện đại, bo tròn</div>
+        </div>
+      </div>
+      <div id="seam"><div class="neq">≠</div></div>
+    </div>
+    <div id="botlbl"><span class="ok">mỗi phần đúng</span> · <span class="warn">tổng thể hỏng</span></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+// nền pixel: trời + đất + mặt trời + bụi cây (phong cách retro)
+const SKY = '#2b4b8f', SUN = '#e6c86e', GROUND = '#4a7c3f', DIRT = '#7a5a3a', BUSH = '#356b2e';
+const MAP = [
+  SKY, SKY, SKY, SUN, SUN, SKY, SKY, SKY,
+  SKY, SKY, SKY, SUN, SUN, SKY, SKY, SKY,
+  SKY, SKY, SKY, SKY, SKY, SKY, BUSH, SKY,
+  SKY, BUSH, SKY, SKY, SKY, BUSH, BUSH, BUSH,
+  GROUND, GROUND, GROUND, GROUND, GROUND, GROUND, GROUND, GROUND,
+  DIRT, DIRT, DIRT, DIRT, DIRT, DIRT, DIRT, DIRT,
+];
+V.$('#pixels').innerHTML = MAP.map((c, i) => `<div class="px" data-i="${i}" style="background:${c}"></div>`).join('');
+V.scene((t) => {
+  const split = V.cue('split', 3.45), mismatch = V.cue('mismatch', 8.26);
+  V.show('#title', 0.2, { from: 'up' });
+  V.show('#pL', 0.5, { from: 'right', dist: 6 });
+  V.show('#pR', 0.5, { from: 'left', dist: 6 });
+  // vẽ nền pixel lần lượt
+  V.$$('#pixels .px').forEach((p, i) => V.show(p, split + i * 0.04, { from: 'pop', dur: 0.3 }));
+  V.$('#pL .style-tag').style.opacity = V.ease.out(V.p(split + 1.8, split + 2.3));
+  // nhân vật hiện đại hiện ra
+  V.show('#h1', split + 0.3, { from: 'pop' });
+  V.show('#h2', split + 0.5, { from: 'pop' });
+  V.$('#pR .style-tag').style.opacity = V.ease.out(V.p(split + 1.8, split + 2.3));
+  // ghép lại: hai nửa trượt vào nhau, lệch pha
+  const join = V.ease.inOut(V.p(mismatch, mismatch + 1.2));
+  V.$('#pL').style.transform = `translateX(${join * 3.4}vmin)`;
+  V.$('#pR').style.transform = `translateX(${-join * 3.4}vmin) translateY(${join * 2}vmin) rotate(${join * 2}deg)`;
+  // dấu ≠
+  const seam = V.$('#seam');
+  seam.style.display = 'flex';
+  seam.style.opacity = V.ease.out(V.p(mismatch + 0.8, mismatch + 1.3));
+  const pop = V.ease.outBack(V.p(mismatch + 0.8, mismatch + 1.3));
+  seam.querySelector('.neq').style.transform = `scale(${0.4 + 0.6 * pop})`;
+  V.show('#botlbl', mismatch + 1.2, { from: 'up' });
+  V.$('#botlbl').style.opacity = V.ease.out(V.p(mismatch + 1.2, mismatch + 1.7));
+});
+</script>
+</body>
+</html>

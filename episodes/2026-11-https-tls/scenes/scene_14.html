@@ -1,0 +1,131 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 22vmin; }
+  .lug { position: absolute; }
+  .lug > .in { background: var(--surface); border: .4vmin solid var(--stroke); border-radius: 1.2vmin; padding: 1.2vmin 2vmin 1vmin;
+               text-align: center; box-shadow: var(--shadow, none); transform-origin: 50% 0; position: relative; }
+  .lug > .in::before { content: ""; position: absolute; left: 50%; top: -1.6vmin; width: 2.2vmin; height: 2.2vmin; margin-left: -1.1vmin;
+               border-radius: 50%; border: .4vmin solid var(--stroke); background: var(--bg); }
+  .lug .k, .lug .v { line-height: 1.35; }
+  .lug .k { margin-bottom: .4vmin; }
+  .lug .k { font-size: 3.2vmin; font-weight: 800; color: var(--dim); white-space: nowrap; }
+  .lug .v { font-family: var(--mono); font-size: 3.4vmin; font-weight: 800; white-space: nowrap; color: var(--acc); }
+  #meter { width: 22vmin; height: 7vmin; display: block; margin: .4vmin auto 0; }
+  #l3 .row { display: flex; align-items: center; justify-content: center; gap: 1vmin; }
+  #l3 .row svg { width: 4.4vmin; height: 4.4vmin; color: var(--acc); display: block; }
+  #sheet { position: absolute; background: #fffdf6; border: .4vmin solid var(--stroke); border-radius: .8vmin; padding: 1.4vmin 2.2vmin;
+           font-family: var(--mono); font-size: 3.4vmin; font-weight: 800; line-height: 1.5; white-space: nowrap; box-shadow: var(--shadow, none); }
+  #tPlain { font-size: 4.4vmin; }
+  #tGuard { font-size: 4.4vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="lug" id="l1"><div class="in"><div class="k">đang vào</div><div class="v">nganhang-vidu.vn</div></div></div>
+  <div class="lug" id="l2"><div class="in"><div class="k">tới máy chủ</div><div class="v">203.0.113.7</div></div></div>
+  <div class="lug" id="l3"><div class="in"><div class="row"><i data-icon="clock"></i><span class="k">bao nhiêu, lúc nào</span></div><svg id="meter" viewBox="0 0 44 14"></svg></div></div>
+  <div id="sheet">mật khẩu: meo123<br>/tai-khoan</div>
+  <div class="tag acc" id="tPlain">tới nơi = chữ rõ</div>
+  <div class="tag acc2" id="tGuard">ổ khoá chỉ bảo vệ đoạn này</div>
+  <svg id="ov"></svg>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = S.art();
+const ov = S.layer('ov');
+const PY = 50, X1 = 38, X2 = 128, R = 6;
+const srv = S.server(svg, 146, 74, 18, 42); srv.g.id = 'srv';
+const pp = S.pipe(svg, X1, X2, PY, R); pp.g.id = 'pp';
+const kL = S.key(svg, 27, PY, 12, 'var(--acc2)'); S.wrap(kL, 'kL');
+// dây buộc nhãn
+const TAGS = [[56, '#l1'], [88, '#l2'], [118, '#l3']];
+const strings = TAGS.map(([x], i) => S.mk('path', { id: 'st' + i, d: `M${x} ${PY - R} L${x} ${30}`, stroke: S.INK, 'stroke-width': 0.5, fill: 'none' }, svg));
+// Kẻ Rình dưới ống, ghi sổ
+const spy = S.spy(ov, 80, 90, 30, -1); spy.g.id = 'spy';
+const book = S.free(S.mk('g', {}, ov));
+S.mk('rect', { x: 0, y: 0, width: 12, height: 14, rx: 0.8, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.6 }, book);
+S.mk('line', { x1: 2, y1: 0, x2: 2, y2: 14, stroke: 'var(--warn)', 'stroke-width': 0.35 }, book);
+const notes = [0, 1, 2].map((k) => S.mk('path', { d: `M3.5 ${3.5 + k * 3.5} l${k === 2 ? 5 : 7} 0`, stroke: S.INK, 'stroke-width': 0.7, 'stroke-linecap': 'round', fill: 'none' }, book));
+book.setAttribute('transform', 'translate(90 70) rotate(8)');
+S.wrap(book, 'book');
+// cột lưu lượng
+const meter = document.getElementById('meter');
+const rng = V.rand(7); const ph = [...Array(9)].map(() => rng() * 6);
+const bars = [...Array(9)].map((_, i) => S.mk('rect', { x: 1 + i * 4.8, y: 2, width: 3.4, height: 10, rx: 0.6, fill: 'var(--acc)', stroke: S.INK, 'stroke-width': 0.3 }, meter));
+// thước "đoạn được bảo vệ"
+const guard = S.mk('path', { id: 'guard', d: `M${X1} ${PY - R - 7} l0 3 L${X2} ${PY - R - 4} l0 -3`, stroke: 'var(--acc2)', 'stroke-width': 0.9, fill: 'none', 'stroke-linejoin': 'round' }, svg);
+// dữ liệu ra khỏi ống
+const out = S.mk('g', { id: 'out' }, ov);
+S.mk('rect', { x: -4, y: -2.6, width: 8, height: 5.2, rx: 0.6, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.5 }, out);
+S.mk('path', { d: 'M-2.6 -0.6 h5.2 M-2.6 1 h3.6', stroke: S.INK, 'stroke-width': 0.5 }, out);
+
+S.place('#hop', 14, 46);
+S.place('#l1', 56, 23); S.place('#l2', 88, 23); S.place('#l3', 120, 23);
+S.place('#sheet', 138, 19);
+S.place('#tPlain', 142, 83);
+S.place('#tGuard', 83, 30);
+
+V.scene((t) => {
+  const domain = V.cue('domain', 3.13), ip = V.cue('ip', 4.35), size = V.cue('size', 5.39), arrive = V.cue('arrive', 8.02);
+  const road = V.wordAt('đường', arrive + 3, { after: arrive });
+  const away = arrive - 0.2;
+
+  V.show('#hop', 0.1, { from: 'drop' });
+  V.show('#srv', 0.1, { from: 'fade', dur: 0.3 });
+  V.show('#pp', 0, { from: 'fade', dur: 0.3 });
+  V.show('#kL', 0, { from: 'fade', dur: 0.3 });
+  V.show('#spy', 0.6, { from: 'up', dist: 6 });
+  V.show('#book', 1.2, { from: 'pop' });
+  S.blink(srv, t);
+
+  // [[domain]] [[ip]] [[size]] nhãn hành lý lần lượt treo lên ống
+  [domain, ip, size].forEach((at, i) => {
+    V.draw(strings[i], at - 0.15, 0.25);
+    V.show(TAGS[i][1], at, away, { from: 'drop' });
+    strings[i].style.visibility = t > away + 0.3 ? 'hidden' : '';
+    const sw = Math.sin((t - at) * 2.4 + i) * 1.4 * (t > at ? 1 : 0);
+    V.$(TAGS[i][1] + ' > .in').style.transform = `rotate(${sw.toFixed(2)}deg)`;
+    V.draw(notes[i], at + 0.6, 0.5);
+  });
+  bars.forEach((b, i) => {
+    const h = 3 + 8 * Math.abs(Math.sin(t * 2.2 + ph[i]));
+    b.setAttribute('y', (13 - h).toFixed(2)); b.setAttribute('height', h.toFixed(2));
+  });
+  // kính lúp lướt theo nhãn
+  const gx = S.track([[0, 0], [domain, -12], [ip, -2], [size, 10], [away, 2]], t);
+  S.shift(spy.glass, gx, -5);
+
+  // [[arrive]] dữ liệu chui ra đầu máy chủ thành chữ rõ
+  const op = V.p(arrive, arrive + 0.9);
+  const ox = V.lerp(X2 - 6, 140, V.ease.inOut(op)), oy = V.lerp(PY, 24, V.ease.out(op));
+  out.setAttribute('transform', `translate(${ox.toFixed(2)} ${oy.toFixed(2)}) scale(${V.lerp(1, 1.8, op).toFixed(3)})`);
+  out.style.visibility = t > arrive && t < arrive + 0.95 ? 'visible' : 'hidden';
+  V.show('#sheet', arrive + 0.9, { from: 'pop', sfx: 'pop' });
+  V.show('#tPlain', arrive + 1.6, { from: 'drop' });
+
+  // "chỉ bảo vệ trên đường đi"
+  V.draw(guard, road - 0.3, 0.7);
+  V.show('#tGuard', road + 0.2, { from: 'up' });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [domain, 'surprised'], [arrive + 1, 'neutral'], [road + 0.8, 'happy']],
+    look: [[0, 'right'], [domain, [0.8, -0.6]], [arrive, 'right']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.03 },
+    { at: domain - 0.3, on: S.vm(64, 36), zoom: 1.3, dur: 0.7 },
+    { at: size - 0.3, on: S.vm(104, 36), zoom: 1.3, dur: 0.8 },
+    { at: arrive, on: S.vm(128, 40), zoom: 1.3, dur: 0.9 },
+    { at: road - 0.4, zoom: 1, dur: 1 },
+  ]);
+});
+</script>
+</body>
+</html>

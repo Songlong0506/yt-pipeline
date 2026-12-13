@@ -1,0 +1,23 @@
+{
+  "long": {
+    "id": null,
+    "url": null,
+    "publishAt": "2026-11-02",
+    "manual": true
+  },
+  "shorts": {
+    "a": {
+      "id": null,
+      "url": null,
+      "publishAt": "2026-11-02",
+      "manual": true
+    },
+    "b": {
+      "id": null,
+      "url": null,
+      "publishAt": "2026-11-02",
+      "manual": true
+    }
+  },
+  "manual": true
+}

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #scene15 { position: relative; width: 112vmin; height: 56vmin; }
+  .grp { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.6vmin; }
+  .glbl { font-size: 3.8vmin; font-weight: 800; }
+  .glbl .ok { color: var(--ok); } .glbl .acc { color: var(--acc); }
+
+  .srow { display: flex; align-items: center; gap: 3vmin; }
+  .card { padding: 2.4vmin 3vmin; display: flex; flex-direction: column; align-items: center; gap: 1.2vmin; }
+  .card .ct { font-size: 3.2vmin; font-weight: 800; }
+  #client15 .ct { color: var(--acc3); } #server15 .ct, #server15b .ct { color: var(--acc2); }
+  .slot { width: 22vmin; height: 12vmin; border-radius: 2vmin; border: .3vmin dashed var(--acc3); position: relative;
+          display: grid; place-items: center; }
+  .slot .m { position: absolute; display: flex; flex-direction: column; align-items: center; gap: .6vmin; font-size: 2.8vmin; font-weight: 700; color: var(--acc3); }
+  .slot .m .icon { font-size: 5.6vmin; }
+  .link { display: flex; flex-direction: column; align-items: center; gap: .8vmin; }
+  .link .bar { width: 16vmin; height: .8vmin; border-radius: 1vmin; background: var(--ok); }
+  .link .t { font-size: 2.8vmin; font-weight: 800; color: var(--ok); }
+  .bigsrv { width: 26vmin; height: 16vmin; border-radius: 2.6vmin; display: grid; place-items: center; font-size: 4vmin; font-weight: 800;
+            background: color-mix(in srgb, var(--acc2) 18%, var(--surface2)); border: .4vmin solid var(--acc2); color: var(--acc2); }
+  .clients { display: flex; gap: 2.4vmin; }
+  .cnode { width: 11vmin; height: 11vmin; border-radius: 2vmin; display: grid; place-items: center; font-size: 5vmin;
+           background: var(--surface); border: .3vmin solid var(--acc3); color: var(--acc3); }
+  .chips { display: flex; flex-wrap: wrap; gap: 1.6vmin; justify-content: center; max-width: 90vmin; }
+  .chips .pill { font-size: 3.2vmin; font-weight: 700; }
+  @media (orientation: portrait) {
+    #scene15 { width: 82vw; height: 60vh; }
+    .glbl { font-size: 4.4vw; text-align: center; }
+    .slot { width: 34vw; height: 18vw; } .slot .m .icon { font-size: 9vw; }
+    .card .ct { font-size: 3.8vw; } .bigsrv { width: 42vw; height: 24vw; font-size: 5vw; }
+    .cnode { width: 16vw; height: 16vw; font-size: 8vw; } .chips .pill { font-size: 4vw; }
+    .srow { gap: 4vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker">Vì sao MCP tiết kiệm công</div>
+    <div id="scene15">
+      <!-- swap: đổi model, server vẫn chạy -->
+      <div class="grp" id="gSwap">
+        <div class="srow">
+          <div class="card" id="client15">
+            <div class="ct">Client (ứng dụng AI)</div>
+            <div class="slot" data-lint-ignore>
+              <div class="m" id="mA"><i data-icon="cpu"></i>Model A</div>
+              <div class="m" id="mB"><i data-icon="sparkle"></i>Model B</div>
+            </div>
+          </div>
+          <div class="link"><div class="bar"></div><div class="t">vẫn chạy</div></div>
+          <div class="card" id="server15"><div class="ct">Server</div><i data-icon="db" style="font-size:6vmin;color:var(--acc2)"></i></div>
+        </div>
+        <div class="glbl">Đổi sang <span class="acc">model khác</span> — server cũ <span class="ok">vẫn dùng được</span></div>
+      </div>
+
+      <!-- reuse: 1 server, nhiều client dùng chung -->
+      <div class="grp" id="gReuse">
+        <div class="clients" id="clients">
+          <div class="cnode"><i data-icon="chat"></i></div>
+          <div class="cnode"><i data-icon="cpu"></i></div>
+          <div class="cnode"><i data-icon="sparkle"></i></div>
+        </div>
+        <div class="bigsrv" id="server15b">1 MCP Server</div>
+        <div class="glbl">Viết <span class="acc">một lần</span>, cả cộng đồng <span class="ok">dùng chung</span></div>
+      </div>
+
+      <!-- support: chip chữ -->
+      <div class="grp" id="gSupport">
+        <div class="glbl">Nhiều công cụ lớn đã hỗ trợ MCP</div>
+        <div class="chips" id="chips">
+          <span class="pill">Claude</span><span class="pill">ChatGPT</span><span class="pill">VS Code</span>
+          <span class="pill">Cursor</span><span class="pill">Windsurf</span><span class="pill">…và nhiều nữa</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const swap = V.cue('swap', 3.92), reuse = V.cue('reuse', 6.30), support = V.cue('support', 9.08);
+  // nhóm 1: swap
+  const f1 = 1 - V.ease.inOut(V.p(reuse - 0.4, reuse));
+  V.$('#gSwap').style.opacity = f1;
+  V.$('#gSwap').style.visibility = f1 < 0.02 ? 'hidden' : 'visible';
+  V.show('#gSwap .srow', 0.3, { from: 'up' });
+  V.show('#gSwap .glbl', 0.6, { from: 'fade' });
+  // đổi Model A → Model B
+  const sp = V.ease.inOut(V.p(swap, swap + 0.8));
+  V.$('#mA').style.opacity = 1 - sp; V.$('#mA').style.transform = `translateY(${-sp * 4}vmin)`;
+  V.$('#mB').style.opacity = sp; V.$('#mB').style.transform = `translateY(${(1 - sp) * 4}vmin)`;
+  V.$('#gSwap .link .bar').style.opacity = 0.5 + 0.5 * V.pulse(swap + 0.4, 1.4);
+
+  // nhóm 2: reuse
+  const f2 = V.ease.inOut(V.p(reuse, reuse + 0.4)) * (1 - V.ease.inOut(V.p(support - 0.4, support)));
+  const gR = V.$('#gReuse');
+  gR.style.opacity = f2; gR.style.visibility = f2 < 0.02 ? 'hidden' : 'visible';
+  V.show('#server15b', reuse, { from: 'pop' });
+  V.stagger(V.$$('#clients .cnode'), reuse + 0.3, 0.15, { from: 'up' });
+
+  // nhóm 3: support
+  const f3 = V.ease.inOut(V.p(support, support + 0.4));
+  const gS = V.$('#gSupport');
+  gS.style.opacity = f3; gS.style.visibility = f3 < 0.02 ? 'hidden' : 'visible';
+  V.show('#gSupport .glbl', support, { from: 'up' });
+  V.stagger(V.$$('#chips .pill'), support + 0.4, 0.2, { from: 'pop', dur: 0.4 });
+});
+</script>
+</body>
+</html>

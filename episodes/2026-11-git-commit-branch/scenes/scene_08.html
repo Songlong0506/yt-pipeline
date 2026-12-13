@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #diff { width: 54vmin; padding: 0; overflow: hidden; background: var(--surface); border: .35vmin solid var(--stroke); border-radius: 1vmin; box-shadow: var(--shadow, none); }
+  #diff .hd { display: flex; justify-content: space-between; align-items: center; padding: 1vmin 2vmin; border-bottom: .3vmin solid var(--stroke);
+              font-family: var(--mono); font-size: 3.4vmin; font-weight: 700; background: var(--surface2); }
+  #diff .hd .n { font-size: 4.2vmin; }
+  #diff .ln { font-family: var(--mono); font-size: 3vmin; line-height: 1.55; padding: 0 2vmin; white-space: pre; }
+  #diff .ln.add { background: color-mix(in srgb, var(--ok) 18%, transparent); }
+  #diff .ln.del { background: color-mix(in srgb, var(--warn) 16%, transparent); }
+  #diff .body { padding: .8vmin 0; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="diff">
+    <div class="hd"><span>app.js</span><span class="n"><span class="ok">+2</span> <span class="warn">−1</span></span></div>
+    <div class="body">
+      <div class="ln">  function chao() {</div>
+      <div class="ln del"><span class="warn">−</span>   return "Hi";</div>
+      <div class="ln add"><span class="ok">+</span>   return "Xin chào";</div>
+      <div class="ln add"><span class="ok">+</span>   // thêm lời chào</div>
+      <div class="ln">  }</div>
+    </div>
+  </div>
+  <div class="lbl acc" id="calc">tính lúc xem, không lưu sẵn</div>
+  <div class="chp dim" id="sk1">bỏ qua</div>
+  <div class="chp dim" id="sk2">bỏ qua</div>
+  <div class="chp acc" id="op">khác → mở ra</div>
+  <div class="lbl acc2" id="anyl">so 2 ảnh bất kỳ</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+// bánh răng
+const gear = G.mk('g', {}, svg);
+const GL = G.local(gear, 66, 15, 1);
+const gearIn = G.mk('g', {}, GL);
+for (let i = 0; i < 8; i++) G.mk('rect', { x: -1.3, y: -6.6, width: 2.6, height: 3, rx: 0.4, fill: 'var(--dim)', stroke: G.INK, 'stroke-width': 0.35, transform: `rotate(${i * 45})` }, gearIn);
+G.mk('circle', { cx: 0, cy: 0, r: 4.6, fill: 'var(--dim)', stroke: G.INK, 'stroke-width': 0.45 }, gearIn);
+G.mk('circle', { cx: 0, cy: 0, r: 1.6, fill: 'var(--surface)', stroke: G.INK, 'stroke-width': 0.35 }, gearIn);
+gearIn.style.transformBox = 'view-box'; gearIn.style.transformOrigin = '0 0';
+// hai tấm ảnh chồng lên nhau
+const P1 = G.photo(svg, 112, 36, 1.25, { cap: '7b2e' });
+const P2 = G.photo(svg, 112, 36, 1.25, { cap: '3f9c' });
+// so hai cây: tree giống vân tay thì bỏ qua
+const tree = G.mk('g', {}, svg);
+const root = G.treeShape(tree, 120, 17, 5);
+const kids = [98, 120, 142].map((x, i) => G.treeShape(tree, x, 38, 4.4, i < 2 ? 'var(--mute)' : 'var(--acc3)'));
+const kidA = [98, 120, 142].map((x) => G.arrow(tree, [120, 22, x, 33], { width: 0.55, head: 1.8 }));
+const blob = G.blobShape(tree, 142, 57, 4, 'var(--acc)');
+const blobA = G.arrow(tree, [142, 42.5, 142, 52], { width: 0.55, head: 1.8 });
+// chuỗi ảnh nhỏ ở đáy: so ảnh số 1 với ảnh số 5
+const chain = G.mk('g', {}, svg);
+const mini = [20, 38, 56, 74, 92].map((x) => G.photo(chain, x, 73, 0.5, { files: 3 }));
+mini.slice(1).forEach((m, i) => G.parentArrow(chain, m, mini[i], { width: 0.5, head: 1.6 }));
+const bow = G.mk('path', { d: `M${mini[0].x} ${mini[0].top - 1} Q56 50 ${mini[4].x} ${mini[4].top - 1}`, fill: 'none', stroke: 'var(--acc2)', 'stroke-width': 0.9, 'stroke-linecap': 'round', 'stroke-dasharray': '' }, svg);
+
+G.place('#diff', 34, 32);
+G.place('#calc', 34, 56);
+G.place('#sk1', 98, 47.5); G.place('#sk2', 120, 47.5); G.place('#op', 128, 66);
+G.place('#anyl', 128, 76);
+
+V.scene((t) => {
+  const comp = V.cue('compute', 4.64), cmp = V.cue('compare', 6.68), skip = V.cue('skip', 8.92), any = V.cue('any', 12.19);
+
+  V.show('#diff', 0.2, { from: 'drop' });
+  V.stagger('#diff .ln', 0.9, 0.18, { from: 'right', dist: 2, sfx: false });
+  // [[compute]] con số +2 −1 được tính ra ngay lúc xem
+  V.show(gear, comp - 0.1, { from: 'pop' });
+  gearIn.style.rotate = (Math.max(0, t - comp) * 160).toFixed(1) + 'deg';
+  V.show('#calc', comp + 0.4, any - 0.7, { from: 'swing' });
+
+  // [[compare]] so hai bức ảnh với nhau
+  V.show(P1.g, cmp - 0.3, skip - 0.1, { from: 'pop' });
+  G.shift(P1.g, -7 * V.ease.inOut(V.p(cmp, cmp + 0.8)), -5 * V.ease.inOut(V.p(cmp, cmp + 0.8)));
+  const sl = V.ease.outSoft(V.p(cmp, cmp + 0.8));
+  G.shift(P2.g, 34 * (1 - sl) + 7 * sl, 5 * sl);
+  P2.g.style.opacity = t >= cmp ? (t < skip - 0.1 ? 1 : 1 - V.p(skip - 0.1, skip + 0.3)) : 0;
+  const diffOn = t >= cmp + 0.9;
+  P2.files[1].body.style.fill = diffOn ? 'var(--acc)' : '';
+  P2.frame.style.stroke = diffOn ? 'var(--acc)' : 'var(--photo-line, var(--stroke))';
+  if (t >= cmp) V.sfx('swish', cmp, 0.4);
+
+  // [[skip]] thư mục trùng vân tay thì bỏ qua, chỉ mở nhánh khác
+  V.show(tree, skip, { from: 'fade' });
+  V.show('#sk1', skip + 0.6, { from: 'pop', sfx: false }); V.show('#sk2', skip + 0.8, { from: 'pop', sfx: false });
+  kidA.forEach((a, i) => G.drawArrow(a, skip + 0.1 + i * 0.1, 0.35));
+  G.drawArrow(blobA, skip + 1.1, 0.4);
+  blob.style.opacity = t >= skip + 1.4 ? 1 : 0;
+  V.show('#op', skip + 1.3, any - 0.6, { from: 'pop' });
+
+  // [[any]] so được hai commit bất kỳ, không riêng hai cái liền nhau
+  V.show(chain, any - 0.6, { from: 'fade' });
+  V.draw(bow, any + 0.1, 0.7);
+  V.show('#anyl', any + 0.6, { from: 'swing' });
+  [0, 4].forEach((k) => { mini[k].frame.style.stroke = t >= any + 0.7 ? 'var(--acc2)' : 'var(--photo-line, var(--stroke))'; });
+
+  V.camera([
+    { at: 0, on: '#diff', zoom: 1.35 },
+    { at: comp - 0.3, on: [-30, -8], zoom: 1.2, strength: 1 },
+    { at: cmp - 0.3, on: [36, -8], zoom: 1.3, strength: 1, dur: 0.9 },
+    { at: skip - 0.1, on: [38, -6], zoom: 1.25, strength: 1 },
+    { at: any - 0.6, on: [2, 10], zoom: 1.08, strength: 1, dur: 0.9 },
+    { at: any + 1.8, zoom: 1, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

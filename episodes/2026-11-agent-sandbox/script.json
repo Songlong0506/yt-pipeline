@@ -1,0 +1,207 @@
+{
+  "slug": "2026-11-agent-sandbox",
+  "status": "draft",
+  "title": "Cho AI agent chạy lệnh trên máy bạn: 'hộp cát' bảo vệ thế nào?",
+  "title_alternatives": [
+    "Để AI agent tự chạy lệnh có an toàn không? Hai bức tường của hộp cát",
+    "Sandbox cho coding agent: vì sao thiếu một bức tường là thủng"
+  ],
+  "description": "Cho coding agent tự chạy lệnh mà không hỏi từng bước thì nó có xoá file hay gửi khoá bí mật ra ngoài không? Video giải thích 'hộp cát' (sandbox) khác 'hỏi quyền' ở đâu, hai bức tường file và mạng chặn agent bị lừa thế nào, vì sao thiếu một bức là thủng, và những kẽ hở do chính mình nới ra.",
+  "tags": [
+    "sandbox",
+    "hộp cát",
+    "AI agent",
+    "coding agent",
+    "Claude Code",
+    "Codex",
+    "bảo mật AI",
+    "prompt injection",
+    "an toàn AI",
+    "lập trình AI"
+  ],
+  "audience_question": "Để coding agent tự chạy lệnh mà không hỏi từng bước thì có an toàn không — nó có thể xoá file hay gửi khoá bí mật ra ngoài không?",
+  "thumbnail": {
+    "title": "HỘP CÁT",
+    "highlight": "2 bức tường",
+    "kicker": "Cho agent tự chạy lệnh",
+    "icon": "layers"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "THỦNG?",
+      "highlight": "thiếu một bức tường",
+      "kicker": "Sandbox cho AI agent",
+      "icon": "warning"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Anthropic Engineering — Beyond permission prompts: making Claude Code more secure and autonomous",
+      "url": "https://www.anthropic.com/engineering/claude-code-sandboxing"
+    },
+    {
+      "title": "Claude — Beyond permission prompts (bản đăng lại)",
+      "url": "https://claude.com/resources/articles/beyond-permission-prompts-making-claude-code-more-secure-and-autonomous"
+    },
+    {
+      "title": "Claude Code Docs — Configure the sandboxed Bash tool",
+      "url": "https://code.claude.com/docs/en/sandboxing"
+    },
+    {
+      "title": "ChatGPT Learn — Sandbox",
+      "url": "https://learn.chatgpt.com/docs/sandboxing"
+    },
+    {
+      "title": "OpenAI Codex — Agent approvals & security",
+      "url": "https://developers.openai.com/codex/agent-approvals-security"
+    },
+    {
+      "title": "AutoCoder.dev — AI Coding Agent Orchestration: The 2026 Control Plane",
+      "url": "https://autocoder.dev/blog/ai-coding-agent-orchestration-control-plane-2026"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn nhờ AI agent sửa lỗi rồi chạy test. Nó xin chạy lệnh, [[ask]]bạn bấm cho phép. Lần thứ năm, lần thứ ba mươi. Giờ bạn muốn [[auto]]cho nó tự chạy luôn. Nhưng lỡ nó [[delete]]xoá nhầm file, hay [[leak]]gửi khoá bí mật ra ngoài thì sao?",
+      "visual": "Linh vật Hộp ngồi trước một cửa sổ terminal. Ở [[ask]]: hộp thoại 'Cho phép chạy lệnh?' bật lên, bàn tay bấm nút; bộ đếm góc trên nhảy 1 → 5 → 30, hộp thoại chồng chất thành xấp. Ở [[auto]]: một công tắc lớn 'Tự chạy' gạt sang BẬT, xấp hộp thoại bay sạch. Ở [[delete]]: một thư mục 'Ảnh cá nhân' rung rồi rơi vào thùng rác (V.shake nhẹ). Ở [[leak]]: chiếc chìa khoá vàng 'khoá SSH' bay vọt ra mép khung kèm vệt mũi tên. Hộp ngạc nhiên bật nắp."
+    },
+    {
+      "id": "02",
+      "chapter": "Hỏi từng bước có đủ không",
+      "narration": "Hỏi từng bước nghe thì an toàn, nhưng có một cái bẫy. Anthropic, hãng làm Claude, gọi nó là [[fatigue]]mệt mỏi phê duyệt. Bấm đồng ý quá nhiều lần, [[skim]]mình thôi đọc kỹ lệnh. Lúc đó, hỏi quyền [[only]]chỉ an toàn bằng mức tỉnh táo của người bấm. Mà người thì có lúc buồn ngủ.",
+      "visual": "Cận một ngón tay và nút 'Đồng ý' khổng lồ chiếm nửa khung. Ở [[fatigue]]: nhãn viết tay 'mệt mỏi phê duyệt' dán lên, ngón tay bấm nhanh dần (mỗi lần bấm một tiếng click). Ở [[skim]]: dòng lệnh trong hộp thoại mờ dần thành gạch nhoè — mắt của Hộp díp lại. Ở [[only]]: máy quay lùi ra, cả cơ chế hỏi quyền chỉ treo trên một sợi chỉ nối với cái đầu gật gù của Hộp."
+    },
+    {
+      "id": "03",
+      "narration": "Còn một kịch bản tệ hơn. Agent đọc phải [[inject]]một dòng chữ độc giấu trong tài liệu. Đó là prompt injection, kênh đã có tập riêng. Lúc này nó [[fooled]]thật lòng tin rằng phải chạy lệnh xấu. Tập này không bàn cách lừa. Tập này hỏi: [[defense]]khi agent đã bị lừa rồi, thứ gì còn giữ máy bạn an toàn?",
+      "visual": "Hộp đang đọc một trang tài liệu. Ở [[inject]]: một dòng đỏ trong trang sáng lên, kèm chip nhỏ 'xem tập Prompt injection'. Ở [[fooled]]: mắt Hộp đổi thành hình xoắn ốc, nó gõ một lệnh đỏ vào terminal. Ở [[defense]]: máy quay lùi xa, lộ ra quanh Hộp là đường viền một chiếc hộp kính đang được vẽ dần (chưa rõ nét) — câu hỏi 'cái gì giữ máy an toàn?' viết tay bên cạnh."
+    },
+    {
+      "id": "04",
+      "chapter": "Hỏi quyền khác hộp cát",
+      "narration": "Có hai lớp bảo vệ rất hay bị nhầm. [[gate]]Hỏi quyền đứng trước lệnh: quyết định lệnh có được chạy hay không. [[box]]Hộp cát, tiếng Anh là sandbox, đứng sau: lệnh đã chạy rồi thì với tới được đâu. Giống gọi thợ sửa ống nước. [[door]]Hỏi quyền là có mở cửa cho thợ vào không. [[room]]Hộp cát là vào rồi, thợ chỉ ở trong phòng tắm.",
+      "visual": "Trục thời gian ngang có một mũi tên 'lệnh' chạy từ trái sang phải. Ở [[gate]]: một barie gắn nhãn 'Hỏi quyền — có chạy không?' hạ xuống ở bên trái trục. Ở [[box]]: bên phải trục, một hộp kính trong suốt gắn nhãn 'Hộp cát — với tới đâu?' úp xuống bao lấy mũi tên. Ở [[door]]: chuyển sang sơ đồ ngôi nhà nhìn từ trên, cửa chính mở cho nhân vật thợ cầm cờ lê (nhãn 'hỏi quyền'). Ở [[room]]: thợ đứng trong phòng tắm, các phòng khác tô xám và có ổ khoá (nhãn 'hộp cát'). Hộp đứng ngoài chỉ tay vào hai nhãn."
+    },
+    {
+      "id": "05",
+      "narration": "Hình dung agent làm việc [[glass]]trong một chiếc hộp kính. Điểm mấu chốt: không phải agent tự hứa sẽ ngoan. [[os]]Chính hệ điều hành dựng vách kính. Trên máy Mac là Seatbelt, trên Linux là bubblewrap. Và kính bọc [[child]]cả những chương trình con mà lệnh gọi ra: script, trình cài thư viện, bộ chạy test.",
+      "visual": "Ẩn dụ chủ đạo xuất hiện trọn vẹn: hộp kính lớn chiếm ~60% khung, Hộp ngồi bên trong trước bàn phím. Ở [[glass]]: vách kính được vẽ nét run tay, có ánh phản chiếu chéo. Ở [[os]]: một nền móng đá dưới chân hộp gắn nhãn 'hệ điều hành', hai chip 'Seatbelt (Mac)' và 'bubblewrap (Linux)' dán lên móng — máy quay đẩy cận vào móng. Ở [[child]]: từ terminal của Hộp mọc ra ba hộp nhỏ 'script', 'cài thư viện', 'chạy test' — cả ba đều nằm trong vách kính, máy quay lùi ra cho thấy điều đó."
+    },
+    {
+      "id": "06",
+      "narration": "Vì ranh giới đã dựng sẵn, việc nằm gọn trong hộp [[free]]không cần hỏi nữa. Anthropic kể khi dùng nội bộ, hộp cát giúp [[drop]]giảm tám mươi tư phần trăm số lần hỏi quyền. Bạn chỉ bị hỏi [[edge]]khi agent muốn chạm ra ngoài vách kính. Ít câu hỏi hơn, nên mỗi câu hỏi [[matter]]đáng để bạn đọc kỹ hơn.",
+      "visual": "<body data-look=\"spot\"> — nền màu đặc, nhịp khác hẳn. Ở [[free]]: chữ động to 'Trong hộp: không cần hỏi' bật từng từ. Ở [[drop]]: con số '−84%' đếm từ 0 lên, rất to giữa khung, nhãn nhỏ 'số lần hỏi quyền (Anthropic, dùng nội bộ)'; sau lưng là xấp hộp thoại co lại còn mỏng. Ở [[edge]]: một hộp thoại duy nhất trồi lên ở mép khung, nhãn 'chạm ra ngoài kính'. Ở [[matter]]: kính lúp soi vào hộp thoại đó (V.mark quét dòng lệnh)."
+    },
+    {
+      "id": "07",
+      "narration": "Codex của OpenAI chia rõ ba chế độ. [[ro]]Chỉ đọc: agent xem file, muốn sửa hay chạy lệnh phải hỏi. [[ws]]Ghi trong dự án: đây là mặc định, agent tự làm trong thư mục dự án, vượt ra thì hỏi. Và [[full]]toàn quyền: bỏ hết vách kính, cả file lẫn mạng. Tên của chế độ này trong cấu hình có hẳn chữ [[danger]]danger, nghĩa là nguy hiểm.",
+      "visual": "Ba hộp kính xếp hàng ngang, cỡ lớn. Ở [[ro]]: hộp trái 'Chỉ đọc' — Hộp bên trong chỉ cầm kính lúp, bút chì bị khoá. Ở [[ws]]: hộp giữa 'Ghi trong dự án' sáng lên với nhãn 'mặc định', bên trong có ngăn kéo dự án mở. Ở [[full]]: hộp phải 'Toàn quyền' — vách kính vỡ vụn rơi xuống (from: 'drop', V.shake nhẹ), Hộp đứng giữa khoảng trống. Ở [[danger]]: một nhãn cấu hình kiểu code 'danger-full-access' trượt vào, chữ 'danger' được V.mark quét màu cảnh báo. Máy quay lia từ trái sang phải theo từng chế độ."
+    },
+    {
+      "id": "08",
+      "chapter": "Bức tường file",
+      "narration": "Hộp kính có hai bức tường. Bức thứ nhất: [[wall]]tường file. Mặc định, agent được ghi trong [[project]]thư mục dự án và một thư mục tạm. Ngoài đó là file hệ thống, thư mục cá nhân của bạn. Lệnh ghi ra ngoài [[bounce]]đập vào kính và bật lại. Kể cả một lệnh xoá ẩu nhắm ra ngoài dự án cũng không chạm tới được.",
+      "visual": "Hộp kính nhìn nghiêng. Ở [[wall]]: vách trái sáng lên, nhãn 'tường file'. Ở [[project]]: bên trong hộp có một ngăn kéo mở 'thư mục dự án' và một khay nhỏ 'thư mục tạm' — dấu tích xanh 'được ghi'. Bên ngoài vách: các tủ 'hệ thống', 'thư mục cá nhân'. Ở [[bounce]]: một mũi tên lệnh đỏ 'xoá …/Ảnh cá nhân' lao vào vách kính, va chạm (V.shake + thud), bật ngược lại, vách loé một vết gợn tròn. Máy quay đẩy cận vào điểm va chạm rồi lùi ra."
+    },
+    {
+      "id": "09",
+      "narration": "Nhưng ngay trong dự án cũng có [[locked]]vài ngăn kéo phải khoá. Đó là file cấu hình của chính agent, [[githook]]các hook của git, và file khởi động của terminal. Vì sao? Lệnh [[selfgrant]]sửa được những file đó có thể tự cấp thêm quyền, hoặc cài sẵn một lệnh chạy ngoài hộp ở lần sau. Claude Code và Codex [[both]]đều khoá sẵn những chỗ này.",
+      "visual": "Máy quay đẩy vào ngăn kéo 'thư mục dự án' trong hộp kính. Ở [[locked]]: ba ngăn nhỏ bên trong có ổ khoá. Ở [[githook]]: nhãn trên ba ngăn lần lượt hiện: 'cấu hình agent', 'hook của git', 'file khởi động terminal'. Ở [[selfgrant]]: minh hoạ điều sẽ xảy ra nếu không khoá — một bàn tay đỏ mờ (nét đứt) viết thêm dòng 'cho phép thêm…' vào tờ cấu hình, rồi một mũi tên luồn ra ngoài vách kính; cả hình bị gạch chéo. Ở [[both]]: hai con dấu 'Claude Code' và 'Codex' (chữ thường, không logo) đóng lên ổ khoá."
+    },
+    {
+      "id": "10",
+      "narration": "Có một điều nhiều người không ngờ. Tường file chủ yếu [[write]]chặn ghi, còn chuyện đọc thì rộng hơn bạn nghĩ. Theo tài liệu của Claude Code, mặc định lệnh trong hộp [[read]]vẫn đọc được phần lớn máy. Kể cả [[keys]]thư mục chứa khoá SSH và khoá tài khoản đám mây. Vậy cái gì ngăn khoá đó [[out]]bay ra ngoài?",
+      "visual": "Hộp kính nhìn thẳng, bên ngoài vách là tủ 'thư mục cá nhân'. Ở [[write]]: bút chì của Hộp vươn ra bị vách chặn (nhãn 'ghi: chặn'). Ở [[read]]: một tia nhìn nét đứt từ mắt Hộp xuyên qua vách kính (nhãn 'đọc: phần lớn máy') — kính trong suốt nên nhìn thấy được. Ở [[keys]]: tia nhìn rọi vào chùm chìa khoá vàng trong tủ, nhãn 'khoá SSH', 'khoá đám mây'; Hộp ngạc nhiên. Ở [[out]]: máy quay lia sang phải, lộ ra vách thứ hai (vách mạng) còn đang trong bóng tối, dấu hỏi lớn."
+    },
+    {
+      "id": "11",
+      "chapter": "Bức tường mạng",
+      "narration": "Đó là việc của [[wall2]]bức tường thứ hai: tường mạng. Lệnh trong hộp [[noroute]]không có đường ra Internet trực tiếp. Mọi kết nối phải đi qua [[guard]]một người gác đứng bên ngoài hộp, gọi là proxy. Người gác cầm [[list]]danh sách tên miền được phép, lúc đầu để trống. Gặp tên miền mới, nó hỏi bạn. Còn Codex thì mặc định tắt mạng hẳn.",
+      "visual": "Vách phải của hộp kính sáng lên, nhãn 'tường mạng'. Ở [[noroute]]: các sợi cáp từ trong hộp bị cắt ngang ngay tại vách, chỉ còn một ô cửa nhỏ duy nhất. Ở [[guard]]: bên ngoài ô cửa, một nhân vật người gác (vẽ đơn giản, đội mũ) bước ra, nhãn 'proxy — đứng ngoài hộp'. Ở [[list]]: người gác giơ tấm bảng kẹp giấy 'Tên miền được phép' — trống trơn; một tên miền mới gõ cửa, bong bóng 'Cho qua không?' hướng về phía người xem. Cuối cảnh: chip nhỏ góc dưới 'Codex: mặc định tắt mạng'."
+    },
+    {
+      "id": "12",
+      "narration": "Chạy lại kịch bản xấu. Agent bị lừa, chạy lệnh [[grab]]đọc khoá SSH, và đọc được. Nó [[send]]gói khoá lại, gửi tới một máy chủ lạ. Tới cửa mạng, [[check]]người gác dò danh sách: tên miền này không có. [[deny]]Chặn. Khoá vẫn nằm yên trong máy bạn, và bạn được báo ngay có lệnh vừa xin ra chỗ lạ.",
+      "visual": "Toàn cảnh hộp kính với cả hai vách. Ở [[grab]]: tay Hộp (mắt xoắn ốc, đang bị lừa) cầm chìa khoá vàng. Ở [[send]]: chìa khoá được nhét vào phong bì ghi 'gửi: may-chu-la.xyz', phong bì bay theo đường cong tới ô cửa mạng (V.along). Ở [[check]]: người gác dò ngón tay trên bảng danh sách — không thấy tên. Ở [[deny]]: con dấu lớn 'CHẶN' đập xuống phong bì (V.shake, thud), phong bì rơi lại vào trong hộp. Một chuông báo nhỏ hiện trên màn hình của chủ máy ở góc ngoài khung."
+    },
+    {
+      "id": "13",
+      "narration": "Cửa mạng còn chặn cả chiều vào. Agent bị lừa có thể được bảo [[download]]tải một chương trình lạ về chạy. Không kết nối được máy chủ lạ, thì [[nodl]]cũng chẳng tải được gì từ đó. Anthropic nêu đúng hai mục tiêu của tường mạng: [[goal]]không để rò thông tin ra, và không để mã độc vào.",
+      "visual": "Cùng ô cửa mạng và người gác như cảnh trước, nhưng mũi tên đổi chiều. Ở [[download]]: Hộp (mắt xoắn ốc) gõ lệnh 'tải chương-trình-lạ', một gói hàng có hình con bọ từ máy chủ đầu lâu bên ngoài bay về phía ô cửa. Ở [[nodl]]: người gác giơ tay chặn, gói hàng bật ngược ra xa (thud). Ở [[goal]]: hai mũi tên lớn trên vách mạng — mũi ra 'không rò thông tin', mũi vào 'không tải mã độc' — cả hai có dấu X đỏ chặn, dấu tích xanh hiện bên cạnh."
+    },
+    {
+      "id": "14",
+      "chapter": "Thiếu một bức là thủng",
+      "narration": "Đây là ý quan trọng nhất: hộp cát có hai bức tường, file và mạng, và chúng [[pair]]phải đi cùng nhau. Thử bỏ tường mạng, chỉ giữ tường file. Agent [[cantbreak]]không phá được máy, nhưng vẫn đọc được khoá, rồi [[leak]]thong thả gửi đi. Máy còn nguyên, bí mật thì mất. Anthropic viết rõ: thiếu tường mạng, agent bị chiếm có thể tuồn khoá SSH ra ngoài.",
+      "visual": "Ở [[pair]]: hai vách kính 'file' và 'mạng' dựng song song như hai cánh cửa, một sợi xích nối chúng. Ở [[cantbreak]]: vách mạng mờ đi rồi biến mất (nét đứt), chỉ còn vách file; mũi tên 'xoá file hệ thống' đập vào vách file bật lại — dấu tích xanh. Ở [[leak]]: phía bên kia trống trơn, chìa khoá vàng thong thả bay ra qua chỗ vách mạng từng đứng, kèm nhãn 'bí mật mất'. Câu trích ngắn của Anthropic hiện ở góc dưới."
+    },
+    {
+      "id": "15",
+      "narration": "Giờ làm ngược lại: giữ tường mạng, bỏ tường file. Agent [[write]]ghi được khắp nơi. Nó sửa [[config]]file cấu hình, thêm tên miền lạ vào danh sách được phép. Lần chạy sau, [[open]]cửa mạng tự mở cho chính nó. Nghĩa là agent [[escape]]tự trèo ra khỏi hộp. Nên thiếu bức nào, hộp cũng thủng.",
+      "visual": "Ngược với cảnh 14: vách file biến mất, chỉ còn vách mạng với người gác. Ở [[write]]: bút chì của Hộp vẽ lan ra khắp các tủ bên ngoài. Ở [[config]]: bút chì viết thêm một dòng 'may-chu-la.xyz' vào chính tấm bảng danh sách của người gác (người gác không để ý). Ở [[open]]: lần sau, người gác dò bảng, thấy tên, mở cửa. Ở [[escape]]: Hộp trèo qua ô cửa ra ngoài (from: 'swing'). Cuối cảnh: chữ to 'Thiếu một bức = thủng' với V.mark quét chữ 'thủng'."
+    },
+    {
+      "id": "16",
+      "chapter": "Kẽ hở",
+      "narration": "Hộp cát giảm rủi ro rất nhiều, nhưng không kín tuyệt đối. Kẽ hở thường do chính mình nới ra. Một: [[broad]]cho phép tên miền quá rộng, như cả GitHub. Người gác chỉ [[envelope]]nhìn tên trên phong bì, không mở thư ra đọc. Tài liệu Claude Code cảnh báo: tên miền rộng có thể thành [[tunnel]]đường tuồn dữ liệu ra ngoài.",
+      "visual": "Hộp kính lùi xa, nhỏ lại ở trái khung; bên phải hiện tiêu đề viết tay 'Kẽ hở do mình nới'. Ở [[broad]]: trên bảng danh sách của người gác, một dòng 'github.com — cả trang' được ghi thêm, ô cửa mạng giãn to. Ở [[envelope]]: cận phong bì: người gác chỉ đọc dòng tên miền in ngoài phong bì (sáng lên), phần ruột thư phủ kín màu xám có biểu tượng ổ khoá. Ở [[tunnel]]: một đường hầm nét đứt chạy từ trong hộp qua cổng 'github.com' rồi rẽ đi nơi khác, nhãn 'đường tuồn dữ liệu'."
+    },
+    {
+      "id": "17",
+      "narration": "Hai: [[exclude]]cho một lệnh chạy hẳn ngoài hộp vì nó kén môi trường. Lệnh đó chạy với toàn quyền của bạn. Ba: khi lệnh bị chặn, agent có thể [[retry]]xin chạy lại bên ngoài hộp. Bấm đồng ý lúc đó là [[crack]]tự tay mở vách kính. Và mỗi lần bấm đừng hỏi lại, [[rule]]một ngoại lệ thành luật lâu dài.",
+      "visual": "Ba thẻ kẽ hở đánh số xếp hàng dọc bên phải, hộp kính bên trái. Ở [[exclude]]: thẻ 2 — một lệnh đứng hẳn bên ngoài hộp kính, nhãn 'chạy ngoài hộp = toàn quyền'. Ở [[retry]]: thẻ 3 — hộp thoại 'Chạy lại ngoài hộp cát?' trồi lên trước mặt người xem. Ở [[crack]]: ngón tay bấm 'Đồng ý' và vách kính nứt một đường lớn (V.shake). Ở [[rule]]: nút 'Đừng hỏi lại' được bấm, một tờ ghi chú bay vào tủ 'cài đặt' và đóng dấu 'lâu dài'."
+    },
+    {
+      "id": "18",
+      "narration": "Có một cách còn chắc hơn: [[nokey]]đừng để khoá ở trong hộp. Khi chạy Claude Code trên web, mỗi phiên nằm trong một hộp cát trên đám mây, và [[outside]]khoá git không bao giờ vào trong đó. Một proxy bên ngoài [[attach]]kiểm tra rồi mới gắn khoá vào, và [[branch]]chỉ cho đẩy code lên đúng nhánh đã cài. Agent có bị lừa, cũng chẳng có khoá nào để lấy.",
+      "visual": "Hộp kính lơ lửng trên một đám mây (data-float). Ở [[nokey]]: chùm chìa khoá vàng được nhấc ra khỏi hộp, đặt vào túi áo của người gác đứng bên ngoài. Ở [[outside]]: bên trong hộp chỉ còn một chiếc thẻ giấy mỏng 'vé hạn chế'. Ở [[attach]]: Hộp đưa gói code kèm vé ra ô cửa, người gác soi vé rồi tự gắn chìa khoá thật vào gói. Ở [[branch]]: gói bay tới sơ đồ nhánh git, chỉ một nhánh sáng xanh 'nhánh đã cài', các nhánh khác có rào chắn. Cuối cảnh: Hộp (bị lừa) lục lọi bên trong hộp — trống trơn."
+    },
+    {
+      "id": "19",
+      "chapter": "Kinh nghiệm thực tế",
+      "author_insight": true,
+      "narration": "Vài mẹo khi áp dụng. Chế độ hằng ngày nên là [[mid]]chế độ giữa: ghi trong dự án, mạng theo danh sách, vượt ra thì hỏi. Chế độ toàn quyền thì [[full]]chỉ nên dùng trong máy ảo hay container, dùng xong là bỏ. Và vì mặc định vẫn đọc được khoá, hãy [[deny]]chặn đọc thư mục khoá SSH và khoá tài khoản đám mây ngay từ đầu.",
+      "visual": "Một thanh trượt ngang ba nấc: 'chỉ đọc' — 'chế độ giữa' — 'toàn quyền'. Ở [[mid]]: núm trượt dừng ở giữa, ba nhãn nhỏ bật theo lời: 'ghi trong dự án', 'mạng theo danh sách', 'vượt ra thì hỏi'. Ở [[full]]: nấc 'toàn quyền' được bọc trong một chiếc hộp các-tông dùng một lần có nhãn 'máy ảo / container', bên cạnh có thùng rác. Ở [[deny]]: tủ 'thư mục cá nhân' được dán băng keo chéo 'cấm đọc' lên ngăn chứa chìa khoá. Hộp gật đầu, chỉ tay."
+    },
+    {
+      "id": "20",
+      "author_insight": true,
+      "narration": "Danh sách tên miền nên [[narrow]]hẹp và cụ thể: đúng kho thư viện bạn thật sự dùng, đừng cho phép tất cả. Mỗi dự án [[sep]]một thư mục riêng, đừng mở cả ổ đĩa cho tiện. Và thử hộp trước khi tin: [[probe]]nhờ agent tạo một file ngoài dự án. Nếu [[fail]]nó tạo được, nghĩa là hộp chưa bật.",
+      "visual": "Ở [[narrow]]: bảng danh sách của người gác: dòng 'mọi tên miền (*)' bị gạch, thay bằng hai dòng cụ thể 'kho thư viện npm', 'kho thư viện Python'. Ở [[sep]]: ổ đĩa lớn chia thành nhiều ô, mỗi ô một hộp kính nhỏ riêng. Ở [[probe]]: Hộp gõ lệnh 'tạo file ~/thu-hop-cat'. Ở [[fail]]: hai kết quả cạnh nhau — trái 'bị từ chối' kèm dấu tích xanh ('hộp đang chạy'), phải 'tạo được' kèm cảnh báo đỏ ('hộp chưa bật'). V.sfx('ding') ở dấu tích."
+    },
+    {
+      "id": "21",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại: [[r1]]hỏi quyền quyết định lệnh có chạy không, hộp cát quyết định chạy rồi với tới đâu. Hộp cát có [[r2]]hai bức tường: file giữ máy, mạng giữ bí mật, thiếu một là thủng. Và [[r3]]kẽ hở thường do chính mình nới. Bạn đang cho agent chạy ở chế độ nào hằng ngày? [[cta]]Kể ở phần bình luận nhé.",
+      "visual": "Máy quay lùi ra toàn cảnh hộp kính hoàn chỉnh. Ở [[r1]]: barie 'hỏi quyền' bên trái và hộp kính 'hộp cát' bên phải cùng sáng. Ở [[r2]]: hai vách 'file — giữ máy' và 'mạng — giữ bí mật' sáng lên, sợi xích nối chúng. Ở [[r3]]: một vết nứt nhỏ ở vách kèm nhãn 'do mình nới'. Ở [[cta]]: Hộp bước ra trước hộp kính, chỉ tay vào nút 'Để lại bình luận' với câu hỏi 'Bạn chạy agent ở chế độ nào?'."
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Hỏi quyền khác hộp cát ở đâu? AI agent và sandbox",
+      "hook": "Hỏi quyền *không phải* hộp cát",
+      "hook_kicker": "Cho AI agent tự chạy lệnh",
+      "hook_narration": "Cho AI agent tự chạy lệnh thì cái gì giữ máy bạn an toàn?",
+      "scenes": [
+        "04",
+        "05"
+      ],
+      "description": "Hỏi quyền quyết định lệnh có được chạy không; hộp cát quyết định lệnh đã chạy rồi thì với tới đâu — và vách kính đó do chính hệ điều hành dựng."
+    },
+    {
+      "id": "b",
+      "title": "Sandbox cho AI agent: thiếu một bức tường là thủng",
+      "hook": "Thiếu *một bức tường* là thủng",
+      "hook_kicker": "Hộp cát cho AI agent",
+      "hook_narration": "Hộp cát cho AI agent có hai bức tường. Bỏ một bức thì sao?",
+      "scenes": [
+        "14",
+        "15"
+      ],
+      "description": "Chỉ có tường file thì agent bị lừa vẫn gửi được khoá ra ngoài; chỉ có tường mạng thì nó tự sửa cấu hình để mở cửa. Hai bức phải đi cùng nhau."
+    }
+  ]
+}

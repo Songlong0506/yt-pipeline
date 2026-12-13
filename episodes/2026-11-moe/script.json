@@ -1,0 +1,213 @@
+{
+  "slug": "2026-11-moe",
+  "status": "approved",
+  "title": "Model nghìn tỉ tham số mà vẫn chạy nhanh: Mixture of Experts",
+  "title_alternatives": [
+    "To như 47 tỉ, chạy như 13 tỉ: Mixture of Experts là gì?",
+    "Vì sao model AI càng to mà không chậm đi?"
+  ],
+  "description": "Model AI ngày càng to — chục tỉ, trăm tỉ, cả nghìn tỉ tham số — mà sao vẫn trả lời nhanh? Video giải thích Mixture of Experts (MoE) bằng ẩn dụ bệnh viện: một 'lễ tân' (router) chỉ gọi vài 'chuyên khoa' (expert) phù hợp cho mỗi chữ, các phòng khác tắt đèn. Bạn sẽ hiểu khác nhau giữa tham số tổng và tham số hoạt động, vì sao Mixtral 'to như 47 tỉ mà chạy như 13 tỉ', và một hiểu nhầm phổ biến về 'chuyên gia' khi chọn model.",
+  "tags": [
+    "mixture of experts",
+    "MoE",
+    "router",
+    "sparse model",
+    "model AI",
+    "LLM",
+    "Mixtral",
+    "DeepSeek",
+    "tham số",
+    "AI",
+    "giải thích AI",
+    "học máy"
+  ],
+  "audience_question": "Model ngày càng to mà sao không chậm đi — thậm chí còn nhanh hơn?",
+  "thumbnail": {
+    "title": "47 tỉ",
+    "highlight": "chạy như 13 tỉ",
+    "kicker": "Mixture of Experts",
+    "icon": "layers"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "2/256",
+      "highlight": "bật sáng",
+      "kicker": "MoE: chỉ gọi vài chuyên gia",
+      "icon": "bolt"
+    }
+  ],
+  "sources": [
+    {
+      "title": "NVIDIA — Mixture of Experts (glossary)",
+      "url": "https://www.nvidia.com/en-us/glossary/mixture-of-experts/"
+    },
+    {
+      "title": "dev.to (shrsv) — Mixture of Experts (MoE) Explained Simply",
+      "url": "https://dev.to/shrsv/mixture-of-experts-moe-explained-simply-how-modern-ai-models-get-bigger-without-getting-slower-25mm"
+    },
+    {
+      "title": "buildfastwithai — What Is Mixture of Experts (MoE)? (2026)",
+      "url": "https://www.buildfastwithai.com/blogs/mixture-of-experts-moe-explained"
+    },
+    {
+      "title": "Maarten Grootendorst — A Visual Guide to Mixture of Experts",
+      "url": "https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-mixture-of-experts"
+    },
+    {
+      "title": "Sebastian Raschka — Mixture-of-Experts vs. Dense LLMs (FAQ)",
+      "url": "https://sebastianraschka.com/faq/docs/mixture-of-experts.html"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Model AI ngày càng [[to]]to ra: chục tỉ, trăm tỉ, rồi cả nghìn tỉ tham số. Theo lẽ thường, [[cham]]càng to thì càng chậm. [[la]]Vậy mà nhiều model mới to gấp mấy chục lần vẫn trả lời nhanh như thường. [[bimat]]Bí mật nằm ở một kiểu thiết kế tên là Mixture of Experts.",
+      "visual": "Nền tối giản. [[to]]một con số tham số chạy nhảy tăng vọt: 10 tỉ đến 100 tỉ đến 1000 tỉ, chữ phình to dần chiếm giữa khung. [[cham]]một thanh tốc độ bên cạnh tụt chậm lại, mũi tên đi xuống, nhãn 'to hơn = chậm hơn?'. [[la]]thanh tốc độ bất ngờ vọt nhanh trở lại, dấu hỏi lớn. [[bimat]]con số và đồng hồ gộp vào một tấm biển 'Mixture of Experts (MoE)'. Linh vật Hộp nghiêng đầu tò mò rồi bật nắp.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "chapter": "To thì phải chậm?",
+      "narration": "Hãy xem model thường — gọi là model [[daydac]]'dày đặc' — làm việc ra sao. Mỗi khi bạn gõ một chữ, gọi là một [[token]]token, [[chay]]nó cho chữ đó chạy qua toàn bộ mạng. [[tatca]]Tất cả tham số, không sót cái nào, đều phải tính. Một trăm tỉ tham số thì cả một trăm tỉ đều làm việc cho mỗi chữ.",
+      "visual": "[[daydac]]một khối lưới dày đặc các chấm nối nhau choán giữa khung, nhãn 'model dày đặc (dense)'. [[token]]một thẻ chữ nhỏ 'token' trôi vào từ bên trái. [[chay]]thẻ token chạy xuyên qua khối lưới, mọi chấm trên đường đi đều sáng lên. [[tatca]]toàn bộ lưới sáng rực cùng lúc, nhãn '100% tham số đều chạy'. Cảm giác nặng nề, hơi quá tải (icon warning nhỏ).",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Thế nên có một [[danhdoi]]đánh đổi khó chịu. Muốn model [[gioihon]]giỏi hơn, cách dễ nhất là nhồi thêm tham số cho nó to ra. [[nhung]]Nhưng to gấp đôi thì mỗi câu trả lời cũng tốn gấp đôi sức tính, chậm đi và đắt lên. [[tuong]]Tưởng như không có đường thoát: giỏi hơn thì phải chậm hơn.",
+      "visual": "[[danhdoi]]một chiếc cân thăng bằng: đĩa trái 'giỏi hơn', đĩa phải 'nhanh hơn'. [[gioihon]]khối model phình to gấp đôi, đĩa 'giỏi hơn' nặng xuống. [[nhung]]đồng thời một đồng hồ bên cạnh quay chậm lại và một ví tiền hiện ra, nhãn 'chậm hơn, đắt hơn'. [[tuong]]cân nghiêng hẳn, một mũi tên kẹt cứng giữa hai đầu, nhãn 'giỏi hơn = chậm hơn'. Linh vật Hộp cau mày bất lực.",
+      "author_insight": false
+    },
+    {
+      "id": "20",
+      "narration": "Chuyện này rất thật với túi tiền. [[moi]]Mỗi lần model trả lời, bạn trả tiền cho đúng số phép tính nó chạy. [[dien]]Model càng to thì mỗi câu càng tốn điện, tốn máy chủ, và bạn chờ lâu hơn. [[muon]]Các hãng đều muốn model thông minh hơn, nhưng không ai muốn mỗi câu trả lời đắt gấp mười. [[cauhoi]]Vậy có cách nào giữ một kho tri thức khổng lồ mà không phải trả giá cho toàn bộ nó mỗi lần?",
+      "visual": "[[moi]]một màn chat: người dùng gửi câu hỏi, một đồng hồ đo 'chi phí mỗi câu' tích tắc. [[dien]]khối model to lên, đồng hồ chi phí và biểu tượng điện/máy chủ tăng vọt theo, một người dùng sốt ruột chờ. [[muon]]hai mũi tên kéo ngược: 'thông minh hơn' đi lên, 'rẻ và nhanh' đi xuống, giằng nhau. [[cauhoi]]một dấu hỏi lớn giữa khung trên nền một kho khổng lồ, nhãn 'giữ kho to mà không trả giá cho cả kho?'. Linh vật Hộp xoa cằm.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "chapter": "Bệnh viện và cô lễ tân",
+      "narration": "Mixture of Experts gỡ nút này bằng một ý rất đơn giản. Hình dung một [[benhvien]]bệnh viện. Kiểu cũ giống như [[batmoi]]bắt mọi bác sĩ trong viện cùng xúm vào khám một ca bệnh — [[phivo]]phí vô cùng. Bệnh viện thật thì khác: ở cửa có một [[letan]]lễ tân phân loại.",
+      "visual": "Chuyển cảnh wipe sang ẩn dụ bệnh viện vẽ bằng SVG nét tay. [[benhvien]]mặt cắt một toà bệnh viện nhiều phòng, mỗi phòng một biểu tượng chuyên khoa. [[batmoi]]một bệnh nhân vào, TẤT CẢ bác sĩ ở mọi phòng cùng chạy ùa ra vây quanh, lộn xộn. [[phivo]]nhãn đỏ 'phí vô cùng', icon warning. [[letan]]cảnh dịu lại: một quầy lễ tân sáng đèn ngay cửa, một nhân vật Hộp đeo thẻ 'lễ tân' đứng sau quầy.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Cô lễ tân nhìn [[trieuchung]]triệu chứng của bệnh nhân, rồi chỉ [[goi]]gọi đúng vài chuyên khoa phù hợp. Đau răng thì [[rang]]sang nha khoa. Gãy tay thì [[xuong]]sang chấn thương. [[conlai]]Các phòng còn lại cứ tắt đèn, nghỉ ngơi. Cả viện vẫn to, nhưng mỗi ca chỉ làm phiền vài phòng.",
+      "visual": "[[trieuchung]]bệnh nhân tới quầy, một bong bóng triệu chứng hiện trên đầu (icon răng đau). [[goi]]lễ tân chỉ tay, một tia sáng bắn tới vài phòng. [[rang]]phòng 'nha khoa' bật đèn sáng. [[xuong]]phòng 'chấn thương' cũng bật sáng. [[conlai]]tất cả các phòng khác xám xịt, tắt đèn, nhãn 'nghỉ'. Cuối cảnh chỉ 2 trong nhiều phòng sáng, tương phản rõ với cảnh 02.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Giờ dịch sang ngôn ngữ của AI. [[letanrouter]]Cô lễ tân chính là router — một mạng nhỏ làm nhiệm vụ phân loại. [[bacsi]]Mỗi 'bác sĩ' là một expert, tức một mạng con chuyên xử lý. [[token2]]Mỗi token đi vào, router chọn vài expert cho nó, [[sang]]những expert đó sáng đèn làm việc, phần còn lại nằm im.",
+      "visual": "Hai cột ghép: bên trái ẩn dụ bệnh viện mờ dần, bên phải sơ đồ MoE hiện lên khớp vị trí. [[letanrouter]]quầy lễ tân biến thành một hộp nhỏ nhãn 'router', mũi tên 'router = lễ tân'. [[bacsi]]các phòng biến thành một dàn hộp vuông xếp lưới nhãn 'expert', 'expert = bác sĩ'. [[token2]]một thẻ 'token' trôi vào router. [[sang]]router làm sáng 2 hộp expert, các hộp khác tối đi. Match cut giữ bố cục với cảnh 05.",
+      "author_insight": false,
+      "transition": "cut"
+    },
+    {
+      "id": "07",
+      "chapter": "Bên trong một lớp",
+      "narration": "Nhìn kỹ hơn chút. Một model ngôn ngữ xếp thành [[lop]]nhiều lớp chồng lên nhau. Ở model dày đặc, mỗi lớp có [[khoi]]một khối tính toán duy nhất mà token nào cũng phải đi qua. [[thay]]MoE thay khối đó bằng [[dan]]một dàn nhiều expert đặt cạnh nhau, với một router đứng gác ở trước.",
+      "visual": "[[lop]]một chồng nhiều lớp mỏng xếp dọc, nhãn 'các lớp của model'. [[khoi]]phóng to một lớp của model dày đặc: bên trong là một khối đặc duy nhất, token xuyên qua. [[thay]]khối đặc đó mờ đi, hiệu ứng tách ra. [[dan]]biến thành một router nhỏ phía trước và một hàng nhiều hộp expert phía sau, nhãn 'một lớp MoE'. Giữ một lớp làm tiêu điểm, các lớp khác mờ hậu cảnh.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Token đến, [[cham]]router chấm điểm từng expert: ai hợp để xử lý chữ này. [[vidu]]Ví dụ với chữ 'database', expert số hai được [[diem]]không phẩy sáu mươi mốt điểm, expert số bốn được không phẩy hai lăm, mấy expert kia thấp tịt. [[chon]]Router chỉ giữ lại hai expert điểm cao nhất, thả các expert kia ra. Cách 'chỉ chọn vài cái đứng đầu' này gọi là định tuyến top-hai.",
+      "visual": "Cận cảnh router. [[cham]]một thẻ token 'database' đi vào router, router bắn ra một bảng điểm cho từng expert. [[vidu]]bảng điểm dạng thanh bar: Expert 1 = 0.05, Expert 2 = 0.61, Expert 3 = 0.09, Expert 4 = 0.25. [[diem]]thanh của Expert 2 và Expert 4 cao vọt, sáng lên; các thanh khác thấp, xám. [[chon]]hai expert điểm cao được khoanh viền cam, nhãn 'top-2: lấy 2 điểm cao nhất'. Âm 'ding' khi chọn.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Chỉ [[hai]]hai expert đó thật sự chạy. [[tron]]Kết quả của chúng được trộn lại theo đúng điểm số: expert điểm cao góp nhiều, điểm thấp góp ít. [[khong]]Những expert còn lại không tốn một phép tính nào. [[tieptheo]]Chữ tiếp theo có thể lại được gửi sang hai expert khác hẳn. Mỗi chữ trong câu của bạn được định tuyến riêng, như từng bệnh nhân được phân về đúng khoa của mình.",
+      "visual": "[[hai]]chỉ 2 hộp expert sáng và rung nhẹ (đang làm việc), các hộp khác xám đứng im. [[tron]]từ 2 expert, hai dòng kết quả chảy vào một phễu trộn; dòng của expert 0.61 to hơn dòng 0.25, ra một kết quả chung. [[khong]]một nhãn mờ trên đám expert xám: '0 phép tính'. [[tieptheo]]một token mới màu khác trôi vào, router làm sáng 2 hộp expert KHÁC vị trí, cho thấy mỗi chữ định tuyến khác nhau.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "chapter": "To mà vẫn nhanh",
+      "narration": "Giờ mới thấy cái hay. Ta phân biệt hai con số. [[tong]]Tham số tổng là toàn bộ các expert cộng lại — con số khổng lồ. [[active]]Tham số hoạt động là phần thật sự chạy cho mỗi chữ — nhỏ hơn nhiều. [[tocdo]]Tốc độ phụ thuộc vào phần hoạt động, chứ không phải phần tổng.",
+      "visual": "Hai cột số đặt cạnh nhau, tương phản mạnh. [[tong]]cột trái khổng lồ, nhãn 'Tham số tổng (total)', hình cả dàn expert xếp kín. [[active]]cột phải nhỏ xíu, nhãn 'Tham số hoạt động (active)', chỉ vài hộp sáng. [[tocdo]]một đồng hồ tốc độ gắn vào cột nhỏ bên phải, kim vọt nhanh; mũi tên chỉ rõ 'tốc độ theo cột này'. Chênh lệch kích thước phải thật ấn tượng.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Số thật nhé. Model [[mixtral]]Mixtral tám nhân bảy có bốn mươi sáu phẩy bảy tỉ tham số tổng, [[nhung]]nhưng mỗi chữ chỉ dùng hai trong tám expert. [[chay]]Nhờ vậy nó chạy nhanh ngang một model mười ba tỉ. [[slogan]]To như bốn mươi bảy tỉ, mà chạy như mười ba tỉ — đó là câu thần chú của MoE.",
+      "visual": "[[mixtral]]thẻ lớn 'Mixtral 8×7B' với con số '46,7 tỉ' to đùng, hình 8 hộp expert xếp hàng. [[nhung]]2 trong 8 hộp sáng lên, 6 hộp còn lại tối, nhãn 'top-2 / 8'. [[chay]]bên cạnh một đồng hồ tốc độ bằng với một model nhỏ '~13 tỉ'. [[slogan]]một dải băng rôn: 'To như 47 tỉ, chạy như 13 tỉ', chữ nhấn màu cam. Linh vật Hộp gật gù.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Đẩy xa hơn nữa. Model [[deepseek]]DeepSeek V3 có tới [[sauti]]sáu trăm bảy mươi mốt tỉ tham số tổng. [[chimo]]Mỗi chữ chỉ kích hoạt ba mươi bảy tỉ — [[phantram]]khoảng năm phẩy năm phần trăm, tức một phần mười tám. [[soluong]]Hai trăm năm mươi sáu expert mỗi lớp, mỗi lần chỉ gọi tám. Khổng lồ trên giấy, mà gọn nhẹ khi chạy.",
+      "visual": "[[deepseek]]thẻ 'DeepSeek V3'. [[sauti]]con số '671 tỉ' cực lớn, một lưới expert dày đặc trải kín khung. [[chimo]]đa số lưới tối lại, chỉ một chùm nhỏ sáng, nhãn '37 tỉ hoạt động'. [[phantram]]một vòng tròn tỉ lệ hiện '~5,5%' (một lát mỏng dính), nhãn 'khoảng 1/18'. [[soluong]]zoom vào một lớp: đếm nhanh '256 expert', khoanh '8' hộp sáng. Máy quay lùi ra toàn cảnh lưới khổng lồ.",
+      "author_insight": false
+    },
+    {
+      "id": "21",
+      "narration": "Lợi ích không chỉ ở lúc chạy. [[hoc]]Khi huấn luyện, mỗi chuyên gia chuyên lo một phần của bài toán, không phải ôm hết mọi thứ. [[kho]]Nhờ vậy model chứa được nhiều tri thức hơn trong cùng một ngân sách tính toán. [[dong]]Đó là lý do gần như mọi model mạnh nhất gần đây đều chọn thiết kế MoE. [[xu]]Muốn to hơn thì thêm chuyên gia, chứ không bắt từng chữ gánh nặng thêm.",
+      "visual": "[[hoc]]cảnh huấn luyện: nhiều hộp expert, mỗi hộp hút về một mảng mẫu riêng, không chồng lấn. [[kho]]một thước đo 'tri thức chứa được' dâng cao trong khi thước 'sức tính mỗi chữ' vẫn thấp, hai thước tương phản. [[dong]]một hàng logo-dạng-thẻ các model mạnh gần đây (ghi chữ chung chung 'model tiên tiến') đều đóng nhãn 'MoE'. [[xu]]một mũi tên 'to hơn' đi ngang thêm nhiều hộp expert, trong khi 'chi phí mỗi chữ' giữ nguyên. Linh vật Hộp giơ ngón cái.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "chapter": "Không có bữa trưa miễn phí",
+      "narration": "Nhưng không gì miễn phí hoàn toàn. [[bonho]]Dù mỗi lần chỉ chạy vài expert, [[vannap]]ta vẫn phải nạp toàn bộ chúng vào bộ nhớ, phòng khi chữ nào cũng có thể cần tới. [[ram]]Nên MoE tiết kiệm sức tính, chứ không tiết kiệm bộ nhớ — vẫn cần máy có RAM lớn để chứa cả dàn expert. Đó là lý do một model MoE khổng lồ vẫn khó nhét vừa chiếc laptop của bạn, dù mỗi câu nó chạy rất nhẹ.",
+      "visual": "[[bonho]]sơ đồ máy tính: một khối 'bộ nhớ (RAM)' lớn. [[vannap]]TOÀN BỘ dàn expert (kể cả hộp tối) đều phải nằm trong khối bộ nhớ, nhãn 'nạp hết vào bộ nhớ'. [[ram]]hai icon tách biệt: 'sức tính' có dấu tích xanh 'tiết kiệm', 'bộ nhớ' có dấu chấm than vàng 'vẫn tốn'. Nhấn mạnh tương phản 'nhanh' nhưng 'ngốn RAM'.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Còn một việc khó khi huấn luyện: [[deu]]bắt router dùng các expert cho đều tay. [[luoi]]Nếu buông lỏng, router đâm lười, cứ dồn mọi chữ cho vài expert quen. [[chet]]Các expert còn lại không được học gì, thành vô dụng — người ta gọi là expert sụp đổ. [[ep]]Vì vậy phải thêm một luật, ép router chia việc đều ra cho cả dàn.",
+      "visual": "[[deu]]dàn expert với một router phía trước, các token bay vào. [[luoi]]router dồn gần hết token vào 2-3 hộp, mấy hộp đó quá tải nóng đỏ; phần còn lại trống trơn. [[chet]]các hộp bị bỏ quên xám xịt, nhãn 'expert sụp đổ'. [[ep]]một 'luật cân tải' hiện ra như thanh chắn, token được chia đều lại ra khắp các hộp, mọi hộp sáng đều. Nhãn 'load balancing'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "chapter": "Kinh nghiệm thực tế",
+      "narration": "Đây là chỗ nhiều người hiểu nhầm. [[tuong]]Nghe chữ 'chuyên gia', ta tưởng có hẳn một expert chuyên Toán, một expert chuyên Code, và router sẽ gọi đúng ông chuyên ngành. [[thucte]]Thực tế không gọn vậy. Khi mổ xẻ các model MoE, [[khongthay]]người ta không thấy expert chia theo chủ đề của con người. [[cuphap]]Chúng phân chia theo những mẫu vụn vặt — kiểu token nào hay đi cùng token nào.",
+      "visual": "[[tuong]]hình dung sai: các hộp expert dán nhãn to 'Toán', 'Code', 'Lịch sử'; một câu hỏi Toán bay thẳng vào hộp 'Toán'. [[thucte]]một dấu X đỏ gạch lên hình dung đó, nhãn 'không đúng như vậy'. [[khongthay]]các nhãn chủ đề rơi rụng khỏi các hộp. [[cuphap]]thay vào đó các hộp dán nhãn kỹ thuật vụn: 'token thụt lề', 'dấu câu', 'đuôi từ'; token được chia theo mẫu nhỏ chứ không theo chủ đề. Linh vật Hộp 'à ra thế'.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Vậy rút ra gì khi chọn model? [[khongdeu]]Một model MoE có thể trả lời rất ngọt ở mảng này mà lại lớ ngớ ở mảng kia. Phần lớn là do [[dulieu]]dữ liệu lúc huấn luyện phủ chỗ dày chỗ mỏng, chứ không phải 'thiếu mất một ông chuyên gia'. [[solon]]Nên đừng thấy con số tham số tổng khổng lồ mà vội tin nó giỏi đều mọi mặt. [[thu]]Cách chắc nhất vẫn là thử model bằng đúng loại việc bạn cần làm.",
+      "visual": "[[khongdeu]]một model MoE trả lời hai câu hỏi: câu A điểm cao (mặt cười, tích xanh), câu B lệch lạc (mặt méo, chấm than). [[dulieu]]phía dưới một 'kho dữ liệu huấn luyện' phủ không đều: vùng dày, vùng thưa, khớp với mảng mạnh/yếu. [[solon]]một con số 'tham số tổng' to đùng kèm dấu hỏi 'giỏi đều?'. [[thu]]một checklist nhỏ: 'thử bằng việc thật của bạn', chữ nhấn cam. Giọng điềm đạm, khuyên nhủ.",
+      "author_insight": true,
+      "min_duration": 0
+    },
+    {
+      "id": "17",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại trong một hình. [[b1]]Model dày đặc bắt mọi tham số làm việc cho từng chữ. [[b2]]MoE đặt một router lễ tân trước một dàn expert, mỗi chữ chỉ gọi vài expert. [[b3]]Nhờ vậy model khổng lồ trên giấy mà chạy nhẹ như model nhỏ. [[cta]]Bạn đang dùng model MoE nào, thấy nó mạnh yếu ở đâu? Kể cho mình ở phần bình luận nhé.",
+      "visual": "Ba biểu tượng hiện lần lượt, nối bằng mũi tên. [[b1]]icon model dày đặc: cả lưới sáng rực, nhãn 'dense: chạy hết'. [[b2]]icon router và dàn expert, chỉ 2 hộp sáng, nhãn 'MoE: gọi vài expert'. [[b3]]một khối khổng lồ 'tổng' cạnh một lông vũ nhẹ 'active', nhãn 'to mà nhẹ'. [[cta]]nút 'Để lại bình luận' trồi lên giữa khung, linh vật Hộp bật nắp 'aha' vẫy chào.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "To như 47 tỉ mà chạy như 13 tỉ — làm sao vậy?",
+      "hook": "To như 47 tỉ, chạy như *13 tỉ*",
+      "hook_kicker": "Mixture of Experts",
+      "hook_narration": "Model to gấp mấy lần mà vẫn nhanh. Mẹo nằm ở hai con số ít ai phân biệt.",
+      "scenes": [
+        "10",
+        "11"
+      ],
+      "description": "Bí mật khiến model AI to khủng mà vẫn chạy nhanh: phân biệt tham số tổng và tham số hoạt động. Mixtral 8×7B có 46,7 tỉ tham số nhưng mỗi chữ chỉ dùng 2/8 expert, chạy nhanh ngang model 13 tỉ."
+    },
+    {
+      "id": "b",
+      "title": "Mỗi chữ chỉ gõ cửa vài 'chuyên gia' — MoE là gì?",
+      "hook": "Mỗi chữ chỉ gọi *vài chuyên gia*",
+      "hook_kicker": "MoE trong 50 giây",
+      "hook_narration": "Hình dung model AI như một bệnh viện có cô lễ tân phân loại. Chỉ vài phòng sáng đèn.",
+      "scenes": [
+        "05",
+        "09"
+      ],
+      "description": "Mixture of Experts hình dung như bệnh viện: một 'lễ tân' (router) chỉ gọi vài 'chuyên khoa' (expert) phù hợp cho mỗi chữ, các phòng khác tắt đèn. Nhờ vậy model to mà mỗi lần chỉ chạy một phần nhỏ."
+    }
+  ]
+}

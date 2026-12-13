@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .br { display: none; }
+  @media (orientation: portrait) {
+    .br { display: block; }
+    .lbl, #tipl { font-size: 4.4vmin; text-align: center; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl warn" id="lk">không sửa được</div>
+  <div class="lbl big acc" id="tipl">branch = <span class="br"></span>nhãn ở đầu mút</div>
+  <div class="chp acc" id="cha">cha</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = G.art();
+const S = P ? 0.72 : 1.15;
+const pts = P ? [[28, 30], [28, 50], [28, 70], [28, 90]] : [[22, 42], [54, 43], [86, 42], [120, 43]];
+const caps = ['a1f3', '7b2e', 'c94d', '3f9c'];
+const rope = P ? G.line(svg, 16, 104, 28, 2.5, { vertical: true }) : G.line(svg, 8, 152, 25.5, 3);
+const arrowsG = G.mk('g', {}, svg);
+const C = pts.map(([x, y], i) => G.photo(svg, x, y, S, { cap: caps[i], pin: !P }));
+function link(child, par) {
+  if (!P) return G.parentArrow(arrowsG, child, par);
+  return G.arrow(arrowsG, [child.left - 0.8, child.y, par.left - 0.8, par.y + 2], { bend: -6, width: 0.6, head: 2 });
+}
+const A = [link(C[1], C[0]), link(C[2], C[1]), link(C[3], C[2])];
+const main = G.tag(svg, 'main', G.C.main, { size: P ? 4 : 4.6 });
+const side = P ? 'right' : 'top';
+const [x1, y1, r1] = G.tagSpot(C[2], main, 0, side);
+const [x2, y2, r2] = G.tagSpot(C[3], main, 0, side);
+const locks = C.slice(0, 3).map((c) => G.lock(svg, c.right, c.y + 3 * S, P ? 1.0 : 1.3));
+const pointer = P
+  ? G.arrow(svg, [66, 70, x2 + 2, y2 - 4.5], { bend: -4, color: 'var(--acc)', width: 0.7, head: 2.2 })
+  : G.arrow(svg, [128, 66, x2 + 2, y2 + 5], { bend: 6, color: 'var(--acc)', width: 0.7, head: 2.2 });
+
+G.place('#lk', ...(P ? [64, 42] : [54, 66]));
+G.place('#tipl', ...(P ? [64, 62] : [118, 73]));
+G.place('#cha', ...(P ? [11, 80] : [100, 33]));
+
+V.scene((t) => {
+  const np = V.cue('newphoto', 3.12), slide = V.cue('slide', 7.29), old = V.cue('old', 9.68), tip = V.cue('tip', 13.95);
+
+  V.draw(rope, 0.05, 0.6);
+  V.stagger(C.slice(0, 3).map((c) => c.g), 0.2, 0.25, { from: 'pop', dur: 0.7, sfx: false });
+  if (t >= 0.2) V.sfx('thud', 0.3, 0.35);
+  G.drawArrow(A[0], 1.0, 0.35); G.drawArrow(A[1], 1.2, 0.35);
+  V.show(main.g, 1.4, { from: 'pop' });
+
+  // [[newphoto]] một ảnh chụp mới, cha là commit hiện tại
+  V.show(C[3].g, np, { from: 'pop' });
+  G.drawArrow(A[2], np + 0.8, 0.5);
+  V.show('#cha', np + 1.2, slide, { from: 'pop', sfx: false });
+
+  // [[slide]] nhãn bong ra và trượt sang ảnh mới theo đường cong
+  const p = V.ease.inOut(V.p(slide, slide + 0.9));
+  const [mx, my] = P ? [x1 + Math.sin(Math.PI * p) * 8, y1 + (y2 - y1) * p] : G.arc(p, x1, y1, x2, y2, 9);
+  main.at(mx, my, V.lerp(r1, r2, p) + Math.sin(Math.PI * p) * 10);
+  if (t >= slide) V.sfx('swish', slide, 0.55);
+
+  // [[old]] ảnh cũ không hề bị sửa
+  V.stagger(locks, old, 0.18, { from: 'pop' });
+  V.show('#lk', old + 0.5, tip - 0.2, { from: 'swing' });
+
+  // [[tip]] branch = nhãn luôn ở đầu mút
+  G.drawArrow(pointer, tip + 0.3, 0.5);
+  V.show('#tipl', tip + 0.2, { from: 'swing' });
+
+  V.camera(P ? [
+    { at: 0, zoom: 1.04 },
+    { at: np - 0.2, on: C[3].g, zoom: 1.15 },
+    { at: old - 0.2, zoom: 1, dur: 0.9 },
+  ] : [
+    { at: 0, on: [-12, 0], zoom: 1.12, strength: 1 },
+    { at: np - 0.2, on: [32, -4], zoom: 1.3, strength: 1, dur: 0.9 },
+    { at: old - 0.2, on: [-16, 4], zoom: 1.15, strength: 1, dur: 0.9 },
+    { at: tip - 0.2, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

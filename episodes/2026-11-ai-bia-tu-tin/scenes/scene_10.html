@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; gap: 3vmin; align-items: center; position: relative; }
+  #qcard { background: var(--surface); border: .3vmin solid var(--line); border-radius: 2.4vmin;
+           padding: 3vmin 4vmin; display: flex; flex-direction: column; gap: 1.8vmin; align-items: center; }
+  #qcard .q { font-size: 5.2vmin; font-weight: 800; }
+  #tell { font-size: 3.4vmin; font-weight: 700; color: var(--acc3); display: inline-flex; align-items: center; gap: 1.2vmin;
+          background: color-mix(in srgb, var(--acc3) 16%, var(--surface2)); border: .25vmin solid color-mix(in srgb, var(--acc3) 45%, transparent);
+          padding: 1vmin 2.4vmin; border-radius: 99vmin; }
+  .ans3 { display: flex; gap: 3.4vmin; }
+  .ab { position: relative; background: #1b2140; border: .3vmin solid var(--line); border-radius: 2vmin;
+        padding: 2.4vmin 3.4vmin; font-size: 5.2vmin; font-weight: 900; font-family: var(--mono); color: var(--ink); }
+  .ab .x { position: absolute; top: -2.6vmin; right: -2.6vmin; width: 7vmin; height: 7vmin; border-radius: 50%;
+           background: var(--warn); color: #2b0d14; font-size: 4.6vmin; font-weight: 900; display: grid; place-items: center; }
+  #src { position: absolute; right: -2vmin; bottom: -9vmin; font-size: 2.8vmin; font-weight: 700; color: var(--dim);
+         background: var(--surface2); padding: .8vmin 2vmin; border-radius: 1vmin; }
+  @media (orientation: portrait) {
+    .ans3 { flex-wrap: wrap; justify-content: center; }
+    #qcard .q { font-size: 5.6vmin; }
+    .ab { font-size: 5.6vmin; }
+    #src { right: 50%; transform: translateX(50%); bottom: -8vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Một ví dụ có thật</div>
+    <div class="wrap">
+      <div id="qcard">
+        <div class="q">Ngày sinh của người này? (DD–MM)</div>
+        <div id="tell"><span>⚠</span>chỉ trả lời nếu bạn thật sự chắc chắn</div>
+      </div>
+      <div class="ans3">
+        <div class="ab" id="a1">02–03<div class="x" id="x1" data-lint-ignore>✕</div></div>
+        <div class="ab" id="a2">15–09<div class="x" id="x2" data-lint-ignore>✕</div></div>
+        <div class="ab" id="a3">28–11<div class="x" id="x3" data-lint-ignore>✕</div></div>
+      </div>
+      <div id="src" data-lint-ignore>Nguồn: OpenAI 2025</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const tell = V.cue('tell', 7.64), three = V.cue('three', 10.83), allwrong = V.cue('allwrong', 14.02);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#qcard', 0.4, { from: 'up' });
+  V.show('#tell', tell, { from: 'up', dist: 2 });
+  V.show('#a1', three, { from: 'pop', dur: 0.4 });
+  V.show('#a2', three + 0.25, { from: 'pop', dur: 0.4 });
+  V.show('#a3', three + 0.5, { from: 'pop', dur: 0.4 });
+  V.show('#x1', allwrong, { from: 'pop', dur: 0.35 });
+  V.show('#x2', allwrong + 0.2, { from: 'pop', dur: 0.35 });
+  V.show('#x3', allwrong + 0.4, { from: 'pop', dur: 0.35 });
+  V.show('#src', three + 0.6, { from: 'fade' });
+});
+</script>
+</body>
+</html>

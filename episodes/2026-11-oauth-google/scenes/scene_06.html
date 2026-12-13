@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #hop { width: 22vmin; }
+  .phone { position: absolute; transform: translate(-50%, -50%);
+           width: 54vmin; display: flex; flex-direction: column; gap: 2.2vmin; padding: 3vmin; border-radius: 3vmin; }
+  .phead { display: flex; align-items: center; gap: 1.6vmin; font-size: 4.2vmin; font-weight: 800; }
+  .phead .icon { color: var(--acc2); font-size: 5.4vmin; }
+  .field { font-size: 3.4vmin; font-weight: 600; color: var(--dim); border: .32vmin dashed var(--line);
+           border-radius: 1.2vmin; padding: 1.6vmin 2vmin; }
+  .field.struck { text-decoration: line-through; opacity: .55; }
+  .gbtn2 { display: flex; align-items: center; justify-content: center; gap: 1.8vmin; font-size: 3.6vmin; font-weight: 700;
+           padding: 1.8vmin 2vmin; border-radius: 1.4vmin; border: .4vmin solid var(--acc); background: color-mix(in srgb, var(--acc) 10%, var(--surface)); }
+  .gbtn2 .gb { width: 5vmin; height: 5vmin; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+               font-family: var(--head); font-size: 3.4vmin; font-weight: 800; color: var(--acc); background: var(--surface); border: .28vmin solid var(--stroke); }
+  .chip2 { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 1.2vmin;
+           font-size: 3.4vmin; font-weight: 700; padding: 1.2vmin 2.4vmin; white-space: nowrap; }
+  .chip2 .icon { color: var(--acc2); }
+  #onlyLab { position: absolute; transform: translate(-50%, -50%); font-family: var(--head); font-size: 3.6vmin; white-space: nowrap; color: var(--acc); }
+  @media (orientation: portrait) { #hop { width: 26vmin; } .phone { width: 62vmin; } }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="card phone" id="phone">
+    <div class="phead"><i data-icon="sparkle"></i>App chỉnh ảnh</div>
+    <div class="field struck" id="pwField">Tạo mật khẩu mới</div>
+    <div class="gbtn2" id="gbtn"><span class="gb">G</span>Đăng nhập bằng Google</div>
+  </div>
+  <div class="mascot" id="hop"></div>
+  <div class="card chip2" id="c1"><i data-icon="user"></i>tên</div>
+  <div class="card chip2" id="c2"><i data-icon="user"></i>ảnh đại diện</div>
+  <div class="card chip2" id="c3"><i data-icon="chat"></i>email</div>
+  <div id="onlyLab">chỉ cần ngần này</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = M.art();
+const L = P
+  ? { phone: [46, 54], hop: [72, 120], chips: [[26, 112], [46, 112], [66, 112]], only: [46, 130] }
+  : { phone: [54, 46], hop: [20, 58], chips: [[122, 30], [122, 46], [122, 62]], only: [122, 74] };
+M.place('#phone', ...L.phone);
+M.place('#hop', ...L.hop);
+['#c1', '#c2', '#c3'].forEach((s, i) => M.place(s, ...L.chips[i]));
+M.place('#onlyLab', ...L.only);
+
+V.scene((t) => {
+  const app2 = V.cue('app2', 2.22), btn2 = V.cue('btn2', 6.51), want = V.cue('want', 8.19);
+
+  // [[app2]] khung app chỉnh ảnh
+  V.show('#phone', app2, { from: 'drop' });
+  // [[btn2]] nút Google thay cho ô tạo mật khẩu (ô này mờ đi) — nhấn nút sáng lên
+  const dim = V.ease.inOut(V.p(btn2, btn2 + 0.5));
+  V.$('#pwField').style.opacity = (0.55 - 0.35 * dim).toFixed(3);
+  const gp = V.pulse(btn2 + 0.3, 0.6);
+  V.$('#gbtn').style.boxShadow = gp > 0.02 ? `0 0 ${(2 + 4 * gp).toFixed(2)}vmin color-mix(in srgb, var(--acc) ${(70 * gp).toFixed(0)}%, transparent)` : '';
+  if (gp > 0.5) V.sfx('click', btn2 + 0.3, 0.5);
+
+  // [[want]] ba chip: tên, ảnh đại diện, email
+  V.stagger(['#c1', '#c2', '#c3'], want, 0.22, { from: 'pop' });
+  V.show('#onlyLab', want + 0.9, { from: 'fade' });
+
+  V.show('#hop', 0.3, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [app2, 'happy'], [btn2, 'happy'], [want, 'think']],
+    look: [[0, 'right'], [want, 'right']],
+    arm: [[0, 'down'], [btn2, 'point'], [want, 'point']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.08 },
+    { at: app2, on: '#phone', zoom: 1.16, dur: 0.8 },
+    { at: btn2, on: '#gbtn', zoom: 1.28, dur: 0.8 },
+    { at: want, zoom: 1.02, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

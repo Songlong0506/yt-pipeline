@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .note { font-family: var(--head); font-size: 3.4vmin; padding: .7vmin 1.6vmin; white-space: nowrap;
+          background: #fff8ec; color: #2a241d; border: .3vmin solid var(--stroke); border-radius: .6vmin; box-shadow: var(--shadow, none); }
+  #lvl { font-size: 3vmin; font-weight: 700; color: var(--acc); letter-spacing: .04em; writing-mode: vertical-rl; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="note" id="cap">ảnh gốc, rõ nét</div>
+  <div id="lvl">độ nhiễu</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const fr = M.frame(svg, 34, 24, 72, 52);
+const catG = M.cat(fr.inner, fr.cx, fr.cy + 1, 1.7, { helmet: true });
+// ba lớp nhiễu chồng dần
+const n1 = M.noise(fr.inner, fr.x, fr.y, fr.w, fr.h, { seed: 11, n: 150 });
+const n2 = M.noise(fr.inner, fr.x, fr.y, fr.w, fr.h, { seed: 22, n: 150 });
+const n3 = M.noise(fr.inner, fr.x, fr.y, fr.w, fr.h, { seed: 33, n: 150 });
+[n1, n2, n3].forEach(n => n.style.opacity = 0);
+// thanh "độ nhiễu" bên phải
+const bx = 120, by = 24, bw = 7, bh = 52;
+M.mk('rect', { x: bx, y: by, width: bw, height: bh, rx: 1.4, fill: 'var(--surface2)', stroke: M.INK, 'stroke-width': 0.6 }, svg);
+const bar = M.mk('rect', { x: bx, y: by + bh, width: bw, height: 0, rx: 1.4, fill: 'var(--acc)' }, svg);
+
+M.place('#cap', 52, 31);
+M.place('#lvl', 134, 50);
+
+V.scene((t) => {
+  const photo = V.cue('photo', 3.57), add1 = V.cue('add1', 4.98), add2 = V.cue('add2', 10.49);
+
+  V.show(fr.group, 0.1, { from: 'pop', dur: 0.6 });
+  const appear = V.ease.out(V.p(photo - 0.4, photo + 0.4));
+  catG.style.opacity = appear.toFixed(3);
+  V.show('#cap', photo, add1 - 0.3, { from: 'up' });
+
+  // [[add1]] rắc lớp nhiễu đầu — ảnh hơi mờ
+  const l1 = V.ease.out(V.p(add1, add1 + 0.8));
+  n1.style.opacity = (l1 * 0.55).toFixed(3);
+  if (l1 > 0 && l1 < 0.12) V.sfx('swish', add1, 0.35);
+
+  // [[add2]] thêm hai lớp nữa — con mèo mờ dần rõ rệt
+  const l2 = V.ease.out(V.p(add2, add2 + 0.9));
+  const l3 = V.ease.out(V.p(add2 + 1.6, add2 + 2.6));
+  n2.style.opacity = (l2 * 0.6).toFixed(3);
+  n3.style.opacity = (l3 * 0.65).toFixed(3);
+  if (l2 > 0 && l2 < 0.1) V.sfx('swish', add2, 0.35);
+  if (l3 > 0 && l3 < 0.1) V.sfx('swish', add2 + 1.6, 0.35);
+  catG.style.filter = `blur(${((l1 * 0.3 + l2 * 0.5 + l3 * 0.7)).toFixed(2)}vmin)`;
+
+  // thanh độ nhiễu dâng theo từng bước
+  const lvl = V.clamp(l1 * 0.3 + l2 * 0.35 + l3 * 0.35);
+  bar.setAttribute('y', (by + bh - bh * lvl).toFixed(2));
+  bar.setAttribute('height', (bh * lvl).toFixed(2));
+
+  V.camera([
+    { at: 0, on: [-6, 0], zoom: 1.05 },
+    { at: photo, on: [-6, 0], zoom: 1.08, dur: 0.8 },
+    { at: add2, on: [-6, 0], zoom: 1.05, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

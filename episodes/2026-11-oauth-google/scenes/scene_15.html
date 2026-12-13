@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lab { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 3.2vmin; font-weight: 800; }
+  #gLab { color: var(--acc3); }
+  #accLab { color: var(--acc2); }
+  #refLab { color: var(--acc); }
+  #srvLab { color: var(--dim); }
+  #renewLab { font-family: var(--head); color: var(--ok); }
+  #carefulLab { font-family: var(--head); color: var(--acc); font-weight: 800; }
+  @media (orientation: portrait) { .lab { font-size: 3.6vmin; } }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lab" id="gLab">Google</div>
+  <div class="lab" id="accLab">vé ngắn hạn</div>
+  <div class="lab" id="refLab">vé gia hạn</div>
+  <div class="lab" id="srvLab">máy chủ</div>
+  <div class="lab" id="renewLab">cấp vé mới</div>
+  <div class="lab" id="carefulLab">cất thật kỹ</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = M.art();
+const G = P ? { cx: 45, base: 32, w: 44, h: 26 } : { cx: 80, base: 26, w: 44, h: 24 };
+const goog = M.google(svg, G.cx, G.base, G.w, G.h);
+goog.group.id = 'goog';
+
+const accC = P ? [30, 70] : [52, 56];
+const refC = P ? [62, 70] : [108, 56];
+const acc = M.ticket(svg, accC[0], accC[1], P ? 24 : 26, P ? 13 : 14, 'var(--acc2)');
+acc.id = 'acc';
+// vé gia hạn: dày hơn (vẽ thêm lớp nền phía sau)
+const refBack = M.mk('rect', { x: refC[0] - (P ? 15 : 16), y: refC[1] - (P ? 10 : 11) + 1.6, width: P ? 30 : 32, height: P ? 20 : 22, rx: 2, fill: 'color-mix(in srgb, var(--acc) 40%, #fffaf0)', stroke: 'var(--stroke)', 'stroke-width': 0.6 }, svg);
+refBack.id = 'refBack';
+const ref = M.ticket(svg, refC[0], refC[1], P ? 30 : 32, P ? 19 : 21, 'var(--acc)');
+ref.id = 'ref';
+const refG = M.mk('g', {}, svg); refG.id = 'refG';
+refG.appendChild(refBack);
+refG.appendChild(ref);
+refG.__cx = refC[0]; refG.__cy = refC[1];
+
+// két "máy chủ" cho [[careful]]
+const srvPos = P ? [60, 104] : [106, 72];
+const sv = M.vault(svg, srvPos[0] - (P ? 12 : 13), srvPos[1] - (P ? 9 : 10), P ? 24 : 26, P ? 18 : 20, 'var(--dim)');
+sv.group.id = 'srv';
+
+// mũi tên refresh -> Google
+const arr = M.arrow(svg, refC[0], refC[1] - (P ? 11 : 12), G.cx + (P ? 8 : 14), G.base - 2, { bend: P ? 8 : 10, color: 'var(--acc)', width: 0.8 });
+arr.group.id = 'arr';
+// tia sáng cấp vé mới: Google -> access
+const arr2 = M.arrow(svg, G.cx - (P ? 8 : 14), G.base - 2, accC[0], accC[1] - (P ? 10 : 10), { bend: P ? -8 : -10, color: 'var(--acc2)', width: 0.8 });
+arr2.group.id = 'arr2';
+
+M.place('#gLab', G.cx, G.base + (P ? 6 : 6));
+M.place('#accLab', accC[0], accC[1] + (P ? 11 : 12));
+M.place('#refLab', refC[0], refC[1] + (P ? 14 : 16));
+M.place('#srvLab', srvPos[0] + (P ? 20 : 22), srvPos[1]);
+M.place('#renewLab', (G.cx + accC[0]) / 2 - (P ? 6 : 10), (G.base + accC[1]) / 2);
+M.place('#carefulLab', srvPos[0] + (P ? 0 : 0), srvPos[1] - (P ? 16 : 17));
+
+V.scene((t) => {
+  const refresh = V.cue('refresh', 3.06), renew = V.cue('renew', 6.93), careful = V.cue('careful', 10.80);
+
+  V.show('#goog', 0.3, { from: 'up' });
+  V.show('#gLab', 0.6, { from: 'pop' });
+  V.show('#acc', 0.8, { from: 'pop' });
+  V.show('#accLab', 1.0, { from: 'fade' });
+
+  // [[refresh]] vé gia hạn (dày) hiện bên cạnh
+  V.show('#refG', refresh, careful - 0.2, { from: 'drop' });
+  V.show('#refLab', refresh + 0.4, careful - 0.2, { from: 'swing' });
+
+  // [[renew]] vé ngắn hạn hết hạn (xám) -> gửi vé gia hạn -> vé mới sáng lại
+  const expire = V.ease.inOut(V.p(renew, renew + 0.7));
+  const relit = V.ease.out(V.p(renew + 1.8, renew + 2.3));
+  const accGrey = Math.max(0, expire - relit);
+  V.$('#acc').style.filter = accGrey > 0.02 ? `grayscale(${accGrey.toFixed(2)}) opacity(${(1 - 0.5 * accGrey).toFixed(2)})` : '';
+  V.show('#arr', renew + 0.6, careful - 0.3, { from: 'fade' });
+  V.draw(arr.line, renew + 0.6, 0.4);
+  V.show('#arr2', renew + 1.4, careful - 0.3, { from: 'fade' });
+  V.draw(arr2.line, renew + 1.4, 0.4);
+  V.show('#renewLab', renew + 1.6, careful - 0.3, { from: 'fade' });
+  if (V.p(renew + 1.8, renew + 1.9) > 0) V.sfx('ding', renew + 1.85, 0.5);
+
+  // [[careful]] vé gia hạn được cất vào két "máy chủ"
+  V.show('#srv', careful - 0.2, { from: 'fade' });
+  V.show('#srvLab', careful + 0.2, { from: 'fade' });
+  const into = V.ease.inOut(V.p(careful, careful + 1.0));
+  M.shift(refG, (srvPos[0] - refC[0]) * into, (srvPos[1] - refC[1]) * into, 0, 1 - 0.35 * into);
+  V.show('#carefulLab', careful + 1.0, { from: 'swing' });
+  if (into > 0.02 && into < 0.98) V.sfx('swish', careful, 0.4);
+  if (V.p(careful + 0.95, careful + 1.05) > 0) V.sfx('thud', careful + 1.0, 0.5);
+
+  V.camera([
+    { at: 0, zoom: 1.06 },
+    { at: refresh, on: '#refG', zoom: 1.18, dur: 0.8 },
+    { at: renew, zoom: 1.0, dur: 0.9 },
+    { at: careful, on: '#srv', zoom: 1.2, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

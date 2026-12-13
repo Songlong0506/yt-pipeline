@@ -1,0 +1,256 @@
+{
+  "slug": "2026-11-recsys-pheu-goi-y",
+  "status": "draft",
+  "title": "TikTok, YouTube chọn video cho bạn thế nào? Phễu gợi ý hai tầng",
+  "title_alternatives": [
+    "Vì sao xem vài video là app 'đọc vị' được bạn? Phễu gợi ý hai tầng",
+    "Xem hết hay bấm vào: thứ gì quyết định bảng tin của bạn?"
+  ],
+  "description": "Lướt vài video là bảng tin đã đúng gu — app lọc hàng triệu video ra vài cái bằng cách nào? Video giải thích bằng hình cái phễu gợi ý hai tầng mà YouTube công bố: tầng một lọc thô dựa vào người có gu giống bạn, tầng hai chấm kỹ từng video theo thời gian xem dự đoán. Vì sao xem hết video nặng ký hơn cùng quốc gia, vì sao xếp theo lượt bấm dễ đề cao video câu view — và cách 'dạy lại' bảng tin của mình.",
+  "tags": [
+    "thuật toán gợi ý",
+    "hệ thống gợi ý",
+    "recommendation system",
+    "thuật toán TikTok",
+    "thuật toán YouTube",
+    "bảng tin Dành cho bạn",
+    "For You",
+    "candidate generation",
+    "ranking",
+    "collaborative filtering",
+    "lọc cộng tác",
+    "thời gian xem",
+    "watch time",
+    "clickbait",
+    "câu view",
+    "embedding",
+    "học máy",
+    "AI",
+    "công nghệ"
+  ],
+  "audience_question": "Vì sao xem vài video là app 'đọc vị' được mình — nó lọc hàng triệu video ra vài cái bằng cách nào?",
+  "thumbnail": {
+    "title": "Phễu",
+    "highlight": "lọc hàng triệu video",
+    "kicker": "Vì sao app đọc vị bạn?",
+    "icon": "layers"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "Xem hết",
+      "highlight": "nặng hơn lượt bấm",
+      "kicker": "TikTok, YouTube chấm điểm video",
+      "icon": "target"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Deep Neural Networks for YouTube Recommendations (Covington, Adams, Sargin — Google, RecSys 2016)",
+      "url": "https://research.google.com/pubs/archive/45530.pdf"
+    },
+    {
+      "title": "How TikTok recommends videos #ForYou (TikTok Newsroom)",
+      "url": "https://newsroom.tiktok.com/en-us/how-tiktok-recommends-videos-for-you"
+    },
+    {
+      "title": "On YouTube's recommendation system (Cristos Goodrow, YouTube Blog, 15/09/2021)",
+      "url": "https://blog.youtube/inside-youtube/on-youtubes-recommendation-system/"
+    },
+    {
+      "title": "Introducing a way to refresh your For You feed on TikTok (TikTok Newsroom, 16/03/2023)",
+      "url": "https://newsroom.tiktok.com/en-us/introducing-a-way-to-refresh-your-for-you-feed-on-tiktok-us"
+    },
+    {
+      "title": "Refreshing your For You feed (TikTok Help Center)",
+      "url": "https://support.tiktok.com/en/account-and-privacy/account-privacy-settings/refresh-your-for-you-feed"
+    },
+    {
+      "title": "Quản lý nội dung đề xuất và kết quả tìm kiếm (YouTube Trợ giúp)",
+      "url": "https://support.google.com/youtube/answer/6342839?hl=vi"
+    },
+    {
+      "title": "Our compliance with the Digital Services Act (TikTok Newsroom, 28/08/2023)",
+      "url": "https://newsroom.tiktok.com/en-eu/compliance-digital-services-act-eu"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn lướt vài video nấu ăn, [[feed]]thế là cả bảng tin ngập món ngon. [[upload]]Theo YouTube, cứ mỗi giây lại có thêm nhiều giờ video mới. [[ask]]Vậy app lọc ra đúng vài cái hợp gu bạn bằng cách nào?",
+      "visual": "Ẩn dụ chủ đạo lần đầu xuất hiện, máy quay mở ở cận cảnh: linh vật Hộp cầm điện thoại to (≥ 50% khung), màn hình là bảng tin dọc tự vẽ. [[feed]] Hộp vuốt lên hai lần (V.sfx swish), các ô video trên màn hình lần lượt đổi thành icon nồi/chảo tự vẽ (SVG) màu --acc, Hộp mood ngạc nhiên rồi thích thú. [[upload]] Máy quay lùi nhanh ra: phía sau Hộp là một núi thẻ video nhỏ (hình chữ nhật bo góc có tam giác play, nhiều màu nhạt theo V.rand cố định seed) cao ngất, các thẻ mới liên tục rơi xuống đỉnh núi (from: 'drop', lặp tất định theo t); nhãn 'mỗi giây: thêm nhiều giờ video' kèm chú thích nhỏ 'theo YouTube, 2016'. [[ask]] Giữa núi video và điện thoại hiện một dấu hỏi to nét run tay; mũi tên cong từ núi chỉ xuống chỉ 3 ô trên điện thoại, nhãn 'hàng triệu → vài cái?'. Khung dọc 9:16: núi video nửa trên, Hộp và điện thoại nửa dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "chapter": "Vì sao khó",
+      "narration": "Cách dễ nhất là [[trend]]xếp theo lượt xem, ai mở app cũng thấy chung một bảng. YouTube kể rằng năm hai nghìn không trăm lẻ tám, họ làm đúng như vậy. [[cook]]Người mê nấu ăn mở ra lại thấy toàn thể thao và ca nhạc. [[few]]Kết quả là không nhiều người xem những video ấy.",
+      "visual": "Hình chính: một tấm bảng xếp hạng to kiểu bảng thông báo dán tường (≥ 50% khung), tiêu đề 'Thịnh hành · 2008' (nhãn nhỏ 'theo YouTube'). [[trend]] Năm dòng xếp hạng hiện lần lượt (V.stagger), mỗi dòng một thẻ video với cột lượt xem dài ngắn; trước bảng là ba người que đứng hàng ngang, mỗi người cầm điện thoại hiện đúng cùng một bảng (sao chép thu nhỏ), nhãn 'ai cũng thấy giống nhau'. [[cook]] Máy quay đẩy cận vào người que đội mũ đầu bếp (là Hộp đội mũ): trên điện thoại chỉ có icon quả bóng và nốt nhạc; bong bóng suy nghĩ có cái chảo bị gạch chéo (data-lint-ignore), Hộp mood chán. [[few]] Lùi máy ra: cột lượt xem của các dòng trên bảng co lại (V.p), ba người que lần lượt quay lưng bỏ đi, nhãn 'ít người xem'. Khung dọc 9:16: bảng trên, người que dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Cách ngược lại là [[score]]chấm kỹ từng video cho riêng bạn. Nhưng kho video tính bằng [[millions]]hàng triệu, mà bảng tin phải hiện ra [[fast]]gần như ngay lập tức. Theo bài báo YouTube công bố năm hai nghìn không trăm mười sáu, bước lọc đầu tiên chỉ có [[ms]]vài chục mili giây.",
+      "visual": "Hình chính: một người chấm điểm nhỏ (Hộp đeo kính, cầm bút đỏ) ngồi trước bàn, trước mặt là núi thẻ video từ cảnh 01. [[score]] Hộp nhấc từng thẻ lên soi kỹ bằng kính lúp rồi đặt xuống, ghi số điểm (V.stagger chậm, V.sfx pen); đếm nhỏ 'đã chấm: 3'. [[millions]] Máy quay lùi xa: núi video phía sau phình to gấp nhiều lần, Hộp chỉ còn bé tí ở chân núi; nhãn to 'hàng triệu video' (V.count chạy lên rất nhanh). [[fast]] Một chiếc đồng hồ bấm giờ khổng lồ 'drop' xuống cạnh núi, kim quay. [[ms]] Mặt đồng hồ hiện 'vài chục mili giây' và chú thích 'bước lọc đầu · theo bài báo YouTube 2016'; Hộp ôm đầu, V.shake nhẹ, nhãn 'chấm từng cái không kịp'.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Lời giải là [[funnel]]một cái phễu hai tầng. Đây là cách YouTube mô tả hệ thống của họ. [[t1]]Tầng một lọc thô, từ hàng triệu video xuống [[hundreds]]chỉ còn vài trăm. [[t2]]Tầng hai chấm kỹ vài trăm video đó, rồi [[dozens]]chỉ vài chục cái được lên màn hình của bạn.",
+      "visual": "Hình chính của cả tập (dựng trong shared.js, tái dùng mọi cảnh): một cái phễu khổng lồ đứng dọc giữa khung (cả 16:9 lẫn 9:16 đều dọc), chiếm ≥ 60% chiều cao. [[funnel]] Phễu 'drop' xuống chụp lên chân núi video, V.shake nhẹ; nhãn 'phễu gợi ý'. [[t1]] Ngang miệng phễu hiện một tấm lưới thô màu --acc3 (ô to), nhãn 'tầng 1 · lưới thô'; núi thẻ video trút qua lưới, phần lớn bị giữ lại (thẻ mờ đi), máy quay theo dòng thẻ đi xuống. [[hundreds]] Dưới lưới là một cái rổ đan, các thẻ lọt qua rơi vào rổ, nhãn 'vài trăm'. [[t2]] Dưới rổ là một bàn chấm điểm có chiếc cân kim màu --acc2, nhãn 'tầng 2 · bàn chấm điểm'; thẻ từ rổ lần lượt lên cân, kim nhích. [[dozens]] Ở cổ phễu, một hàng ngắn thẻ video đã xếp thứ tự trượt vào màn hình điện thoại của Hộp (from: 'up'); ba nhãn số bên cạnh phễu: 'hàng triệu → vài trăm → vài chục'. Chú thích nhỏ cố định 'theo bài báo YouTube 2016'.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Còn TikTok thì [[tt]]không công bố sơ đồ chi tiết như vậy. Nhưng họ nói rõ hai điều: [[rank]]video được xếp hạng theo khả năng bạn quan tâm, và [[weigh]]mỗi tín hiệu được cân với trọng số riêng. [[later]]Lát nữa mình sẽ xem tín hiệu nào nặng ký nhất.",
+      "visual": "Cảnh đổi nhịp `data-look=\"spot\"` (nền màu đặc). Không dùng logo TikTok — chỉ chữ 'TikTok' viết tay. [[tt]] Một tờ bản vẽ kỹ thuật cuộn tròn bay vào giữa khung, mở ra nhưng phần lớn bị che bằng mảng mực đen, chỉ lộ chữ 'sơ đồ chi tiết?' (data-lint-ignore). [[rank]] Chữ động V.words to: 'xếp hạng theo khả năng bạn quan tâm' bật từng cụm. [[weigh]] Một chiếc cân đĩa nhỏ (cùng kiểu cân của phễu) 'swing' vào dưới dòng chữ, hai đĩa lắc lư; nhãn 'mỗi tín hiệu một trọng số'. [[later]] Linh vật Hộp ló ra từ mép khung, chỉ tay vào cân, mood tò mò; nhãn nhỏ 'nặng ký nhất là gì?'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "chapter": "Tầng một: lưới thô",
+      "narration": "Tầng một dựa trên một ý rất đời: [[similar]]người giống bạn thích gì, có lẽ bạn cũng thích. YouTube lấy ví dụ: [[tennis]]bạn mê video quần vợt, và nhiều người cũng mê đúng những video ấy lại hay xem [[jazz]]nhạc jazz. Vậy là nhạc jazz có thể được gợi ý cho bạn, [[never]]dù bạn chưa xem bài nào.",
+      "visual": "Chuyển cảnh wipe sang chương mới. Máy quay đẩy vào tấm lưới tím ở miệng phễu, phóng to thành một sân rộng. [[similar]] Hộp đứng giữa, quanh là một đám người que màu --acc3 hiện dần (V.stagger), nối với Hộp bằng các đường chấm mảnh, nhãn 'người có gu giống bạn'. [[tennis]] Trên đầu Hộp và trên đầu mọi người que cùng bật một bong bóng icon vợt và bóng quần vợt (SVG tự vẽ), nhãn 'cùng thích quần vợt'. [[jazz]] Bong bóng thứ hai bật trên đầu đám đông (không có trên đầu Hộp): nốt nhạc và chiếc kèn saxophone tự vẽ, nhãn 'họ còn hay xem nhạc jazz'. [[never]] Một thẻ video nốt nhạc bay từ đám đông sang rơi vào rổ của Hộp (V.along theo đường cong, V.sfx pop); Hộp mood ngạc nhiên, nhãn 'chưa xem bài nào vẫn được gợi ý'. Khung dọc 9:16: đám đông xếp thành vòng cung trên đầu Hộp.",
+      "author_insight": false,
+      "transition": "wipe"
+    },
+    {
+      "id": "07",
+      "narration": "Để biết bạn giống ai, tầng một dùng những tín hiệu thô: [[watched]]các video bạn đã xem, [[search]]những từ bạn từng tìm, [[region]]vùng bạn ở và loại thiết bị. Chừng đó đủ để xếp bạn vào [[crowd]]đúng một đám đông có gu tương tự.",
+      "visual": "Hình chính: Hộp đứng trước một cái cân nhập liệu kiểu phễu nhỏ (một máng trượt to), ba khay tín hiệu xếp hàng bên cạnh. [[watched]] Khay 1 nhãn 'đã xem': một chồng thẻ video nhỏ trượt vào máng (from: 'left'). [[search]] Khay 2 nhãn 'đã tìm': các mảnh chữ 'phở bò', 'cách luộc gà' bay vào máng (V.type cho từng mảnh). [[region]] Khay 3 nhãn 'vùng · thiết bị': icon ghim bản đồ và icon điện thoại nhỏ rơi vào máng. [[crowd]] Từ đáy máng bật ra một thẻ tên 'gu của bạn' màu --acc3, bay về phía một trong ba đám người que tím đứng xa (mỗi đám có biểu tượng chủ đề: nồi, bóng đá, nốt nhạc), đậu đúng vào đám có cái nồi, đám đó sáng lên (V.pulse); máy quay lia theo. Khung dọc 9:16: ba khay xếp trên, máng giữa, các đám đông dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Ở đây có một bánh răng quen thuộc: [[emb]]embedding, mà kênh đã làm hẳn một tập riêng. [[user]]Bạn được biến thành một điểm trên bản đồ, [[videos]]mỗi video cũng là một điểm. Tầng một chỉ việc [[near]]lấy vài trăm điểm nằm gần bạn nhất.",
+      "visual": "Hình chính: một tấm bản đồ ý nghĩa lớn (giống tập Embedding: giấy kẻ ô, vài vùng màu nhạt) chiếm ≥ 50% khung. [[emb]] Ở góc khung, một bánh răng tím to quay (xoay theo t), nhãn 'embedding' — kèm chip nhỏ 'xem tập Embedding'; bánh răng khớp vào một bánh răng lớn hơn nhãn 'phễu gợi ý', cho thấy nó chỉ là một phần. [[user]] Một chấm to màu --acc3 có mặt Hộp nhỏ 'pop' lên giữa bản đồ, nhãn 'bạn'. [[videos]] Hàng trăm chấm nhỏ màu --acc (cam) rải khắp bản đồ (V.rand cố định seed, V.stagger nhanh), nhãn 'mỗi video một điểm'. [[near]] Một vòng tròn nét đứt --acc3 nở ra quanh chấm 'bạn' (V.draw), các chấm cam bên trong vòng sáng lên và bay thành dòng vào cái rổ ở mép khung; chấm ngoài vòng mờ đi; nhãn 'lấy vài trăm điểm gần nhất'.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Lưới này [[coarse]]cố tình thô. Nó chỉ cần [[nomiss]]không bỏ sót video hợp gu, chứ chưa cần biết cái nào hay nhất. [[other]]Hệ thống còn cho đổ thêm ứng viên từ những nguồn khác vào cùng một rổ. [[basket]]Ra khỏi tầng một, ta còn một rổ vài trăm video.",
+      "visual": "Quay lại phễu toàn cảnh, máy quay ngang tầm tấm lưới tím. [[coarse]] Cận cảnh tấm lưới: mắt lưới to, nhãn 'cố tình thô'; vài thẻ video lọt qua dễ dàng, kể cả một thẻ hơi lệch gu (viền nhạt). [[nomiss]] Một thẻ video có cái nồi suýt bị giữ lại ở mép lưới thì trượt qua được, dấu check --acc3, nhãn 'đừng bỏ sót'; cạnh đó chip 'chưa cần biết cái nào hay nhất'. [[other]] Từ hai bên phễu thò vào hai cái ống nhỏ nhãn 'nguồn khác', mỗi ống nhả thêm vài thẻ vào rổ (V.sfx pop thưa). [[basket]] Máy quay hạ xuống cái rổ đầy thẻ, V.count '≈ vài trăm' trên quai rổ; Hộp ôm rổ lên, mood hài lòng.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "chapter": "Tầng hai: bàn chấm điểm",
+      "narration": "Rổ chỉ còn vài trăm video, nên giờ máy [[rich]]có thể xem kỹ hơn nhiều. Mỗi video được soi qua [[features]]hàng trăm đặc điểm. Ví dụ: [[channel]]bạn đã xem bao nhiêu video của kênh này? [[last]]Lần cuối bạn xem chủ đề này là khi nào?",
+      "visual": "Chuyển cảnh wipe sang chương mới. Hình chính: bàn chấm điểm màu --acc2 phóng to, trên bàn đặt một thẻ video to (≥ 40% khung) và chiếc cân kim ở góc. [[rich]] Hộp đặt rổ xuống cạnh bàn, nhấc một thẻ lên bàn, đeo kính lúp (đổi từ kính lúp nhỏ cảnh 03 sang kính to). [[features]] Quanh thẻ video mọc ra hàng loạt nhãn dán nhỏ như phiếu kiểm tra (V.stagger nhanh, ~12 nhãn trống có gạch đầu dòng), nhãn tổng 'hàng trăm đặc điểm'. [[channel]] Một nhãn phóng to: 'đã xem 7 video của kênh này' kèm icon user và dãy 7 ô vuông nhỏ (góc có chú thích 'ví dụ minh hoạ'). [[last]] Nhãn thứ hai phóng to: 'lần cuối xem chủ đề này: hôm qua' kèm icon clock. Khung dọc 9:16: thẻ video trên, các nhãn xếp dưới.",
+      "author_insight": false,
+      "transition": "wipe"
+    },
+    {
+      "id": "11",
+      "narration": "Ở bàn chấm điểm, mỗi video nhận [[score]]một con số. Theo bài báo của YouTube, con số ấy chủ yếu là [[watch]]thời gian xem dự đoán: nếu hiện video này lên, bạn sẽ ở lại bao lâu. [[sort]]Xếp từ cao xuống thấp, [[top]]mấy video đầu bảng được lên màn hình.",
+      "visual": "Hình chính: chiếc cân kim màu --acc2 to giữa khung (mặt cân tròn có vạch, kim lớn). [[score]] Một thẻ video đặt lên đĩa cân, kim quay tới một con số (V.count), V.sfx tick. [[watch]] Mặt cân đổi đơn vị: vạch số thành vạch phút, nhãn trên mặt cân 'thời gian xem dự đoán'; bong bóng nhỏ bên cạnh 'bạn sẽ ở lại bao lâu?' với icon clock; chú thích nhỏ 'theo bài báo YouTube 2016'. Ba thẻ khác lần lượt lên cân, mỗi thẻ kim chỉ một mức khác nhau (V.stagger), số phút hiện trên thẻ. [[sort]] Các thẻ tự xếp thành một cột từ cao xuống thấp (V.settle), cột màu ngọc dài ngắn theo số phút. [[top]] Ba thẻ đầu cột trượt vào điện thoại của Hộp (from: 'up', V.sfx swish); máy quay đẩy vào màn hình, Hộp mood vui. Khung dọc 9:16: cân trên, cột xếp hạng và điện thoại dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Máy học cách đoán con số này từ [[history]]chuyện đã xảy ra. Video hiện lên mà bạn bấm vào là [[yes]]một ví dụ 'có', nặng nhẹ theo đúng số phút bạn xem thật. [[no]]Video bạn bỏ qua là một ví dụ 'không'. [[short]]Bấm vào rồi thoát sau vài giây, thì ví dụ 'có' ấy nhẹ tênh.",
+      "visual": "Hình chính: một cuốn sổ ghi chép mở to (≥ 50% khung), hai trang: trái 'CÓ' (--acc2), phải 'KHÔNG' (--dim). [[history]] Dòng thời gian nhỏ phía trên: các thẻ video đã từng hiện trên điện thoại của Hộp chạy qua như cuộn phim, nhãn 'lịch sử hiện video'. [[yes]] Một thẻ được bấm (icon con trỏ) rơi vào trang 'CÓ' kèm quả cân lớn ghi '12 phút' (minh hoạ), trang sổ trĩu xuống một chút. [[no]] Một thẻ bị lướt qua (mũi tên vuốt) rơi vào trang 'KHÔNG' kèm dấu gạch, nhãn 'ví dụ không'. [[short]] Thẻ thứ ba được bấm nhưng ngay sau đó có icon thoát; nó rơi vào trang 'CÓ' kèm quả cân bé tí '5 giây', trang sổ không nhúc nhích; nhãn 'bấm rồi thoát = nhẹ tênh'. Chú thích nhỏ cố định 'theo bài báo YouTube 2016 · số phút là ví dụ minh hoạ'.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "chapter": "Vì sao không xếp theo lượt bấm",
+      "narration": "Sao không xếp theo [[ctr]]tỉ lệ bấm cho đơn giản? Vì chính YouTube viết rằng [[bait]]xếp theo lượt bấm hay đề cao video câu view: tiêu đề và ảnh bìa hấp dẫn, nhưng [[leave]]người xem không coi hết. Còn [[wt]]thời gian xem phản ánh việc bạn có thật sự ở lại hay không.",
+      "visual": "Chuyển cảnh wipe sang chương mới. Hình chính: hai thẻ video thật to đặt cạnh nhau (khung dọc: trên dưới) trên bàn chấm điểm. [[ctr]] Trên mỗi thẻ hiện bộ đếm lượt bấm; thẻ trái (ảnh bìa nhiều dấu chấm than, mũi tên đỏ, chữ 'SỐC!!' tự vẽ, viền --warn) có bộ đếm vọt cao hơn hẳn thẻ phải (ảnh bìa giản dị). [[bait]] Một chiếc lưỡi câu treo dây từ trên khung 'swing' xuống móc vào thẻ trái, nhãn 'video câu view'; chú thích nhỏ 'theo bài báo YouTube 2016'. [[leave]] Dưới thẻ trái hiện thanh tiến độ xem chỉ được một mẩu ngắn rồi vô số người que quay lưng bỏ đi; dưới thẻ phải thanh tiến độ chạy gần hết. [[wt]] Cả hai thẻ lên cân kim --acc2: thẻ phải nặng hơn, kim lệch về phía nó, V.sfx ding; nhãn 'thời gian xem = ở lại thật'. Hộp gật gù.",
+      "author_insight": false,
+      "transition": "wipe"
+    },
+    {
+      "id": "14",
+      "narration": "YouTube kể một ví dụ. Bạn tìm [[match]]đoạn phim một trận quần vợt, bấm vào video có ảnh bìa đúng trận đấu. Hoá ra [[talk]]chỉ là một người ngồi trong phòng bình luận. Bấm cái khác, [[again]]lại thế. Năm hai nghìn không trăm mười hai, họ [[add]]đưa thời gian xem vào gợi ý. [[drop]]Lượt xem tụt ngay hai mươi phần trăm, nhưng họ vẫn giữ.",
+      "visual": "Hình chính: điện thoại của Hộp phóng to (≥ 50% khung). [[match]] Ô tìm kiếm gõ dần 'quần vợt · trận chung kết' (V.type), danh sách kết quả hiện ra; một thẻ có ảnh bìa sân quần vợt và cây vợt được bấm. [[talk]] Màn hình chuyển sang video: chỉ là một người que ngồi trên giường nói, bong bóng thoại '…', không có sân đấu; Hộp mood thất vọng. [[again]] Hộp bấm thẻ thứ hai, thứ ba (V.stagger nhanh, V.sfx click) — lần nào cũng là người que ngồi nói; một bộ đếm nhỏ 'đã bấm: 3 · đã xem hết: 0'. [[add]] Máy quay lùi ra: tấm lịch '2012' 'drop' xuống, chiếc cân thời gian xem màu --acc2 được lắp vào bàn chấm điểm; nhãn 'thêm thời gian xem'. [[drop]] Một biểu đồ cột 'lượt xem' tụt xuống, nhãn to '−20%' (V.shake nhẹ), chip 'vẫn giữ' với icon check; chú thích nhỏ 'theo YouTube, 2021'. Khung dọc 9:16: điện thoại trên, lịch và biểu đồ dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Nhưng thời gian xem cũng có thể đánh lừa. [[late]]Thức khuya lướt vô thức hàng giờ đâu có nghĩa là bạn hài lòng. Nên YouTube còn [[survey]]hỏi khảo sát, chấm từ một đến năm sao. [[valued]]Chỉ phần thời gian xem được chấm bốn, năm sao mới tính là thời gian có giá trị. [[predict]]Ai không trả lời, máy tự đoán câu trả lời.",
+      "visual": "Cảnh đổi nhịp `data-look=\"spot\"` (nền màu đặc). [[late]] Hộp nằm trên giường trong bóng tối, mặt sáng xanh màn hình, mắt díp lại; đồng hồ treo tường quay từ 23:00 tới 2:00 (tất định theo t); nhãn 'xem nhiều ≠ hài lòng'. [[survey]] Một tấm phiếu khảo sát to 'drop' xuống giữa khung: 'Bạn thấy video này thế nào?' và năm ngôi sao to bật lần lượt (V.stagger, V.sfx pop). [[valued]] Ngôi sao 4 và 5 sáng màu --acc2, ba sao đầu mờ; một thanh thời gian xem dài phía dưới chỉ tô màu đoạn ứng với 4–5 sao, nhãn 'thời gian xem có giá trị'. [[predict]] Cạnh phiếu, một người que không trả lời (phiếu trống); một bánh răng nhỏ quay và điền thử vào phiếu bằng nét đứt, nhãn 'máy đoán câu trả lời'. Chú thích nhỏ 'theo YouTube, 2021'.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "chapter": "Kim cân của TikTok",
+      "narration": "TikTok thì kể ra [[sig]]ba nhóm tín hiệu. [[act]]Một: video bạn thích, chia sẻ, bình luận, tài khoản bạn theo dõi. [[info]]Hai: thông tin của video, như chú thích, âm thanh, hashtag. [[dev]]Ba: cài đặt như ngôn ngữ, quốc gia, loại máy. Nhóm cuối có trọng số thấp, vì bạn không chủ động chọn chúng làm sở thích.",
+      "visual": "Chuyển cảnh wipe sang chương mới. Hình chính: chiếc cân đĩa lớn của TikTok (khác cân kim của YouTube: cân hai đĩa có quả cân) đứng giữa khung, ba khay quả cân xếp bên dưới. [[sig]] Chữ viết tay 'TikTok · 3 nhóm tín hiệu' (không logo) hiện trên xà cân. [[act]] Khay 1: các quả cân tròn mang icon tim, mũi tên chia sẻ, bong bóng bình luận, icon user (theo dõi) — to và nặng, màu --acc2. [[info]] Khay 2: quả cân mang chữ 'chú thích', nốt nhạc 'âm thanh', dấu '#' — vừa vừa, màu --acc3. [[dev]] Khay 3: quả cân bé tí mang icon quả địa cầu 'quốc gia', 'ngôn ngữ', icon điện thoại; nhãn 'trọng số thấp · bạn không chủ động chọn' (V.mark quét dòng này). Chú thích nhỏ 'theo TikTok Newsroom'. Khung dọc 9:16: cân trên, ba khay xếp dọc dưới.",
+      "author_insight": false,
+      "transition": "wipe"
+    },
+    {
+      "id": "17",
+      "narration": "Và đây là ví dụ chính TikTok đưa ra. [[full]]Xem hết một video dài từ đầu đến cuối là tín hiệu mạnh. [[country]]Bạn và người đăng ở cùng một quốc gia là tín hiệu yếu. [[scale]]Lên cân, cái thứ nhất nặng hơn hẳn. [[why]]Xem hết là việc bạn chọn làm, còn ở cùng quốc gia thì bạn đâu có chọn.",
+      "visual": "Cận cảnh cân đĩa hai bên. [[full]] Đĩa trái nhận quả cân to màu --acc2: icon thanh tiến độ xem chạy kín 100%, nhãn 'xem hết video dài'. [[country]] Đĩa phải nhận quả cân nhỏ màu --dim: hai người que đứng trên cùng một mảnh bản đồ có lá cờ trống (không vẽ cờ thật), nhãn 'cùng quốc gia'. [[scale]] Xà cân nghiêng hẳn về bên trái (from: 'swing' cho xà, V.sfx thud), V.shake nhẹ; nhãn 'mạnh' và 'yếu' dán dưới hai đĩa. [[why]] Trên đĩa trái hiện bàn tay Hộp đang bấm play (icon check 'bạn chọn'), trên đĩa phải hiện dấu hỏi nhỏ 'bạn đâu có chọn'; Hộp mood 'aha' bật nắp, V.sfx ding. Chú thích nhỏ 'theo TikTok Newsroom'.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Vậy vì sao [[few]]chỉ vài video là app đã đọc vị được bạn? [[each]]Mỗi video lướt qua là một tín hiệu: xem hết, xem lại, hay lướt đi sau một giây. [[crowd]]Vài tín hiệu đủ ghim bạn cạnh một đám đông có gu giống bạn, mà gu của họ thì máy đã biết rõ. [[fresh]]Và lịch sử xem được cập nhật gần như từng giây.",
+      "visual": "Hình chính: toàn cảnh phễu (như cảnh 04), Hộp đứng cạnh cổ phễu cầm điện thoại; chiếc cân ở bàn chấm điểm thấy rõ. [[few]] Hộp vuốt điện thoại, bộ đếm nhỏ 'đã lướt: 5 video'; dấu hỏi trên đầu. [[each]] Mỗi lần vuốt, một quả cân nhỏ bay từ điện thoại lên cân (V.along): quả xanh 'xem hết', quả xanh 'xem lại', quả xám 'lướt đi'; kim cân nhích theo từng quả (V.sfx tick, tối đa ~1 âm/giây). [[crowd]] Máy quay lia lên tấm lưới tầng một: chấm 'bạn' trên bản đồ (từ cảnh 08) trượt dần và ghim vào giữa một đám chấm tím đông đúc, nhãn 'gần một đám đông cùng gu'; đám đông kéo theo cả chùm thẻ video họ thích đổ vào rổ của Hộp. [[fresh]] Một chiếc đồng hồ nhỏ kim giây chạy nhanh cạnh cân, nhãn 'cập nhật gần như từng giây'; chú thích nhỏ 'theo TikTok Newsroom và bài báo YouTube 2016'.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "narration": "Nếu chỉ chạy theo điểm số, bảng tin sẽ [[bubble]]đặc quánh một màu. TikTok gọi nguy cơ này là bong bóng lọc. Nên họ [[mix]]cố tình xen vào video khác gu bạn, và [[norepeat]]thường không cho hai video liền nhau cùng người đăng hay cùng âm thanh. YouTube thì [[demote]]hạ điểm video đã hiện mà bạn không bấm, để lần tải sau danh sách đổi mới.",
+      "visual": "Hình chính: bảng tin trên điện thoại của Hộp phóng to (≥ 50% khung). [[bubble]] Tất cả ô video trên bảng tin đổi cùng một màu cam và cùng icon cái nồi; một bong bóng xà phòng trong suốt phình ra bọc lấy Hộp và điện thoại, nhãn 'bong bóng lọc'. [[mix]] Một ô video khác hẳn (icon kính thiên văn, màu --acc3) chui qua thành bong bóng chen vào giữa bảng tin (from: 'zoom'), bong bóng xà phòng mỏng đi; nhãn 'xen video khác gu'. [[norepeat]] Hai ô liền nhau cùng một ảnh đại diện người đăng — ô thứ hai bị đẩy xuống dưới, nhường chỗ ô khác; chip 'không 2 video liền cùng người đăng / cùng âm thanh'. [[demote]] Chuyển sang mini trang chủ YouTube tự vẽ (không logo) cạnh đó: một thẻ đã hiện mà không được bấm (nhãn 'đã hiện · không bấm') tụt xuống cuối danh sách khi Hộp bấm tải lại, các thẻ mới chen lên; chú thích nhỏ 'theo TikTok Newsroom · bài báo YouTube 2016'.",
+      "author_insight": false
+    },
+    {
+      "id": "20",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Hiểu cái phễu rồi, sai lầm hay gặp nhất là [[hate]]xem hết một video mình ghét, chỉ để bực. Hệ thống [[nosee]]chủ yếu thấy bạn ở lại bao lâu, chứ không thấy bạn đang nghĩ gì. [[comment]]Vào bình luận chê cũng vẫn là một tương tác. Muốn bớt thấy thứ gì, [[swipe]]cách nhanh nhất là lướt qua sớm.",
+      "visual": "Chuyển cảnh wipe sang chương mới. Hình chính: Hộp ngồi xem điện thoại, mặt nhăn nhó, cạnh đó chiếc cân kim từ bàn chấm điểm. [[hate]] Trên điện thoại là một video có icon warning; thanh tiến độ xem chạy dần tới 100%, trên đầu Hộp bốc khói giận (mood bực); nhãn 'xem hết để bực'. [[nosee]] Máy quay lia sang cân: kim vẫn nhích lên mạnh; trên mặt cân chỉ thấy thanh 'đã ở lại: 100%', còn bong bóng suy nghĩ 'mình ghét cái này' của Hộp bị một tấm che chắn lại, nhãn 'hệ thống không thấy bạn nghĩ gì' (data-lint-ignore). [[comment]] Hộp gõ bình luận chê (V.type 'dở tệ!'), bình luận biến thành một quả cân nhỏ bay lên cân, kim nhích thêm; nhãn 'chê cũng là tương tác'. [[swipe]] Hộp vuốt mạnh qua video kế tiếp cùng loại chỉ sau một nhịp (V.sfx swish), quả cân bay lên là quả xám nhẹ, kim đứng yên; chip 'lướt qua sớm' với icon check.",
+      "author_insight": true,
+      "transition": "wipe"
+    },
+    {
+      "id": "21",
+      "narration": "Lướt qua mới chỉ là tín hiệu ngầm. Mạnh tay hơn thì [[ni]]bấm giữ, chọn 'Không quan tâm', hoặc [[nochan]]'Không đề xuất kênh này' trên YouTube. Đang [[study]]tìm hiểu một chủ đề cho bài tập mà không muốn nó lan vào bảng tin? YouTube gợi ý [[pause]]tạm tắt nhật ký xem, xong việc thì nhớ bật lại.",
+      "visual": "Hình chính: điện thoại của Hộp phóng to, một menu tuỳ chọn tự vẽ (không chép giao diện thật) bật lên từ một ô video. [[ni]] Ngón tay Hộp bấm giữ ô video (vòng tròn lan ra), menu trồi lên (from: 'up'), dòng 'Không quan tâm' được V.mark quét; ô video co lại và biến mất. [[nochan]] Dòng thứ hai 'Không đề xuất kênh này' sáng lên; các ô cùng ảnh đại diện kênh trên bảng tin đồng loạt mờ đi (V.stagger). [[study]] Hộp đeo kính, ôm chồng sách 'bài tập: lịch sử tàu ngầm' (minh hoạ); vài ô video tàu ngầm bắt đầu len vào bảng tin. [[pause]] Một công tắc to 'Nhật ký xem' gạt sang tắt (V.sfx click), các ô tàu ngầm dừng lại ngoài khung bảng tin; nhãn nhỏ 'xong việc nhớ bật lại' với icon clock. Chú thích nhỏ 'theo trang Trợ giúp YouTube'.",
+      "author_insight": true
+    },
+    {
+      "id": "22",
+      "narration": "Còn khi bảng tin đã lệch hẳn, TikTok có tính năng [[refresh]]làm mới bảng tin: bạn được xem như người mới, bắt đầu bằng video phổ biến. Đánh đổi là [[lose]]không hoàn tác được, mất luôn phần gu đã được dạy đúng, chỉ giữ lại tài khoản bạn theo dõi và các bộ lọc. Nên thử [[filter]]lọc bỏ theo hashtag hay từ khoá trước. [[last]]Làm mới là lựa chọn cuối cùng.",
+      "visual": "Quay lại phễu toàn cảnh, Hộp đứng cạnh. [[refresh]] Hộp kéo một cần gạt to nhãn 'làm mới bảng tin' (không logo): rổ ở tầng một đổ sạch, cân ở bàn chấm điểm về số 0, núi video phổ biến (thẻ có ngọn lửa nhỏ) đổ vào điện thoại; nhãn 'như người mới'. [[lose]] Những quả cân 'gu tốt' (icon sách, nồi) mà Hộp từng dạy cũng rơi khỏi cân và mờ đi, chỉ còn quả cân 'đang theo dõi' (icon user) và chip 'bộ lọc' đứng lại; con dấu to 'không hoàn tác' (--warn) đóng lên cần gạt (data-lint-ignore), Hộp mood tiếc. [[filter]] Tua ngược: cần gạt về vị trí cũ; thay vào đó, một tấm lưới lọc nhỏ có thẻ '# từ khoá' chèn vào cổ phễu, chặn đúng các thẻ có dấu '#' đó, các thẻ khác vẫn chảy qua; dấu check. [[last]] Cần gạt làm mới được che bằng tấm kính nhãn 'lựa chọn cuối'. Chú thích nhỏ 'theo TikTok Newsroom & Trung tâm trợ giúp TikTok'.",
+      "author_insight": true
+    },
+    {
+      "id": "23",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại. [[r1]]Tầng một lọc thô, từ hàng triệu video còn vài trăm, dựa vào những người có gu giống bạn. [[r2]]Tầng hai chấm kỹ, xếp theo thời gian xem dự đoán chứ không theo lượt bấm. [[r3]]Mỗi lần bạn xem hết hay lướt qua, kim cân lại nhích. [[q]]Có video nào bị gợi ý mãi dù bạn không muốn không? Bạn đã dạy lại bảng tin thế nào? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Lùi máy ra toàn cảnh phễu: núi video — lưới thô tím — rổ — bàn chấm điểm với cân ngọc — điện thoại của Hộp. [[r1]] Tấm lưới và đám người que tím sáng lên, nhãn 1 'lọc thô · người giống bạn' kèm 'hàng triệu → vài trăm'. [[r2]] Bàn chấm điểm sáng lên, cân kim hiện chữ 'phút', bên cạnh thẻ có lưỡi câu bị gạt sang (nhắc cảnh 13); nhãn 2 'chấm kỹ · thời gian xem, không phải lượt bấm'. [[r3]] Hộp vuốt điện thoại, một quả cân nhỏ bay lên, kim nhích (V.sfx tick); nhãn 3 'mỗi lần xem hết / lướt qua = kim nhích'. [[q]] Mọi thứ dồn lên trên, bên dưới hiện ô bình luận 'Video nào bị gợi ý mãi?' với con trỏ nhấp nháy (tất định theo t). Hộp vẫy tay.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "App lọc hàng triệu video ra vài cái cho bạn bằng cách nào? Phễu hai tầng",
+      "hook": "Hàng triệu video → *vài cái* cho bạn",
+      "hook_kicker": "Phễu gợi ý trong 1 phút",
+      "hook_narration": "Hàng triệu video, mà app chọn đúng vài cái hợp gu bạn. Nó lọc thế nào?",
+      "scenes": [
+        "04",
+        "06",
+        "11"
+      ],
+      "description": "Theo bài báo YouTube công bố năm 2016, hệ thống gợi ý là một cái phễu hai tầng: tầng một lọc thô từ hàng triệu video còn vài trăm, dựa vào những người có gu giống bạn; tầng hai chấm kỹ từng video theo thời gian xem dự đoán, rồi chỉ vài chục cái lên màn hình."
+    },
+    {
+      "id": "b",
+      "title": "Vì sao YouTube không xếp video theo lượt bấm? Chuyện video câu view",
+      "hook": "Lượt bấm cao ≠ *video hay*",
+      "hook_kicker": "Vì sao thuật toán ghét câu view",
+      "hook_narration": "Video nhiều lượt bấm nhất có phải video hay nhất không?",
+      "scenes": [
+        "13",
+        "14"
+      ],
+      "description": "Chính bài báo của YouTube viết rằng xếp theo tỉ lệ bấm hay đề cao video câu view — bấm vào nhưng không xem hết. Năm 2012 YouTube đưa thời gian xem vào gợi ý, lượt xem tụt ngay 20%, nhưng họ vẫn giữ."
+    }
+  ]
+}

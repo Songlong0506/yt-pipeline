@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #k { margin-bottom: 1.2vmin; }
+  svg#hero { width: 146vmin; height: 80vmin; overflow: visible; }
+  svg#hero text { font-family: "Be Vietnam Pro", sans-serif; }
+  @media (orientation: portrait) { svg#hero { width: 94vw; height: 62vh; } }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Ví dụ · nhớ xuyên phiên</div>
+    <svg id="hero" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = V.$('#hero');
+const mk = MEM.mk;
+
+// vạch chia thời gian + nhãn hai cột
+mk("line", { x1: 100, y1: 8, x2: 100, y2: 116, stroke: "var(--line)", "stroke-width": 1,
+  "stroke-dasharray": "3 3" }, svg);
+const lblL = mk("text", { x: 46, y: 12, "text-anchor": "middle", fill: "var(--dim)",
+  "font-size": 5, "font-weight": 800, "letter-spacing": "0.1em" }, svg);
+lblL.textContent = "TUẦN TRƯỚC";
+const lblR = mk("text", { x: 152, y: 12, "text-anchor": "middle", fill: "var(--acc)",
+  "font-size": 5, "font-weight": 800, "letter-spacing": "0.1em" }, svg);
+lblR.textContent = "TUẦN NÀY";
+
+// tủ dài hạn ở giữa (bắc cầu hai tuần)
+const cab = MEM.cabinet(svg, 82, 44, 36, 60, 3);
+
+// bong bóng sở thích (trái) rơi vào tủ
+const prefG = mk("g", {}, svg);
+mk("rect", { x: 10, y: 22, width: 72, height: 24, rx: 4, fill: "var(--surface2)",
+  stroke: "var(--acc2)", "stroke-width": 1, "stroke-opacity": 0.7 }, prefG);
+const pr1 = mk("text", { x: 46, y: 32, "text-anchor": "middle", fill: "var(--acc2)", "font-size": 4.6, "font-weight": 700 }, prefG);
+pr1.textContent = "thích trả lời ngắn gọn,";
+const pr2 = mk("text", { x: 46, y: 40, "text-anchor": "middle", fill: "var(--acc2)", "font-size": 4.6, "font-weight": 700 }, prefG);
+pr2.textContent = "có ví dụ";
+
+// cột phải: bàn mới + câu hỏi khác + câu trả lời
+const dk = MEM.desk(svg, 152, 102, { papers: 1, w: 48 });
+const qG = mk("g", {}, svg);
+mk("rect", { x: 116, y: 26, width: 76, height: 20, rx: 4, fill: "#1b2140",
+  stroke: "var(--acc3)", "stroke-width": 1, "stroke-opacity": 0.6 }, qG);
+const qt = mk("text", { x: 154, y: 39, "text-anchor": "middle", fill: "var(--ink)", "font-size": 5, "font-weight": 700 }, qG);
+qt.textContent = "một câu hỏi khác hẳn";
+// hồ sơ sở thích tự trượt từ tủ lên bàn mới
+const fly = MEM.sheet(svg, 92, 70, 14, 19, "var(--acc2)");
+const ansG = mk("g", {}, svg);
+const ans = mk("text", { x: 152, y: 66, "text-anchor": "middle", fill: "var(--ok)", "font-size": 5, "font-weight": 800 }, ansG);
+ans.textContent = "trả lời gọn + ví dụ ✓";
+
+V.scene((t) => {
+  const thich = V.cue('thich', 2.80), hoi = V.cue('hoi', 6.27), keo = V.cue('keo', 9.92);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show(lblL, 0.3, { from: 'fade' });
+  V.show(cab.body, 0.5, { from: 'fade' });
+  V.stagger(cab.drawers.map(d => d.g), 0.6, 0.1, { from: 'scale' });
+
+  // [[thich]] bong bóng sở thích rơi vào tủ
+  const inP = V.show(prefG, thich, { from: 'down', dist: 3 });
+  const drop = V.ease.in(V.p(thich + 1.3, thich + 2.1));
+  prefG.setAttribute("transform", `translate(${30 * drop} ${26 * drop}) scale(${1 - 0.4 * drop})`);
+  prefG.style.opacity = Math.min(inP, V.clamp(1 - V.p(thich + 1.8, thich + 2.1)));
+
+  // [[hoi]] cột phải: nhãn + bàn mới + câu hỏi khác
+  V.show(lblR, hoi, { from: 'fade' });
+  V.show(dk.group, hoi + 0.2, { from: 'up', dist: 3 });
+  V.show(qG, hoi + 0.5, { from: 'up', dist: 2 });
+
+  // [[keo]] mẩu sở thích tự trượt từ tủ lên bàn → trả lời đúng gu
+  const fp = V.ease.inOut(V.p(keo, keo + 1.0));
+  fly.style.opacity = V.p(keo, keo + 0.2);
+  fly.setAttribute("transform", `translate(${55 * fp} ${18 * fp})`);
+  V.show(ansG, keo + 1.2, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

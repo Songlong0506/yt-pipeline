@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .note { font-family: var(--head); font-size: 3.8vmin; padding: .8vmin 1.8vmin; white-space: nowrap;
+          background: #fff8ec; color: #2a241d; border: .3vmin solid var(--stroke); border-radius: .6vmin; box-shadow: var(--shadow, none); }
+  #heavy { background: #ffd9df; } #heavy .icon { color: var(--warn); }
+  #smallLbl { background: #e7e3ff; }
+  #fastLbl { background: #d7f0df; } #fastLbl .icon { color: var(--ok); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="note" id="heavy"><i data-icon="clock"></i>ảnh lớn · bóc nhiễu rất nặng</div>
+  <div class="note" id="smallLbl">bản nháp nén · nhỏ hơn hàng chục lần</div>
+  <div class="note" id="fastLbl"><i data-icon="check"></i>giải nén · cả quá trình vài giây</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const cx = 80, cy = 42;
+// --- ảnh lớn (nhiều điểm ảnh) ---
+const gBig = M.mk('g', {}, svg);
+const bf = M.frame(gBig, 46, 15, 68, 54);
+M.cat(bf.inner, bf.cx, bf.cy + 1, 1.7, { helmet: true });
+M.grid(bf.inner, bf.x, bf.y, bf.w, bf.h, 26, 20);
+// --- bản nháp nén (ô nhỏ, lưới thô) ---
+const gSmall = M.mk('g', {}, svg);
+gSmall.style.opacity = 0;
+const sf = M.frame(gSmall, cx - 9, cy - 8, 18, 16, { r: 0.8 });
+const sCat = M.cat(sf.inner, sf.cx, sf.cy + 0.5, 0.5, { helmet: true });
+const sNoise = M.noise(sf.inner, sf.x, sf.y, 18, 16, { seed: 4, n: 60 });
+M.grid(sf.inner, sf.x, sf.y, 18, 16, 8, 7, { stroke: 'rgba(255,255,255,.3)', sw: 0.3 });
+// --- kết quả giải nén (ảnh đầy đủ) ---
+const gRes = M.mk('g', {}, svg);
+gRes.style.opacity = 0;
+const rf = M.frame(gRes, 46, 15, 68, 54);
+M.cat(rf.inner, rf.cx, rf.cy + 1, 1.7, { helmet: true });
+
+M.place('#heavy', 80, 80);
+M.place('#smallLbl', 80, 64);
+M.place('#fastLbl', 80, 80);
+
+V.scene((t) => {
+  const trick2 = V.cue('trick2', 5.48), small = V.cue('small', 9.21), expand = V.cue('expand', 16.93);
+
+  V.show(gBig, 0.2, { from: 'pop', dur: 0.6 });
+  V.show('#heavy', trick2, small - 0.3, { from: 'up' });
+  // đồng hồ "nặng" rung nhẹ
+  if (t < small) { const w = Math.sin(t * 6) * 0.6; V.$('#heavy').style.rotate = `${w.toFixed(2)}deg`; }
+
+  // [[small]] co lại thành bản nháp nén
+  const sm = V.ease.inOut(V.p(small, small + 0.9));
+  gBig.style.opacity = (1 - sm).toFixed(3);
+  gBig.setAttribute('transform', `translate(${cx} ${cy}) scale(${(1 - sm * 0.76).toFixed(3)}) translate(${-cx} ${-cy})`);
+  gSmall.style.opacity = (sm * (1 - V.ease.inOut(V.p(expand, expand + 0.5)))).toFixed(3);
+  V.show('#smallLbl', small + 0.6, expand - 0.3, { from: 'up' });
+
+  // bóc nhiễu nhanh trên bản nháp (các bước rời rạc, gọn)
+  const dp = V.clamp(V.p(small + 0.8, expand - 0.3));
+  const stepP = Math.floor(dp * 6) / 6;
+  sNoise.style.opacity = (1 - stepP * 0.95).toFixed(3);
+  sCat.style.opacity = V.clamp(stepP * 1.2).toFixed(3);
+  if (dp > 0 && dp < 1 && Math.floor(dp * 6) !== Math.floor((dp - 0.02) * 6)) V.sfx('tick', t, 0.3);
+
+  // [[expand]] phóng to bung ra thành ảnh đầy đủ
+  const ex = V.ease.outBack(V.p(expand, expand + 0.9));
+  gRes.style.opacity = V.clamp(V.ease.out(V.p(expand, expand + 0.5))).toFixed(3);
+  gRes.setAttribute('transform', `translate(${cx} ${cy}) scale(${(0.24 + ex * 0.76).toFixed(3)}) translate(${-cx} ${-cy})`);
+  V.show('#fastLbl', expand + 0.7, { from: 'pop' });
+  if (V.p(expand, expand + 0.05) > 0 && V.p(expand, expand + 0.05) < 1) V.sfx('whoosh', expand, 0.5);
+
+  V.camera([
+    { at: 0, zoom: 1.06 },
+    { at: small, zoom: 1.12, dur: 0.9 },
+    { at: expand, zoom: 1.04, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

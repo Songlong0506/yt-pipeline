@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 6vmin; }
+  #eq { display: flex; align-items: baseline; gap: 2.4vmin; font-family: var(--mono); font-size: 5.4vmin; font-weight: 700; flex-wrap: wrap; justify-content: center; }
+  #eq .dim { color: var(--dim); font-size: 4.4vmin; }
+  #eq .op { color: var(--acc3); }
+  #res { color: var(--acc); font-size: 7vmin; }
+
+  .laptop { display: flex; align-items: center; gap: 4vmin; }
+  .lap-ico { font-size: 11vmin; color: var(--dim); }
+  .rambox { display: flex; flex-direction: column; gap: 1.6vmin; }
+  .ramhead { display: flex; justify-content: space-between; font-size: 3.2vmin; font-weight: 700; }
+  .ramhead .cap { color: var(--dim); }
+  #ram { width: 92vmin; height: 10vmin; border-radius: 1.6vmin; background: var(--surface2); border: .25vmin solid var(--line);
+         position: relative; overflow: hidden; display: flex; }
+  #model { height: 100%; width: 0%; background: var(--acc); display: flex; align-items: center; justify-content: center;
+           font-size: 3.4vmin; font-weight: 800; color: var(--bg); white-space: nowrap; }
+  #gap { position: absolute; right: 0; top: 0; bottom: 0; width: 12.5%; display: grid; place-items: center;
+         font-size: 2.6vmin; font-weight: 700; color: var(--warn); }
+  #note { font-size: 3.6vmin; font-weight: 600; }
+  #note b { color: var(--warn); }
+
+  @media (orientation: portrait) {
+    #eq { font-size: 5.6vmin; }
+    #res { font-size: 8vmin; }
+    .laptop { flex-direction: column; gap: 2.6vmin; }
+    #ram { width: 82vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div id="eq">
+        <span>7.000.000.000</span>
+        <span class="op">×</span>
+        <span class="dim">2 byte</span>
+        <span class="op">=</span>
+        <span id="res">0&nbsp;GB</span>
+      </div>
+
+      <div class="laptop" id="laphw">
+        <span class="lap-ico"><i data-icon="cpu"></i></span>
+        <div class="rambox">
+          <div class="ramhead"><span>Laptop · RAM 16 GB</span><span class="cap" id="rcap">model chiếm 14 GB</span></div>
+          <div id="ram"><div id="model">model 14 GB</div><div id="gap">chật</div></div>
+          <div id="note">Chưa mở gì thêm. Model <b>70 tỉ</b>? Khỏi mơ.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const math = V.cue('math', 1.87), just = V.cue('just', 5.91), laptop = V.cue('laptop', 11.71);
+
+  V.show('#eq', math, { from: 'up' });
+  V.count('#res', 0, 14, math + 0.5, 1.4, (v) => Math.round(v) + ' GB');
+
+  V.show('#laphw', just, { from: 'up' });
+  // model lấp 14/16 = 87,5% thanh RAM
+  const mp = V.ease.out(V.p(just + 0.2, just + 1.5));
+  V.$('#model').style.width = (87.5 * mp) + '%';
+
+  // laptop: khe trống nhỏ nhấp nháy cảnh báo
+  const gap = V.$('#gap');
+  gap.style.opacity = V.t >= laptop ? (0.5 + 0.5 * Math.abs(Math.sin((V.t - laptop) * 4))) : 0;
+  V.show('#note', laptop + 0.3, { from: 'up' });
+});
+</script>
+</body>
+</html>

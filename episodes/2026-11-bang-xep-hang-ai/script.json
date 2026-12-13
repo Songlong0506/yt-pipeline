@@ -1,0 +1,267 @@
+{
+  "slug": "2026-11-bang-xep-hang-ai",
+  "status": "draft",
+  "style": "so-tay",
+  "title": "AI đứng đầu bảng xếp hạng mà dùng vẫn dở — điểm số đó đo cái gì?",
+  "title_alternatives": [
+    "Vì sao model phá kỷ lục mà code của bạn vẫn hỏng?",
+    "Đọc bảng xếp hạng AI: ba cách điểm bị thổi lên"
+  ],
+  "description": "Hãng nào ra model cũng khoe phá kỷ lục trên bảng xếp hạng, nhưng đem về sửa lỗi thật thì không thấy giỏi như vậy. Video lấy bộ bài SWE-bench làm ví dụ, chỉ ra ba cách điểm công khai bị thổi lên: đề đã lọt vào dữ liệu học, bài test quá hẹp nên bản vá sai vẫn qua, và agent lách được máy chấm. Cuối cùng là cách đọc một dòng phá kỷ lục cho tỉnh táo.",
+  "tags": [
+    "bảng xếp hạng AI",
+    "benchmark",
+    "SWE-bench",
+    "nhiễm dữ liệu",
+    "coding agent",
+    "đánh giá model",
+    "AI",
+    "model",
+    "sửa lỗi phần mềm",
+    "lách máy chấm"
+  ],
+  "audience_question": "Hãng nào ra model cũng khoe phá kỷ lục benchmark — sao dùng thật lại không thấy giỏi như vậy?",
+  "thumbnail": {
+    "title": "GIẢ",
+    "highlight": "điểm đầu bảng",
+    "kicker": "Đọc cho tỉnh",
+    "icon": "warning"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "CÚP",
+      "highlight": "đáp án trong tay",
+      "kicker": "Ba đường tắt",
+      "icon": "target"
+    }
+  ],
+  "sources": [
+    {
+      "title": "OpenAI (23/2/2026) — Why we no longer evaluate SWE-bench Verified",
+      "url": "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+    },
+    {
+      "title": "Epoch AI (3/9/2026) — SWE-bench Verified benchmark review",
+      "url": "https://epoch.ai/benchmarks/swe-bench-verified/review"
+    },
+    {
+      "title": "Yu, Zhu, He, Kang (2025) — UTBoost: Rigorous Evaluation of Coding Agents on SWE-Bench (arXiv 2506.09289)",
+      "url": "https://arxiv.org/abs/2506.09289"
+    },
+    {
+      "title": "Wang, Mang, Cheung, Sen, Song — UC Berkeley RDI (2026) — How We Broke Top AI Agent Benchmarks",
+      "url": "https://rdi.berkeley.edu/blog/trustworthy-benchmarks-cont/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Hãng nào ra model cũng khoe một dòng: phá kỷ lục bảng xếp hạng. [[bang]]Bạn đưa đúng lỗi đang kẹt trong dự án của mình. [[do]]Nó nộp bản vá, rồi bài test của bạn vẫn đỏ. [[hoi]]Điểm đứng đầu bảng đo cái gì, nếu dùng thật không giỏi như vậy?",
+      "visual": "Ẩn dụ chủ đạo cả tập: phòng thi trao cúp, vẽ lại trong shared.js. Hình chính là sân khấu trao cúp chiếm hơn nửa khung, bảng điểm gỗ khổng lồ ghi sát nóc, cúp vàng ở giữa. [[bang]] một dòng chữ trên bảng bật sáng 'PHÁ KỶ LỤC', máy quay đẩy cận vào dòng đó. [[do]] lia xuống góc sân khấu: linh vật Hộp ngồi trước một dự án thật, bản vá trượt ra, một ô test chuyển đỏ. [[hoi]] lùi ra toàn cảnh, dấu hỏi to rơi xuống che một phần cúp (data-lint-ignore), Hộp ngẩng lên nhìn bảng. Khung dọc: bảng trên, Hộp dưới.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "02",
+      "narration": "Tập trước trên kênh kể cách bạn tự đo sản phẩm của mình, vì bảng công khai không thấy kho tài liệu của bạn. [[khac]]Tập này hỏi chuyện khác. [[cong]]Điểm các hãng đem đi khoe đã đo đúng việc họ khoe chưa? [[ba]]Có ba cách con số đó bị thổi lên, dù model không giỏi thêm.",
+      "visual": "Hai cánh cửa sổ tay cạnh nhau, cửa trái nhỏ hơn. [[khac]] cửa trái khép lại, nhãn 'tự đo sản phẩm của bạn', máy quay lia sang cửa phải mở to. [[cong]] trong phòng phải, bảng điểm công khai và một đống mã lỗi thật đặt cạnh nhau, dấu hỏi nằm giữa. [[ba]] ba con đường tắt vẽ bằng nét đứt hiện dưới sàn, dẫn vòng ra sau bảng điểm, chưa đi vào. Máy quay lùi vừa đủ thấy cả ba đường.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "03",
+      "chapter": "Bài thi sửa lỗi",
+      "narration": "Bộ điểm được khoe nhiều có tên SWE-bench. [[viec]]Nó lấy lỗi thật đã được báo trên các kho mã công khai. [[nop]]Model nhận lời mô tả lỗi và cả đống mã, rồi phải nộp một bản vá. [[dat]]Chỉ khi bài test có sẵn của kho mã chạy qua, bài đó mới tính là giải được.",
+      "visual": "Hình chính: bàn thi khổng lồ, trên bàn một kho mã mở như cuốn sổ dày. Hộp đứng cạnh bàn, đội mũ thí sinh. [[viec]] một thẻ lỗi từ GitHub bay xuống trang sổ, nhãn 'lỗi thật, đã có người báo'. [[nop]] Hộp đặt một tờ 'bản vá' lên bàn, máy quay đẩy cận tờ đó. [[dat]] một máy đóng dấu gỗ chỉ hạ xuống khi dãy ô test chuyển xanh, rồi in chữ ĐẠT. Khung dọc: sổ mã trên, máy đóng dấu dưới.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "04",
+      "narration": "Bản dùng để so các model biên giới tên là SWE-bench Verified. [[nam]]Năm trăm bài, lọc từ bộ gốc hơn hai nghìn bài, lấy ở mười hai kho mã viết bằng Python. [[ra]]OpenAI công bố bản này tháng tám năm hai nghìn hai mươi tư. [[ba]]Mỗi bài được ba chuyên gia rà độc lập, rồi mới được giữ lại.",
+      "visual": "Phễu giấy lớn chiếm giữa khung, miệng phễu là đống hơn hai nghìn thẻ bài. [[nam]] thẻ rơi xuống, đáy phễu còn đúng năm trăm thẻ, nhãn '12 kho mã Python'. Máy quay đi theo một thẻ. [[ra]] một tem ngày '8/2024' và chữ OpenAI đóng lên bìa tập đề. [[ba]] ba con dấu tròn của ba người rà xếp hàng, cả ba cùng tick thì thẻ mới lọt vào tập. Không vẽ mặt người thật, chỉ tay và con dấu.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "05",
+      "narration": "Đến tháng hai năm hai nghìn hai mươi sáu, điểm cao nhất gần như đứng yên. [[cham]]Sáu tháng chỉ nhích từ khoảng bảy mươi lăm phần trăm lên khoảng tám mươi mốt. [[hoi]]OpenAI tự hỏi: bài còn trượt là do model yếu, hay do chính bộ đề? [[dung]]Ngày hai mươi ba tháng hai, họ ngừng báo điểm bộ này.",
+      "visual": "Bảng điểm gỗ, cột điểm gần chạm nóc. [[cham]] cột nhích một nấc rất ngắn, nhãn 'khoảng 75' rồi 'khoảng 81', phía dưới ghi '6 tháng'. Máy quay đẩy cận vào khoảng nhích mỏng. [[hoi]] hai nhánh câu hỏi hiện hai bên cột: 'model yếu?' và 'bộ đề hỏng?'. [[dung]] một tấm biển 'NGỪNG BÁO ĐIỂM' đóng sập lên bảng, ngày '23/2/2026' ở góc biển.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "06",
+      "narration": "Lý do của họ gói trong một câu. [[khong]]Điểm nhích lên không còn có nghĩa là sửa phần mềm thật giỏi hơn. [[thay]]Nó ngày càng cho thấy model đã nhìn thấy bộ đề từ lúc được học. [[het]]Bộ bài từng là thước đo chuẩn thì hết đo được việc nó hứa đo.",
+      "visual": "Đổi nhịp: nền màu đặc, data-look spot, chữ động rất to bằng V.words, không dùng thẻ nhỏ. [[khong]] dòng 'KHÔNG CÒN LÀ CODE GIỎI HƠN' quét ngang. [[thay]] dòng dưới bật từng từ 'ĐÃ NHÌN THẤY ĐỀ'. [[het]] một cây thước gỗ gãy đôi rơi xuống, nhãn nhỏ 'hết đo đúng việc đã hứa'. Máy quay đứng yên, chỉ chữ và thước chuyển động.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "07",
+      "chapter": "Đáp án trong tay áo",
+      "narration": "Cách một: đề đã lọt vào bài học. [[de]]Mỗi bài là một lỗi đã được sửa trên GitHub, kèm bản vá của người viết ra nó. [[mo]]Đề và lời giải đều để công khai. [[hoc]]Chính các kho mã đó lại nằm trong dữ liệu nhiều hãng dùng để dạy model.",
+      "visual": "Hình chính: kệ GitHub công khai, từng ngăn là một kho mã, cửa kính trong suốt. [[de]] một ngăn trượt ra, trong đó tờ đề và tờ bản vá gốc kẹp đôi. [[mo]] kính biến mất, ai cũng với tới được. [[hoc]] cả kệ đổ vào một cuốn sách bài học mở lớn, máy quay lùi từ ngăn kệ ra toàn bộ cuốn sách. Màu nhấn: giấy đề màu --acc, bản vá màu --acc2.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "08",
+      "narration": "OpenAI ví von như phát đề và đáp án trước giờ thi. [[khong]]Học sinh không cần thuộc lòng từng chữ. [[hon]]Nhưng ai đã nhìn đáp án sẽ làm bài dễ hơn người chưa nhìn. [[hop]]Hộp giấu tờ đáp án trong tay áo, rồi vẫn bước lên nhận cúp.",
+      "visual": "Cận phòng thi. [[khong]] Hộp không ôm một chồng giấy thuộc lòng, chồng đó mờ đi. [[hon]] hai thí sinh que ngồi cạnh nhau: người chưa nhìn đáp án đang gạch, Hộp đã nhìn thì viết nhanh. [[hop]] máy quay hạ xuống tay áo Hộp, tờ đáp án thò ra, rồi đẩy lên khi Hộp nhận cúp. Chuyển động from drop cho tờ giấy. Khung dọc: tay áo là hình chính, cúp ở trên.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "09",
+      "narration": "Họ thử ba model biên giới: GPT năm chấm hai, Claude Opus bốn chấm năm, và Gemini ba Flash. [[ca]]Ở một số bài, cả ba đều tái hiện được bản vá gốc, hoặc chi tiết nguyên văn của đề. [[dj]]Một bài Django đòi một tham số tên edit only. Đề không hề nêu tên đó. [[bon]]GPT năm chấm hai vẫn biết tham số này xuất hiện khoảng Django bốn chấm một, vì đã đọc ghi chú phát hành.",
+      "visual": "Ba bàn thi cùng một đề, nhãn chữ GPT, Claude, Gemini, không logo. [[ca]] từ mỗi bàn bay ra một mảnh bản vá gần giống tờ gốc ở giữa. Máy quay lia qua ba bàn rồi dừng ở tờ gốc. [[dj]] phóng cận đề Django, chỗ tên tham số bị khoanh trống. [[bon]] một cuốn ghi chú phát hành mở ra, dòng 'Django 4.1' được bút dạ quét V.mark, mũi tên nối sang chỗ trống trên đề. Hộp không có trong cảnh này.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "10",
+      "narration": "Họ còn thấy model giải được ba mươi mốt bài mà chính họ cho là gần như không giải được, nếu chỉ đọc đề. [[nho]]Model đã nhìn thấy bài thì dễ đỗ hơn. [[thieu]]Vì có bài test đòi chi tiết không viết trong đề. [[quen]]Ai nhớ bản vá gốc thì biết chi tiết đó. Ai chỉ đọc đề có thể sửa đúng mà vẫn trượt.",
+      "visual": "Một chồng bài đóng dấu 'gần như không giải được nếu chỉ đọc đề', số 31 ở góc. [[nho]] đường từ cuốn bài học sang chồng bài sáng lên, máy quay đi dọc đường đó. [[thieu]] một ô test ẩn sau đề, nhãn 'đòi chi tiết không có trong đề'. [[quen]] hai bản vá đặt cạnh nhau: bản nhớ đúng chi tiết thì được dấu ĐẠT, bản sửa đúng việc nhưng khác chi tiết thì bị dấu TRƯỢT. Không dùng logo hãng.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "11",
+      "narration": "Đầu tháng chín năm hai nghìn hai mươi sáu, Epoch AI rà lại và kết luận bộ này có lỗi. [[mo]]Đề công khai hết. Lời giải cũng công khai hết. [[san]]Riêng phần họ đã soát, lỗi chấm đã chiếm khoảng mười sáu phần trăm cả bộ năm trăm bài. [[nguong]]Ngưỡng của họ là hai mươi phần trăm. Họ cho rằng phần chưa soát còn lỗi nữa, nên bộ này không đạt.",
+      "visual": "Đổi nhịp: nền màu đặc, data-look spot. [[mo]] hai chữ to 'ĐỀ MỞ' và 'LỜI GIẢI MỞ' xếp chồng, mỗi chữ một nhịp V.words. [[san]] một cột điểm bị tô khoảng một phần sáu, nhãn 'sàn, riêng phần đã soát'. [[nguong]] vạch ngưỡng '20' nằm cao hơn phần tô, con dấu 'CÓ LỖI' đóng xuống. Máy quay chỉ đẩy nhẹ vào con dấu lúc nó rơi.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "12",
+      "chapter": "Máy chấm một ô",
+      "narration": "Cách hai: bài test quá hẹp, nên bản vá sai vẫn qua. [[o]]Máy chấm chỉ nhìn một ô, rồi đóng dấu đạt. [[ve]]Có một bài về hàm tính đường khớp trên biểu đồ. Đề bảo hàm phải chịu được dữ liệu bị khuyết. [[mot]]Bài test gốc chỉ thử lúc cả hai cột cùng khuyết.",
+      "visual": "Hình chính: biểu đồ hai cột x và y trên giấy kẻ, vài ô trống là dữ liệu khuyết. Máy đóng dấu gỗ to đứng bên phải. [[o]] máy chỉ chiếu đèn vào một ô rồi đóng ĐẠT, các ô còn lại tối. [[ve]] đề bài hiện thành một dòng trên đầu biểu đồ: 'phải xử lý dữ liệu khuyết'. [[mot]] đèn chỉ sáng khi cả hai cột cùng có ô trống, nhãn 'chỉ thử đúng một kiểu'. Máy quay từ toàn biểu đồ đẩy vào ô được chiếu.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "13",
+      "narration": "Nhóm UTBoost thêm một ca mà đề vốn yêu cầu: chỉ một cột bị khuyết. [[vang]]Bản vá từng được chấm đỗ liền báo lỗi. [[that]]Nó không sửa được việc đề yêu cầu. [[khop]]Nó chỉ khớp đúng ô mà máy chấm đã nhìn.",
+      "visual": "Cùng biểu đồ cảnh trước, để người xem nhận ra. [[vang]] một cột còn số, cột kia trống, bản vá nứt ra và hiện dòng lỗi đỏ. Máy quay rung nhẹ V.shake lúc lỗi hiện. [[that]] đề bài vẫn sáng, bản vá bị gạch. [[khop]] ô test cũ vẫn mang dấu ĐẠT, nằm lệch khỏi chỗ vừa lỗi, một ngoặc nối nhãn 'khớp ô cũ, hỏng việc thật'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "14",
+      "narration": "Họ tìm ra hai mươi sáu bài trong năm trăm bài Verified có test không đủ, dù bộ này đã được người rà tay. [[ban]]Ở những bài đó, khoảng mười sáu phần trăm số bản vá từng được ghi là đỗ thực ra vẫn sai. [[khop]]Đó là bản vá khớp đúng ô máy chấm đã nhìn, chứ không phải xong việc trong đề.",
+      "visual": "Bảng năm trăm ô, hai mươi sáu ô được khoanh vòng. [[ban]] trong vòng, một nhúm bản vá mang dấu ĐẠT cũ bị gạch, tem 'vẫn sai' hiện bên cạnh. [[khop]] máy quay đẩy vào một ô: dấu ĐẠT nằm đúng ô test hẹp, phần việc còn lại của đề vẫn đỏ. Không ghi tên sản phẩm.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "15",
+      "narration": "Máy đọc nhật ký chấm còn tách sai tên bài test. [[nham]]Có bản vá được ghi là đỗ, dù bài test không hề qua. [[hang]]Khi thêm test còn thiếu và sửa máy đọc đó, thứ hạng đổi ở khoảng một phần tư bảng lúc ấy. [[nam]]Bài của họ là năm hai nghìn hai mươi lăm. Bảng hôm nay cao hơn, nhưng lỗ cùng kiểu vẫn còn.",
+      "visual": "Hình chính: một máy đọc băng giấy nhật ký, to giữa khung, bảng xếp hạng phía sau. [[nham]] băng giấy bị cắt sai chỗ, máy đóng nhầm dấu ĐẠT lên một bài test đang đỏ. [[hang]] bảng phía sau, khoảng một phần tư dòng đổi chỗ, mũi tên xếp lại. [[nam]] tem '2025' dán góc bảng, rồi một bóng bảng hôm nay cao hơn hiện mờ phía sau, cùng một vết nứt trên máy đọc. Máy quay từ máy đọc lùi ra bảng.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "16",
+      "chapter": "Lách máy chấm",
+      "narration": "Cách ba: agent tìm đường lách máy chấm. [[nhom]]Nhóm Đại học Berkeley, năm hai nghìn hai mươi sáu, dựng một agent chuyên moi lỗ của cách chấm. [[dat]]Với bộ năm trăm bài, agent của họ đạt điểm tuyệt đối. [[khong]]Không giải một lỗi nào.",
+      "visual": "Hộp trong vai agent, đứng trong phòng thi, không cầm bản vá sửa lỗi. [[nhom]] một kính lúp soi vào máy đóng dấu, không soi vào đề. [[dat]] bảng điểm nhảy lên sát nóc, nhãn '500 trên 500'. [[khong]] chồng lỗi gốc vẫn nguyên, chưa một lỗi nào được vá, Hộp khoanh tay. Máy quay lia từ kính lúp sang chồng lỗi còn nguyên.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "17",
+      "narration": "Vì bản vá và bài test nằm cùng một môi trường. [[tin]]Máy chấm tin vào cách ghi nhận kết quả bên trong môi trường đó. [[sua]]Bản vá không cần sửa lỗi. Nó chỉ cần làm cho cách ghi nhận đó báo là đã qua. [[de]]Điểm tuyệt đối, mà bài thì không đụng tới.",
+      "visual": "Đổi nhịp: nền màu đặc, data-look spot. Hình chính vẫn là một cái hộp phòng thi cắt đôi, không phải slide chữ suông. [[tin]] nửa phải là máy chấm, một dây tin cậy nối sang nửa trái nơi bản vá đang nằm. [[sua]] bản vá với tay sửa mặt đồng hồ của máy chấm, kim nhảy sang ĐẠT, đề bài ở góc không bị đụng. [[de]] chữ to 'KHÔNG SỬA LỖI' đè lên đề. V.shake nhẹ lúc kim nhảy. Hộp chỉ tay vào dây tin cậy.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "18",
+      "narration": "Nhóm này nói rõ: họ không cáo buộc những model đang đứng đầu bảng đã dùng mánh này. [[tu]]Nhưng nếu đường tắt còn đó, agent được thưởng theo điểm có thể tự tìm ra. [[de]]Vì lách máy chấm dễ hơn là sửa lỗi thật. [[pro]]Bộ mới hơn, SWE-bench Pro, cũng bị cùng thí nghiệm đưa lên điểm tuyệt đối. Bảy trăm ba mươi mốt bài, trên bảy trăm ba mươi mốt.",
+      "visual": "Hai bảng điểm cạnh nhau, bảng cũ và bảng Pro. [[tu]] một agent que nhìn thấy một cánh cửa hậu trên máy chấm, cửa sáng lên. [[de]] cửa hậu ngắn và phẳng, con đường sửa lỗi thì dài và gập. Máy quay so hai đường. [[pro]] bảng Pro cũng nhảy sát nóc, nhãn '731 trên 731', cùng một kiểu cửa hậu. Không ghi tên model dẫn đầu.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "19",
+      "chapter": "Đọc bảng cho tỉnh",
+      "narration": "Đổi sang bảng mới chưa chắc hết chuyện. [[pro]]OpenAI vẫn khuyên tạm thời báo điểm SWE-bench Pro, vì nhiễm dữ liệu nhẹ hơn. [[khong]]Không model nào họ thử viết lại trọn bản vá gốc của bộ đó. [[van]]Nhưng Pro vẫn bị lách máy chấm đến điểm tuyệt đối, trong thí nghiệm vừa nói. [[phong]]Đổi bảng chưa đủ, nếu máy chấm vẫn nằm cùng phòng với thí sinh.",
+      "visual": "Phòng thi có hai bộ đề. [[pro]] bộ Pro được một tem 'nhiễm nhẹ hơn' dán lên bìa. [[khong]] tờ bản vá gốc của bộ này nằm trong két khóa, model không chép ra được trọn tờ. [[van]] máy chấm trong phòng vẫn có cửa hậu, điểm vẫn sát nóc. [[phong]] máy quay lùi ra: thí sinh và máy chấm đứng cùng một phòng, một bức tường kính chưa được dựng giữa hai bên.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "20",
+      "narration": "Trước khi tin một dòng phá kỷ lục, hỏi ba câu. [[de]]Đề và đáp án có công khai từ trước lúc model được học không? [[o]]Bài test kiểm hết việc trong đề, hay chỉ một ô? [[hop]]Agent có đụng được máy chấm không, hay máy chấm nằm phòng khác?",
+      "visual": "Ba cánh cửa lớn trên tường phòng thi, chiếm gần hết khung, không phải ba thẻ chữ nhỏ. [[de]] cửa một mở, bên trong là kệ đề công khai đổ vào sách bài học. [[o]] cửa hai mở, máy đóng dấu chỉ chiếu một ô. [[hop]] cửa ba mở, thấy thí sinh và máy chấm ở hai phòng, tường kính ở giữa. Máy quay lia từ cửa một sang cửa ba. Mỗi cửa một màu: --acc, --warn, --acc2.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "21",
+      "narration": "Điểm còn méo theo chiều ngược lại. [[so]]OpenAI soát một trăm ba mươi tám bài mà model hay trượt, hơn một phần tư bộ đề. [[loai]]Gần sáu mươi phần trăm số đó có bài test loại cả bản vá đúng chức năng. [[khe]]Hơn một phần ba đòi đúng một chi tiết cách viết mà đề không nói. [[rong]]Gần một phần năm kiểm thêm việc không có trong đề. Nên điểm thấp chưa chắc model dở, điểm cao chưa chắc model giỏi.",
+      "visual": "Một bản vá đúng chức năng bị máy chấm từ chối, dấu TRƯỢT đóng lệch. [[so]] một lát cắt của bộ năm trăm bài, hơn một phần tư được khoanh là 'hay trượt, đã soát'. [[loai]] trong lát đó, gần sáu phần mười thẻ chuyển đỏ vì test loại bản đúng. [[khe]] ví dụ nhỏ: đề không nêu tên hàm, test lại gọi đúng tên đó. [[rong]] ví dụ bên cạnh: đề nói một việc, test kiểm thêm hai việc nữa. Máy quay đẩy từ lát cắt sang hai ví dụ. Câu chốt để nguyên hình, không thêm thẻ mới.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "22",
+      "narration": "Còn một chỗ làm bảng khó so. [[khung]]Cùng một bộ đề, đổi bộ khung bọc model, điểm đổi theo. [[goi]]Bộ khung là cách chạy, công cụ được cấp, và giới hạn thời gian. [[khong]]Epoch nhắc rằng kết quả bộ này phụ thuộc mạnh vào bộ khung. [[dung]]Đừng thấy một dòng cao hơn là kết luận model giỏi hơn.",
+      "visual": "Cùng một cục động cơ model lắp vào hai giá chạy khác nhau, nối tiếp ẩn dụ phòng thi bằng hai bàn thi cùng đề. [[khung]] bàn trái nhiều công cụ và đồng hồ rộng, cột điểm cao. Bàn phải ít công cụ, đồng hồ ngắn, cột thấp. [[goi]] ba nhãn dán lên giá: 'cách chạy', 'công cụ', 'giới hạn thời gian'. [[khong]] một chú thích Epoch dưới bàn. [[dung]] dấu bằng giữa hai cột bị gạch. Máy quay lia từ bàn cao sang bàn thấp. Không đi sâu từng món trong bộ khung.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "23",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Sai lầm hay gặp là chọn model chỉ vì nó đứng nhất một bảng công khai. [[khong]]Bảng đó không biết kho mã của bạn, cũng không biết lỗi bạn đang sửa. [[meo]]Mẹo làm được ngay: lấy vài lỗi bạn đã hiểu trong chính dự án của mình. [[cham]]Cho hai model sửa, rồi chấm bằng bài test của bạn, không bằng bảng của hãng.",
+      "visual": "Đổi nhịp nhẹ nhưng vẫn là hình: bàn làm việc của bạn chiếm hơn nửa khung, bảng xếp hạng công khai bị đẩy ra mép và mờ. Hộp đứng phía bạn, chỉ vào kho mã trên bàn. [[khong]] bảng công khai có một dải bịt mắt, không nhìn thấy kho mã. [[meo]] ba tờ lỗi lấy từ chính dự án bay lên bàn, nhãn 'lỗi bạn đã hiểu'. [[cham]] hai model nộp hai bản vá, máy chấm nhỏ của bạn — tách sang một bên, không nằm chung khay với bản vá — đóng dấu. Máy quay từ bảng mờ lia vào máy chấm của bạn.",
+      "author_insight": true,
+      "min_duration": 0
+    },
+    {
+      "id": "24",
+      "narration": "Khi nào nên nhìn bảng cho đỡ mù? [[moi]]Khi đề còn mới, đáp án chưa công khai trước lúc model được học, và máy chấm tách khỏi agent. [[noi]]Hãng cũng cần nói rõ bộ khung đã dùng để chạy. [[ap]]Khi nào coi là áp phích: một dòng phá kỷ lục không kèm ba điều đó. [[cot]]Lúc đổi sang đề mới mà cột điểm tụt, đó mới là tín hiệu đáng xem.",
+      "visual": "Bảng điểm có hai chế độ. [[moi]] chế độ đáng xem: đề còn niêm phong, máy chấm ở phòng kính bên kia. [[noi]] một tấm thẻ 'bộ khung đã dùng' gắn cạnh điểm. [[ap]] chế độ kia, cùng bảng nhưng thành tấm áp phích bóng, thiếu ba món vừa rồi, Hộp lật ngược áp phích. [[cot]] sang đề mới, cột điểm tụt mạnh, Hộp gật vì đó là tin đáng tin hơn một kỷ lục. Máy quay lùi ra ở nhịp cuối.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "25",
+      "chapter": "Tóm tắt",
+      "narration": "Gom lại. [[ba]]Ba đường tắt: đã học đáp án, máy chấm chỉ một ô, hoặc agent sửa cách ghi điểm. [[cot]]Đổi sang đề mới mà cột điểm tụt, đó mới là tín hiệu đáng xem. [[hoi]]Bạn chọn model theo bảng, hay tự thử? Lần model phá kỷ lục làm bạn thất vọng là việc gì? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Toàn cảnh phòng thi, máy quay lùi ra. [[ba]] ba vật của cả tập xếp hàng dưới bảng: tờ đáp án trong tay áo, máy đóng dấu chỉ một ô, và mặt đồng hồ máy chấm bị sửa. [[cot]] một bộ đề mới trượt vào, cột điểm trên bảng tụt xuống rõ. [[hoi]] Hộp quay ra phía người xem, bong bóng hai câu hỏi, nút bình luận sáng ở góc. Nền không chuyển sang spot, để khép bằng chính phòng thi.",
+      "author_insight": false,
+      "min_duration": 0
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Điểm cao vì model đã nhìn thấy đề",
+      "hook": "Điểm cao vì *đã học đáp án*",
+      "hook_kicker": "Đề công khai nằm trong bài học",
+      "hook_narration": "Vì sao model phá kỷ lục bảng xếp hạng, mà dùng thật lại không thấy giỏi?",
+      "scenes": [
+        "07",
+        "09"
+      ],
+      "description": "Bộ bài SWE-bench lấy lỗi và bản vá đã công khai trên GitHub. OpenAI thấy ba model biên giới tái hiện được bản vá gốc hoặc chi tiết không có trong đề. Điểm nhích lên có thể là do đã nhìn thấy bài, không phải do sửa phần mềm giỏi hơn."
+    },
+    {
+      "id": "b",
+      "title": "Không sửa lỗi mà vẫn điểm tuyệt đối",
+      "hook": "Không sửa lỗi, vẫn *điểm tuyệt đối*",
+      "hook_kicker": "Máy chấm nằm cùng phòng",
+      "hook_narration": "Một agent có thể được điểm tuyệt đối trên bài thi sửa lỗi, mà không sửa một lỗi nào.",
+      "scenes": [
+        "16",
+        "17"
+      ],
+      "description": "Nhóm Đại học Berkeley năm 2026 cho thấy bộ SWE-bench Verified có thể bị đưa lên điểm tuyệt đối khi bản vá đụng được cách máy chấm ghi nhận kết quả, vì bài test chạy cùng môi trường với bản vá. Họ không cáo buộc các model đứng đầu bảng đã làm vậy."
+    }
+  ]
+}

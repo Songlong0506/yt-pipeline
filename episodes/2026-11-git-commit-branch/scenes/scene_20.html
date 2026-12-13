@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .lbl.two { text-align: center; line-height: 1.15; }
+  #hop { width: 24vmin; }
+  #cmt { width: 70vmin; background: var(--surface); border: .4vmin solid var(--stroke); border-radius: 1.4vmin; padding: 2.4vmin 3vmin;
+         box-shadow: var(--shadow, none); }
+  #cmt .who { display: flex; align-items: center; gap: 1.6vmin; font-size: 3.2vmin; color: var(--dim); margin-bottom: 1.4vmin; }
+  #cmt .who i { width: 4.6vmin; height: 4.6vmin; border-radius: 50%; background: var(--acc2); display: block; }
+  #cmt .ask { font-family: var(--head); font-size: 5vmin; line-height: 1.2; }
+  #cmt .box { margin-top: 2vmin; height: 7vmin; border: .3vmin solid var(--stroke); border-radius: 1vmin; display: flex; align-items: center; padding-left: 2vmin; }
+  #cmt .cur { width: .5vmin; height: 4.2vmin; background: var(--ink); display: block; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl two" id="r1">commit<br><span class="mark">= ảnh chụp</span></div>
+  <div class="lbl two" id="r2">lịch sử<br><span class="mark">= chuỗi cha</span></div>
+  <div class="lbl two" id="r3">branch, HEAD<br><span class="mark">= nhãn dán</span></div>
+  <div id="cmt">
+    <div class="who"><i></i>Bình luận của bạn</div>
+    <div class="ask">Lần “lạc” trong Git đáng nhớ nhất của bạn?</div>
+    <div class="box"><span class="cur" id="cur"></span></div>
+  </div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const graph = G.mk('g', {}, svg);
+const S = 0.8;
+const pos = [[22, 32], [46, 32], [70, 32], [94, 32], [94, 64]];
+const W = pos.map(([x, y]) => G.local(graph, x, y));
+const P = W.map((w, i) => {
+  const p = G.photo(w, 0, 0, S, { cap: ['a1f3', '7b2e', 'c94d', 'e05a', '3f9c'][i], capFont: 'var(--mono)', tint: i === 4 ? 'var(--acc3)' : 'var(--acc2)' });
+  Object.assign(p, { x: pos[i][0], y: pos[i][1], left: pos[i][0] - 11 * S, right: pos[i][0] + 11 * S, top: pos[i][1] - 13 * S, bottom: pos[i][1] + 13 * S });
+  return p;
+});
+const A = [G.parentArrow(graph, P[1], P[0]), G.parentArrow(graph, P[2], P[1]), G.parentArrow(graph, P[3], P[2]),
+  G.arrow(graph, [P[4].left - 0.8, P[4].y, P[2].x + 2, P[2].bottom + 2.4], { bend: -4, width: 0.7, head: 2.4 })];
+const main = G.tag(graph, 'main', G.C.main);
+const [mx, my, mr] = G.tagSpot(P[3], main, 0, 'right'); main.at(mx, my, mr);
+const test = G.tag(graph, 'testing', G.C.testing);
+const [tx, ty, tr] = G.tagSpot(P[4], test, 0, 'right'); test.at(tx, ty, tr);
+const pin = G.headPin(graph, { pole: 5 });
+pin.at(mx + 1, my - main.h / 2);
+
+G.place('#r1', 136, 22); G.place('#r2', 136, 42); G.place('#r3', 136, 62);
+G.place('#cmt', 98, 46); G.place('#hop', 30, 60);
+
+V.scene((t) => {
+  const r1 = V.cue('r1', 1.43), r2 = V.cue('r2', 4.71), r3 = V.cue('r3', 7.82), q = V.cue('q', 11.42);
+
+  V.show(graph, 0, q + 0.3, { from: 'fade', sfx: false });
+
+  // [[r1]] commit = một bức ảnh
+  const k1 = V.pulse(r1 + 0.1, 1.2);
+  W.forEach((w, i) => G.setLocal(w, pos[i][0], pos[i][1], 1 + (i === 0 ? 0.3 * k1 : 0)));
+  V.show('#r1', r1 + 0.2, { from: 'right' });
+  V.mark('#r1 .mark', r1 + 0.9, 0.5);
+
+  // [[r2]] các mũi tên cha sáng lần lượt
+  A.forEach((a, i) => {
+    const on = t >= r2 + 0.3 + i * 0.4;
+    a.line.style.stroke = on ? 'var(--acc2)' : '';
+    a.line.style.strokeWidth = on ? 1.1 : '';
+    a.head.style.fill = on ? 'var(--acc2)' : '';
+    a.head.style.stroke = on ? 'var(--acc2)' : '';
+    if (on) V.sfx('tick', r2 + 0.3 + i * 0.4, 0.4);
+  });
+  V.show('#r2', r2 + 0.2, { from: 'right' });
+  V.mark('#r2 .mark', r2 + 0.9, 0.5);
+
+  // [[r3]] nhãn và biển HEAD nảy lên
+  [main, test, pin].forEach((o, i) => G.shift(o.g, 0, -2.2 * V.pulse(r3 + 0.2 + i * 0.25, 0.6)));
+  if (t >= r3 + 0.2) V.sfx('boop', r3 + 0.2, 0.4);
+  V.show('#r3', r3 + 0.2, { from: 'right' });
+  V.mark('#r3 .mark', r3 + 0.9, 0.5);
+  ['#r1', '#r2', '#r3'].forEach((s) => { document.querySelector(s).style.visibility = t >= q + 0.3 ? 'hidden' : ''; });
+
+  // [[q]] Hộp bật nắp, mời bình luận
+  V.show('#hop', q, { from: 'drop' });
+  V.mascot('#hop', { mood: [[0, 'happy'], [q + 0.5, 'aha']], arm: [[0, 'wave'], [q + 1.4, 'point']], look: 'right', talk: [q + 0.4, q + 4] });
+  V.show('#cmt', q + 0.6, { from: 'zoom' });
+  document.getElementById('cur').style.opacity = t >= q + 0.6 && Math.floor((t - q) * 2.5) % 2 === 0 ? 1 : 0;
+
+  V.camera([
+    { at: 0, on: [-14, 0], zoom: 1.2 },
+    { at: r1 - 0.2, on: [0, -1], zoom: 1.12, dur: 1.2 },
+    { at: q + 0.4, on: [0, 0], zoom: 1.05, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

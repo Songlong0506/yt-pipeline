@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 14vmin; }
+  #b1 { position: absolute; }
+  #strike { position: absolute; left: -4%; right: -4%; top: 52%; height: .6vmin; background: var(--warn); border-radius: 1vmin;
+            transform-origin: left center; }
+  #b2 b { font-weight: 400; color: var(--acc2); }
+  #won b { font-weight: 400; color: var(--acc3); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl" id="b1">có vé rồi?<div id="strike" data-lint-ignore></div></div>
+  <div class="lbl" id="b2"><b>mới được vào</b> thôi</div>
+  <div class="lbl sm" id="won"><b>kho vé</b> quyết · chỉ 1 người thắng</div>
+  <div class="chp warn" id="taken"><i data-icon="x"></i>ghế đã có người</div>
+  <div class="lbl warn" id="tell">báo ngay, đừng để chờ vô ích</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = Q.art();
+const GY = 78;
+Q.mk('line', { x1: 4, y1: GY + 0.4, x2: 156, y2: GY + 0.4, stroke: Q.INK, 'stroke-width': 0.6, 'stroke-linecap': 'round' }, svg);
+// tủ kho vé (tím) chiếm giữa khung
+const ids = ['A5', 'A6', 'A7', 'A8', 'B5', 'B6', 'B7', 'B8', 'C5', 'C6', 'C7', 'C8'];
+const st = Q.stock(svg, 40, 24, { rows: 3, cols: 4, dw: 12, dh: 9, fs: 3.6, ids });
+const B7 = st.drawers[6];
+// phòng chờ ở bên phải
+const hall = Q.hall(svg, 133, GY, 0.95, { w: 42 });
+const seated = Q.crowd(svg, 133, GY, 34, 1, 6, 8, 0.9);
+const sold = Q.mk('g', {}, svg);
+Q.mk('rect', { x: 117, y: 30, width: 32, height: 11, rx: 1.4, fill: 'var(--warn)', stroke: Q.INK, 'stroke-width': 0.7 }, sold);
+Q.text(sold, 133, 35.7, 'HẾT VÉ', { size: 6.4, font: 'var(--font)', weight: 900, fill: 'var(--surface)' });
+Q.mk('line', { x1: 121, y1: 41, x2: 121, y2: 45.5, stroke: Q.INK, 'stroke-width': 0.5 }, sold);
+Q.mk('line', { x1: 145, y1: 41, x2: 145, y2: 45.5, stroke: Q.INK, 'stroke-width': 0.5 }, sold);
+// người kia (cam) và hai cánh tay cùng vươn tới ghế B7
+const other = Q.person(svg, 103, GY, 1.45);
+const tip = [B7.x + 1.2, B7.cy + 1], tip2 = [B7.x + B7.w - 1.2, B7.cy + 1];
+const armA = Q.mk('path', { d: `M53 62 Q58 46 ${tip[0]} ${tip[1]}`, fill: 'none', stroke: 'var(--mascot-line)', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, svg);
+const handA = Q.mk('circle', { cx: tip[0], cy: tip[1], r: 1.6, fill: '#25272f', stroke: 'var(--mascot-line)', 'stroke-width': 0.6 }, svg);
+const armB = Q.mk('path', { d: `M101 69 Q96 50 ${tip2[0]} ${tip2[1]}`, fill: 'none', stroke: 'var(--acc)', 'stroke-width': 1.5, 'stroke-linecap': 'round' }, svg);
+const handB = Q.mk('g', {}, svg);
+const hb = Q.mk('circle', { cx: tip2[0], cy: tip2[1], r: 1.6, fill: 'var(--acc)', stroke: Q.INK, 'stroke-width': 0.4 }, handB);
+const stampHop = Q.stamp(svg, 'CỦA HỘP', { size: 3.4, color: 'var(--acc2)' }).at(B7.cx, B7.cy + 0.5, -8);
+// thẻ vào cửa nhỏ trong tay Hộp
+const pc = Q.pass(svg, { w: 30, h: 19 }).at(32, 66, 0.32, -10);
+pc.g.setAttribute('data-lint-ignore', ''); // thẻ nhỏ trong tay — chữ trên thẻ chỉ là hoạ tiết
+
+Q.place('#b1', 24, 44);
+Q.place('#b2', 24, 54);
+Q.place('#won', 68, 16);
+Q.place('#taken', 99, 58);
+Q.place('#tell', 126, 18);
+Q.place('#hop', 44, 70);
+
+V.scene((t) => {
+  const inside = V.cue('inside', 1.64), same = V.cue('same', 6.0), soldout = V.cue('soldout', 10.36);
+  const quyet = V.wordAt('quyết', 8.2);
+
+  V.show(st.g, 0.1, { from: 'drop' });
+  V.show(hall.g, 0.2, { from: 'fade' });
+  seated.forEach((c, i) => {
+    const leave = V.ease.in(V.p(soldout + 1.0 + c.r * 0.6, soldout + 2.2 + c.r * 0.6));
+    c.p.at(c.bx + leave * 30, c.by - (leave > 0 && leave < 1 ? Math.abs(Math.sin(t * 10 + i)) * 0.8 : 0));
+    Q.op(c.p.g, V.clamp(t * 3) * (1 - V.clamp((c.bx + leave * 30 - 150) / 4)));
+  });
+  // [[inside]] được vào cửa hàng ≠ có vé
+  V.show(pc.g, inside - 0.3, soldout - 0.3, { from: 'pop' });
+  V.show('#b1', inside, soldout - 0.3, { from: 'pop' });
+  V.$('#strike').style.scale = `${V.ease.inOut(V.p(inside + 1.3, inside + 1.7)).toFixed(3)} 1`;
+  if (t >= inside + 1.3) V.sfx('pen', inside + 1.3, 0.5);
+  V.show('#b2', inside + 1.8, soldout - 0.3, { from: 'up' });
+  // [[same]] hai bàn tay cùng chạm ngăn B7 — kho vé chỉ cho một người
+  const reach = V.ease.out(V.p(same - 0.2, same + 0.3));
+  V.draw(armA, same - 0.2, 0.5, V.ease.out);
+  V.draw(armB, same - 0.2, 0.5, V.ease.out);
+  handA.style.opacity = reach > 0.9 ? 1 : 0;
+  const bounce = V.ease.outBack(V.p(same + 1.0, same + 1.4));
+  Q.shift(handB, 6 * bounce, 4 * bounce);
+  handB.style.opacity = reach > 0.9 ? 1 : 0;
+  armB.style.opacity = t > same + 1.0 ? 1 - V.p(same + 1.0, same + 1.3) : armB.style.opacity;
+  B7.rect.style.fill = `color-mix(in srgb, var(--acc2) ${(10 + 30 * V.p(same + 0.6, same + 0.9)).toFixed(0)}%, var(--surface))`;
+  V.show(stampHop.g, same + 0.8, { from: 'zoom', dur: 0.35, sfx: 'thud' });
+  V.show('#taken', same + 1.2, { from: 'pop' });
+  V.show('#won', quyet - 0.2, { from: 'swing' });
+  // [[soldout]] hết vé → trang chờ báo ngay, mọi người ra về
+  V.show(sold, soldout + 0.2, { from: 'drop' });
+  V.show('#tell', soldout + 1.2, { from: 'swing' });
+
+  V.show('#hop', 0.2, { from: 'up', dist: 5 });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [inside, 'happy'], [inside + 1.3, 'think'], [same + 0.8, 'aha'], [same + 2, 'happy'], [soldout + 0.5, 'neutral']],
+    arm: [[0, 'down'], [inside, 'raise'], [inside + 1.3, 'think'], [same - 0.3, 'down']],
+    look: [[0, 'up'], [same - 0.3, [1, -1]], [soldout, 'right']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: inside - 0.3, on: [-38, 8], zoom: 1.2, dur: 0.8 },
+    { at: same - 0.4, on: [2, -2], zoom: 1.18, dur: 0.8 },
+    { at: soldout, on: [44, 0], zoom: 1.2, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+{
+  "slug": "2026-11-cham-dien-thoai-so-the",
+  "status": "draft",
+  "style": "so-tay",
+  "title": "Chạm điện thoại để trả tiền: cửa hàng có thấy số thẻ thật không?",
+  "title_alternatives": [
+    "Áp điện thoại vào máy quầy: số thẻ thật có tới quán không?",
+    "Chạm để trả tiền: quán giữ số đóng thế, không phải số thẻ"
+  ],
+  "description": "Áp điện thoại vào máy quầy là tiền đi, nhưng số in trên thẻ không tới quán. Video kể số đóng thế nằm trong chip của máy, mã dùng một lần cho từng lượt chạm, và kho nối với thẻ thật nằm ở mạng thẻ hoặc ngân hàng. Chỉ giải thích cơ chế, không khuyên chọn ví nào.",
+  "tags": [
+    "thanh toán chạm",
+    "ví điện thoại",
+    "Apple Pay",
+    "Napas",
+    "số thẻ",
+    "số đóng thế",
+    "thanh toán không tiếp xúc",
+    "an toàn thanh toán",
+    "máy quầy",
+    "ngân hàng số",
+    "công nghệ"
+  ],
+  "audience_question": "Áp điện thoại vào máy quầy là xong — thông tin thẻ của mình đi đâu, và có bị lộ cho cửa hàng không?",
+  "thumbnail": {
+    "title": "SỐ THẺ",
+    "highlight": "quán không thấy số thật",
+    "kicker": "chạm điện thoại để trả",
+    "icon": "layers"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "MÃ MỚI",
+      "highlight": "mỗi lần chạm một mã",
+      "kicker": "dùng một lần rồi hết",
+      "icon": "bolt"
+    }
+  ],
+  "sources": [
+    {
+      "title": "EMVCo — EMV Payment Tokenisation (trang giới thiệu chuẩn số đóng thế)",
+      "url": "https://www.emvco.com/emv-technologies/payment-tokenisation/"
+    },
+    {
+      "title": "PCI Security Standards Council — How does PCI DSS apply to EMVCo Payment Tokens? (5/2015)",
+      "url": "https://www.pcisecuritystandards.org/faq/articles/Frequently_Asked_Question/how-does-pci-dss-apply-to-emvco-payment-tokens/"
+    },
+    {
+      "title": "Apple — Apple Pay security and privacy overview (bản 27/4/2026)",
+      "url": "https://support.apple.com/en-us/101554"
+    },
+    {
+      "title": "Apple — Card provisioning security overview",
+      "url": "https://support.apple.com/guide/security/card-provisioning-security-overview-sec0f005981a/web"
+    },
+    {
+      "title": "Apple — Get a refund for purchases made with Apple Pay (số thẻ nhựa và số trong ví là hai số)",
+      "url": "https://support.apple.com/en-us/118270"
+    },
+    {
+      "title": "Apple — Wallet & Apple Pay settings on Mac (số tài khoản thiết bị do ngân hàng tạo, riêng từng máy)",
+      "url": "https://support.apple.com/guide/mac-help/change-wallet-apple-pay-settings-on-mac-mchl16329b92/mac"
+    },
+    {
+      "title": "Apple — Apple Pay Merchant Integration Guide (3/2026): mạng thẻ đổi số, mã một lần thay ba số sau thẻ",
+      "url": "https://developer-mdn.apple.com/apple-pay/Apple-Pay-Merchant-Integration-Guide.pdf"
+    },
+    {
+      "title": "NAPAS — Triển khai Apple Pay cho thẻ nội địa tại Việt Nam (15/4/2025)",
+      "url": "https://napas.com.vn/napas-trien-khai-apple-pay-cho-khach-hang-tai-viet-nam-182250415162759238.htm"
+    },
+    {
+      "title": "Vietcombank — Giới thiệu Apple Pay cho thẻ nội địa Vietcombank Connect24 (15/4/2025)",
+      "url": "https://www.vietcombank.com.vn/vi-VN/Trang-thong-tin-dien-tu/Articles/2025/04/15/20250414_TCBC_APPLE-PAY-NAPAS"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn [[tap]]áp điện thoại vào máy ở quầy cà phê. Máy kêu một tiếng là tiền đi. [[ask]]Thu ngân có thấy số in trên thẻ của bạn không? [[safe]]Tấm thẻ thật vẫn nằm trong két. Điện thoại chỉ đưa ra một tấm thẻ đóng thế.",
+      "visual": "Ẩn dụ chủ đạo của cả tập (vẽ trong shared.js, dùng lại mọi cảnh): một chiếc két sắt vẽ tay màu xám, trong két là tấm thẻ nhựa thật (dải từ, số mờ '•••• 4321', chip 'minh hoạ'); bên cạnh là điện thoại không logo cầm một tấm thẻ đóng thế viền --acc, số '•••• 8890', tem chữ 'chỉ máy này'. Linh vật Hộp đứng ở quầy cà phê (tách, máy xay vẽ tay, không biển hiệu). [[tap]] Máy quay đẩy cận: Hộp áp điện thoại vào máy quầy (from: 'zoom', tiếng boop), đèn máy quầy nháy --ok. [[ask]] Lùi ra: thu ngân (dáng người đơn giản, không mặt thật) nhìn màn hình máy quầy, dấu hỏi to trên đầu, Hộp nghiêng đầu. [[safe]] Két trượt vào từ phải (from: 'right', tiếng thud), thẻ nhựa nằm yên trong két, thẻ đóng thế bay từ điện thoại sang máy quầy theo đường cong. Ở 9:16: quầy trên, két dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Nhiều người tưởng [[same]]máy nhận đúng dãy số in trên thẻ. Nếu máy của quán bị sao chép, [[leak]]số đó nằm trong kho của quán. [[web]]Lo này đúng khi bạn tự gõ số thẻ lên một trang web. Chạm bằng ví trên điện thoại thì đi đường khác.",
+      "visual": "Hai cột. [[same]] Cột trái: máy quầy phóng to, từ khe đọc thẻ nhựa tuôn ra dãy số dài màu --warn, nhãn 'tưởng là số in trên thẻ'. [[leak]] Một tủ hồ sơ của quán bật mở, dãy số rơi vào ngăn kéo (from: 'drop'), ổ khoá tủ bị mở toang. [[web]] Cột phải tách ra: một trang web chung chung có ô 'số thẻ / ngày / ba số sau' (không logo), mũi tên từ thẻ nhựa gõ vào ô; bên dưới điện thoại chạm máy quầy được khoanh --acc2 với nhãn 'đường khác'. Máy quay lia từ tủ hồ sơ sang điện thoại.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Hình dung một chiếc két. [[real]]Tấm thẻ thật nằm trong két, phía mạng thẻ. [[phone]]Điện thoại cầm một bản đóng thế, trên mặt ghi chỉ máy này. [[hand]]Lúc chạm, bản đó được đưa cho máy quầy. [[stamp]]Mỗi lần còn thêm một con tem mới. Tem dùng xong là hết giá trị.",
+      "visual": "Hình chính chiếm hơn nửa khung: chiếc két mở hé, thẻ nhựa nằm trên giá nhung. [[real]] Nhãn 'mạng thẻ / ngân hàng' dán lên két (V.mark), thẻ nhựa sáng --acc3. [[phone]] Điện thoại của Hộp phóng to bên phải, thẻ đóng thế trồi lên từ màn hình (from: 'up', tiếng pop), chữ 'chỉ máy này' được đóng dấu. [[hand]] Thẻ đóng thế trượt sang máy quầy (V.settle), thẻ nhựa vẫn nằm trong két — một sợi dây nét đứt nối hai thẻ, nhãn 'cùng một thẻ, hai số'. [[stamp]] Máy đóng tem nhỏ cạnh điện thoại (data-float) dập một con tem vàng 'lần này' lên góc thẻ đóng thế (tiếng thud, V.shake nhẹ); tem sau đó cháy xém mép và tan (data-lint-ignore). Hộp chỉ tay từ két sang điện thoại.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "chapter": "Số đóng thế",
+      "narration": "Cách trả này đã có ở Việt Nam. [[date]]Ngày mười lăm tháng Tư năm hai nghìn không trăm hai mươi lăm, Napas giới thiệu chạm điện thoại cho thẻ nội địa. [[banks]]Trước mắt là hai ngân hàng, Vietcombank và OCB. [[visa]]Vietcombank cho biết đã mở cho thẻ Visa từ năm hai nghìn không trăm hai mươi ba.",
+      "visual": "Một tờ lịch vẽ tay lật tới tháng 4. [[date]] Con số ngày '15' được khoanh đỏ, nhãn '15 tháng 4 năm 2025', bên cạnh bìa thông báo chữ 'Napas' (chữ, không logo) và một điện thoại chạm máy quầy. [[banks]] Hai tấm thẻ nội địa chung chung trượt ra (V.stagger, from: 'left'), nhãn chữ 'Vietcombank' và 'OCB', chip 'hai ngân hàng đầu, theo thông báo Napas' — không logo, không màu nhận diện thương hiệu. [[visa]] Một tấm thẻ thứ ba lật từ phía sau với dải 'Visa · 2023' (chữ), mũi tên thời gian từ 2023 tới 2025. Máy quay đẩy cận tờ lịch rồi lùi ra thấy cả ba thẻ. Không vẽ logo.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "[[src]]Napas và Vietcombank cùng viết một ý: số thẻ thật không lưu trên điện thoại, cũng không lưu trên máy chủ của Apple. [[ex]]Mình lấy Apple Pay làm ví dụ, vì hai bên đã mô tả công khai. [[noad]]Đây là giải thích cơ chế, không phải lời khuyên chọn ví.",
+      "visual": "Hai tờ giấy thông báo đặt cạnh nhau (chữ 'Napas' và 'Vietcombank', không logo). [[src]] Cùng một câu được V.mark trên cả hai tờ: 'số thẻ thật không lưu trên máy, không lưu trên máy chủ hãng ví'; một điện thoại và một toà máy chủ đều có dấu x trên ô 'số thẻ đầy đủ'. [[ex]] Linh vật Hộp giơ một tấm biển gỗ 'ví dụ: Apple Pay' (chữ, không logo quả táo). [[noad]] Biển thứ hai rơi xuống (from: 'drop') 'không phải lời khuyên chọn ví', dấu ≠ giữa biển và một hàng logo ví bị bỏ trống (chỉ khung đứt). Ở 9:16: hai tờ giấy xếp dọc, hai biển ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Lúc thêm thẻ, điện thoại [[send]]gửi số thẻ đi trong trạng thái đã khoá. Apple mở ra vừa đủ để biết thẻ thuộc mạng nào, rồi [[relock]]khoá lại bằng chìa chỉ mạng thẻ hoặc ngân hàng mở được. [[yes]]Nếu bên đó duyệt, chính họ tạo số mới cho chiếc máy này. Điện thoại không tự nghĩ ra số.",
+      "visual": "Sơ đồ ngang ba chặng: điện thoại của Hộp, nhà 'Apple' vẽ như một toà nhà chữ (không logo), rồi két của mạng thẻ. [[send]] Phong bì có ổ khoá bay từ điện thoại sang toà nhà (V.along, tiếng whoosh), nhãn 'số thẻ đã khoá'. [[relock]] Toà nhà hé phong bì một khe nhỏ (nhãn 'đủ để biết mạng nào'), rồi khoá lại bằng chìa màu --acc2 và đẩy sang két (tiếng click). [[yes]] Két nhả ra tấm thẻ đóng thế 'chỉ máy này' bay ngược về điện thoại (from: 'right'); một bong bóng trên điện thoại 'tự nghĩ số?' bị gạch (data-lint-ignore). Máy quay lia theo phong bì.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Số mới, kèm chìa khoá tạo mã từng lần, [[chip]]được cất trong chip an toàn của điện thoại. Chip này tách khỏi phần còn lại của máy. [[lock]]Apple không giải được số mới. Số đó không nằm trên máy chủ Apple, và không được sao lưu lên mây.",
+      "visual": "Điện thoại vẽ mặt cắt: màn hình một bên, một viên chip vuông phát sáng --acc nằm trong khoang riêng, vách ngăn đứt khỏi phần còn lại của máy. [[chip]] Thẻ đóng thế và một chiếc chìa khoá nhỏ rơi vào viên chip (from: 'drop', tiếng thud), nhãn 'chip an toàn'. [[lock]] Ổ khoá trên viên chip khoá lại, toà nhà Apple ở góc với dấu x 'không giải được'; một đám mây có mũi tên sao lưu bị cắt (nhãn 'không sao lưu số này'). Hộp gõ nhẹ lên vách ngăn, ngạc nhiên. Máy quay đẩy cận viên chip rồi lùi ra thấy cả mặt cắt.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "[[nostore]]Số thẻ đầy đủ không lưu trên điện thoại, cũng không lưu trên máy chủ Apple. [[partial]]Apple chỉ giữ một phần số thẻ thật và một phần số mới, kèm lời mô tả, để bạn nhận ra thẻ của mình.",
+      "visual": "Hai cột so 'giữ gì'. [[nostore]] Cột trái: thẻ nhựa đầy số bị mờ toàn bộ, dấu x trên điện thoại và trên máy chủ, nhãn 'không giữ số đầy đủ'. [[partial]] Cột phải: một mảnh giấy nhỏ chỉ còn '•••• 4321' và '•••• 8890' cộng dòng 'thẻ ghi nợ' (chip 'minh hoạ'), nhãn 'chỉ một phần, để nhận ra thẻ'. Máy quay lia từ cột trái sang cột phải. Ở 9:16: hai cột xếp dọc.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Số mới đi [[rail]]đúng đường của một số thẻ, trên máy quầy đang có sẵn. [[old]]Quán không cần mua loại máy mới. [[limit]]Khác số in trên nhựa, ngân hàng có thể cấm số này dùng cho thẻ từ, cho cuộc gọi, hoặc cho trang web.",
+      "visual": "Một đường ray vẽ tay chạy qua máy quầy cũ (vỏ hơi trầy, không hiệu). [[rail]] Thẻ đóng thế trượt trên ray như một toa tàu (V.along), nhãn 'cùng đường với số thẻ'. [[old]] Máy quầy cũ có dấu check --ok, một máy 'loại mới' ở góc bị gạch mờ. [[limit]] Ba cánh cổng bên cạnh ray: 'thẻ từ', 'cuộc gọi', 'trang web', mỗi cổng hạ thanh chắn trước thẻ đóng thế (V.stagger, tiếng thud); thẻ nhựa đi lối khác không bị chắn, nhãn 'số in trên nhựa không bị khoá kiểu này'. Máy quay đi theo toa tàu rồi lia sang ba cổng.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Nhớ ba câu. [[one]]Quán nhận số đóng thế. [[two]]Quán không nhận số in trên thẻ. [[three]]Quán không giữ kho để đổi ngược số đó.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc, chữ động to (V.words). [[one]] Chữ 'Quán nhận số đóng thế.' rơi xuống (from: 'drop', tiếng thud), thẻ đóng thế nhỏ cạnh chữ. [[two]] 'Không nhận số in trên thẻ.' rơi tiếp, thẻ nhựa có dấu x. [[three]] 'Không giữ kho đổi ngược.' bật lên (from: 'zoom'), hình két thu nhỏ nằm xa phía mạng thẻ, một mũi tên từ quán tới két bị đứt. Hộp nhỏ ở góc gật đầu. Ở 9:16: ba câu xếp dọc, chữ vẫn to.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "chapter": "Con tem một lần",
+      "narration": "Số đóng thế nằm yên trong máy. Mỗi lần chạm, chip [[stamp]]tạo thêm một mã, mình gọi là con tem. Mã tính từ chìa khoá trong chip, và gắn với đúng giao dịch đó. [[once]]Mỗi lần trả là một mã mới. Mạng thẻ hoặc ngân hàng kiểm mã có duy nhất, và có gắn với máy này không.",
+      "visual": "Máy đóng tem của ẩn dụ chiếm giữa khung, chip an toàn nằm trong bụng máy như một khuôn. [[stamp]] Máy dập tem vàng 'lần 01' lên một phiếu (tiếng thud, V.shake nhẹ), nhãn 'tính từ chìa khoá trong chip'. [[once]] Phiếu thứ hai 'lần 02' được dập đè khác hẳn (from: 'pop'); phiếu 'lần 01' đưa sang két mạng thẻ thì khớp dấu check, đưa lại lần nữa thì dấu x 'không duy nhất' (data-lint-ignore). Một sợi dây từ tem về đúng điện thoại, nhãn 'gắn với máy này'. Máy quay đẩy cận khuôn dập rồi lùi ra thấy hai phiếu. Ở 9:16: máy đóng tem trên, hai phiếu dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Giả sử một ly cà phê. [[cup]]Bạn mở khoá máy. Chip đưa ra số đóng thế, và một mã mới cho đúng ly này. [[second]]Ly thứ hai, dù cùng quán, cùng số tiền, cũng là một mã khác. Bạn không nhìn thấy mã. Máy quầy cũng không dùng lại mã cũ.",
+      "visual": "Quầy cà phê của cảnh mở đầu, hai ly xếp hàng (chip 'giả sử, minh hoạ'). Linh vật Hộp cầm điện thoại. [[cup]] Ly 1 sáng lên, điện thoại mở khoá (vân tay vẽ nét chung, không dấu vân tay thật), thẻ đóng thế và tem 'ly 1' bay sang máy quầy (tiếng pop). [[second]] Ly 2 trượt vào (from: 'right'), tem 'ly 2' khác màu --acc2; tem 'ly 1' bị máy quầy đẩy trả lại với dấu x. Một ô kính trên điện thoại ghi 'bạn không thấy mã' — tem nằm trong chip, không hiện trên màn hình. Máy quay lia từ ly 1 sang ly 2.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Thứ máy quầy nhận là số đóng thế và mã một lần. [[face]]Không phải khuôn mặt, vân tay, hay mật mã máy của bạn. Những thứ đó chỉ mở khoá máy, để chip chịu đưa số ra. [[napas]]Napas mô tả thẻ nội địa đúng hướng này: xác thực trên máy, cộng mã bảo mật động dùng một lần. [[nopin]]Ở quầy, bạn không gõ mã số bí mật của thẻ.",
+      "visual": "Máy quầy ở giữa, hai làn đồ vào. [[face]] Làn trên: icon khuôn mặt, vân tay, ô mật mã máy đi tới điện thoại rồi dừng ở ổ khoá máy (mũi tên cụt, nhãn 'chỉ mở khoá'); làn dưới: thẻ đóng thế và con tem đi tiếp vào máy quầy (V.along). [[napas]] Một tờ giấy 'Napas' mở ra cạnh làn dưới, hai mục được tick: 'xác thực trên máy' và 'mã động một lần'. [[nopin]] Bàn phím mã số bí mật của thẻ ở quầy tối đèn, dấu x, nhãn 'không gõ ở quầy'. Hộp chỉ vào làn dưới. Ở 9:16: điện thoại trên, máy quầy dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Đường đi khá thẳng. [[pos]]Máy quầy nhận số đóng thế và mã một lần. [[fwd]]Quán và bên thu hộ xin duyệt bằng số đó, trên đúng đường của một số thẻ. [[check]]Mạng thẻ hoặc ngân hàng kiểm mã. [[keep]]Bản quán giữ lại vẫn là số đóng thế, không phải số in trên nhựa.",
+      "visual": "Sơ đồ năm trạm trên một con đường vẽ tay: máy quầy, quán (tủ hồ sơ), bên thu hộ (quầy trung gian, chữ 'thu hộ'), mạng thẻ (két), ngân hàng (nhà bốn cột, không logo). [[pos]] Thẻ đóng thế và tem đáp xuống máy quầy (from: 'drop'). [[fwd]] Cả hai đi tiếp qua tủ hồ sơ và quầy thu hộ (V.along, máy quay lia theo, tiếng whoosh), nhãn 'cùng đường số thẻ'. [[check]] Tại két, tem được soi đèn, dấu check nếu khớp. [[keep]] Tủ hồ sơ của quán chỉ còn bản sao thẻ đóng thế; thẻ nhựa vẫn khoá trong két, một mũi tên 'số thật' chỉ đi từ két sang ngân hàng, không rẽ vào tủ quán. Ở 9:16: đường đi xếp dọc, tủ hồ sơ phóng to ở cuối.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "chapter": "Kho đối chiếu",
+      "narration": "Kho đổi số nằm [[vault]]ở mạng thẻ, hoặc ở ngân hàng phát hành. Chính họ tạo số đóng thế, và giữ kho nối với thẻ thật. [[hard]]Chỉ biết số đóng thế thì không tính ngược ra số thẻ thật. Hội đồng chuẩn bảo mật dữ liệu thẻ nói rõ điều này. [[charge]]Ngân hàng vẫn trừ đúng thẻ của bạn. Giấu với quán. Ngân hàng thì vẫn thấy.",
+      "visual": "Két ẩn dụ mở ra thành một sổ đối chiếu: cột trái 'số đóng thế •••• 8890', cột phải 'thẻ thật •••• 4321', chip 'minh hoạ', nhãn 'mạng thẻ hoặc ngân hàng'. [[vault]] Sổ nằm trong két, quán ở xa không với tới. [[hard]] Một bàn tính ở phía quán quay số đóng thế ra toàn dấu hỏi, không ra số thẻ (tiếng tick rồi boop), nhãn 'không tính ngược được'. [[charge]] Ngân hàng nhận đúng dòng thẻ thật và đóng dấu 'trừ tiền' (tiếng ding). Hai biển nhỏ: 'quán: không thấy số thật' và 'ngân hàng: thấy'. Máy quay đẩy cận sổ rồi lùi ra thấy quán đứng ngoài. Hộp đứng cạnh két, bật nắp.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Mất điện thoại thì khoá số của máy đó, chưa cần huỷ thẻ nhựa. [[lost]]Bật chế độ mất máy là ngân hàng ngừng thanh toán của riêng máy này. [[offline]]Việc ngừng vẫn chạy khi máy không có mạng. [[found]]Tìm lại máy thì bật lại được. [[new]]Máy mới phải thêm thẻ lại, và được cấp một số mới.",
+      "visual": "Điện thoại nằm trên ghế, màn hình nứt vẽ tay. [[lost]] Một công tắc 'chế độ mất' gạt sang đỏ (from: 'swing'), két đóng dấu 'ngừng số của máy này' lên thẻ đóng thế (tiếng thud). [[offline]] Icon sóng điện thoại bị gạch mà con dấu vẫn đóng, nhãn 'không cần mạng trên máy mất'. [[found]] Điện thoại tìm lại được, con dấu gỡ ra, đèn --ok. [[new]] Một điện thoại thứ hai trượt vào (from: 'right'), thẻ đóng thế mới '•••• 2207' khác số cũ, thẻ nhựa trong két vẫn nguyên '•••• 4321' với dấu check 'chưa cần huỷ'. Mọi số đều chip 'minh hoạ'. Máy quay lia từ máy cũ sang máy mới.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "[[plastic]]Chạm thẻ nhựa không tự thành số đóng thế. [[note]]Hội đồng này nói thêm: máy đọc được thẻ chạm chưa chắc đang dùng số thay thế. [[pan]]Khi không dùng số đóng thế, máy nhận chính số in trên thẻ.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc. [[plastic]] Chữ to 'Thẻ nhựa không tự thành số đóng thế.' (V.words, from: 'zoom'). [[note]] Dưới chữ, một máy quầy và một thẻ nhựa chạm vào, dấu hỏi lớn 'đang dùng số đóng thế?', nhãn nhỏ 'chưa chắc'. [[pan]] Hai đường: đường có thẻ đóng thế thì số thật ở lại két; đường không có thì dãy số trên nhựa chạy thẳng vào máy quầy (màu --warn). Ở 9:16: chữ trên, hai đường xếp dọc.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Nếu kho của quán bị sao chép, kẻ gian [[got]]có số đóng thế, không có số in trên thẻ. [[replay]]Không có mã mới thì không trả thêm được. [[block]]Gõ số đó lên web, ngân hàng có thể từ chối, vì số bị giới hạn chỗ dùng. [[amount]]Tiền của lần mua thì quán vẫn thấy. Cơ chế này giấu số thẻ, không giấu hoá đơn.",
+      "visual": "Tủ hồ sơ quán bị kéo ra, giấy tờ bay. [[got]] Bàn tay găng đen cầm được thẻ đóng thế '•••• 8890', với tay vào két thì thẻ nhựa vẫn khoá (dấu x). [[replay]] Găng đen áp thẻ đóng thế vào máy quầy lần nữa, thiếu con tem, máy nhả ra dấu x 'không có mã mới' (tiếng boop). [[block]] Một trang web từ chối ô nhập số đóng thế, thanh chắn 'thẻ từ / gọi điện / trang web' từ cảnh 09 hạ xuống. [[amount]] Hoá đơn 'đã trả' vẫn nằm trên quầy, quán và ngân hàng cùng nhìn thấy số tiền (không cần số thẻ). Hộp chỉ vào hoá đơn. Ở 9:16: két trên, hoá đơn dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "narration": "Cùng một ý khi trang web lưu thẻ. [[site]]Số đóng thế có thể gắn với trang đó, thay vì gắn với điện thoại. [[cvv]]Mỗi lần trả còn một mã dùng một lần, đứng vào chỗ ba số sau lưng thẻ. [[keep]]Theo chuẩn, trang giữ số đóng thế thay cho số in trên nhựa. [[map]]Với đường trên web, mạng thẻ đổi về số thật rồi mới hỏi ngân hàng.",
+      "visual": "Một trang web chung chung (không logo) có nút 'lưu thẻ'. [[site]] Từ thẻ nhựa, trang nhận một thẻ đóng thế khác, nhãn 'gắn với trang này', trong khi điện thoại giữ thẻ đóng thế 'gắn với máy' — hai thẻ khác số, chip 'minh hoạ'. [[cvv]] Ba số sau lưng thẻ nhựa bị thay bằng con tem một lần trên phiếu thanh toán web (V.mark gạch ba số, data-lint-ignore, tem đè lên). [[keep]] Tủ của trang web chỉ chứa thẻ đóng thế, số đầy đủ có dấu x. [[map]] Mũi tên từ trang web qua mạng thẻ: tại két, số đóng thế đổi thành thẻ thật rồi mới tới ngân hàng (V.along). Máy quay lia từ trang web sang két. Ở 9:16: trang web trên, két dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "20",
+      "narration": "Đừng lẫn với ba chuyện khác. [[otp]]Mã trong tin nhắn để bạn xác nhận một lệnh. Kẻ gian hay dụ bạn đọc mã đó. [[pass]]Chìa đăng nhập không mật khẩu chứng minh bạn là ai với một trang web. Vân tay không rời khỏi máy. [[qr]]Mã QR chuyển khoản chỉ ghi người nhận. Trong mã không có số thẻ để mà giấu. [[job]]Việc của số đóng thế hẹp hơn: giấu số thẻ khi chính điện thoại đứng ra trả.",
+      "visual": "Bốn ô, ô thứ tư lớn hơn. [[otp]] Ô 1: bong bóng tin nhắn 'mã 6 số', một người lạ (dáng, không mặt) dụ đọc, nhãn 'xác nhận một lệnh'. [[pass]] Ô 2: chìa khoá đăng nhập và một trang web, vân tay dừng ở điện thoại không bay đi, nhãn 'chứng minh bạn là ai'. [[qr]] Ô 3: tờ mã QR chấm bi trang trí (không phải mã quét được) ghi 'người nhận', nhãn 'không có số thẻ'. [[job]] Ô 4 chiếm nửa khung: điện thoại đưa thẻ đóng thế cho máy quầy, thẻ nhựa ở lại két, nhãn 'giấu số thẻ lúc trả'. Máy quay lướt ba ô nhỏ rồi dừng ở ô 4 (V.camera). Ở 9:16: bốn ô xếp dọc, ô 4 vẫn lớn nhất.",
+      "author_insight": false
+    },
+    {
+      "id": "21",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Giờ là phần thực tế. Sai thứ nhất: [[myth]]tưởng máy quầy không nhận số nào hết. Nó nhận một số, chỉ không phải số in trên nhựa. [[last4]]Apple nói số trên thẻ nhựa và số trong ví là hai số khác nhau. [[refund]]Khi hoàn tiền, quán có thể hỏi bốn số cuối của số trong ví, không phải bốn số in trên thẻ.",
+      "visual": "Màn hình máy quầy hiện '•••• 8890', không để trống. [[myth]] Bong bóng 'không nhận số nào' trên đầu thu ngân bị gạch (data-lint-ignore). [[last4]] Hai tấm thẻ đặt cạnh: nhựa '•••• 4321' và thẻ trong ví '•••• 8890', dấu ≠ to ở giữa, nhãn 'Apple: hai số khác nhau', chip 'minh hoạ'. [[refund]] Quầy hoàn tiền với câu hỏi 'bốn số trong ví?', Hộp mở ví trên điện thoại chỉ vào '8890', mũi tên từ thẻ nhựa '4321' bị gạt sang. Máy quay đẩy cận hai nhóm bốn số. Ở 9:16: hai thẻ trên, quầy hoàn tiền dưới.",
+      "author_insight": true
+    },
+    {
+      "id": "22",
+      "narration": "Sai thứ hai: [[photo]]chụp thẻ nhựa, đủ số, ngày hết hạn và ba số sau lưng, rồi gửi cho người lạ. Số đóng thế không che đường đó. [[type]]Ai gõ được số in trên thẻ thì vẫn đi đường không có tem. [[trade]]Muốn quán không giữ số thật, lần trả đó phải đi bằng số đóng thế. Ngân hàng thì vẫn biết thẻ nào bị trừ. Đó chính là cách tiền tới đúng chỗ.",
+      "visual": "[[photo]] Một tấm ảnh chụp thẻ nhựa (số, ngày, ba số sau — đều 'minh hoạ') bay vào điện thoại của người lạ, đường này không đi qua thẻ đóng thế (dấu x trên tem). Hộp lắc đầu. [[type]] Bàn phím web gõ số thẻ nhựa, phiếu thanh toán không có con tem, mũi tên thẳng tới ngân hàng màu --warn. [[trade]] Bên cạnh, đường chạm điện thoại: quán chỉ giữ thẻ đóng thế, két mới nối sang thẻ thật để ngân hàng trừ. Một tấm biển 'tiền tới đúng thẻ vì ngân hàng thấy'. Máy quay lia từ ảnh chụp sang đường chạm. Ở 9:16: ảnh chụp trên, hai đường dưới.",
+      "author_insight": true
+    },
+    {
+      "id": "23",
+      "narration": "Sai thứ ba: [[life]]tưởng một số đóng thế theo bạn cả đời. Không. Số gắn với từng máy, và với từng thẻ. [[swap]]Đổi điện thoại là thêm thẻ lại, tức là một số mới. [[look]]Trong ví Apple, mở thẻ là xem được bốn số cuối của số đóng thế. Khác bốn số trên nhựa nghĩa là ví đang đưa số này.",
+      "visual": "[[life]] Một sợi dây 'cả đời' buộc thẻ đóng thế vào người Hộp bị cắt (tiếng snip). [[swap]] Điện thoại cũ '•••• 8890' và điện thoại mới '•••• 2207' đứng cạnh, cùng một thẻ nhựa '•••• 4321' trong két; nhãn 'mỗi máy một số, mỗi thẻ một số'. [[look]] Màn hình ví phóng to (không logo): dòng 'số trong ví · 8890' và dòng nhỏ 'thẻ nhựa · 4321', dấu ≠, nhãn 'khác nhau là đang đưa số đóng thế'. Máy quay đẩy cận màn hình ví. Mọi số là minh hoạ.",
+      "author_insight": true
+    },
+    {
+      "id": "24",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại. [[r1]]Thẻ thật nằm trong két của mạng thẻ hoặc ngân hàng. Điện thoại cầm số đóng thế, chỉ cho máy đó. [[r2]]Mỗi lần chạm có một mã mới, dùng một lần. [[r3]]Quán không thấy số in trên thẻ. Ngân hàng thì thấy, vì tiền phải trừ đúng thẻ. [[q]]Bạn đã đối chiếu bốn số trong ví với bốn số trên thẻ nhựa chưa? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Lùi ra toàn cảnh ẩn dụ: két, điện thoại với thẻ đóng thế, máy đóng tem, quầy cà phê, linh vật Hộp đứng giữa. [[r1]] Thẻ 1 dán lên két: 'thẻ thật ở mạng thẻ hoặc ngân hàng — số đóng thế chỉ cho máy này'. [[r2]] Thẻ 2 dán lên máy đóng tem: 'mỗi lần một mã'. [[r3]] Thẻ 3: quán cầm thẻ đóng thế, ngân hàng nhìn thẻ thật trong sổ, 'quán không thấy số in trên thẻ'. [[q]] Ba thẻ dồn lên, dưới cùng ô bình luận 'Bốn số trong ví có khác bốn số trên thẻ nhựa không?' với con trỏ nhấp nháy; Hộp vẫy tay. Máy quay lùi từ két ra toàn cảnh.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Chạm điện thoại trả tiền, quán nhận số gì?",
+      "hook": "Quán có thấy *số thẻ* thật?",
+      "hook_kicker": "Chạm điện thoại vào máy quầy",
+      "hook_narration": "Áp điện thoại vào máy quầy. Quán có nhận được số in trên thẻ của bạn không?",
+      "scenes": ["10", "14"],
+      "description": "Máy quầy nhận một số đóng thế và một mã dùng một lần, không nhận số in trên thẻ. Quán giữ bản số đóng thế. Việc nối về thẻ thật nằm ở mạng thẻ hoặc ngân hàng."
+    },
+    {
+      "id": "b",
+      "title": "Mỗi lần chạm điện thoại là một mã mới",
+      "hook": "Mỗi lần chạm, một *mã mới*",
+      "hook_kicker": "Dùng xong là không dùng lại",
+      "hook_narration": "Chạm điện thoại để trả tiền. Mỗi lần chạm có một mã mới, dùng cho đúng lần đó.",
+      "scenes": ["11", "18"],
+      "description": "Chip trong máy tạo một mã cho từng lần chạm. Mã gắn với đúng giao dịch và đúng máy. Kho quán lộ thì kẻ gian có số đóng thế, không có số in trên thẻ, và không có mã mới để trả thêm."
+    }
+  ]
+}

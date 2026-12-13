@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; flex-direction: column; align-items: center; gap: 4vmin; width: 100%; }
+  .cards { display: flex; gap: 3.4vmin; justify-content: center; }
+  .sc { width: 44vmin; padding: 3vmin; display: flex; flex-direction: column; align-items: center; gap: 2vmin; text-align: center; }
+  .sc .num { font-size: 3vmin; font-weight: 800; }
+  .sc .icon { width: 9vmin; height: 9vmin; }
+  .sc .tx { font-size: 3.6vmin; font-weight: 700; line-height: 1.3; }
+  .sc1 { border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+  .sc1 .icon, .sc1 .num { color: var(--warn); }
+  .sc2 { border-color: color-mix(in srgb, var(--acc2) 45%, transparent); }
+  .sc2 .icon, .sc2 .num { color: var(--acc2); }
+  .sc3 { border-color: color-mix(in srgb, var(--acc) 45%, transparent); }
+  .sc3 .icon, .sc3 .num { color: var(--acc); }
+  #comment { width: 88vmin; padding: 2.8vmin 3.4vmin; display: flex; align-items: center; gap: 2vmin; }
+  #comment .icon { width: 6vmin; height: 6vmin; color: var(--acc3); flex: none; }
+  #comment .ctx { font-size: 4vmin; font-weight: 800; }
+  #cur { color: var(--acc); font-weight: 900; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Tóm tắt</div>
+    <div class="layout">
+      <div class="cards">
+        <div class="card sc sc1" id="s1"><div class="num">1</div><i data-icon="search"></i><div class="tx">Không index → <span class="warn">quét toàn bảng</span>, chậm dần theo dữ liệu</div></div>
+        <div class="card sc sc2" id="s2"><div class="num">2</div><i data-icon="layers"></i><div class="tx">Index = <span class="acc2">mục lục B-tree</span>, tới đúng dòng trong vài bước</div></div>
+        <div class="card sc sc3" id="s3"><div class="num">3</div><i data-icon="target"></i><div class="tx">Đổi lại: <span class="acc">tốn chỗ, ghi chậm</span> — chỉ index cột đáng index</div></div>
+      </div>
+      <div class="card" id="comment">
+        <i data-icon="chat"></i>
+        <div class="ctx">Truy vấn nào từng làm bạn phát bực?<span id="cur">▌</span></div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const r1 = V.cue('r1', 1.52), r2 = V.cue('r2', 4.68), r3 = V.cue('r3', 9.54), q = V.cue('q', 13.68);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#s1', r1, { from: 'up' });
+  V.show('#s2', r2, { from: 'up' });
+  V.show('#s3', r3, { from: 'up' });
+  V.show('#comment', q, { from: 'up', dist: 3 });
+  // con trỏ nhấp nháy
+  V.$('#cur').style.opacity = (t >= q && Math.floor((t - q) * 2.2) % 2 === 0) ? 1 : 0.15;
+});
+</script>
+</body>
+</html>

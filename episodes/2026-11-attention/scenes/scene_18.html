@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #hop { position: absolute; width: 20vmin; left: 50%; top: 50%; transform: translate(-50%,-50%); }
+  .cap2 { font-size: 2.8vmin; font-weight: 800; }
+  .q { font-family: var(--head); font-size: 5vmin; font-weight: 900; color: var(--acc); }
+  .k2 { font-size: 2.9vmin; font-weight: 800; padding: .3vmin 1vmin; border-radius: .5vmin; background: var(--surface); border: .28vmin solid var(--acc3); color: var(--ink); }
+  .v2 { font-size: 2.9vmin; font-weight: 800; padding: .3vmin 1vmin; border-radius: .5vmin; background: color-mix(in srgb, var(--acc2) 18%, var(--surface)); border: .28vmin solid var(--acc2); color: var(--ink); }
+  #w2 { font-size: 2.8vmin; font-weight: 800; color: var(--acc); }
+  #res { display:flex; align-items:center; gap:.8vmin; background: var(--surface); border: .4vmin solid var(--acc); border-radius: 1vmin; padding: .4vmin 1.6vmin; box-shadow: .35vmin .4vmin 0 var(--acc); }
+  #res .w { font-family: var(--head); font-size: 4.4vmin; font-weight: 900; color: var(--acc); }
+  #res .icon { width: 4.4vmin; height: 4.4vmin; color: var(--acc2); opacity: .6; }
+  #cta { display:flex; align-items:center; gap:1.4vmin; font-family: var(--head); font-size: 4vmin; font-weight: 900; color: #fff8ee;
+         background: var(--acc); border: .4vmin solid var(--stroke); border-radius: 1.6vmin; padding: 1.2vmin 3vmin; box-shadow: .5vmin .6vmin 0 var(--stroke); }
+  #cta .icon { width: 4.6vmin; height: 4.6vmin; }
+  .t3 { font-size: 3vmin; font-weight: 800; color: var(--dim); letter-spacing: .1em; }
+</style>
+</head>
+<body data-duration="17.6">
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="lbl q" id="qmark">?</div>
+  <div class="lbl k2" id="keyc">key</div>
+  <div class="lbl v2" id="valc">value</div>
+  <div class="lbl t3" id="lab1">mỗi từ: query · key · value</div>
+  <div class="lbl" id="w2">trọng số chú ý</div>
+  <div class="lbl" id="res"><span class="w">nó</span><i data-icon="target"></i></div>
+  <div class="lbl t3" id="lab3">“nó” → con mèo</div>
+  <div class="lbl" id="cta"><i data-icon="chat"></i> Để lại bình luận</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// === Panel 1: một học sinh với query/key/value ===
+const s1 = M.student(svg, 28, 36, 15);
+// === Panel 2: hai học sinh nối dây đậm ===
+const s2a = M.student(svg, 72, 36, 12), s2b = M.student(svg, 90, 36, 12);
+const w2 = M.wire(svg, s2a.side(1)[0], s2a.side(1)[1], s2b.side(-1)[0], s2b.side(-1)[1], { color: "var(--acc)", bow: -7 });
+w2.style.opacity = 0;
+// === Panel 3: 'nó' + lưới câu nhỏ ===
+const mx = [122, 132, 142], my = 40;
+const p3dots = mx.map((x) => M.mk("rect", { x: x - 2.4, y: my - 2.4, width: 4.8, height: 4.8, rx: 1, fill: M.BOX, stroke: "var(--mascot-line)", "stroke-width": 0.4 }, svg));
+const p3w = [M.wire(svg, mx[0], my - 2.4, mx[2], my - 2.4, { color: "var(--acc)", bow: -7 }), M.wire(svg, mx[0], my - 2.4, mx[1], my - 2.4, { color: "var(--stroke)", bow: -4 })];
+p3w.forEach((w) => (w.style.opacity = 0));
+// mũi tên nối ba panel
+const ar1 = M.mk("path", { d: "M44 36 L58 36", stroke: "var(--dim)", "stroke-width": 1, "stroke-linecap": "round", "marker-end": "" }, svg);
+const ar2 = M.mk("path", { d: "M100 36 L112 36", stroke: "var(--dim)", "stroke-width": 1, "stroke-linecap": "round" }, svg);
+[ar1, ar2].forEach((a) => { a.style.opacity = 0; });
+[s1, s2a, s2b].forEach((s) => (s.g.style.opacity = 0));
+p3dots.forEach((d) => (d.style.opacity = 0));
+
+M.place("#qmark", 28, 23);
+M.place("#keyc", 20, 48);
+M.place("#valc", 37, 48);
+M.place("#lab1", 28, 56);
+M.place("#w2", 81, 24);
+M.place("#res", 132, 30);
+M.place("#lab3", 132, 54);
+M.place("#cta", 64, 68);
+M.place("#hop", 110, 66);
+
+V.scene((t) => {
+  const b1 = V.cue("b1", 1.63), b2 = V.cue("b2", 5.11), b3 = V.cue("b3", 8.27), cta = V.cue("cta", 11.75);
+
+  // [[b1]] học sinh + query/key/value
+  V.show(s1.g, b1, { from: "drop" });
+  V.show("#qmark", b1 + 0.3, { from: "pop" });
+  V.show("#keyc", b1 + 0.5, { from: "up" });
+  V.show("#valc", b1 + 0.65, { from: "up" });
+  V.show("#lab1", b1 + 0.8, { from: "up" });
+
+  // [[b2]] hai học sinh + dây đậm
+  const a1 = V.ease.out(V.p(b2 - 0.2, b2 + 0.2)); ar1.style.opacity = a1.toFixed(3);
+  V.show(s2a.g, b2, { from: "up" });
+  V.show(s2b.g, b2 + 0.15, { from: "up" });
+  const w2p = V.ease.out(V.p(b2 + 0.4, b2 + 0.9));
+  w2.style.opacity = w2p.toFixed(3); w2.setAttribute("stroke-width", (0.6 + 2.4 * w2p).toFixed(2));
+  V.show("#w2", b2 + 0.6, { from: "down" });
+
+  // [[b3]] 'nó' → con mèo + lưới câu
+  const a2 = V.ease.out(V.p(b3 - 0.2, b3 + 0.2)); ar2.style.opacity = a2.toFixed(3);
+  p3dots.forEach((d, k) => { d.style.opacity = V.ease.out(V.p(b3 + k * 0.1, b3 + 0.4 + k * 0.1)).toFixed(3); });
+  p3w.forEach((w, k) => { const p = V.ease.out(V.p(b3 + 0.4 + k * 0.1, b3 + 0.9 + k * 0.1)); w.style.opacity = (p * (k ? 0.4 : 1)).toFixed(3); w.setAttribute("stroke-width", (0.5 + (k ? 0.6 : 1.8) * p).toFixed(2)); });
+  V.show("#res", b3 + 0.3, { from: "pop" });
+  V.show("#lab3", b3 + 0.7, { from: "up" });
+
+  // [[cta]] nút bình luận trồi lên + Hộp aha
+  V.show("#cta", cta + 0.2, { from: "drop" });
+  if (t >= cta + 0.3) V.sfx("ding", cta + 0.3, 0.5);
+
+  V.show("#hop", cta, { from: "drop" });
+  document.getElementById("hop").style.visibility = t >= cta - 0.2 ? "visible" : "hidden";
+  V.mascot("#hop", { mood: [[0, "happy"], [cta + 0.4, "aha"]], arm: [[0, "down"], [cta + 0.4, "raise"]], look: "left" });
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: b1, on: s1.g, zoom: 1.28, dur: 0.8 },
+    { at: b2, on: [2, -4], zoom: 1.12, dur: 0.9 },
+    { at: b3, on: [26, -4], zoom: 1.12, dur: 0.9 },
+    { at: cta, on: [-6, 10], zoom: 1.06, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

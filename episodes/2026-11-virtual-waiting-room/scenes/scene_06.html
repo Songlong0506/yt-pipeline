@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 16vmin; }
+  #none { font-size: 6.6vmin; }
+  #none b { font-weight: 400; color: var(--warn); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl acc" id="f5l">mỗi lần bấm = thêm 1 yêu cầu</div>
+  <div class="chp warn" id="mem">hết bộ nhớ</div>
+  <div class="lbl big" id="none">cho tất cả vào = <b>không ai mua được</b></div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = Q.art();
+const GY = 63, S = 1.38;
+Q.mk('line', { x1: 22, y1: GY + 0.4, x2: 140, y2: GY + 0.4, stroke: Q.INK, 'stroke-width': 0.6, 'stroke-linecap': 'round' }, svg);
+// năm tủ máy chủ; mỗi tủ đặt trong một "bản lề" ở góc dưới bên phải để đổ nghiêng sang phải
+const XS = [32, 56, 80, 104, 128];
+const racks = XS.map((x) => {
+  const piv = Q.local(svg, x + 6.5 * S, GY, 1);
+  const r = Q.server(piv, -6.5 * S, 0, S, { load: 0.25 });
+  return { piv, r, x, px: x + 6.5 * S };
+});
+// chồng giấy việc dồn trên nóc tủ 1
+const pile = Q.papers(racks[0].piv, -6.5 * S, -30.6 * S - 0.6, 10, 1.2);
+// đám đông phía trước
+const crowd = Q.crowd(svg, 76, 80, 120, 2.5, 18, 17, 1);
+// nút tải lại trên đầu mọi người + chấm yêu cầu bay vào tủ
+const btns = crowd.filter((_, i) => i % 2 === 0).map((c, i) => ({ c, b: Q.reloadBtn(svg, c.bx, c.by - 13, 2.8) }));
+const reqs = [];
+for (let j = 0; j < 70; j++) reqs.push(Q.mk('circle', { r: 1, fill: 'var(--acc)', stroke: Q.INK, 'stroke-width': 0.25 }, svg));
+
+Q.place('#f5l', 80, 11);
+Q.place('#mem', 50, 10);
+Q.place('#none', 80, 30);
+Q.place('#hop', 147, 70);
+
+V.scene((t) => {
+  const slow = V.cue('slow', 0.86), f5 = V.cue('f5', 3.27), pileT = V.cue('pile', 5.67), chain = V.cue('chain', 7.56), none = V.cue('none', 10.14);
+  // thời điểm đổ của từng tủ
+  const fallAt = [pileT + 1.0, chain + 0.1, chain + 0.65, chain + 1.2, chain + 1.75];
+  racks.forEach((k, i) => {
+    V.show(k.r.g, 0.05 + i * 0.08, { from: 'up', sfx: false });
+    const f = V.ease.in(V.p(fallAt[i], fallAt[i] + 0.45));
+    const bounce = f >= 1 ? Math.sin(Math.min(1, (t - fallAt[i] - 0.45) / 0.3) * Math.PI) * 3 * Math.max(0, 1 - (t - fallAt[i] - 0.45) / 0.3) : 0;
+    Q.setLocal(k.piv, k.px, GY, 1, (i === 4 ? 40 : 72) * f - bounce);
+    if (t >= fallAt[i] + 0.45) V.sfx('thud', fallAt[i] + 0.45, 0.5);
+    // tải: dâng lên khi chậm → đỏ khi sắp đổ
+    let load = 0.25 + 0.45 * V.ease.inOut(V.p(slow, slow + 1.5));
+    load += 0.2 * V.ease.inOut(V.p(f5 + 0.5, f5 + 2));
+    if (i > 0) load += 0.25 * V.ease.inOut(V.p(fallAt[i - 1], fallAt[i]));
+    k.r.load(f > 0 ? 1 : load, f > 0 || load >= 1 ? 'var(--warn)' : undefined);
+    k.r.leds.forEach((_, li) => k.r.led(li, f > 0 ? 'var(--warn)' : load > 0.85 && Math.floor(t * 5 + li) % 2 ? 'var(--acc)' : 'var(--ok)'));
+  });
+  V.shake(fallAt[0] + 0.45, 1.0);
+  // [[pile]] giấy việc chồng cao quá nóc
+  pile.sheets.forEach((sh, i) => { sh.style.opacity = t > pileT - 0.4 + i * 0.07 ? 1 : 0; });
+  V.show('#mem', pileT + 0.3, fallAt[0] + 0.4, { from: 'pop' });
+  // [[f5]] mọi người bấm tải lại
+  btns.forEach(({ b }, i) => {
+    V.show(b.g, f5 + i * 0.1, none, { from: 'pop', sfx: false });
+    const L0 = btns[i].c;
+    b.at(L0.bx, L0.by - 13, 1, (t - f5) * 300 + i * 40);
+  });
+  V.sfx('click', f5 + 0.1, 0.5); V.sfx('click', f5 + 0.6, 0.5); V.sfx('click', f5 + 1.2, 0.5);
+  V.show('#f5l', f5 + 0.5, pileT - 0.1, { from: 'swing' });
+  // mỗi lần bấm sinh một chấm bay vào tủ còn đứng
+  reqs.forEach((d, j) => {
+    const st = f5 + 0.2 + j * 0.1;
+    const p = V.p(st, st + 0.6);
+    if (p <= 0 || p >= 1 || st > none) { d.style.opacity = 0; return; }
+    let ti = j % 5;
+    for (let n = 0; n < 5 && t > fallAt[ti]; n++) ti = (ti + 1) % 5;
+    const src = crowd[(j * 3) % crowd.length];
+    const x0 = src.bx, y0 = src.by - 12, x1 = XS[ti], y1 = GY - 16;
+    const u = V.ease.inOut(p);
+    d.setAttribute('cx', V.lerp(x0, x1, u).toFixed(2));
+    d.setAttribute('cy', (V.lerp(y0, y1, u) - Math.sin(Math.PI * u) * 8).toFixed(2));
+    d.style.opacity = 1;
+  });
+  // [[none]] cho tất cả vào = không ai mua được
+  V.show('#none', none + 0.2, { from: 'drop' });
+
+  V.show('#hop', 0.2, { from: 'up', dist: 5 });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [f5, 'confused'], [fallAt[0] + 0.4, 'surprised'], [none, 'sad']],
+    arm: [[0, 'down'], [fallAt[0] + 0.4, 'raise'], [none, 'down']],
+    look: [[0, 'left'], [pileT, [-1, -0.5]]],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: f5, zoom: 1.0, dur: 0.8 },
+    { at: pileT - 0.2, on: [-38, -6], zoom: 1.25, dur: 0.8 },
+    { at: chain - 0.1, on: [8, 0], zoom: 1.08, dur: 1.0 },
+    { at: none, zoom: 1.0, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #free { font-size: 4vmin; }
+  #onel { font-size: 4.2vmin; }
+  #str { font-family: var(--mono); font-weight: 700; font-size: 5vmin; white-space: nowrap; color: var(--ink); }
+  #str .q { color: var(--acc3); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="note a3" id="onel">chỉ một đường</div>
+  <div class="note a2" id="free"><span class="mark" id="mk">gần như chữ nào cũng được</span></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+const beltY = 75;
+const bl = T.belt(svg, 4, 156, beltY, { h: 7, legs: false });
+bl.g.id = 'belt';
+
+// lòng khuôn: đoạn hẹp (tên trường) + đoạn phình rộng (giá trị giữa hai dấu nháy)
+const NY = 41, NH = 7.5;           // tâm và nửa bề cao đoạn hẹp
+const X0 = 8, X1 = 82, X2 = 92, X3 = 150, WT = 12, WB = 69;
+const mold = T.mk('g', { id: 'moldg' }, svg);
+const OUT = 3.2; // bề dày thành khuôn
+const shape = (e) => `M${X0} ${NY - NH - e} H${X1 - e * 0.4} C${X1 + 4} ${NY - NH - e} ${X2 - 4} ${WT - e} ${X2} ${WT - e} H${X3 + e} V${WB + e} H${X2} C${X2 - 4} ${WB + e} ${X1 + 4} ${NY + NH + e} ${X1 - e * 0.4} ${NY + NH + e} H${X0} Z`;
+T.mk('path', { d: shape(OUT), fill: T.PURPLE, stroke: T.INK, 'stroke-width': 1, 'stroke-linejoin': 'round' }, mold);
+T.mk('path', { d: shape(0), fill: 'var(--bg2)', stroke: T.INK, 'stroke-width': 0.9, 'stroke-linejoin': 'round' }, mold);
+
+// chữ tự trượt vào rãnh hẹp: các gạch của "ngay_sinh":
+const NAME = ['"', 'n', 'g', 'a', 'y', '_', 's', 'i', 'n', 'h', '"', ':'];
+const CW = 5.9, startX = 13;
+const lg = T.mk('g', { 'data-lint-ignore': '' }, svg);
+const letters = NAME.map((c, i) => T.brick(lg, 0, NY, c, { w: 5.3, h: 9, size: 4.4, fill: T.TEAL }));
+
+// đoạn phình: hai dấu nháy và các gạch + nắp
+const qL = T.text(svg, X2 + 4.4, 40.5, '"', { size: 14, font: 'var(--mono)', weight: 700, fill: 'var(--acc3)' });
+const qR = T.text(svg, X3 - 4.4, 40.5, '"', { size: 14, font: 'var(--mono)', weight: 700, fill: 'var(--acc3)' });
+qL.id = 'qL'; qR.id = 'qR';
+const GX = [107, 123, 139];
+const GY = [28, 54];
+const INNER = ['19', 'Hà', 'x7', 'abc', '2', 'Nội'];
+const fg = T.mk('g', { id: 'fg', 'data-lint-ignore': '' }, svg);
+const cs = [];
+INNER.forEach((w, i) => {
+  const x = GX[i % 3], y = GY[i < 3 ? 0 : 1];
+  cs.push(T.cand(fg, x, y, w, { w: 13.5, h: 9.5, len: 0.01, size: 4.2 }));
+});
+
+// gạch nhỏ ùa vào
+const FLOOD = 12;
+const rnd = V.rand(3);
+const FL = Array.from({ length: FLOOD }, (_, i) => ({ x: 97 + rnd() * 48, y: i % 2 ? 15 + rnd() * 17 : 50 + rnd() * 15, r: -22 + rnd() * 44, dx: -60 - rnd() * 40 }));
+const flg = T.mk('g', { 'data-lint-ignore': '' }, svg);
+const flood = FL.map((f, i) => T.brick(flg, f.x, f.y, ['a', 'ơ', '7', 'é', 'm', 'ư', '0', 'k', 'à', 'b', '1', 'ê'][i], { w: 6, h: 6.4, size: 3.2 }));
+
+T.place('#onel', 38, 58);
+T.place('#free', 121, 41);
+
+V.scene((t) => {
+  const fixed = V.cue('fixed', 1.77), free = V.cue('free', 6.9), open = V.cue('open', 10.44);
+
+  V.show('#belt', 0.05, { from: 'fade' });
+  V.show('#moldg', 0.1, { from: 'pop' });
+  bl.set(t * 6);
+
+  // [[fixed]] gạch trượt vào đúng rãnh, nối đuôi nhau
+  NAME.forEach((c, i) => {
+    const at = fixed + 0.25 + i * 0.18;
+    const p = V.ease.outSoft((t - at) / 0.45);
+    letters[i].at(startX + i * CW - (1 - V.clamp(p)) * 18, NY);
+    letters[i].style.opacity = t >= at ? 1 : 0;
+    V.sfx('tick', at, 0.2);
+  });
+  if (t < open) V.show('#onel', fixed + 1.3, free - 0.1, { from: 'swing' });
+  else V.show('#onel', open + 1.1, { from: 'fade' });
+
+  // [[free]] đoạn phình + nắp đang đóng
+  V.show('#qL', free - 0.1, { from: 'pop' });
+  V.show('#qR', free + 0.1, { from: 'pop' });
+  V.show('#fg', free + 0.25, { from: 'fade' });
+  // [[open]] tất cả nắp bật mở cùng lúc
+  cs.forEach((c, i) => {
+    const op = open + i * 0.04;
+    const lp = t < op ? (t >= free + 0.3 ? 1 : 0) : 1 - V.ease.out((t - op) / 0.5);
+    c.set(0, lp, { swing: t >= op });
+  });
+  if (t >= open) V.sfx('swish', open, 0.6);
+
+  // gạch tự do ùa vào
+  flood.forEach((b, i) => {
+    const f = FL[i];
+    const at = open + 0.35 + i * 0.07;
+    const p = V.ease.outSoft((t - at) / 0.5);
+    b.at(f.x + (1 - V.clamp(p)) * f.dx * 0.25, f.y + Math.sin(t * 1.6 + i) * 0.6, f.r * V.clamp(p));
+    b.style.opacity = t >= at ? 1 : 0;
+  });
+  V.sfx('pop', open + 0.4, 0.35, 0.8);
+
+  V.show('#free', open + 1.1, { from: 'swing' });
+  V.mark('#mk', open + 1.5, 0.7);
+
+  V.camera([
+    { at: 0, zoom: 1 },
+    { at: fixed, on: [-46, -5], zoom: 1.3, dur: 0.9 },
+    { at: free - 0.2, on: [32, -4], zoom: 1.28, dur: 0.9 },
+    { at: open + 1.0, on: [2, 2], zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

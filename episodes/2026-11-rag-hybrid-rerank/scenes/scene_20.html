@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stepc { width: 84vmin; padding: 1.8vmin 3vmin; display: flex; align-items: center; gap: 2.4vmin; }
+  .stepc .ic { width: 9vmin; height: 9vmin; flex: none; display: flex; align-items: center; justify-content: center;
+               border: .5vmin solid var(--stroke); border-radius: 1.6vmin; }
+  .stepc .ic .icon { width: 6vmin; height: 6vmin; }
+  .stepc .tx { font-size: 4.4vmin; font-weight: 700; }
+  .stepc .tx b { font-family: var(--head); font-weight: 800; }
+  #s1 .ic { border-color: var(--acc); } #s1 .icon { color: var(--acc); } #s1 b { color: var(--acc); }
+  #s2 .ic { border-color: var(--acc3); } #s2 .icon { color: var(--acc3); } #s2 b { color: var(--ink); }
+  #s3 .ic { border-color: var(--acc2); } #s3 .icon { color: var(--acc2); } #s3 b { color: var(--acc2); }
+  .end { font-family: var(--head); font-size: 3.4vmin; font-weight: 800; white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="end dim" id="qEnd">câu hỏi</div>
+  <div class="card stepc" id="s1"><div class="ic"><i data-icon="search"></i></div><div class="tx"><b>Bước 1 —</b> thêm tìm từ khoá</div></div>
+  <div class="card stepc" id="s2"><div class="ic"><i data-icon="layers"></i></div><div class="tx"><b>Bước 2 —</b> gộp theo thứ hạng</div></div>
+  <div class="card stepc" id="s3"><div class="ic"><i data-icon="arrow"></i></div><div class="tx"><b>Bước 3 —</b> xếp lại top đầu</div></div>
+  <div class="end acc2" id="aEnd">trả lời đúng</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// mũi tên dọc nối: câu hỏi → 1 → 2 → 3 → trả lời
+const a01 = M.arrow(svg, 80, 11, 80, 19, 'var(--dim)', 0.6); a01.id = 'a01';
+const a12 = M.arrow(svg, 80, 34, 80, 40, 'var(--dim)', 0.6); a12.id = 'a12';
+const a23 = M.arrow(svg, 80, 55, 80, 61, 'var(--dim)', 0.6); a23.id = 'a23';
+const a3e = M.arrow(svg, 80, 76, 80, 82, 'var(--acc2)', 0.6); a3e.id = 'a3e';
+
+M.place('#qEnd', 80, 8);
+M.place('#s1', 80, 27);
+M.place('#s2', 80, 48);
+M.place('#s3', 80, 69);
+M.place('#aEnd', 80, 86);
+
+V.scene((t) => {
+  const one = V.cue('one', 1.66), two = V.cue('two', 3.90), three = V.cue('three', 6.34);
+
+  V.show('#qEnd', 0.4, { from: 'fade' });
+  V.draw('#a01', one - 0.3, 0.3);
+  // [[one]] từ khoá
+  V.show('#s1', one, { from: 'right', dur: 0.55 });
+  V.draw('#a12', two - 0.3, 0.3);
+  // [[two]] kết hợp
+  V.show('#s2', two, { from: 'right', dur: 0.55 });
+  V.draw('#a23', three - 0.3, 0.3);
+  // [[three]] xếp lại
+  V.show('#s3', three, { from: 'right', dur: 0.55 });
+  V.draw('#a3e', three + 0.6, 0.3);
+  V.show('#aEnd', three + 0.9, { from: 'pop' });
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: one, on: '#s1', zoom: 1.18, dur: 0.8 },
+    { at: two, on: '#s2', zoom: 1.18, dur: 0.8 },
+    { at: three, zoom: 1.02, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 14vmin; }
+  .kl { font-family: var(--head); font-size: 3.6vmin; line-height: 1.05; text-align: center; white-space: nowrap; }
+  #ptl { font-family: var(--head); font-size: 3.8vmin; white-space: nowrap; }
+  #guess { font-family: var(--head); font-size: 3.6vmin; white-space: nowrap; color: var(--dim); }
+  #sw0, #sw1 { font-family: var(--font); font-weight: 700; font-size: 3.3vmin; white-space: nowrap; color: var(--dim); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="kl" id="k1l">tối đa<br>cùng lúc</div>
+  <div class="kl" id="k2l">người mới<br>/ phút</div>
+  <div class="ex" id="ptl">thử tải</div>
+  <div id="guess">đoán</div>
+  <div id="sw0">điều tiết</div>
+  <div id="sw1">cho đi thẳng</div>
+  <div class="chp acc2" id="webl">máy chủ web</div>
+  <div class="lbl acc" id="weak">khâu yếu nhất</div>
+  <div class="lbl acc2" id="meas">vẫn đo · sẵn sàng bật</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = Q.art();
+const GY = 78;
+Q.mk('line', { x1: 92, y1: GY + 0.4, x2: 156, y2: GY + 0.4, stroke: Q.INK, 'stroke-width': 0.6, 'stroke-linecap': 'round' }, svg);
+// ---- bảng điều khiển phòng chờ (tự vẽ)
+const panel = Q.mk('rect', { x: 6, y: 16, width: 62, height: 54, rx: 2.4, fill: 'color-mix(in srgb, var(--acc2) 12%, var(--surface))', stroke: Q.INK, 'stroke-width': 0.8 }, svg);
+const knob = (cx, cy) => {
+  const g = Q.mk('g', {}, svg);
+  for (let i = 0; i <= 8; i++) { const a = (-135 + i * 33.75) * Math.PI / 180; Q.mk('line', { x1: cx + Math.sin(a) * 10, y1: cy - Math.cos(a) * 10, x2: cx + Math.sin(a) * 11.6, y2: cy - Math.cos(a) * 11.6, stroke: Q.INK, 'stroke-width': 0.45 }, g); }
+  Q.mk('circle', { cx, cy, r: 8.4, fill: Q.C.steel, stroke: Q.INK, 'stroke-width': 0.7 }, g);
+  const ind = Q.mk('line', { x1: cx, y1: cy, x2: cx, y2: cy - 7, stroke: 'var(--acc)', 'stroke-width': 1.4, 'stroke-linecap': 'round' }, g);
+  ind.style.transformBox = 'view-box'; ind.style.transformOrigin = `${cx}px ${cy}px`;
+  Q.mk('circle', { cx, cy, r: 1.4, fill: Q.INK }, g);
+  return { g, set: (v) => { ind.style.rotate = (-135 + 270 * V.clamp(v)).toFixed(1) + 'deg'; } };
+};
+const K1 = knob(21, 33), K2 = knob(49, 33);
+// công tắc điều tiết / cho đi thẳng
+const swBox = Q.mk('rect', { x: 28, y: 58, width: 14, height: 6, rx: 3, fill: 'var(--surface)', stroke: Q.INK, 'stroke-width': 0.6 }, svg);
+const swDot = Q.mk('circle', { cx: 31, cy: 61, r: 2.3, fill: 'var(--acc2)', stroke: Q.INK, 'stroke-width': 0.5 }, svg);
+// máy in băng thử tải
+const prn = Q.mk('g', {}, svg);
+Q.mk('rect', { x: 72, y: 22, width: 16, height: 8, rx: 1.2, fill: Q.C.steel, stroke: Q.INK, 'stroke-width': 0.6 }, prn);
+Q.mk('rect', { x: 74, y: 28.6, width: 12, height: 1.2, rx: 0.5, fill: Q.INK }, prn);
+const tape = Q.mk('rect', { x: 74.5, y: 29.4, width: 11, height: 0, fill: 'var(--surface)', stroke: Q.INK, 'stroke-width': 0.35 }, svg);
+const trace = Q.mk('path', { d: 'M80 31 L83 33 L77 35 L84 37 L76 39 L82 41 L78 43 L85 45 L80 47', fill: 'none', stroke: 'var(--acc)', 'stroke-width': 0.6, 'stroke-linejoin': 'round' }, svg);
+// quả cầu "đoán" bị gạch
+const ball = Q.mk('g', {}, svg);
+Q.mk('rect', { x: 75, y: 70, width: 10, height: 3, rx: 0.8, fill: Q.C.wood, stroke: Q.INK, 'stroke-width': 0.45 }, ball);
+Q.mk('circle', { cx: 80, cy: 64, r: 6, fill: 'color-mix(in srgb, var(--acc3) 22%, var(--surface))', stroke: Q.INK, 'stroke-width': 0.55 }, ball);
+const xLine = Q.mk('path', { d: 'M72 56 L88 73 M88 56 L72 73', fill: 'none', stroke: 'var(--warn)', 'stroke-width': 1.2, 'stroke-linecap': 'round' }, svg);
+// ---- bên trong cửa hàng
+const doors = [110, 117, 124].map((x) => Q.mk('rect', { x: x - 2.4, y: 14, width: 4.8, height: 8, rx: 0.8, fill: 'var(--acc2)', stroke: Q.INK, 'stroke-width': 0.45 }, svg));
+const st = Q.stock(svg, 131, 14, { rows: 2, cols: 2, dw: 8, dh: 6, fs: 3.2 });
+const pay = Q.payTerm(svg, 145, GY, 0.85);
+const ring1 = Q.mk('ellipse', { cx: 141.7, cy: 22.7, rx: 15, ry: 12, fill: 'none', stroke: 'var(--acc)', 'stroke-width': 1.1 }, svg);
+const ring2 = Q.mk('ellipse', { cx: 145, cy: 67.5, rx: 10, ry: 15, fill: 'none', stroke: 'var(--acc)', 'stroke-width': 1.1 }, svg);
+const ts = Q.turnstile(svg, 114, GY, 1.1);
+const walkers = [];
+for (let i = 0; i < 7; i++) walkers.push(Q.person(svg, 0, GY, 0.95));
+
+Q.place('#k1l', 21, 47.5); Q.place('#k2l', 49, 47.5);
+Q.place('#sw0', 17.5, 61); Q.place('#sw1', 54.5, 61);
+Q.place('#ptl', 80, 17);
+Q.place('#guess', 80, 52.5);
+Q.place('#webl', 117, 28.5);
+Q.place('#weak', 124, 46);
+Q.place('#meas', 122, 46);
+Q.place('#hop', 93, 71);
+
+// tốc độ cho vào (0..1) theo thời gian — tích phân để người đi qua cửa quay liên tục
+function rate(t, c) {
+  let r = 0.3 + 0.35 * V.ease.inOut((t - c.test - 1.2) / 0.8);         // đặt theo số đo thử tải
+  r -= 0.4 * V.ease.inOut((t - c.health - 0.3) / 0.5);                    // khâu yếu chậm đi → hạ nhanh
+  const steps = Math.max(0, Math.min(4, Math.floor((t - c.health - 1.8) / 0.5) + 1));
+  r += 0.1 * steps;                                                       // nâng lên từ từ, từng nấc
+  if (t > c.pass + 0.4) r = 1.2;                                          // cho đi thẳng
+  return V.clamp(r, 0, 1.4);
+}
+
+V.scene((t) => {
+  const c = { test: V.cue('test', 1.65), weak: V.cue('weak', 3.87), health: V.cue('health', 7.76), pass: V.cue('pass', 11.84) };
+
+  V.show(panel, 0.1, { from: 'scale' });
+  [K1, K2].forEach((k, i) => V.show(k.g, 0.3 + i * 0.15, { from: 'pop', sfx: false }));
+  V.show('#k1l', 0.5, { from: 'fade' }); V.show('#k2l', 0.6, { from: 'fade' });
+  V.show(swBox, 0.6, { from: 'fade' }); V.show(swDot, 0.6, { from: 'fade' });
+  V.show('#sw0', 0.7, { from: 'fade' }); V.show('#sw1', 0.7, { from: 'fade' });
+  [...doors, st.g, pay.g, ts.g].forEach((e, i) => V.show(e, 0.2 + i * 0.06, { from: 'up', sfx: false }));
+  V.show('#webl', 0.6, { from: 'fade' });
+  // [[test]] băng thử tải chạy ra; Hộp đọc số rồi vặn núm; "đoán" bị gạch
+  V.show(prn, c.test - 0.3, { from: 'drop' });
+  V.show('#ptl', c.test, { from: 'swing' });
+  const tp = V.ease.out(V.p(c.test + 0.2, c.test + 1.4));
+  tape.setAttribute('height', (19 * tp).toFixed(2));
+  V.draw(trace, c.test + 0.3, 1.2, V.ease.linear);
+  if (t >= c.test + 0.2) V.sfx('type', c.test + 0.2, 0.4, 1.2);
+  V.show(ball, c.test + 0.4, { from: 'pop' });
+  V.show('#guess', c.test + 0.6, { from: 'fade' });
+  V.draw(xLine, c.test + 1.3, 0.4);
+  K1.set(0.25 + 0.4 * V.ease.inOut(V.p(c.test + 1.4, c.test + 2.0)));
+  const r = rate(t, c);
+  K2.set(Math.min(1, r * 0.8));
+  // [[weak]] khoanh khâu yếu nhất (kho vé + thanh toán); máy chủ web mờ đi
+  V.draw(ring1, c.weak + 0.2, 0.5); V.draw(ring2, c.weak + 0.5, 0.5);
+  if (t >= c.weak + 0.2) V.sfx('pen', c.weak + 0.2, 0.4, 0.8);
+  V.show('#weak', c.weak + 0.7, c.pass - 0.1, { from: 'pop' });
+  doors.forEach((d) => { d.style.filter = `opacity(${1 - 0.65 * V.p(c.weak + 0.3, c.weak + 0.8)})`; });
+  // [[health]] thanh toán chậm (đèn cam) → hạ tốc độ, rồi nâng dần
+  const slow = t > c.health && t < c.health + 1.6;
+  pay.led.setAttribute('fill', slow ? (Math.floor(t * 4) % 2 ? 'var(--acc)' : 'var(--warn)') : 'var(--ok)');
+  pay.screen.style.fill = slow ? 'color-mix(in srgb, var(--acc) 35%, var(--surface))' : '';
+  if (t >= c.health + 1.6) V.sfx('ding', c.health + 1.6, 0.35);
+  // người đi qua cửa quay theo tốc độ cho vào (tích phân rate)
+  let s = 0;
+  for (let u = 0; u < t; u += 0.05) s += rate(u, c) * 0.05;
+  ts.set(t > c.pass + 0.4 ? -90 + 0 * s : -30 + s * 240);
+  walkers.forEach((w, i) => {
+    const pos = ((s * 14 + i * 6) % 42);
+    const x = 100 + pos;
+    w.at(x, GY - Math.abs(Math.sin(t * 10 + i)) * 0.6);
+    Q.op(w.g, x > 136 ? Math.max(0, 1 - (x - 136) / 3) : x < 103 ? (x - 100) / 3 : 1);
+  });
+  // [[pass]] gạt công tắc "cho đi thẳng" — vẫn đo lưu lượng
+  const sw = V.ease.outBack(V.p(c.pass, c.pass + 0.35));
+  swDot.setAttribute('cx', V.lerp(31, 39, sw).toFixed(2));
+  swDot.setAttribute('fill', sw > 0.5 ? 'var(--acc)' : 'var(--acc2)');
+  V.$('#sw1').style.color = sw > 0.5 ? 'var(--acc)' : '';
+  if (t >= c.pass) V.sfx('click', c.pass, 0.9);
+  V.show('#meas', c.pass + 0.8, { from: 'pop' });
+
+  V.show('#hop', 0.4, { from: 'up', dist: 5 });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [c.test + 0.5, 'think'], [c.test + 1.4, 'happy'], [c.health, 'think'], [c.health + 1.7, 'happy']],
+    arm: [[0, 'down'], [c.test + 1.3, 'pointLeft'], [c.weak, 'point'], [c.weak + 1.5, 'down'], [c.pass - 0.2, 'pointLeft'], [c.pass + 0.6, 'wave']],
+    look: [[0, 'left'], [c.test + 0.2, [-0.6, -1]], [c.weak, 'right'], [c.pass - 0.3, 'left'], [c.pass + 0.6, 'right']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: c.test - 0.2, on: [-28, 0], zoom: 1.15, dur: 0.9 },
+    { at: c.weak, on: [26, -4], zoom: 1.1, dur: 0.9 },
+    { at: c.health - 0.3, on: [24, 6], zoom: 1.08, dur: 0.9 },
+    { at: c.pass - 0.4, zoom: 1.0, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

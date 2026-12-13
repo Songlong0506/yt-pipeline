@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+</head>
+<body data-duration="13.17">
+  <div class="frame">
+    <div class="col center" id="head" style="align-items:center; gap:1.2vmin">
+      <div class="kicker">Context gồm những gì</div>
+      <div class="h2">Năm nhóm <span class="acc2">ngữ cảnh</span></div>
+    </div>
+    <div id="stack"></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const L = buildStack('#stack');
+V.scene((t) => {
+  const ba = V.cue('ba', 0.35), bon = V.cue('bon', 4.63), nam = V.cue('nam', 8.36);
+  V.show('#head', 0.1, { from: 'fade' });
+  L.forEach(layerGhost);
+  // hai lớp đầu đã có từ cảnh trước → hiện sẵn
+  layerOn(L[0], 0.1);
+  layerOn(L[1], 0.1);
+  // ba lớp còn lại xếp lên
+  layerOn(L[2], ba);
+  layerOn(L[3], bon);
+  const p5 = layerOn(L[4], nam);
+  // cả tảng sáng lên đầy đủ
+  const glow = V.ease.out(V.p(nam + 0.6, nam + 1.4)) * p5;
+  V.$('#stack').style.filter = `drop-shadow(0 0 ${3 * glow}vmin color-mix(in srgb, var(--acc2) ${40 * glow}%, transparent))`;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+{
+  "slug": "2026-11-realtime-push",
+  "status": "draft",
+  "title": "Tin nhắn đến tức thì: điện thoại đâu có hỏi server liên tục?",
+  "title_alternatives": [
+    "App tắt rồi sao tin nhắn vẫn hiện? Máy chủ 'gõ cửa' điện thoại thế nào",
+    "Polling, WebSocket và thông báo đẩy: 5 phút hiểu tin nhắn tức thì"
+  ],
+  "description": "Bạn gửi tin là bên kia hiện ngay, kể cả khi app đang tắt — nhưng máy chủ đâu có gọi thẳng được vào điện thoại. Video kể bốn cách nghe tin theo thứ tự tiến hoá: hỏi liên tục, hỏi rồi chờ, loa một chiều (Server-Sent Events), cuộc gọi hai chiều (WebSocket). Rồi tới nửa ít ai nói: khi app tắt, hệ điều hành giữ một đường dây chung với Apple hoặc Google, và máy chủ của app phải nhờ họ chuyển lời.",
+  "tags": [
+    "thông báo đẩy",
+    "push notification",
+    "WebSocket",
+    "polling",
+    "long polling",
+    "Server-Sent Events",
+    "SSE",
+    "realtime",
+    "tin nhắn tức thì",
+    "APNs",
+    "Firebase Cloud Messaging",
+    "FCM",
+    "device token",
+    "lập trình mobile",
+    "lập trình web",
+    "thiết kế hệ thống",
+    "công nghệ"
+  ],
+  "audience_question": "Bạn gửi tin là bên kia hiện ngay, kể cả khi app đang tắt — máy chủ 'gõ cửa' điện thoại bằng cách nào?",
+  "thumbnail": {
+    "title": "Ting!",
+    "highlight": "app tắt vẫn có tin?",
+    "kicker": "Ai gõ cửa điện thoại",
+    "icon": "chat"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "4 cách",
+      "highlight": "máy chủ gọi điện thoại",
+      "kicker": "Tin nhắn tức thì",
+      "icon": "bolt"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Polling, Long polling, SSE và WebSocket là gì? Phân biệt 4 cách làm tính năng realtime (TobyBlog, 26/10/2026)",
+      "url": "https://tobyblog.io.vn/posts/polling-long-polling-sse-va-websocket-la-gi-phan-biet-4-cach-lam-tinh-nang-realtime"
+    },
+    {
+      "title": "RFC 6202 — Known Issues and Best Practices for the Use of Long Polling and Streaming in Bidirectional HTTP (IETF, 04/2011)",
+      "url": "https://www.rfc-editor.org/rfc/rfc6202.html"
+    },
+    {
+      "title": "RFC 6455 — The WebSocket Protocol (IETF, 12/2011)",
+      "url": "https://www.rfc-editor.org/rfc/rfc6455.html"
+    },
+    {
+      "title": "EventSource (MDN Web Docs)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventSource"
+    },
+    {
+      "title": "Using server-sent events (MDN Web Docs)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events"
+    },
+    {
+      "title": "WebSocket API (MDN Web Docs)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API"
+    },
+    {
+      "title": "Optimize for Doze and App Standby (Android Developers)",
+      "url": "https://developer.android.com/training/monitoring-device-state/doze-standby"
+    },
+    {
+      "title": "If your Apple devices aren't getting Apple push notifications (Apple Support, 22/08/2023)",
+      "url": "https://support.apple.com/en-us/102266"
+    },
+    {
+      "title": "Setting up a remote notification server (Apple Developer Documentation)",
+      "url": "https://developer.apple.com/documentation/usernotifications/setting-up-a-remote-notification-server"
+    },
+    {
+      "title": "Registering your app with APNs (Apple Developer Documentation)",
+      "url": "https://developer.apple.com/documentation/usernotifications/registering-your-app-with-apns"
+    },
+    {
+      "title": "Sending notification requests to APNs (Apple Developer Documentation)",
+      "url": "https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns"
+    },
+    {
+      "title": "Pushing background updates to your App (Apple Developer Documentation)",
+      "url": "https://developer.apple.com/documentation/usernotifications/pushing-background-updates-to-your-app"
+    },
+    {
+      "title": "FCM Architectural Overview (Firebase)",
+      "url": "https://firebase.google.com/docs/cloud-messaging/fcm-architecture"
+    },
+    {
+      "title": "Set and manage Android message priority (Firebase)",
+      "url": "https://firebase.google.com/docs/cloud-messaging/android-message-priority"
+    },
+    {
+      "title": "Setting the lifespan of a message (Firebase)",
+      "url": "https://firebase.google.com/docs/cloud-messaging/customize-messages/setting-message-lifespan"
+    },
+    {
+      "title": "Best practices for FCM registration token management (Firebase)",
+      "url": "https://firebase.google.com/docs/cloud-messaging/manage-tokens"
+    },
+    {
+      "title": "How Push Notification Delivery Works Internally: APNs and FCM Deep Dive (Clix, 25/04/2025)",
+      "url": "https://blog.clix.so/how-push-notification-delivery-works-internally/"
+    },
+    {
+      "title": "Exponential Backoff And Jitter (AWS Architecture Blog, Marc Brooker, 04/03/2015)",
+      "url": "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn vừa bấm gửi, [[ding]]điện thoại của bạn mình rung lên ngay. Mà [[locked]]lúc đó máy đang khoá màn hình, app chat còn tắt hẳn. [[ask]]Vậy máy chủ báo cho cái điện thoại đang ngủ ấy bằng cách nào?",
+      "visual": "Ẩn dụ chủ đạo lần đầu xuất hiện, tranh cuộn ngang: bên trái là điện thoại của Hộp (linh vật cầm máy), bên phải xa là một điện thoại thứ hai đặt trên bàn đầu giường, màn hình tối, có vầng trăng khuyết nhỏ và chữ 'z z' bồng bềnh (data-float). Ở giữa, trên cao, là toà nhà 'Bưu điện — máy chủ app chat' màu --acc3 (tím). [[ding]] Hộp bấm nút gửi; một phong bì cam (--acc) bay vèo khỏi máy Hộp, khung hình lia theo; điện thoại bên phải bừng sáng, rung (V.shake nhẹ) với thẻ thông báo 'Tin nhắn mới' trượt xuống (V.sfx ding). [[locked]] Máy quay đẩy cận vào điện thoại bên phải: hiện biểu tượng ổ khoá to và chip 'app chat: đã tắt' (icon x). [[ask]] Lùi máy ra toàn cảnh: một đường chấm hỏi nối từ Bưu điện tới điện thoại đang ngủ, dấu hỏi to bật trên đầu Hộp (mood ngạc nhiên). Khung dọc 9:16: Bưu điện trên cùng, hai điện thoại xếp dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Nhiều người nghĩ [[guess]]điện thoại cứ vài giây lại hỏi máy chủ một lần. Nếu app nào cũng tự làm vậy, [[battery]]pin sẽ hao rất nhanh. Câu trả lời thật gồm hai nửa. [[half1]]Nửa đầu: lúc app đang mở. [[half2]]Nửa sau, ít ai kể: lúc app đã tắt.",
+      "visual": "Cảnh đổi nhịp `data-look=\"spot\"` (nền màu đặc). [[guess]] Một điện thoại to giữa khung, từ nó bắn lên liên tục các bong bóng nhỏ 'có tin chưa?' về phía một máy chủ (V.stagger nhịp đều theo t), đồng hồ nhỏ góc ghi 'mỗi vài giây'. [[battery]] Bên cạnh điện thoại có thêm năm sáu icon app nhỏ cùng bắn bong bóng; cục pin to vẽ nét tay tụt vạch nhanh từ xanh xuống đỏ (--warn), V.shake nhẹ. [[half1]] Mọi thứ dạt đi; khung chia đôi bằng một đường kẻ dọc nét đứt: nửa trái hiện chữ động to 'app đang mở' (V.words) kèm điện thoại sáng màn hình. [[half2]] Nửa phải hiện 'app đã tắt' kèm điện thoại tối có trăng khuyết; V.mark quét bút dạ dưới chữ 'ít ai kể'. Khung dọc 9:16: hai nửa xếp trên dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Máy chủ không gõ cửa được",
+      "narration": "Trước hết, một sự thật hơi lạ: [[noaddr]]máy chủ không gọi thẳng được vào điện thoại. Máy bạn nằm sau cục wifi hay mạng di động, không có địa chỉ riêng để ai gõ cửa. Thêm nữa, web chạy theo kiểu [[reqres]]hỏi một câu, đáp một câu. [[rule]]Nên mọi đường dây đều phải do điện thoại mở ra trước.",
+      "visual": "Chuyển cảnh wipe sang chương mới. Hình chính: điện thoại vẽ thành một ngôi nhà nhỏ có cửa ra vào, nằm sau một bức tường rào lớn nhãn 'cục wifi / mạng di động' (≥ 50% khung). [[noaddr]] Một người đưa thư (người que tím từ Bưu điện) đi tới, giơ tay định gõ cửa nhưng bức tường chắn ngang; trên tường không có số nhà — chip 'không có địa chỉ riêng' (icon x), V.sfx boop. [[reqres]] Máy quay lia sang một khung nhỏ: hai bong bóng hỏi/đáp nối nhau như ping-pong, nhãn 'hỏi một câu — đáp một câu'; mũi tên đáp chỉ xuất hiện sau khi có mũi tên hỏi. [[rule]] Cửa ngôi nhà mở ra từ bên trong, một sợi dây (V.draw) chạy từ nhà vượt qua tường tới Bưu điện; nhãn to 'điện thoại phải mở đường dây trước'; Hộp gật gù (mood aha). Khung dọc 9:16: nhà và tường ở dưới, Bưu điện ở trên.",
+      "author_insight": false,
+      "transition": "wipe"
+    },
+    {
+      "id": "04",
+      "chapter": "Bốn cách nghe tin",
+      "narration": "Cách thứ nhất đơn giản nhất: [[poll]]cứ vài giây lại hỏi, có tin mới không? Máy chủ [[no]]có hay không cũng trả lời ngay. Giống như [[knock]]cứ năm phút lại chạy ra bưu điện gõ cửa, hỏi có thư chưa. Cách này gọi là polling, nghĩa là hỏi thăm định kỳ.",
+      "visual": "Chuyển cảnh wipe sang chương mới; góc trên có thanh tiến trình bốn ô 'Cách 1 · 2 · 3 · 4', ô 1 sáng (thanh này lặp lại ở các cảnh 04–11). Hình chính: Bưu điện tím to bên phải, cửa sổ quầy có ông thủ thư; ngôi nhà-điện thoại bên trái. [[poll]] Hộp chạy từ nhà sang Bưu điện (V.along theo đường cong), gõ cửa 'cốc cốc' (V.sfx click ×2); bong bóng 'có tin mới không?'. [[no]] Ông thủ thư lắc đầu, giơ tấm bảng 'Chưa có' — lặp lại hai lần (tất định theo t), lần thứ ba mới giơ phong bì cam 'Có 1 tin'. [[knock]] Một đồng hồ treo tường to quay nhanh, mỗi vòng 'năm phút' Hộp lại chạy một chuyến; các vệt chân in trên đường dày dần. Chip cuối 'polling = hỏi thăm định kỳ'. Khung dọc 9:16: Bưu điện trên, nhà dưới, đường chạy dọc.",
+      "author_insight": false,
+      "transition": "wipe"
+    },
+    {
+      "id": "05",
+      "narration": "Cái khó là phải chọn giữa nhanh và rẻ. [[slow]]Hỏi năm giây một lần, tin có thể trễ gần năm giây. [[fast]]Hỏi mỗi giây thì sao? Giả sử có mười nghìn người đang mở app, [[flood]]máy chủ phải đáp mười nghìn câu hỏi mỗi giây. [[empty]]Mà gần như câu nào cũng là: chưa có gì.",
+      "visual": "Hình chính: một cái cân đĩa to vẽ nét tay giữa khung, đĩa trái nhãn 'nhanh', đĩa phải nhãn 'rẻ'. [[slow]] Đĩa 'rẻ' hạ xuống; trên dòng thời gian nhỏ phía dưới, phong bì cam đến ở giây 0,5 nhưng lượt hỏi kế tiếp mới ở giây 5 — đoạn chờ tô --warn, nhãn 'trễ gần 5 giây'. [[fast]] Đĩa 'nhanh' hạ xuống; góc có nhãn nhỏ cố định 'ví dụ minh hoạ'; một lưới 100 × 100 chấm cam nhỏ hiện dần, nhãn '10.000 người đang mở app'. [[flood]] Từ lưới chấm bắn lên Bưu điện một cơn mưa mũi tên (V.stagger nhanh, tối đa vài V.sfx), bộ đếm V.count '10.000 câu hỏi / giây'; Bưu điện rung nhẹ. [[empty]] Hàng loạt tấm bảng 'Chưa có' bật ra như lá rụng, chỉ một phong bì cam lẻ loi giữa đống bảng; V.mark quét chữ 'gần như toàn câu thừa'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Cách thứ hai sửa đúng chỗ đó: [[ask]]hỏi xong thì đứng chờ. Máy chủ [[hold]]giữ câu hỏi lại, chưa trả lời vội. [[arrive]]Có tin là đáp ngay, và [[again]]điện thoại lập tức hỏi câu tiếp theo. Cách này gọi là long polling. Gần như không còn câu hỏi thừa, tin đến gần như tức thì.",
+      "visual": "Thanh tiến trình: ô 2 sáng. Hình chính: quầy Bưu điện cận cảnh, Hộp đứng chờ ngay trước cửa sổ quầy. [[ask]] Hộp đưa vào một tờ phiếu 'có tin mới không?'. [[hold]] Ông thủ thư kẹp tờ phiếu lên một cái móc treo nhãn 'đang giữ', Hộp đứng đợi, chân nhịp nhẹ; một đồng hồ cát nhỏ chảy (tất định theo t). [[arrive]] Một phong bì cam rơi vào khay của ông thủ thư; ngay lập tức ông gỡ phiếu, đưa phong bì cho Hộp (V.sfx pop), nhãn 'có tin là đáp ngay'. [[again]] Hộp nhận thư xong liền đưa tờ phiếu mới vào cửa sổ (from: 'right'), móc treo lại có phiếu; nhãn 'hỏi lại ngay'. Cuối cảnh, chip 'long polling = hỏi rồi chờ'. Khung dọc 9:16: quầy trên, Hộp dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Nhưng đứng chờ cũng có giới hạn. [[timeout]]Các thiết bị mạng ở giữa không chịu giữ một câu hỏi quá lâu. Một tài liệu của nhóm đặt chuẩn Internet cho rằng chờ chừng ba mươi giây là an toàn. Và [[reopen]]sau mỗi tin là phải hỏi lại từ đầu, kèm đủ thủ tục. [[burst]]Tin đến dồn dập thì cứ đóng mở liên tục.",
+      "visual": "Tiếp tục quầy Bưu điện, nhưng giữa nhà và Bưu điện giờ có thêm một trạm gác nhỏ nhãn 'thiết bị mạng ở giữa'. [[timeout]] Người gác cầm đồng hồ bấm giờ; Hộp đứng chờ đã lâu, đồng hồ chạy tới vạch '30 giây' thì người gác cắt sợi dây nối (icon cut, V.sfx swish); chip nhỏ 'khuyến nghị ≈ 30 giây · RFC 6202'. [[reopen]] Hộp lại điền một tờ phiếu mới, lần này kèm cả xấp giấy tờ nhỏ (nhãn 'thủ tục: header, cookie, xác thực'), nộp lại vào quầy. [[burst]] Phong bì cam rơi xuống dồn dập; Hộp chạy qua chạy lại liên tục, mỗi lượt một xấp giấy tờ, mồ hôi bay ra (mood mệt); bộ đếm 'mở lại: 1, 2, 3, 4…' chạy lên. Khung dọc 9:16: Bưu điện trên, trạm gác giữa, nhà dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Cách thứ ba: nếu đã giữ được đường dây, [[keep]]sao không giữ luôn? Điện thoại mở một kết nối, [[speaker]]máy chủ cứ thế đọc tin xuống, tin này nối tin kia. Cách này tên là Server-Sent Events. [[auto]]Rớt mạng thì trình duyệt tự nối lại, kèm số của tin cuối đã nhận, để máy chủ gửi tiếp từ đó.",
+      "visual": "Thanh tiến trình: ô 3 sáng. Hình chính: trên nóc Bưu điện gắn một cái loa phễu to màu --acc3, dây loa (V.draw) chạy xuống ngôi nhà-điện thoại, đầu kia là một chiếc loa nhỏ trên bàn của Hộp. [[keep]] Hộp cắm đầu dây vào ổ, đèn 'đang nối' sáng --acc2. [[speaker]] Các phong bì cam đánh số #41, #42, #43 lần lượt chạy dọc dây xuống nhà (V.along, nhịp đều theo t), từ loa nhỏ hiện bong bóng chữ ngắn; Hộp chỉ ngồi nghe. Nhãn 'một kết nối · nhiều tin'. [[auto]] Dây đứt một đoạn (V.shake nhẹ), loa nhỏ tắt; một nhịp sau dây tự nối lại, kèm tờ giấy nhỏ bay ngược lên Bưu điện ghi 'tin cuối: #43'; phong bì tiếp theo xuất hiện là #44 (không lặp, không sót); chip 'tự nối lại · gửi tiếp từ tin cuối'. Khung dọc 9:16: loa trên, dây dọc, Hộp dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Nhưng đây là [[oneway]]cái loa một chiều. Máy chủ nói, điện thoại chỉ nghe. [[reply]]Muốn gửi lên, vẫn phải mở một yêu cầu riêng. Kiểu này rất hợp với thông báo, bảng tỉ số, hay chữ AI hiện dần. [[chat]]Còn chat, hai bên cùng gõ liên tục, thì bắt đầu chật.",
+      "visual": "Tiếp cảnh loa. [[oneway]] Một mũi tên lớn chỉ xuống dọc theo dây loa, nhãn 'chỉ một chiều: máy chủ → điện thoại'; Hộp thử nói vào loa nhỏ, chữ của Hộp dội lại không đi đâu (icon x nhỏ). [[reply]] Hộp phải viết một lá thư riêng, chạy bộ mang sang Bưu điện theo một đường khác (đường đứt nét), nhãn 'gửi lên = yêu cầu riêng'. Bên cạnh hiện ba thẻ nhỏ có dấu check --acc2: 'thông báo', 'bảng tỉ số', 'chữ AI hiện dần'. [[chat]] Khung chat nhỏ hiện lên với bong bóng hai phía bật liên tục; Hộp chạy qua chạy lại mang thư đến hụt hơi, các lá thư chất đống ở cửa (V.stagger); chip 'chat: hai chiều dày đặc' tô --warn. Khung dọc 9:16: loa trên, thẻ và khung chat dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Cách thứ tư là [[call]]mở một cuộc gọi hai chiều, tên là WebSocket. Nó bắt đầu như một yêu cầu web bình thường, kèm [[upgrade]]lời đề nghị đổi sang giao thức khác. [[ok]]Máy chủ đồng ý bằng mã một trăm lẻ một. [[pipe]]Từ đó, đường dây thành ống hai chiều, bên nào cũng gửi được bất cứ lúc nào.",
+      "visual": "Thanh tiến trình: ô 4 sáng. Hình chính: giữa ngôi nhà-điện thoại và Bưu điện là một khoảng trống lớn sẽ thành đường ống. [[call]] Hộp nhấc một chiếc ống nghe điện thoại bàn kiểu cũ (vẽ nét tay). [[upgrade]] Một tờ phiếu bay sang Bưu điện, trên phiếu gõ dần (V.type) 'Upgrade: websocket'. [[ok]] Bưu điện đóng con dấu to '101 · Đồng ý đổi' lên phiếu (V.sfx thud, data-lint-ignore). [[pipe]] Sợi dây biến thành một đường ống to màu --acc2 nối hai bên (V.draw dày); phong bì cam chạy hai chiều trong ống cùng lúc — từ Bưu điện xuống và từ nhà lên — xen kẽ theo t; nhãn 'hai chiều · bất cứ lúc nào'; Hộp cười (mood vui). Khung dọc 9:16: ống chạy dọc giữa nhà (dưới) và Bưu điện (trên).",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Cái giá là [[many]]máy chủ phải nuôi hàng nghìn đường ống mở cùng lúc, mỗi đường chiếm một ít bộ nhớ. Đường im lâu quá thì [[cut]]thiết bị ở giữa có thể cắt, nên hai bên phải [[ping]]thỉnh thoảng gửi một tín hiệu nhỏ, kiểu alô, còn đó không. Và rớt mạng thì [[retry]]app phải tự lo nối lại.",
+      "visual": "Lùi máy ra: Bưu điện tím ở giữa, toả ra hàng trăm đường ống nhỏ tới vô số ngôi nhà nhỏ xung quanh (V.stagger, nhìn như bánh xe nan hoa). [[many]] Bên trong Bưu điện, một giá đỡ đầy đầu ống, mỗi đầu ống có một ô nhớ nhỏ sáng lên; thanh 'bộ nhớ' dâng dần. [[cut]] Máy quay đẩy cận vào một đường ống im lìm; trạm gác ở giữa giơ kéo (icon cut) định cắt, nhãn 'im lâu quá → bị cắt'. [[ping]] Hai đầu ống nảy qua lại một quả bóng nhỏ 'alô?' — 'còn!' (ping/pong), người gác hạ kéo xuống; chip nhỏ 'ping / pong · RFC 6455'. [[retry]] Một đường ống khác đứt (V.shake), Hộp ở đầu nhà phải tự cầm mỏ hàn nối lại; nhãn 'tự lo nối lại'. Khung dọc 9:16: bánh xe nan hoa xoay dọc.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "chapter": "Khi app tắt",
+      "narration": "Bốn cách trên đều cần một điều: [[open]]app phải đang chạy để giữ đường dây. Khi bạn [[close]]tắt app hay để máy nằm im lâu, hệ điều hành sẽ siết mạng của app để giữ pin. Android gọi chế độ này là Doze. Mà kể cả được phép, [[many]]mỗi app tự giữ một đường riêng thì pin hao rất nhanh.",
+      "visual": "Chuyển cảnh wipe sang chương mới. Hình chính: điện thoại vẽ to (≥ 50% khung) như một toà nhà nhiều phòng, mỗi phòng là một app (icon chat, book, clock, layers…). [[open]] Phòng 'app chat' sáng đèn, đường ống --acc2 từ phòng đó vươn ra ngoài khung. [[close]] Hộp vuốt tắt app: đèn phòng tắt; cả toà nhà chìm vào tối, vầng trăng khuyết hiện trên nóc và chữ 'Doze · ngủ sâu' (data-float); đường ống bị một cánh cửa sập chặn lại (from: 'drop', V.sfx thud). [[many]] Tua giả định (nhãn nhỏ 'nếu mỗi app tự giữ'): mọi phòng cùng mở đèn, mỗi phòng thò ra một đường ống riêng chĩa đi các hướng, rối như mì; cục pin trên nóc toà nhà tụt vạch nhanh sang --warn, V.shake nhẹ. Khung dọc 9:16: toà nhà dọc chiếm giữa khung.",
+      "author_insight": false,
+      "transition": "wipe"
+    },
+    {
+      "id": "13",
+      "narration": "Lời giải là [[line]]một đường dây chung. Hệ điều hành tự giữ đúng một kết nối, nối thẳng tới máy chủ của Apple, hoặc của Google trên Android. [[share]]Mọi app trong máy dùng chung đường này. [[idle]]Phần lớn thời gian nó nằm im, gần như không tốn pin, chỉ thức dậy khi có tin.",
+      "visual": "Ẩn dụ 'tổng đài chung' xuất hiện lần đầu. Hình chính: toà nhà-điện thoại bên trái, bên phải một toà tổng đài lớn màu --acc2 nhãn 'tổng đài của Apple / Google' (chỉ ghi chữ, không logo). [[line]] Từ tầng hầm toà nhà mọc lên một đường dây duy nhất, dày, chạy sang tổng đài (V.draw), nhãn 'một kết nối duy nhất · luôn mở'. [[share]] Bên trong toà nhà, dây từ từng phòng-app (chat, book, clock…) nối về một hộp đấu dây chung ở tầng hầm (V.stagger), nhãn 'mọi app dùng chung'. [[idle]] Đường dây chuyển sang nét mờ, êm, có chữ 'z z' nhỏ; cục pin trên nóc đứng yên ở mức xanh; một chấm sáng nhỏ thỉnh thoảng nháy, nhãn 'nằm im · chỉ thức khi có tin'. Hộp (mood aha) bật nắp. Khung dọc 9:16: tổng đài trên, toà nhà dưới, dây dọc.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Nhưng đường dây là chung, làm sao biết tin nào cho app nào? Mỗi lần khởi động, [[token]]app nhờ hệ điều hành xin một mã địa chỉ, Apple gọi là device token. Mã này [[unique]]gắn với đúng app đó, trên đúng máy đó. [[send]]App gửi mã về máy chủ của mình cất đi, để sau này biết nhờ chuyển tin tới đâu.",
+      "visual": "Cận cảnh phòng 'app chat' trong toà nhà-điện thoại. [[token]] App giơ tay; từ hộp đấu dây chung nhả ra một tấm thẻ địa chỉ dài (như thẻ hành lý) ghi chuỗi ký tự rút gọn 'a3f9…7c21', nhãn 'device token'. [[unique]] Tấm thẻ được đóng hai con dấu nhỏ 'app chat' + 'máy này'; bên cạnh, phòng 'app sách' nhận một tấm thẻ khác hẳn 'e81b…04d9', nhãn 'mỗi app một mã'. [[send]] Tấm thẻ gấp lại thành máy bay giấy bay theo đường ống riêng lúc app đang mở tới Bưu điện tím; ông thủ thư cất nó vào ngăn tủ hồ sơ 'tên người dùng → mã địa chỉ' (V.sfx click). Khung dọc 9:16: toà nhà dưới, Bưu điện trên.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Giờ bạn của bạn [[send]]bấm gửi. Tin tới máy chủ app chat. Thấy bạn không mở app, [[relay]]máy chủ gói một lời nhắn ngắn kèm mã địa chỉ, gửi sang Apple hoặc Google. [[down]]Họ đẩy nó xuống qua đường dây chung. [[show]]Hệ điều hành nhận rồi hiện thông báo, app chat không cần chạy.",
+      "visual": "Toàn cảnh ẩn dụ, nhìn như sơ đồ tam giác: Bưu điện tím (trên trái), tổng đài ngọc (trên phải), toà nhà-điện thoại đang ngủ (dưới). [[send]] Phong bì cam từ điện thoại của bạn (góc trái dưới) bay vào Bưu điện. [[relay]] Ông thủ thư tra tủ hồ sơ, lấy thẻ địa chỉ 'a3f9…7c21', kẹp vào một tờ giấy nhắn nhỏ (nhãn 'lời nhắn ngắn · tối đa 4 KB'), gửi sang tổng đài theo mũi tên (V.draw); chip nhỏ 'máy chủ app → Apple / Google'. [[down]] Tổng đài cắm phích vào đúng ổ của toà nhà, lời nhắn chạy dọc đường dây chung xuống (V.along), V.sfx whoosh. [[show]] Màn hình toà nhà-điện thoại bật sáng, thẻ thông báo 'Tin nhắn mới' trượt xuống (V.sfx ding); phòng 'app chat' vẫn tối, nhãn 'app không cần chạy'. Khung dọc 9:16: ba khối xếp dọc theo thứ tự Bưu điện → tổng đài → điện thoại.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Một chi tiết thú vị. Google có [[fcm]]dịch vụ Firebase, gửi được cho cả Android lẫn iPhone. Nhưng [[iphone]]tới iPhone, Firebase vẫn phải chuyển tiếp sang Apple. Vì [[only]]đường dây vào iPhone chỉ có một, và đầu kia là Apple. Máy chủ của app chỉ chọn được người chuyển lời, không tự đi vào nhà được.",
+      "visual": "Hình chính: hai tổng đài đứng cạnh nhau ở phía trên — 'tổng đài Google' và 'tổng đài Apple' (cùng màu --acc2, chỉ ghi chữ, không logo); phía dưới là hai toà nhà-điện thoại: 'Android' (trái) và 'iPhone' (phải). [[fcm]] Bưu điện tím đưa hai lời nhắn vào quầy 'Firebase' của tổng đài Google, nhãn 'gửi cho cả hai loại máy'. [[iphone]] Lời nhắn cho Android chạy thẳng xuống toà nhà trái; lời nhắn cho iPhone đi vòng sang tổng đài Apple theo mũi tên cong (V.draw), nhãn 'chuyển tiếp sang Apple'. [[only]] Máy quay đẩy cận vào toà nhà iPhone: chỉ có một đường dây duy nhất ở tầng hầm, nối về tổng đài Apple; các mũi tên khác thử chọc vào tường đều bật ra (icon x). Cuối cảnh, Bưu điện tím đứng ngoài với chip 'chỉ chọn người chuyển lời'. Khung dọc 9:16: hai tổng đài trên, hai toà nhà dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Không phải tin nào cũng được đẩy ngay. Máy chủ app [[prio]]tự gắn mức ưu tiên. Với Apple, [[ten]]mức mười là gửi ngay, [[five]]mức năm là tuỳ tình trạng pin của máy. Trên Android, [[doze]]tin mức thường có thể phải chờ máy ra khỏi giấc ngủ sâu. Còn tin nhắn chat, Google khuyên gắn mức cao.",
+      "visual": "Bên trong tổng đài ngọc: một băng chuyền phân loại thư, hai làn. [[prio]] Lời nhắn đến có dán nhãn ưu tiên; ông thủ thư dán tem trước khi gửi. [[ten]] Làn trên có biển 'mức 10 · gửi ngay' — lời nhắn tem đỏ cam phóng thẳng xuống điện thoại (from: 'right', V.sfx whoosh). [[five]] Làn dưới có biển 'mức 5 · tuỳ pin của máy' — lời nhắn dồn vào một cái giỏ, giỏ đầy mới được đổ đi một lượt; bên cạnh là cục pin nhỏ. [[doze]] Máy quay lia sang toà nhà-điện thoại đang ngủ: vầng trăng 'Doze'; một lời nhắn 'mức thường' ngồi chờ ở bậc cửa, đồng hồ quay, tới khi đèn toà nhà bật lại mới được vào; chip cuối 'chat → mức cao (khuyến nghị của Firebase)'. Khung dọc 9:16: hai làn xếp chồng trên, toà nhà dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Còn có loại [[silent]]thông báo im lặng: không hiện gì, chỉ đánh thức app dậy cập nhật dữ liệu. Apple coi loại này là ưu tiên thấp, [[limit]]khuyên đừng gửi quá hai, ba cái mỗi giờ. Bên Android, [[abuse]]gắn mức cao mà không hiện thông báo nào, Google sẽ dần tự hạ xuống mức thường.",
+      "visual": "Tiếp cảnh tổng đài và toà nhà-điện thoại. [[silent]] Một lời nhắn không chữ, viền nét đứt (nhãn 'thông báo im lặng') chạy xuống; màn hình điện thoại không sáng, chỉ có phòng 'app chat' bật đèn mờ một lúc để tải dữ liệu (thanh tải nhỏ), rồi tắt. [[limit]] Trên quầy tổng đài Apple hiện tấm biển 'ưu tiên thấp · đừng quá 2–3 cái / giờ', cạnh đó là một đồng hồ nhỏ với 2–3 vạch đánh dấu; lời nhắn thứ tư bị xếp vào hàng chờ (icon clock). [[abuse]] Bên tổng đài Google: một chuỗi lời nhắn dán tem 'mức cao' đi xuống nhưng không cái nào làm sáng màn hình; ông thủ thư lắc đầu, bóc tem 'mức cao' dán đè tem 'mức thường' (V.sfx click), nhãn 'không hiện thông báo → bị hạ mức'. Khung dọc 9:16: tổng đài trên, toà nhà dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "narration": "Và đây là [[best]]dịch vụ cố gắng hết sức, không phải lời cam kết. Máy chủ Apple [[ok]]báo thành công chỉ có nghĩa là đã nhận, chưa chắc đã tới máy. Lúc máy đang tắt, [[store]]Apple chỉ giữ lại một thông báo cho mỗi app, thường là cái mới nhất. [[drop]]Tin có thể đến trễ, bị gộp, đôi khi không đến.",
+      "visual": "Hình chính: quầy tổng đài ngọc cận cảnh với một tấm biển treo 'cố gắng hết sức' (không phải 'cam kết' — chữ 'cam kết' bị gạch, data-lint-ignore). [[best]] Tấm biển 'drop' xuống, lắc lư (from: 'swing'). [[ok]] Bưu điện gửi lời nhắn sang; tổng đài trả lại một tờ biên nhận '200 · Đã nhận' (V.sfx tick); máy quay theo lời nhắn: nó vẫn đang nằm trên băng chuyền, chưa tới điện thoại — nhãn 'đã nhận ≠ đã tới máy'. [[store]] Điện thoại tắt nguồn (màn hình đen); ba lời nhắn của app chat dồn về một cái hộp giữ đồ nhãn 'chỉ giữ 1 / app'; hai lời nhắn cũ bị đẩy ra ngoài mờ dần, chỉ còn lời nhắn mới nhất. [[drop]] Ba chip lần lượt bật lên: 'đến trễ' (icon clock), 'bị gộp' (icon layers), 'đôi khi không đến' (icon x, --warn). Khung dọc 9:16: quầy trên, hộp giữ đồ và chip dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "20",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Một mẹo chọn nhanh. [[slowdata]]Dữ liệu đổi chậm, như trạng thái đơn hàng, cứ hỏi định kỳ cho đơn giản. [[oneway]]Máy chủ nói là chính, như thông báo trên web hay chữ AI hiện dần, dùng loa một chiều. [[twoway]]Chỉ khi hai bên cùng gửi liên tục, như chat hay game, mới cần WebSocket. Còn [[closed]]lúc app tắt, đó là việc của thông báo đẩy.",
+      "visual": "Chuyển cảnh wipe sang chương mới. Hình chính: một bảng chỉ đường bằng gỗ vẽ nét tay chiếm giữa khung, bốn mũi biển chỉ bốn hướng, mỗi biển gắn hình thu nhỏ của một ẩn dụ đã dùng. [[slowdata]] Biển 1 sáng: hình Hộp gõ cửa + icon clock, chữ 'đổi chậm → hỏi định kỳ' (ví dụ 'đơn hàng'). [[oneway]] Biển 2: hình cái loa, chữ 'máy chủ nói là chính → loa một chiều'. [[twoway]] Biển 3: hình đường ống hai chiều, chữ 'hai bên cùng gửi → WebSocket'; một con dấu nhỏ 'đừng mặc định' đóng cạnh biển (data-lint-ignore). [[closed]] Biển 4 (--acc2): hình tổng đài + trăng khuyết, chữ 'app tắt → thông báo đẩy'. Hộp đứng dưới cột chỉ tay lần lượt theo từng biển. Khung dọc 9:16: bốn biển xếp dọc trên cột.",
+      "author_insight": true,
+      "transition": "wipe"
+    },
+    {
+      "id": "21",
+      "narration": "Sai lầm hay gặp: coi thông báo đẩy là [[mailbox]]đường chuyển tin chính thức, mất một cái là mất luôn tin. Nên coi nó như [[bell]]tiếng chuông cửa: kèm đủ chữ để hiện thông báo, nhưng [[sync]]khi mở app, app luôn hỏi máy chủ những tin còn thiếu. Lỡ chuông không reo, [[safe]]mở app ra vẫn đủ tin.",
+      "visual": "Hình chính: cửa nhà của Hộp thật to (≥ 50% khung), bên cạnh có hộp thư và chuông cửa. [[mailbox]] Một chồng phong bì cam bị nhét hết vào chiếc chuông cửa nhỏ xíu (nhãn 'thông báo đẩy = hộp thư?'); một phong bì rơi ra ngoài và biến mất, con dấu 'MẤT TIN' (--warn, data-lint-ignore). [[bell]] Tua lại: chuông cửa chỉ kêu 'ting' kèm một dòng chữ ngắn 'An: Tối nay đi không?' (V.sfx ding), nhãn 'chuông = báo có tin'. [[sync]] Hộp mở cửa; từ Bưu điện tím ở xa, cả xấp thư đầy đủ (đánh số #51–#54) chạy về theo đường ống (V.stagger), nhãn 'mở app → hỏi máy chủ tin còn thiếu'. [[safe]] Tình huống chuông im (chuông bị gạch chéo): Hộp vẫn mở cửa và vẫn nhận đủ #51–#54, dấu check --acc2. Khung dọc 9:16: cửa và chuông trên, xấp thư dưới.",
+      "author_insight": true
+    },
+    {
+      "id": "22",
+      "narration": "Còn đường dây lúc app mở, hãy coi [[drop]]rớt mạng là chuyện thường ngày: vào thang máy, đổi từ wifi sang bốn gê. Khi nối lại, [[backoff]]hãy chờ lâu dần và lệch nhau một chút, kẻo cả nghìn máy cùng ùa vào một lúc. [[resume]]Nhớ số của tin cuối để lấy tiếp từ đó. Và [[clean]]xoá những mã địa chỉ đã bị báo là không còn dùng được.",
+      "visual": "Hình chính: đường ống hai chiều từ cảnh 10, nhưng giờ chạy qua một toà nhà có thang máy. [[drop]] Hộp bước vào thang máy, cửa đóng, đường ống đứt (V.shake), biểu tượng wifi chuyển thành '4G' (vẽ chữ, không logo nhà mạng). [[backoff]] Biểu đồ nhỏ phía dưới (góc có nhãn 'minh hoạ'): bên trái 'cùng lúc' — cả nghìn chấm nối lại dồn thành cột cao đập vào Bưu điện (Bưu điện rung); bên phải 'chờ lâu dần + lệch ngẫu nhiên' — các chấm rải đều như mưa lất phất (V.rand seed cố định), Bưu điện yên. [[resume]] Đường ống nối lại kèm tờ giấy 'tin cuối: #54', thư #55 chạy tới. [[clean]] Máy quay lia vào tủ hồ sơ của Bưu điện: vài tấm thẻ địa chỉ có tem 'không còn dùng được' (--warn) được Hộp rút ra bỏ vào thùng rác (V.stagger). Khung dọc 9:16: ống và thang máy trên, biểu đồ dưới.",
+      "author_insight": true
+    },
+    {
+      "id": "23",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại. [[r1]]Máy chủ không gõ cửa được, nên điện thoại phải mở đường dây trước. [[r2]]Bốn cách: hỏi liên tục, hỏi rồi chờ, loa một chiều, ống hai chiều. [[r3]]App tắt thì nhờ đường dây chung của Apple hoặc Google chuyển lời. [[q]]Bạn từng thấy thông báo đến trễ cả tiếng chưa? Máy bạn là iPhone hay Android? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Lùi máy ra toàn cảnh tranh cuộn: ngôi nhà-điện thoại, bức tường rào, Bưu điện tím, tổng đài ngọc. [[r1]] Bức tường rào và sợi dây đi từ nhà ra sáng lên; nhãn 1 'điện thoại mở đường dây trước'. [[r2]] Bốn hình thu nhỏ bật lần lượt dọc con đường giữa nhà và Bưu điện: Hộp gõ cửa → Hộp đứng chờ ở quầy → cái loa → đường ống hai chiều (V.stagger); nhãn 2 'bốn cách nghe tin'. [[r3]] Đường dây chung từ tầng hầm toà nhà tới tổng đài ngọc sáng lên, vầng trăng khuyết trên nóc; nhãn 3 'app tắt → tổng đài chung'. [[q]] Mọi thứ dồn lên trên, bên dưới hiện ô bình luận 'Thông báo của bạn có hay đến trễ?' với con trỏ nhấp nháy (tất định theo t). Hộp vẫy tay.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "App tắt rồi, sao tin nhắn vẫn hiện ngay?",
+      "hook": "App tắt rồi, tin *vẫn tới*?",
+      "hook_kicker": "Đường dây chung trong điện thoại",
+      "hook_narration": "App chat đã tắt hẳn, vậy mà tin nhắn vẫn hiện ngay. Ai báo cho điện thoại?",
+      "scenes": [
+        "12",
+        "13"
+      ],
+      "description": "Khi app tắt, hệ điều hành siết mạng của app để giữ pin — và nếu mỗi app tự giữ một đường dây riêng thì pin hao rất nhanh. Nên điện thoại giữ đúng một kết nối chung tới Apple hoặc Google, mọi app dùng chung, phần lớn thời gian nằm im."
+    },
+    {
+      "id": "b",
+      "title": "Thông báo đẩy không phải lời cam kết — app tử tế xử lý thế nào?",
+      "hook": "Thông báo đẩy *không cam kết*",
+      "hook_kicker": "Đến trễ, bị gộp, đôi khi mất",
+      "hook_narration": "Thông báo đẩy có thể đến trễ, bị gộp, thậm chí không đến. Vậy sao tin nhắn của bạn vẫn không mất?",
+      "scenes": [
+        "19",
+        "21"
+      ],
+      "description": "Dịch vụ thông báo của Apple là cố gắng hết sức: báo thành công chỉ là đã nhận, lúc máy tắt chỉ giữ một thông báo cho mỗi app. Nên app tử tế coi thông báo là tiếng chuông cửa — mở app ra là hỏi máy chủ lấy đủ tin còn thiếu."
+    }
+  ]
+}

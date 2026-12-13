@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #ask { font-family: var(--head); font-size: 8vmin; white-space: nowrap; }
+  #ask b { font-weight: 400; color: var(--acc3); }
+  #calc { font-family: var(--mono); font-weight: 800; font-size: 3.9vmin; min-width: 40vmin; text-align: center; }
+  #eightc { font-size: 4.2vmin; }
+  .io { font-family: var(--font); font-weight: 800; font-size: 3.2vmin; white-space: nowrap; }
+  #inl { color: var(--acc2); } #outl { color: var(--dim); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="ask">Hai con số <b>lấy từ đâu?</b></div>
+  <div class="ex" id="ex">ví dụ minh hoạ</div>
+  <div class="lbl acc3" id="capl">1.000 người cùng lúc</div>
+  <div class="lbl" id="twol">mỗi người ≈ 2 phút</div>
+  <div class="lbl" id="calc"></div>
+  <div class="chp acc2" id="eightc">≈ 8 người mới / giây</div>
+  <div class="io" id="inl">vào</div>
+  <div class="io" id="outl">ra</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = Q.art();
+// sàn cửa hàng nhìn từ trên xuống
+const X0 = 14, Y0 = 17, FW = 88, FH = 58;
+const floor = Q.mk('rect', { x: X0, y: Y0, width: FW, height: FH, rx: 2, fill: Q.C.shopF, stroke: Q.INK, 'stroke-width': 0.8 }, svg);
+// lối vào (cửa quay, trái) và cửa sau (phải)
+const doorIn = Q.mk('rect', { x: X0 - 1.6, y: 38, width: 3.2, height: 16, rx: 0.8, fill: 'var(--acc2)', stroke: Q.INK, 'stroke-width': 0.5 }, svg);
+const doorOut = Q.mk('rect', { x: X0 + FW - 1.6, y: 38, width: 3.2, height: 16, rx: 0.8, fill: 'var(--surface)', stroke: Q.INK, 'stroke-width': 0.5 }, svg);
+// lưới 40 × 25 = 1.000 người
+const COLS = 40, ROWS = 25, dx = (FW - 6) / (COLS - 1), dy = (FH - 6) / (ROWS - 1);
+const dots = [];
+const dg = Q.mk('g', {}, svg);
+for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
+  dots.push({ r, c, el: Q.mk('circle', { cx: X0 + 3 + c * dx, cy: Y0 + 3 + r * dy, r: 0.72, fill: 'var(--acc)' }, dg) });
+const arrIn = Q.arrow(svg, [2, 46, X0 - 2.2, 46], { color: 'var(--acc2)', width: 0.9, head: 2 });
+const arrOut = Q.arrow(svg, [X0 + FW + 2.2, 46, X0 + FW + 8, 46], { color: 'var(--dim)', width: 0.9, head: 2 });
+// đồng hồ 2 phút
+const clk = Q.clock(svg, 128, 29, 12, 'var(--acc3)');
+
+Q.place('#ask', 58, 46);
+Q.place('#ex', 128, 8.5);
+Q.place('#capl', 58, 9.5);
+Q.place('#twol', 128, 49);
+Q.place('#calc', 128, 61);
+Q.place('#eightc', 128, 72.5);
+Q.place('#inl', 6, 41);
+Q.place('#outl', X0 + FW + 5, 41);
+
+V.scene((t) => {
+  const cap = V.cue('cap', 3.3), two = V.cue('two', 5.5), eight = V.cue('eight', 6.97);
+
+  V.show(floor, 0.1, { from: 'scale' });
+  V.show(doorIn, 0.3, { from: 'fade' }); V.show(doorOut, 0.3, { from: 'fade' });
+  V.show('#ask', 0.3, cap - 0.3, { from: 'pop' });
+  V.show('#ex', V.wordAt('Ví', 1.9), { from: 'swing' });
+  // [[cap]] lưới 1.000 chấm lấp đầy sàn
+  const beatT0 = eight + 0.7;
+  const beat = t > beatT0 ? Math.floor((t - beatT0) / 0.9) : -1;
+  const bp = t > beatT0 ? ((t - beatT0) / 0.9) % 1 : 0;
+  dots.forEach((d) => {
+    const at = cap + d.c * 0.018 + d.r * 0.012;
+    let o = V.clamp((t - at) / 0.15);
+    let fill = 'var(--acc)';
+    // [[eight]] mỗi nhịp: 8 người ở cửa sau ra, 8 người mới từ cửa quay vào
+    if (beat >= 0) {
+      for (let b = Math.max(0, beat - 1); b <= beat; b++) {
+        const r0 = (b * 8) % ROWS;
+        const inRows = ((d.r - r0 + ROWS) % ROWS) < 8;
+        const age = (t - beatT0) / 0.9 - b; // 0..2
+        if (inRows && d.c === COLS - 1 && age < 1) o *= age < 0.6 ? 0.15 : 0.15 + (age - 0.6) * 2;
+        if (inRows && d.c === 0 && age < 1.6) fill = 'var(--acc2)';
+      }
+    }
+    d.el.style.opacity = o.toFixed(2);
+    d.el.setAttribute('fill', fill);
+  });
+  V.show('#capl', cap + 0.4, { from: 'drop' });
+  // [[two]] đồng hồ quét một vòng = 2 phút
+  V.show(clk.g, two - 0.2, { from: 'pop' });
+  clk.set(V.ease.inOut(V.p(two + 0.2, two + 1.5)) + Math.max(0, t - eight - 0.6) * 0.15, 2 / 12);
+  V.show('#twol', two + 0.4, { from: 'up' });
+  // phép tính + chip kết quả
+  V.show('#calc', eight - 0.1, { from: 'fade', dur: 0.2 });
+  V.type('#calc', '1.000 ÷ 120 giây ≈ 8', eight + 0.1, 16);
+  V.show('#eightc', eight + 1.6, { from: 'pop' });
+  drawArrowIO(arrIn, beatT0 - 0.3); drawArrowIO(arrOut, beatT0 - 0.1);
+  V.show('#inl', beatT0, { from: 'fade' }); V.show('#outl', beatT0 + 0.2, { from: 'fade' });
+  for (let b = 0; b < 5; b++) V.sfx('tick', beatT0 + b * 0.9, 0.35);
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: cap, on: [-24, 2], zoom: 1.12, dur: 0.9 },
+    { at: two - 0.2, on: [52, -10], zoom: 1.2, dur: 0.8 },
+    { at: eight + 1.2, zoom: 1.0, dur: 1.0 },
+  ]);
+});
+function drawArrowIO(a, at) { Q.drawArrow(a, at, 0.4); }
+</script>
+</body>
+</html>

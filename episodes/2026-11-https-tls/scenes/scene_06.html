@@ -1,0 +1,153 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #tPub { font-size: 5vmin; }
+  #tPair { font-size: 4.6vmin; text-align: center; }
+  .pbr { display: none; }
+  @media (orientation: portrait) {
+    #tPub { font-size: 5.4vmin; }
+    #tPair { font-size: 4.8vmin; }
+    .pbr { display: inline; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="tag sm" id="tB">Trình duyệt</div>
+  <div class="tag sm" id="tS">Máy chủ</div>
+  <div class="tag acc" id="tPub">khoá công khai</div>
+  <div class="tag warn sm" id="tAny">ai cũng khoá được</div>
+  <div class="tag acc3" id="tPriv">khoá riêng — chỉ máy chủ giữ</div>
+  <div class="tag" id="tPair">một cặp, khác nhau<br class="pbr"> = bất đối xứng</div>
+  <svg id="ov"></svg>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = S.P;
+const svg = S.art();
+const ov = S.layer('ov');
+const st = S.stage(svg, ov, { spyS: P ? 25 : 36 });
+const spy = st.spy;
+const [sx, sb] = st.L.srv;
+const srvTop = st.srvTop;
+
+const Lo = P
+  ? { big: [45, 47, 24], bigPair: [30, 47], keyPair: [58, 48, 24], pub: [45, 63], any: [45, 63], priv: [45, 63], pair: [45, 63],
+      drawer: [sx, srvTop + 17, 11], keyStart: [sx - 18, srvTop - 12], hand: [60, 80],
+      targets: [[14, 60], [60, 80], [12, 28], [80, 26], [82, 52]] }
+  : { big: [80, 28, 26], bigPair: [62, 28], keyPair: [98, 29, 26], pub: [118, 28], any: [112, 36], priv: [110, 16], pair: [80, 84],
+      drawer: [sx, srvTop + 24, 14], keyStart: [sx - 28, srvTop - 6], hand: [95, 50],
+      targets: [[36, 36], [95, 50], [44, 12], [118, 62], [18, 22]] };
+
+// ổ khoá to (khoá công khai)
+const big = S.padlock(svg, 0, 0, Lo.big[2], 'var(--acc)', { open: 1 });
+const bigM = S.free(S.mk('g', {}, svg)); bigM.appendChild(big.g);
+S.wrap(bigM, 'big');
+// ổ khoá nhỏ máy chủ phát đi
+const smalls = Lo.targets.map((tg, i) => {
+  const lk = S.padlock(ov, 0, 0, i === 1 ? (P ? 8 : 9) : (P ? 6 : 6.5), 'var(--acc)', { open: 1 });
+  const m = S.free(S.mk('g', {}, ov)); m.appendChild(lk.g);
+  const w = S.wrap(m, 's' + i);
+  return { lk, m, tg };
+});
+// ngăn kéo có khoá trên máy chủ + chìa tím
+const [dx, dy, dw] = Lo.drawer;
+const drawer = S.free(S.mk('g', {}, svg));
+S.mk('rect', { x: dx - dw / 2, y: dy - dw * 0.28, width: dw, height: dw * 0.56, rx: 0.8, fill: S.tint('var(--acc3)', 30, S.PAPER), stroke: S.INK, 'stroke-width': 0.6 }, drawer);
+S.mk('rect', { x: dx - dw * 0.15, y: dy - dw * 0.06, width: dw * 0.3, height: dw * 0.12, rx: 0.5, fill: S.INK }, drawer);
+S.wrap(drawer, 'drawer');
+const dLock = S.padlock(svg, dx + dw * 0.32, dy + dw * 0.05, dw * 0.26, 'var(--acc3)');
+dLock.g.id = 'dLock';
+const pk = S.key(S.mk('g', {}, svg), 0, 0, P ? 13 : 15, 'var(--acc3)');
+const pkM = S.free(pk.parentNode); S.wrap(pkM, 'pk');
+// chìa tím lớn ở cuối cảnh
+const kp = S.key(svg, Lo.keyPair[0] - Lo.keyPair[2] * 0.4, Lo.keyPair[1], Lo.keyPair[2], 'var(--acc3)');
+S.wrap(kp, 'kp');
+
+S.place('#tPub', ...Lo.pub);
+S.place('#tAny', ...Lo.any);
+S.place('#tPriv', ...Lo.priv);
+S.place('#tPair', ...Lo.pair);
+
+V.scene((t) => {
+  const open = V.cue('open', 1.26), anyone = V.cue('anyone', 6.08), keyT = V.cue('key', 8.59);
+  const give = V.wordAt('phát', open + 1.6, { after: open });
+  const pubW = V.wordAt('công', give + 2.5, { after: give });
+  const pair = V.wordAt('cặp', keyT + 3, { after: keyT });
+  const asym = V.wordAt('bất', pair + 1.5, { after: pair });
+
+  V.show('#hop', 0.1, { from: 'drop' });
+  V.show('#lap', 0.2, { from: 'up' });
+  V.show('#srv', 0.2, { from: 'up' });
+  V.show('#road', 0.1, { from: 'fade' });
+  V.show('#spy', 0.4, { from: 'up', dist: 6 });
+  V.show('#tB', 0.5, { from: 'swing' });
+  V.show('#tS', 0.6, { from: 'swing' });
+  S.blink(st.srv, t);
+
+  // [[open]] ổ khoá mở sẵn rơi xuống giữa khung
+  V.show('#big', open, { from: 'drop' });
+  const bp = S.track([[0, Lo.big.slice(0, 2)], [pair, Lo.big.slice(0, 2)], [pair + 0.6, Lo.bigPair]], t);
+  bigM.setAttribute('transform', `translate(${bp[0].toFixed(2)} ${bp[1].toFixed(2)})`);
+  V.show('#tPub', pubW, anyone + 0.4, { from: 'swing' });
+
+  // máy chủ phát ổ khoá đi khắp nơi
+  smalls.forEach((s, i) => {
+    const t0 = give + i * 0.22;
+    const p = V.ease.out(V.p(t0, t0 + 0.9));
+    const x = V.lerp(sx, s.tg[0], p), y = V.lerp(srvTop + 8, s.tg[1], p) - Math.sin(p * Math.PI) * 10;
+    s.m.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${((1 - p) * 200).toFixed(1)})`);
+    V.show('#s' + i, t0, { from: 'pop', sfx: i < 3 ? undefined : false });
+  });
+  // [[anyone]] Kẻ Rình bấm khoá thử — "cạch"
+  smalls[1].lk.setOpen(1 - V.ease.inOut(V.p(anyone + 0.5, anyone + 0.75)));
+  if (V.p(anyone + 0.7, anyone + 0.75) > 0) V.sfx('click', anyone + 0.75, 0.8);
+  V.show('#tAny', anyone + 0.8, keyT - 0.3, { from: 'pop' });
+
+  // [[key]] chìa tím cất vào ngăn kéo của máy chủ
+  V.show('#drawer', keyT - 0.3, { from: 'fade' });
+  const out = V.ease.inOut(V.p(keyT, keyT + 0.4)) * (1 - V.ease.inOut(V.p(keyT + 1.6, keyT + 2.0)));
+  drawer.setAttribute('transform', `translate(${(-out * dw * 0.7).toFixed(2)} 0)`);
+  V.show('#pk', keyT + 0.2, { from: 'pop' });
+  const kpP = V.ease.inOut(V.p(keyT + 0.6, keyT + 1.5));
+  const kx = V.lerp(Lo.keyStart[0], dx - dw * 0.7 - 2, kpP), ky = V.lerp(Lo.keyStart[1], dy, kpP);
+  pkM.setAttribute('transform', `translate(${kx.toFixed(2)} ${ky.toFixed(2)})`);
+  V.$('#pk').style.visibility = t > keyT + 1.75 ? 'hidden' : (t >= keyT + 0.2 ? 'visible' : 'hidden');
+  V.show('#dLock', keyT + 2.0, { from: 'pop' });
+  if (V.p(keyT + 2.15, keyT + 2.2) > 0) V.sfx('click', keyT + 2.2, 0.6);
+  V.show('#tPriv', keyT + 0.5, pair - 0.4, { from: 'swing' });
+
+  // cuối: ổ khoá cam + chìa tím đặt cạnh nhau
+  V.show('#kp', pair + 0.3, { from: 'pop' });
+  V.show('#tPair', asym - 0.2, { from: 'up' });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [open + 0.3, 'surprised'], [give + 1, 'happy'], [anyone + 0.8, 'think'], [asym, 'aha']],
+    look: [[0, 'right'], [open, 'up'], [give, 'right']],
+    arm: [[0, 'down'], [asym, 'raise']],
+  });
+
+  V.camera(P ? [
+    { at: 0, zoom: 1.0 },
+    { at: open, on: S.vm(45, 80), zoom: 1.06, strength: 0.5 },
+    { at: give + 0.2, zoom: 1, dur: 0.8 },
+    { at: anyone, on: S.vm(52, 86), zoom: 1.15, dur: 0.8 },
+    { at: keyT, on: S.vm(54, 86), zoom: 1.15, dur: 0.9 },
+    { at: pair, zoom: 1, dur: 0.9 },
+  ] : [
+    { at: 0, zoom: 1.0 },
+    { at: open, on: '#big', zoom: 1.15, strength: 0.5 },
+    { at: give + 0.2, zoom: 1, dur: 0.8 },
+    { at: anyone, on: S.vm(...Lo.hand), zoom: P ? 1.25 : 1.5, dur: 0.8 },
+    { at: keyT, on: S.vm(dx - 8, dy), zoom: 1.3, dur: 0.9 },
+    { at: pair, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

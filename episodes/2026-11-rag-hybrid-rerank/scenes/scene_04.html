@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #ts { font-family: var(--head); font-size: 8vmin; font-weight: 800; color: var(--acc); white-space: nowrap;
+        padding: 1.4vmin 3vmin; border: .6vmin solid var(--acc); border-radius: 1.6vmin; background: var(--surface); box-shadow: var(--shadow, none); }
+  .tok { font-family: var(--head); font-size: 5vmin; font-weight: 800; color: var(--dim); white-space: nowrap;
+         padding: .6vmin 1.6vmin; border: .4vmin dashed var(--dim); border-radius: 1vmin; background: var(--surface); }
+  .four { font-size: 3.6vmin; font-weight: 700; padding: .9vmin 2vmin; border-radius: 1vmin; white-space: nowrap;
+          border: .35vmin solid var(--stroke); background: var(--surface); box-shadow: var(--shadow, none); }
+  .four .icon { color: var(--warn); }
+  .note { font-size: 3.6vmin; font-weight: 700; color: var(--warn); white-space: nowrap; }
+  #blur { width: 30vmin; height: 30vmin; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+          font-family: var(--head); font-size: 10vmin; font-weight: 800; color: var(--acc); filter: blur(.3vmin);
+          background: radial-gradient(circle, color-mix(in srgb, var(--acc) 60%, transparent) 0%, color-mix(in srgb, var(--acc) 22%, transparent) 45%, transparent 72%); }
+  @media (orientation: portrait) { #blur { width: 30vmin; height: 30vmin; } }
+  @media (orientation: portrait) {
+    #ts { font-size: 9vmin; }
+    .four { font-size: 4vmin; }
+    .tok { font-size: 5.6vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art" data-crisp></svg>
+  <div id="ts">TS-999</div>
+  <div class="tok" id="t0">TS</div>
+  <div class="tok" id="t1">-</div>
+  <div class="tok" id="t2">9</div>
+  <div class="tok" id="t3">99</div>
+  <div class="four" id="f0"><i data-icon="x"></i> Mã sản phẩm</div>
+  <div class="four" id="f1"><i data-icon="x"></i> Số hiệu lỗi</div>
+  <div class="four" id="f2"><i data-icon="x"></i> Tên riêng</div>
+  <div class="four" id="f3"><i data-icon="x"></i> Viết tắt</div>
+  <div class="note" id="note">dãy số mờ, không trỏ rõ vào đâu</div>
+  <div id="blur">?</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const L = P ? {
+  ts: [45, 48], toks: [[24, 48], [40, 48], [54, 48], [70, 48]],
+  four: [[26, 68], [64, 68], [26, 82], [64, 82]], blur: [45, 48], note: [45, 24],
+} : {
+  ts: [80, 40], toks: [[56, 40], [72, 40], [88, 40], [104, 40]],
+  four: [[46, 62], [114, 62], [46, 80], [114, 80]], blur: [80, 44], note: [80, 15],
+};
+const svg = M.art();
+M.place('#blur', ...L.blur);
+M.place('#ts', ...L.ts);
+['#t0', '#t1', '#t2', '#t3'].forEach((s, i) => M.place(s, ...L.toks[i]));
+['#f0', '#f1', '#f2', '#f3'].forEach((s, i) => M.place(s, ...L.four[i]));
+M.place('#note', ...L.note);
+
+V.scene((t) => {
+  const exact = V.cue('exact', 2.44), four = V.cue('four', 4.09), token = V.cue('token', 7.39), blurC = V.cue('blur', 10.49);
+
+  // [[exact]] TS-999 bay vào, rung
+  V.show('#ts', exact, token, { from: 'zoom', dur: 0.6 });
+  V.shake(exact + 0.1, 0.7);
+
+  // [[four]] bốn thẻ nhãn hiện lần lượt, ở lại tới cuối (các loại chữ này → chấm mờ)
+  ['#f0', '#f1', '#f2', '#f3'].forEach((s, i) => V.show(s, four + i * 0.4, { from: 'pop' }));
+
+  // [[token]] TS-999 bị cắt vụn thành các mẩu
+  ['#t0', '#t1', '#t2', '#t3'].forEach((s, i) => V.show(s, token + i * 0.25, blurC, { from: 'drop', dur: 0.5 }));
+  if (t >= token) V.shake(token + 0.1, 0.8);
+
+  // [[blur]] các mẩu gom thành một chấm mờ nhoè
+  V.show('#blur', blurC, { from: 'scale', dur: 0.7 });
+  V.show('#note', blurC + 0.4, { from: 'up' });
+
+  V.camera([
+    { at: 0, on: '#ts', zoom: 1.25 },
+    { at: four, zoom: 1.0, dur: 0.8 },
+    { at: token, on: [0, P ? 4 : -6], zoom: 1.2, dur: 0.8 },
+    { at: blurC, zoom: 1.02, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

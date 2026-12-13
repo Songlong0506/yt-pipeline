@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #txl { font-size: 4.8vmin; }
+  #one { font-size: 4.4vmin; }
+  .lbl.res { font-family: var(--mono); font-weight: 700; font-size: 4.2vmin; }
+  #all { font-size: 6.4vmin; }
+  @media (orientation: portrait) {
+    #txl { font-size: 5vmin; }
+    .lbl.res { font-size: 4.6vmin; }
+    #all { font-size: 6.6vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl acc" id="txl">Transaction = giao dịch</div>
+  <div class="chp acc" id="one">một khối</div>
+  <div class="lbl sm acc2 res" id="y1">An: 500.000</div>
+  <div class="lbl sm acc2 res" id="y2">Bình: 700.000</div>
+  <div class="lbl sm res" id="n1">An: 1.000.000</div>
+  <div class="lbl sm res" id="n2">Bình: 200.000</div>
+  <div class="hd" id="all">Tất cả — <b>hoặc không gì cả</b></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = G.art();
+const L = P ? {
+  box: [45, 62, 1.4], small: [45, 38, 0.85], txl: [45, 93], one: [45, 103],
+  ok: [15, 66], no: [15, 89], y: [[52, 61.5], [52, 71]], n: [[52, 84.5], [52, 94]], all: [45, 106],
+  aOk: [30, 52, 18, 59], aNo: [36, 53, 14, 82],
+} : {
+  box: [80, 49, 1.45], small: [80, 26, 0.95], txl: [80, 63], one: [80, 21],
+  ok: [40, 46], no: [120, 46], y: [[40, 57.5], [40, 67]], n: [[120, 57.5], [120, 67]], all: [80, 78],
+  aOk: [60, 32, 45, 39], aNo: [100, 32, 115, 39],
+};
+const bx = G.box(svg, L.box[0], L.box[1], L.box[2], { open: true });
+const c1 = G.chit(bx.inside, '− 500.000 An', { color: 'var(--warn)' });
+const c2 = G.chit(bx.inside, '+ 500.000 Bình', { color: 'var(--acc2)' });
+const aOk = G.arrow(svg, L.aOk, { bend: P ? 4 : -4, width: 0.7 });
+const aNo = G.arrow(svg, L.aNo, { bend: P ? 6 : 4, width: 0.7 });
+const okB = G.badge(svg, L.ok[0], L.ok[1], 6, 'ok');
+const noB = G.mk('g', {}, svg);
+G.mk('circle', { cx: L.no[0], cy: L.no[1], r: 6, fill: 'var(--surface)', stroke: G.INK, 'stroke-width': 0.5 }, noB);
+G.loopArrow(noB, L.no[0], L.no[1], 3.5, 3.5, { width: 1, head: 2.2, start: -40, sweep: 290 });
+G.place('#txl', ...L.txl); G.place('#one', ...L.one);
+G.place('#y1', ...L.y[0]); G.place('#y2', ...L.y[1]);
+G.place('#n1', ...L.n[0]); G.place('#n2', ...L.n[1]);
+G.place('#all', ...L.all);
+
+V.scene((t) => {
+  const tx = V.cue('tx', 1.26), pack = V.cue('pack', 4.25), whole = V.cue('whole', 6.26), all = V.cue('all', 7.54), none = V.cue('none', 8.82);
+
+  V.show(bx.g, 0.1, { from: 'drop' });
+  bx.look(0, -1);
+  // [[tx]] nhãn dán lên thùng
+  V.show('#txl', tx, all - 0.1, { from: 'swing' });
+  // [[pack]] hai thẻ lệnh rơi vào thùng, nắp đóng
+  [c1, c2].forEach((c, i) => {
+    const at = pack + i * 0.55;
+    const f = V.ease.in(V.p(at + 0.25, at + 0.65));
+    c.at(i ? 6 : -6, V.lerp(-26, 4, f), (i ? 5 : -6) * (1 - f), V.lerp(1.15, 1, f));
+    c.g.style.opacity = t >= at - 0.1 && t < at + 0.7 ? V.clamp((t - at + 0.1) / 0.15) : 0;
+    if (t >= at + 0.65) V.sfx('thud', at + 0.65, 0.5);
+  });
+  bx.lid(1 - V.ease.outBack(V.p(pack + 1.15, pack + 1.6)));
+  if (t >= pack + 1.15) V.sfx('pop', pack + 1.3, 0.4);
+  bx.look(0, t < pack + 1.2 ? -1 : 0);
+  // [[whole]] băng keo quấn quanh — một khối
+  V.draw(bx.tapeH, whole, 0.4);
+  V.draw(bx.tapeV, whole + 0.3, 0.4);
+  if (t >= whole) V.sfx('swish', whole, 0.45);
+  V.show('#one', whole + 0.5, all - 0.1, { from: 'pop' });
+
+  // [[all]] lùi ra: thùng nhỏ lại, chia hai nhánh
+  const sh = V.ease.inOut(V.p(all - 0.1, all + 0.6));
+  G.setLocal(bx.L, V.lerp(L.box[0], L.small[0], sh), V.lerp(L.box[1], L.small[1], sh), V.lerp(L.box[2], L.small[2], sh));
+  G.drawArrow(aOk, all + 0.4, 0.4);
+  V.show(okB, all + 0.7, { from: 'pop' });
+  V.show('#y1', all + 0.9, { from: 'right' });
+  V.show('#y2', all + 1.1, { from: 'right' });
+  // [[none]] nhánh còn lại: quay lui, hai két giữ số cũ
+  G.drawArrow(aNo, none - 0.1, 0.4);
+  V.show(noB, none + 0.2, { from: 'pop' });
+  V.show('#n1', none + 0.4, { from: 'left' });
+  V.show('#n2', none + 0.6, { from: 'left' });
+  V.show('#all', none + 0.9, { from: 'up' });
+
+  V.camera(P ? [
+    { at: 0, on: [0, 2], zoom: 1.12, strength: 1 },
+    { at: all - 0.2, zoom: 1, dur: 0.9 },
+  ] : [
+    { at: 0, on: [0, 2], zoom: 1.12, strength: 1 },
+    { at: pack - 0.2, on: [0, -6], zoom: 1.18, strength: 1 },
+    { at: whole, on: [0, 0], zoom: 1.22, strength: 1 },
+    { at: all - 0.2, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

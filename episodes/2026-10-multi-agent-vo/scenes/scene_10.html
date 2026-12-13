@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .frame { gap: 3vmin; justify-content: flex-start; padding-top: 2vmin; }
+  .head { display: flex; flex-direction: column; align-items: center; gap: 1.4vmin; }
+  .chip.kind { background: color-mix(in srgb, var(--acc3) 24%, var(--surface2)); color: var(--acc3); font-size: 3vmin; padding: .8vmin 2.4vmin; border-radius: 99vmin; }
+  .stagewrap { position: relative; width: 140vmin; height: 54vmin; display: grid; place-items: center; }
+  /* beat A */
+  #confuse { position: absolute; width: 100%; height: 100%; display: grid; place-items: center; }
+  #model { width: 26vmin; height: 26vmin; border-radius: 3vmin; background: var(--surface); z-index: 2;
+           border: .4vmin solid color-mix(in srgb, var(--acc) 65%, var(--line)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vmin; }
+  #model .icon { width: 9vmin; height: 9vmin; color: var(--acc); }
+  #model .nm { font-size: 3.2vmin; font-weight: 800; }
+  .info { position: absolute; box-sizing: border-box; width: 32vmin; height: 7vmin; font-size: 3vmin; font-weight: 600;
+          display: flex; align-items: center; justify-content: center; white-space: nowrap;
+          border-radius: 1.2vmin; background: var(--surface2); border: .25vmin solid var(--line); color: var(--dim); }
+  .info.key { color: var(--acc2); border-color: var(--acc2); z-index: 3; }
+  #cover { z-index: 4; color: var(--dim); }
+  /* beat B/C */
+  #panel { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2.4vmin; opacity: 0; }
+  #grid { display: grid; grid-template-columns: repeat(4, 24vmin); gap: 2vmin; }
+  .btn { height: 11.5vmin; border-radius: 1.6vmin; background: var(--surface2); border: .3vmin solid var(--line);
+         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8vmin; font-size: 3vmin; font-weight: 600; color: var(--dim); }
+  .btn .icon { width: 4.6vmin; height: 4.6vmin; }
+  .btn.wrong { border-color: var(--warn); color: var(--warn); box-shadow: 0 0 4vmin color-mix(in srgb, var(--warn) 30%, transparent); }
+  .btn.keep { border-color: var(--ok); color: var(--ok); }
+  #cursor { position: absolute; width: 5vmin; height: 5vmin; z-index: 6; pointer-events: none; }
+  #cursor .icon { width: 100%; height: 100%; color: var(--ink); }
+  #lesslbl { font-size: 3.6vmin; font-weight: 800; color: var(--ok); }
+  @media (orientation: portrait) {
+    .stagewrap { width: 86vw; height: 56vh; }
+    #grid { grid-template-columns: repeat(3, 24vw); gap: 1.6vw; }
+    .info { width: 34vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="head">
+      <div class="kicker">Bốn kiểu ngữ cảnh hỏng</div>
+      <div class="chip kind">Kiểu 3 · Rối</div>
+    </div>
+    <div class="stagewrap">
+      <div id="confuse">
+        <div id="model"><i data-icon="cpu"></i><div class="nm">MODEL</div></div>
+      </div>
+      <div id="panel">
+        <div id="grid"></div>
+        <div id="lesslbl" style="opacity:0">ít mà đúng</div>
+      </div>
+      <div id="cursor" style="opacity:0"><i data-icon="target"></i></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+// beat A: các thẻ thông tin chen quanh model (toạ độ góc trên-trái, vmin; sân khấu 140×54, model ở giữa 57–83 × 14–40)
+const SURR = [
+  { x: 14, y: 2, t: 'dữ liệu thừa' },  { x: 94, y: 2, t: 'ghi chú cũ' },
+  { x: 2, y: 23, t: 'lạc đề' },        { x: 106, y: 23, t: 'trùng lặp' },
+  { x: 12, y: 45, t: 'không liên quan' }, { x: 96, y: 45, t: 'nhiễu' },
+];
+const KEY = { x: 54, y: 45 };
+const conf = V.$('#confuse');
+SURR.forEach((s, i) => {
+  const d = document.createElement('div');
+  d.className = 'info'; d.dataset.i = i; d.textContent = s.t;
+  d.style.left = s.x + 'vmin'; d.style.top = s.y + 'vmin';
+  conf.appendChild(d);
+});
+const key = document.createElement('div');
+key.className = 'info key'; key.id = 'keyinfo'; key.textContent = 'thông tin cần dùng';
+key.style.left = KEY.x + 'vmin'; key.style.top = KEY.y + 'vmin';
+conf.appendChild(key);
+const cover = document.createElement('div');
+cover.className = 'info'; cover.id = 'cover'; cover.textContent = 'dữ liệu thừa';
+cover.setAttribute('data-lint-ignore', '');
+cover.style.left = KEY.x + 'vmin'; cover.style.top = KEY.y + 'vmin';
+conf.appendChild(cover);
+
+// beat B/C: bảng nút công cụ
+const ICONS = ['search','doc','db','chat','bolt','layers','book','cut','rocket','cpu','dots','target'];
+const WRONG = 2, KEEP = [4, 5, 6];
+V.$('#grid').innerHTML = ICONS.map((ic, i) =>
+  `<div class="btn" data-i="${i}">${V.icon(ic)}<span>Công cụ ${i + 1}</span></div>`).join('');
+
+V.scene((t) => {
+  const confuse = V.cue('confuse', 0.92), tools = V.cue('tools', 6.41), less = V.cue('less', 10.64);
+  V.show('#model', 0.3, { from: 'pop' });
+  V.$$('#confuse .info:not(.key):not(#cover)').forEach((d, i) => V.show(d, confuse + i * 0.22, { from: 'pop', dur: 0.4 }));
+  V.show('#keyinfo', confuse + 0.3, { from: 'pop' });
+  // một thẻ xám trượt đè lên thẻ cần dùng (bị lấp)
+  const cov = V.p(confuse + 1.6, confuse + 2.4);
+  V.$('#cover').style.opacity = cov;
+  V.$('#cover').style.transform = `translate(${(1-cov)*-6}vmin, ${(1-cov)*-3}vmin)`;
+
+  // chuyển sang bảng công cụ
+  const toP = V.p(tools - 0.3, tools + 0.4);
+  V.$('#confuse').style.opacity = 1 - toP;
+  V.show('#panel', tools, { from: 'up' });
+  const btns = V.$$('.btn');
+  btns.forEach((b, i) => V.show(b, tools + 0.1 + i * 0.05, { from: 'pop', dur: 0.35 }));
+  // nút sai sáng đỏ
+  if (V.t > tools + 0.9) btns[WRONG].classList.add('wrong'); else btns[WRONG].classList.remove('wrong');
+  // con trỏ chần chừ giữa vài nút
+  const cur = V.$('#cursor');
+  if (V.t > tools + 0.6 && V.t < less) {
+    cur.style.opacity = 1;
+    const g = V.$('#grid').getBoundingClientRect(), sw = V.$('.stagewrap').getBoundingClientRect();
+    const targets = [btns[1], btns[2], btns[6]];
+    const osc = (Math.sin((V.t - tools) * 2.2) * 0.5 + 0.5) * (targets.length - 1);
+    const k = Math.round(osc), r = targets[k].getBoundingClientRect();
+    cur.style.left = `${r.left - sw.left + r.width * 0.62}px`;
+    cur.style.top = `${r.top - sw.top + r.height * 0.6}px`;
+  } else cur.style.opacity = 0;
+
+  // less: rút gọn còn vài nút đúng
+  const lp = V.ease.inOut(V.p(less, less + 0.8));
+  btns.forEach((b, i) => {
+    if (KEEP.includes(i)) { if (lp > 0.5) b.classList.add('keep'); else b.classList.remove('keep'); b.style.opacity = 1; }
+    else b.style.opacity = 1 - lp;
+  });
+  V.show('#lesslbl', less + 0.6, { from: 'up' });
+  V.$('#lesslbl').style.opacity = V.ease.out(V.p(less + 0.6, less + 1.1));
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 5vmin; width: 100%; }
+  #bar { display: flex; align-items: center; gap: 2vmin; width: 70vmin; padding: 2.4vmin 3vmin; }
+  #bar .icon { font-size: 5vmin; color: var(--dim); flex: none; }
+  #bar .q { font-size: 4.6vmin; font-weight: 700; }
+  .pair { display: flex; align-items: center; gap: 4vmin; }
+  .word { width: 40vmin; height: 24vmin; display: grid; place-items: center; font-size: 6.4vmin; font-weight: 800; }
+  .word.a { color: var(--acc); }
+  .word.b { color: var(--acc3); font-family: var(--mono); letter-spacing: -.02em; }
+  #link { position: relative; width: 20vmin; display: grid; place-items: center; }
+  #link .tag { position: absolute; white-space: nowrap; font-size: 3vmin; font-weight: 700; }
+  #diff { color: var(--warn); }
+  #same { display: flex; align-items: center; gap: 1.4vmin; color: var(--acc2); font-size: 7vmin; font-weight: 900; }
+  #same .icon { font-size: 4.6vmin; }
+  #big { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vmin; }
+  #bigword { font-size: 20vmin; font-weight: 900; color: var(--acc); line-height: 1; letter-spacing: -.02em; }
+  #bigsub { font-size: 4vmin; font-weight: 600; color: var(--dim); }
+  @media (orientation: portrait) {
+    #bar { width: 80vw; }
+    .pair { flex-direction: column; gap: 2vmin; }
+    .word { width: 70vw; height: 18vmin; font-size: 8vmin; }
+    #link { width: 60vw; height: 10vmin; }
+    #bigword { font-size: 26vmin; }
+    #bigsub { font-size: 5vmin; text-align: center; max-width: 80vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="card" id="bar"><i data-icon="search"></i><span class="q" id="q"></span></div>
+      <div class="pair">
+        <div class="card word a" id="wa">ô tô</div>
+        <div id="link" data-lint-ignore>
+          <span class="tag" id="diff">khác chữ</span>
+          <span class="tag" id="same"><i data-icon="check"></i>=</span>
+        </div>
+        <div class="card word b" id="wb">xe hơi</div>
+      </div>
+    </div>
+  </div>
+  <div id="big">
+    <div id="bigword">embedding</div>
+    <div id="bigsub">bản đồ ý nghĩa của máy</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const oto = V.cue('oto', 0.69), xehoi = V.cue('xehoi', 2.9), khac = V.cue('khac', 4.25),
+        same = V.cue('cungnghia', 6.46), hoi = V.cue('hoi', 7.14);
+  V.show('#bar', 0.15, hoi, { from: 'down' });
+  V.type('#q', 'ô tô', 0.3, 7, { cursorHold: 0.4 });
+  V.show('#wa', oto, hoi, { from: 'pop' });
+  V.show('#wb', xehoi, hoi, { from: 'pop' });
+  // "khác chữ" hiện rồi nhường cho dấu "="
+  V.show('#diff', khac, same - 0.2, { from: 'fade' });
+  V.show('#same', same, hoi - 0.3, { from: 'pop' });
+  // chữ embedding trồi lên
+  V.show('#bigword', hoi + 0.25, { from: 'pop', dur: 0.6 });
+  V.show('#bigsub', hoi + 0.6, { from: 'up' });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #hop { width: 22vmin; }
+  .lab { position: absolute; transform: translate(-50%, -50%); text-align: center; white-space: nowrap;
+         font-family: var(--head); font-size: 3.6vmin; padding: 1vmin 2.2vmin; border-radius: .7vmin;
+         background: var(--surface); border: .32vmin solid var(--stroke); box-shadow: var(--shadow, none); }
+  .lab b { font-weight: 800; }
+  .lab .sub { display: block; font-size: 2.9vmin; color: var(--dim); font-family: var(--font); }
+  #gLab { background: #cfe0ff; }
+  #aLab { background: #ffe58a; }
+  #pwLab { position: absolute; transform: translate(-50%, -50%); font-size: 3vmin; font-weight: 700; color: var(--acc3); white-space: nowrap; }
+  @media (orientation: portrait) { #hop { width: 28vmin; } .lab { font-size: 4vmin; } }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="lab" id="gLab"><b>Google</b><span class="sub">giữ tài khoản</span></div>
+  <div class="lab" id="yLab"><b>Bạn</b><span class="sub">chủ tài khoản</span></div>
+  <div class="lab" id="aLab"><b>Ứng dụng</b><span class="sub">bên xin phép</span></div>
+  <div id="pwLab">mật khẩu</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = M.art();
+// toạ độ ba đỉnh tam giác
+const G = P ? { cx: 46, base: 44, w: 54, h: 34 } : { cx: 80, base: 36, w: 46, h: 30 };
+const youPos = P ? [24, 92] : [30, 64];
+const appBase = P ? [64, 128] : [126, 74];
+
+// đường nối ba bên (vẽ trước, nằm dưới)
+const gC = [G.cx, G.base - G.h / 2];
+const aC = [appBase[0], appBase[1] - (P ? 14 : 15)];
+const mkLine = (a, b, id) => { const l = M.mk('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: 'var(--dim)', 'stroke-width': 0.6, 'stroke-dasharray': '1.6 1.4', 'stroke-linecap': 'round' }, svg); l.id = id; return l; };
+mkLine(youPos, gC, 'ln1');
+mkLine(gC, aC, 'ln2');
+mkLine(youPos, aC, 'ln3');
+
+const goog = M.google(svg, G.cx, G.base, G.w, G.h);
+goog.group.id = 'goog';
+// két sắt nhỏ bên trong toà nhà
+const vw = G.w * 0.3, vh = G.h * 0.4;
+const vault = M.vault(svg, G.cx - vw / 2, G.base - G.h * 0.62, vw, vh);
+vault.group.id = 'vault';
+
+const booth = M.booth(svg, appBase[0], appBase[1], P ? 30 : 26, P ? 28 : 28, { color: 'var(--acc)' });
+booth.group.id = 'booth';
+
+M.place('#hop', ...youPos);
+M.place('#gLab', G.cx, G.base + (P ? 7 : 7));
+M.place('#yLab', youPos[0], youPos[1] + (P ? 16 : 15));
+M.place('#aLab', appBase[0], appBase[1] + (P ? 8 : 8));
+M.place('#pwLab', G.cx, G.base - G.h * 0.62 + vh + 2.5);
+
+V.scene((t) => {
+  const three = V.cue('three', 1.57), you = V.cue('you', 2.27), app = V.cue('app', 3.92), goog_ = V.cue('goog', 6.08);
+
+  // [[three]] ba đường mờ hiện báo hiệu tam giác
+  V.stagger(['#ln1', '#ln2', '#ln3'], three, 0.12, { from: 'fade' });
+
+  // [[you]] Bạn
+  V.show('#hop', you, { from: 'drop' });
+  V.show('#yLab', you + 0.4, { from: 'pop' });
+  // [[app]] Ứng dụng
+  V.show('#booth', app, { from: 'drop' });
+  V.show('#aLab', app + 0.4, { from: 'pop' });
+  // [[goog]] Google + két sắt mật khẩu
+  V.show('#goog', goog_, { from: 'drop' });
+  V.show('#gLab', goog_ + 0.4, { from: 'pop' });
+  V.show('#vault', goog_ + 0.8, { from: 'pop' });
+  V.show('#pwLab', goog_ + 1.1, { from: 'fade' });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [you, 'happy'], [app, 'neutral'], [goog_, 'think']],
+    look: [[0, 'center'], [app, 'right'], [goog_, 'up']],
+    arm: [[0, 'down'], [goog_, 'raise']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.08 },
+    { at: you, on: '#hop', zoom: 1.2, dur: 0.7 },
+    { at: app, on: '#booth', zoom: 1.2, dur: 0.7 },
+    { at: goog_, on: '#goog', zoom: 1.15, dur: 0.8 },
+    { at: goog_ + 2.2, zoom: 1.02, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .frame { gap: 2vmin; }
+  /* sân khấu cố định: toạ độ đòn cân, đĩa cân tính trong JS (đơn vị vmin) */
+  #scale { position: relative; width: 124vmin; height: 64vmin; flex: none; }
+  #post { position: absolute; left: 61vmin; top: 20vmin; width: 2vmin; height: 40vmin; border-radius: 1vmin;
+          background: var(--surface2); border: .25vmin solid var(--line); }
+  #base { position: absolute; left: 48vmin; top: 59vmin; width: 28vmin; height: 2vmin; border-radius: 1vmin;
+          background: var(--surface2); border: .25vmin solid var(--line); }
+  #fulcrum { position: absolute; left: 56vmin; top: 19vmin; width: 0; height: 0;
+             border-left: 6vmin solid transparent; border-right: 6vmin solid transparent;
+             border-bottom: 9vmin solid var(--surface2); }
+  #beam { position: absolute; left: 20vmin; top: 18vmin; width: 84vmin; height: 1.6vmin; border-radius: 1vmin;
+          background: var(--acc); transform-origin: center center; }
+  #pivot { position: absolute; left: 60.6vmin; top: 17.4vmin; width: 2.8vmin; height: 2.8vmin; border-radius: 50%;
+           background: var(--ink); }
+  .pan { position: absolute; display: flex; flex-direction: column; align-items: center; }
+  .pan.l { width: 30vmin; } .pan.r { width: 38vmin; }
+  .hanger { height: 5vmin; width: .35vmin; background: var(--dim); flex: none; }
+  .plate { width: 100%; border-radius: 1.8vmin; padding: 1.6vmin; display: flex; flex-direction: column;
+           align-items: center; gap: 1vmin; }
+  .plate.l { background: var(--surface2); border: .25vmin solid var(--line); }
+  .plate.r { background: var(--surface); border: .3vmin solid color-mix(in srgb, var(--acc3) 60%, var(--line)); }
+  .mini { width: 100%; font-size: 3vmin; font-weight: 600; padding: .6vmin 1.2vmin; border-radius: 1vmin;
+          background: color-mix(in srgb, var(--acc3) 16%, var(--surface2)); color: var(--ink); text-align: center;
+          white-space: nowrap; }
+  .prompt-lbl { font-size: 3.4vmin; font-weight: 700; }
+  .plate .cap { font-size: 3vmin; color: var(--dim); font-weight: 600; }
+  #callout { position: absolute; top: 9vmin; display: flex; flex-direction: column; align-items: center; gap: .6vmin;
+             font-size: 3.2vmin; font-weight: 700; color: var(--acc2); white-space: nowrap; }
+  #callout .icon { width: 4.4vmin; height: 4.4vmin; transform: rotate(90deg); }
+  #cheap { position: absolute; display: flex; align-items: center; gap: 1.2vmin; white-space: nowrap;
+           font-size: 3vmin; font-weight: 600; color: var(--dim); padding: 1vmin 1.8vmin; border-radius: 1.2vmin;
+           border: .25vmin dashed var(--line); }
+  #cheap .icon { width: 3.4vmin; height: 3.4vmin; color: var(--warn); }
+  #celabel { font-size: 3.6vmin; font-weight: 800; }
+  #celabel .acc3 { color: var(--acc3); }
+  @media (orientation: portrait) {
+    #scale { transform: scale(.78); margin: -7vmin 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="scale">
+      <div id="post"></div>
+      <div id="base"></div>
+      <div id="fulcrum"></div>
+      <div id="beam"></div>
+      <div id="pivot"></div>
+      <div class="pan l" id="panL">
+        <div class="hanger"></div>
+        <div class="plate l"><div class="prompt-lbl acc">Câu lệnh</div><div class="cap">(prompt)</div></div>
+      </div>
+      <div class="pan r" id="panR">
+        <div class="hanger"></div>
+        <div class="plate r" id="plateR"></div>
+      </div>
+      <div id="callout" style="opacity:0"><span>chất lượng nằm ở đây</span><i data-icon="arrow"></i></div>
+      <div id="cheap"><i data-icon="x"></i><span>đổi sang model đắt tiền hơn</span></div>
+    </div>
+    <div id="celabel" style="opacity:0"><span class="acc3">context engineering</span> = kỹ thuật ngữ cảnh</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const STACK = ['Lịch sử', 'Tài liệu', 'Công cụ', 'Kết quả bước trước'];
+V.$('#plateR').innerHTML = STACK.map(s => `<div class="mini">${s}</div>`).join('');
+// hình học cân (vmin): tâm đòn ở (62, 18.8), nửa đòn 42, nghiêng tối đa 11°
+const CX = 62, CY = 18.8, HALF = 42, MAX = 11, WL = 30, WR = 38;
+const ends = (deg) => {
+  const r = deg * Math.PI / 180, dx = HALF * Math.cos(r), dy = HALF * Math.sin(r);
+  return { lx: CX - dx, ly: CY - dy, rx: CX + dx, ry: CY + dy };
+};
+const place = (el, x, y, w) => { el.style.left = `${x - w / 2}vmin`; el.style.top = `${y}vmin`; };
+// nhãn cố định theo vị trí cuối của đòn cân (đã nghiêng hẳn)
+const fin = ends(MAX);
+V.$('#callout').style.left = `${fin.rx - 17}vmin`; V.$('#callout').style.width = '34vmin';
+V.$('#cheap').style.left = '1vmin'; V.$('#cheap').style.top = '45vmin';
+V.scene((t) => {
+  const hard = V.cue('hard', 2.74), shift = V.cue('shift', 9.52);
+  V.show('#panL', 0.3, { from: 'fade' });
+  // các mẩu ngữ cảnh rơi vào đĩa phải lúc [[hard]], cân nghiêng dần về bên nặng
+  V.$$('#plateR .mini').forEach((m, i) => V.show(m, hard + i * 0.3, { from: 'down', dist: 3 }));
+  V.$('#panR').style.opacity = V.p(hard - 0.1, hard + 0.2);
+  const tilt = MAX * V.ease.inOut(V.p(hard + 0.2, hard + 2));
+  V.$('#beam').style.transform = `rotate(${tilt}deg)`;
+  const e = ends(tilt);
+  place(V.$('#panL'), e.lx, e.ly, WL);
+  place(V.$('#panR'), e.rx, e.ry, WR);
+  V.show('#celabel', hard + 1.4, { from: 'up' });
+  // nhấn vào bên nặng; "đổi model đắt hơn" mờ đi
+  V.show('#callout', shift, { from: 'down', dist: 3 });
+  V.$('#cheap').style.opacity = 1 - 0.68 * V.ease.out(V.p(shift, shift + 0.7));
+});
+</script>
+</body>
+</html>

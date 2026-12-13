@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #gop { font-family: var(--head); font-size: 3.8vmin; font-weight: 900; color: var(--ink); }
+  #gop b { color: var(--acc); }
+  .hint { font-size: 2.8vmin; font-weight: 800; }
+</style>
+</head>
+<body data-duration="13.9">
+  <svg id="art"></svg>
+  <div class="lbl hint" id="hint" style="color:var(--acc)">mỗi đầu soi một kiểu quan hệ</div>
+  <div class="lbl" id="gop">gộp <b>8 đầu</b> chú ý</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const CY = 46;
+const WORDS = ["mèo", "trèo", "cây", "nó", "cao"];
+const row = M.classRow(svg, WORDS, CY, { cls: (i) => (i === 3 ? "noi" : i === 0 ? "meo" : i === 2 ? "cay" : "") });
+const y = CY - row.w * 0.5;
+
+const rel = [
+  { a: 0, b: 1, color: "var(--acc)", bow: -12 },   // mèo→trèo (cam)
+  { a: 4, b: 2, color: "var(--acc2)", bow: -22 },  // cao→cây (ngọc)
+  { a: 3, b: 0, color: "var(--acc3)", bow: -32 },  // nó→mèo (tím)
+];
+const wires = rel.map((d) => M.wire(svg, row[d.a].x, y, row[d.b].x, y, { color: d.color, bow: d.bow }));
+
+// 3 cặp kính (đầu chú ý) ở góc trên-trái
+const GC = ["var(--acc)", "var(--acc2)", "var(--acc3)"];
+const glasses = GC.map((c, i) => {
+  const gx = 16, gy = 14 + i * 11;
+  const g = M.mk("g", {}, svg);
+  M.mk("circle", { cx: gx - 4, cy: gy, r: 3.6, fill: "none", stroke: c, "stroke-width": 1 }, g);
+  M.mk("circle", { cx: gx + 4, cy: gy, r: 3.6, fill: "none", stroke: c, "stroke-width": 1 }, g);
+  M.mk("path", { d: `M${gx - 0.4} ${gy} h0.8`, stroke: c, "stroke-width": 1 }, g);
+  M.mk("path", { d: `M${gx - 7.6} ${gy} l-2.4 -1`, stroke: c, "stroke-width": 1, "stroke-linecap": "round" }, g);
+  M.mk("path", { d: `M${gx + 7.6} ${gy} l2.4 -1`, stroke: c, "stroke-width": 1, "stroke-linecap": "round" }, g);
+  g.style.opacity = 0;
+  return g;
+});
+
+// 8 đầu nhỏ (gộp) ở dưới
+const heads = [];
+for (let i = 0; i < 8; i++) {
+  const hx = 52 + i * 8, hy = CY + row.w * 0.75;
+  const g = M.mk("g", {}, svg);
+  M.mk("rect", { x: hx - 2.6, y: hy - 2.6, width: 5.2, height: 5.2, rx: 1, fill: M.BOX, stroke: "var(--mascot-line)", "stroke-width": 0.4 }, g);
+  M.mk("rect", { x: hx - 2.8, y: hy - 3.4, width: 5.6, height: 1.4, rx: 0.5, fill: GC[i % 3] }, g);
+  g.style.opacity = 0;
+  heads.push(g);
+}
+
+M.place("#hint", 90, y - 10);
+M.place("#gop", 86, CY + row.w * 1.25);
+
+V.scene((t) => {
+  const kinh = V.cue("kinh", 0.91), daunay = V.cue("daunay", 2.94),
+        daukia = V.cue("daukia", 4.98), gop = V.cue("gop", 6.46);
+
+  row.forEach((r, i) => {
+    V.show(r.stu.g, 0.1 + i * 0.06, { from: "up" });
+    V.show(r.name, 0.22 + i * 0.06, { from: "up", dist: 1.5 });
+  });
+
+  // [[kinh]] ba cặp kính hiện
+  glasses.forEach((g, i) => { g.style.opacity = V.ease.out(V.p(kinh + i * 0.12, kinh + i * 0.12 + 0.4)).toFixed(3); });
+  V.show("#hint", kinh + 0.4, gop - 0.3, { from: "down" });
+
+  // đầu đang hoạt động: -1 none, 0 (cam) ở daunay, 2 (tím) ở daukia, tất cả ở gop
+  let active = -1;
+  if (t >= gop) active = 9; else if (t >= daukia) active = 2; else if (t >= daunay) active = 0;
+  wires.forEach((w, k) => {
+    const on = active === 9 || active === k;
+    const vis = active === -1 ? 0.15 : (on ? 1 : 0.1);
+    const show = V.ease.out(V.p(daunay - 0.2, daunay + 0.3));
+    w.style.opacity = (vis * show).toFixed(3);
+    w.setAttribute("stroke-width", (on ? 2.6 : 0.6).toFixed(2));
+  });
+  // kính tương ứng phóng to khi active
+  glasses.forEach((g, k) => {
+    const big = (active === k || active === 9) ? 1 : 0;
+    const sc = 1 + 0.35 * big * V.ease.outBack(V.p(k === 0 ? daunay : k === 2 ? daukia : gop, (k === 0 ? daunay : k === 2 ? daukia : gop) + 0.4));
+    M.shift(g, 0, 0, 0, sc);
+  });
+  if (t >= daunay && t < daunay + 0.15) V.sfx("pop", daunay, 0.4);
+  if (t >= daukia && t < daukia + 0.15) V.sfx("pop", daukia, 0.4);
+
+  // [[gop]] 8 đầu hiện + nhãn
+  heads.forEach((g, i) => { g.style.opacity = V.ease.out(V.p(gop + 0.2 + i * 0.07, gop + 0.6 + i * 0.07)).toFixed(3); });
+  V.show("#gop", gop + 0.3, { from: "up" });
+  if (t >= gop) V.sfx("rise", gop, 0.45);
+
+  V.camera([
+    { at: 0, zoom: 1.08 },
+    { at: daunay, on: [-6, -4], zoom: 1.16, dur: 0.8 },
+    { at: daukia, on: [-6, -6], zoom: 1.16, dur: 0.8 },
+    { at: gop, zoom: 1.02, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .note { font-family: var(--head); font-size: 4vmin; padding: .9vmin 2vmin; white-space: nowrap;
+          background: #fff8ec; color: #2a241d; border: .3vmin solid var(--stroke); border-radius: .6vmin; box-shadow: var(--shadow, none); }
+  #noLbl { background: #ffd9df; } #noLbl .icon { color: var(--warn); }
+  #flowLbl { background: #e7e3ff; }
+  #newLbl { background: #d7f0df; } #newLbl .icon { color: var(--ok); }
+  #hop { width: 23vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="note" id="noLbl"><i data-icon="x"></i>không ghép ảnh có sẵn</div>
+  <div class="note" id="flowLbl">một mạch: nhiễu → ảnh</div>
+  <div class="note" id="newLbl"><i data-icon="check"></i>ảnh mới hoàn toàn</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// --- collage bị gạch X ---
+const gCol = M.mk('g', {}, svg);
+[[48, 32], [72, 30], [50, 52], [74, 54], [61, 42]].forEach(([tx, ty], i) => {
+  const tg = M.mk('g', {}, gCol);
+  M.mk('rect', { x: tx - 10, y: ty - 8, width: 20, height: 16, rx: 1.2, fill: 'var(--surface)', stroke: M.INK, 'stroke-width': 0.6 }, tg);
+  M.cat(tg, tx, ty + 1, 0.45, { fill: 'var(--dim)' });
+});
+const bigX = M.mk('path', { d: 'M40 22 L84 62 M84 22 L40 62', fill: 'none', stroke: 'var(--warn)', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, gCol);
+
+// --- dòng chảy nhiễu → ảnh ---
+const gFlow = M.mk('g', {}, svg);
+gFlow.style.opacity = 0;
+const f1 = M.frame(gFlow, 16, 30, 26, 22); const n1 = M.noise(f1.inner, f1.x, f1.y, 26, 22, { seed: 2, n: 80 });
+const f2 = M.frame(gFlow, 58, 30, 26, 22); M.cat(f2.inner, f2.cx, f2.cy + 0.5, 0.7, { helmet: true });
+const n2 = M.noise(f2.inner, f2.x, f2.y, 26, 22, { seed: 3, n: 80 }); n2.style.opacity = 0.45;
+const f3 = M.frame(gFlow, 100, 30, 26, 22); M.cat(f3.inner, f3.cx, f3.cy + 0.5, 0.7, { helmet: true });
+M.arrow(gFlow, 44, 41, 56, 41, { color: 'var(--acc3)', sw: 0.9 });
+M.arrow(gFlow, 86, 41, 98, 41, { color: 'var(--acc3)', sw: 0.9 });
+
+// --- mèo mới hoàn toàn + lấp lánh ---
+const gNew = M.mk('g', {}, svg);
+gNew.style.opacity = 0;
+const nf = M.frame(gNew, 50, 14, 60, 50);
+M.cat(nf.inner, nf.cx, nf.cy + 1, 1.7, { helmet: true });
+const spk = M.mk('g', {}, gNew);
+[[48, 16], [112, 18], [46, 58], [114, 56], [80, 10]].forEach(([sx, sy]) =>
+  M.mk('path', { d: `M${sx} ${sy - 4} L${sx + 1.1} ${sy - 1.1} L${sx + 4} ${sy} L${sx + 1.1} ${sy + 1.1} L${sx} ${sy + 4} L${sx - 1.1} ${sy + 1.1} L${sx - 4} ${sy} L${sx - 1.1} ${sy - 1.1} Z`, fill: 'var(--acc)' }, spk));
+
+M.place('#noLbl', 62, 74);
+M.place('#flowLbl', 71, 66);
+M.place('#newLbl', 80, 74);
+M.place('#hop', 128, 54);
+
+V.scene((t) => {
+  const nocollage = V.cue('nocollage', 2.37), born = V.cue('born', 4.02), newc = V.cue('new', 8.25);
+
+  // [[nocollage]] collage bị gạch bỏ
+  V.stagger(Array.from(gCol.querySelectorAll('g')), 0.2, 0.1, { from: 'pop' });
+  V.draw(bigX, nocollage, 0.5);
+  V.show('#noLbl', nocollage + 0.3, born - 0.3, { from: 'up' });
+
+  // [[born]] chuyển sang dòng chảy nhiễu → ảnh
+  const toFlow = V.ease.inOut(V.p(born - 0.2, born + 0.5));
+  gCol.style.opacity = (1 - toFlow).toFixed(3);
+  gFlow.style.opacity = (toFlow * (1 - V.ease.inOut(V.p(newc - 0.2, newc + 0.3)))).toFixed(3);
+  V.show('#flowLbl', born + 0.4, newc - 0.3, { from: 'up' });
+
+  // [[new]] mèo mới hoàn toàn, lấp lánh
+  V.show(gNew, newc, { from: 'pop', dur: 0.7 });
+  const sp = V.pulse(newc + 0.3, 1.2);
+  spk.style.opacity = (0.4 + 0.6 * Math.abs(Math.sin(t * 4))).toFixed(3);
+  spk.setAttribute('transform', `translate(80 39) scale(${(0.9 + 0.15 * sp).toFixed(3)}) translate(-80 -39)`);
+  V.show('#newLbl', newc + 0.6, { from: 'pop' });
+  if (V.p(newc, newc + 0.05) > 0 && V.p(newc, newc + 0.05) < 1) V.sfx('ding', newc + 0.3, 0.55);
+
+  V.show('#hop', 0.6, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'confused'], [born, 'think'], [newc + 0.3, 'aha']],
+    arm: [[0, 'shrug'], [newc, 'raise']],
+    look: [[0, 'left'], [newc, 'left']],
+  });
+
+  V.camera([
+    { at: 0, on: [-6, 0], zoom: 1.08 },
+    { at: born, zoom: 1.02, dur: 0.8 },
+    { at: newc, on: [0, -2], zoom: 1.12, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

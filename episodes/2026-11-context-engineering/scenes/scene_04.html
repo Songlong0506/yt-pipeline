@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .pair { display: flex; align-items: stretch; gap: 0; position: relative; }
+  .big { width: 50vmin; padding: 4vmin 3.4vmin; display: flex; flex-direction: column; align-items: center; gap: 2vmin; text-align: center; }
+  .big .icon { font-size: 9vmin; }
+  .big .q { font-size: 5.6vmin; font-weight: 900; line-height: 1.12; }
+  .big .opt { font-size: 3.1vmin; font-weight: 600; color: var(--dim); }
+  .big .nm { font-size: 3vmin; font-weight: 800; letter-spacing: .06em; padding: 1vmin 2.4vmin; border-radius: 99vmin; }
+  .p .icon, .p .q { color: var(--acc); }
+  .p .nm { background: color-mix(in srgb, var(--acc) 20%, var(--surface)); color: var(--acc); }
+  .c .icon, .c .q { color: var(--acc2); }
+  .c .nm { background: color-mix(in srgb, var(--acc2) 20%, var(--surface)); color: var(--acc2); }
+  #vs { align-self: center; z-index: 3; width: 7vmin; height: 7vmin; border-radius: 50%; display: grid; place-items: center; background: var(--surface2); border: .4vmin solid var(--line); font-size: 3vmin; font-weight: 800; color: var(--dim); margin: 0 -1vmin; }
+  #line { position: absolute; left: 50%; top: 4%; bottom: 4%; width: .5vmin; background: var(--line); transform: translateX(-50%); }
+  @media (orientation: portrait) {
+    .pair { flex-direction: column; }
+    .big { width: 84vw; padding: 3vmin; }
+    .big .q { font-size: 6vmin; }
+    #line { left: 6%; right: 6%; top: 50%; width: auto; height: .5vmin; transform: translateY(-50%); }
+    #vs { margin: -1vmin 0; }
+  }
+</style>
+</head>
+<body data-duration="13.07">
+  <div class="frame">
+    <div class="pair">
+      <div id="line"></div>
+      <div class="card big p" id="left">
+        <div class="icon" id="il"></div>
+        <div class="q">HỎI<br>THẾ NÀO?</div>
+        <div class="opt" id="ol">tối ưu cách hỏi</div>
+        <div class="nm" id="nl">prompt engineering</div>
+      </div>
+      <div id="vs">vs</div>
+      <div class="card big c" id="right">
+        <div class="icon" id="ir"></div>
+        <div class="q">BIẾT<br>NHỮNG GÌ?</div>
+        <div class="opt" id="or">tối ưu thứ model được thấy</div>
+        <div class="nm" id="nr">context engineering</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.$('#il').innerHTML = V.icon('chat');
+V.$('#ir').innerHTML = V.icon('layers');
+V.scene((t) => {
+  const cach = V.cue('cach', 1.14), gi = V.cue('gi', 2.68), khac = V.cue('khac', 5.22);
+  V.show('#left', cach, { from: 'right', dist: 5 });
+  V.show('#right', gi, { from: 'left', dist: 5 });
+  // vạch chia đậm + nhãn khi "khác hẳn nhau"
+  const d = V.ease.out(V.p(khac, khac + 0.7));
+  V.$('#line').style.transform = `translateX(-50%) scaleY(${d})`;
+  V.$('#line').style.background = `color-mix(in srgb, var(--ink) ${30 * d}%, var(--line))`;
+  V.show('#vs', khac + 0.2, { from: 'pop' });
+  V.show('#ol', khac + 0.9, { from: 'up', dist: 2 });
+  V.show('#nl', khac + 1.2, { from: 'up', dist: 2 });
+  V.show('#or', khac + 1.6, { from: 'up', dist: 2 });
+  V.show('#nr', khac + 1.9, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tag { position: absolute; font-family: var(--head); font-size: 4vmin; white-space: nowrap;
+         padding: 1vmin 2.2vmin; transform: translate(-50%, -50%);
+         background: #ffe58a; color: #2a241d; border: .35vmin solid var(--stroke); border-radius: .6vmin; box-shadow: var(--shadow, none); }
+  #q { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 96vmin; text-align: center; }
+  #oauth { position: absolute; transform: translate(-50%, -50%); font-size: 5vmin; font-weight: 800; letter-spacing: .02em;
+           padding: 1.4vmin 4vmin; }
+  #lockLab { position: absolute; transform: translate(-50%, -50%); font-family: var(--head); font-size: 3.8vmin; white-space: nowrap;
+             background: var(--surface); border: .3vmin solid var(--stroke); border-radius: .6vmin; padding: 1vmin 2.2vmin; box-shadow: var(--shadow, none); }
+  @media (orientation: portrait) { #q { width: 80vmin; } }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="tag" id="appTag">Ứng dụng</div>
+  <div class="h2" id="q">Làm sao cho phép mà <span class="mark" id="qm">không đưa mật khẩu?</span></div>
+  <div class="card glow-acc pill" id="oauth">OAuth</div>
+  <div id="lockLab">mật khẩu ở yên một chỗ</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = M.art();
+const boothBase = P ? [46, 66] : [54, 60];
+const booth = M.booth(svg, boothBase[0], boothBase[1], P ? 38 : 34, P ? 34 : 40, { color: 'var(--acc)' });
+booth.group.id = 'booth';
+
+// vết nứt trên ô cửa hàng
+const crack = M.mk('path', { d: `M${boothBase[0]} ${boothBase[1] - (P?30:34)} l-3 8 l4 3 l-5 7 l3 5 l-2 6`,
+  fill: 'none', stroke: 'var(--warn)', 'stroke-width': 0.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+crack.id = 'crack';
+
+// chìa khoá "mật khẩu" nằm trên ô cửa hàng
+const keyTop = [boothBase[0], boothBase[1] - (P ? 16 : 20)];
+const keyG = M.key(svg, keyTop[0], keyTop[1], P ? 16 : 14, 'var(--acc)');
+keyG.id = 'keyG';
+
+// bóng đen chộp lấy (icon warning to)
+const shadow = M.mk('g', {}, svg);
+shadow.id = 'shadow';
+const sx = P ? 64 : 78, sy = P ? 112 : 78;
+M.mk('path', { d: `M${sx} ${sy - 9} L${sx - 9} ${sy + 7} L${sx + 9} ${sy + 7} Z`, fill: 'color-mix(in srgb, var(--warn) 30%, var(--surface))', stroke: 'var(--warn)', 'stroke-width': 0.9, 'stroke-linejoin': 'round' }, shadow);
+M.mk('line', { x1: sx, y1: sy - 3, x2: sx, y2: sy + 2, stroke: 'var(--warn)', 'stroke-width': 1.1, 'stroke-linecap': 'round' }, shadow);
+M.mk('circle', { cx: sx, cy: sy + 4.6, r: 0.7, fill: 'var(--warn)' }, shadow);
+
+// ổ khoá đóng (phần [[keep]])
+const lockC = P ? [46, 54] : [78, 42];
+const lock = M.lock(svg, lockC[0], lockC[1], P ? 24 : 22, 'var(--acc2)');
+lock.id = 'lock';
+
+M.place('#appTag', boothBase[0], boothBase[1] - (P ? 40 : 46));
+M.place('#oauth', lockC[0], lockC[1] + (P ? 20 : 20));
+M.place('#lockLab', lockC[0], lockC[1] + (P ? 32 : 32));
+
+V.scene((t) => {
+  const leak = V.cue('leak', 1.68), need = V.cue('need', 6.61), keep = V.cue('keep', 9.61);
+
+  // phần đầu: ô cửa hàng + chìa, rồi nứt vỡ
+  V.show('#booth', 0.3, need - 0.4, { from: 'up' });
+  V.show('#appTag', 0.5, need - 0.4, { from: 'swing' });
+  V.show('#keyG', 0.5, { from: 'fade' });
+
+  // [[leak]] nứt + rung + chìa rơi ra, bóng đen chộp lấy
+  V.draw('#crack', leak, 0.5);
+  V.show('#crack', leak, need - 0.4, { from: 'fade' });
+  if (V.p(leak, leak + 0.1) > 0) V.shake(leak + 0.2, 1.1);
+  const fall = V.ease.in(V.p(leak + 0.5, leak + 1.4));
+  M.shift(keyG, (sx - keyTop[0]) * fall, (sy - keyTop[1]) * fall, fall * 160);
+  V.$('#keyG').style.opacity = (1 - V.ease.in(V.p(need - 1.2, need - 0.4))).toFixed(3);
+  V.show('#shadow', leak + 1.2, need - 0.4, { from: 'pop' });
+
+  // [[need]] câu hỏi lớn
+  V.words('#q', need, { from: 'up', gap: 0.08 });
+  V.mark('#qm', need + 1.3, 0.6);
+
+  // [[keep]] ổ khoá đóng chặt + nhãn + pill OAuth
+  V.$('#q').style.opacity = (1 - V.ease.inOut(V.p(keep - 0.3, keep + 0.4))).toFixed(3);
+  V.show('#lock', keep, { from: 'drop' });
+  V.show('#lockLab', keep + 0.5, { from: 'swing' });
+  V.show('#oauth', keep + 1.1, { from: 'pop' });
+
+  V.camera([
+    { at: 0, zoom: 1.12 },
+    { at: leak, on: '#booth', zoom: 1.22, dur: 0.6 },
+    { at: need, zoom: 1, dur: 0.8 },
+    { at: keep, on: '#lock', zoom: 1.2, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

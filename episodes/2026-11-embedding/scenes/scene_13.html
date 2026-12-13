@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: grid; grid-template-columns: 72vmin 1fr; gap: 5vmin; align-items: center; width: 100%; }
+  .left { display: flex; flex-direction: column; gap: 4vmin; }
+  .qc { display: flex; align-items: center; gap: 2vmin; }
+  .qc .bubble { flex: 1; padding: 2.4vmin 3vmin; font-size: 3.8vmin; font-weight: 600; line-height: 1.35; border-radius: 2vmin; }
+  .qc.one .bubble { border-left: .7vmin solid var(--acc); }
+  .qc.two .bubble { border-left: .7vmin solid var(--acc3); }
+  .qc .arr { font-size: 4.4vmin; color: var(--dim); flex: none; }
+  svg#plot { width: 100%; height: 66vmin; overflow: visible; }
+  .axis { stroke: var(--line); stroke-width: 0.4; }
+  @media (orientation: portrait) {
+    .layout { grid-template-columns: 1fr; gap: 3vmin; }
+    svg#plot { height: 34vh; }
+    .qc .bubble { font-size: 4vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="layout">
+      <div class="left">
+        <div class="qc one" id="q1"><div class="card bubble">“làm sao đổi mật khẩu”</div><i data-icon="arrow" class="arr"></i></div>
+        <div class="qc two" id="q2"><div class="card bubble">“tôi quên mật khẩu rồi, giờ phải làm gì”</div><i data-icon="arrow" class="arr"></i></div>
+      </div>
+      <svg id="plot" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+        <line class="axis" x1="6" y1="92" x2="94" y2="92"></line>
+        <line class="axis" x1="10" y1="6" x2="10" y2="96"></line>
+      </svg>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = V.$('#plot');
+const P1 = { x: 52, y: 48 }, P2 = { x: 60, y: 55 };
+const d1 = mkSVG('circle', { cx: P1.x, cy: P1.y, r: 3, fill: 'var(--acc)', stroke: 'var(--bg)', 'stroke-width': 0.9 });
+const d2 = mkSVG('circle', { cx: P2.x, cy: P2.y, r: 3, fill: 'var(--acc3)', stroke: 'var(--bg)', 'stroke-width': 0.9 });
+const cx = (P1.x + P2.x) / 2, cy = (P1.y + P2.y) / 2;
+const ring = mkSVG('ellipse', { cx, cy, rx: 11, ry: 9, fill: 'none', stroke: 'var(--acc2)', 'stroke-width': 0.7, 'stroke-dasharray': '2 1.3' });
+const rlbl = mkSVG('text', { x: cx, y: cy - 13, 'text-anchor': 'middle', fill: 'var(--acc2)', 'font-size': 4.2, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, sans-serif' });
+rlbl.textContent = 'khác chữ · cùng ý';
+svg.append(ring, d1, d2, rlbl);
+
+V.scene((t) => {
+  const cauhoan = V.cue('cauhoan', 1.84), c1 = V.cue('cau1', 4.64), c2 = V.cue('cau2', 5.76), giong = V.cue('giong', 9.3);
+  V.show('#q1 .bubble', cauhoan, { from: 'right', dist: 4 });
+  V.show('#q1 .arr', c1, { from: 'fade' });
+  V.show(d1, c1 + 0.3, { from: 'pop' });
+  V.show('#q2 .bubble', c2, { from: 'right', dist: 4 });
+  V.show('#q2 .arr', c2 + 0.5, { from: 'fade' });
+  V.show(d2, c2 + 0.8, { from: 'pop' });
+  V.show(ring, giong, { from: 'scale' });
+  V.show(rlbl, giong + 0.3, { from: 'fade' });
+});
+</script>
+</body>
+</html>

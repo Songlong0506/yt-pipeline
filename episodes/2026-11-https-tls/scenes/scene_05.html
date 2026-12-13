@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #tA, #tC { font-size: 4.6vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="tag sm" id="tB">Trình duyệt</div>
+  <div class="tag sm" id="tS">Máy chủ</div>
+  <div class="tag warn" id="tCopy">chép một bản</div>
+  <div class="tag acc2" id="tA">cần chìa chung</div>
+  <div class="tag" id="tC">cần nói thầm trước</div>
+  <svg id="ov"></svg>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = S.art();
+const ov = S.layer('ov');
+const st = S.stage(svg, ov);
+const spy = st.spy;
+// dãy hộp sau lưng Kẻ Rình
+const crates = [102, 111, 120].map((x, i) => { const c = S.crate(svg, x, 70, 7.5); c.g.id = 'c' + i; return c; });
+// chìa bay
+const fly = S.free(S.mk('g', {}, ov));
+S.key(fly, -7, 0, 15, 'var(--acc2)');
+const flyW = S.wrap(fly, 'fly');
+const flash = S.mk('circle', { cx: 0, cy: 0, r: 7, fill: '#fff3b0', stroke: 'none' }, fly);
+fly.insertBefore(flash, fly.firstChild);
+const ray = S.mk('path', { d: 'M80 20 L94 46', stroke: 'var(--warn)', 'stroke-width': 0.7, 'stroke-dasharray': '1.4 1.2', fill: 'none' }, ov);
+ray.id = 'ray';
+// bản sao trong tay Kẻ Rình
+const cp = S.key(ov, 90, 48, 13, 'var(--acc2)');
+const cpW = S.wrap(cp, 'cp');
+// vòng luẩn quẩn
+const a1 = S.arrow(svg, 62, 12, 94, 12, { bend: 7, color: 'var(--ink)', width: 0.9 });
+const a2 = S.arrow(svg, 94, 25, 62, 25, { bend: 7, color: 'var(--ink)', width: 0.9 });
+
+S.place('#tCopy', 112, 38);
+S.place('#tA', 40, 18.5);
+S.place('#tC', 120, 18.5);
+
+const A = [134, 28], C = [80, 4], B = [26, 34];
+const bez = (u) => [0, 1].map((k) => (1 - u) * (1 - u) * A[k] + 2 * (1 - u) * u * C[k] + u * u * B[k]);
+
+V.scene((t) => {
+  const send = V.cue('send', 2.89), copy = V.cue('copy', 5.8), stuck = V.cue('stuck', 9.25);
+  const later = V.wordAt('mở', copy + 2.2, { after: copy });
+
+  V.show('#hop', 0.2, { from: 'drop' });
+  V.show('#lap', 0.3, { from: 'up' });
+  V.show('#srv', 0.3, { from: 'up' });
+  V.show('#road', 0.2, { from: 'fade' });
+  V.show('#spy', 0.5, { from: 'up', dist: 6 });
+  V.show('#tB', 0.6, { from: 'swing' });
+  V.show('#tS', 0.8, { from: 'swing' });
+  S.blink(st.srv, t);
+  crates.forEach((c, i) => V.show(c.g, 0.7 + i * 0.12, { from: 'up' }));
+
+  // [[send]] chìa bay từ máy chủ về phía Hộp
+  const u = S.track([[send + 0.1, 0], [copy, 0.5], [copy + 0.7, 0.5], [copy + 2.0, 1]], t);
+  const [kx, ky] = bez(u);
+  fly.setAttribute('transform', `translate(${kx.toFixed(2)} ${ky.toFixed(2)}) rotate(${(Math.sin(t * 3) * 8).toFixed(1)})`);
+  V.show('#fly', send, { from: 'pop' });
+  if (V.p(send + 0.1, send + 0.15) > 0) V.sfx('whoosh', send + 0.1, 0.35);
+
+  // [[copy]] đi ngang Kẻ Rình: loé sáng, hắn giơ bản sao; các hộp sau lưng bật nắp
+  const fl = V.pulse(copy - 0.1, 0.7);
+  flash.setAttribute('opacity', (fl * 0.9).toFixed(2));
+  V.draw(ray, copy, 0.35);
+  V.$('#ray').style.opacity = t > copy + 1.2 ? 0 : (t > copy ? 1 : 0);
+  V.show('#cp', copy + 0.35, { from: 'pop' });
+  V.show('#tCopy', copy + 0.6, stuck - 0.3, { from: 'swing' });
+  S.shift(spy.glass, 0, -6 * V.ease.inOut(V.p(copy - 0.4, copy)));
+  crates.forEach((c, i) => {
+    const p = V.ease.outBack(V.p(later + i * 0.25, later + 0.35 + i * 0.25));
+    S.lidOpen(c, p);
+    if (V.p(later + i * 0.25, later + i * 0.25 + 0.05) > 0) V.sfx('pop', later + i * 0.25, 0.4);
+  });
+
+  // [[stuck]] vòng luẩn quẩn
+  V.show('#tA', stuck, { from: 'pop' });
+  V.draw(a1.line, stuck + 0.4, 0.5); V.show(a1.head, stuck + 0.85, { from: 'pop', sfx: false });
+  V.show('#tC', stuck + 0.9, { from: 'pop' });
+  V.draw(a2.line, stuck + 1.3, 0.5); V.show(a2.head, stuck + 1.75, { from: 'pop', sfx: false });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [send, 'think'], [copy + 0.3, 'surprised'], [stuck, 'confused']],
+    look: [[0, 'right'], [send, [0.8, -0.8]], [copy, 'right'], [stuck, 'up']],
+    arm: [[0, 'down'], [stuck + 0.3, 'think']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.03 },
+    { at: send, on: S.vm(118, 40), zoom: 1.25, dur: 0.8 },
+    { at: copy - 0.6, on: S.vm(92, 44), zoom: 1.35, dur: 0.8 },
+    { at: stuck - 0.2, zoom: 1, dur: 1 },
+  ]);
+});
+</script>
+</body>
+</html>

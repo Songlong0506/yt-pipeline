@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #scene6 { position: relative; width: 112vmin; height: 68vmin; }
+  .lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+  .gnode { position: absolute; translate: -50% -50%; width: 4.4vmin; height: 4.4vmin; z-index: 2;
+           border-radius: 50%; background: var(--surface2); border: .35vmin solid var(--nc); }
+  .chead { position: absolute; translate: -50% -50%; white-space: nowrap; z-index: 3; text-align: center; }
+  .chead .big { font-size: 6.6vmin; font-weight: 900; line-height: 1; }
+  .chead .sub { font-size: 2.8vmin; font-weight: 700; color: var(--dim); }
+  #hL .big { color: var(--acc3); } #hR .big { color: var(--acc2); }
+  #hL { left: 15%; top: 6%; } #hR { left: 85%; top: 6%; }
+  #num { position: absolute; left: 50%; top: 50%; translate: -50% -50%; white-space: nowrap; z-index: 3; text-align: center;
+         background: color-mix(in srgb, var(--bg) 80%, transparent); padding: 1vmin 3vmin; border-radius: 2vmin; }
+  #num .v { font-size: 13vmin; font-weight: 900; color: var(--acc); line-height: 1; }
+  #num .u { font-size: 3.4vmin; font-weight: 700; color: var(--ink); }
+  #chip { position: absolute; left: 50%; top: 81%; translate: -50% -50%; white-space: nowrap; z-index: 3; }
+  @media (orientation: portrait) {
+    #scene6 { width: 80vw; height: 72vh; }
+    .gnode { width: 5.5vw; height: 5.5vw; }
+    .chead { display: none; }
+    #num .v { font-size: 18vw; } #num .u { font-size: 4.4vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="scene6">
+      <div class="chead" id="hL"><div class="big" id="cnL">0</div><div class="sub">ứng dụng</div></div>
+      <div class="chead" id="hR"><div class="big" id="cnR">0</div><div class="sub">công cụ</div></div>
+      <div id="num"><div class="v" id="cnum">0</div><div class="u">kết nối</div></div>
+      <div id="chip"><span class="chip">ví dụ minh hoạ</span></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const host = V.$('#scene6');
+const apps = Array.from({ length: 10 }, () => ({}));
+const tools = Array.from({ length: 10 }, () => ({}));
+const g = MCP.grid2(host, apps, tools, { top: 18, bot: 86, lw: 0.45, lo: 0.65 });
+// công cụ thứ 11 + dây đỏ nối tới mọi app (hiện ở "add")
+const extra = { x: 85, y: 97 };
+const exEl = document.createElement('div');
+exEl.className = 'gnode'; exEl.style.left = '85%'; exEl.style.top = '97%';
+exEl.style.setProperty('--nc', MCP.BAD); host.appendChild(exEl);
+const exLines = apps.map((a) => {
+  const ln = MCP.mk('line', { x1: a.x, y1: a.y, x2: extra.x, y2: extra.y,
+    stroke: MCP.BAD, 'stroke-width': 0.55, 'stroke-opacity': 0.9 });
+  g.svg.appendChild(ln);
+  return ln;
+});
+
+V.scene((t) => {
+  const ten = V.cue('ten', 1.81), hundred = V.cue('hundred', 6.10), add = V.cue('add', 7.01);
+  // đếm số node lên 10
+  V.count('#cnL', 0, 10, ten, 2.2);
+  V.count('#cnR', 0, 10, ten + 0.3, 2.2);
+  V.stagger(apps.map((a) => a.el), ten, 0.08, { from: 'pop', dur: 0.3 });
+  V.stagger(tools.map((p) => p.el), ten + 0.3, 0.08, { from: 'pop', dur: 0.3 });
+  // 100 kết nối: lưới dày + số đếm
+  g.lines.forEach((l, i) => V.show(l.el, hundred + (i / g.lines.length) * 0.8, { from: 'fade', dur: 0.3 }));
+  V.show('#num', hundred, { from: 'pop', dur: 0.4 });
+  V.count('#cnum', 0, 100, hundred, 1.4);
+  V.show('#chip', hundred + 0.6, { from: 'up' });
+  // thêm công cụ thứ 11: dây đỏ bắn ra
+  V.show(exEl, add, { from: 'pop', dur: 0.3 });
+  exLines.forEach((ln, i) => V.show(ln, add + 0.1 + i * 0.04, { from: 'fade', dur: 0.3 }));
+});
+</script>
+</body>
+</html>

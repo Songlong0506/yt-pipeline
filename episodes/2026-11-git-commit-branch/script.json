@@ -1,0 +1,246 @@
+{
+  "slug": "2026-11-git-commit-branch",
+  "status": "rendered",
+  "title": "Git lưu lịch sử code bằng cách nào? Commit, branch thực ra là gì",
+  "title_alternatives": [
+    "Branch không phải bản sao code: Git bên trong lưu cái gì?",
+    "Commit là ảnh chụp, branch là nhãn 41 byte — hiểu Git từ gốc"
+  ],
+  "description": "Ngày nào cũng gõ commit, branch, checkout — nhưng bên trong Git lưu cái gì, và branch có phải bản sao code không? Video không dạy lệnh, mà mở Git ra xem: commit là một ảnh chụp cả dự án (không phải danh sách thay đổi), các ảnh nối nhau bằng mũi tên 'cha', còn branch và HEAD chỉ là những nhãn dán nhỏ trượt dọc theo chuỗi ảnh. Hiểu mô hình này thì detached HEAD hay rebase hết đáng sợ.",
+  "tags": [
+    "git",
+    "git commit",
+    "git branch",
+    "git là gì",
+    "HEAD",
+    "detached HEAD",
+    "git rebase",
+    "snapshot",
+    "quản lý phiên bản",
+    "lập trình",
+    "Git internals"
+  ],
+  "audience_question": "Mình gõ commit, branch, checkout mỗi ngày — nhưng bên trong Git lưu cái gì, branch có phải là bản sao code không?",
+  "thumbnail": {
+    "title": "BRANCH",
+    "highlight": "chỉ nặng 41 byte",
+    "kicker": "Git bên trong lưu gì?",
+    "icon": "layers"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "COMMIT",
+      "highlight": "là ảnh chụp, không phải diff",
+      "kicker": "Hiểu Git từ gốc",
+      "icon": "target"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Pro Git (git-scm.com) — 1.3 What is Git? (Snapshots, Not Differences)",
+      "url": "https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F"
+    },
+    {
+      "title": "Pro Git (git-scm.com) — 3.1 Branches in a Nutshell",
+      "url": "https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell"
+    },
+    {
+      "title": "Pro Git (git-scm.com) — 3.6 Rebasing (The Perils of Rebasing)",
+      "url": "https://git-scm.com/book/en/v2/Git-Branching-Rebasing"
+    },
+    {
+      "title": "Pro Git (git-scm.com) — 10.2 Git Objects",
+      "url": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects"
+    },
+    {
+      "title": "Pro Git (git-scm.com) — 10.3 Git References",
+      "url": "https://git-scm.com/book/en/v2/Git-Internals-Git-References"
+    },
+    {
+      "title": "Pro Git (git-scm.com) — 10.4 Packfiles",
+      "url": "https://git-scm.com/book/en/v2/Git-Internals-Packfiles"
+    },
+    {
+      "title": "Git documentation — git-checkout (DETACHED HEAD)",
+      "url": "https://git-scm.com/docs/git-checkout#_detached_head"
+    },
+    {
+      "title": "Git documentation — git-reflog",
+      "url": "https://git-scm.com/docs/git-reflog"
+    },
+    {
+      "title": "Git documentation — git-pack-refs",
+      "url": "https://git-scm.com/docs/git-pack-refs"
+    },
+    {
+      "title": "The GitHub Blog (Derrick Stolee) — Commits are snapshots, not diffs",
+      "url": "https://github.blog/open-source/git/commits-are-snapshots-not-diffs/"
+    },
+    {
+      "title": "freeCodeCamp — A Visual Guide to Git Internals",
+      "url": "https://www.freecodecamp.org/news/git-internals-objects-branches-create-repo/"
+    },
+    {
+      "title": "AlgoMaster — How Git Works Internally",
+      "url": "https://blog.algomaster.io/p/how-git-works-internally"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Mỗi ngày bạn gõ [[cmds]]commit, branch, checkout. Nhưng thử hỏi: branch có phải là [[copy]]một bản sao của cả dự án không? Giả sử dự án nặng hai gigabyte, mười branch là hai mươi gigabyte à? [[instant]]Thế mà tạo branch lại xong trong tích tắc. Bí mật nằm ở hai thứ: [[photo]]ảnh chụp, và [[label]]nhãn dán.",
+      "visual": "Ẩn dụ chủ đạo của tập được giới thiệu. [[cmds]] Ba chip lệnh 'commit', 'branch', 'checkout' gõ ra lần lượt ở trên. Linh vật Hộp đứng giữa, ôm một thư mục dự án to. [[copy]] Hộp nhìn ngơ ngác; thư mục nhân bản thành 10 thư mục xếp chồng (from: 'drop'), thanh dung lượng ổ đĩa dâng lên '20 GB?' kèm chip 'giả sử'. [[instant]] Các bản sao vỡ tan, thay bằng đồng hồ bấm giờ dừng ở '0,0 giây' + dấu check, Hộp bật nắp 'aha'. [[photo]] Một tấm ảnh polaroid rơi xuống giữa khung (from: 'drop'), trong ảnh là thư mục dự án thu nhỏ. [[label]] Một nhãn dán màu cam ghi 'main' đập lên góc tấm ảnh (V.shake nhẹ). Máy quay: bắt đầu cận Hộp, lùi ra khi ảnh và nhãn xuất hiện.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "chapter": "Vì sao Git làm ta sợ",
+      "narration": "Nhiều người hình dung Git sai ngay từ gốc. Họ nghĩ [[diff]]mỗi commit là một danh sách thay đổi: thêm dòng này, xoá dòng kia. Và nghĩ [[folder]]mỗi branch là một thư mục code chép riêng ra. Với hình dung đó, mấy thứ như [[scary]]rebase hay detached HEAD nghe như phép thuật đáng sợ. [[simple]]Thật ra Git đơn giản hơn nhiều.",
+      "visual": "Bố cục hai ý sai, vẽ như 'bong bóng suy nghĩ' của Hộp. [[diff]] Bong bóng trái: một tờ hoá đơn dài in các dòng '+ thêm dòng', '− xoá dòng' (xanh/cam), nhãn 'commit = danh sách thay đổi?'. [[folder]] Bong bóng phải: thư mục 'main' và thư mục 'testing' chép y hệt, mũi tên 'chép', nhãn 'branch = bản sao?'. [[scary]] Hai chữ to 'rebase' và 'detached HEAD' bay vào với màu --warn, Hộp run (V.shake), mặt sợ. [[simple]] Cả hai bong bóng bị gạch chéo bằng nét bút dạ, Hộp bình tĩnh lại; chữ nhỏ 'thật ra đơn giản hơn'.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Commit là ảnh chụp",
+      "narration": "Mỗi lần bạn commit, Git [[snap]]chụp lại toàn bộ dự án — mọi file trông thế nào đúng vào lúc đó. Nó không ghi 'file A thêm hai dòng'. Nó [[whole]]cất nguyên một bức ảnh của cả thư mục. Người ta gọi đó là [[term]]snapshot, nghĩa là ảnh chụp nhanh. Nhiều hệ thống đời cũ như Subversion thì khác: [[old]]chúng lưu từng thay đổi của mỗi file.",
+      "visual": "Hình chính: một chiếc máy ảnh SVG to và thư mục dự án có 3 file (README, app.js, style.css). [[snap]] Đèn flash loé trắng (V.sfx), một tấm polaroid trượt ra từ máy ảnh. [[whole]] Máy quay đẩy cận vào tấm ảnh: bên trong là cả 3 file đầy đủ, không có dấu +/−. [[term]] Nhãn dán lên mép ảnh: 'snapshot = ảnh chụp nhanh', V.mark quét chữ 'snapshot'. [[old]] Máy quay lia sang một góc nhỏ, mờ hơn: một file với chồng các mảnh 'Δ1, Δ2, Δ3' xếp lên nhau, nhãn 'đời cũ: lưu từng thay đổi'. Cảnh nằm trong Short b — bản dọc xếp máy ảnh trên, ảnh dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Nghe thì tốn chỗ: mỗi lần lại chụp cả dự án? Không đâu. File nào [[same]]không đổi, Git không lưu lại lần nữa. Bức ảnh mới chỉ [[link]]trỏ về đúng bản cũ đã có sẵn. Giả sử bạn sửa một file trong một trăm file. Chỉ [[newone]]đúng file đó được cất bản mới. Chín mươi chín file kia [[reuse]]dùng lại y nguyên.",
+      "visual": "Hai tấm polaroid cạnh nhau: 'commit 1' (trái) và 'commit 2' (phải), mỗi tấm có lưới các ô file nhỏ. [[same]] Trong commit 2, các ô file không đổi chuyển thành viền nét đứt, rỗng ruột. [[link]] Từ mỗi ô nét đứt, một mũi tên mảnh vẽ dần (V.draw) về ô tương ứng trong commit 1. [[newone]] Một ô duy nhất trong commit 2 đầy màu --acc, phát sáng, nhãn 'bản mới'. [[reuse]] Bộ đếm ở dưới: '99 dùng lại · 1 mới' (V.count), Hộp gật gù. Cảnh nằm trong Short b — bản dọc xếp hai ảnh trên/dưới, mũi tên đi dọc.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "chapter": "Bên trong một ảnh chụp",
+      "narration": "Mở bức ảnh ra xem bên trong có gì. Chỉ có ba loại đồ vật. [[blob]]Blob: chứa nội dung một file, nhưng không có tên file. [[tree]]Tree: giống một thư mục, ghi tên từng file và trỏ tới blob của nó. [[commit]]Còn commit: trỏ tới tree gốc, kèm tên người viết, thời gian và lời nhắn.",
+      "visual": "Hình chính: 'bản vẽ tách lớp' của một tấm polaroid, bung ra theo chiều dọc. Quy ước hình theo blog GitHub: hình tròn = commit, tam giác = tree, hình vuông = blob. [[blob]] Ba ô vuông ở đáy hiện ra (from: 'pop'), mỗi ô có vài dòng nội dung mờ, KHÔNG có tên; nhãn 'blob = nội dung file'. [[tree]] Một tam giác ở giữa hiện ra, bên trong là danh sách 'README → ■', 'app.js → ■', 'style.css → ■'; ba mũi tên vẽ dần xuống ba blob; nhãn 'tree = thư mục'. [[commit]] Một hình tròn ở trên cùng, mũi tên xuống tam giác; bên cạnh là thẻ nhỏ 'người viết · thời gian · lời nhắn'; nhãn 'commit'. Máy quay: bắt đầu cận đáy, lia dần lên đỉnh.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Mỗi đồ vật được đặt tên bằng [[hash]]một mã băm dài bốn mươi ký tự, tính ra từ chính nội dung của nó. Cứ coi nó như [[finger]]dấu vân tay. Hai file giống hệt nhau thì [[match]]trùng vân tay, nên chỉ cần cất một lần. Đổi dù chỉ một dấu chấm, [[change]]vân tay đổi hẳn — thành một đồ vật mới.",
+      "visual": "Cảnh đổi nhịp, cận cảnh. [[hash]] Một ô blob to ở giữa; bên dưới gõ dần (V.type) chuỗi 40 ký tự kiểu '83baae61804e65cc73a7201a7252750c76066a30' (ví dụ trong Pro Git) bằng font .code. [[finger]] Một dấu vân tay SVG vẽ dần (V.draw) đè lên chuỗi, nhãn 'tên = vân tay của nội dung'. [[match]] Hai ô blob giống hệt bay lại gần, trùng vân tay rồi nhập làm một (from: 'scale'), chip 'cất 1 lần'. [[change]] Một dấu chấm trong nội dung bị sửa (tô --warn), chuỗi mã băm xáo trộn thành chuỗi khác hẳn, ô blob tách ra thành ô mới màu khác, V.sfx('ding').",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "chapter": "Lịch sử là chuỗi 'cha'",
+      "narration": "Vậy lịch sử nằm ở đâu? Mỗi commit ghi thêm một dòng: [[parent]]commit cha của nó là ai — tức bức ảnh ngay trước. Commit [[first]]đầu tiên không có cha. Commit thường [[one]]có một cha. Commit gộp hai nhánh, tức merge, thì [[two]]có hai cha. Nối các mũi tên 'cha' lại, [[history]]bạn có cả lịch sử dự án.",
+      "visual": "Hình chính: đồ thị các tấm polaroid nằm ngang trên một sợi dây phơi ảnh, thời gian đi từ trái sang phải. [[parent]] Tấm ảnh mới nhất hiện ra, một mũi tên chỉ NGƯỢC về tấm trước, nhãn 'cha'. [[first]] Máy quay lia về tấm đầu tiên bên trái, chip '0 cha'. [[one]] Lia sang tấm ở giữa, chip '1 cha'. [[two]] Một nhánh phụ phía dưới nhập lại vào một tấm ảnh có HAI mũi tên chỉ về hai tấm trước, chip '2 cha = merge'. [[history]] Máy quay lùi ra toàn cảnh: cả chuỗi ảnh nối bằng mũi tên 'cha', nhãn to 'lịch sử = chuỗi mũi tên cha'. Mũi tên luôn chỉ từ con về cha (từ phải sang trái).",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Thế còn mấy con số 'cộng hai dòng, trừ một dòng' bạn thấy trên GitHub? Đó là thứ [[compute]]Git tính ra ngay lúc bạn xem, bằng cách [[compare]]so hai bức ảnh với nhau. Thư mục nào [[skip]]trùng vân tay thì bỏ qua, khỏi mở. Vì thế Git so được [[any]]hai commit bất kỳ, chứ không riêng hai cái liền nhau.",
+      "visual": "[[compute]] Một bảng 'diff' kiểu trang web hiện ra (không logo thương hiệu): '+2  −1', bên cạnh icon bánh răng quay, nhãn 'tính lúc xem, không lưu sẵn'. [[compare]] Hai tấm polaroid trượt vào chồng lên nhau, các phần khác nhau sáng --acc. [[skip]] Bên trong, các tam giác tree có cùng vân tay xám đi với chip 'bỏ qua'; chỉ một nhánh có vân tay khác được mở ra tới đúng một blob. [[any]] Trên chuỗi ảnh, một vòng cung nối tấm số 1 với tấm số 5 (cách xa nhau), nhãn 'so 2 ảnh bất kỳ'.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Có thể bạn từng nghe: Git cũng lưu thay đổi mà. Đúng một phần. Để [[pack]]tiết kiệm chỗ, thỉnh thoảng Git gói các đồ vật lại, và [[delta]]bản gần giống chỉ cất phần khác biệt. Trong một ví dụ của sách Pro Git, [[bytes]]một bản file khoảng hai mươi hai kilobyte, sau khi gói chỉ còn chín byte. Nhưng đó chỉ là [[trick]]mẹo cất kho. Cách Git nhìn dữ liệu vẫn là ảnh chụp.",
+      "visual": "Hình chính: một thùng carton to ghi 'packfile'. [[pack]] Các ô blob/tree/commit bay vào thùng (V.stagger, from: 'drop'), nắp thùng đóng lại. [[delta]] Cận vào trong thùng: hai ô blob gần giống nhau; một ô co lại thành mảnh giấy mỏng ghi 'Δ chỉ phần khác'. [[bytes]] Bộ đếm lớn đếm từ '22 KB' xuống '9 byte' (V.count), chip 'ví dụ trong sách Pro Git'. [[trick]] Máy quay lùi ra: thùng carton bị đóng dấu 'kho' ở phía sau, phía trước nổi lên tấm polaroid quen thuộc với nhãn 'mô hình bạn làm việc = ảnh chụp'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "chapter": "Branch chỉ là một nhãn",
+      "narration": "Branch không phải bản sao code. Nó chỉ là [[label]]một cái nhãn dán lên một commit. Trong cách lưu cơ bản, branch là [[file]]một file nhỏ chứa đúng mã bốn mươi ký tự của commit đó, cộng một dấu xuống dòng. Tổng cộng [[size]]bốn mươi mốt byte. Nên tạo branch [[fast]]chỉ là ghi bốn mươi mốt byte — dự án to hay nhỏ cũng xong ngay.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> (nền màu đặc). [[label]] Một tấm polaroid ở giữa, một nhãn dán 'feature' đập vào góc (from: 'drop', V.shake nhẹ). [[file]] Nhãn lật ra như một tờ giấy: bên trong là một dòng mã .code '1a410efbd13591db07496601ebc7a059dd55cfe9' và ký hiệu xuống dòng '↵', đường dẫn nhỏ '.git/refs/heads/feature'. [[size]] Chữ động khổng lồ '41 byte' bật từng từ (V.words), V.sfx('ding'). [[fast]] Bên dưới hai thanh so sánh: 'chép cả thư mục: vài giây tới vài phút' (dài, mờ) vs 'Git: ghi 41 byte — tức thì' (ngắn, --acc2). Cảnh nằm trong Short a — bản dọc xếp ảnh trên, chữ '41 byte' giữa, thanh so sánh dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Khi bạn commit trên một branch, chuyện xảy ra rất gọn. Git [[newphoto]]tạo một commit mới — một ảnh chụp mới của dự án — với cha là commit hiện tại. Rồi [[slide]]cái nhãn trượt sang bức ảnh mới. Thế thôi. [[old]]Các bức ảnh cũ không hề bị sửa: đổi nội dung là đổi luôn tên. Branch chỉ là cái nhãn [[tip]]luôn chỉ vào đầu mút của một dòng công việc.",
+      "visual": "Chuỗi 3 tấm polaroid trên dây phơi, nhãn cam 'main' dán ở tấm cuối. [[newphoto]] Một tấm ảnh mới rơi xuống bên phải (from: 'drop'), mũi tên 'cha' vẽ dần về tấm trước. [[slide]] Nhãn 'main' bong ra và trượt sang tấm mới (chuyển động theo đường cong), V.sfx('swish'). [[old]] Ba tấm cũ được phủ một ổ khoá nhỏ, nhãn 'không sửa được'. [[tip]] Máy quay lùi ra, một mũi tên chỉ vào nhãn ở đầu chuỗi: 'branch = nhãn ở đầu mút'. Cảnh nằm trong Short a — bản dọc cho dây phơi chạy từ trên xuống.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "chapter": "HEAD: bạn đang ở đây",
+      "narration": "Có nhiều nhãn như vậy, Git biết bạn đang đứng ở đâu nhờ [[head]]một con trỏ đặc biệt tên là HEAD. Thường thì HEAD [[tobranch]]không chỉ thẳng vào commit, mà chỉ vào một branch. Giống tấm biển 'bạn đang ở đây' cắm lên cái nhãn main. Git [[chain]]lần theo chuỗi: HEAD tới main, main tới commit, commit tới tree, tree tới từng file.",
+      "visual": "Chuỗi polaroid với hai nhãn 'main' (cam) và 'testing' (tím) cùng dán ở tấm cuối. [[head]] Linh vật Hộp cầm một tấm biển dạng ghim bản đồ ghi 'HEAD — bạn đang ở đây' đi vào khung. [[tobranch]] Hộp cắm biển lên nhãn 'main' (không cắm thẳng vào tấm ảnh); một mũi tên ngắn từ HEAD tới main. [[chain]] Máy quay đẩy cận, chuỗi lần lượt sáng lên theo thứ tự: HEAD → main → ● commit → ▲ tree → ■ file (dùng lại quy ước hình ở cảnh 05).",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Còn khi bạn checkout, hay switch, sang branch khác? Git chỉ làm hai việc. Một: [[movehead]]dời HEAD sang cái nhãn kia. Hai: [[rebuild]]dựng lại thư mục làm việc theo đúng bức ảnh mà nhãn đó đang chỉ. Nó không phát lại lịch sử từ đầu. Vì thế [[files]]file trên máy bạn đổi ngay, khớp với bức ảnh mới.",
+      "visual": "Trên: đồ thị có hai nhãn 'main' và 'testing' ở hai tấm ảnh khác nhau. Dưới: một khay 'thư mục làm việc' chứa 3 file. [[movehead]] Biển HEAD nhấc khỏi 'main' và cắm sang 'testing' (from: 'swing'). [[rebuild]] Từ tấm ảnh của 'testing', các file trượt xuống khay, thay chỗ file cũ (file cũ mờ đi), đánh số '①', '②'. [[files]] Khay sáng viền --ok, dấu check, nhãn 'khớp với ảnh của testing'. Hộp gật đầu.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Giờ thử rẽ nhánh. Bạn [[c1]]commit trên testing, nhãn testing tiến lên. Rồi bạn [[back]]quay về main và commit tiếp. Lịch sử [[fork]]tách làm hai ngả, nhưng chung một quá khứ. Khi muốn gộp lại, Git [[base]]lần theo các mũi tên 'cha' để tìm điểm chung. Nhờ vậy việc gộp dễ hơn hẳn.",
+      "visual": "Hình chính: đồ thị lớn chiếm cả khung. [[c1]] Một tấm ảnh mới mọc lên nhánh phía trên, nhãn tím 'testing' trượt theo. [[back]] Biển HEAD nhảy về 'main'; một tấm ảnh mới mọc ở nhánh phía dưới, nhãn cam 'main' trượt theo. [[fork]] Máy quay lùi ra: hình chữ Y nằm ngang — hai nhánh tách từ cùng một tấm ảnh, phần quá khứ chung tô --acc2. [[base]] Hai đốm sáng chạy ngược theo mũi tên 'cha' từ hai đầu nhánh, gặp nhau ở tấm ảnh chung, nhãn 'điểm chung'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "chapter": "Lạc trong Git",
+      "narration": "Giờ tới nỗi sợ quen thuộc: [[detached]]detached HEAD. Nghe ghê, nhưng nghĩa rất đơn giản. Bạn checkout thẳng một commit cũ, nên [[direct]]HEAD chỉ thẳng vào commit đó, không qua nhãn nào. Bạn vẫn [[work]]commit được bình thường. Nhưng các bức ảnh mới đó [[only]]chỉ có mỗi HEAD đang giữ.",
+      "visual": "[[detached]] Chữ to 'detached HEAD' màu --warn hiện lên rồi thu nhỏ về góc; Hộp giật mình. [[direct]] Trên đồ thị, biển HEAD rời nhãn 'main' và cắm thẳng vào một tấm ảnh cũ ở giữa chuỗi (không có nhãn nào ở đó), dây nối HEAD–main đứt. [[work]] Hai tấm ảnh mới mọc ra từ tấm cũ đó thành một nhánh nhỏ, biển HEAD trượt theo. [[only]] Máy quay đẩy cận nhánh nhỏ: chỉ có biển HEAD bám vào, không có nhãn branch nào; một sợi dây mảnh duy nhất giữ nhánh.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Rủi ro nằm ở lúc rời đi. Bạn [[leave]]chuyển về main, và [[orphan]]không còn gì trỏ vào mấy bức ảnh kia nữa. Lâu dần, khi [[gc]]Git dọn rác, chúng sẽ bị xoá. Cách cứu rất gọn: [[stick]]dán một nhãn branch lên đó trước khi đi. Lỡ đi rồi? Git có [[reflog]]reflog — cuốn nhật ký ghi lại HEAD từng đứng ở đâu.",
+      "visual": "Tiếp nối đồ thị cảnh trước. [[leave]] Biển HEAD nhảy về 'main'. [[orphan]] Nhánh nhỏ mất sợi dây giữ, chuyển xám nhạt, hơi trôi lơ lửng (data-float), chip 'không còn gì trỏ tới'. [[gc]] Một cây chổi quét ngang phía dưới, nhánh xám mờ dần (không biến mất hẳn trong khung). [[stick]] Tua lại: nhánh hiện rõ trở lại, một nhãn mới 'thu-nghiem' dán lên tấm ảnh cuối của nhánh, nhãn 'an toàn', V.sfx('ding'). [[reflog]] Một cuốn sổ nhỏ mở ra bên cạnh, các dòng 'HEAD@{0}', 'HEAD@{1}', 'HEAD@{2}' kèm mũi tên chỉ về các tấm ảnh HEAD từng đứng.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Rebase cũng bớt đáng sợ khi nghĩ theo ảnh chụp. Rebase [[nomove]]không hề dời commit đi đâu. Nó [[replay]]lấy phần khác biệt của từng commit, áp lại lên chỗ mới, rồi [[newphotos]]chụp ra những bức ảnh mới, với tên mới. Sau đó [[relabel]]nhãn branch chuyển sang chuỗi mới. Chuỗi cũ [[ghost]]vẫn nằm đó, cho tới khi bị dọn rác.",
+      "visual": "Đồ thị: nhánh 'main' ở dưới; nhánh 'feature' có ba tấm ảnh A, B, C tách ra từ một tấm cũ. [[nomove]] Chip 'không dời' với dấu x đặt cạnh mũi tên 'dời?' bị gạch. [[replay]] Từ A, B, C lần lượt bay ra các mảnh 'Δ' nhỏ, hạ xuống đầu nhánh 'main'. [[newphotos]] Ba tấm ảnh mới A', B', C' xuất hiện trên đầu 'main', mỗi tấm có mã băm khác (chip 'tên mới'). [[relabel]] Nhãn 'feature' bong khỏi C và trượt sang C'. [[ghost]] A, B, C cũ chuyển thành bóng mờ nét đứt, nhãn 'vẫn còn, chờ dọn rác'.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Một mẹo khi bị lạc trong Git: đừng nhìn vào lệnh vừa gõ, hãy hỏi ba câu. [[q1]]HEAD đang chỉ vào đâu? [[q2]]Nhãn nào đang dán lên commit đó? [[q3]]Bức ảnh nào sắp không còn gì giữ? Muốn trả lời, [[graph]]cho Git vẽ đồ thị: lệnh log kèm hai tuỳ chọn graph và all sẽ hiện đủ mọi nhãn.",
+      "visual": "Hộp cầm một tấm bản đồ (chính là đồ thị polaroid thu nhỏ). [[q1]] Thẻ câu hỏi 1 'HEAD chỉ vào đâu?' bật ra, đồ thị nhấp nháy biển HEAD. [[q2]] Thẻ 2 'Nhãn nào dán ở đó?', các nhãn sáng lên. [[q3]] Thẻ 3 'Ảnh nào sắp mồ côi?', một nhánh xám nhấp nháy --warn. [[graph]] Một ô terminal nhỏ gõ ra 'git log --oneline --graph --all' (V.type), bên dưới là đồ thị dạng ký tự '*', '|', '/' với các nhãn '(HEAD -> main)', '(testing)'.",
+      "author_insight": true
+    },
+    {
+      "id": "19",
+      "narration": "Thêm hai thói quen rẻ mà đáng. Trước khi rebase hay thử gì liều, [[backup]]dán một nhãn dự phòng — chỉ tốn bốn mươi mốt byte. Và [[shared]]đừng rebase những commit người khác đã kéo về. Bạn tạo ảnh mới, họ vẫn giữ ảnh cũ, hai bên sẽ lệch nhau. Cuối cùng, thứ dễ mất nhất là [[uncommitted]]phần chưa commit. Đã commit rồi thì rất khó mất.",
+      "visual": "Bố cục ba mẹo, mỗi mẹo một hình lớn lần lượt (máy quay lia). [[backup]] Một nhãn 'du-phong' dán lên tấm ảnh hiện tại trước khi đồ thị bị xáo; chip '41 byte'. [[shared]] Hai máy tính (hai Hộp) cạnh nhau: Hộp trái có chuỗi A' B' C' mới, Hộp phải vẫn giữ A B C cũ; giữa hai bên là dấu tia lửa '≠', nhãn 'đã chia sẻ thì đừng rebase'. [[uncommitted]] Cận một tờ nháp bay phất phơ cạnh một tấm polaroid được ghim chặt: tờ nháp 'chưa commit — dễ mất' (--warn), tấm ảnh 'đã commit — khó mất' (--ok).",
+      "author_insight": true
+    },
+    {
+      "id": "20",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[r1]]Commit là một bức ảnh chụp cả dự án; file không đổi thì dùng lại. [[r2]]Các bức ảnh nối nhau bằng mũi tên 'cha' — đó chính là lịch sử. [[r3]]Branch và HEAD chỉ là những nhãn dán nhỏ, trượt dọc theo chuỗi ảnh. [[q]]Còn bạn, lần 'lạc' trong Git đáng nhớ nhất là khi nào? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Máy quay lùi ra toàn cảnh đồ thị polaroid của cả tập. [[r1]] Một tấm ảnh phóng to, chữ 'commit = ảnh chụp'. [[r2]] Các mũi tên 'cha' sáng lần lượt, chữ 'lịch sử = chuỗi cha'. [[r3]] Các nhãn 'main', 'testing' và biển HEAD nảy lên, chữ 'branch, HEAD = nhãn dán'. [[q]] Hộp bật nắp, cầm ô bình luận 'Lần lạc trong Git đáng nhớ nhất của bạn?' với con trỏ nhấp nháy.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Branch không phải bản sao code — nó chỉ nặng 41 byte",
+      "hook": "Branch chỉ nặng *41 byte*",
+      "hook_kicker": "Git giải thích nhanh",
+      "hook_narration": "Tạo branch mới mà không tốn thêm chỗ? Vì branch chỉ là một cái nhãn.",
+      "scenes": [
+        "10",
+        "11"
+      ],
+      "description": "Branch trong Git không chép code: nó là một file nhỏ chứa mã của một commit — khoảng 41 byte. Mỗi lần commit, Git tạo ảnh chụp mới và nhãn branch trượt lên đó."
+    },
+    {
+      "id": "b",
+      "title": "Commit là ảnh chụp, không phải danh sách thay đổi",
+      "hook": "Commit là *ảnh chụp*, không phải diff",
+      "hook_kicker": "Git giải thích nhanh",
+      "hook_narration": "Bạn tưởng mỗi commit lưu các dòng thay đổi? Không hẳn đâu.",
+      "scenes": [
+        "03",
+        "04"
+      ],
+      "description": "Mỗi commit, Git chụp lại toàn bộ dự án. File nào không đổi thì ảnh mới chỉ trỏ về bản cũ, nên không tốn thêm chỗ."
+    }
+  ]
+}

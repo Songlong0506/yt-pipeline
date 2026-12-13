@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 22vmin; }
+  #phone { width: 38vmin; height: 17vmin; flex-direction: row; gap: 1.6vmin; }
+  #phone .scr { font-size: 4.4vmin; }
+  #tick { font-size: 5vmin; line-height: 1; color: var(--ok); flex: none; opacity: 0; }
+  #kept { font-size: 4.6vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="hd" id="hdr"><b>D</b> — Bền vững</div>
+  <div class="phone" id="phone"><span id="tick"><i data-icon="check"></i></span><div class="scr" id="msg">Đang chuyển…</div></div>
+  <div class="mascot" id="hop"></div>
+  <div id="dark"></div>
+  <div class="lbl ok" id="kept">đã chốt = không mất</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const an = G.safe(svg, 30, 52, 1.12, { name: 'An', value: 1000000 });
+const binh = G.safe(svg, 130, 52, 1.12, { name: 'Bình', value: 200000 });
+const okA = G.badge(svg, an.right - 1, an.top + 6, 4.6, 'ok');
+const okB = G.badge(svg, binh.right - 1, binh.top + 6, 4.6, 'ok');
+G.place('#hdr', 80, 10);
+G.place('#phone', 80, 30);
+G.place('#hop', 80, 64);
+G.place('#kept', 80, 80);
+
+V.scene((t) => {
+  const d = V.cue('d', 0.9), conf = V.cue('confirm', 3.48), out = V.cue('outage', 6.2), kept = V.cue('kept', 9.49);
+
+  V.show('#hdr', d, { from: 'drop', dur: 0.7 });
+  V.show(an.g, 0.1, { from: 'pop', sfx: false });
+  V.show(binh.g, 0.2, { from: 'pop', sfx: false });
+  V.show('#hop', 0.3, { from: 'drop' });
+  V.show('#phone', 0.6, { from: 'up' });
+  // [[confirm]] báo chuyển thành công
+  const ok = t >= conf;
+  V.$('#msg').textContent = ok ? 'Chuyển thành công' : 'Đang chuyển…';
+  V.$('#msg').style.color = ok ? 'var(--ok)' : '';
+  V.$('#tick').style.opacity = ok ? 1 : 0;
+  if (ok) V.sfx('ding', conf, 0.5);
+  if (t < conf + 0.2) { an.set(1000000); binh.set(200000); }
+  else {
+    V.count(an.bal, 1000000, 500000, conf + 0.2, 0.7, G.fmt);
+    V.count(binh.bal, 200000, 700000, conf + 0.2, 0.7, G.fmt, { sfx: false });
+    binh.bal.style.fill = 'var(--acc2)';
+  }
+  // [[outage]] mất điện ngay giây sau
+  const dk = V.ease.out(V.p(out, out + 0.2)) * (1 - V.ease.inOut(V.p(kept - 0.3, kept + 0.1)));
+  G.darkness(dk * 0.88);
+  V.shake(out, 1.2);
+  // [[kept]] đèn sáng lại: số dư vẫn còn
+  if (t >= kept) V.sfx('rise', kept - 0.3, 0.4);
+  V.show(okA, kept + 0.2, { from: 'pop', sfx: false });
+  V.show(okB, kept + 0.35, { from: 'pop' });
+  V.show('#kept', kept + 0.7, { from: 'up' });
+  [an, binh].forEach((s) => { s.win.style.stroke = t >= kept + 0.2 ? 'var(--ok)' : ''; s.win.setAttribute('stroke-width', t >= kept + 0.2 ? 1.1 : 0.53); });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [conf, 'happy'], [out, 'surprised'], [kept + 0.2, 'aha']],
+    arm: [[0, 'raise'], [conf + 0.6, 'down'], [out + 0.2, 'shrug'], [kept + 0.3, 'wave']],
+    look: [[0, 'up'], [conf + 0.6, 'right'], [out, 'center'], [kept, 'left']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.06 },
+    { at: conf + 0.3, on: '#phone', zoom: 1.12, strength: 0.6 },
+    { at: out - 0.2, zoom: 1.0, dur: 0.6 },
+    { at: kept + 0.6, zoom: 1.0, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

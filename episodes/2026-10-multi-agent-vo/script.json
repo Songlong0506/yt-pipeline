@@ -1,0 +1,180 @@
+{
+  "slug": "2026-10-multi-agent-vo",
+  "status": "published",
+  "theme": "dark",
+  "title": "Vì sao đội nhiều AI agent hay 'vỡ' — và cách giữ cho nó tỉnh",
+  "title_alternatives": [
+    "Ghép nhiều AI agent càng chạy càng loạn? Lỗi nằm ở ngữ cảnh",
+    "Multi-agent hay vỡ: thủ phạm là ngữ cảnh, không phải câu lệnh"
+  ],
+  "description": "Ghép nhiều AI agent lại mà càng chạy càng loạn — lỗi thật không nằm ở câu lệnh, mà ở NGỮ CẢNH (context). Video giải thích bốn kiểu ngữ cảnh hỏng (nhiễm độc, phân tâm, rối, xung đột), vì sao 'lạc ở giữa', vì sao quá nhiều công cụ hại nhiều hơn lợi, và vì sao thêm agent lại nhân lỗi lên. Kèm cách giữ cho hệ agent tỉnh táo.",
+  "tags": [
+    "AI agent",
+    "multi-agent",
+    "context engineering",
+    "ngữ cảnh",
+    "LLM",
+    "lost in the middle",
+    "AI",
+    "lập trình AI",
+    "context window"
+  ],
+  "audience_question": "Ghép nhiều agent lại mà càng chạy càng loạn, lỗi nằm ở đâu?",
+  "thumbnail": {
+    "title": "VỠ",
+    "highlight": "vì ngữ cảnh",
+    "kicker": "Nhiều AI agent",
+    "icon": "layers"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "Càng chạy càng loạn?",
+      "highlight": "Lỗi ở ngữ cảnh",
+      "kicker": "Multi-agent",
+      "icon": "warning"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Sourcegraph — Context engineering",
+      "url": "https://sourcegraph.com/blog/context-engineering"
+    },
+    {
+      "title": "Firecrawl — Agentic AI trends",
+      "url": "https://www.firecrawl.dev/blog/agentic-ai-trends"
+    },
+    {
+      "title": "Drew Breunig — How Long Contexts Fail",
+      "url": "https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html"
+    },
+    {
+      "title": "Cognition — Don't Build Multi-Agents",
+      "url": "https://cognition.com/blog/dont-build-multi-agents"
+    },
+    {
+      "title": "Liu et al. (2023) — Lost in the Middle",
+      "url": "https://arxiv.org/abs/2307.03172"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn ghép vài con AI agent lại, cho chúng tự chia việc cho nhau, kỳ vọng chạy nhanh gấp mấy lần. [[chaos]]Nhưng càng chạy, chúng càng loạn: lạc đề, làm sai, giẫm chân nhau. Vậy lỗi nằm ở đâu? [[culprit]]Gần như chắc chắn không phải ở câu lệnh bạn viết cho chúng.",
+      "visual": "Ba khối agent nhỏ nối với nhau bằng mũi tên, chạy mượt. [[chaos]] các mũi tên rối lại thành nút thắt, hai agent nhấp nháy đỏ 'sai'. [[culprit]] một dòng chữ to trượt lên: 'Lỗi KHÔNG ở câu lệnh', chữ 'câu lệnh' bị gạch."
+    },
+    {
+      "id": "02",
+      "narration": "Nhắc nhanh: agent là một AI không chỉ trả lời, mà còn [[act]]tự làm việc nhiều bước — gọi công cụ, đọc kết quả, rồi quyết định bước tiếp. [[team]]Ý tưởng ghép nhiều agent nghe rất hợp lý: chia nhỏ việc lớn cho một đội, mỗi agent lo một mảng, như một công ty thu nhỏ. [[but]]Trên giấy thì đẹp. Chạy thật mới lộ vấn đề.",
+      "visual": "Một agent = vòng lặp nhỏ 'nghĩ → gọi công cụ → đọc kết quả'. [[act]] vòng lặp quay một nhịp. [[team]] nhân thành bốn agent, mỗi cái dán nhãn 'Nghiên cứu', 'Viết', 'Kiểm tra', 'Tổng hợp', như sơ đồ tổ chức. [[but]] dấu hỏi lớn hiện đè lên sơ đồ."
+    },
+    {
+      "id": "03",
+      "chapter": "Thủ phạm là ngữ cảnh",
+      "narration": "Thủ phạm thật là [[context]]ngữ cảnh, tiếng Anh là context. Đó là toàn bộ chữ bạn nạp vào model trong mỗi lượt gọi: [[parts]]câu hỏi hiện tại, lịch sử trò chuyện, tài liệu vừa tra cứu, danh sách công cụ, và kết quả của từng bước trước đó. Model không có trí nhớ nào khác ngoài đống chữ này.",
+      "visual": "Chính giữa là khối 'MODEL'. [[context]] một khung lớn tên 'Ngữ cảnh (context)' bao quanh. [[parts]] năm thẻ bay vào xếp chồng trong khung: 'Câu hỏi', 'Lịch sử', 'Tài liệu', 'Công cụ', 'Kết quả bước trước'. Khung sáng lên: 'đây là tất cả model thấy'."
+    },
+    {
+      "id": "04",
+      "narration": "Nên viết một câu lệnh cho khéo chỉ là phần nổi. [[hard]]Sắp xếp cả đống ngữ cảnh kia cho gọn, đúng, đủ mới là việc khó — người ta gọi là context engineering, tạm dịch: kỹ thuật ngữ cảnh. [[shift]]Phần lớn chất lượng của một agent nằm ở đây, chứ không nằm ở việc đổi sang model đắt tiền hơn.",
+      "visual": "Bên trái thẻ nhỏ 'Câu lệnh' (prompt) nhẹ tênh trên cân. [[hard]] bên phải chồng thẻ ngữ cảnh nặng trĩu, cân nghiêng hẳn. Nhãn 'context engineering = kỹ thuật ngữ cảnh'. [[shift]] mũi tên chỉ vào bên nặng: 'chất lượng nằm ở đây', thẻ 'đổi model đắt hơn' mờ đi."
+    },
+    {
+      "id": "05",
+      "chapter": "Ngữ cảnh đầy dần",
+      "narration": "Hãy xem ngữ cảnh đầy lên thế nào trong một việc dài. [[step]]Mỗi bước, agent lại nhét thêm vào: câu trả lời cũ, trang tài liệu vừa đọc, log lỗi, kết quả công cụ. [[fill]]Cửa sổ ngữ cảnh cứ thế đầy dần. Và đây là chỗ ít người để ý: không phải chữ nào trong đó cũng được đọc kỹ như nhau.",
+      "visual": "Một cái cốc 'Ngữ cảnh' rỗng. [[step]] từng bước, các mẩu chữ rơi vào: 'trả lời cũ', 'tài liệu', 'log lỗi', 'kết quả công cụ'. [[fill]] mực nước dâng gần miệng cốc, một vạch 'giới hạn' phía trên. Nhịp rơi đều theo từng bước."
+    },
+    {
+      "id": "06",
+      "narration": "Model [[uneven]]không đọc ngữ cảnh đều nhau. Nó nhớ rõ phần [[ends]]đầu và phần cuối, nhưng [[middle]]hay bỏ sót phần ở giữa. Hiện tượng này có tên riêng, 'lạc ở giữa' — thông tin quan trọng mà nằm giữa đống chữ dài thì dễ bị ngó lơ, dù nó có ngay trước mắt.",
+      "visual": "Một thanh ngữ cảnh dài nằm ngang, đầy chữ. [[uneven]] độ sáng không đều. [[ends]] hai đầu sáng rõ, có dấu tick. [[middle]] khúc giữa mờ xám, vài chữ rơi rụng, một thông tin quan trọng bị chìm. Nhãn to: 'Lạc ở giữa (lost in the middle)'."
+    },
+    {
+      "id": "07",
+      "narration": "Vậy cứ dùng cửa sổ ngữ cảnh thật to là xong? [[nope]]Không. Cửa sổ to hơn chỉ cho bạn thêm phần giữa để model quên. [[drop]]Một nghiên cứu còn thấy độ chính xác bắt đầu tụt từ khoảng ba mươi hai nghìn token — token là đơn vị chữ của model — tức là sớm hơn giới hạn tối đa rất nhiều.",
+      "visual": "Thanh ngữ cảnh kéo dài gấp ba. [[nope]] dấu X đỏ trên chữ 'to hơn = tốt hơn'. Vùng giữa mờ cũng phình ra theo. [[drop]] biểu đồ đường: độ chính xác đi ngang rồi gãy xuống ở mốc '~32.000 token', điểm 'giới hạn tối đa' còn ở rất xa bên phải."
+    },
+    {
+      "id": "08",
+      "chapter": "Bốn kiểu ngữ cảnh hỏng",
+      "narration": "Ngữ cảnh hỏng theo bốn kiểu. Kiểu một: [[poison]]nhiễm độc. Một thông tin sai lọt vào ngữ cảnh, rồi [[spread]]bị nhắc đi nhắc lại như thể là thật, kéo cả chuỗi sau đi sai. Có lần một AI chơi game ghi nhầm một mục tiêu vào việc cần làm, [[stuck]]rồi kẹt cứng hàng giờ, loay hoay mãi mà không bỏ được cái mục tiêu sai đó.",
+      "visual": "Cốc 'Ngữ cảnh' trong suốt. [[poison]] một giọt mực đỏ 'thông tin sai' rơi vào. [[spread]] màu đỏ loang ra, nhuộm các câu trả lời bên dưới. [[stuck]] một vòng lặp mũi tên quay tròn quanh thẻ 'việc cần làm (sai)', nhãn 'kẹt hàng giờ'."
+    },
+    {
+      "id": "09",
+      "narration": "Kiểu hai: [[distract]]phân tâm. Ngữ cảnh phình quá lớn, model chỉ chăm chăm nhìn vào lịch sử dài dằng dặc, [[forget]]quên luôn những gì nó vốn đã học rất giỏi. Giống bạn mải dò lại cả cuốn sổ cũ mà quên mất việc trước mắt đang cần làm. Càng dài, nó càng lặp lại thói quen cũ thay vì nghĩ mới.",
+      "visual": "Agent nhỏ ngồi trước một cuộn giấy 'lịch sử' dài vô tận. [[distract]] mắt nó dán vào cuộn giấy. [[forget]] phía sau, một bóng đèn 'điều đã học' mờ dần rồi tắt. Nhãn nhẹ: 'chăm lịch sử · quên kỹ năng'."
+    },
+    {
+      "id": "10",
+      "narration": "Kiểu ba: [[confuse]]rối. Thông tin thừa làm câu trả lời kém đi, vì model cố dùng mọi thứ được đưa, kể cả thứ chẳng liên quan. [[tools]]Rõ nhất là công cụ: đưa càng nhiều công cụ na ná nhau, nó càng dễ bấm nhầm nút. [[less]]Thêm công cụ không phải lúc nào cũng là tốt hơn — nhiều khi ít mà đúng lại chạy ngon hơn.",
+      "visual": "[[confuse]] nhiều thẻ thông tin xám chen vào quanh model, một thẻ liên quan bị lấp. [[tools]] một bảng điều khiển đầy nút công cụ na ná nhau, bàn tay agent chần chừ, một nút sai sáng đỏ. [[less]] bảng rút gọn còn vài nút, mọi thứ sáng rõ lại. Nhãn: 'ít mà đúng'."
+    },
+    {
+      "id": "11",
+      "narration": "Kiểu bốn: [[clash]]xung đột. Trong một cuộc trò chuyện dài, các phần ngữ cảnh [[contradict]]bắt đầu cãi nhau — chỗ này nói có, chỗ kia nói không. [[nojudge]]Không ai làm trọng tài để nói cái nào mới đúng, nên model đành chọn đại, và thường là chọn sai.",
+      "visual": "Hai thẻ ngữ cảnh đối mặt: 'Dùng cách A ✓' và 'Đừng dùng A ✗', tia sét ở giữa. [[contradict]] cả hai cùng sáng, giật nhau. [[nojudge]] dấu hỏi lớn ở giữa, không có biểu tượng trọng tài; model phía dưới chọn nhầm, hiện dấu X."
+    },
+    {
+      "id": "12",
+      "chapter": "Thêm agent = nhân lỗi",
+      "narration": "Giờ ghép bốn kiểu hỏng này vào nhiều agent. Mỗi agent giữ ngữ cảnh riêng của nó. Khi agent này [[handoff]]chuyền việc cho agent kia, nó thường chỉ gửi một bản tóm tắt ngắn. [[lost]]Mọi quyết định và lý do phía trước bị bỏ lại ngoài cửa. Agent sau nhận việc mà không hiểu vì sao, nên dễ hiểu sai ý rồi làm lệch đi.",
+      "visual": "Agent A có khung ngữ cảnh đầy đủ. [[handoff]] A gửi sang B một mẩu giấy nhỏ 'tóm tắt'. [[lost]] phần lớn khung ngữ cảnh của A xám lại, rơi rụng khi chuyển. B nhận mẩu giấy, khung của B gần như trống, hiện dấu '?' rồi rẽ sai hướng."
+    },
+    {
+      "id": "13",
+      "narration": "Một ví dụ dễ hình dung: bạn nhờ một đội agent làm game. [[split]]Agent này dựng phần nền theo phong cách cổ điển, agent kia dựng nhân vật theo phong cách hoạt hình hiện đại. [[mismatch]]Mỗi cái làm đúng phần của mình, nhưng ghép lại thì lệch pha, chẳng ra một thứ thống nhất. Không ai sai, mà tổng thể vẫn hỏng.",
+      "visual": "Chia đôi màn hình. [[split]] trái: agent 1 vẽ ô nền pixel cổ điển; phải: agent 2 vẽ nhân vật bo tròn hiện đại. [[mismatch]] kéo hai nửa ghép lại — đường nối vênh, hai phong cách chửi nhau, một dấu '≠' đỏ ở giữa. Nhãn: 'mỗi phần đúng · tổng thể hỏng'."
+    },
+    {
+      "id": "14",
+      "narration": "Thế là một lỗi nhỏ ở đầu [[domino]]đổ như domino qua cả dây chuyền agent — thêm agent là nhân lỗi lên, chứ không đơn thuần chia việc ra. [[principle]]Quy tắc từ đội làm Devin rất gọn: muốn agent chạy ổn thì phải chia sẻ ngữ cảnh đầy đủ cho nhau, cả quá trình làm, chứ không phải vài câu tóm tắt rời rạc.",
+      "visual": "[[domino]] một dãy quân domino hình agent, quân đầu nghiêng 'lỗi nhỏ' làm đổ cả hàng; con số lỗi nhân đôi, nhân bốn theo từng quân. [[principle]] màn chuyển sang một thẻ nguyên tắc: 'Chia sẻ NGỮ CẢNH ĐẦY ĐỦ, không chỉ tóm tắt', có dấu tick xanh."
+    },
+    {
+      "id": "15",
+      "chapter": "Giữ cho nó tỉnh",
+      "author_insight": true,
+      "narration": "Góc nhìn thực tế. Trước khi nghĩ tới thêm agent, hãy sửa ngữ cảnh trước đã: [[trim]]thu gọn những gì nạp vào, bỏ bớt lịch sử và kết quả cũ không còn cần. [[fewer]]Rồi bớt công cụ, chỉ chừa lại những cái thật sự dùng tới. Một câu đáng dán lên tường: [[multiply]]nếu một agent đã loạn vì ngữ cảnh, thì nhân nó lên nhiều agent chỉ loạn hơn, không tự khá lên được. [[single]]Mặc định, hãy bắt đầu bằng một agent đơn luồng — một mạch ngữ cảnh liền mạch, chạy tuần tự. Cách này đi xa hơn phần lớn người ta tưởng.",
+      "visual": "Danh sách hiện lần lượt: [[trim]] '✓ Thu gọn ngữ cảnh' (cốc đầy được rút bớt). [[fewer]] '✓ Bớt công cụ' (bảng nút rậm rút còn vài nút). [[multiply]] dòng cảnh báo '1 agent loạn × N = loạn hơn'. [[single]] sơ đồ một agent thẳng một mạch, so với mớ agent rối bên cạnh đang bị làm mờ."
+    },
+    {
+      "id": "16",
+      "narration": "Vậy nhiều agent có bao giờ hợp lý không? Có — khi việc con [[independent]]thật sự tách rời nhau và kiểm tra riêng được. [[readonly]]Ví dụ gọn nhất là nhiều agent cùng đọc, cùng tra cứu song song rồi gom kết quả về một chỗ. [[avoid]]Thứ dễ vỡ là nhiều agent cùng ghi, cùng sửa một thứ mà không chia sẻ ngữ cảnh — đó là lúc chúng lệch pha nhau.",
+      "visual": "Hai cột. [[independent]] cột 'Hợp lý': ba agent tra cứu song song, mũi tên gom về một ô 'tổng hợp', tick xanh. [[readonly]] nhãn 'cùng ĐỌC · song song'. [[avoid]] cột 'Dễ vỡ': ba agent cùng ghi đè lên một file, mũi tên chồng chéo, dấu cảnh báo cam. Nhãn 'cùng GHI · không chia sẻ'."
+    },
+    {
+      "id": "17",
+      "chapter": "Tóm lại",
+      "narration": "Tóm lại: agent vỡ vì [[c1]]ngữ cảnh, không phải vì câu lệnh. Nhớ bốn kiểu hỏng: [[c2]]nhiễm độc, phân tâm, rối, xung đột. Muốn giữ cho nó tỉnh thì [[c3]]thu gọn ngữ cảnh, bớt công cụ, và giữ một mạch liền trước khi vội chia cho cả đội. [[q]]Còn bạn, từng ghép agent và nó vỡ ở đâu? Kể mình nghe trong phần bình luận nhé.",
+      "visual": "[[c1]] biểu tượng khung ngữ cảnh thay cho biểu tượng prompt. [[c2]] bốn chip nhỏ hiện lần lượt: nhiễm độc · phân tâm · rối · xung đột. [[c3]] ba việc nên làm đóng khung gọn. [[q]] nút 'Để lại bình luận' nảy lên ở cuối."
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Vì sao AI 'lạc ở giữa' — cửa sổ to hơn không cứu được",
+      "hook": "AI *quên khúc giữa*",
+      "hook_kicker": "Ngữ cảnh 60 giây",
+      "hook_narration": "Vì sao AI nhớ đầu nhớ cuối mà quên khúc giữa?",
+      "scenes": [
+        "06",
+        "07"
+      ],
+      "description": "Model không đọc ngữ cảnh đều nhau: nhớ đầu và cuối, quên khúc giữa — gọi là 'lạc ở giữa'. Và vì sao cửa sổ ngữ cảnh to hơn không cứu được."
+    },
+    {
+      "id": "b",
+      "title": "Thêm AI agent = nhân lỗi, không phải chia việc",
+      "hook": "Thêm agent = *nhân lỗi*",
+      "hook_kicker": "Multi-agent 60 giây",
+      "hook_narration": "Vì sao càng thêm agent, hệ càng dễ vỡ?",
+      "scenes": [
+        "12",
+        "14"
+      ],
+      "description": "Khi agent chuyền việc chỉ bằng một bản tóm tắt, ngữ cảnh mất dần, lỗi đổ như domino. Muốn ổn phải chia sẻ ngữ cảnh đầy đủ cho nhau."
+    }
+  ]
+}

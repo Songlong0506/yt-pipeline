@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .note { font-family: var(--head); font-size: 4.4vmin; line-height: 1.1; padding: 1.2vmin 2.4vmin; white-space: nowrap;
+          background: #ffe58a; color: #2a241d; border: .35vmin solid var(--stroke); border-radius: .6vmin; box-shadow: var(--shadow, none); }
+  .note .icon { color: var(--ok); }
+  #n2 { background: #c8f0e6; }
+  #hop { width: 28vmin; }
+  #q { width: 80%; text-align: center; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="note" id="n1"><i data-icon="check"></i> đang làm tới đây</div>
+  <div class="note" id="n2">sở thích tuần trước</div>
+  <div class="h2" id="q">Vậy agent “<span class="mark" id="qm">nhớ</span>” bằng cách nào?</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const desk = M.desk(svg, 42, 60, 52);
+desk.group.id = 'desk';
+const cab = M.cabinet(svg, 106, 24, 36, 54, 3);
+cab.group.id = 'cab';
+// hồ sơ nằm sẵn trong ngăn giữa, sẽ trồi lên khi nhắc "sở thích"
+const file = M.mk('g', {}, svg);
+M.sheet(file, 117, 28.5, 14, 12.5, 'var(--acc2)');
+cab.drawers[0].g.before(file); // nằm sau mặt ngăn kéo trên cùng
+M.place('#hop', 83, 62);
+M.place('#n1', 42, 33);
+M.place('#n2', 93, 17);
+M.place('#q', 80, 13);
+
+V.scene((t) => {
+  const nho = V.cue('nho', 4.18), so = V.cue('so', 8.43);
+  const hai = V.wordAt('Hai', 11.9), vay = V.wordAt('Vậy', 14.7);
+
+  V.show(desk.group, 0.05, { from: 'up', dur: 0.7 });
+  V.stagger(desk.papers, 0.5, 0.18, { from: 'pop' });
+  V.show('#hop', 0.9, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [nho, 'happy'], [so, 'surprised'], [so + 1.3, 'happy'], [vay, 'think']],
+    arm: [[0, 'down'], [nho, 'pointLeft'], [so + 0.2, 'point'], [hai, 'shrug'], [vay, 'think']],
+    look: [[0, 'left'], [so, 'right'], [hai, 'center'], [vay, 'up']],
+  });
+
+  // [[nho]] mấy tờ giấy trên bàn nảy lên + mẩu giấy ghi chú
+  desk.papers.forEach((p, i) => {
+    const k = V.pulse(nho + i * 0.08, 0.5);
+    M.shift(p, 0, -2.2 * k);
+  });
+  V.show('#n1', nho + 0.15, vay - 0.3, { from: 'swing' });
+
+  // [[so]] tủ rơi xuống, hồ sơ cũ trồi lên khỏi ngăn
+  V.show(cab.group, so - 0.35, { from: 'drop' });
+  // trồi lên khi nhắc "sở thích", chui lại vào ngăn trước câu hỏi chốt (nhường chỗ cho chữ)
+  const back = V.ease.inOut(V.p(vay - 0.9, vay - 0.3));
+  const up = V.ease.outBack(V.p(so + 0.7, so + 1.3)) * (1 - back);
+  M.shift(file, 0, -20 * up);
+  M.shift(cab.drawers[0].g, 0, 2.2 * V.ease.out(V.p(so + 0.45, so + 0.75)) * (1 - back));
+  V.show('#n2', so + 1.1, vay - 0.3, { from: 'swing' });
+  if (up > 0) V.sfx('rise', so + 0.7, 0.5);
+
+  // câu hỏi chốt: hiện từng chữ theo giọng đọc
+  V.words('#q', vay, { sync: true, from: 'up', dist: 2 });
+  V.mark('#qm', V.wordAt('nhớ', 15.5, { after: vay }), 0.45);
+
+  V.camera([
+    { at: 0, on: '#desk', zoom: 1.28 },
+    { at: nho, on: '#desk', zoom: 1.32, dur: 0.8 },
+    { at: so - 0.5, on: [35.6, -5.6], strength: 1, zoom: 1.2, dur: 1.0 }, // tủ + hồ sơ trồi lên
+    { at: hai, zoom: 1, dur: 1.1 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .kicker.top { color: var(--acc3); }
+  .wrap { display: flex; align-items: center; gap: 5vmin; }
+  #stack { width: 56vmin; display: flex; flex-direction: column; gap: 1.8vmin; padding: 2.6vmin; position: relative; border-radius: 2vmin;
+           border: .4vmin dashed transparent; }
+  #stack.bundle { border-color: color-mix(in srgb, var(--acc2) 70%, transparent); background: color-mix(in srgb, var(--acc2) 7%, transparent); }
+  .b { padding: 1.4vmin 2vmin; border-radius: 1.4vmin; font-size: 2.9vmin; font-weight: 600; max-width: 44vmin; }
+  .b.u { background: var(--surface2); align-self: flex-end; }
+  .b.a { background: #1b2140; align-self: flex-start; color: var(--acc3); }
+  #memoff { position: absolute; right: -3vmin; top: 50%; transform: translateY(-50%);
+            display: flex; flex-direction: column; align-items: center; gap: .6vmin; }
+  #memoff .ic { width: 7vmin; height: 7vmin; border-radius: 50%; display: grid; place-items: center; background: var(--surface);
+                border: .3vmin solid var(--warn); color: var(--warn); font-size: 4vmin; position: relative; }
+  #memoff .slash { position: absolute; width: 7vmin; height: .5vmin; background: var(--warn); transform: rotate(-45deg); }
+  #memoff .lb { font-size: 2.5vmin; font-weight: 800; color: var(--warn); }
+  #send { display: flex; flex-direction: column; align-items: center; gap: 1.4vmin; }
+  #send .arrow { font-size: 6vmin; color: var(--acc2); }
+  #send .model { width: 20vmin; height: 20vmin; border-radius: 3vmin; display: grid; place-items: center; background: var(--surface);
+                 border: .4vmin solid color-mix(in srgb, var(--acc3) 70%, transparent); color: var(--acc3); font-size: 9vmin; }
+  #send .ml { font-size: 2.9vmin; font-weight: 800; color: var(--acc3); }
+  #bars { display: flex; gap: 3vmin; }
+  .tbar { display: flex; flex-direction: column; align-items: center; gap: 1vmin; }
+  .tbar .lb { font-size: 2.7vmin; font-weight: 700; color: var(--dim); }
+  .tbar .track { width: 10vmin; height: 24vmin; border-radius: 1.2vmin; background: var(--surface2); position: relative; overflow: hidden; display: flex; align-items: flex-end; }
+  .tbar .fill { width: 100%; background: var(--acc2); border-radius: 1.2vmin 1.2vmin 0 0; }
+  .tbar.last .fill { background: var(--warn); }
+  #ceilrow { position: absolute; left: 0; right: 0; top: 2vmin; border-top: .4vmin dashed var(--acc); }
+  .barsbox { position: relative; padding-top: 2vmin; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker top">Giữa các câu nhắn, AI không tự nhớ</div>
+    <div class="wrap">
+      <div id="stack">
+        <div class="b u" id="m1">Câu hỏi 1</div>
+        <div class="b a" id="m2">Trả lời 1</div>
+        <div class="b u" id="m3">Câu hỏi 2</div>
+        <div class="b a" id="m4">Trả lời 2</div>
+        <div class="b u" id="m5">Câu hỏi 3 (mới)</div>
+        <div id="memoff"><div class="ic"><i data-icon="cpu"></i><span class="slash"></span></div><div class="lb">không<br>tự nhớ</div></div>
+      </div>
+      <div id="send">
+        <div class="arrow" id="arr">↑</div>
+        <div class="model"><i data-icon="sparkle"></i></div>
+        <div class="ml">gửi lại TỪ ĐẦU</div>
+      </div>
+    </div>
+    <div class="barsbox" id="barsbox">
+      <div id="ceilrow"></div>
+      <div id="bars">
+        <div class="tbar"><div class="track"><div class="fill" id="bf1"></div></div><div class="lb">Lượt 1</div></div>
+        <div class="tbar"><div class="track"><div class="fill" id="bf2"></div></div><div class="lb">Lượt 2</div></div>
+        <div class="tbar last"><div class="track"><div class="fill" id="bf3"></div></div><div class="lb">Lượt 3 · chạm trần</div></div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const khongnho = V.cue('khongnho', 3.86), guilai = V.cue('guilai', 6.44), ton = V.cue('ton', 10.32);
+  V.show('.kicker.top', 0.2, { from: 'fade' });
+  ['#m1', '#m2', '#m3', '#m4', '#m5'].forEach((id, i) => V.show(id, 0.5 + i * 0.3, { from: 'up', dur: 0.4 }));
+  // [[khongnho]] biểu tượng bộ nhớ gạch chéo
+  V.show('#memoff', khongnho, { from: 'pop' });
+  // [[guilai]] cả chồng tin nhắn bó lại và gửi lên model
+  V.$('#stack').classList.toggle('bundle', t >= guilai);
+  V.show('#send', guilai + 0.2, { from: 'left' });
+  const ap = V.pulse(guilai + 0.6, 1.0);
+  V.$('#arr').style.transform = `translateY(${-2.4 * ap}vmin)`;
+  // [[ton]] thanh token dài thêm, lượt cuối chạm trần
+  V.show('#barsbox', ton - 0.3, { from: 'up' });
+  const heights = [34, 62, 96];
+  [['#bf1', 0], ['#bf2', 1], ['#bf3', 2]].forEach(([id, i]) => {
+    const at = ton + i * 0.4;
+    const p = V.ease.out(V.p(at, at + 0.9));
+    V.$(id).style.height = (heights[i] * p) + '%';
+  });
+});
+</script>
+</body>
+</html>

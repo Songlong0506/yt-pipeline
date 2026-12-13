@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 3.2vmin; width: 100%; }
+  #panel { width: 104vmin; display: flex; flex-direction: column; gap: 2.4vmin; padding: 3.4vmin 4vmin; }
+  #panel .head { display: flex; align-items: center; gap: 1.6vmin; font-size: 3.4vmin; font-weight: 800; color: var(--dim); }
+  #panel .head .icon { font-size: 4.4vmin; }
+  .att { display: flex; align-items: center; gap: 2.4vmin; font-size: 4vmin; font-weight: 600; }
+  .att .qq { font-family: var(--mono); font-weight: 700; min-width: 30vmin; padding: 1.2vmin 2vmin; border-radius: 1.4vmin;
+             background: var(--surface2); }
+  .att .icon.ar { color: var(--mute); font-size: 4.2vmin; flex: none; }
+  .att .res { display: flex; align-items: center; gap: 1.2vmin; font-weight: 700; }
+  .att.ok .res { color: var(--ok); }
+  .att.bad .res { color: var(--warn); }
+  .att .res .icon { font-size: 4vmin; }
+  #sign { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #sign .board { display: flex; flex-direction: column; align-items: center; gap: 1.6vmin; padding: 5vmin 7vmin; }
+  #sign .kk { font-size: 3vmin; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--acc2); }
+  #sign .big { font-size: 9vmin; font-weight: 900; color: var(--acc2); line-height: 1; }
+  @media (orientation: portrait) {
+    #panel { width: 86vw; padding: 3vmin; }
+    .att { font-size: 4.2vmin; gap: 1.4vmin; }
+    .att .qq { min-width: 34vw; }
+    #sign .big { font-size: 11vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="card" id="panel">
+        <div class="head"><i data-icon="search"></i>Tìm theo từ khoá — khớp mặt chữ</div>
+        <div class="att ok" id="a1"><span class="qq">"ô tô"</span><i data-icon="arrow" class="ar"></i><span class="res"><i data-icon="check"></i>khớp đúng chữ</span></div>
+        <div class="att bad" id="a2"><span class="qq">"ô to"</span><i data-icon="arrow" class="ar"></i><span class="res"><i data-icon="x"></i>trống — thiếu dấu</span></div>
+        <div class="att bad" id="a3"><span class="qq">"xe hơi"</span><i data-icon="arrow" class="ar"></i><span class="res"><i data-icon="x"></i>trống — khác chữ</span></div>
+      </div>
+    </div>
+  </div>
+  <div id="sign">
+    <div class="card glow-acc board">
+      <div class="kk">Điều ta thật sự cần</div>
+      <div class="big">Hiểu ý nghĩa</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const tukhoa = V.cue('tukhoa', 1.13), sai = V.cue('saichinhta', 4.64),
+        dong = V.cue('dongnghia', 5.8), truot = V.cue('truot', 6.96), nghia = V.cue('nghia', 10.07);
+  V.show('#panel .head', 0.2, { from: 'fade' });
+  V.show('#a1', tukhoa, { from: 'right', dist: 4 });
+  V.show('#a2', sai, { from: 'right', dist: 4 });
+  V.show('#a3', dong, { from: 'right', dist: 4 });
+  // "trượt": nhấn hai dòng trống
+  const pz = V.pulse(truot, 0.7);
+  V.$('#a2').style.scale = V.$('#a3').style.scale = (1 + 0.04 * pz).toString();
+  // chuyển sang "hiểu ý nghĩa"
+  V.show('#panel', 0.1, nghia, { from: 'fade' });
+  V.show('#sign .board', nghia + 0.1, { from: 'pop', dur: 0.6 });
+});
+</script>
+</body>
+</html>

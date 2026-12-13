@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #intro { font-family: var(--head); font-size: 10vmin; white-space: nowrap; text-align: center; }
+  #chain { font-family: var(--head); font-size: 6.4vmin; white-space: nowrap; }
+  #chain .gt { opacity: .7; margin: 0 1.2vmin; }
+  #final { font-family: var(--head); font-size: 7.4vmin; white-space: nowrap; }
+  #final .mark { --mark: color-mix(in srgb, var(--spot-acc) 60%, transparent); }
+  #kname { font-family: var(--mono); font-size: 4.2vmin; font-weight: 700; white-space: nowrap; }
+  .wl { font-size: 4.4vmin; font-weight: 800; white-space: nowrap; }
+  .rk { font-family: var(--head); font-size: 4.6vmin; width: 7vmin; height: 7vmin; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        background: var(--spot-ink); color: var(--spot-bg); }
+</style>
+</head>
+<body data-look="spot">
+  <svg id="art"></svg>
+  <div id="intro">một chỗ hay hiểu nhầm</div>
+  <div id="chain">đẹp<span class="gt">&gt;</span>nóng<span class="gt">&gt;</span>xanh<span class="gt">&gt;</span>buồn</div>
+  <div id="final">đổi <span class="mark" id="mk">tỉ lệ</span>, không đổi thứ hạng</div>
+  <div id="kname">temperature</div>
+  <div id="labels"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+const kn = T.knob(svg, 28, 46, 9.5, { lo: 'thấp', hi: 'cao', size: 3.8 });
+kn.g.id = 'knob';
+const BASE4 = T.BASE.slice(0, 4);
+const XS = [68, 90, 112, 134], BW = 16, BASEY = 70, SC = 72;
+const bars = XS.map((x, i) => {
+  const g = T.mk('g', {}, svg);
+  const r = T.mk('rect', { x: x - BW / 2, width: BW, rx: 1.2, fill: T.WORDS[i].c, stroke: 'var(--stroke)', 'stroke-width': 0.8 }, g);
+  return { g, r };
+});
+const base = T.mk('line', { x1: 56, y1: BASEY, x2: 146, y2: BASEY, stroke: 'var(--stroke)', 'stroke-width': 0.8, 'stroke-linecap': 'round' }, svg);
+const lab = document.querySelector('#labels');
+const wl = XS.map((x, i) => {
+  const d = document.createElement('div'); d.className = 'wl'; d.textContent = T.WORDS[i].w; lab.appendChild(d); T.place(d, x, BASEY + 5); return d;
+});
+const rk = XS.map((x, i) => {
+  const d = document.createElement('div'); d.className = 'rk'; d.textContent = i + 1; lab.appendChild(d); return d;
+});
+T.place('#intro', 80, 45);
+T.place('#chain', 100, 10);
+T.place('#final', 80, 10);
+T.place('#kname', 28, 70);
+
+V.scene((t) => {
+  const notorder = V.cue('notorder', 3.27), onlyratio = V.cue('onlyratio', 6.83);
+  const fin = V.wordAt('nói', 10.2, { after: onlyratio });
+
+  V.words('#intro', 0.2, { from: 'pop', gap: 0.14 });
+  const introOut = V.ease.inOut(V.p(notorder - 0.5, notorder - 0.1));
+  document.querySelector('#intro').style.opacity = (1 - introOut).toFixed(3);
+
+  // [[notorder]] các cột + huy hiệu thứ hạng
+  V.draw(base, notorder - 0.2, 0.6);
+  bars.forEach((b, i) => V.show(b.g, notorder + i * 0.15, { from: 'fade' }));
+  wl.forEach((d, i) => V.show(d, notorder + i * 0.15, { from: 'up' }));
+  V.show('#chain', notorder + 0.8, fin - 0.3, { from: 'up' });
+  V.show(kn.g, notorder + 0.4, { from: 'pop' });
+  V.show('#kname', notorder + 0.5, { from: 'up' });
+
+  // [[onlyratio]] vặn núm qua lại: cột co giãn như đàn accordion, thứ tự không đảo
+  const amp = V.ease.inOut(V.p(onlyratio - 0.2, onlyratio + 0.6));
+  const v = 0.5 + 0.34 * amp * Math.sin((t - onlyratio) * 1.9);
+  kn.set(t < onlyratio ? 0.5 : v);
+  const Tv = Math.pow(2.6, (kn.v - 0.5) / 0.42);
+  const q = T.temp(Tv, BASE4);
+  bars.forEach((b, i) => {
+    const h = q[i] * SC;
+    b.r.setAttribute('y', (BASEY - h).toFixed(2));
+    b.r.setAttribute('height', h.toFixed(2));
+    T.place(rk[i], XS[i], BASEY - h - 5);
+    V.show(rk[i], notorder + 0.5 + i * 0.15, { from: 'pop' });
+  });
+
+  V.show('#final', fin, { from: 'drop' });
+  V.mark('#mk', fin + 0.7, 0.6);
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: notorder, on: [12, 4], zoom: 1.08 },
+    { at: onlyratio, zoom: 1.02, dur: 1 },
+    { at: fin, zoom: 1, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+{
+  "slug": "2026-11-dut-cap-quang-bien",
+  "status": "draft",
+  "title": "Đứt cáp quang biển: vì sao mạng chậm đi chứ không mất hẳn?",
+  "title_alternatives": [
+    "Đứt cáp là tắc đường, không phải cấm đường — dữ liệu đi lối nào?",
+    "Vì sao sửa cáp quang biển mất cả tháng? Từ chiếc neo tàu tới con tàu sửa cáp"
+  ],
+  "description": "Cứ đứt cáp quang biển là web nước ngoài chậm rì, nhưng mạng vẫn chạy và trang trong nước vẫn nhanh. Video giải thích bằng hình: dữ liệu ra thế giới qua vài tuyến cáp dưới biển và đường đất liền; khi một tuyến đứt, lưu lượng dồn sang làn còn lại nên tắc chứ không mất; và vì sao sửa một sợi cáp dưới đáy biển lại tốn hàng tuần, hàng tháng.",
+  "tags": [
+    "đứt cáp quang biển",
+    "cáp quang biển",
+    "cáp biển",
+    "Internet Việt Nam",
+    "mạng chậm",
+    "Internet quốc tế",
+    "độ trễ mạng",
+    "latency",
+    "tàu sửa cáp",
+    "hạ tầng Internet",
+    "mạng máy tính",
+    "công nghệ"
+  ],
+  "audience_question": "Cứ nghe đứt cáp là vào web nước ngoài chậm, nhưng mạng vẫn chạy — dữ liệu đi đường nào, sao sửa lâu thế?",
+  "thumbnail": {
+    "title": "Đứt cáp",
+    "highlight": "tắc đường, không mất mạng",
+    "kicker": "Vì sao mạng chỉ chậm đi?",
+    "icon": "warning"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "Sửa cáp",
+      "highlight": "vì sao mất cả tháng?",
+      "kicker": "Dưới đáy Biển Đông",
+      "icon": "clock"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Tuyến cáp quang biển thứ tư gặp sự cố, Internet Việt Nam bị ảnh hưởng (VnExpress, 27/8/2026)",
+      "url": "https://vnexpress.net/tuyen-cap-quang-bien-thu-tu-gap-su-co-internet-viet-nam-bi-anh-huong-5114250.html"
+    },
+    {
+      "title": "Nhà mạng ứng phó ra sao khi hàng loạt tuyến cáp quang biển đang gặp sự cố? (Vietnam+, 28/8/2026)",
+      "url": "https://www.vietnamplus.vn/nha-mang-ung-pho-ra-sao-khi-hang-loat-tuyen-cap-quang-bien-dang-gap-su-co-post1133115.amp"
+    },
+    {
+      "title": "Bốn tuyến cáp quang biển kết nối Internet Việt Nam đi quốc tế cùng gặp sự cố (VTC News, 28/8/2026)",
+      "url": "https://vtcnews.vn/bon-tuyen-cap-quang-bien-ket-noi-internet-viet-nam-di-quoc-te-cung-gap-su-co-ar1036887.html"
+    },
+    {
+      "title": "4/8 tuyến cáp quang gặp sự cố, Internet Việt Nam đi quốc tế bị ảnh hưởng (Dân trí, 28/8/2026)",
+      "url": "https://dantri.com.vn/cong-nghe/48-tuyen-cap-quang-gap-su-co-internet-viet-nam-di-quoc-te-bi-anh-huong-20260828004736880.htm"
+    },
+    {
+      "title": "Những sợi cáp quang mỏng manh gánh nền kinh tế Internet Việt Nam (Vietcetera)",
+      "url": "https://vietcetera.com/vn/nhung-soi-cap-quang-mong-manh-ganh-nen-kinh-te-internet-viet-nam"
+    },
+    {
+      "title": "Chính thức vận hành, khai thác tuyến cáp quang đất liền quốc tế VSTN (Nhân Dân, 4/8/2025)",
+      "url": "https://nhandan.vn/chinh-thuc-van-hanh-khai-thac-tuyen-cap-quang-dat-lien-quoc-te-vstn-post898557.html"
+    },
+    {
+      "title": "Submarine Cable FAQs (TeleGeography)",
+      "url": "https://www2.telegeography.com/submarine-cable-faqs-frequently-asked-questions"
+    },
+    {
+      "title": "Submarine Cables Face Increasing Threats Amid Geopolitical Tensions and Limited Repair Capacity (Recorded Future / Insikt Group, 2025)",
+      "url": "https://www.recordedfuture.com/research/submarine-cables-face-increasing-threats"
+    },
+    {
+      "title": "Submarine communications cable — mục Cable repair (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Submarine_communications_cable"
+    },
+    {
+      "title": "About VNIX — Vietnam National Internet eXchange (VNNIC)",
+      "url": "https://vnnic.vn/en/vnix/introduction"
+    },
+    {
+      "title": "Primer on Latency and Bandwidth — High Performance Browser Networking (Ilya Grigorik, O'Reilly)",
+      "url": "https://hpbn.co/primer-on-latency-and-bandwidth/"
+    },
+    {
+      "title": "Building Blocks of TCP — High Performance Browser Networking (Ilya Grigorik, O'Reilly)",
+      "url": "https://hpbn.co/building-blocks-of-tcp/"
+    },
+    {
+      "title": "What is a CDN? (Cloudflare Learning Center)",
+      "url": "https://www.cloudflare.com/learning/cdn/what-is-a-cdn/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "[[news]]Lại đứt cáp quang biển. Bạn mở một video nước ngoài, [[slow]]nó quay vòng mãi. Nhưng [[local]]trang báo trong nước vẫn vào nhanh như thường. [[ask]]Đã đứt cáp, sao mạng không mất hẳn? Và sao sửa lâu thế?",
+      "visual": "Ẩn dụ chủ đạo lần đầu xuất hiện: bản đồ Biển Đông vẽ nét tay chiếm gần hết khung — dải đất Việt Nam bên trái, Hồng Kông phía trên bên phải, Singapore phía dưới; ngoài khơi là các 'làn cao tốc' cáp quang phát sáng chạy từ bờ Việt Nam ra các hướng. Linh vật Hộp ngồi trên bờ, tay cầm điện thoại. [[news]] Một tờ báo vẽ tay 'drop' xuống góc khung với dòng tít tự viết 'Lại đứt cáp quang biển' (không chép tít báo thật), V.shake nhẹ; một sợi cáp ngoài khơi chớp đỏ rồi tắt. [[slow]] Máy quay đẩy cận vào điện thoại của Hộp: khung video có vòng tròn tải quay mãi (xoay theo t), nhãn 'máy chủ nước ngoài'; Hộp mood mệt. [[local]] Màn hình chuyển sang một trang báo vẽ tay hiện ra 'pop' ngay, chip 'máy chủ trong nước' màu --acc2, icon check. [[ask]] Lùi máy ra toàn bản đồ: dấu hỏi to bật trên đầu Hộp; các làn cáp còn lại vẫn phát sáng, một làn tối đen. Nếu vẽ hai quần đảo thì ghi đúng 'Hoàng Sa', 'Trường Sa' (xem notes.md).",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "chapter": "Tắc đường, không phải cấm đường",
+      "narration": "Câu trả lời ngắn gọn thế này. Đứt cáp [[block]]không giống cấm đường. Nó giống [[jam]]một làn cao tốc bị chặn, xe dồn sang các làn còn lại. Xe vẫn đi, nhưng [[crawl]]chậm và kẹt. Video này sẽ đi từng bước: [[map]]dữ liệu ra nước ngoài bằng đường nào, chuyện gì xảy ra khi đứt, và vì sao sửa lâu.",
+      "visual": "Cảnh đổi nhịp `data-look=\"spot\"` (nền màu đặc). [[block]] Chữ động to 'cấm đường' bật từng từ (V.words), rồi một vạch gạch chéo quét qua (data-lint-ignore), icon x. [[jam]] Hình chính: một đoạn cao tốc 4 làn nhìn từ trên xuống, chiếm ≥ 50% khung; một làn bị chặn bằng rào chắn 'drop' xuống; các xe nhỏ (hình hộp dữ liệu) trên làn đó lách sang 3 làn bên cạnh. [[crawl]] Ba làn còn lại dày đặc xe, xe nhích chậm (vị trí theo t, tốc độ giảm dần); chữ to 'tắc đường' màu --acc thay cho 'cấm đường'. [[map]] Ba chip lộ trình xếp dọc trượt vào: '1 · đường đi', '2 · khi đứt', '3 · vì sao sửa lâu'. Khung dọc 9:16: cao tốc xoay dọc, chip ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Nhiều người thấy chậm là [[wifi]]tắt modem bật lại. Có người nghĩ [[space]]Internet đi qua vệ tinh. Thực ra, [[sea]]gần như toàn bộ dữ liệu đi quốc tế chạy trong cáp nằm dưới đáy biển. Vệ tinh chỉ gánh một phần rất nhỏ. Hiểu đường đi, [[know]]bạn sẽ biết lúc nào nên sửa máy mình, lúc nào chỉ còn cách chờ.",
+      "visual": "Hình chính: mặt cắt dọc 'từ nhà ra biển' chiếm cả khung — bên trái là ngôi nhà của Hộp với modem wifi, giữa là bờ biển, phải là mặt biển và đáy biển. [[wifi]] Hộp rút phích cắm modem rồi cắm lại, đèn modem nhấp nháy; nhãn 'chưa chắc là lỗi ở đây'. [[space]] Một vệ tinh vẽ tay 'swing' vào phía trên khung, đường tín hiệu nét đứt từ nhà lên vệ tinh, kèm dấu hỏi. [[sea]] Máy quay lia xuống đáy biển: sợi cáp to phát sáng --acc2 vẽ dần (V.draw) dọc đáy biển, rất nhiều xe dữ liệu chạy trên đó; nhãn 'cáp dưới đáy biển: gần như toàn bộ'. Vệ tinh thu nhỏ lại, chỉ còn một chấm xe lẻ loi đi qua, nhãn 'vệ tinh: rất ít'. [[know]] Hai chip ở cuối: 'lỗi trong nhà → tự sửa' (icon check) và 'lỗi ngoài biển → chờ' (icon clock). Khung dọc 9:16: nhà ở trên, biển và cáp ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "chapter": "Đường ra thế giới",
+      "narration": "Một sợi cáp quang biển, [[hose]]ở vùng nước sâu, chỉ to cỡ ống nước tưới cây. Bên trong là [[fiber]]những sợi thuỷ tinh mảnh như sợi tóc. Ánh sáng chạy trong đó, mang theo dữ liệu. [[armor]]Gần bờ, nơi tàu thuyền qua lại nhiều, cáp được bọc thêm lớp thép và chôn xuống đáy biển.",
+      "visual": "Cận cảnh lớn: mặt cắt ngang một sợi cáp phóng to chiếm ≥ 50% khung (vòng tròn nhiều lớp). [[hose]] Bên cạnh hiện một vòi tưới cây vẽ tay cùng cỡ, mũi tên so sánh '≈ ống nước tưới cây' (vùng nước sâu). [[fiber]] Máy quay đẩy cận vào lõi: vài sợi thuỷ tinh mảnh, mỗi sợi có một chấm sáng chạy dọc (V.along); nhãn 'sợi thuỷ tinh mảnh như tóc' và 'ánh sáng = dữ liệu'. [[armor]] Lùi ra: đoạn cáp gần bờ được quấn thêm các sợi thép (vòng ngoài màu --acc3 'drop' bao quanh), rồi chìm xuống lớp cát đáy biển; một con tàu nhỏ đi qua phía trên, chiếc neo lủng lẳng; nhãn 'gần bờ: bọc thép + chôn xuống'.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Việt Nam đi quốc tế qua [[count]]khoảng tám tuyến cáp quang biển. Chúng [[shore]]cập bờ ở vài trạm dọc bờ biển, như ở Quy Nhơn. Rồi [[hubs]]chạy tới Hồng Kông, Singapore, Nhật Bản, có tuyến sang tận nước Mỹ. Nghe thì nhiều. Nhưng với lưu lượng của cả nước, [[few]]đó chỉ là vài con đường cao tốc.",
+      "visual": "Bản đồ Biển Đông ẩn dụ toàn cảnh. [[count]] Lần lượt tám làn cáp phát sáng vẽ dần (V.draw, V.stagger, V.sfx pop nhẹ) từ bờ Việt Nam ra khơi; bộ đếm V.count '0 → 8 tuyến'; nhỏ ở góc: tên viết tắt AAG, APG, AAE-1, IA, ADC, SJC2… dạng nhãn chữ (không logo). [[shore]] Máy quay đẩy cận vào bờ miền Trung: một trạm cập bờ nhỏ (ngôi nhà có ăng ten) nhãn 'Quy Nhơn'. [[hubs]] Lia theo các làn cáp tới các 'thành phố đích' vẽ dạng cụm nhà: 'Hồng Kông', 'Singapore', 'Nhật Bản' ở rìa khung, và một mũi tên dài đi ra mép phải 'sang Mỹ'. [[few]] Lùi ra: cả nước hiện như một thành phố lớn với rất nhiều xe dữ liệu chờ ra biển, chen vào chỉ vài làn sáng; nhãn 'vài con đường cho cả nước'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Ngoài cáp biển, còn có [[landroute]]cáp quang chạy trên đất liền. Ví dụ, từ tháng tám năm 2025, một nhà mạng trong nước khai thác [[vstn]]một tuyến dài khoảng ba nghìn chín trăm cây số, qua Lào, Thái Lan, Malaysia, tới Singapore. Nhưng [[mostly]]theo các nhà mạng, lưu lượng quốc tế vẫn chủ yếu dựa vào cáp biển.",
+      "visual": "Cùng bản đồ ẩn dụ, máy quay lia sang phần đất liền phía tây. [[landroute]] Một con đường bộ ngoằn ngoèo nét tay màu --acc3 vẽ dần (V.draw) từ Đà Nẵng sang phía tây. [[vstn]] Đường đi lần lượt qua các nhãn quốc gia 'Lào', 'Thái Lan', 'Malaysia' rồi tới 'Singapore' (V.stagger), bộ đếm '≈ 3.900 km' (V.count), chip nhỏ 'tuyến đất liền của VNPT · từ 8/2025'. [[mostly]] Lùi ra toàn bản đồ: so sánh độ dày — các làn cáp biển rất dày, đông xe; con đường đất liền mảnh hơn với ít xe; nhãn 'phần lớn vẫn đi đường biển'. Khung dọc 9:16: bản đồ xoay sao cho Việt Nam ở giữa, Singapore ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Dữ liệu không đi thành một khối. Nó được [[packets]]chia thành nhiều gói nhỏ, như những chiếc xe. Nhà mạng [[split]]rải xe ra nhiều tuyến cáp cùng lúc, chứ không dồn vào một. Nên khi có chuyện, [[spare]]các tuyến khác vẫn đang chạy sẵn, chỉ việc nhận thêm xe.",
+      "visual": "Hình chính: một 'trạm thu phí' lớn ở bờ biển (cửa ngõ của nhà mạng) chiếm giữa khung, phía sau là 4 làn cáp toả ra biển. [[packets]] Một tấm ảnh/video to (vẽ tay) bị cắt thành nhiều ô nhỏ, mỗi ô biến thành một chiếc xe hộp có số thứ tự 1, 2, 3… (V.stagger). [[split]] Các xe đi qua trạm và được chia đều sang 4 làn khác nhau (mỗi làn một màu xe khác nhau nhẹ), nhãn 'rải ra nhiều tuyến'. [[spare]] Máy quay đẩy cận vào hai làn đang chạy bình thường, nhãn 'tuyến dự phòng: chạy sẵn'; Hộp đứng ở trạm giơ ngón cái.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "chapter": "Khi một tuyến đứt",
+      "narration": "Giờ, [[cut]]một tuyến đứt. Xe đang chạy trên đó không đi tiếp được. Nhà mạng [[reroute]]dồn lưu lượng sang các tuyến còn lại và đường đất liền. Cuối tháng tám năm 2026, khi [[four]]bốn trên tám tuyến cùng gặp sự cố, các nhà mạng làm đúng như vậy. Có nhà mạng còn [[add]]mở thêm dung lượng qua đường đất liền sang Singapore.",
+      "visual": "Bản đồ ẩn dụ, cận vào vùng biển trước trạm thu phí. [[cut]] Một làn cáp bị 'kéo' đứt đôi: hai đầu bật ra, tia lửa nhỏ, V.shake + V.sfx thud; xe trên làn đó dừng khựng, đèn đỏ. [[reroute]] Biển chỉ đường ở trạm xoay lại; dòng xe chuyển hướng (V.along theo đường mới) sang các làn còn sáng và một phần lên con đường đất liền màu --acc3. [[four]] Lùi ra toàn bản đồ: bộ đếm '4/8 tuyến gặp sự cố' (8 làn, 4 làn tối dần), chip nhỏ 'cuối 8/2026'. [[add]] Con đường đất liền sang Singapore 'nở' rộng thêm một làn (scale), nhãn 'mở thêm dung lượng đường bộ'. Khung dọc 9:16 (cảnh nằm trong Short a): trạm thu phí ở trên, các làn toả xuống dưới, bộ đếm ở trên cùng.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Nhưng làn còn lại [[lanes]]không tự rộng ra. Giờ cao điểm, xe đến nhanh hơn đường kịp cho qua. Ở mỗi nút giao, [[queue]]gói tin phải xếp hàng chờ. Dân kỹ thuật gọi là độ trễ hàng đợi. Hàng quá dài thì [[drop]]có gói bị bỏ, máy phải gửi lại. Trang tải lâu, video giật, nhưng [[still]]dữ liệu vẫn tới nơi.",
+      "visual": "Hình chính: một nút giao (bộ định tuyến vẽ như trạm gác có barie) thật to giữa khung, một làn cáp đi vào, một làn đi ra. [[lanes]] Làn vào dày đặc xe từ ba hướng đổ về, làn ra vẫn chỉ rộng như cũ; nhãn 'đường không tự rộng ra'. [[queue]] Xe xếp thành hàng dài trước barie (hàng dài ra theo t), đồng hồ nhỏ trên đầu hàng đếm lên; chip 'độ trễ hàng đợi' màu --acc. [[drop]] Hàng chạm vạch giới hạn, một chiếc xe ở cuối bị 'rơi' khỏi đường (from: 'drop' ngược — dùng hide to 'down'), rồi một chiếc xe y hệt có nhãn 'gửi lại' quay lại cuối hàng. [[still]] Barie mở, xe lần lượt qua dù chậm; xe cuối tới đích có cờ check --acc2, nhãn 'chậm nhưng tới nơi'. Khung dọc 9:16 (Short a): nút giao ở giữa, hàng xe xếp dọc xuống dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Còn một lý do nữa: [[detour]]đường vòng có thể dài hơn. Ánh sáng trong cáp chạy khoảng hai trăm nghìn cây số mỗi giây. Giả sử đường vòng dài thêm hai nghìn cây số. [[ms]]Mỗi lượt đi và về sẽ chậm thêm khoảng hai mươi mili giây. Mở một trang cần [[many]]nhiều lượt như thế. Cộng lại là thấy ì.",
+      "visual": "Bản đồ ẩn dụ thu gọn: Việt Nam bên trái, Hồng Kông bên phải. [[detour]] Đường thẳng --acc2 (tuyến đã đứt, giờ nét đứt mờ) và đường vòng --acc dài hơn đi xuống Singapore rồi mới vòng lên; nhãn 'đường vòng'. Góc dưới cố định chú thích nhỏ 'ví dụ minh hoạ'. [[ms]] Một chấm sáng chạy đi rồi chạy về theo đường vòng (V.along); đồng hồ bấm giờ to cạnh đó đếm thêm '+ 20 ms mỗi lượt' (V.count); dòng tính nhỏ '2 × 2.000 km ÷ 200.000 km/giây'. [[many]] Bên dưới, cột 'cầu thang' các lượt đi–về xếp chồng (giống phong cách tập CDN): mỗi bậc dài thêm một khúc cam, tổng thời gian dài ra; Hộp ngáp, mood mệt.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Vậy sao [[vn]]trang trong nước vẫn nhanh? Vì máy chủ của chúng đặt ở Việt Nam. Dữ liệu [[nosea]]không cần ra biển. Kể cả khi bạn dùng nhà mạng này, còn trang web dùng nhà mạng kia, [[vnix]]hai bên vẫn trao đổi ngay trong nước, ví dụ qua trạm trung chuyển Internet quốc gia.",
+      "visual": "Hình chính: phần đất liền Việt Nam phóng to thành một 'thành phố' vẽ tay, ngoài khơi là các làn cáp đang kẹt (mờ phía sau). [[vn]] Hộp gửi một xe dữ liệu tới một toà nhà nhãn 'máy chủ trong nước'; xe đi một đoạn ngắn --acc2 rồi về ngay, chip 'nhanh'. [[nosea]] Biển báo 'không cần ra biển' cắm ở lối ra cảng; dòng kẹt xe ngoài khơi không liên quan. [[vnix]] Hai khu phố hai màu khác nhau nhãn 'nhà mạng A' và 'nhà mạng B'; giữa chúng 'drop' xuống một nút giao lớn có nhãn 'trạm trung chuyển Internet quốc gia (VNIX)'; xe từ A qua nút giao sang B (V.along), không đi ra biển. V.sfx ding khi xe tới nơi.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Một số dịch vụ nước ngoài cũng [[copy]]đặt bản sao nội dung ở gần người dùng. Chuyện này mình đã có một tập riêng, về mạng phân phối nội dung. Phần có sẵn bản sao thì vẫn nhanh. Còn thứ [[live]]phải hỏi tận máy chủ gốc, như gọi API sang nước ngoài, hay đồng bộ dữ liệu lên dịch vụ đặt bên kia, [[sea]]thì vẫn phải chen ra biển.",
+      "visual": "Bố cục chia hai: trên đất liền gần Hộp có một 'kho bản sao' nhỏ màu --acc2 (tiệm tạp hoá như tập CDN); ngoài khơi xa là 'máy chủ gốc' --acc3 ở mép phải. [[copy]] Kho bản sao 'drop' xuống gần nhà Hộp, nhãn 'bản sao ở gần'; chip nhỏ 'xem tập CDN' (icon layers). Xe đi đoạn ngắn tới kho rồi về, icon check. [[live]] Hộp gõ phím trên laptop; một xe nhãn 'gọi API' và một xe 'đồng bộ dữ liệu' xuất phát, đi thẳng qua kho bản sao mà không dừng (nhãn 'không có bản sao'). [[sea]] Hai xe chen vào hàng kẹt ngoài khơi trên các làn cáp, đồng hồ quay; Hộp gãi đầu.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "chapter": "Vì sao sửa lâu?",
+      "narration": "Cáp đứt vì đâu? Theo TeleGeography, một công ty nghiên cứu viễn thông, [[anchor]]khoảng hai phần ba sự cố do tàu đánh cá và neo tàu kéo lê. [[quake]]Phần còn lại là động đất, sạt lở đáy biển, hỏng thiết bị. Còn [[shark]]cá mập cắn cáp? Cực kỳ hiếm. Cả thế giới mỗi năm có [[world]]khoảng hai trăm sự cố như vậy.",
+      "visual": "Mặt cắt dọc dưới biển, sợi cáp nằm ngang đáy biển chiếm bề ngang khung. [[anchor]] Một con tàu hàng vẽ tay trôi qua phía trên, chiếc neo to kéo lê dưới đáy (V.along) rồi móc vào cáp, cáp bị kéo cong (V.shake); một tàu cá kéo lưới cào phía sau; bánh tròn nhỏ 'khoảng 2/3' màu --acc lấp đầy. [[quake]] Phần còn lại của bánh tròn tô --acc3 với ba icon nhỏ: đất rung (đường gợn), sạt lở, thiết bị hỏng (icon warning). [[shark]] Một con cá mập hoạt hình bơi tới, há miệng gần cáp — con dấu 'CỰC HIẾM' đóng lên (data-lint-ignore); cá mập lủi đi. [[world]] Lùi ra quả địa cầu vẽ tay: các chấm đỏ nhỏ nhấp nháy rải khắp đại dương (V.rand), bộ đếm '≈ 200 sự cố/năm' (V.count).",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Việt Nam dính khá thường xuyên. Từ năm 2022 tới nay, [[forty]]đã có gần bốn mươi sự cố cáp biển, trung bình khoảng mười lần mỗi năm. Tháng hai năm 2023, [[all5]]cả năm tuyến đang chạy khi ấy cùng gặp sự cố. Phải tới [[nov]]cuối tháng mười một năm đó mới sửa xong hết.",
+      "visual": "Cảnh đổi nhịp `data-look=\"spot\"` (nền màu đặc), chữ số to. [[forty]] Con số khổng lồ đếm lên 'gần 40' (V.count) giữa khung, dưới là chú thích 'sự cố từ 2022' và chip '≈ 10 lần/năm'. [[all5]] Số thu nhỏ lên góc; năm làn cáp sáng xếp ngang khung, lần lượt tắt ngấm cả năm (V.stagger, mỗi làn một tiếng thud nhỏ), tấm lịch vẽ tay 'tháng 2/2023' 'drop' xuống. [[nov]] Tờ lịch lật nhanh từng tháng (tháng 3 → 11, tất định theo t); các làn sáng lại dần từng cái; tới 'cuối tháng 11/2023' làn cuối cùng sáng lên, nhãn 'gần 10 tháng'. Khung dọc 9:16: số ở trên, các làn xếp dọc, lịch ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Sửa lâu, phần lớn vì khâu chuẩn bị. Đầu tiên, [[locate]]trạm trên bờ đo tín hiệu để khoanh vùng chỗ hỏng. Rồi [[ship]]phải chờ tàu sửa cáp. Cả thế giới chỉ có khoảng tám mươi tàu chuyên dụng, phần lớn đang bận rải cáp mới. Và [[permit]]tàu phải xin phép nước có vùng biển đó. Có nơi mất cả mấy tuần.",
+      "visual": "Bản đồ Biển Đông ẩn dụ, máy quay ở mức trung bình. [[locate]] Từ trạm cập bờ, một xung sáng chạy dọc làn cáp đứt (V.along) rồi dội ngược lại; một vòng tròn khoanh vùng nét đứt co dần lại quanh điểm hỏng giữa biển, nhãn 'khoanh vùng chỗ hỏng'. [[ship]] Một con tàu sửa cáp vẽ tay (mũi tàu có bánh xe lớn để kéo cáp) xuất hiện ở xa, đang bận rải một sợi cáp mới khác; chip '≈ 80 tàu cả thế giới', nhãn trên tàu 'đang bận'. [[permit]] Một tập giấy tờ có con dấu bay tới chồng lên nhau trước mũi tàu, đồng hồ cát chảy (theo t), nhãn 'xin phép vùng biển · có khi vài tuần'; tàu đứng chờ, nhấp nhô (data-float). Khung dọc 9:16 (Short b): trạm bờ ở trên, điểm hỏng giữa, tàu ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Tới nơi, tàu [[grapnel]]thả một cái móc, kéo lê dưới đáy biển cho tới khi móc trúng cáp. Ở chỗ sâu, cáp thường [[cutup]]bị cắt rồi kéo từng đầu lên tàu. Trên boong, thợ [[splice]]cắt bỏ đoạn hỏng, nối một đoạn cáp mới vào, hàn lại từng sợi quang, rồi đo thử. Xong mới [[lay]]thả cáp trở lại đáy biển.",
+      "visual": "Mặt cắt dọc: mặt biển với tàu sửa cáp ở trên (chiếm nửa trên), đáy biển với sợi cáp đứt ở dưới. [[grapnel]] Một chiếc móc nhiều ngạnh thả xuống theo sợi dây, kéo lê trên đáy (V.along) và móc trúng cáp, V.sfx click. [[cutup]] Cáp bị cắt; một đầu được kéo lên boong (dây căng, máy quay lia lên theo), đầu kia gắn phao đánh dấu nổi trên mặt nước; nhãn 'kéo từng đầu lên'. [[splice]] Cận cảnh trên boong: hai đầu cáp đặt trên bàn, đoạn hỏng bị cắt bỏ (gạch chéo), một đoạn cáp mới màu --acc2 được đặt vào giữa; tia sáng nhỏ ở mỗi mối hàn sợi quang (V.stagger), đồng hồ đo hiện icon check. [[lay]] Cáp đã nối được thả xuống, nằm lại đáy biển thành hình chữ U (vì dài hơn), làn cáp sáng trở lại; Hộp trên boong bật nắp 'aha'. Khung dọc 9:16 (Short b): tàu ở trên, đáy biển ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Cộng hết lại, theo số liệu ngành cáp biển, [[avg]]năm 2023 trung bình mất khoảng bốn mươi ngày cho một lần sửa. Ở Việt Nam, [[vn]]có tuyến kéo dài vài tháng, thậm chí nửa năm. Trong lúc chờ, [[wait]]cả nước dùng chung những tuyến còn lại. Đó là lý do mạng chậm dai dẳng, chứ không mất hẳn.",
+      "visual": "Hình chính: một thanh thời gian ngang thật to (dạng con đường) chạy dọc khung. [[avg]] Con tàu sửa cáp nhỏ chạy dọc thanh, bộ đếm '≈ 40 ngày' (V.count), chip nhỏ 'trung bình 2023, toàn cầu'. [[vn]] Thanh kéo dài thêm ra phía phải, máy quay lia theo: các mốc 'vài tháng' rồi 'nửa năm' hiện lên, mốc cuối tô --warn. [[wait]] Lùi máy ra: phía trên thanh thời gian là bản đồ ẩn dụ — các làn cáp còn lại vẫn kẹt nhưng xe vẫn nhích đều; nhãn to cuối cảnh 'chậm dai dẳng — không mất hẳn'. Hộp ngồi chờ trên bờ, tay cầm cốc trà.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Thấy mạng chậm, đừng vội [[reset]]tắt modem bật lại. Thử [[test]]mở một trang trong nước và một trang nước ngoài. Trong nước nhanh, nước ngoài chậm, khả năng cao là đường quốc tế. Lúc đó, [[vpn]]bật VPN thường không cứu được. Gói tin vẫn phải đi qua chính những sợi cáp ấy, lại còn vòng thêm một chặng.",
+      "visual": "Hình chính: hai cửa sổ trình duyệt vẽ tay đặt cạnh nhau chiếm ≥ 50% khung (khung dọc: trên dưới). [[reset]] Tay Hộp vươn tới modem, khựng lại; biển nhỏ 'khoan đã'. [[test]] Cửa sổ trái 'trang trong nước' tải xong ngay (icon check --acc2); cửa sổ phải 'trang nước ngoài' quay vòng mãi (icon clock --acc); một chẩn đoán to 'đường quốc tế' bật ra giữa hai cửa sổ (from: 'zoom'). [[vpn]] Một đường hầm nhãn 'VPN' vẽ vào trước xe dữ liệu; nhưng đường hầm dẫn ra cùng làn cáp đang kẹt ngoài biển, cộng thêm một khúc vòng qua 'máy chủ VPN'; con dấu 'không thêm cáp' đóng lên (data-lint-ignore).",
+      "author_insight": true
+    },
+    {
+      "id": "19",
+      "narration": "Nếu bạn viết phần mềm gọi API ở nước ngoài, hãy coi đứt cáp là chuyện sẽ xảy ra. [[timeout]]Đặt thời gian chờ đủ rộng, đừng quá ngắn. [[retry]]Lỗi thì thử lại, mỗi lần giãn cách xa hơn. Và đảm bảo gửi lại không bị làm hai lần. [[mirror]]Các gói thư viện máy chủ cần, nên tải sẵn hoặc dùng bản sao đặt trong nước.",
+      "visual": "Hình chính: một chiếc 'xe API' to xuất phát từ laptop của Hộp, đi ra làn cáp ngoài biển (kẹt). [[timeout]] Một đồng hồ hẹn giờ to trên nóc xe; cảnh hai phiên bản: đồng hồ quá ngắn hết giờ khi xe còn giữa đường (icon x), đồng hồ đủ rộng thì xe kịp tới (icon check). [[retry]] Xe bị bật lại, xuất phát lại ba lần, khoảng cách giữa các lần dài dần trên một trục thời gian (1s · 2s · 4s, nhãn 'giãn cách'); tờ biên lai có mã giao dịch giống nhau dán trên cả ba xe, nhãn 'gửi lại không làm hai lần' (nhắc tập về thanh toán hai lần). [[mirror]] Một kho thư viện nhỏ màu --acc2 'drop' xuống ngay trong đất liền cạnh máy chủ, nhãn 'tải sẵn · bản sao trong nước'; máy chủ lấy gói từ đó, không cần ra biển.",
+      "author_insight": true
+    },
+    {
+      "id": "20",
+      "narration": "Với hệ thống quan trọng, có thể [[two]]mua đường truyền của hai nhà mạng. Vì mỗi nhà mạng góp vốn và thuê dung lượng trên những tuyến cáp khác nhau. Đánh đổi là [[cost]]tốn tiền hơn, cấu hình phức tạp hơn. Còn việc không gấp, như tải bản cập nhật lớn, [[offpeak]]hãy dời ra ngoài giờ cao điểm.",
+      "visual": "Hình chính: một văn phòng nhỏ (toà nhà vẽ tay) với hai sợi dây ra hai trạm thu phí khác màu, mỗi trạm dẫn ra những làn cáp khác nhau. [[two]] Dây thứ hai 'swing' vào; một làn của nhà mạng A đứt (chớp đỏ), xe tự chuyển sang dây của nhà mạng B, chạy tiếp; nhãn 'hai nhà mạng · khác tuyến cáp'. [[cost]] Cái cân hai đĩa: đĩa trái 'ít gián đoạn hơn', đĩa phải 'tốn tiền + cấu hình phức tạp'; cân chao nhẹ. [[offpeak]] Đồng hồ treo tường quay từ tối sang sáng sớm; làn cáp từ kẹt cứng thành thưa xe, một xe to nhãn 'bản cập nhật lớn' chạy thong thả; Hộp gật gù.",
+      "author_insight": true
+    },
+    {
+      "id": "21",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại. [[r1]]Internet đi quốc tế chủ yếu chạy qua vài tuyến cáp dưới biển, cộng thêm đường đất liền. [[r2]]Một tuyến đứt, xe dữ liệu dồn sang làn khác: tắc đường, chứ không phải cấm đường. [[r3]]Sửa lâu vì phải tìm chỗ hỏng, chờ tàu, xin phép. [[q]]Lần đứt cáp gần nhất, việc nào của bạn bị ảnh hưởng nhất? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Lùi máy ra toàn cảnh bản đồ Biển Đông ẩn dụ. [[r1]] Các làn cáp biển và con đường đất liền sáng lên, nhãn 1 'vài tuyến cáp biển + đường đất liền'. [[r2]] Một làn tắt, xe dồn sang làn bên cạnh và nhích chậm, nhãn 2 'tắc đường ≠ cấm đường'. [[r3]] Con tàu sửa cáp từ từ tiến ra giữa biển tới điểm hỏng (V.along chậm), ba icon nhỏ theo sau: khoanh vùng (search), chờ tàu (clock), xin phép (doc); nhãn 3 'tìm · chờ tàu · xin phép'. [[q]] Mọi thứ dồn lên trên; ô bình luận 'Lần đứt cáp gần nhất, việc nào của bạn bị ảnh hưởng nhất?' với con trỏ nhấp nháy (tất định theo t). Hộp vẫy tay.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Đứt cáp quang biển mà mạng vẫn chạy — vì sao?",
+      "hook": "Đứt cáp mà mạng *vẫn chạy*?",
+      "hook_kicker": "Tắc đường, không phải cấm đường",
+      "hook_narration": "Đứt cáp quang biển, sao mạng không mất hẳn mà chỉ chậm đi?",
+      "scenes": [
+        "08",
+        "09"
+      ],
+      "description": "Khi một tuyến cáp quang biển đứt, nhà mạng dồn lưu lượng sang các tuyến còn lại và đường đất liền. Các làn đó không tự rộng ra, nên gói tin phải xếp hàng chờ — mạng chậm đi chứ không mất hẳn."
+    },
+    {
+      "id": "b",
+      "title": "Sửa một sợi cáp dưới đáy biển thế nào — và vì sao mất cả tháng?",
+      "hook": "Sửa cáp dưới biển *mất cả tháng*?",
+      "hook_kicker": "Bên trong một lần sửa cáp quang biển",
+      "hook_narration": "Sửa một sợi cáp nằm dưới đáy biển, người ta làm thế nào?",
+      "scenes": [
+        "15",
+        "16"
+      ],
+      "description": "Phải khoanh vùng chỗ hỏng, chờ một trong khoảng 80 tàu sửa cáp trên thế giới và xin phép vùng biển. Tới nơi, tàu thả móc kéo cáp lên, cắt bỏ đoạn hỏng, nối đoạn mới, hàn lại từng sợi quang rồi thả xuống."
+    }
+  ]
+}

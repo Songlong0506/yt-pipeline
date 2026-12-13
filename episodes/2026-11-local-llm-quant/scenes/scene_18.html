@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 3.4vmin; width: 108vmin; }
+  .head { text-align: center; }
+  .head .k { font-size: 2.9vmin; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+  .head .h { font-size: 4.8vmin; font-weight: 800; margin-top: .3vmin; }
+  .list { display: flex; flex-direction: column; gap: 2vmin; width: 100%; }
+  .item { display: flex; align-items: center; gap: 2.6vmin; padding: 2.4vmin 3.4vmin; position: relative; }
+  .item .badge { flex: none; width: 8.4vmin; height: 8.4vmin; border-radius: 50%; display: grid; place-items: center; font-size: 4.6vmin; }
+  .item.good .badge { background: color-mix(in srgb, var(--ok) 18%, var(--surface2)); color: var(--ok); }
+  .item.bad .badge { background: color-mix(in srgb, var(--warn) 18%, var(--surface2)); color: var(--warn); }
+  .item .h3 { font-size: 4vmin; font-weight: 700; }
+  .item .h3 b { color: var(--acc); } .item.good .h3 .g { color: var(--ok); }
+  .strike { position: absolute; left: 14vmin; right: 4vmin; top: 50%; height: .5vmin; background: var(--warn); transform-origin: left center; border-radius: .5vmin; }
+  #sign { width: 100%; padding: 2.6vmin 3.4vmin; border-color: color-mix(in srgb, var(--warn) 55%, transparent); display: flex; flex-direction: column; gap: 1.6vmin; }
+  #sign .t { display: flex; align-items: center; gap: 1.6vmin; font-size: 3.6vmin; font-weight: 800; color: var(--warn); }
+  #sign .chips { display: flex; gap: 1.6vmin; flex-wrap: wrap; }
+  #sign .chip { font-size: 3vmin; font-weight: 700; padding: 1vmin 2.2vmin; }
+  #sign .why { font-size: 3.2vmin; font-weight: 600; }
+  #sign .why b { color: var(--warn); }
+
+  @media (orientation: portrait) {
+    .wrap { width: 88vw; }
+    .item .h3 { font-size: 3.8vmin; text-wrap: balance; }
+    #sign .t { font-size: 3.6vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="head"><div class="k">Kinh nghiệm thực tế</div><div class="h">Chọn quant sao cho đỡ hối hận</div></div>
+      <div class="list">
+        <div class="card item good" id="i1"><div class="badge"><i data-icon="check"></i></div>
+          <div class="h3">Máy phổ thông → <b>Q4_K_M</b> là mặc định đáng dùng</div></div>
+        <div class="card item bad" id="i2"><div class="badge"><i data-icon="x"></i></div>
+          <div class="h3">Cố nhét model thật to ở bản 2–3 bit cho "oai"</div>
+          <div class="strike" id="strike" data-lint-ignore></div></div>
+        <div class="card item good" id="i3"><div class="badge"><i data-icon="check"></i></div>
+          <div class="h3">Model <span class="g">nhỏ hơn</span> ở Q4 thường ổn định và ít bịa hơn</div></div>
+      </div>
+      <div class="card" id="sign">
+        <div class="t"><i data-icon="warning"></i>Khi model trả lời kém hẳn</div>
+        <div class="chips"><span class="chip">lặp từ</span><span class="chip">bịa đặt</span><span class="chip">quên ngữ cảnh</span></div>
+        <div class="why">→ thường do <b>quant quá thấp</b>, hoặc ngữ cảnh đẩy model <b>tràn ra đĩa</b></div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const def = V.cue('default', 2.00), mistake = V.cue('mistake', 5.72), better = V.cue('better', 10.06), sign = V.cue('sign', 13.98);
+  V.show('.head', 0.2, { from: 'up' });
+  V.show('#i1', def, { from: 'left', dist: 5 });
+  V.show('#i2', mistake, { from: 'left', dist: 5 });
+  // gạch bỏ cách làm sai
+  const sp = V.ease.inOut(V.p(mistake + 1.0, mistake + 1.6));
+  V.$('#strike').style.transform = `scaleX(${sp})`;
+  V.$('#i2').style.filter = `saturate(${1 - 0.6 * sp})`;
+  if (sp > 0.5) V.$('#i2').querySelector('.h3').style.color = 'var(--dim)';
+  else V.$('#i2').querySelector('.h3').style.color = '';
+  V.show('#i3', better, { from: 'left', dist: 5 });
+  V.show('#sign', sign, { from: 'up' });
+});
+</script>
+</body>
+</html>

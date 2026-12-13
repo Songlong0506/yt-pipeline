@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .kicker.top { color: var(--dim); }
+  #scaleWrap { position: relative; width: 110vmin; height: 56vmin; }
+  #beam { position: absolute; left: 50%; top: 20vmin; width: 84vmin; height: 2.2vmin; border-radius: 2vmin;
+          background: var(--dim); transform-origin: center; }
+  .pan { position: absolute; top: 1vmin; width: 38vmin; display: flex; flex-direction: column; align-items: center; gap: 1.6vmin; }
+  .pan.left { left: 0; transform: translate(-50%, 0); }
+  .pan.right { right: 0; transform: translate(50%, 0); }
+  .pan .tray { width: 34vmin; min-height: 16vmin; border-radius: 1.6vmin; background: var(--surface2);
+               border: .3vmin solid var(--line); display: flex; flex-wrap: wrap; gap: .8vmin; padding: 1.6vmin; align-content: center; justify-content: center; }
+  .wcard { padding: .5vmin 1.2vmin; border-radius: .8vmin; background: color-mix(in srgb, var(--acc3) 22%, var(--surface));
+           color: var(--acc3); font-size: 2.3vmin; font-weight: 700; }
+  .lett { width: 3vmin; height: 3.6vmin; border-radius: .5vmin; display: grid; place-items: center;
+          background: color-mix(in srgb, var(--warn) 22%, var(--surface)); color: var(--warn); font-size: 2.1vmin; font-weight: 800; font-family: var(--mono); }
+  .pan .lbl { font-size: 3vmin; font-weight: 700; }
+  .left .lbl { color: var(--acc3); }
+  .right .lbl { color: var(--warn); }
+  #fulcrum { position: absolute; left: 50%; top: 21vmin; transform: translateX(-50%);
+             border-left: 6vmin solid transparent; border-right: 6vmin solid transparent;
+             border-bottom: 24vmin solid color-mix(in srgb, var(--mute) 50%, var(--surface)); }
+  #sub { display: flex; align-items: center; gap: 1.6vmin; font-size: 4.4vmin; font-weight: 800; color: var(--acc); }
+  #sub .chip { font-size: 3.6vmin; background: color-mix(in srgb, var(--acc) 20%, var(--surface2)); color: var(--acc);
+               padding: 1vmin 2.4vmin; border-radius: 1.2vmin; }
+  #sub .small { color: var(--dim); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker top">Vì sao băm kiểu "nửa vời"?</div>
+    <div id="scaleWrap">
+      <div id="fulcrum"></div>
+      <div id="beam">
+        <div class="pan left" id="panL">
+          <div class="tray" id="trayL"></div>
+          <div class="lbl">từ điển khổng lồ</div>
+        </div>
+        <div class="pan right" id="panR">
+          <div class="tray" id="trayR"></div>
+          <div class="lbl">câu quá dài</div>
+        </div>
+      </div>
+    </div>
+    <div id="sub"><span class="chip">subword</span><span>cắt theo mảnh từ</span><span class="small">— đường ở giữa</span></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.$('#trayL').innerHTML = Array.from({ length: 10 }, () => `<span class="wcard">từ</span>`).join('');
+V.$('#trayR').innerHTML = 'xinchaoban'.split('').map(c => `<span class="lett">${c}</span>`).join('');
+
+V.scene((t) => {
+  const tudien = V.cue('tudien', 2.97), kytu = V.cue('kytu', 6.81), subword = V.cue('subword', 9.96);
+  V.show('.kicker.top', 0.2, { from: 'fade' });
+  V.show('#scaleWrap', 0.5, { from: 'up' });
+
+  // góc nghiêng của đòn cân: âm = trái nặng (trái xuống)
+  let ang = 0;
+  if (t < tudien) ang = 0;
+  else if (t < kytu) ang = -9 * V.ease.inOut(V.p(tudien, tudien + 1.0));
+  else if (t < subword) ang = V.lerp(-9, 9, V.ease.inOut(V.p(kytu, kytu + 1.0)));
+  else ang = V.lerp(9, 0, V.ease.inOut(V.p(subword, subword + 1.0)));
+  V.$('#beam').style.transform = `translateX(-50%) rotate(${ang}deg)`;
+  // pan giữ thẳng đứng + trồi lên/xuống theo đòn cân
+  const dy = Math.sin(ang * Math.PI / 180) * 42; // xấp xỉ vmin dịch chiều cao đầu đòn
+  V.$('#panL').style.transform = `translate(-50%, ${dy}vmin) rotate(${-ang}deg)`;
+  V.$('#panR').style.transform = `translate(50%, ${-dy}vmin) rotate(${-ang}deg)`;
+
+  // nạp đồ vào đĩa theo cue
+  V.$$('#trayL .wcard').forEach((el, i) => V.show(el, tudien + i * 0.05, { from: 'pop', dur: 0.3 }));
+  V.$$('#trayR .lett').forEach((el, i) => V.show(el, kytu + i * 0.05, { from: 'pop', dur: 0.3 }));
+
+  // [[subword]] chip sáng ở điểm cân bằng
+  V.show('#sub', subword, { from: 'up' });
+  if (V.pulse(subword + 1.0, 0.6) > 0) V.$('#sub .chip').style.transform = `scale(${1 + 0.1 * V.pulse(subword + 1.0, 0.6)})`;
+});
+</script>
+</body>
+</html>

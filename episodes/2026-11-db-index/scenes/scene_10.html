@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 2.4vmin; width: 100%; }
+  svg#tree { width: 150vmin; max-width: 94vw; height: 62vmin; overflow: visible; }
+  .legend { display: flex; gap: 4vmin; font-size: 3vmin; font-weight: 700; }
+  .legend .d { display: inline-block; width: 2.4vmin; height: 2.4vmin; border-radius: .5vmin; vertical-align: -.2vmin; margin-right: 1vmin; }
+  .legend .gc { color: var(--acc); } .legend .gc .d { background: var(--acc); }
+  .legend .bc { color: var(--acc3); } .legend .bc .d { background: var(--acc3); }
+  .legend .lc { color: var(--acc2); } .legend .lc .d { background: var(--acc2); }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Cấu trúc cây B-tree</div>
+    <div class="wrap">
+      <svg id="tree" viewBox="0 0 160 106" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="legend">
+        <span class="gc" id="lg1"><span class="d"></span>gốc</span>
+        <span class="bc" id="lg2"><span class="d"></span>nhánh</span>
+        <span class="lc" id="lg3"><span class="d"></span>lá → dòng thật</span>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = V.$('#tree');
+const T = buildBTree(svg);
+// con trỏ từ lá xuống "dòng dữ liệu thật" (số dòng vật lý lộn xộn)
+const PHYS = [7, 2, 9, 1, 5, 8, 3, 6, 4];
+const ptrs = [], cells = [];
+T.leafX.forEach((lx, i) => {
+  const ln = svgEl('line', { x1: lx, y1: T.leafY + 5.5, x2: lx, y2: 95.5, stroke: 'var(--acc2)', 'stroke-width': 0.4, 'stroke-dasharray': '1 1' });
+  svg.appendChild(ln); ptrs.push(ln);
+  const g = svgEl('g', {});
+  const r = svgEl('rect', { x: lx - 6, y: 96, width: 12, height: 8, rx: 1.4, fill: 'var(--surface)', stroke: 'var(--line)', 'stroke-width': 0.4 });
+  const tx = svgEl('text', { x: lx, y: 100.4, 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: 'var(--dim)', 'font-size': 3.6, 'font-weight': 700, 'font-family': 'JetBrains Mono, monospace' });
+  tx.textContent = '#' + PHYS[i];
+  g.appendChild(r); g.appendChild(tx); svg.appendChild(g); cells.push(g);
+});
+
+V.scene((t) => {
+  const btree = V.cue('btree', 2.03), root = V.cue('root', 4.83),
+        branch = V.cue('branch', 8.24), leaf = V.cue('leaf', 10.29);
+  V.show('#k', 0.1, { from: 'fade' });
+
+  // gốc
+  V.show(T.root, root, { from: 'pop' });
+  V.show('#lg1', root, { from: 'fade' });
+  // nhánh + cạnh gốc→nhánh
+  V.stagger(T.branches, branch, 0.12, { from: 'pop', dur: 0.4 });
+  T.edgesRB.forEach((e, i) => V.show(e, branch + i * 0.12, { from: 'fade' }));
+  V.show('#lg2', branch, { from: 'fade' });
+  // lá + cạnh nhánh→lá + con trỏ xuống dòng thật
+  V.stagger(T.leaves, leaf, 0.06, { from: 'pop', dur: 0.35 });
+  T.edgesBL.forEach((e, i) => V.show(e, leaf + i * 0.04, { from: 'fade' }));
+  V.show('#lg3', leaf + 0.3, { from: 'fade' });
+  ptrs.forEach((p, i) => V.draw(p, leaf + 0.8 + i * 0.05, 0.4));
+  V.stagger(cells, leaf + 1.0, 0.05, { from: 'up', dist: 1.5, dur: 0.35 });
+  // leafLink chưa dùng ở cảnh này
+  T.leafLink.style.opacity = 0;
+});
+</script>
+</body>
+</html>

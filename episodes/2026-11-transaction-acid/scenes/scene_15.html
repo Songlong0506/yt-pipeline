@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .ttl { font-size: 4.4vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl ttl" id="tDisk">Ổ đĩa: dữ liệu thật</div>
+  <div class="lbl acc3 ttl" id="tLog">Sổ nhật ký</div>
+  <div class="chp dim" id="demo">minh hoạ</div>
+  <div class="lbl" id="slow">nhảy khắp nơi: lâu</div>
+  <div class="lbl acc3" id="quick">ghi một mạch: nhanh</div>
+  <div class="lbl acc3" id="later">← cập nhật dần</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+// ổ đĩa vẽ như tấm bản đồ chia ô
+const disk = G.mk('g', {}, svg);
+G.mk('rect', { x: 8, y: 20, width: 66, height: 42, rx: 2, fill: 'color-mix(in srgb, var(--acc3) 8%, var(--surface))', stroke: G.INK, 'stroke-width': 0.7 }, disk);
+const CW = 9.6, CH = 8.6, cells = [];
+for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
+  cells.push(G.mk('rect', { x: 11 + c * (CW + 0.8), y: 23 + r * (CH + 0.8), width: CW, height: CH, rx: 0.8,
+    fill: 'var(--surface)', stroke: 'color-mix(in srgb, var(--stroke) 55%, transparent)', 'stroke-width': 0.35 }, disk));
+}
+const cellC = (c, r) => [11 + c * (CW + 0.8) + CW / 2, 23 + r * (CH + 0.8) + CH / 2];
+const TG = [[1, 0], [5, 2], [2, 3]].map(([c, r]) => ({ c, r, p: cellC(c, r), cell: cells[r * 6 + c] }));
+
+// thùng giao dịch nhỏ ở khe giữa — nơi các thay đổi xuất phát
+const bx = G.box(svg, 81, 71, 0.3, { face: false });
+const SRC = [81, 66];
+const path = G.arrow(svg, `M${SRC[0]} ${SRC[1]} L${TG[0].p[0]} ${TG[0].p[1]} L${TG[1].p[0]} ${TG[1].p[1]} L${TG[2].p[0]} ${TG[2].p[1]}`,
+  { color: 'var(--acc)', width: 0.7, dash: '1.6 1.2', head: 2 });
+const dots = TG.map((g, i) => {
+  const d = G.mk('g', {}, svg);
+  G.mk('circle', { cx: g.p[0], cy: g.p[1], r: 3.1, fill: 'var(--acc)', stroke: G.INK, 'stroke-width': 0.45 }, d);
+  G.text(d, g.p[0], g.p[1] + 0.2, String(i + 1), { font: 'var(--font)', size: 3.6, weight: 800, fill: 'var(--surface)' });
+  return d;
+});
+
+// sổ nhật ký: ba thay đổi nối đuôi
+const nb = G.notebook(svg, 88, 20, 64, 42, { gap: 8.5 });
+const LN = ['1  số dư An', '2  số dư Bình', '3  lịch sử chuyển'];
+const lines = LN.map((s, i) => G.text(nb.g, 97, 26 + i * 8.5, '', { anchor: 'start', font: 'var(--mono)', size: 4.2, weight: 700, fill: 'var(--acc3)' }));
+const pen = G.pencil(svg, 1.0);
+
+// hai đồng hồ so sánh
+const ckA = G.clock(svg, 16, 74, 5.5, 'var(--acc)');
+const ckB = G.clock(svg, 96, 74, 5.5, 'var(--acc3)');
+
+// nhiều thùng nhỏ cùng chốt một lần ghi sổ
+const minis = [98, 116, 134].map((x) => G.box(svg, x, 74, 0.36, { face: false }));
+const stampB = G.stamp(svg, 'GHI SỔ', { size: 4.2, color: 'var(--acc3)', sub: 'một lần' });
+stampB.at(116, 74, -8);
+
+// cập nhật dần: từ sổ về các ô
+const back = TG.map((g, i) => G.arrow(svg, [88.5, 26 + i * 8.5, g.p[0] + 3.6, g.p[1]], { color: 'var(--acc3)', width: 0.6, dash: '1.4 1.2', bend: i === 1 ? 0 : (i ? -4 : 4), head: 2 }));
+
+G.place('#tDisk', 41, 12.5);
+G.place('#tLog', 120, 12.5);
+G.place('#demo', 146, 12.5);
+G.place('#slow', 41, 74);
+G.place('#quick', 127, 74);
+G.place('#later', 41, 71);
+
+V.scene((t) => {
+  const sc = V.cue('scatter', 3.68), ap = V.cue('append', 6.46), fa = V.cue('fast', 8.5), ba = V.cue('batch', 11.28), la = V.cue('later', 12.94);
+
+  V.show(disk, 0.2, { from: 'up' });
+  V.show('#tDisk', 0.5, { from: 'down' });
+  V.show(nb.g, 0.6, { from: 'up' });
+  V.show('#tLog', 0.9, { from: 'down' });
+  V.show(bx.g, 1.4, ba - 0.2, { from: 'pop' });
+
+  // [[scatter]] ba thay đổi nhảy tới ba ô cách xa nhau
+  V.show(ckA.g, sc - 0.4, ba - 0.25, { from: 'pop', sfx: false });
+  const pp = G.drawArrow(path, sc, 2.0);
+  path.g.style.opacity = t < ba - 0.2 ? 1 : 0;
+  // tỉ lệ đường đi tới từng ô (đoạn 1 dài hơn nhiều)
+  const reach = [0.36, 0.72, 1.0];
+  dots.forEach((d, i) => {
+    const on = pp >= reach[i] - 0.02;
+    d.style.opacity = on ? 1 : 0;
+    if (on) V.sfx('boop', sc + reach[i] * 2.0 - 0.04, 0.4);
+  });
+  TG.forEach((g) => { g.cell.style.fill = ''; });
+  ckA.set(V.ease.out(V.p(sc, sc + 3.6)) * 2.4);
+
+  // [[append]] ghi nối đuôi trong sổ
+  V.show(ckB.g, ap - 0.3, ba - 0.25, { from: 'pop', sfx: false });
+  const CPS = 26;
+  let px = 0, py = 0, writing = false, at0 = ap;
+  LN.forEach((s, i) => {
+    const n = V.type(lines[i], s, at0, CPS, { cursor: false, sfx: false });
+    if (t >= at0 && n < 1) { px = 97 + s.length * 2.52 * n; py = 26 + i * 8.5; writing = true; }
+    if (t >= at0) V.sfx('pen', at0, 0.4, s.length / CPS);
+    at0 += s.length / CPS + 0.05;
+  });
+  G.shift(pen.g, px + 0.8, py + 1.6);
+  pen.g.style.opacity = writing ? 1 : 0;
+  ckB.set(V.ease.out(V.p(ap, ap + 1.2)) * 0.35);
+
+  // [[fast]] so sánh
+  V.show('#slow', fa, ba - 0.25, { from: 'up' });
+  V.show('#quick', fa + 0.35, ba - 0.25, { from: 'up' });
+  V.show('#demo', fa + 0.6, { from: 'pop', sfx: false });
+
+  // [[batch]] nhiều thùng nhỏ, một con dấu
+  minis.forEach((m, i) => V.show(m.g, ba + i * 0.18, { from: 'drop', sfx: i === 0 ? 'pop' : false }));
+  V.show(stampB.g, ba + 0.9, { from: 'zoom', dur: 0.3 });
+  if (t >= ba + 0.9) V.shake(ba + 1.05, 0.4);
+
+  // [[later]] dữ liệu thật được cập nhật dần về sau
+  back.forEach((a, i) => {
+    const p = G.drawArrow(a, la + 0.2 + i * 0.45, 0.6);
+    if (p >= 1) TG[i].cell.style.fill = 'color-mix(in srgb, var(--acc3) 30%, var(--surface))';
+  });
+  V.show('#later', la + 0.3, { from: 'right' });
+  dots.forEach((d) => { if (t >= la) d.style.opacity = (1 - V.p(la, la + 0.4)).toFixed(3); });
+
+  V.camera([
+    { at: 0, zoom: 1.0 },
+    { at: sc - 0.3, on: disk, zoom: 1.14, strength: 0.5 },
+    { at: ap - 0.3, on: nb.g, zoom: 1.14, strength: 0.5 },
+    { at: fa - 0.2, zoom: 1.0, dur: 0.8 },
+    { at: la, zoom: 1.04, on: [-8, 0], strength: 1 },
+  ]);
+});
+</script>
+</body>
+</html>

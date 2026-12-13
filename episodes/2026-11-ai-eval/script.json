@@ -1,0 +1,232 @@
+{
+  "slug": "2026-11-ai-eval",
+  "status": "rendered",
+  "theme": "dark",
+  "title": "Làm sao biết AI của bạn chạy đúng? Chuyện 'eval'",
+  "title_alternatives": [
+    "Eval cho AI: cách đo đúng–sai thay vì 'thử vài câu thấy ổn'",
+    "AI của bạn trả lời đúng không? Bộ test + LLM chấm bài"
+  ],
+  "description": "Làm xong một tính năng AI rồi, làm sao đo được nó trả lời đúng hay sai — thay vì 'thử vài câu thấy ổn'? Video giải thích cách nghĩ về đo lường (eval): dựng bộ câu hỏi mẫu + đáp án, chấm tay một ít, rồi dùng 'LLM chấm bài' (LLM-as-judge) để chấm hàng loạt — và vì sao phải luôn kiểm xem máy chấm có khớp người chấm không.",
+  "tags": [
+    "eval",
+    "đánh giá LLM",
+    "LLM evaluation",
+    "LLM-as-judge",
+    "LLM chấm bài",
+    "AI",
+    "LLM",
+    "rubric",
+    "kiểm thử AI",
+    "golden dataset"
+  ],
+  "audience_question": "Làm xong một tính năng AI rồi, làm sao đo được nó trả lời đúng hay sai — thay vì 'thử vài câu thấy ổn'?",
+  "thumbnail": {
+    "title": "ĐÚNG?",
+    "highlight": "Đo AI thế nào",
+    "kicker": "Chuyện eval",
+    "icon": "check"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "AI",
+      "highlight": "Máy chấm AI?",
+      "kicker": "LLM chấm bài",
+      "icon": "target"
+    }
+  ],
+  "sources": [
+    {
+      "title": "testmuai — The Complete Guide to LLM Evaluation",
+      "url": "https://www.testmuai.com/blog/llm-evaluation/"
+    },
+    {
+      "title": "Confident AI — Why LLM-as-a-Judge is the Best LLM Evaluation Method",
+      "url": "https://www.confident-ai.com/blog/why-llm-as-a-judge-is-the-best-llm-evaluation-method"
+    },
+    {
+      "title": "Anthropic (Engineering) — Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Anthropic (Claude Platform Docs) — Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn vừa làm xong một tính năng AI. [[try]]Gõ thử dăm câu, thấy trả lời trôi chảy, yên tâm bấm lên thật. Rồi người dùng hỏi một kiểu khác — [[wrong]]và nó trả lời sai, sai một cách rất tự tin. [[q]]Làm sao biết AI của bạn chạy đúng, trước khi người dùng phát hiện giúp bạn?",
+      "visual": "Nền tối. [[try]] Một ô chat hiện 2–3 câu hỏi mẫu, mỗi câu kèm dấu check xanh 'ổn'. [[wrong]] Câu hỏi thứ tư kiểu khác hiện ra, câu trả lời bên dưới gạch đỏ kèm dấu x và chip 'sai mà tự tin'. [[q]] Mọi thứ mờ đi, giữa khung hiện dòng chữ lớn 'AI của bạn chạy đúng không?' với một dấu hỏi to.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "02",
+      "narration": "Câu trả lời có một cái tên: [[eval]]eval — tức đánh giá. [[mean]]Eval là đo xem AI có cho ra kết quả đúng, bám nguồn và đầy đủ cho đúng việc của bạn hay không. [[swap]]Nó thay cảm nhận 'thấy ổn' bằng một con số lặp lại được — để so sánh giữa các phiên bản.",
+      "visual": "[[eval]] Chữ 'eval' hiện to giữa khung, bên dưới chú thích nhỏ '= đánh giá / đo lường'. [[mean]] Ba chip xếp ngang: 'đúng', 'bám nguồn', 'đầy đủ', mỗi chip một màu nhấn. [[swap]] Bên trái một mặt cười mơ hồ 'thấy ổn?' có dấu x; mũi tên sang phải thành một tấm thẻ điểm số rõ ràng, nhãn 'lặp lại được'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "03",
+      "chapter": "Vì sao 'thử vài câu' không đủ",
+      "narration": "Vì sao 'thử vài câu thấy ổn' lại nguy hiểm? [[few]]Bạn chỉ thử đúng mấy câu bạn nghĩ ra — thường là câu dễ, câu thuận. [[edge]]Còn người dùng thật thì hỏi lệch chủ đề, hỏi câu rìa, gõ sai chính tả. [[blind]]Những ca đó mới hay làm AI vấp, mà bạn lại chưa bao giờ thử.",
+      "visual": "[[few]] Một vòng tròn nhỏ 'câu bạn thử' với 3–4 chấm sáng gọn gàng ở giữa. [[edge]] Vòng tròn lớn hơn bao quanh 'câu người dùng thật', rải rác nhiều chấm ở rìa, nhãn 'lệch chủ đề · câu rìa · gõ sai'. [[blind]] Các chấm ở rìa chuyển đỏ, vùng giữa hai vòng tô mờ nhãn 'vùng mù — chưa thử'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "04",
+      "narration": "Có người nói: thì nhìn điểm benchmark của model là biết. [[bench]]Benchmark là bài thi chung để so các model với nhau. Nhưng nó [[cant]]không nhìn thấy kho tài liệu của bạn, không biết prompt bạn viết. [[yours]]Chất lượng thật nằm ở cả hệ thống của bạn — nên bạn phải tự đo hệ thống của mình.",
+      "visual": "[[bench]] Một bảng xếp hạng model (các thanh điểm cao thấp), nhãn 'bài thi chung'. [[cant]] Bảng xếp hạng bị một tấm kính mờ che, phía sau là icon kho tài liệu (docs) và prompt mà nó 'không thấy' (dấu x). [[yours]] Khung 'Hệ thống của bạn' bao lấy prompt + truy xuất + công cụ, mũi tên 'đo cái này' chỉ vào.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "05",
+      "chapter": "Bước 1: Bộ đề + đáp án mẫu",
+      "narration": "Vậy làm eval thế nào? [[step1]]Bước một: dựng một bộ đề — giống đề kiểm tra. [[pair]]Mỗi ca gồm một câu hỏi và một đáp án mẫu mà bạn coi là đúng. [[run]]Cho hệ thống AI trả lời cả bộ đề đó, rồi so câu nó trả lời với đáp án mẫu.",
+      "visual": "[[step1]] Tiêu đề 'Bộ đề kiểm tra' hiện lên, bên dưới là một tập giấy thi. [[pair]] Một thẻ ca test mở ra hai dòng: 'Câu hỏi: …' và 'Đáp án mẫu: …' (icon doc). [[run]] Nhiều thẻ câu hỏi xếp hàng chạy qua một khối 'Hệ thống AI', đầu ra là các câu trả lời đặt cạnh đáp án mẫu để so.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "06",
+      "narration": "Bộ đề nên lấy từ đâu? [[real]]Lấy từ câu hỏi thật của người dùng — kể cả câu lỗi, câu lệch chủ đề — đừng chỉ bịa câu sạch đẹp. [[small]]Bắt đầu nhỏ thôi: khoảng hai mươi tới năm mươi ca lấy từ các lỗi thật là một khởi đầu tốt. [[grow]]Sau này mỗi lần AI mắc lỗi ngoài thật, bạn thêm ca đó vào bộ đề — để lỗi cũ không lặp lại.",
+      "visual": "[[real]] Icon log/lịch sử chat đổ xuống thành các thẻ câu hỏi, vài thẻ có nhãn đỏ 'câu lỗi', 'lệch chủ đề'. [[small]] Một chồng thẻ nhỏ gọn, con số đếm '20–50 ca' (V.count), chip 'bắt đầu nhỏ'. [[grow]] Một lỗi mới ngoài 'production' bay ngược vào bộ đề, bộ đề dày thêm một thẻ, nhãn 'lỗi cũ không lặp lại'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "07",
+      "chapter": "Bước 2: Chấm thế nào",
+      "narration": "Có bộ đề rồi, giờ chấm. [[code]]Cách rẻ nhất là chấm bằng code: so khớp thẳng câu trả lời với đáp án mẫu. [[good]]Cách này nhanh, khách quan, chạy lại bao nhiêu lần cũng ra một kết quả. [[fit]]Nó hợp với các việc có đáp án gọn: phân loại, trích xuất thông tin, hay đầu ra đúng khuôn.",
+      "visual": "[[code]] Hai dòng cạnh nhau: 'Câu trả lời' và 'Đáp án mẫu', ở giữa một dấu bằng, icon code so khớp. [[good]] Ba chip sáng lần lượt: 'nhanh', 'khách quan', 'chạy lại vẫn vậy'. [[fit]] Ba ví dụ nhỏ có check xanh: 'Phân loại (tốt/xấu)', 'Trích xuất (ngày, số)', 'Đúng khuôn (JSON)'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "08",
+      "narration": "Nhưng với câu trả lời mở, so khớp từng chữ lại hỏng. [[same]]Cùng một ý đúng có mười cách diễn đạt khác nhau. [[trap]]Trong một ví dụ, một câu trả lời sai lại được điểm so khớp rất cao, [[miss]]còn một câu diễn đạt lại đúng ý thì bị chấm điểm thấp. Máy so chữ, chứ đâu hiểu nghĩa.",
+      "visual": "[[same]] Một ý 'Phí trả lại trong 7 ngày' toả ra 3 cách viết khác nhau, tất cả đều đúng (check xanh). [[trap]] Một thẻ 'câu SAI' nhưng trùng nhiều từ với đáp án, thanh điểm cao màu cam, nhãn '0.9?!'. [[miss]] Một thẻ 'câu ĐÚNG' diễn đạt khác, thanh điểm thấp màu dim, nhãn '0.2'. Dấu cảnh báo 'so chữ ≠ hiểu nghĩa'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "18",
+      "narration": "Mà nhiều khi bạn chẳng có sẵn đáp án mẫu cho mọi câu. [[nogold]]Viết đáp án chuẩn cho từng câu mở rất tốn công. [[ground]]Cách nhẹ hơn: không so với đáp án, mà kiểm câu trả lời có bám đúng tài liệu hệ thống lấy được không — đây chính là cách bắt AI bịa. [[plus]]Kèm theo: nó có đúng điều được hỏi không, và có đủ ý không.",
+      "visual": "[[nogold]] Một thẻ 'đáp án mẫu' có dấu x mờ, nhãn 'không phải lúc nào cũng có'. [[ground]] Hai đầu vào thay thế hiện ra: 'Câu hỏi' và 'Tài liệu lấy được' (icon docs); câu trả lời được đối chiếu với tài liệu, một câu bịa bị tô đỏ 'không có trong tài liệu'. [[plus]] Thêm hai ô kiểm nhỏ bật lên: 'Đúng câu hỏi?' và 'Đủ ý?'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "09",
+      "chapter": "Bước 3: LLM chấm bài",
+      "narration": "Giải pháp cho câu mở: [[judge]]dùng chính một LLM để chấm — gọi là LLM chấm bài, hay LLM-as-judge. [[how]]Bạn đưa cho model giám khảo câu hỏi, câu trả lời, và tiêu chí chấm. [[verdict]]Nó đọc, rồi cho điểm kèm lý do — thay vì chỉ so từng chữ.",
+      "visual": "[[judge]] Một icon model đội 'mũ giám khảo' nhỏ, nhãn 'LLM chấm bài (LLM-as-judge)'. [[how]] Ba thẻ đầu vào trượt vào khối giám khảo: 'Câu hỏi', 'Câu trả lời cần chấm', 'Tiêu chí'. [[verdict]] Khối giám khảo xuất ra một thẻ: điểm/đạt–không đạt + dòng 'Lý do: …'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "10",
+      "narration": "LLM chấm bài có vài kiểu. [[one]]Chấm một câu trả lời theo tiêu chí, không cần đáp án mẫu. [[ref]]Hoặc chấm có kèm đáp án mẫu để bám sát hơn. [[pair]]Hoặc đưa hai câu trả lời, bắt nó chọn câu nào tốt hơn — kiểu so cặp.",
+      "visual": "Ba cột minh hoạ. [[one]] Cột 1: một câu trả lời + icon tiêu chí → điểm, nhãn 'không đáp án mẫu'. [[ref]] Cột 2: thêm thẻ 'đáp án mẫu' bên cạnh, nhãn 'có đáp án mẫu'. [[pair]] Cột 3: hai câu trả lời A và B, giám khảo chỉ vào một câu, nhãn 'so cặp: A hay B?'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "11",
+      "narration": "Chìa khoá để chấm đều tay là [[rubric]]rubric — bảng tiêu chí rõ ràng. [[split]]Thay vì hỏi chung 'câu này tốt không', hãy tách thành từng khía cạnh: có bám nguồn không, có đúng câu hỏi không, có đủ ý không. [[each]]Chấm mỗi khía cạnh riêng, theo kiểu đạt hay không đạt kèm ví dụ — và bắt giám khảo nêu bằng chứng cho mỗi phán quyết.",
+      "visual": "[[rubric]] Một bảng rubric hiện ra, tiêu đề 'Tiêu chí chấm'. [[split]] Bảng tách thành 3 hàng: 'Bám nguồn', 'Đúng câu hỏi', 'Đủ ý', mỗi hàng một icon. [[each]] Mỗi hàng có ô 'Đạt / Không đạt' và một ô nhỏ 'Bằng chứng: …' được tô sáng lần lượt.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "20",
+      "narration": "Gộp lại bằng một ví dụ — giả sử thôi cho dễ hình dung. [[case]]Một chatbot hỗ trợ nhận câu hỏi: đổi trả hàng trong bao lâu? [[ans]]Nó đáp: bạn có mười bốn ngày để đổi trả. [[grade]]Giám khảo chấm theo rubric: bám nguồn — đạt, đúng câu hỏi — đạt, nhưng đủ ý thì chưa, vì thiếu điều kiện hàng còn nguyên tem. [[use]]Chính điểm 'chưa đủ ý' đó chỉ thẳng chỗ phải sửa.",
+      "visual": "[[case]] Một bong bóng chat người dùng: 'Đổi trả hàng trong bao lâu?', góc trên có chip nhỏ 'ví dụ minh hoạ'. [[ans]] Bong bóng trả lời của bot: 'Bạn có 14 ngày để đổi trả.' [[grade]] Bảng rubric ba hàng chấm lần lượt: 'Bám nguồn ✓', 'Đúng câu hỏi ✓', 'Đủ ý ✗ — thiếu điều kiện còn tem'. [[use]] Mũi tên từ hàng '✗' chỉ tới nhãn 'chỗ cần sửa'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "12",
+      "narration": "Nghe có vẻ liều: để máy tự chấm máy? [[agree]]Nhưng đo đạc cho thấy một LLM giám khảo khớp với người review khoảng tám mươi lăm phần trăm số lần — [[better]]thậm chí cao hơn mức hai người chấm khớp với nhau. [[scale]]Và nó chấm được hàng nghìn ca trong vài phút, điều người không làm xuể.",
+      "visual": "[[agree]] Hai icon — 'máy chấm' và 'người chấm' — nối bằng một thước đo độ khớp, kim chỉ lên, con số đếm tới '~85%'. [[better]] Bên cạnh, hai icon người với độ khớp thấp hơn một chút, nhãn 'người vs người'. [[scale]] Một dòng câu hỏi chạy rất nhanh qua giám khảo, con số 'hàng nghìn ca' + đồng hồ 'vài phút'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "13",
+      "chapter": "Máy chấm có khớp người không",
+      "narration": "Nhưng máy chấm không phải lúc nào cũng công tâm. [[pos]]Khi so cặp, nó hay thiên về câu đứng trước. [[long]]Nó cũng thích câu dài dòng hơn câu gọn mà đúng. [[self]]Vài model còn thiên vị chính đầu ra của họ hàng mình. Biết các thiên lệch này để còn phòng.",
+      "visual": "Tiêu đề nhỏ 'Thiên lệch của máy chấm'. [[pos]] Hai câu A/B, câu đứng trước được tô sáng thiên vị, nhãn 'thích câu trước'. [[long]] Một câu dài và một câu ngắn, giám khảo nghiêng về câu dài, nhãn 'thích dài dòng'. [[self]] Một giám khảo chỉ vào câu có cùng 'huy hiệu họ hàng', nhãn 'thiên vị người nhà'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "14",
+      "narration": "Vì thế có một bước không được bỏ: [[check]]kiểm xem máy chấm có khớp người chấm không. [[hand]]Bạn chấm tay một ít ca để làm chuẩn, rồi cho máy chấm cùng những ca đó. [[gap]]Chỗ nào người và máy bất đồng, soi kỹ — thường là do rubric còn mơ hồ, sửa lại cho rõ. [[trust]]Tỉ lệ khớp đó chính là mức tin cậy bạn gắn vào mọi điểm số máy báo.",
+      "visual": "[[check]] Hai cột điểm cạnh nhau: 'Người chấm' và 'Máy chấm', cùng một danh sách ca. [[hand]] Cột người được điền tay trước (icon bút), cột máy điền sau. [[gap]] Vài hàng lệch nhau sáng đỏ, kính lúp soi vào, mũi tên tới 'rubric mơ hồ → viết lại'. [[trust]] Một huy hiệu 'Độ khớp 88%' gắn lên tấm thẻ điểm tổng, nhãn 'mức tin cậy'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "15",
+      "narration": "Thêm hai mẹo giữ cho thước đo ổn định. [[pin]]Cố định phiên bản của giám khảo — model, rubric, cả prompt chấm — vì đổi giám khảo là đổi luôn cây thước. [[recal]]Mỗi khi nâng cấp model hay dữ liệu đổi, hiệu chỉnh lại độ khớp với người một lần nữa.",
+      "visual": "[[pin]] Một cây thước đo có ghim 'đã khoá' cùng ba nhãn 'model · rubric · prompt chấm'. [[recal]] Icon mũi tên vòng tròn 'hiệu chỉnh lại', bên cạnh cảnh báo nhỏ 'model mới / dữ liệu mới' kích hoạt việc đo khớp lại.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "21",
+      "narration": "Và đừng coi eval là việc làm một lần. [[auto]]Cho bộ đề chạy lại mỗi khi bạn sửa prompt hay đổi model — giống như chạy test mỗi lần sửa code. [[gate]]Điểm tụt dưới ngưỡng thì chặn lại, chưa cho lên thật. [[drift]]Thỉnh thoảng chạy định kỳ, để bắt cả khi nhà cung cấp lặng lẽ đổi model dưới chân bạn.",
+      "visual": "[[auto]] Một vòng lặp: 'sửa prompt / đổi model' → chạy bộ đề → bảng điểm, mũi tên quay vòng. [[gate]] Một cổng chặn: điểm trên ngưỡng → đèn xanh 'cho lên'; điểm dưới ngưỡng → đèn đỏ 'chặn'. [[drift]] Icon đồng hồ lịch 'chạy định kỳ', bên cạnh một model đổi phiên bản âm thầm, nhãn 'bắt trôi chất lượng'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "16",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Một sai lầm rất hay gặp khi mới làm: [[mistake]]chỉ thử những câu mình nghĩ ra, thấy ổn là lên thật — rồi vỡ ở đúng những câu rìa mình chưa thử bao giờ. [[min]]Mẹo thực tế: đừng chờ bộ test hoàn hảo. Lấy hai chục ca từ log thật và từ than phiền của người dùng là đủ chạy. [[loop]]Mỗi lỗi lọt ra ngoài, biến nó thành một ca test mới. Bộ đề của bạn lớn dần theo đúng những chỗ AI hay sai.",
+      "visual": "[[mistake]] Minh hoạ 'thử vài câu ✓✓✓ → lên thật → một câu rìa làm nứt cả khối', vết nứt đỏ (data-lint-ignore). [[min]] Một thẻ 'Bộ test tối thiểu' gom icon log + icon than phiền người dùng, con số '~20 ca'. [[loop]] Vòng lặp: production → lỗi → thêm ca test → bộ đề dày lên, mũi tên quay vòng, nhãn 'lớn theo chỗ hay sai'.",
+      "author_insight": true,
+      "min_duration": 0
+    },
+    {
+      "id": "17",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[r1]]Một: dựng bộ đề có câu hỏi và đáp án mẫu, lấy từ ca thật. [[r2]]Hai: chấm bằng code cho câu gọn, dùng LLM chấm bài cho câu mở, theo rubric rõ ràng. [[r3]]Ba: luôn kiểm máy chấm có khớp người chấm không, và mang tỉ lệ khớp đó như mức tin cậy. [[q]]Tính năng AI của bạn đang được đo thế nào — hay vẫn 'thử vài câu thấy ổn'? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Ba thẻ tóm tắt hiện lần lượt. [[r1]] Thẻ 1: icon đề thi 'bộ đề + đáp án mẫu'. [[r2]] Thẻ 2: icon code + icon giám khảo 'chấm đúng cách'. [[r3]] Thẻ 3: thước đo 'máy khớp người'. [[q]] Ba thẻ dồn lên, bên dưới hiện ô 'Bình luận: bạn đang đo AI thế nào?' với con trỏ nhấp nháy.",
+      "author_insight": false,
+      "min_duration": 0
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Vì sao 'thử vài câu thấy ổn' là cái bẫy khi làm AI",
+      "hook": "'Thử vài câu thấy ổn' là *cái bẫy*",
+      "hook_kicker": "Eval cho AI",
+      "hook_narration": "Làm xong tính năng AI, thử vài câu thấy ổn rồi lên thật? Đó là cái bẫy.",
+      "scenes": [
+        "03",
+        "06"
+      ],
+      "description": "Thử vài câu bạn tự nghĩ ra thường là câu dễ; người dùng thật mới hỏi câu rìa làm AI vấp. Cách thoát: dựng một bộ test tối thiểu từ log thật."
+    },
+    {
+      "id": "b",
+      "title": "LLM chấm bài là gì — và vì sao phải kiểm máy chấm vs người",
+      "hook": "Để AI *chấm* bài của AI?",
+      "hook_kicker": "LLM chấm bài",
+      "hook_narration": "Dùng một AI để chấm câu trả lời của AI khác — có đáng tin không?",
+      "scenes": [
+        "09",
+        "14"
+      ],
+      "description": "LLM chấm bài (LLM-as-judge) chấm được câu mở ở quy mô lớn, nhưng phải luôn đối chiếu với người chấm để biết mức tin cậy của mỗi con số."
+    }
+  ]
+}

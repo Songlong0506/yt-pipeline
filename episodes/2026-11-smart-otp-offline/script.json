@@ -1,0 +1,258 @@
+{
+  "slug": "2026-11-smart-otp-offline",
+  "status": "approved",
+  "title": "Tắt mạng vẫn ra mã OTP: điện thoại và ngân hàng khớp nhau thế nào?",
+  "title_alternatives": [
+    "Smart OTP hoạt động thế nào? Bí mật chung, đồng hồ chung và sáu chữ số",
+    "Vì sao mã Smart OTP bị lộ cũng không chuyển tiền đi nơi khác được — trừ một cách"
+  ],
+  "description": "Bật chế độ máy bay mà app vẫn ra mã OTP, ngân hàng vẫn nhận — vì mã chưa bao giờ được gửi đi. Video giải thích hai thứ điện thoại và ngân hàng đã chung từ trước (một bí mật trao lúc kích hoạt và chiếc đồng hồ), phép tính biến chúng thành sáu chữ số, vì sao mã nâng cao gắn với từng giao dịch nên lộ cũng không dùng cho giao dịch khác — và vì sao điều đó vẫn không cứu được bạn nếu bạn đọc mã cho kẻ gian.",
+  "tags": [
+    "Smart OTP",
+    "OTP",
+    "TOTP",
+    "mã OTP",
+    "xác thực hai lớp",
+    "bảo mật ngân hàng",
+    "lừa đảo OTP",
+    "Soft OTP",
+    "hàm băm",
+    "an toàn thông tin",
+    "ngân hàng số",
+    "công nghệ"
+  ],
+  "audience_question": "Điện thoại bật chế độ máy bay mà app vẫn ra mã OTP, ngân hàng vẫn nhận — hai bên không nói chuyện thì sao khớp được?",
+  "thumbnail": {
+    "title": "6 SỐ",
+    "highlight": "tắt mạng vẫn khớp?",
+    "kicker": "Smart OTP giải thích bằng hình",
+    "icon": "clock"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "OTP",
+      "highlight": "đừng đọc cho ai",
+      "kicker": "mã gắn với giao dịch vẫn có lỗ hổng",
+      "icon": "warning"
+    }
+  ],
+  "sources": [
+    {
+      "title": "RFC 6238 — TOTP: Time-Based One-Time Password Algorithm (IETF, 2011)",
+      "url": "https://datatracker.ietf.org/doc/html/rfc6238.html"
+    },
+    {
+      "title": "Md Kamruzzaman — Your authenticator works in airplane mode: how TOTP really works (7/2026)",
+      "url": "https://kzaman.com/articles/totp-works-in-airplane-mode"
+    },
+    {
+      "title": "CAKE Developers — Tổng quan SmartOTP",
+      "url": "https://developer.cake.vn/vi/authentication/smartotp/"
+    },
+    {
+      "title": "Thông tư 50/2024/TT-NHNN — Điều 11: Các hình thức xác nhận",
+      "url": "https://vanban.org/van-ban/thong-tu-50-2024-tt-nhnn-an-toan-bao-mat-viec-cung-cap-dich-vu-truc-tuyen-nganh/dieu-11"
+    },
+    {
+      "title": "Vietcombank — Hướng dẫn sử dụng ứng dụng Vietcombank Smart OTP",
+      "url": "https://portal.vietcombank.com.vn/content/News/PublishingImages/1.Anh%20Cu/Nam%202019/Vietcombank-2019/201912_Vietcombank/20191221_Vietcombank/20191226_HDSD%20Smart%20OTP%20doc%20lap_KHCN.pdf"
+    },
+    {
+      "title": "Techcombank — Hướng dẫn kích hoạt và sử dụng Smart OTP (xác thực không trực tuyến)",
+      "url": "https://techcombank.com/content/dam/techcombank/public-site/documents/articles/hdsd-smart-otp-ko31a-pdf-3aebc1f4b9.pdf"
+    },
+    {
+      "title": "Quy định (EU) 2018/389 (RTS về xác thực khách hàng mạnh, PSD2) — Điều 4 và Điều 5: Dynamic linking",
+      "url": "https://www.legislation.gov.uk/eur/2018/389/article/5"
+    },
+    {
+      "title": "Sacombank — Hướng dẫn sử dụng Smart OTP",
+      "url": "https://www.sacombank.com.vn/content/dam/sacombank/files/ca-nhan/ngan-hang-so/HDSD%20SMART%20OTP.pdf"
+    },
+    {
+      "title": "BIDV — Hướng dẫn cài đặt và quên mã PIN Smart OTP trên BIDV SmartBanking",
+      "url": "https://bidv.com.vn/bidv/ca-nhan/thong-bao/ngan-hang-so/huong-dan-cai-dat-va-quen-ma-pin-smart-otp-tren-bidv-smartbanking"
+    },
+    {
+      "title": "BIDV — Cảnh báo thủ đoạn đánh cắp thông tin thẻ, OTP",
+      "url": "https://bidv.com.vn/bidv/ca-nhan/thong-bao/thay-doi-mang-luoi/canh-bao-thu-doan-danh-cap-thong-tin-the"
+    },
+    {
+      "title": "Công an tỉnh Lai Châu — Cảnh giác với thủ đoạn lừa đảo liên quan tới OTP",
+      "url": "https://congan.laichau.gov.vn/thu-doan-pham-toi/canh-giac-voi-thu-doan-lua-dao-lien-quan-toi-otp-3817.html"
+    },
+    {
+      "title": "Vietbank — Cảnh giác với thủ đoạn giả mạo cơ quan nhà nước (8/2026)",
+      "url": "https://www.vietbank.com.vn/ve-vietbank/tin-tuc/tin-vietbank/canh-giac-voi-thu-doan-gia-mao-co-quan-nha-nuoc-32558"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn [[plane]]bật chế độ máy bay. Không sóng, không wifi. Mở app ngân hàng, [[code]]sáu chữ số vẫn hiện ra. Gõ mã vào trang ngân hàng trên máy tính, [[ok]]giao dịch vẫn được duyệt. Điện thoại và ngân hàng không nói với nhau câu nào. [[ask]]Vậy sao lại khớp?",
+      "visual": "Ẩn dụ chủ đạo của cả tập (vẽ trong shared.js): bên trái một chiếc điện thoại to nét run tay, bên phải toà nhà ngân hàng chung chung (mái tam giác, bốn cột, chữ 'Ngân hàng' — không logo). Giữa hai bên là khoảng trời trống có vài đường sóng mảnh. Linh vật Hộp đứng cạnh điện thoại. [[plane]] Hộp bấm công tắc, icon máy bay hiện trên thanh trạng thái điện thoại (tiếng click); các đường sóng giữa hai bên đứt rời rồi tan đi, vạch sóng điện thoại về 0. [[code]] Máy quay đẩy cận màn hình điện thoại: sáu ô số lật ra '482 913' (from: 'drop' từng ô). [[ok]] Máy quay lia sang phải: Hộp gõ mã vào một laptop nhỏ đặt trước ngân hàng (tiếng gõ phím), dấu check xanh to đóng lên cửa ngân hàng (tiếng ding). [[ask]] Lùi ra toàn cảnh: khoảng trời giữa hai bên vẫn trống trơn, một dấu hỏi lớn rơi xuống giữa (V.shake nhẹ), Hộp tròn mắt ngạc nhiên.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Nhiều người đoán: [[guess]]chắc app vẫn lén gửi gì đó qua mạng. Không — máy bay thì chẳng gửi được gì. Sự thật đơn giản hơn: [[nosend]]mã không hề được gửi đi. Điện thoại và ngân hàng [[both]]mỗi bên tự tính, ra cùng một kết quả. Hiểu cách tính, bạn sẽ hiểu [[never]]vì sao không bao giờ được đọc mã cho ai.",
+      "visual": "Vẫn điện thoại trái, ngân hàng phải. [[guess]] Một phong bì nhỏ ghi '482 913' cố bay từ điện thoại sang ngân hàng theo đường cong nét đứt; giữa đường nó đâm vào bức tường mờ có icon máy bay và rơi xuống (from: 'drop', tiếng thud), dấu x đỏ (data-lint-ignore). [[nosend]] Phong bì bị gạch đi, nhãn 'không gửi mã'. [[both]] Hai chiếc máy tính tay nhỏ bật lên phía trên điện thoại và ngân hàng, cùng hiện '482 913', nhãn chung 'mỗi bên tự tính'. [[never]] Hộp ló ra bên dưới, che miệng; chip 'đừng đọc mã cho ai' màu --warn.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Bí mật trao một lần",
+      "narration": "Thứ chung đầu tiên là [[secret]]một bí mật. Lúc bạn kích hoạt Smart OTP, ngân hàng [[make]]tạo ra một chuỗi bí mật rất dài, riêng cho máy của bạn. Chuỗi này [[copy]]được chép làm hai: một bản ngân hàng giữ, một bản cất vào điện thoại. [[once]]Đó là lần duy nhất bí mật đi qua mạng.",
+      "visual": "Bên trong ngân hàng (máy quay đẩy cận cửa): một chiếc lọ thuỷ tinh có nắp, nhãn 'bí mật', bên trong là dải ký tự ngẫu nhiên dài cuộn tròn (vd 'JBSW Y3DP EHPK…' — chip 'minh hoạ'). [[secret]] Lọ bật lên giữa khung (from: 'pop'). [[make]] Dải ký tự chạy dài ra như sợi chỉ, tự gõ thêm ký tự (V.type). [[copy]] Lọ tách làm hai lọ giống hệt (tiếng pop): một lọ ở lại trong ngân hàng, một lọ bay theo đường cong vào điện thoại (máy quay lia theo). [[once]] Đường bay được tô sáng, nhãn 'lần duy nhất đi qua mạng'; ngay sau đó đường bay mờ đi và đứt hẳn.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Từ đó, bí mật [[lock]]nằm yên trong máy, khoá sau mã pin của bạn. [[unique]]Mỗi người, mỗi máy một bí mật riêng. Mã kích hoạt [[onedev]]chỉ dùng được trên một thiết bị, và có hạn dùng. Vì thế [[newphone]]đổi điện thoại là phải kích hoạt lại: bí mật không tự chuyển sang máy mới.",
+      "visual": "Máy quay đẩy cận điện thoại, nhìn thấy lọ bí mật bên trong. [[lock]] Một ổ khoá có bàn phím số 4 ô đóng lên nắp lọ, nhãn 'khoá bằng PIN' (tiếng click). [[unique]] Lùi ra: một hàng ba điện thoại nhỏ của ba người, mỗi lọ một màu dải ký tự khác nhau, nhãn 'mỗi máy một bí mật'. [[onedev]] Một tấm vé nhỏ 'mã kích hoạt' cắm vào đúng một điện thoại rồi tự đóng dấu 'đã dùng'; góc vé có đồng hồ nhỏ 'có hạn'. [[newphone]] Hộp cầm điện thoại mới trống trơn, lọ bí mật vẫn nằm trong máy cũ; mũi tên nét đứt từ máy cũ sang máy mới có dấu x; chip 'kích hoạt lại'.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "chapter": "Đồng hồ chung",
+      "narration": "Thứ chung thứ hai là [[clock]]đồng hồ. Cả hai bên cùng đếm [[epoch]]số giây đã trôi qua kể từ nửa đêm ngày một tháng một năm một nghìn chín trăm bảy mươi, giờ quốc tế. Đây là mốc giờ chung mà [[world]]máy tính khắp thế giới đã dùng sẵn.",
+      "visual": "Cảnh đổi bố cục: một dải thời gian rất dài nằm ngang chiếm giữa khung như thước dây. [[clock]] Hai chiếc đồng hồ cát giống nhau bật lên: một trên điện thoại (trái), một trên ngân hàng (phải). [[epoch]] Máy quay lia nhanh về đầu trái dải thời gian: cột mốc cắm cờ '00:00 — 1/1/1970 (giờ quốc tế)'; từ cột mốc một bộ đếm số giây chạy vùn vụt tới con số lớn (V.count, chip 'minh hoạ'). [[world]] Lùi ra: quả địa cầu vẽ tay nhỏ với nhiều máy tính, điện thoại quanh nó, tất cả hiện cùng một con số giây; nhãn 'mốc giờ chung'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Rồi chia dòng thời gian thành [[slots]]từng ô ba mươi giây, như một chiếc đồng hồ cát. [[flip]]Cát chảy hết, số thứ tự ô tăng thêm một. Ví dụ, [[s59]]giây thứ năm mươi chín vẫn ở ô số một. [[s60]]Sang giây thứ sáu mươi là ô số hai. Hai bên không cần hẹn: [[same]]nhìn đồng hồ là biết đang ở ô nào.",
+      "visual": "Dải thời gian của cảnh 05, giờ được chia vạch. [[slots]] Các vạch cắt dải thành ô đều nhau, mỗi ô ghi '30 giây', đánh số 0, 1, 2, 3…; chip nhỏ góc dưới '30 giây là mặc định — có nơi chọn 15 giây'. [[flip]] Đồng hồ cát lớn ở giữa chảy hết rồi lật ngược (V.settle + xoay), bộ đếm 'ô số' nhảy từ 0 lên 1 (tiếng tick). [[s59]] Con trỏ hình tam giác trượt tới giây 59, nằm ở cuối ô số 1 (tô màu --acc2). [[s60]] Con trỏ bước sang giây 60, ô số 2 sáng lên (tiếng tick). [[same]] Lùi ra: hai đồng hồ cát ở điện thoại và ngân hàng lật cùng lúc, hai bảng 'ô số 2' giống hệt nhau; Hộp gật gù.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "chapter": "Máy xay ra sáu số",
+      "narration": "Giờ tới phép tính. Hình dung [[grinder]]một chiếc máy xay. Bỏ vào [[in1]]bí mật chung từ lúc kích hoạt, và [[in2]]số thứ tự của ô ba mươi giây hiện tại. Máy xay trộn chúng thành [[mash]]một dãy số rất dài, rồi [[cut]]cắt ra một đoạn, giữ lại sáu chữ số. Trong kỹ thuật, máy xay này là [[hmac]]một hàm băm có khoá.",
+      "visual": "Hình chính: một chiếc máy xay sinh tố vẽ tay thật to giữa khung (cối thuỷ tinh, đế có nút), chiếm hơn nửa khung — biểu tượng sẽ tái dùng mọi cảnh. [[grinder]] Máy xay rơi xuống (from: 'drop', tiếng thud). [[in1]] Lọ bí mật nghiêng, dải ký tự chảy vào cối. [[in2]] Đồng hồ cát nhỏ thả vào một thẻ 'ô số 2' (tiếng pop). [[mash]] Cối quay (lưỡi dao xoay theo t), từ vòi phía dưới tuôn ra một dải số rất dài chạy ngang khung (V.type nhanh). [[cut]] Một chiếc kéo cắt lấy một đoạn trên dải; đoạn đó co lại thành sáu ô số '482 913' (tiếng snip/pop). [[hmac]] Nhãn dán lên thân máy xay: 'hàm băm có khoá (HMAC)'.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Máy xay này có ba tính chất. [[p1]]Cùng nguyên liệu thì luôn ra cùng kết quả. [[p2]]Đổi nguyên liệu một chút, kết quả khác hẳn. Và [[p3]]nhìn sáu chữ số, không ai đoán ngược ra được bí mật, cũng không đoán được mã kế tiếp.",
+      "visual": "Máy xay ở giữa, ba thẻ tính chất lần lượt dán quanh. [[p1]] Hai lần đổ cùng nguyên liệu (lọ bí mật + 'ô số 2') → hai lần ra '482 913', dấu bằng giữa hai kết quả. [[p2]] Thẻ ô đổi thành 'ô số 3' → kết quả nhảy sang '705 168' khác hẳn (các chữ số lật như bảng tàu, chip 'minh hoạ'). [[p3]] Mũi tên đi ngược từ '482 913' về lọ bí mật bị chặn bởi bức tường gạch, dấu x lớn; bên cạnh một dấu hỏi trên ô 'mã kế tiếp: ??? ???'.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Giờ ghép lại. Trong điện thoại, [[phone]]máy xay nhận bí mật cộng ô hiện tại. Ở ngân hàng, [[bank]]một máy xay y hệt nhận bản sao bí mật cộng cùng ô đó. [[match]]Hai bên cùng ra một mã, ví dụ bốn tám hai chín một ba. Ngân hàng chỉ việc [[compare]]so mã bạn gõ với mã nó tự tính.",
+      "visual": "Bố cục đối xứng toàn cảnh: điện thoại trái, ngân hàng phải, mỗi bên có một máy xay nhỏ, một đồng hồ cát và một lọ bí mật; khoảng trời giữa vẫn trống (không có đường sóng). [[phone]] Máy quay đẩy cận bên trái: lọ và thẻ 'ô số 2' đổ vào máy xay điện thoại. [[bank]] Lia sang phải: cảnh y hệt ở ngân hàng. [[match]] Lùi ra: cả hai máy xay cùng nhả '482 913' cùng một khoảnh khắc; hai dải số được nối bằng dấu bằng lớn ở giữa (tiếng ding); Hộp bật nắp 'aha'. [[compare]] Hộp gõ '482 913' vào ô nhập; ô nhập đặt cạnh mã của ngân hàng, từng chữ số khớp nhau sáng lần lượt (V.stagger), dấu check.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Vậy nên chế độ máy bay [[plane]]chẳng ảnh hưởng gì. [[w1]]Không gửi mã. [[w2]]Không nhận mã. [[w3]]Mỗi bên tự tính, từ hai thứ đã chung sẵn: bí mật và đồng hồ. Chuẩn này có tên [[totp]]TOTP, mật khẩu dùng một lần theo thời gian.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc, chữ động to (V.words). [[plane]] Icon máy bay to bay ngang khung (from: 'right'), kéo theo một dải chữ 'chẳng ảnh hưởng gì'. [[w1]] Chữ to 'Không gửi.' rơi xuống (from: 'drop'). [[w2]] 'Không nhận.' rơi tiếp. [[w3]] 'Tự tính.' rơi xuống, kèm công thức viết tay bên dưới: 'Mã = Xay(bí mật, ô giờ)'. [[totp]] Chip lớn 'TOTP — mật khẩu dùng một lần theo thời gian' trượt lên ở chân khung.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "chapter": "Lệch giờ thì sao?",
+      "narration": "Nhưng đồng hồ điện thoại [[drift]]có thể lệch vài giây. Bạn lại [[type]]mất vài giây để gõ mã. Lỡ sang ô mới thì sao? Tiêu chuẩn cho phép ngân hàng [[window]]chấp nhận thêm ô liền trước, để bù độ trễ. Nhưng chỉ nên [[one]]nới tối đa một ô: nới rộng quá thì kẻ gian có thêm thời gian.",
+      "visual": "Dải thời gian chia ô (ô 1, 2, 3) nằm giữa khung; hai con trỏ: 'giờ điện thoại' (màu --acc) và 'giờ ngân hàng' (màu --acc2). [[drift]] Con trỏ điện thoại trượt lệch sang trái vài giây so với con trỏ ngân hàng (chip 'lệch vài giây'). [[type]] Hộp gõ phím (tiếng gõ phím), trong lúc đó con trỏ ngân hàng bước qua vạch sang ô 3, còn mã được tạo ở ô 2. [[window]] Một khung chữ nhật tô sáng bao lấy cả ô 2 và ô 3, nhãn 'chấp nhận thêm ô liền trước'; mã '482 913' rơi vào khung, dấu check. [[one]] Khung cố nới rộng ra ô 1 và ô 4 thì chuyển màu --warn, một bóng kẻ gian nhỏ lẻn vào khoảng nới thêm; nhãn 'tối đa một ô'.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Thêm hai chốt chặn nữa. [[once]]Mã đã dùng xong thì gõ lại cũng bị từ chối, dù còn trong ô. Còn [[guess]]đoán bừa sáu chữ số thì mỗi lần chỉ trúng cỡ một phần triệu, và ngân hàng [[limit]]giới hạn số lần nhập sai. Theo quy định ở Việt Nam, [[max]]mỗi mã Smart OTP chỉ sống tối đa hai phút.",
+      "visual": "Bên trái: cửa ngân hàng có người gác là một con dấu. [[once]] Mã '482 913' đi qua cửa lần đầu: dấu check; cùng mã quay lại lần hai: con dấu 'ĐÃ DÙNG' đập xuống (tiếng thud, data-lint-ignore). [[guess]] Bên phải: một bánh xe sáu ô số quay loạn xạ, đồng hồ đếm '1 / 1.000.000' (V.count). [[limit]] Sau vài lần quay trượt, một ổ khoá lớn rơi xuống chặn bánh xe (from: 'drop', V.shake). [[max]] Lùi ra: một chiếc đồng hồ đếm ngược '2:00' gắn trên ô mã, chip 'Thông tư 50/2024: tối đa 2 phút'.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "chapter": "Mã gắn với giao dịch",
+      "narration": "Đến giờ, mã chỉ phụ thuộc bí mật và đồng hồ. Loại này gọi là [[basic]]mã cơ bản. Điểm yếu của nó: [[blind]]mã không biết mình đang được dùng cho việc gì. Trong ô thời gian đó, [[thief]]ai cầm được mã và gõ trước bạn là dùng được.",
+      "visual": "Máy xay quen thuộc với hai phễu nạp: 'bí mật' và 'ô giờ'. [[basic]] Nhãn dán 'mã cơ bản' lên thân máy, máy nhả '482 913'. [[blind]] Tấm thẻ mã bị bịt mắt bằng một dải băng (vẽ tay), dấu hỏi nhỏ: 'dùng cho việc gì?'. [[thief]] Hai bàn tay cùng với tới tấm thẻ: tay của Hộp và một bàn tay đeo găng đen từ mép khung; găng đen chộp trước và đưa thẻ vào khe cửa ngân hàng, đèn xanh vẫn bật — nhãn 'ai gõ trước là dùng được' màu --warn.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Vì vậy có [[adv]]mã nâng cao. Khi bạn bấm chuyển tiền, ngân hàng [[tx]]tạo một mã giao dịch riêng cho đúng lần chuyển đó, gắn với số tiền và người nhận bạn vừa nhập. Mã giao dịch được [[in3]]bỏ thêm vào máy xay, thành nguyên liệu thứ ba. [[law]]Quy định của Ngân hàng Nhà nước cũng chia đúng hai loại: cơ bản và nâng cao.",
+      "visual": "Máy xay giờ có thêm phễu thứ ba. [[adv]] Nhãn trên thân máy đổi thành 'mã nâng cao' (V.mark quét bút dạ). [[tx]] Bên trái hiện phiếu chuyển tiền viết tay: 'Chuyển 500.000 đ → Bình' (ví dụ minh hoạ); ngân hàng in ra một tấm vé nhỏ 'mã giao dịch: 7351' gắn dây với phiếu. [[in3]] Tấm vé rơi vào phễu thứ ba (tiếng pop), cối quay, nhả ra một mã sáu số mới '930 274' (chip 'minh hoạ'). [[law]] Một cuốn sách luật nhỏ mở ra góc phải, hai cột 'cơ bản: bí mật + giờ' và 'nâng cao: + mã giao dịch'; chip 'Thông tư 50/2024/TT-NHNN'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Máy bay thì mã giao dịch [[how]]đến điện thoại bằng đường nào? Nếu bạn chuyển ngay trong app, [[inapp]]app đang có mạng tự đưa vào. Còn chuyển trên web, [[web]]màn hình hiện mã giao dịch, và [[typein]]chính bạn gõ nó vào app Smart OTP, hoặc quét mã QR. Điện thoại vẫn không cần mạng: [[postman]]người đưa thư là bạn.",
+      "visual": "Bên trái: màn hình máy tính xách tay hiện trang ngân hàng (không logo); bên phải: điện thoại có icon máy bay. [[how]] Một tấm vé 'mã giao dịch: 7351' xuất hiện trên ngân hàng, mũi tên đứt quãng tới điện thoại với dấu hỏi. [[inapp]] Ô nhỏ phía trên: điện thoại có sóng, vé tự trượt vào app (chip 'chuyển trong app'). [[web]] Máy quay đẩy cận màn hình laptop: dòng 'Mã giao dịch: 7351' và một ô QR vẽ tay (ô vuông chấm bi, không phải mã thật). [[typein]] Hộp nhìn màn hình rồi gõ '7351' vào điện thoại (tiếng gõ phím), sóng điện thoại vẫn bằng 0. [[postman]] Hộp đội mũ đưa thư, cầm tấm vé đi từ laptop sang điện thoại theo đường cong; nhãn 'người đưa thư là bạn'.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Giờ giả sử [[leak]]mã bị lộ. Kẻ gian muốn [[change]]đổi người nhận thành tài khoản của hắn. Nhưng đổi người nhận là [[newtx]]ra giao dịch khác, với mã giao dịch khác. Máy xay của ngân hàng [[diff]]ra sáu số khác hẳn, nên [[reject]]mã bị lộ không khớp. Mỗi mã chỉ mở đúng một giao dịch.",
+      "visual": "Phiếu chuyển tiền 'Chuyển 500.000 đ → Bình' và mã '930 274' nằm giữa khung. [[leak]] Mã '930 274' bị một bàn tay găng đen nhấc đi (from: 'left'). [[change]] Găng đen xoá chữ 'Bình', viết đè 'Kẻ gian' (V.type); số tiền đổi thành '50.000.000 đ'. [[newtx]] Ngân hàng in tấm vé mới 'mã giao dịch: 4086' cho phiếu đã sửa. [[diff]] Máy xay ngân hàng nhận vé mới, nhả '615 902' (chip 'minh hoạ'). [[reject]] Găng đen nhét '930 274' vào khe: hai dãy số so cạnh nhau, từng chữ số không khớp đỏ lên, con dấu 'TỪ CHỐI' (tiếng thud, V.shake, data-lint-ignore).",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "chapter": "Vì sao không đọc mã cho ai",
+      "narration": "Mã gắn với giao dịch nghe rất an toàn. Nhưng có một lỗ hổng [[gap]]không nằm ở máy xay. Kẻ gian [[call]]gọi điện, tự xưng nhân viên ngân hàng, rồi xin bạn đọc mã. Mã đó sinh ra cho giao dịch nào? Cho [[theirs]]giao dịch chính hắn đang dựng, từ tài khoản của bạn sang tài khoản của hắn. [[valid]]Mã khớp hoàn toàn.",
+      "visual": "Máy xay ở góc trái có dấu check 'máy xay vẫn đúng'. [[gap]] Máy quay lia sang phải, tới Hộp đang cầm điện thoại. [[call]] Bong bóng cuộc gọi đến 'Nhân viên ngân hàng' (chữ, không logo) rung lên (tiếng boop), bên kia đầu dây là bóng người đội mũ lưỡi trai che mặt. [[theirs]] Máy quay lùi ra: phía sau lưng bóng người là phiếu chuyển tiền do hắn tự điền 'Từ: tài khoản của bạn → Kẻ gian, 50.000.000 đ', ngân hàng đã in vé mã giao dịch cho phiếu đó; mũi tên từ vé đó tới máy xay trong điện thoại của Hộp. [[valid]] Hộp đọc to '615 902' (bong bóng lời), mã bay vào khe ngân hàng, đèn xanh bật — dấu check nhưng màu --warn, Hộp hốt hoảng.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Nói cách khác, [[sign]]mã OTP là chữ ký của bạn cho một giao dịch. Đọc mã cho người khác là [[handover]]ký hộ họ. Ngân hàng hay công an [[never]]không bao giờ xin mã OTP qua điện thoại, tin nhắn hay đường link. [[hangup]]Ai xin mã, người đó là kẻ gian. Cúp máy, rồi gọi lại tổng đài chính thức.",
+      "visual": "Hình chính: một tờ giấy lớn giữa khung, dòng 'Đồng ý chuyển 50.000.000 đ' với ô chữ ký. [[sign]] Mã sáu số tự viết vào ô chữ ký như nét bút (V.draw, tiếng bút). [[handover]] Một cây bút được đưa từ tay Hộp sang bàn tay găng đen; nhãn 'đọc mã = ký hộ'. [[never]] Ba icon lần lượt bị gạch: điện thoại (cuộc gọi), bong bóng tin nhắn, mắt xích (đường link); chip 'Ngân hàng, công an: không bao giờ xin OTP'. [[hangup]] Hộp bấm nút đỏ cúp máy (tiếng click), rồi bấm số tổng đài in sẵn trên mặt sau thẻ ngân hàng vẽ tay; nhãn 'gọi lại số chính thức'.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Giờ là phần thực tế. Gõ đúng mã mà vẫn báo sai? Có hai lý do hay gặp. Một: [[expire]]mã hết hạn ngay lúc bạn đang gõ, cứ chờ mã mới rồi gõ lại. Hai: [[clockoff]]đồng hồ điện thoại bị chỉnh tay nên lệch giờ. Cách chữa: [[auto]]bật lại giờ tự động, hoặc dùng [[sync]]chức năng đồng bộ thời gian có trong nhiều app Smart OTP.",
+      "visual": "Điện thoại to ở giữa hiện ô mã có vòng đếm ngược quanh, ngân hàng nhỏ góc phải hiện 'Mã không đúng' màu --warn. [[expire]] Máy quay đẩy cận vòng đếm ngược: vòng chạy về 0 đúng lúc Hộp gõ chữ số cuối; mã đổi sang mã mới; chip 'chờ mã mới'. [[clockoff]] Lùi ra: đồng hồ trên thanh trạng thái điện thoại lệch hẳn so với đồng hồ của ngân hàng (hai mặt đồng hồ đặt cạnh nhau, kim lệch); dải ô thời gian bên dưới cho thấy hai con trỏ cách nhau hơn một ô. [[auto]] Một công tắc 'Giờ tự động' bật sang xanh (tiếng click), kim đồng hồ điện thoại quay về khớp. [[sync]] Nút 'Đồng bộ thời gian' trong app được bấm, hai đồng hồ cát lật cùng nhịp; dấu check.",
+      "author_insight": true
+    },
+    {
+      "id": "20",
+      "narration": "Mẹo thứ hai: trước khi nhập mã pin, [[read]]đọc màn hình xác nhận. Số tiền, người nhận [[check]]có đúng là việc bạn đang làm không? Mã gắn với giao dịch chỉ bảo vệ bạn [[only]]khi bạn chịu nhìn giao dịch đó. Bạn không bấm chuyển gì mà [[popup]]vẫn có yêu cầu xác thực hiện lên? Thông tin đăng nhập có thể đã lộ: [[cancel]]huỷ, rồi gọi ngân hàng ngay.",
+      "visual": "Màn hình xác nhận giao dịch to giữa khung: 'Chuyển 500.000 đ → Bình', bên dưới ô nhập PIN 4 chấm. [[read]] Kính lúp của Hộp lướt qua từng dòng. [[check]] Hai dòng số tiền và người nhận được V.mark quét bút dạ, dấu check nhỏ cạnh mỗi dòng. [[only]] Chip 'nhìn trước, nhập PIN sau'. [[popup]] Cảnh thứ hai: Hộp đang ngồi uống trà, điện thoại bỗng hiện thông báo 'Yêu cầu xác thực: 50.000.000 đ → ???' (tiếng boop), Hộp tròn mắt. [[cancel]] Hộp bấm 'Huỷ' (nút to), rồi icon điện thoại gọi tổng đài; nhãn 'không bấm mà có yêu cầu = báo động'.",
+      "author_insight": true
+    },
+    {
+      "id": "21",
+      "narration": "Mẹo cuối: [[actcode]]mã kích hoạt Smart OTP còn quý hơn mã OTP. Đó là thứ cho [[clone]]một chiếc máy nhận bản sao bí mật. Lọt vào tay kẻ gian, máy của hắn sẽ sinh mã y như máy bạn. Đổi máy thì [[self]]tự kích hoạt trong app chính thức, đừng nhờ ai làm hộ. Và nhớ: Smart OTP [[limit]]chặn được kẻ đoán mò, không chặn được việc tự tay đọc mã cho kẻ gian.",
+      "visual": "Tấm vé 'mã kích hoạt' to giữa khung, cạnh đó lọ bí mật. [[actcode]] Vé được đặt lên bàn cân, đĩa bên kia là một mã OTP sáu số; cân nghiêng hẳn về phía vé (chip 'quý hơn'). [[clone]] Vé cắm vào một điện thoại lạ có bóng găng đen cầm: lọ bí mật bên trong điện thoại của Hộp được nhân bản sang máy lạ (tiếng pop), cả hai máy cùng nhả '482 913'. [[self]] Hộp cầm điện thoại mới, tự bấm 'Kích hoạt' trong app, một bàn tay khác chìa ra 'để mình làm hộ' bị gạch (data-lint-ignore). [[limit]] Lùi ra: hai cột — 'chặn được: đoán mò' dấu check, 'không chặn được: tự đọc mã' dấu x màu --warn.",
+      "author_insight": true
+    },
+    {
+      "id": "22",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại. [[r1]]Điện thoại và ngân hàng không gửi mã cho nhau, mỗi bên tự tính từ bí mật chung và đồng hồ chung. [[r2]]Mã nâng cao bỏ thêm giao dịch vào máy xay, nên lộ mã cũng không dùng cho giao dịch khác. [[r3]]Nhưng mã là chữ ký của bạn: đừng đọc cho ai. [[q]]Bạn từng gặp mã báo sai vì đồng hồ lệch, hay từng bị gọi điện xin mã chưa? Kể mình nghe dưới phần bình luận nhé.",
+      "visual": "Lùi ra toàn cảnh ẩn dụ: điện thoại và ngân hàng hai bên, mỗi bên một đồng hồ cát và một máy xay, khoảng trời giữa trống; Hộp đứng giữa. [[r1]] Thẻ 1 dán ở giữa: 'Không gửi — tự tính (bí mật + đồng hồ)'. [[r2]] Thẻ 2: tấm vé mã giao dịch rơi vào phễu thứ ba, 'mã nâng cao: chỉ mở đúng một giao dịch'. [[r3]] Thẻ 3: ô chữ ký có mã sáu số, 'đừng đọc cho ai' màu --warn. [[q]] Ba thẻ dồn lên trên, bên dưới hiện ô bình luận 'Bạn từng gặp mã báo sai hay bị gọi xin mã chưa?' với con trỏ nhấp nháy; Hộp vẫy tay.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Tắt mạng mà app ngân hàng vẫn ra mã OTP đúng — vì sao?",
+      "hook": "Tắt mạng vẫn ra *mã đúng*?",
+      "hook_kicker": "Smart OTP giải thích nhanh",
+      "hook_narration": "Bật chế độ máy bay mà app ngân hàng vẫn ra mã đúng. Vì mã chưa bao giờ được gửi đi.",
+      "scenes": [
+        "07",
+        "09"
+      ],
+      "description": "Điện thoại và ngân hàng giữ chung một bí mật từ lúc kích hoạt, và cùng nhìn một chiếc đồng hồ. Mỗi bên tự đưa hai thứ đó qua cùng một phép tính, ra cùng sáu chữ số — không cần gửi gì qua mạng."
+    },
+    {
+      "id": "b",
+      "title": "Mã OTP gắn với giao dịch rồi, sao vẫn bị lừa mất tiền?",
+      "hook": "Mã gắn giao dịch vẫn *mất tiền*?",
+      "hook_kicker": "Vì sao không đọc OTP cho ai",
+      "hook_narration": "Mã OTP đã gắn với từng giao dịch, sao người ta vẫn bị lừa mất tiền?",
+      "scenes": [
+        "17",
+        "18"
+      ],
+      "description": "Kẻ gian xin bạn đọc mã — và mã đó được sinh ra cho chính giao dịch hắn dựng, nên khớp hoàn toàn. Mã OTP là chữ ký của bạn: ngân hàng hay công an không bao giờ xin nó."
+    }
+  ]
+}

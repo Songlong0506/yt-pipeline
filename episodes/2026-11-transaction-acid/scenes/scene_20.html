@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #db { font-size: 4.2vmin; }
+  #gw { font-size: 4vmin; }
+  #nope { font-size: 4.2vmin; }
+  #after { font-size: 4vmin; }
+  .bl { position: absolute; font-family: var(--head); font-size: 4.2vmin; white-space: nowrap; color: var(--ink); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl acc3" id="db">cơ sở dữ liệu</div>
+  <div class="lbl" id="gw">cổng thanh toán</div>
+  <div class="lbl warn" id="nope">không rút lại được</div>
+  <div class="chp acc" id="beginF">BEGIN</div>
+  <div class="lbl ok" id="after">gửi email sau khi chốt</div>
+  <div class="bl" id="bLong">giao dịch dài: khoá lâu, chờ lâu</div>
+  <div class="bl" id="bShort">ngắn: mở khoá sớm</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+// --- phần 1: vòng tròn cơ sở dữ liệu, rollback chỉ với tới bên trong
+const w1 = G.mk('g', {}, svg);
+const ring = G.mk('ellipse', { cx: 48, cy: 47, rx: 36, ry: 31, fill: 'color-mix(in srgb, var(--acc3) 6%, transparent)', stroke: 'var(--acc3)', 'stroke-width': 0.7, 'stroke-dasharray': '2 1.4' }, w1);
+const bx = G.box(w1, 48, 50, 0.72);
+const loop = G.loopArrow(w1, 48, 48, 24, 19, { start: -40, sweep: 300 });
+const env = G.envelope(svg, 0, 0, 1.3);
+const gw = G.mk('g', {}, svg);
+G.mk('rect', { x: 114, y: 48, width: 30, height: 18, rx: 1.6, fill: 'var(--surface)', stroke: G.INK, 'stroke-width': 0.7 }, gw);
+G.mk('rect', { x: 118, y: 52, width: 22, height: 4, rx: 0.8, fill: 'color-mix(in srgb, var(--dim) 30%, var(--surface))' }, gw);
+G.mk('rect', { x: 118, y: 59, width: 12, height: 3, rx: 0.8, fill: 'var(--acc)' }, gw);
+const toGw = G.arrow(svg, [74, 54, 112, 57], { color: G.INK, width: 0.7, bend: -3 });
+const reach = G.arrow(svg, [80, 36, 96, 33], { color: 'var(--acc)', width: 1.2, dash: '1.8 1.2', head: 3 });
+const xA = G.badge(svg, 103, 32, 3.2, 'x');
+const xB = G.badge(svg, 108, 60, 3.2, 'x');
+
+// --- phần 2: dải thời gian — email để sau CHỐT; giao dịch ngắn
+const w2 = G.mk('g', {}, svg);
+G.mk('line', { x1: 14, x2: 146, y1: 24, y2: 24, stroke: G.INK, 'stroke-width': 0.8, 'stroke-linecap': 'round' }, w2);
+G.mk('rect', { x: 22, y: 20, width: 66, height: 8, rx: 1.2, fill: 'color-mix(in srgb, var(--acc) 22%, transparent)', stroke: 'var(--acc)', 'stroke-width': 0.5 }, w2);
+const stampC = G.stamp(svg, 'CHỐT', { size: 4.6, color: 'var(--acc)' });
+stampC.at(92, 24, -8);
+const env2 = G.envelope(svg, 0, 0, 1.1);
+const ok2 = G.badge(svg, 0, 0, 2.6, 'ok');
+// hai thanh: dài / ngắn
+const longBar = G.mk('rect', { x: 14, y: 43, width: 0, height: 8, rx: 1.2, fill: 'color-mix(in srgb, var(--acc) 30%, var(--surface))', stroke: 'var(--acc)', 'stroke-width': 0.5 }, svg);
+const shortBar = G.mk('rect', { x: 14, y: 65, width: 0, height: 8, rx: 1.2, fill: 'color-mix(in srgb, var(--acc) 30%, var(--surface))', stroke: 'var(--acc)', 'stroke-width': 0.5 }, svg);
+const lkL = G.lock(svg, 14, 46.4, 1.15);
+const lkS = G.lock(svg, 14, 68.4, 1.15);
+const qL = [0, 1, 2, 3, 4].map((i) => G.user(svg, 118 + i * 8, 47, 0.62));
+const qS = G.user(svg, 118, 69, 0.62);
+
+G.place('#db', 48, 15.5);
+G.place('#gw', 129, 74);
+G.place('#nope', 124, 19);
+G.place('#beginF', 22, 16);
+G.place('#after', 124, 14);
+const left = (id, x, y) => { const el = V.$(id); el.style.left = (x / G.W * 100) + '%'; el.style.top = (y / G.H * 100) + '%'; el.style.transform = 'translateY(-50%)'; };
+left('#bLong', 14, 36.5);
+left('#bShort', 14, 58.5);
+
+V.scene((t) => {
+  const on = V.cue('only', 1.38), em = V.cue('email', 3.91), af = V.cue('afterc', 8.77), sh = V.cue('short', 10.52);
+  const out1 = af - 0.4;
+
+  // [[only]] rollback quay vòng bên trong vòng tròn
+  V.show(w1, 0.1, out1, { from: 'fade' });
+  V.show('#db', 0.4, out1, { from: 'down' });
+  G.drawArrow(loop, on, 1.0);
+  if (t >= on) V.sfx('swish', on, 0.5);
+  bx.look(t < em ? 0 : 1, 0);
+
+  // [[email]] phong bì bay đi, cổng thanh toán đã nhận lệnh
+  const fl = V.ease.out(V.p(em, em + 0.9));
+  const [ex, ey] = G.arc(fl, 52, 42, 98, 33, 10);
+  G.setLocal(env.L, ex, ey, 1.3, -10 * fl);
+  V.show(env.g, em, out1, { from: 'pop', sfx: 'whoosh' });
+  const gwAt = V.wordAt('cổng', em + 1.6, { after: em });
+  V.show(gw, gwAt, out1, { from: 'pop', sfx: false });
+  V.show('#gw', gwAt + 0.2, out1, { from: 'up' });
+  if (t < out1) G.drawArrow(toGw, gwAt + 0.1, 0.5); else toGw.g.style.opacity = 0;
+  // quay lui với tới nhưng không chạm
+  const rb = V.wordAt('rút', em + 3.4, { after: em });
+  if (t < out1) G.drawArrow(reach, rb - 0.3, 0.5); else reach.g.style.opacity = 0;
+  V.show(xA, rb + 0.2, out1, { from: 'pop', sfx: 'boop' });
+  V.show(xB, rb + 0.35, out1, { from: 'pop', sfx: false });
+  V.show('#nope', rb + 0.4, out1, { from: 'drop' });
+
+  // [[afterc]] dải thời gian: dời email ra sau CHỐT
+  V.show(w2, af - 0.2, { from: 'fade' });
+  V.show('#beginF', af - 0.1, { from: 'pop', sfx: false });
+  V.show(stampC.g, af, { from: 'zoom', dur: 0.3 });
+  const mv = V.ease.inOut(V.p(af + 0.4, af + 1.1));
+  G.setLocal(env2.L, V.lerp(60, 116, mv), 24 - Math.sin(Math.PI * mv) * 6, 1.1);
+  V.show(env2.g, af - 0.1, { from: 'pop', sfx: false });
+  ok2.setAttribute('transform', 'translate(124 19)');
+  V.show(ok2, af + 1.15, { from: 'pop', sfx: 'ding' });
+  V.show('#after', af + 1.3, sh + 1.0, { from: 'up' });
+
+  // [[short]] giao dịch dài giữ khoá lâu, hàng chờ dài; giao dịch ngắn mở khoá sớm
+  V.show('#bLong', sh, { from: 'right' });
+  V.show('#bShort', sh + 0.4, { from: 'right' });
+  const gL = V.ease.out(V.p(sh + 0.2, sh + 3.2)), gS = V.ease.out(V.p(sh + 0.6, sh + 1.4));
+  longBar.setAttribute('width', (gL * 92).toFixed(2));
+  shortBar.setAttribute('width', (gS * 26).toFixed(2));
+  V.show(longBar, sh + 0.2, { from: 'fade', sfx: false });
+  V.show(shortBar, sh + 0.6, { from: 'fade', sfx: false });
+  G.shift(lkL.g, gL * 92, 0);
+  G.shift(lkS.g, gS * 26, 0);
+  V.show(lkL.g, sh + 0.2, { from: 'pop' });
+  V.show(lkS.g, sh + 0.6, { from: 'pop', sfx: false });
+  lkL.set(1);
+  lkS.set(t >= sh + 1.5 ? 0 : 1);
+  if (t >= sh + 1.5) V.sfx('click', sh + 1.5, 0.5);
+  qL.forEach((u, i) => V.show(u.g, sh + 0.8 + i * 0.55, { from: 'pop', sfx: false }));
+  // người chờ ở thanh ngắn được đi qua
+  const pass = V.ease.inOut(V.p(sh + 1.7, sh + 2.6));
+  V.show(qS.g, sh + 0.9, sh + 2.6, { from: 'pop', sfx: false });
+  G.shift(qS.g, -pass * 70, 0);
+
+  V.camera([
+    { at: 0, zoom: 1.08, on: [-20, 0], strength: 1 },
+    { at: em, zoom: 1.0, dur: 0.8 },
+    { at: af - 0.3, on: [0, -18], zoom: 1.12, strength: 1 },
+    { at: sh - 0.2, zoom: 1.0, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

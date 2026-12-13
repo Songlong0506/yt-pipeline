@@ -1,0 +1,206 @@
+{
+  "slug": "2026-11-oauth-google",
+  "status": "published",
+  "title": "Bấm 'Đăng nhập bằng Google' thì chuyện gì xảy ra?",
+  "title_alternatives": [
+    "Đăng nhập bằng Google: vì sao app không thấy mật khẩu của bạn?",
+    "OAuth là gì? 'Giấy uỷ quyền có giới hạn' khi đăng nhập bằng Google"
+  ],
+  "description": "Bấm 'Đăng nhập bằng Google' mà không phải gõ mật khẩu Google cho trang kia — vì sao? Video giải thích OAuth như một tấm giấy uỷ quyền có giới hạn: app không bao giờ thấy mật khẩu, chỉ nhận một 'vé' (token) cho phép làm đúng vài việc. Vẽ rõ ba bên: bạn — Google — ứng dụng.",
+  "tags": [
+    "OAuth",
+    "đăng nhập bằng Google",
+    "OAuth 2.0",
+    "OpenID Connect",
+    "access token",
+    "xác thực",
+    "uỷ quyền",
+    "bảo mật",
+    "single sign-on",
+    "công nghệ"
+  ],
+  "audience_question": "Vì sao đăng nhập bằng Google mà không phải đưa mật khẩu Google cho trang kia?",
+  "thumbnail": {
+    "title": "OAuth",
+    "highlight": "App không thấy mật khẩu",
+    "kicker": "Đăng nhập bằng Google",
+    "icon": "user"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "1 cái vé",
+      "highlight": "thay cho chìa khoá",
+      "kicker": "Chuyện xảy ra khi bấm nút",
+      "icon": "check"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Understanding OAuth — What happens when you login with Google (Shift Asia)",
+      "url": "https://shiftasia.com/community/understanding-oauth-what-happens-when-you-login-with-google/"
+    },
+    {
+      "title": "What is OAuth (Easyspawn)",
+      "url": "https://easyspawn.com/blog/what-is-oauth"
+    },
+    {
+      "title": "Using OAuth 2.0 for Web Server Applications (Google for Developers)",
+      "url": "https://developers.google.com/identity/protocols/oauth2/web-server"
+    },
+    {
+      "title": "7 common security pitfalls in OAuth 2.0 implementations (Duende Software)",
+      "url": "https://duendesoftware.com/learn/7-common-security-pitfalls-oauth-2-0-implementations"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Mở một trang web lạ, bạn thấy nút [[btn]]'Đăng nhập bằng Google'. Bấm cái, vài giây sau là xong — trang đó biết bạn là ai. Nhưng lạ chưa: [[nopw]]bạn có gõ mật khẩu Google vào trang đó đâu? Vậy nó đăng nhập cho bạn kiểu gì, mà vẫn an toàn?",
+      "visual": "Linh vật Hộp đứng giữa, trước mặt là một nút to [[btn]] 'Đăng nhập bằng Google' (chữ trên thẻ .card, icon user). Hộp chạm vào nút, nút sáng lên 'tách'. [[nopw]] Một ô mật khẩu rỗng hiện bên cạnh với dấu hỏi to và icon x — 'chưa hề gõ'. Hộp nghiêng người tò mò (mood ngạc nhiên).",
+      "author_insight": false,
+      "transition": "zoom"
+    },
+    {
+      "id": "02",
+      "chapter": "Vấn đề: mỗi lần bấm là một lần tin tưởng",
+      "narration": "Cái nút ấy giờ ở khắp nơi: [[every]]app nghe nhạc, công cụ thiết kế, cả game trên điện thoại. Mỗi lần bấm, bạn đang [[trust]]trao cho một bên lạ chút quyền chạm vào tài khoản Google của mình. [[why]]Hiểu nó chạy ra sao, bạn mới biết mình thật ra đang cho phép điều gì.",
+      "visual": "[[every]] Lưới nhiều nút 'Đăng nhập bằng Google' lặp lại trên các thẻ app khác nhau (nhạc, thiết kế, game — dùng icon, không logo thật), trôi nhẹ. [[trust]] Linh vật Hộp đứng giữa, một mũi tên từ Hộp chạm nhẹ vào một app, nhãn 'trao chút quyền'. [[why]] Màn hình gom lại thành một dấu hỏi lớn 'Mình đang cho phép gì?'.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Hãy tưởng tượng cách làm ngây thơ nhất. [[give]]Trang web hỏi thẳng mật khẩu Google của bạn, bạn gõ vào cho nó. Nghe thì tiện, nhưng [[all]]từ giây đó nó cầm nguyên chiếc chìa khoá vạn năng: đọc hết email, xoá tệp trên Drive, thậm chí [[change]]đổi cả mật khẩu của bạn.",
+      "visual": "[[give]] Hộp đưa một chiếc chìa khoá to (nhãn 'mật khẩu') sang cho một ô cửa hàng (nhãn 'Ứng dụng'). [[all]] Chiếc chìa mở toang một cánh cửa lớn, lộ ra nhiều ngăn: 'Gmail', 'Drive', 'Danh bạ' đều sáng, ai cũng vào được. [[change]] Một ngăn ghi 'Đổi mật khẩu' bật mở, dấu cảnh báo đỏ nhấp nháy.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Tệ hơn nữa: nếu trang đó [[leak]]bị hack hay lộ dữ liệu, mật khẩu Google của bạn rơi vào tay kẻ xấu — mà nó mở được mọi thứ. [[need]]Cái ta thật sự cần là cách cho ứng dụng làm đúng một hai việc, [[keep]]mà không bao giờ phải trao mật khẩu. Đó chính là bài toán OAuth sinh ra để giải.",
+      "visual": "[[leak]] Ô cửa hàng 'Ứng dụng' nứt vỡ, chiếc chìa khoá 'mật khẩu' rơi ra ngoài, một bóng đen (icon warning) chộp lấy. [[need]] Màn hình chuyển sạch, hiện câu hỏi lớn 'Làm sao cho phép mà không đưa mật khẩu?'. [[keep]] Một ổ khoá đóng chặt, nhãn 'mật khẩu ở yên một chỗ'. Hiện pill chữ 'OAuth'.",
+      "author_insight": false,
+      "transition": "wipe"
+    },
+    {
+      "id": "05",
+      "chapter": "Ba người trong cuộc",
+      "narration": "OAuth sắp xếp lại câu chuyện quanh [[three]]ba bên. [[you]]Một: bạn — chủ tài khoản. [[app]]Hai: ứng dụng — bên đang muốn xin phép. [[goog]]Ba: Google — bên giữ tài khoản, và là nơi duy nhất cất mật khẩu của bạn. Cả màn kịch sau đây chỉ là ba bên này chuyền tay nhau vài mẩu giấy.",
+      "visual": "[[three]] Ba vị trí trên khung tạo thành tam giác. [[you]] Góc trái: linh vật Hộp, nhãn 'Bạn — chủ tài khoản'. [[app]] Góc phải: ô cửa hàng, nhãn 'Ứng dụng — bên xin phép'. [[goog]] Đỉnh trên: một toà nhà/quầy lớn nhãn 'Google', bên trong có két sắt khoá kín ghi 'mật khẩu'. Ba đường mảnh nối ba bên.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Lấy một ví dụ cho dễ theo dõi. [[app2]]Bạn vừa tải một app chỉnh ảnh mới. Thay vì bắt bạn tạo tài khoản, đặt mật khẩu mới, [[btn2]]nó cho bấm 'Đăng nhập bằng Google'. [[want]]Nó chỉ cần biết tên, ảnh đại diện và email của bạn để lập tài khoản — không cần gì hơn.",
+      "visual": "[[app2]] Một khung app chỉnh ảnh (icon sparkle/ảnh), nhãn 'App chỉnh ảnh'. [[btn2]] Trong app hiện nút 'Đăng nhập bằng Google' thay cho ô 'tạo mật khẩu mới' (ô này mờ đi, gạch chéo). [[want]] Ba chip nhỏ hiện ra: 'tên', 'ảnh đại diện', 'email' — kèm chữ 'chỉ cần ngần này'.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "chapter": "Chuyện gì xảy ra khi bấm nút",
+      "narration": "Giờ tua lại khoảnh khắc bạn bấm nút. Ứng dụng không tự hỏi mật khẩu. [[say]]Nó chỉ nói: 'tôi cần xem tên và email của người này'. [[send]]Rồi nó đẩy bạn sang thẳng trang của Google, kèm lời xin đó. Ứng dụng tạm thời [[out]]đứng ngoài, chờ.",
+      "visual": "[[say]] Ô 'Ứng dụng' giơ một tấm bảng nhỏ ghi 'Xin: xem tên + email'. [[send]] Một mũi tên cong đưa linh vật Hộp trượt từ phía Ứng dụng sang quầy 'Google', mang theo tấm bảng xin đó. [[out]] Ô 'Ứng dụng' chuyển mờ, hiện icon clock 'đang chờ'.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Chú ý điểm mấu chốt. Bạn đang đứng trên [[page]]trang của chính Google — nhìn thanh địa chỉ là thấy google.com. [[type]]Bạn gõ mật khẩu ở đây, nói thẳng với Google, [[only]]chứ không phải với ứng dụng kia. Thế nên mật khẩu [[stay]]nằm luôn trong két của Google, không đi đâu cả.",
+      "visual": "Cận cảnh quầy 'Google' choán khung. [[page]] Phía trên có thanh địa chỉ ghi rõ 'google.com' với ổ khoá xanh. [[type]] Hộp gõ mật khẩu vào ô ngay tại quầy Google, các chấm '••••' hiện ra. [[only]] Một mũi tên định chạy sang 'Ứng dụng' bị chặn lại bởi dấu x. [[stay]] Chiếc chìa 'mật khẩu' nằm yên, khoá vào két của Google (data-float nhẹ).",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Sau khi nhận ra bạn, Google bật lên [[ask]]một bảng hỏi quen thuộc: 'Ứng dụng này muốn xem [[list]]tên và ảnh đại diện, địa chỉ email của bạn. Cho phép không?'. Danh sách đó gọi là [[scope]]scope — đúng những việc ứng dụng được làm, không hơn. Bạn bấm Cho phép, hoặc Từ chối.",
+      "visual": "[[ask]] Một thẻ .card kiểu hộp thoại hiện giữa khung, tiêu đề '<Ứng dụng> muốn truy cập'. [[list]] Bên trong liệt kê từng dòng có icon: 'Xem tên & ảnh đại diện', 'Xem email' — mỗi dòng một dấu check nhỏ. [[scope]] Nhãn 'scope = phạm vi cho phép' trỏ vào danh sách. Hai nút dưới cùng: 'Cho phép' (xanh) và 'Từ chối'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "chapter": "Tấm vé thay cho chìa khoá",
+      "narration": "Bạn bấm Cho phép. Đây là chỗ hay nhất: Google [[noback]]không trả mật khẩu của bạn về cho ứng dụng. [[code]]Nó đưa ứng dụng một mã dùng một lần. [[swap]]Phía sau hậu trường, ứng dụng lặng lẽ đổi mã đó lấy một tấm vé từ Google — tiếng chuyên môn gọi là token.",
+      "visual": "[[noback]] Đường từ két 'mật khẩu' sang 'Ứng dụng' vẫn bị khoá, dấu x rõ ràng. [[code]] Google đưa cho Hộp/ứng dụng một mẩu giấy nhỏ nhãn 'mã một lần' (icon ticket mờ). [[swap]] Mẩu giấy đó chạy về Google rồi đổi lấy một tấm thẻ sáng hơn, nhãn 'token (vé)'. Hiện chú thích nhỏ 'đổi ngầm, bạn không thấy'.",
+      "author_insight": false,
+      "transition": "push"
+    },
+    {
+      "id": "11",
+      "narration": "Tấm vé này giống [[valet]]chìa khoá giao xe cho bảo vệ bãi đỗ: mở được xe, nhưng [[limit]]không mở được nhà bạn. Nó chỉ cho làm đúng mấy việc bạn vừa duyệt. Và nó [[expire]]hết hạn sau một thời gian ngắn, thường chỉ khoảng một tiếng.",
+      "visual": "[[valet]] Tấm thẻ 'token' phóng to giữa khung, vẽ như một chiếc vé có răng cưa. [[limit]] Quanh nó hiện ba ô: 'Xem email ✓', 'Xoá dữ liệu ✗', 'Đổi mật khẩu ✗' — chỉ ô đầu sáng xanh. [[expire]] Một đồng hồ cát nhỏ trên vé chảy dần, nhãn 'hết hạn ~1 giờ'.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Có vé rồi, ứng dụng mới quay lại làm việc. [[show]]Nó cầm vé đưa cho Google: 'cho tôi tên và email của người này'. [[check]]Google soi vé, thấy hợp lệ và đúng phạm vi, [[give]]liền trả về đúng tên và email — không gì hơn. Ứng dụng [[never]]từ đầu tới cuối chưa từng thấy mật khẩu của bạn.",
+      "visual": "[[show]] Ô 'Ứng dụng' sáng lại, chìa tấm vé 'token' sang quầy Google qua một đường ống. [[check]] Tại Google, vé được quét qua một khe, hiện dấu check xanh 'hợp lệ · đúng scope'. [[give]] Một gói nhỏ 'tên + email' chạy ngược về Ứng dụng. [[never]] Phía két 'mật khẩu' vẫn đóng im, nhãn to 'chưa từng rời Google'.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "chapter": "Tua nhanh toàn bộ",
+      "narration": "Tua nhanh lại cả quy trình trong bốn bước. [[s1]]Một: ứng dụng đẩy bạn sang Google kèm lời xin. [[s2]]Hai: bạn đăng nhập ngay tại Google và bấm cho phép. [[s3]]Ba: Google cấp cho ứng dụng một tấm vé có giới hạn. [[s4]]Bốn: ứng dụng dùng vé để lấy đúng dữ liệu đã duyệt. Gọn gàng, và mật khẩu không hề nhúc nhích.",
+      "visual": "Sơ đồ vòng bốn chặng Bạn — Ứng dụng — Google, mỗi bước một con số to hiện lần lượt. [[s1]] Mũi tên Ứng dụng → Google, nhãn '1 · xin phép'. [[s2]] Hộp đăng nhập tại Google, nhãn '2 · cho phép'. [[s3]] Google → Ứng dụng một tấm vé, nhãn '3 · cấp vé'. [[s4]] Ứng dụng → Google đổi lấy dữ liệu, nhãn '4 · lấy dữ liệu'. Ở giữa, ổ khoá 'mật khẩu' đứng im, đóng.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "chapter": "Vì sao cách này an toàn hơn",
+      "narration": "Giờ thấy rõ cái lợi. [[hack]]Lỡ ứng dụng bị hack, kẻ xấu chỉ vớ được tấm vé — [[small]]một tấm vé hẹp, lại sắp hết hạn, chứ không phải mật khẩu. [[cut]]Và bất cứ lúc nào, bạn vào phần cài đặt tài khoản Google là cắt được vé đó, mà không cần đổi mật khẩu hay báo cho ứng dụng.",
+      "visual": "[[hack]] Ô 'Ứng dụng' lại nứt vỡ như cảnh 04, nhưng lần này rơi ra chỉ là tấm vé nhỏ. [[small]] Tấm vé hiện rõ 'chỉ xem email' và đồng hồ cát gần cạn. [[cut]] Màn hình cài đặt Google với dòng '<Ứng dụng> — Gỡ quyền', Hộp bấm nút, tấm vé bị xé đôi (data-lint-ignore cho vết xé). Két 'mật khẩu' vẫn nguyên.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Thế còn vì sao bạn không phải đăng nhập lại mỗi tiếng? [[refresh]]Ngoài tấm vé ngắn hạn, ứng dụng thường giữ thêm một 'vé gia hạn' sống lâu hơn. [[renew]]Khi vé chính hết hạn, nó âm thầm dùng vé gia hạn xin Google cấp vé mới. [[careful]]Vé gia hạn này quý, nên phải được cất thật kỹ ở phía máy chủ.",
+      "visual": "[[refresh]] Bên tấm vé ngắn hạn, hiện thêm một thẻ dày hơn nhãn 'vé gia hạn (refresh token)'. [[renew]] Vòng lặp: vé ngắn hạn hết hạn (xám đi) → vé gia hạn gửi sang Google → một vé ngắn hạn mới sáng trở lại. [[careful]] Vé gia hạn được đặt vào một két nhỏ nhãn 'máy chủ', icon ổ khoá.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "chapter": "Đăng nhập hay cho phép?",
+      "narration": "Ở đây có hai khái niệm hay bị trộn. [[authn]]Xác thực là trả lời 'bạn là ai'. [[authz]]Uỷ quyền là trả lời 'bạn được làm gì'. OAuth gốc lo phần 'được làm gì'. [[oidc]]Phần 'bạn là ai' do một lớp thêm tên OpenID Connect đảm nhận — nó gửi kèm một thẻ căn cước gọi là ID token. Nhờ vậy cái nút kia mới thật sự thành 'đăng nhập'.",
+      "visual": "Hai cột cạnh nhau. [[authn]] Cột trái tiêu đề 'Xác thực', icon user kèm câu hỏi 'Bạn là ai?'. [[authz]] Cột phải tiêu đề 'Uỷ quyền', icon check kèm 'Được làm gì?'. [[oidc]] Một lớp mỏng 'OpenID Connect' phủ lên trên OAuth, thả xuống cột trái một tấm thẻ nhỏ nhãn 'ID token = căn cước'.",
+      "author_insight": false,
+      "transition": "wipe"
+    },
+    {
+      "id": "17",
+      "chapter": "Vài điều nên nhớ",
+      "narration": "Vài lưu ý rút ra. [[mix]]Đừng lẫn hai việc: bấm 'đăng nhập bằng Google' chủ yếu là bạn đang cho phép, không chỉ là được nhận diện. [[cash]]Với lập trình viên, hãy coi token như tiền mặt: lưu lộ trong log hay nhét vào mã chạy ở trình duyệt là bị trộm ngay, dù không ai biết mật khẩu. [[least]]Và chỉ xin đúng scope tối thiểu cần dùng — xin càng ít, rủi ro càng nhỏ.",
+      "visual": "Ba dòng lưu ý hiện lần lượt, mỗi dòng một icon. [[mix]] Dòng 1: hai mảnh ghép 'xác thực' + 'uỷ quyền', icon layers, chữ 'đừng lẫn'. [[cash]] Dòng 2: tấm vé/token vẽ như tờ tiền, icon warning, chữ 'lưu lộ = bị trộm'. [[least]] Dòng 3: thanh trượt scope kéo về mức thấp, icon target, chữ 'xin ít nhất có thể'. Linh vật Hộp gật đầu bên cạnh.",
+      "author_insight": true
+    },
+    {
+      "id": "18",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[r1]]Một: mật khẩu của bạn không bao giờ rời khỏi Google. [[r2]]Hai: ứng dụng chỉ nhận một tấm vé có giới hạn và hết hạn. [[r3]]Ba: bạn là người quyết định cho phép việc gì, và cắt quyền lúc nào cũng được. [[q]]Bạn đã từng vào xem những ứng dụng nào đang giữ 'vé' của mình chưa? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Ba thẻ tóm tắt hiện lần lượt. [[r1]] Thẻ 1: két khoá kín, 'mật khẩu ở lại Google'. [[r2]] Thẻ 2: tấm vé có đồng hồ cát, 'quyền giới hạn, hết hạn'. [[r3]] Thẻ 3: công tắc quyền + nút gỡ, 'bạn toàn quyền'. [[q]] Ba thẻ dồn lên, bên dưới hiện ô bình luận 'Ứng dụng nào đang giữ vé của bạn?' với con trỏ nhấp nháy. Linh vật Hộp vẫy tay.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "App 'không bao giờ' thấy mật khẩu Google của bạn",
+      "hook": "App *không thấy* mật khẩu Google",
+      "hook_kicker": "Đăng nhập bằng Google",
+      "hook_narration": "Đăng nhập bằng Google mà app không hề thấy mật khẩu của bạn. Vì sao?",
+      "scenes": [
+        "08",
+        "10",
+        "12"
+      ],
+      "description": "Khi bấm 'Đăng nhập bằng Google', bạn gõ mật khẩu trên trang của Google — app chỉ nhận một tấm vé (token), không bao giờ thấy mật khẩu."
+    },
+    {
+      "id": "b",
+      "title": "Bấm 'Cho phép' là bạn đang ký giấy uỷ quyền có giới hạn",
+      "hook": "Bấm 'Cho phép' = ký *giấy uỷ quyền*",
+      "hook_kicker": "OAuth trong 50 giây",
+      "hook_narration": "Bấm 'Cho phép' khi đăng nhập bằng Google, thật ra bạn đang ký gì?",
+      "scenes": [
+        "09",
+        "11"
+      ],
+      "description": "Bảng 'Cho phép' liệt kê đúng những việc app được làm (scope). Bạn chỉ trao một tấm vé có giới hạn và hết hạn, không phải chìa khoá vạn năng."
+    }
+  ]
+}

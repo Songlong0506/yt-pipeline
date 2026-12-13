@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .kicker.top { color: var(--dim); }
+  .two { display: flex; gap: 6vmin; align-items: stretch; }
+  .src { width: 56vmin; min-height: 54vmin; padding: 4vmin; display: flex; flex-direction: column; gap: 2.4vmin; position: relative; }
+  .src .hd { display: flex; align-items: center; gap: 2vmin; font-size: 4.2vmin; font-weight: 800; }
+  .src .hd .icon { font-size: 5vmin; }
+  .src .sub { font-size: 3vmin; color: var(--dim); font-weight: 600; }
+  /* trái: tĩnh */
+  #train { border-color: color-mix(in srgb, var(--mute) 40%, var(--line)); }
+  #train .hd .icon { color: var(--mute); }
+  .cutoff { display: inline-flex; align-items: center; gap: 1.2vmin; padding: 1.2vmin 2.2vmin; border-radius: 1.2vmin;
+            background: var(--surface2); font-size: 3vmin; font-weight: 700; color: var(--dim); align-self: flex-start; }
+  .cutoff .icon { font-size: 3.4vmin; }
+  /* phải: động */
+  #ctx .hd .icon { color: var(--acc2); }
+  #ctx.on { border-color: color-mix(in srgb, var(--acc2) 80%, transparent); box-shadow: 0 0 6vmin color-mix(in srgb, var(--acc2) 16%, transparent); }
+  .feed { display: flex; flex-direction: column; gap: 1.8vmin; margin-top: 1vmin; }
+  .item { display: flex; align-items: center; gap: 1.6vmin; padding: 1.6vmin 2vmin; border-radius: 1.4vmin;
+          background: var(--surface2); font-size: 3.1vmin; font-weight: 600; }
+  .item .icon { color: var(--acc2); font-size: 3.6vmin; flex: none; }
+  .limit { margin-top: auto; display: flex; align-items: center; gap: 1.4vmin; font-size: 2.9vmin; font-weight: 700;
+           color: var(--acc); padding-top: 1.6vmin; border-top: .4vmin dashed color-mix(in srgb, var(--acc) 60%, transparent); }
+  #note { font-size: 3.4vmin; font-weight: 600; color: var(--dim); text-align: center; max-width: 100vmin; }
+  #note b { color: var(--acc2); }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker top">Hai nguồn hiểu biết của AI</div>
+    <div class="two">
+      <div class="card src" id="train">
+        <div class="hd"><i data-icon="cpu"></i>Kiến thức huấn luyện</div>
+        <div class="sub">học sẵn từ trước — cố định</div>
+        <div class="cutoff"><i data-icon="clock"></i>có hạn chót</div>
+        <div class="cutoff"><i data-icon="x"></i>không đổi khi trò chuyện</div>
+      </div>
+      <div class="card src" id="ctx">
+        <div class="hd"><i data-icon="chat"></i>Ngữ cảnh lúc hỏi</div>
+        <div class="sub">bạn đưa vào ngay khi hỏi</div>
+        <div class="feed" id="feed">
+          <div class="item"><i data-icon="doc"></i>Tài liệu dán vào</div>
+          <div class="item"><i data-icon="chat"></i>Các câu đã chat</div>
+        </div>
+        <div class="limit" id="lim"><i data-icon="warning"></i>Phần AI "nhớ" — có giới hạn</div>
+      </div>
+    </div>
+    <div id="note">Cái ta quen gọi là <b>"trí nhớ" trong hội thoại</b> chính là nguồn thứ hai</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.$('#lim').querySelector('.icon') && null;
+V.scene((t) => {
+  const hoc = V.cue('hoc', 2.73), dua = V.cue('dua', 6.27), chinh = V.cue('chinh', 12.71);
+  V.show('.kicker.top', 0.2, { from: 'fade' });
+  V.show('#train', hoc, { from: 'right' });
+  V.show('#ctx', dua, { from: 'left' });
+  // các thẻ ngữ cảnh trôi vào
+  V.show('#feed .item:nth-child(1)', dua + 0.5, { from: 'up' });
+  V.show('#feed .item:nth-child(2)', dua + 0.9, { from: 'up' });
+  // [[chinh]] khối phải sáng + vạch giới hạn
+  V.$('#ctx').classList.toggle('on', t >= chinh);
+  V.show('#lim', chinh, { from: 'up' });
+  V.show('#note', chinh + 0.3, { from: 'up' });
+});
+</script>
+</body>
+</html>

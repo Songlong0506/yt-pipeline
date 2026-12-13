@@ -1,0 +1,185 @@
+{
+  "slug": "2026-11-temperature-sampling",
+  "status": "scheduled",
+  "title": "Vì sao hỏi một câu mà AI trả lời mỗi lần một khác?",
+  "title_alternatives": [
+    "Temperature là gì? Vì sao AI lúc hay lúc dở với cùng một câu hỏi",
+    "Cùng một prompt, sao AI trả lời mỗi lần một khác — và cách chỉnh"
+  ],
+  "description": "Hỏi AI đúng một câu hai lần mà ra hai câu trả lời khác nhau? Video này tách rõ hai việc: model tính xác suất cho từng từ kế tiếp (phần cố định), còn 'temperature' và 'top-p' quyết định bốc từ nào (phần ngẫu nhiên). Bạn sẽ hiểu vì sao để temperature thấp thì ổn định, cao thì bay bổng — và khi nào nên dùng cái nào.",
+  "tags": [
+    "temperature",
+    "top-p",
+    "top-k",
+    "sampling",
+    "LLM",
+    "model ngôn ngữ",
+    "AI bịa",
+    "ChatGPT",
+    "prompt",
+    "mẹo dùng AI"
+  ],
+  "audience_question": "Cùng một prompt, sao lúc được câu hay lúc được câu dở — 'temperature' là cái gì?",
+  "thumbnail": {
+    "title": "0 vs 1",
+    "highlight": "cùng câu, khác đáp",
+    "kicker": "Temperature",
+    "icon": "target"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "Khác?",
+      "highlight": "AI bốc chữ như quay số",
+      "kicker": "Vì sao mỗi lần một kiểu",
+      "icon": "sparkle"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Sebastian Raschka — Understanding temperature, top_k, and top_p sampling",
+      "url": "https://sebastianraschka.com/faq/docs/temperature-topk-topp-sampling.html"
+    },
+    {
+      "title": "shrsv (dev.to) — LLM Sampling Demystified: Temperature, Top-k, Top-p, Min-p, and Repetition Penalty",
+      "url": "https://dev.to/shrsv/llm-sampling-demystified-temperature-top-k-top-p-min-p-and-repetition-penalty-4pkh"
+    }
+  ],
+  "theme": "paper",
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn hỏi AI đúng một câu, [[again]]rồi hỏi lại y hệt lần nữa. Lạ chưa: [[two]]hai câu trả lời lại khác nhau. Có lần được câu hay, có lần được câu dở. [[q]]Nó đâu phải cái máy tính, hai cộng hai sao không ra bốn mỗi lần?",
+      "visual": "Linh vật Hộp gõ một câu hỏi vào khung chat. [[again]] câu hỏi y hệt được dán lại lần hai, có nhãn 'cùng một prompt'. [[two]] hai bong bóng trả lời bật ra cạnh nhau, nội dung rõ ràng khác nhau. [[q]] dấu hỏi lớn hiện giữa khung, Hộp nghiêng đầu khó hiểu.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Câu trả lời nằm ở hai việc tách rời nhau. [[fixed]]Việc thứ nhất model làm giống hệt nhau mỗi lần — phần cố định. [[random]]Việc thứ hai mới là chỗ có may rủi — phần ngẫu nhiên. Hiểu được hai việc này, bạn sẽ chỉnh được AI lúc ổn định, lúc bay bổng theo ý mình.",
+      "visual": "Màn hình xẻ đôi bằng một đường kẻ dọc. [[fixed]] nửa trái gắn nhãn to 'Phần cố định' với icon khoá. [[random]] nửa phải gắn nhãn 'Phần ngẫu nhiên' với icon con xúc xắc. Hai nửa cùng sáng lên để báo 'đây là bản đồ của cả tập'.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Phần cố định: bảng xác suất",
+      "narration": "Bắt đầu từ phần cố định. Model ngôn ngữ thật ra chỉ làm đúng một việc: [[next]]đoán từ tiếp theo. Cho nó câu 'Hôm nay trời rất…', [[prob]]nó không chọn ngay một từ, mà chấm điểm cho mọi từ có thể đứng kế: 'đẹp', 'nóng', 'xanh', 'buồn', và hàng vạn từ khác nữa. [[table]]Gộp lại, ta được một bảng xác suất cho từ kế tiếp. Từ nào hợp ngữ cảnh hơn thì điểm cao hơn.",
+      "visual": "Câu 'Hôm nay trời rất ___' nằm to giữa khung. [[next]] một ô trống nhấp nháy ở cuối câu. [[prob]] từ ô trống bung ra nhiều từ ứng viên, mỗi từ kèm một thanh số. [[table]] các từ xếp thành một bảng gọn: 'đẹp 0.45 · nóng 0.25 · xanh 0.15 · buồn 0.05 …', tiêu đề 'Xác suất từ kế tiếp'.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Hình dung bảng đó như một [[wheel]]bánh xe quay số. Mỗi từ chiếm một ô; [[big]]từ nào model cho là hợp hơn thì ô to hơn. Ở đây 'đẹp' chiếm ô lớn nhất, 'buồn' chỉ là một lát mỏng. [[same]]Và đây là điểm mấu chốt: với cùng một câu hỏi, cái bánh xe này mỗi lần vẽ ra đều y hệt. Nó chính là phần cố định.",
+      "visual": "Ẩn dụ chủ đạo xuất hiện lần đầu, thật to giữa khung: một BÁNH XE XÁC SUẤT chia ô theo các từ ở cảnh trước. [[wheel]] bánh xe hiện ra. [[big]] ô 'đẹp' to rõ, 'buồn' là lát mỏng, mỗi ô dán nhãn từ. [[same]] một con dấu 'luôn giống nhau' + icon khoá đóng lên bánh xe.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Giờ tới phần ngẫu nhiên. Có bánh xe rồi, model phải [[pick]]bốc ra một từ để viết xuống. Nó quay bánh xe đó. [[chance]]Ô to thì khả năng trúng cao, ô nhỏ thì hiếm khi trúng — nhưng vẫn có thể. [[why]]Chính cú quay này là lý do: hai lần hỏi, hai lần quay, nên có thể ra hai từ khác nhau.",
+      "visual": "[[pick]] một mũi kim chỉ xuất hiện trên bánh xe ở cảnh trước. [[chance]] bánh xe quay, kim dừng ở ô 'đẹp' (ô to). [[why]] tua nhanh: quay lần hai, kim dừng ở ô 'nóng' — hai kết quả khác nhau hiện cạnh nhau, nhãn 'cùng bánh xe, khác cú quay'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Việc 'quay bánh xe để chọn từ' có tên riêng: [[sampling]]sampling, tức bốc chữ. Và đây là tin vui: [[control]]bạn chỉnh được cách bốc. Có một cái núm làm thay đổi hẳn hình dạng bánh xe trước khi quay. [[temp]]Tên nó là temperature, dịch sát là 'nhiệt độ' — nhưng cứ tạm hình dung đó là 'độ liều' của model. Vặn núm này là bạn đang ra lệnh cho nó chơi chắc hay chơi liều.",
+      "visual": "[[sampling]] nhãn 'Sampling = bốc chữ' gắn dưới bánh xe. [[control]] một bảng điều khiển trượt vào từ mép dưới. [[temp]] trên bảng nổi bật một núm vặn to ghi 'temperature', Hộp đặt tay lên núm, mắt hào hứng.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "chapter": "Temperature: cái núm đổi bánh xe",
+      "narration": "Vặn temperature [[low]]xuống thấp, gần 0, thì bánh xe bị 'nén' lại: [[dom]]ô lớn nhất phình ra gần như chiếm trọn vòng, các ô nhỏ teo lại gần hết. [[sure]]Quay kiểu gì cũng gần như luôn trúng cùng một từ. Model chơi chắc, bám vào đáp án nó tự tin nhất.",
+      "visual": "Núm temperature vặn về phía số 0. [[low]] bánh xe biến dạng mượt. [[dom]] ô 'đẹp' phình to chiếm gần cả vòng tròn, các ô khác co lại thành vạch mỏng. [[sure]] quay thử ba lần, cả ba lần kim đều dừng ở 'đẹp'; nhãn 'gần như luôn như nhau'.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Vặn temperature [[high]]lên cao, bánh xe lại bị 'kéo giãn' cho đều ra: [[flat]]các ô xích lại gần bằng nhau, kể cả những từ lúc nãy chỉ là lát mỏng. [[risk]]Giờ quay phát nào cũng khó đoán — model dám chọn cả những từ lạ. Hay thì bất ngờ thú vị, dở thì lạc đề.",
+      "visual": "Núm temperature vặn về phía số cao (vd 1.5). [[high]] bánh xe giãn ra. [[flat]] các ô trở nên gần đều nhau, ô 'buồn' và 'xanh' nở rộng hẳn so với trước. [[risk]] quay ba lần ra ba từ khác nhau: 'đẹp', 'buồn', 'xanh'; nhãn 'khó đoán'.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Cho dễ hình dung bằng con số — và đây chỉ là ví dụ minh hoạ thôi nhé. [[t02]]Giả sử để temperature 0,2: từ 'đẹp' chiếm chừng 90 phần trăm bánh xe, quay gần như chắc trúng. [[t12]]Nâng lên 1,2: 'đẹp' vẫn đứng đầu, nhưng giờ chỉ còn chừng 40 phần trăm, phần còn lại san bớt cho các từ khác. [[note]]Để ý: 'đẹp' luôn là ô to nhất ở cả hai bên — chỉ là nó không còn áp đảo.",
+      "visual": "Hai bánh xe nhỏ đặt cạnh nhau để so sánh. [[t02]] bánh xe trái nhãn 'temperature 0,2': một ô 'đẹp' chiếm gần trọn vòng, ghi '≈90%'. [[t12]] bánh xe phải nhãn 'temperature 1,2': ô 'đẹp' chỉ còn chừng 40% (vẫn lớn nhất), các ô khác nở ra. [[note]] mũi tên nối hai ô 'đẹp' với nhãn 'vẫn đứng đầu cả hai'. Góc khung: chip 'ví dụ minh hoạ'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Qua ví dụ đó, rút ra một chi tiết hay bị hiểu nhầm. [[notorder]]Temperature không hề đổi thứ hạng các từ — từ đang đứng nhất thì vẫn nhất. [[onlyratio]]Nó chỉ kéo giãn hay nén lại khoảng cách giữa các ô. Nói cách khác: nó không đổi model nghĩ gì, chỉ đổi mức độ model dám đi chệch khỏi lựa chọn an toàn.",
+      "visual": "[[notorder]] danh sách thứ hạng 'đẹp > nóng > xanh > buồn' giữ nguyên dù núm vặn qua lại. [[onlyratio]] bên cạnh, các thanh xác suất co giãn như đàn accordion khi vặn núm, nhưng thứ tự không đảo. Nhãn chốt: 'đổi tỉ lệ, không đổi thứ hạng'.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Vậy quay lại câu hỏi đầu video. Vì sao cùng một prompt mà khác nhau? [[because]]Vì mặc định temperature để hơi cao, nên mỗi lần là một cú quay khác. [[zero]]Còn muốn nó ổn định? Hạ temperature về 0. Lúc đó model bỏ hẳn việc quay, [[greedy]]cứ ô to nhất mà lấy — gọi là chọn tham lam. Hỏi lại bao nhiêu lần cũng gần như một đáp án.",
+      "visual": "[[because]] màn hình chat đầu video hiện lại, nhãn 'temperature cao → mỗi lần một khác'. [[zero]] núm vặn kéo dứt khoát về 0. [[greedy]] bánh xe đông cứng, kim chỉ thẳng vào ô to nhất không quay; hai lần hỏi cho ra hai câu trả lời giống hệt, dấu ✓ xanh.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "chapter": "Top-p: cắt bớt phần đuôi",
+      "narration": "Còn một cái núm nữa hay đi kèm, tên là [[topp]]top-p. Nó không nén hay giãn bánh xe, mà [[cut]]cắt thẳng bớt phần đuôi. Cách làm: xếp các từ từ cao xuống thấp, [[keep]]giữ lại cụm đầu gom đủ, ví dụ, 90 phần trăm xác suất, rồi vứt hết phần còn lại.",
+      "visual": "Bánh xe chuyển thành một thanh ngang xếp các ô từ to đến nhỏ (cao → thấp). [[topp]] nhãn núm 'top-p = 0.9'. [[cut]] một đường kéo cắt rơi xuống. [[keep]] phần đầu gộp tới 90% được giữ và tô sáng, phần đuôi các từ hiếm bị làm mờ và gạt ra, nhãn 'bỏ 10% đuôi'.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Tác dụng là gì? [[tail]]Phần đuôi chính là mấy từ model thấy rất ít khả năng — thường là chỗ dễ sinh ra câu lạc, câu vô nghĩa. [[clip]]Cắt nó đi, model vẫn được tự do chọn trong nhóm từ hợp lý, nhưng không còn cửa 'vồ' phải một từ trời ơi. [[combo]]Thực tế người ta hay dùng temperature và top-p cùng nhau: một cái chỉnh độ liều, một cái chặn rủi ro.",
+      "visual": "[[tail]] phần đuôi vừa cắt được phóng to: toàn những từ kỳ quặc, nhãn 'từ hiếm, dễ lạc đề'. [[clip]] bánh xe còn lại gồm các từ hợp lý, trông gọn và an toàn. [[combo]] hai núm 'temperature' và 'top-p' hiện cạnh nhau trên bảng điều khiển, nhãn 'thường dùng chung'.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "chapter": "Dùng sao cho đúng việc",
+      "narration": "Giờ tới phần đáng tiền: khi nào vặn thế nào? [[lowtask]]Việc cần chính xác và ổn định — trích xuất dữ liệu, phân loại, sinh code, trả về JSON — thì để temperature thật thấp, cỡ 0 đến 0,3. [[hightask]]Việc cần sáng tạo — viết nháp nội dung, nghĩ ý tưởng, đặt tiêu đề — thì nâng lên khoảng 0,8 đến 1, cho nó bay.",
+      "visual": "Một cái đồng hồ đo nửa vòng từ 0 đến 1.5, kim chỉ như công-tơ-mét. [[lowtask]] vùng bên trái (0–0.3) sáng màu ngọc, dán các icon: bảng dữ liệu, nhãn phân loại, dấu ngoặc nhọn JSON, đoạn code. [[hightask]] vùng bên phải (0.8–1) sáng màu cam, dán icon: bút viết, bóng đèn ý tưởng, ngôi sao. Nhãn hai đầu: 'chính xác' ↔ 'sáng tạo'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "chapter": "Kinh nghiệm thực tế",
+      "author_insight": true,
+      "narration": "Có một sai lầm rất hay gặp, đáng để dừng lại. [[blame]]Nhiều người để temperature cao mặc định, rồi giao cho AI một việc cần chính xác — như bóc số liệu từ hoá đơn. [[vary]]Kết quả trôi mỗi lần một khác, và họ than 'AI bịa, AI không đáng tin'. [[real]]Thật ra model không bịa thêm gì cả — chỉ là cái núm đang để nó tha hồ quay. [[advice]]Mẹo gọn: cứ mặc định để temperature thấp, chỉ nâng lên khi bạn thật sự muốn sự đa dạng. Và một dấu hiệu dễ nhớ: nếu cùng một câu hỏi mà cần câu trả lời luôn giống nhau, thì temperature đang để quá cao.",
+      "visual": "[[blame]] cảnh một hoá đơn được đưa cho AI, núm temperature để cao. [[vary]] ba lần bóc số ra ba kết quả lệch nhau, người dùng (Hộp) nhăn mặt bực. [[real]] ống kính lia sang cái núm đang vặn cao — nhãn 'thủ phạm là cái núm, không phải model bịa'. [[advice]] núm được hạ về thấp, ba kết quả giờ khớp nhau, Hộp bật nắp 'aha'."
+    },
+    {
+      "id": "16",
+      "narration": "Một câu hỏi thực tế: [[where]]vặn cái núm này ở đâu? Trong mấy app chat thông thường, bạn thường [[hidden]]không thấy nó — nó bị ẩn đi, để sẵn một mức vừa phải cho hợp số đông. [[api]]Núm này chỉ lộ ra khi bạn gọi model qua code, qua API, hoặc trong các công cụ cho phép chỉnh tham số, như một số phần mềm chạy model ngay trên máy. [[trick]]Còn trong app chat thì sao? Mẹo gần đúng là tự nói ra trong câu hỏi: 'trả lời ngắn gọn, bám sát dữ kiện, đừng suy diễn' — cách này ép nó chơi chắc hơn mà không cần đụng tới cái núm.",
+      "visual": "[[where]] câu hỏi 'Chỉnh ở đâu?' hiện trên màn hình. [[hidden]] giao diện một app chat quen thuộc, núm temperature bị che sau một tấm 'ẩn'. [[api]] chuyển sang màn code gọi API, một dòng 'temperature: 0.2' được tô sáng. [[trick]] quay lại khung chat, một câu nhắc 'bám sát dữ kiện, đừng suy diễn' được gõ vào.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[r1]]Một: model tính ra một bảng xác suất cho từ kế tiếp — phần cố định, mỗi lần như nhau. [[r2]]Hai: temperature đổi hình dạng bánh xe trước khi quay — thấp thì nhọn và ổn định, cao thì phẳng và bay bổng; còn top-p cắt bớt phần đuôi rủi ro. [[r3]]Ba: việc cần chính xác để thấp, việc cần sáng tạo để cao. [[cta]]Còn bạn, bạn hay để temperature bao nhiêu cho công việc của mình? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Ba thẻ tóm tắt hiện lần lượt. [[r1]] icon bảng xác suất + khoá 'cố định'. [[r2]] hai bánh xe nhỏ: một nhọn, một phẳng, kèm cái kéo 'top-p'. [[r3]] đồng hồ temperature với hai vùng ngọc/cam. [[cta]] nút 'Để lại bình luận' hiện lên, Hộp vẫy tay chào.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Vì sao cùng một câu mà AI trả lời mỗi lần một khác?",
+      "hook": "AI *bốc chữ* như quay số",
+      "hook_kicker": "Giải thích 60 giây",
+      "hook_narration": "Vì sao cùng một câu hỏi mà AI trả lời mỗi lần một khác? Vì nó quay một bánh xe.",
+      "scenes": [
+        "04",
+        "05"
+      ],
+      "description": "Model tính ra một bánh xe xác suất cho từ kế tiếp — phần này luôn giống nhau. Nhưng mỗi lần nó 'quay' để bốc một từ, nên câu trả lời có thể đổi. Đó là lý do cùng một prompt vẫn ra câu khác nhau."
+    },
+    {
+      "id": "b",
+      "title": "Temperature là gì? Thấp thì ổn định, cao thì bay bổng",
+      "hook": "Để AI *bớt bịa*: hạ cái núm này",
+      "hook_kicker": "Mẹo dùng AI",
+      "hook_narration": "Một cái núm quyết định AI của bạn ổn định hay bay bổng: temperature.",
+      "scenes": [
+        "07",
+        "08"
+      ],
+      "description": "Temperature thấp nén bánh xe xác suất lại — model gần như luôn chọn từ an toàn nhất, ổn định. Temperature cao làm bánh xe phẳng ra — model dám chọn cả từ lạ, sáng tạo nhưng khó đoán."
+    }
+  ]
+}

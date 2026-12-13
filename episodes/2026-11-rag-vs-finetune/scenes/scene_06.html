@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: grid; grid-template-columns: 58vmin 1fr; gap: 5vmin; align-items: center; width: 100%; }
+  .panel { display: flex; flex-direction: column; gap: 2.2vmin; }
+  .ptitle { font-size: 3.4vmin; font-weight: 800; }
+  .chart { display: flex; align-items: flex-end; justify-content: center; gap: 6vmin; height: 46vmin;
+           padding: 2.4vmin 2vmin; }
+  .bar { width: 15vmin; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 1.4vmin; }
+  .bar .fill { width: 100%; border-radius: 1.4vmin 1.4vmin 0 0; }
+  .bar .cap { font-size: 3.4vmin; font-weight: 800; }
+  #ragbar .fill { background: var(--acc2); }
+  #ragbar .cap { color: var(--acc2); }
+  #ftbar .fill { background: var(--mute); }
+  #ftbar .cap { color: var(--dim); }
+  #won { font-size: 3.2vmin; display: inline-flex; align-items: center; gap: 1vmin; align-self: center; color: var(--acc2); font-weight: 800; }
+  #won .icon { color: var(--acc2); }
+  #src { font-size: 2.8vmin; color: var(--mute); align-self: center; }
+  #note { font-size: 3vmin; font-weight: 600; color: var(--dim); line-height: 1.4; align-self: center; text-align: center; }
+  #note b { color: var(--ink); }
+  #chat { position: relative; display: flex; flex-direction: column; gap: 2vmin; padding: 3vmin; }
+  #chat .q { font-size: 3.2vmin; font-weight: 700; color: var(--dim); }
+  #chat .a { font-size: 3.4vmin; font-weight: 600; line-height: 1.45; background: var(--surface); border-radius: 1.6vmin; padding: 2.4vmin 2.6vmin; }
+  #chat .fluent { font-size: 3vmin; color: var(--acc3); font-weight: 700; display: flex; align-items: center; gap: 1vmin; }
+  #stamp { position: absolute; right: 3vmin; bottom: 2vmin; font-size: 6vmin; font-weight: 900; color: var(--warn);
+           border: .8vmin solid var(--warn); border-radius: 1.6vmin; padding: 0 2.4vmin; letter-spacing: .06em;
+           background: color-mix(in srgb, var(--bg) 65%, transparent); }
+  @media (orientation: portrait) {
+    .layout { grid-template-columns: 1fr; gap: 3vmin; }
+    .chart { height: 30vh; }
+    #chat .a { font-size: 3.8vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Vì sao đừng fine-tune để nhồi dữ kiện</div>
+    <div class="layout">
+      <div class="panel">
+        <div class="ptitle center">Nạp <span class="acc2">kiến thức mới</span> cho model</div>
+        <div class="card chart">
+          <div class="bar" id="ragbar"><div class="fill" id="ragfill"></div><div class="cap">RAG</div></div>
+          <div class="bar" id="ftbar"><div class="fill" id="ftfill"></div><div class="cap">Fine-tune</div></div>
+        </div>
+        <div id="won"><i data-icon="check"></i>RAG ổn định hơn — cả kiến thức cũ lẫn mới</div>
+        <div id="src">Ovadia et al. 2024</div>
+      </div>
+      <div class="panel">
+        <div id="note">Fine-tune giỏi dạy <b>cách nói</b>,<br>không giỏi nhét <b>dữ kiện mới</b> vào đầu model</div>
+        <div class="card" id="chat">
+          <div class="q">Hỏi về dữ kiện model chưa học…</div>
+          <div class="a" id="ans"></div>
+          <div class="fluent" id="fluent"><i data-icon="sparkle"></i>trôi chảy, đúng giọng của bạn</div>
+          <div id="stamp" data-lint-ignore>SAI</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const ANS = 'Theo dữ liệu mới nhất, con số chính xác là 27,4 — hoàn toàn chắc chắn.';
+V.scene((t) => {
+  const win = V.cue('rag_win', 7.26), bluff = V.cue('bluff', 16.39);
+  V.show('#k', 0.15, { from: 'fade' });
+  V.show('.ptitle', 0.4, { from: 'up' });
+  V.show('.chart', 0.5, { from: 'up' });
+  // cột mọc lên
+  const g = V.ease.out(V.p(win, win + 1.2));
+  V.$('#ragfill').style.height = `${88 * g}%`;
+  V.$('#ftfill').style.height = `${34 * g}%`;
+  V.show('#won', win + 1.3, { from: 'up', dist: 2 });
+  V.show('#src', win + 1.6, { from: 'fade' });
+  V.show('#note', 11.2, { from: 'up', dist: 2 });
+  // khung chat chỉ xuất hiện ở bluff
+  V.show('#chat', bluff, { from: 'up', dist: 3 });
+  V.show('#chat .q', bluff + 0.2, { from: 'fade' });
+  V.show('#ans', bluff + 0.3, { from: 'up', dist: 2 });
+  V.typeHTML('#ans', ANS, bluff + 0.5, 34, { cursor: false });
+  V.show('#fluent', bluff + 2.2, { from: 'fade' });
+  // con dấu SAI đóng xuống
+  const st = V.$('#stamp');
+  const sp = V.ease.outBack(V.p(bluff + 3.0, bluff + 3.4));
+  st.style.opacity = V.p(bluff + 3.0, bluff + 3.15);
+  st.style.transform = `rotate(-11deg) scale(${2 - 1 * sp})`;
+});
+</script>
+</body>
+</html>

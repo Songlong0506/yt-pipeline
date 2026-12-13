@@ -1,0 +1,250 @@
+{
+  "slug": "2026-11-idempotency-thanh-toan",
+  "status": "draft",
+  "title": "Mạng lag, bấm thanh toán hai lần: vì sao không bị trừ tiền hai lần?",
+  "title_alternatives": [
+    "Tiền đã trừ mà app báo lỗi? Bấm lại có bị trừ hai lần không",
+    "Idempotency là gì? 'Số phiếu' giúp thanh toán không bị trừ trùng"
+  ],
+  "description": "App thanh toán quay mãi, bạn bấm thêm lần nữa — sao thường chỉ bị trừ tiền một lần? Video đi từ tình huống oái oăm nhất: tiền đã trừ xong nhưng tin báo lạc trên đường về. Lời giải là 'số phiếu' cho mỗi yêu cầu (idempotency key): gặp phiếu cũ thì trả lại biên lai cũ, không làm lại — và cái bẫy khi hai yêu cầu cùng phiếu đến cùng một lúc.",
+  "tags": [
+    "idempotency",
+    "idempotency key",
+    "idempotent",
+    "thanh toán",
+    "trừ tiền hai lần",
+    "API",
+    "retry",
+    "thiết kế hệ thống",
+    "system design",
+    "backend",
+    "race condition",
+    "lập trình"
+  ],
+  "audience_question": "App quay mãi, mình bấm lại lần nữa — hệ thống làm sao biết đó vẫn là một giao dịch?",
+  "thumbnail": {
+    "title": "2 lần?",
+    "highlight": "bấm lại có bị trừ?",
+    "kicker": "Mạng lag lúc thanh toán",
+    "icon": "warning"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "1 phiếu",
+      "highlight": "= 1 lần trừ tiền",
+      "kicker": "Idempotency giải thích bằng hình",
+      "icon": "doc"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Stripe Blog — Designing robust and predictable APIs with idempotency (Brandur Leach, 2017)",
+      "url": "https://stripe.com/blog/idempotency"
+    },
+    {
+      "title": "Stripe API Reference — Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    },
+    {
+      "title": "Amazon Builders' Library — Making retries safe with idempotent APIs (Malcolm Featonby)",
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+    },
+    {
+      "title": "IETF HTTPAPI — The Idempotency-Key HTTP Header Field (draft-ietf-httpapi-idempotency-key-header-08)",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/"
+    },
+    {
+      "title": "Brandur — Implementing Stripe-like Idempotency Keys in Postgres (2017)",
+      "url": "https://brandur.org/idempotency-keys"
+    },
+    {
+      "title": "RFC 9110 — HTTP Semantics, 9.2.2 Idempotent Methods",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods"
+    },
+    {
+      "title": "PostgreSQL Documentation — INSERT (ON CONFLICT)",
+      "url": "https://www.postgresql.org/docs/current/sql-insert.html"
+    },
+    {
+      "title": "Viblo (TechCraft) — Idempotency: Vì sao thanh toán không bị trừ tiền hai lần? (System Design P22)",
+      "url": "https://viblo.asia/p/idempotency-vi-sao-thanh-toan-khong-bi-tru-tien-hai-lan-system-design-p22-8X4Ej2GDJN2"
+    },
+    {
+      "title": "MoMo Developers — Idempotency",
+      "url": "https://developers.momo.vn/v3/docs/payment/api/result-handling/idempotency/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn [[pay]]bấm thanh toán hai trăm nghìn. App [[spin]]quay mãi, không báo gì. Sốt ruột, bạn [[again]]bấm thêm lần nữa. Thường thì [[once]]bạn chỉ bị trừ một lần. Hệ thống làm sao biết hai cú bấm đó vẫn là một giao dịch?",
+      "visual": "Ẩn dụ chủ đạo của cả tập (vẽ trong shared.js): một QUẦY GIAO DỊCH vẽ tay nét run — bên trái là khách (linh vật Hộp), sau quầy là nhân viên (một chiếc Hộp thứ hai đội mũ lưỡi trai, viền --acc3), sau lưng nhân viên là KÉT TIỀN có số dư hiện trên cửa két, trên quầy là CUỐN SỔ PHIẾU, máy phát PHIẾU SỐ treo cạnh quầy. Cảnh này mở bằng cận cảnh: một chiếc điện thoại lớn trong tay Hộp, nút cam 'Thanh toán 200.000đ'. [[pay]] Ngón tay Hộp ấn nút (tiếng click), nút lún xuống. [[spin]] Vòng xoay tải chạy trên màn hình (xoay theo t), Hộp liếc nhìn sốt ruột, giọt mồ hôi. [[again]] Ngón tay bấm lần hai (click, V.shake nhẹ), hai bản sao yêu cầu bay ra khỏi điện thoại về phía phải. [[once]] Máy quay lia sang phải, lùi ra thấy quầy và két: số trên két chỉ giảm một lần (1.000.000 → 800.000, chip 'minh hoạ'), dấu check; Hộp tròn mắt, dấu hỏi to trên đầu.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Câu hỏi này khó hơn bạn nghĩ. Mạng chập chờn là [[daily]]chuyện thường ngày. Kỹ sư của Amazon viết rằng rất nhiều lỗi kiểu này tự hết, chỉ cần gửi lại. Nên app nào cũng phải biết gửi lại. Nhưng gửi lại thế nào cho đúng? [[nore]]Không gửi lại thì đơn treo, dù tiền có khi đã trừ. [[blind]]Gửi lại bừa thì có thể trừ hai lần.",
+      "visual": "Một con đường mạng vẽ tay chạy ngang khung từ điện thoại (trái) tới quầy giao dịch (phải), mặt đường lổn nhổn ổ gà. [[daily]] Vài phong bì yêu cầu chạy trên đường, một cái sụp ổ gà rồi bò lên (chuyển động bồng bềnh), icon wifi chập chờn trên đầu. Đường chia hai nhánh như ngã rẽ. [[nore]] Nhánh trái: điện thoại đứng im với vòng xoay, nhãn 'đơn treo', két ở cuối nhánh đã trừ tiền (số đỏ --warn) — Hộp gãi đầu. [[blind]] Nhánh phải: hai phong bì giống hệt cùng lao vào quầy, két giảm hai lần liên tiếp (hai tiếng thud), con dấu 'TRỪ HAI LẦN' (data-lint-ignore). Máy quay đẩy sang nhánh phải ở cue này.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Tin báo lạc đường",
+      "narration": "Một yêu cầu thanh toán có thể hỏng ở [[three]]ba chỗ. Một: [[f1]]đứt ngay trên đường đi, máy chủ chưa nhận được gì. Hai: [[f2]]đứt khi máy chủ đang làm dở. Ba, oái oăm nhất: [[f3]]máy chủ làm xong, tiền đã trừ, nhưng tin báo lạc trên đường về.",
+      "visual": "Con đường mạng thẳng tắp, điện thoại ở đầu trái, quầy + két ở đầu phải; phía trên đường là đường đi (mũi tên sang phải), phía dưới là đường về (mũi tên sang trái). [[three]] Ba số 1 · 2 · 3 hiện trên ba vị trí dọc đường. [[f1]] Vị trí 1 (gần điện thoại): phong bì đi tới thì đường đứt (vết nứt, tiếng crack/thud), phong bì rơi xuống; quầy không có gì. [[f2]] Vị trí 2 (tại quầy): nhân viên đang cầm tiền thì tia sét nhỏ, hành động khựng giữa chừng, dấu '…'. [[f3]] Máy quay đẩy cận vị trí 3: két đã giảm tiền (dấu check), nhân viên gửi tờ biên lai 'Thành công' bay ngược về điện thoại — giữa đường biên lai lạc vào một đám sương mù và biến mất; điện thoại vẫn quay. Đây là khoảnh khắc chính của tập: tô --acc cho vị trí 3.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Từ phía điện thoại, [[same]]ba trường hợp trông y hệt nhau: chỉ thấy quay mãi, rồi [[timeout]]báo hết thời gian chờ. App [[blind]]không biết tiền đã trừ hay chưa. Gửi lại thì sợ trừ hai lần. Không gửi thì sợ [[stuck]]đơn treo dù tiền đã mất.",
+      "visual": "Bố cục khác: góc nhìn từ PHÍA ĐIỆN THOẠI. Một điện thoại thật to chiếm giữa khung, Hộp đứng cạnh. [[same]] Ba ô nhỏ ở trên (ba trường hợp hỏng của cảnh trước) lần lượt bị một tấm màn sương phủ kín, cả ba trông giống nhau, mũi tên từ cả ba đổ về cùng một màn hình. [[timeout]] Màn hình điện thoại: đồng hồ cát chảy hết, hộp thoại 'Hết thời gian chờ' (icon clock). [[blind]] Hộp bị bịt mắt bằng dải băng, hai tay dang ra mò mẫm. [[stuck]] Hai bong bóng suy nghĩ hai bên: trái 'gửi lại? → trừ 2 lần' (hai đồng xu), phải 'không gửi? → đơn treo' (tờ đơn hàng lơ lửng có dấu hỏi). Hộp quay qua quay lại giữa hai bong bóng (look timeline).",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Sao máy chủ không tự xem: người này [[recent]]vừa trả hai trăm nghìn, chặn lại? Vì có khi bạn [[legit]]mua thật hai ly trà sữa, cách nhau một phút. [[twin]]Hai yêu cầu giống hệt nhau về nội dung. Máy chủ [[cant]]không phân biệt được bấm lại với mua thêm.",
+      "visual": "Quầy giao dịch, nhân viên Hộp-mũ-lưỡi-trai cầm kính lúp. [[recent]] Trên quầy đặt phong bì thứ nhất 'An · 200.000đ · trà sữa'; nhân viên nhíu mày soi. [[legit]] Bên trái hiện hai ly trà sữa vẽ tay xuất hiện lần lượt (from: 'drop'), đồng hồ nhỏ giữa hai ly '+1 phút'. [[twin]] Phong bì thứ hai rơi xuống cạnh phong bì đầu: nội dung giống hệt từng chữ, máy quay đẩy cận hai phong bì đặt song song, đường so khớp nối từng dòng (dấu = xanh). [[cant]] Kính lúp rơi khỏi tay nhân viên, dấu hỏi lớn; hai nhãn mờ 'bấm lại?' và 'mua thêm?' lơ lửng trên hai phong bì.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Vậy mạng có [[promise]]hứa được mỗi tin chỉ tới đúng một lần không? Trong thực tế, [[no]]điều đó gần như không làm được. Nên hệ thống chọn cách khác: [[atleast]]tin có thể tới nhiều lần, và [[receiver]]bên nhận phải chịu được việc trùng.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc. [[promise]] Cụm chữ to 'đúng MỘT lần' bật từng từ (V.words), một con dấu hình ngón tay ngoéo hứa. [[no]] Cụm chữ bị gạch ngang bằng nét bút dạ (data-lint-ignore), chip nhỏ 'gần như bất khả thi'. [[atleast]] Thay bằng cụm chữ 'ÍT NHẤT một lần' rơi xuống (from: 'drop', thud), ba phong bì giống nhau xếp chồng. [[receiver]] Linh vật Hộp đứng dưới đỡ cả ba phong bì vững vàng (arm lên), nhãn 'bên nhận chịu được trùng'.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "chapter": "Số phiếu cho mỗi yêu cầu",
+      "narration": "Tính chất ấy có tên là [[idem]]idempotent. Nghĩa là làm một lần hay nhiều lần, kết quả cuối cùng vẫn như nhau. Ví dụ [[mark]]đánh dấu đơn hàng đã trả tiền: chạy lại mấy lần, đơn vẫn chỉ là đã trả. Còn [[sub]]trừ hai trăm nghìn thì mỗi lần chạy lại, tiền lại vơi thêm.",
+      "visual": "Chia đôi khung. [[idem]] Chữ 'idempotent' lớn ở trên, gạch chân bằng V.mark, dòng nhỏ 'một lần = nhiều lần'. [[mark]] Bên trái: một tờ đơn hàng lớn với ô trạng thái 'CHỜ TRẢ'; một con dấu 'ĐÃ TRẢ' đập xuống ba lần liên tiếp (ba tiếng thud) — ô trạng thái đổi một lần rồi giữ nguyên, bộ đếm 'chạy ×3' bên cạnh, kết quả vẫn 'ĐÃ TRẢ' (dấu check --ok). [[sub]] Bên phải: két tiền 1.000.000; lệnh '− 200.000' chạy ba lần, số trên két đếm tụt 800.000 → 600.000 → 400.000 (V.count), mỗi lần một đồng xu rơi ra, số chuyển màu --warn, dấu x.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Giao thức web HTTP cũng chia như vậy. Lệnh [[get]]get chỉ đọc, [[put]]put ghi đè, [[del]]delete xoá: làm lại cũng không đổi kết quả. Còn lệnh [[post]]post, lệnh tạo mới, thì không. Và thanh toán thường đi qua post: mỗi lần gửi có thể thành một khoản trừ mới.",
+      "visual": "Bốn ngăn tủ hồ sơ vẽ tay xếp ngang, mỗi ngăn dán nhãn chữ HOA GET / PUT / DELETE / POST (font code). [[get]] Ngăn GET mở ra, con mắt nhìn vào, tờ giấy giữ nguyên, tem xanh 'làm lại: như cũ'. [[put]] Ngăn PUT: tờ giấy 'x = 5' bị ghi đè lại hai lần vẫn 'x = 5', tem xanh. [[del]] Ngăn DELETE: tờ giấy bị cục tẩy xoá, lần hai cục tẩy quẹt vào khoảng trống, tem xanh. [[post]] Máy quay đẩy cận ngăn POST: mỗi lần gửi thì thêm một tờ hoá đơn mới chồng lên (1, 2, 3 tờ), tem đỏ --warn 'làm lại: thêm bản mới'. Một đồng xu nhỏ trên mỗi tờ hoá đơn.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Cách chữa giống [[queue]]quầy giao dịch phát phiếu số. Trước khi gửi, app [[ticket]]tạo một số phiếu ngẫu nhiên, đủ dài để không trùng ai. Số phiếu [[attach]]đi kèm yêu cầu. Bấm lại thì [[reuse]]dùng lại đúng số phiếu cũ. Tiếng Anh gọi nó là idempotency key.",
+      "visual": "Toàn cảnh quầy giao dịch (ẩn dụ chủ đạo), linh vật Hộp cầm điện thoại đứng trước máy phát phiếu. [[queue]] Máy quay lia vào máy phát phiếu; nó rung nhẹ. [[ticket]] Một tấm phiếu nhô ra (from: 'up', tiếng tick), trên phiếu là chuỗi ngẫu nhiên gõ dần 'a7f3-9c2e-…' (V.type) — nhãn nhỏ 'ngẫu nhiên, đủ dài'. [[attach]] Tấm phiếu kẹp vào góc phong bì yêu cầu '200.000đ' bằng một cái ghim. [[reuse]] Hộp bấm lại: phong bì thứ hai bay ra, CÙNG tấm phiếu 'a7f3-9c2e-…' (phiếu cũ được tháo ra kẹp sang, không in phiếu mới; máy phát phiếu đứng im). Cuối cảnh dán nhãn 'idempotency key = số phiếu'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Ở máy chủ, mỗi yêu cầu kèm một số phiếu. Trước khi làm, nhân viên [[lookup]]tra sổ. Phiếu mới: [[new]]ghi vào sổ, trừ tiền, rồi [[save]]lưu lại biên lai. Phiếu đã có trong sổ: [[old]]đưa lại đúng biên lai cũ. [[safe]]Két tiền không nhúc nhích.",
+      "visual": "Cận cảnh sau quầy: cuốn sổ phiếu mở to ở giữa (hai cột 'số phiếu' | 'biên lai'), két bên phải, nhân viên Hộp-mũ ở trên. [[lookup]] Phong bì có phiếu 'a7f3…' đặt lên quầy; ngón tay nhân viên dò dọc cột số phiếu (V.along). [[new]] Lần 1 — không thấy: bút ghi dòng 'a7f3…' vào sổ (tiếng bút), két đếm 1.000.000 → 800.000. [[save]] Tờ biên lai 'Thành công · 200.000đ' in ra, một bản sao kẹp vào sổ ngay dòng 'a7f3…'. [[old]] Lần 2 — phong bì cùng phiếu đến: ngón tay dừng đúng dòng 'a7f3…' (dòng sáng --acc2), nhân viên rút bản sao biên lai đưa ra (from: 'right'). [[safe]] Máy quay đẩy cận két: số 800.000 đứng im, ổ khoá bật đóng, dấu check. Ở 9:16: sổ ở trên, két ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Biên lai lưu những gì? Ở Stripe, nó lưu [[code]]mã kết quả và nội dung trả về của lần đầu. Kể cả khi [[err]]lần đầu gặp lỗi máy chủ, gửi lại cùng phiếu vẫn nhận đúng lỗi đó, chứ không chạy lại. Nguyên tắc là: [[same]]cùng một phiếu, luôn cùng một câu trả lời.",
+      "visual": "Cận cảnh một tờ biên lai lớn kẹp trong sổ phiếu, cạnh dòng 'a7f3…'. [[code]] Trên biên lai hiện hai ô: 'mã kết quả: 200' và 'nội dung: Thành công · 200.000đ' (font code), nhãn 'lưu nguyên văn lần đầu'. [[err]] Đổi sang ví dụ thứ hai: dòng sổ 'b210…' kẹp biên lai đỏ 'mã kết quả: 500 · lỗi máy chủ'; một phong bì gửi lại cùng phiếu 'b210…' tới, nhân viên đưa ra đúng tờ biên lai đỏ ấy — két đứng im, chip nhỏ 'không chạy lại'. [[same]] Máy quay lùi ra: hai cặp phiếu–biên lai xếp cạnh nhau, dấu bằng lớn giữa phiếu và biên lai, nhãn 'cùng phiếu = cùng câu trả lời'.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Quay lại tình huống oái oăm. Tiền [[done]]đã trừ, tin báo lạc. App [[resend]]gửi lại, kèm số phiếu cũ. Máy chủ thấy phiếu đã có, [[receipt]]gửi lại biên lai: thanh toán thành công. [[one]]Một phiếu, một lần trừ, dù bạn bấm bao nhiêu lần.",
+      "visual": "Lặp lại khung con đường của cảnh 03 (match hình): điện thoại trái, quầy phải, đám sương mù trên đường về. [[done]] Két 800.000 có dấu check, biên lai thứ nhất lạc vào sương (lặp lại khoảnh khắc cảnh 03, nhanh hơn). [[resend]] Phong bì thứ hai mang tấm phiếu 'a7f3…' chạy lại trên đường đi (tiếng whoosh). [[receipt]] Nhân viên tra sổ, đưa bản sao biên lai; lần này biên lai đi đường vòng tránh sương, về tới điện thoại: màn hình bật 'Thanh toán thành công ✓' (V.sfx ding), Hộp bật nắp 'aha'. [[one]] Máy quay lùi ra toàn cảnh, dòng chữ to dán ngang khung: 'Một phiếu = một lần trừ' (V.words sync), số két vẫn 800.000.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Cổng thanh toán thật cũng làm thế. [[stripe]]Stripe nhận số phiếu qua một dòng tiêu đề tên là Idempotency-Key. [[momo]]Ở Việt Nam, MoMo dùng trường request ID cho đúng việc này. Và giới làm web đang [[ietf]]soạn một bản tiêu chuẩn chung cho dòng tiêu đề ấy.",
+      "visual": "Ba tấm thẻ lớn như ba quầy giao dịch nhỏ xếp hàng ngang (chỉ chữ, KHÔNG logo). [[stripe]] Thẻ 1 trượt vào: chữ 'Stripe', bên dưới khung code 'Idempotency-Key: a7f3-9c2e-…' gõ dần. [[momo]] Thẻ 2: chữ 'MoMo', khung code '\"requestId\": \"a7f3-9c2e-…\"'. [[ietf]] Thẻ 3: một tờ văn bản tiêu chuẩn vẽ tay có góc gấp, chữ 'IETF — bản nháp tiêu chuẩn', chip nhỏ 'đang soạn (bản 08, 10/2026)'. Máy quay lia từ thẻ 1 sang thẻ 3. Tấm phiếu 'a7f3…' xuất hiện ở cả ba thẻ, nối với nhau bằng nét đứt.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Chỗ hay sai: [[when]]phiếu tạo lúc nào? Phải tạo [[intent]]một lần cho mỗi ý định thanh toán, rồi giữ nguyên qua mọi lần gửi lại. Nếu [[each]]mỗi lần bấm lại tạo phiếu mới, máy chủ thấy toàn phiếu lạ, và trừ tiền mỗi lần. [[order]]Nhiều hệ gắn phiếu với chính mã đơn hàng: một đơn, chỉ trả một lần.",
+      "visual": "Dải thời gian ngang: 'mở màn hình thanh toán' → 'bấm lần 1' → 'bấm lần 2' → 'bấm lần 3'. [[when]] Dấu hỏi lớn trên dải, máy phát phiếu ở đầu dải. [[intent]] Hàng trên (đúng): máy phát phiếu in MỘT phiếu 'a7f3' ở đầu dải; phiếu đó đi kèm cả ba lần bấm (cùng màu --acc2), két giảm một lần, dấu check. [[each]] Hàng dưới (sai): mỗi lần bấm máy phát phiếu in một phiếu khác 'a7f3', 'b210', 'c9d4' (ba màu khác nhau), sổ ghi ba dòng mới, két giảm ba lần (ba tiếng thud), dấu x đỏ. [[order]] Máy quay đẩy cận hàng trên: tấm phiếu đổi thành 'Đơn #1024' (mã đơn minh hoạ), nhãn 'một đơn = một lần trả'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Thêm hai luật nhỏ. Một: [[mismatch]]phiếu cũ mà nội dung khác, ví dụ hai trăm thành năm trăm nghìn, thì [[reject]]bị từ chối, vì nhiều khả năng là nhầm. Hai: [[expire]]sổ không giữ phiếu mãi. Stripe có thể xoá phiếu đã cũ hơn hai mươi bốn giờ. [[late]]Gửi lại sau đó, nó thành yêu cầu mới.",
+      "visual": "Cuốn sổ phiếu ở giữa, nhân viên sau quầy. [[mismatch]] Phong bì đến với phiếu 'a7f3…' quen thuộc nhưng số tiền '500.000đ'; đặt cạnh dòng sổ 'a7f3… · 200.000đ', hai số tiền được khoanh tròn, đường so khớp đỏ (≠). [[reject]] Con dấu 'TỪ CHỐI — phiếu cũ, nội dung khác' đập xuống phong bì (thud, data-lint-ignore), phong bì bật ngược ra. [[expire]] Máy quay lia sang trang sổ cũ: một chiếc đồng hồ chạy vòng 24 giờ, các dòng cũ mờ dần rồi bị xé đi (chip 'Stripe: ≥ 24 giờ'). [[late]] Một phong bì đến muộn với phiếu đã bị xé: nhân viên tra không thấy, coi là phiếu mới, nhãn 'yêu cầu mới'.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "chapter": "Cái bẫy: hai yêu cầu cùng lúc",
+      "narration": "Giờ tới cái bẫy. App [[auto]]tự gửi lại khi yêu cầu đầu vẫn chưa xong. Hai yêu cầu cùng phiếu tới [[two]]hai máy chủ, gần như cùng một lúc. Cả hai [[look]]tra sổ: chưa có phiếu này. Thế là [[both]]cả hai cùng trừ tiền. Có số phiếu mà vẫn trừ hai lần.",
+      "visual": "Bố cục mới: HAI quầy giao dịch song song (quầy A trên, quầy B dưới — ở 16:9 đặt trái/phải), dùng chung MỘT cuốn sổ phiếu và MỘT két tiền đặt ở giữa. [[auto]] Điện thoại bên trái bắn ra hai phong bì cùng phiếu 'a7f3…' gần như liền nhau (hai tiếng whoosh sát nhau). [[two]] Mỗi phong bì vào một quầy. [[look]] Hai nhân viên cùng cúi tra sổ chung trong cùng một khoảnh khắc; cả hai ngón tay dò, cả hai bong bóng 'chưa có'. [[both]] Hai bàn tay cùng thò vào két: két đếm 1.000.000 → 800.000 → 600.000 (V.shake), con dấu 'TRỪ HAI LẦN' (data-lint-ignore). Hộp ở góc ôm đầu.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Lỗi nằm ở khe giữa [[gap]]tra sổ và ghi sổ. Cách vá: [[claim]]ghi phiếu vào sổ trước, với trạng thái đang xử lý. Cơ sở dữ liệu có [[unique]]ràng buộc duy nhất: cùng một phiếu, chỉ một người ghi được. Người đến sau thấy phiếu đang xử lý, [[busy]]nhận lời báo bận, chờ rồi hỏi lại.",
+      "visual": "Vẫn hai quầy và sổ chung. [[gap]] Dải thời gian nhỏ phía trên: 'tra sổ' — khe trống — 'ghi sổ'; máy quay đẩy cận khe trống, khe được tô --warn. [[claim]] Tua lại: quầy A ghi ngay dòng 'a7f3… · ĐANG XỬ LÝ' vào sổ (tiếng bút), dòng có biểu tượng đồng hồ. [[unique]] Bút của quầy B cố viết cùng dòng nhưng bị một tấm khoá chặn lại (ổ khoá bật, tiếng click), nhãn 'ràng buộc duy nhất: một phiếu, một dòng'. [[busy]] Nhân viên quầy B giơ biển 'Đang xử lý — thử lại sau' về phía điện thoại (chip nhỏ '409 Conflict'); quầy A trừ tiền một lần, dòng sổ đổi thành 'a7f3… · XONG + biên lai'; lát sau quầy B hỏi lại, nhận đúng biên lai đó.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Nhưng nếu [[die]]quầy A sập ngay khi đang xử lý? Phiếu [[stuck]]kẹt ở trạng thái đang xử lý, người đến sau bị báo bận mãi. Nên dấu đang xử lý cần [[ttl]]có hạn: quá hạn, người khác được nhận lại phiếu để làm tiếp. Đặt hạn [[short]]quá ngắn thì hai bên lại cùng làm, nên phải tính kỹ.",
+      "visual": "Hai quầy A và B, sổ chung có dòng 'a7f3… · ĐANG XỬ LÝ' kèm biểu tượng đồng hồ. [[die]] Quầy A tối sầm, nhân viên quầy A ngã gục (mắt X), V.shake. [[stuck]] Quầy B hỏi lại nhiều lần, lần nào cũng nhận biển 'Đang xử lý — thử lại sau'; số đếm lần hỏi tăng 1, 2, 3…, dòng sổ vẫn 'ĐANG XỬ LÝ' phủ mạng nhện. [[ttl]] Một đồng hồ hẹn giờ nhỏ gắn lên dòng sổ, kim chạy hết vòng, dòng đổi 'hết hạn', quầy B nhận phiếu và làm tiếp, dấu check. [[short]] Phương án sai (mờ, phía dưới): đồng hồ hẹn giờ quá ngắn, quầy A chỉ chậm chứ chưa chết — cả A và B cùng thò tay vào két, dấu x đỏ.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "narration": "Còn một khe nữa. Nếu [[split]]sổ phiếu nằm một nơi, số dư nằm nơi khác, máy [[crash]]sập giữa hai lần ghi là lệch: tiền trừ rồi mà sổ chưa có phiếu. Cách chắc nhất là [[together]]ghi phiếu và trừ tiền trong cùng một transaction, thứ mình đã kể ở tập trước: [[both]]cùng thành công, hoặc cùng huỷ.",
+      "visual": "[[split]] Cuốn sổ phiếu ở bên trái (nhãn 'kho phiếu riêng'), két tiền ở bên phải (nhãn 'cơ sở dữ liệu'), hai mũi tên ghi từ nhân viên tới hai nơi. [[crash]] Mũi tên vào két chạy xong (két 800.000), tia sét đánh trước khi mũi tên vào sổ tới nơi (khung chớp tối, V.shake); sổ trống dòng, nhãn đỏ 'tiền trừ rồi, sổ chưa ghi' — một phong bì gửi lại lọt qua. [[together]] Máy quay lùi ra: chiếc thùng giao dịch của tập trước (thùng các-tông dán băng keo, nhãn 'transaction') hạ xuống bọc cả dòng sổ lẫn lệnh trừ tiền (from: 'drop'). [[both]] Hai nhánh: thùng có dấu check — cả sổ và két cùng đổi; thùng có mũi tên quay vòng — cả hai cùng như cũ.",
+      "author_insight": false
+    },
+    {
+      "id": "20",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Giờ là phần thực tế. Thứ nhất, [[button]]khoá nút thanh toán sau khi bấm là tốt, nhưng chưa đủ. Nó chỉ chặn ngón tay. [[lib]]Thư viện mạng và hàng đợi tin nhắn vẫn có thể tự gửi lại. [[server]]Chốt chặn thật phải nằm ở máy chủ.",
+      "visual": "Điện thoại lớn bên trái, quầy giao dịch bên phải. [[button]] Nút 'Thanh toán' chuyển xám, có ổ khoá nhỏ; ngón tay bấm vào bị bật lại, chip 'chặn ngón tay ✓'. [[lib]] Nhưng phía sau màn hình, một bánh răng nhãn 'thư viện mạng' tự bắn thêm một phong bì; và một băng chuyền nhãn 'hàng đợi' đưa lại một phong bì cũ lần nữa — cả hai lách qua nút đã khoá, chạy về quầy. [[server]] Máy quay lia sang quầy: cuốn sổ phiếu sáng lên như tấm khiên chắn trước két, cả hai phong bì bị tra sổ và nhận lại biên lai cũ; Hộp chỉ tay vào sổ, nhãn 'chốt chặn ở máy chủ'.",
+      "author_insight": true
+    },
+    {
+      "id": "21",
+      "narration": "Thứ hai, [[ok]]gặp phiếu trùng đã thành công thì đừng trả lỗi. Trả lỗi, app tưởng hỏng, lại [[loop]]thử tiếp, hoặc báo sai cho khách. Hãy [[same]]trả đúng kết quả cũ. Thứ ba, [[scope]]đừng gắn phiếu quá rộng, như mỗi khách một phiếu. Làm vậy, đơn thứ hai hợp lệ cũng bị chặn.",
+      "visual": "Hai bảng so sánh xếp dọc. [[ok]] Bảng trên: phiếu trùng đến, nhân viên giơ biển đỏ 'LỖI' (dấu x lớn). [[loop]] Điện thoại nhận 'LỖI' liền bắn lại phong bì, vòng lặp mũi tên quay tròn quanh điện thoại; màn hình khách hiện 'Thanh toán thất bại' trong khi két đã trừ — chữ --warn. [[same]] Sửa: nhân viên đưa biên lai cũ 'Thành công', vòng lặp dừng, dấu check. [[scope]] Bảng dưới: tấm phiếu phình to thành 'phiếu của khách An' trùm lên hai đơn hàng khác nhau (Đơn #1024 trà sữa, Đơn #1025 bánh mì); đơn thứ hai bị con dấu 'trùng?' chặn sai (data-lint-ignore), nhãn 'phiếu quá rộng'.",
+      "author_insight": true
+    },
+    {
+      "id": "22",
+      "narration": "Thứ tư, khi hệ của bạn [[outward]]gọi tiếp sang cổng thanh toán, hãy [[pass]]chuyển số phiếu đi theo. Không thì nhà mình an toàn, nhưng [[dup]]nhà người ta vẫn trừ trùng. Và khi thử lại, hãy [[backoff]]giãn dần khoảng chờ, thêm chút ngẫu nhiên, để hàng nghìn máy không cùng dội lại một lúc.",
+      "visual": "Chuỗi hai quầy nối tiếp: quầy của bạn (trái) → quầy cổng thanh toán (phải, nhãn chữ 'cổng thanh toán', không logo). [[outward]] Nhân viên quầy trái chuyển tiếp phong bì sang quầy phải. [[pass]] Tấm phiếu 'a7f3…' được kẹp theo sang phong bì mới, quầy phải tra sổ của nó, dấu check. [[dup]] Phương án sai (mờ, phía dưới): phong bì chuyển tiếp không kèm phiếu, gửi lại hai lần, két của quầy phải giảm hai lần, dấu x. [[backoff]] Biểu đồ dải thời gian: các lần thử lại cách nhau 1, 2, 4, 8 khoảng (khoảng cách nhân đôi), mỗi chấm lệch ngẫu nhiên một chút (dùng V.rand) — bên cạnh là phiên bản sai: hàng chục chấm của nhiều máy dồn cùng một cột như cơn sóng đập vào quầy.",
+      "author_insight": true
+    },
+    {
+      "id": "23",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[r1]]Mạng không hứa tin tới đúng một lần, nên yêu cầu nào cũng có thể bị gửi trùng. [[r2]]Số phiếu giúp máy chủ nhận ra lần gửi lại, và trả biên lai cũ. [[r3]]Ghi phiếu trước, ghi chung một giao dịch, để hai yêu cầu cùng lúc không lọt qua. [[q]]Còn bạn, API của bạn chỗ nào gọi lại hai lần là hỏng? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Máy quay lùi ra toàn cảnh quầy giao dịch: máy phát phiếu, Hộp-khách, nhân viên, sổ phiếu, két. [[r1]] Thẻ 1 dán lên con đường mạng: 'Tin có thể tới nhiều lần' (ba phong bì nhỏ). [[r2]] Thẻ 2 dán lên sổ phiếu: 'Phiếu cũ → biên lai cũ'. [[r3]] Thẻ 3 dán lên két: ổ khoá + thùng transaction nhỏ, 'Ghi phiếu trước · chung giao dịch'. [[q]] Ba thẻ dồn lên trên, bên dưới hiện ô bình luận 'API của bạn chỗ nào gọi lại là hỏng?' với con trỏ nhấp nháy; Hộp vẫy tay, nhân viên giơ tấm phiếu chào.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Tiền đã trừ mà app báo lỗi — bấm lại có bị trừ hai lần?",
+      "hook": "Tiền trừ rồi, app vẫn *báo lỗi*?",
+      "hook_kicker": "Idempotency trong 50 giây",
+      "hook_narration": "Tiền đã trừ, mà app vẫn báo lỗi. Bấm lại có bị trừ hai lần không?",
+      "scenes": [
+        "04",
+        "10",
+        "12"
+      ],
+      "description": "Mạng lag khiến app không biết tiền đã trừ hay chưa. Lời giải là số phiếu cho mỗi yêu cầu: máy chủ gặp phiếu cũ thì đưa lại biên lai cũ, két tiền không nhúc nhích."
+    },
+    {
+      "id": "b",
+      "title": "Có số phiếu rồi mà vẫn trừ tiền hai lần — vì sao?",
+      "hook": "Có phiếu rồi mà vẫn *trừ 2 lần*?",
+      "hook_kicker": "Cái bẫy hai yêu cầu cùng lúc",
+      "hook_narration": "Đã có số phiếu chống trùng, mà vẫn bị trừ tiền hai lần. Lỗi nằm ở đâu?",
+      "scenes": [
+        "16",
+        "17"
+      ],
+      "description": "Hai yêu cầu cùng phiếu đến hai máy chủ cùng lúc, cả hai tra sổ thấy chưa có và cùng trừ tiền. Cách vá: ghi phiếu vào sổ trước với trạng thái đang xử lý, nhờ ràng buộc duy nhất của cơ sở dữ liệu."
+    }
+  ]
+}

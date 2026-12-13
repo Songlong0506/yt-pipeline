@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 26vmin; }
+  .q { font-family: var(--head); font-size: 4.4vmin; white-space: nowrap; padding: 1vmin 2.2vmin; background: var(--surface);
+       border: .35vmin solid var(--stroke); border-radius: .8vmin; box-shadow: var(--shadow, none); }
+  .q b { font-weight: 400; color: var(--acc); margin-right: 1vmin; }
+  #term { width: 66vmin; background: #2a241d; border: .35vmin solid var(--stroke); border-radius: 1vmin; overflow: hidden; box-shadow: var(--shadow, none); }
+  #term .bar { height: 3.4vmin; background: color-mix(in srgb, #2a241d 80%, var(--surface)); display: flex; gap: .9vmin; align-items: center; padding-left: 1.4vmin; }
+  #term .bar i { width: 1.3vmin; height: 1.3vmin; border-radius: 50%; background: var(--mute); display: block; }
+  #term .code { padding: 1.2vmin 2vmin 1.6vmin; color: #efe6d6; font-size: 3vmin; line-height: 1.55; white-space: pre; min-height: 23vmin; }
+  #term .code .k { color: #ffb347; } #term .code .n { color: #b7b2ff; } #term .code .c { color: #a89d8d; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="q" id="q1"><b>1</b>HEAD chỉ vào đâu?</div>
+  <div class="q" id="q2"><b>2</b>Nhãn nào dán ở đó?</div>
+  <div class="q" id="q3"><b>3</b>Ảnh nào sắp mồ côi?</div>
+  <div id="term"><div class="bar"><i></i><i></i><i></i></div><div class="code" id="code"></div></div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+// tấm "bản đồ" = đồ thị polaroid thu nhỏ
+const map = G.mk('g', {}, svg);
+G.mk('rect', { x: 28, y: 13, width: 64, height: 50, rx: 1.5, fill: 'var(--surface)', stroke: G.INK, 'stroke-width': 0.7, transform: 'rotate(-2)' }, map);
+const S = 0.5;
+const P2 = G.photo(map, 42, 49, S, { files: 2 });
+const P3 = G.photo(map, 60, 49, S, { files: 2 });
+const T1 = G.photo(map, 60, 29, S, { files: 2, tint: 'var(--acc3)' });
+const O1 = G.photo(map, 82, 27, S, { files: 2, tint: 'var(--mute)' });
+O1.frame.setAttribute('stroke-dasharray', '1 0.8');
+G.parentArrow(map, P3, P2, { width: 0.5, head: 1.6 });
+G.arrow(map, [T1.left - 0.6, T1.y + 2, P2.x + 1, P2.top - 0.8], { bend: 2, width: 0.5, head: 1.6 });
+G.parentArrow(map, O1, T1, { width: 0.5, head: 1.6, dash: '1 0.8' });
+const main = G.tag(map, 'main', G.C.main, { size: 3.1 });
+const [mx, my] = G.tagSpot(P3, main, 0, 'right'); main.at(mx, my);
+const test = G.tag(map, 'testing', G.C.testing, { size: 3.1 });
+const [tx, ty, tr] = G.tagSpot(T1, test, 0, 'top'); test.at(tx - 2, ty, tr);
+const pin = G.headPin(map, { pole: 4 });
+pin.at(mx + 1.2, my - main.h / 2);
+const CODE = '<span class="c">$</span> git log --oneline --graph --all\n' +
+  '* 4b825dc <span class="n">(testing)</span> thử màu nền\n' +
+  '| * 9fceb02 <span class="k">(HEAD -&gt; main)</span> sửa menu\n' +
+  '|/\n' +
+  '* 1a410ef thêm trang chủ';
+
+G.place('#q1', 124, 17); G.place('#q2', 124, 30); G.place('#q3', 124, 43);
+G.place('#term', 124, 68.5);
+G.place('#hop', 15, 64);
+
+V.scene((t) => {
+  const q1 = V.cue('q1', 4.07), q2 = V.cue('q2', 5.84), q3 = V.cue('q3', 7.42), gr = V.cue('graph', 9.89);
+
+  V.show('#hop', 0.1, { from: 'drop' });
+  V.show(map, 0.5, { from: 'pop' });
+  V.mascot('#hop', {
+    mood: [[0, 'think'], [q1, 'neutral'], [gr, 'happy']],
+    arm: [[0, 'think'], [q1, 'point']],
+    look: [[0, 'up'], [q1, [1, -0.5]], [gr, [1, 0.3]]],
+    talk: [0.3, 3.5],
+  });
+
+  // ba câu hỏi, mỗi câu làm sáng một chỗ trên bản đồ
+  V.show('#q1', q1, { from: 'swing' });
+  V.show('#q2', q2, { from: 'swing' });
+  V.show('#q3', q3, { from: 'swing' });
+  const k1 = V.pulse(q1 + 0.2, 0.9), k2 = V.pulse(q2 + 0.2, 0.9);
+  pin.board.style.fill = k1 > 0.1 ? 'var(--acc)' : '';
+  G.shift(pin.g, 0, -1.5 * k1);
+  G.shift(main.g, 0, -1.2 * k2); G.shift(test.g, 0, -1.2 * k2);
+  const blink = t >= q3 + 0.2 && t < gr ? (Math.floor((t - q3) * 4) % 2 === 0) : false;
+  O1.frame.style.stroke = blink || t >= gr ? 'var(--warn)' : 'var(--photo-line, var(--stroke))';
+
+  // [[graph]] cho Git vẽ đồ thị
+  V.show('#term', gr - 0.2, { from: 'up' });
+  V.typeHTML('#code', CODE, gr + 0.1, 70);
+
+  V.camera([
+    { at: 0, on: [-40, 6], zoom: 1.2, strength: 1 },
+    { at: q1 - 0.3, zoom: 1, dur: 0.9 },
+    { at: gr, on: [40, 5], zoom: 1.1, strength: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #js { font-size: 3.2vmin; padding: 1.4vmin 1.8vmin; }
+  #okst { font-size: 3.6vmin; rotate: -7deg; }
+  .lab { font-size: 4.6vmin; }
+  #btn { font-family: var(--head); font-size: 5vmin; color: var(--spot-ink); background: var(--acc); border: .45vmin solid var(--stroke); border-radius: 1.4vmin;
+         padding: 1vmin 3.2vmin; box-shadow: var(--shadow, none); white-space: nowrap; display: inline-flex; align-items: center; gap: 1.2vmin; }
+  #hop { width: 18vmin; }
+  #nul { font-family: var(--mono); font-weight: 700; font-size: 3.8vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="json" id="js">{
+  <span class="k">"ho_ten"</span>: <span class="s">"Minh"</span>,
+  <span class="k">"ngay_sinh"</span>: <span class="e">"1990-01-01"</span>
+}</div>
+  <div class="stamp ok" id="okst" data-lint-ignore>ĐÚNG KHUÔN</div>
+  <div class="note a1 lab" id="l1">che trước khi bốc</div>
+  <div class="note a2 lab" id="l2">hình dạng ≠ sự thật</div>
+  <div class="note a3 lab" id="l3">null + kiểm tra</div>
+  <div class="paper" id="nul">null</div>
+  <div id="btn"><i data-icon="chat"></i>Để lại bình luận</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+const beltY = 70;
+const bl = T.belt(svg, 4, 156, beltY, { h: 7 });
+bl.g.id = 'belt';
+
+// khuôn + dàn nắp sập bên trái
+const LX = [20, 38, 56], LY = 44;
+const m = T.mold(svg, 38, 42, 54, 50, { slot: null });
+m.id = 'mold';
+const c0 = LX.map((x, i) => T.cand(m.__inner, x - 38, LY - 42 + 9, ['Dạ', '{', 'Đây'][i], { w: 14, h: 9.5, len: 18, size: 4.2, fill: i === 1 ? T.TEAL : undefined }));
+
+// JSON đúng khuôn ở giữa
+T.place('#js', 96, 36);
+T.place('#okst', 96, 23);
+
+// trạm: khe null + kiểm tra
+const st = T.machine(svg, 137, 42, 32, 40);
+st.id = 'st';
+T.mk('rect', { x: -9, y: -15, width: 18, height: 9, rx: 1, fill: 'var(--bg2)', stroke: 'var(--acc2)', 'stroke-width': 1.2 }, st.inner);
+T.place('#nul', 137, 32);
+T.mk('circle', { cx: 0, cy: 8, r: 8, fill: 'var(--ok)', stroke: T.INK, 'stroke-width': 1 }, st.inner);
+T.mk('path', { d: 'M-3.8 8.2 l2.8 3 l5.4 -6.4', stroke: 'var(--surface)', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' }, st.inner);
+
+T.place('#l1', 40, 11);
+T.place('#l2', 92, 11);
+T.place('#l3', 137, 11);
+T.place('#btn', 80, 83.5);
+T.place('#hop', 77, 57);
+
+V.scene((t) => {
+  const r1 = V.cue('r1', 1.5), r2 = V.cue('r2', 6.33), r3 = V.cue('r3', 8.83), cta = V.cue('cta', 11.33);
+
+  V.show('#belt', 0.05, { from: 'fade' });
+  bl.set(t * 6);
+  V.show('#mold', 0.1, { from: 'pop' });
+  V.show('#js', 0.25, { from: 'pop' });
+  V.show('#st', 0.4, { from: 'pop' });
+  V.show('#nul', 0.5, { from: 'pop' });
+
+  // [[r1]] nắp sập trước khi bốc
+  const sc = [0.7, 0.4, 0.5];
+  c0.forEach((c, i) => {
+    const valid = i === 1;
+    const at = r1 + 0.9 + i * 0.3;
+    c.set(sc[i] * (valid || t < at + 0.15 ? 1 : 1 - V.ease.inOut((t - at - 0.15) / 0.3)), valid ? 0 : T.slam(at));
+  });
+  V.show('#l1', r1 + 0.1, { from: 'swing' });
+
+  // [[r2]] JSON đúng khuôn, ngày sinh sai
+  V.show('#okst', r2 + 0.25, { from: 'zoom', dur: 0.3 });
+  V.show('#l2', r2, { from: 'swing' });
+
+  // [[r3]] lối thoát null + trạm kiểm tra
+  V.show('#l3', r3, { from: 'swing' });
+
+  // [[cta]] lùi toàn cảnh, nút bình luận, Hộp vẫy tay
+  V.show('#btn', cta + 0.3, { from: 'drop', dist: 2 });
+  V.show('#hop', cta, { from: 'drop', dist: 2 });
+  V.mascot('#hop', { mood: [[0, 'happy']], arm: [[0, 'wave']], look: 'center' });
+  V.sfx('ding', cta + 1, 0.5);
+
+  V.camera([
+    { at: 0, zoom: 1 },
+    { at: r1, on: [-42, -4], zoom: 1.2, dur: 0.8 },
+    { at: r2, on: [18, -8], zoom: 1.3, dur: 0.8 },
+    { at: r3, on: [50, -6], zoom: 1.2, dur: 0.8 },
+    { at: cta, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

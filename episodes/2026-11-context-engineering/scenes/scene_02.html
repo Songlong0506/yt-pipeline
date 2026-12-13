@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .stagebox { position: relative; width: 120vmin; height: 64vmin; display: grid; place-items: center; }
+  /* --- dòng thời gian --- */
+  #timeline { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7vmin; }
+  .track { position: relative; width: 92vmin; height: .8vmin; background: var(--line); border-radius: 1vmin; margin-bottom: 6vmin; }
+  /* .pin giữ vị trí (tâm chấm nằm đúng trên trục), .node bên trong để V.show điều khiển */
+  .pin { position: absolute; top: 50%; width: 0; height: 0; }
+  .node { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+  .node .dot { position: absolute; left: -2.2vmin; top: -2.2vmin; width: 4.4vmin; height: 4.4vmin; box-sizing: border-box; border-radius: 50%; background: var(--surface2); border: .5vmin solid var(--dim); }
+  .node.on .dot { background: var(--acc2); border-color: var(--acc2); }
+  .node .yr { position: absolute; left: 0; top: 3.6vmin; transform: translateX(-50%); font-size: 4vmin; font-weight: 800; color: var(--dim); }
+  .node.on .yr { color: var(--ink); }
+  #runner { position: absolute; top: 50%; left: 0; width: 5vmin; height: 5vmin; border-radius: 50%; transform: translate(-50%, -50%); background: var(--acc); box-shadow: 0 0 4vmin var(--acc); }
+  #chip { font-size: 4.2vmin; padding: 1.6vmin 3.4vmin; border-radius: 99vmin; background: color-mix(in srgb, var(--acc2) 20%, var(--surface)); border: .35vmin solid var(--acc2); color: var(--acc2); font-weight: 800; }
+  #sub { font-size: 3.4vmin; font-weight: 600; color: var(--dim); }
+  /* --- tách prompt | context --- */
+  #split { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #divider { position: absolute; top: 6%; bottom: 6%; width: .5vmin; background: var(--line); left: 50%; transform: translateX(-50%); }
+  .half { width: 46vmin; display: flex; flex-direction: column; align-items: center; gap: 2vmin; }
+  .half .big { font-size: 7vmin; font-weight: 900; letter-spacing: .02em; }
+  .half .icon { font-size: 9vmin; }
+  .half.p .big, .half.p .icon { color: var(--acc); }
+  .half.c .big, .half.c .icon { color: var(--acc2); }
+  #sp-left { margin-right: 10vmin; }
+  #sp-right { margin-left: 10vmin; }
+  @media (orientation: portrait) {
+    .stagebox { width: 92vw; height: 72vh; }
+    .track { width: 80vw; }
+    #chip { font-size: 3.6vmin; }
+    #split { flex-direction: column; gap: 6vmin; }
+    #divider { top: auto; bottom: auto; left: 8%; right: 8%; width: auto; height: .5vmin; top: 50%; transform: translateY(-50%); }
+    #sp-left, #sp-right { margin: 0; }
+    .half .big { font-size: 8vmin; }
+  }
+</style>
+</head>
+<body data-duration="19.03">
+  <div class="frame">
+    <div class="stagebox">
+      <div id="timeline">
+        <div id="chipwrap"><div id="chip">context engineering · kỹ thuật ngữ cảnh</div></div>
+        <div class="track">
+          <div class="pin" style="left: 18%"><div class="node" id="n2025"><span class="dot"></span><span class="yr">2025</span></div></div>
+          <div class="pin" style="left: 82%"><div class="node" id="n2026"><span class="dot"></span><span class="yr">2026</span></div></div>
+          <div id="runner"></div>
+        </div>
+        <div id="sub">bước kế thừa của viết prompt → kỹ năng chính thời agent</div>
+      </div>
+      <div id="split">
+        <div id="divider"></div>
+        <div class="half p" id="sp-left"><div class="icon" id="ip"></div><div class="big">PROMPT</div></div>
+        <div class="half c" id="sp-right"><div class="icon" id="ic"></div><div class="big">CONTEXT</div></div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.$('#ip').innerHTML = V.icon('chat');
+V.$('#ic').innerHTML = V.icon('layers');
+V.scene((t) => {
+  const ce = V.cue('ce', 4.46), y26 = V.cue('2026', 9.85), tach = V.cue('tach', 14.33);
+  // dòng thời gian
+  V.show('.track', 0.3, { from: 'fade' });
+  V.show('#n2025', 0.5, { from: 'pop' });
+  V.show('#n2026', 0.7, { from: 'pop' });
+  // chip context engineering xuất hiện ở 2025
+  V.show('#chipwrap', ce, { from: 'pop' });
+  V.$('#n2025').classList.toggle('on', t >= ce);
+  // runner chạy 2025 → 2026, chip phình to khi tới 2026
+  const run = V.ease.inOut(V.p(ce + 0.4, y26));
+  V.$('#runner').style.left = V.lerp(18, 82, run) + '%';
+  V.$('#runner').style.opacity = (t > ce + 0.3 && t < y26 + 0.3) ? 1 : 0;
+  V.$('#n2026').classList.toggle('on', t >= y26);
+  const grow = V.ease.outBack(V.p(y26, y26 + 0.7));
+  V.$('#chip').style.transform = `scale(${1 + 0.22 * grow})`;
+  V.show('#sub', y26 + 0.5, { from: 'fade' });
+  // tách thành hai nửa prompt | context — cắt tuần tự (timeline tắt hẳn rồi split mới vào)
+  const out = V.ease.inOut(V.p(tach, tach + 0.5));
+  const inn = V.ease.inOut(V.p(tach + 0.55, tach + 1.1));
+  V.$('#timeline').style.opacity = 1 - out;
+  V.$('#timeline').style.visibility = out > 0.98 ? 'hidden' : 'visible';
+  V.$('#split').style.opacity = inn;
+  V.$('#split').style.visibility = inn < 0.02 ? 'hidden' : 'visible';
+  const gap = V.ease.out(V.p(tach + 0.6, tach + 1.5));
+  V.$('#sp-left').style.transform = `translateX(${-6 * (1 - gap)}vmin)`;
+  V.$('#sp-right').style.transform = `translateX(${6 * (1 - gap)}vmin)`;
+  V.$('#divider').style.transform = `translateX(-50%) scaleY(${gap})`;
+});
+</script>
+</body>
+</html>

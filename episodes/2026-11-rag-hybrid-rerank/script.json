@@ -1,0 +1,212 @@
+{
+  "slug": "2026-11-rag-hybrid-rerank",
+  "status": "published",
+  "title": "RAG trả lời sai? Thêm tìm kết hợp và xếp lại",
+  "title_alternatives": [
+    "RAG lấy nhầm đoạn? Tìm kết hợp và xếp lại để sửa",
+    "RAG nâng cao: hybrid search + rerank giải thích bằng hình"
+  ],
+  "description": "RAG của bạn đã chạy nhưng vẫn lôi nhầm đoạn tài liệu — nhất là khi câu hỏi có mã lỗi, số hiệu hay tên riêng. Video giải thích vì sao chỉ tìm bằng vector hay trượt, rồi thêm tìm theo từ khoá (BM25) và một bước xếp lại (rerank) để kết quả đúng hơn.",
+  "tags": [
+    "RAG",
+    "hybrid search",
+    "BM25",
+    "reranking",
+    "vector search",
+    "embedding",
+    "tìm kiếm ngữ nghĩa",
+    "LLM",
+    "lập trình AI"
+  ],
+  "audience_question": "RAG đã chạy nhưng vẫn lấy nhầm đoạn tài liệu — làm sao để nó tìm đúng hơn?",
+  "thumbnail": {
+    "title": "RAG",
+    "highlight": "vẫn lấy nhầm?",
+    "kicker": "tìm kết hợp + xếp lại",
+    "icon": "search"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "2 mẹo",
+      "highlight": "RAG tìm đúng hơn",
+      "kicker": "từ khoá + xếp lại",
+      "icon": "layers"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Denser.ai — Hybrid Search for RAG",
+      "url": "https://denser.ai/blog/hybrid-search-for-rag/"
+    },
+    {
+      "title": "Lộc Nguyễn — Hybrid Search RAG với BM25",
+      "url": "https://locnguyendata.com/blog/claude-ai-16/hybrid-search-rag-bm25-195"
+    },
+    {
+      "title": "Anthropic — Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/news/contextual-retrieval"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn dựng RAG đúng sách vở. Cắt đoạn, nhúng vector, tìm top-k, trả lời kèm nguồn. [[q]]Nhưng người dùng hỏi 'cách reset lỗi TS-999', nó lại lôi nhầm một đoạn khác. [[low]]Đoạn đúng vẫn nằm trong kho, chỉ là bị xếp hạng thấp quá. [[search]]Lỗi không ở model — mà ở cách đi tìm.",
+      "visual": "Linh vật Hộp gõ câu hỏi 'reset lỗi TS-999?' vào khung chat. RAG trả về một đoạn, con dấu SAI đỏ đóng xuống [[q]]. Bên phải hiện danh sách kết quả: đoạn đúng (xanh) nằm tận hạng 8, mờ [[low]]. Máy quay đẩy cận vào chiếc kính lúp lớn ghi 'cách tìm' [[search]].",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Đây là than phiền phổ biến nhất sau khi RAG 'chạy được': [[demo]]demo thì ổn, nhưng câu hỏi thật vẫn trượt. [[good]]Tin tốt là có ba nâng cấp gọn, không phải đổi sang model đắt hơn. [[list]]Thêm tìm từ khoá, gộp hai kết quả, rồi xếp lại top đầu. Cùng một kho, cùng model — ta chỉ sửa cách tìm.",
+      "visual": "Khung chat mờ ra sau. Hiện tấm bảng 'Ba nâng cấp' với ba dòng trống đánh số 1-2-3 [[list]]. Phía trên, một thẻ 'đổi model đắt hơn' bị gạch chéo mờ đi [[good]]. Nhịp chậm, chuẩn bị vào bài. Linh vật Hộp gãi đầu rồi gật.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Vì sao vẫn sai",
+      "narration": "Nhắc lại tập trước: tìm bằng vector là tìm theo [[mean]]nghĩa. Mỗi đoạn biến thành một dãy số, [[near]]đoạn gần nhau về nghĩa thì nằm gần nhau. [[syn]]Nhờ vậy hỏi 'xe hơi' vẫn ra đúng đoạn viết 'ô tô'. [[good]]Hiểu nghĩa là điểm mạnh thật sự của nó.",
+      "visual": "Hình chính to: bản đồ không gian vector. Chữ 'xe hơi' và 'ô tô' biến thành hai chấm nằm sát nhau [[mean]][[near]], một vòng tròn khoanh chung [[syn]]. Nhãn lớn đóng dấu 'Tìm theo nghĩa ✓' màu ngọc [[good]].",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Nhưng có loại chữ nó xử lý rất tệ: [[exact]]thứ phải khớp từng ký tự. [[four]]Mã sản phẩm, số hiệu lỗi, tên riêng, từ viết tắt. [[token]]Model băm 'TS-999' thành vài mẩu lạ mà nó chưa học nghĩa bao giờ, [[blur]]nên dãy số sinh ra mờ nhạt, không trỏ rõ vào đâu.",
+      "visual": "Chuỗi 'TS-999' bay vào giữa khung, rung lắc [[exact]]. Bốn thẻ nhãn hiện lần lượt: Mã sản phẩm · Số hiệu lỗi · Tên riêng · Viết tắt [[four]]. Rồi 'TS-999' bị cắt vụn thành các mẩu 'TS', '-', '9', '99' [[token]], biến thành một chấm cam nhạt, nhoè [[blur]]. Máy quay rung nhẹ khi chuỗi bị băm.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Hậu quả: [[land]]chấm của 'TS-999' rơi vào vùng chung chung giữa bản đồ. [[beat]]Một đoạn nói về 'mã lỗi' nói chung lại được chấm gần hơn cả đoạn chứa đúng 'TS-999'. [[stat]]Trong nhiều hệ RAG tài liệu, hơn ba mươi phần trăm câu hỏi hỏng dính đúng kiểu mã và tên riêng này.",
+      "visual": "Chấm cam 'TS-999' rơi vào đám mây mờ ở giữa bản đồ vector [[land]]. Một đoạn 'Mã lỗi là gì?' sáng lên gần hơn, trong khi đoạn đúng 'Reset TS-999' bị đẩy ra xa, tụt xuống đáy danh sách [[beat]]. Dưới cùng hiện chip số lớn: 'hơn 30% câu hỏi hỏng = mã / tên riêng' kèm nguồn nhỏ [[stat]].",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Không chỉ mã số đâu. [[name]]Tên riêng cũng hay làm vector trượt. [[orion]]Sản phẩm 'Orion Pro' dễ bị nhúng gần như trùng với 'Orion' bản thường, [[same]]dù với người dùng đó là hai thứ khác hẳn. [[need]]Những lúc này ta cần một cách khớp đúng mặt chữ, chứ không phải đoán nghĩa.",
+      "visual": "Trên bản đồ vector, 'Orion Pro' và 'Orion' hiện thành hai chấm chồng gần như trùng nhau [[name]][[orion]]. Một đường kẻ cố tách hai chấm ra nhưng chúng quá sát [[same]]. Nhãn cảnh báo bật lên: 'cần khớp đúng mặt chữ' [[need]].",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "chapter": "Tìm theo từ khoá",
+      "narration": "Cách cứu đầu tiên: thêm một đường tìm thứ hai. [[bm25]]Tìm theo từ khoá, thuật toán kinh điển tên BM25. [[string]]Nó không quan tâm nghĩa, chỉ dò đúng chuỗi chữ. [[hit]]Gõ 'TS-999' là nó lôi ra mọi đoạn chứa 'TS-999'. Đúng ngay chỗ vector vừa trượt.",
+      "visual": "Bên cạnh đường vector cũ (thu nhỏ bên trái), một đường thứ hai sáng lên: biểu tượng kính lúp + chữ 'BM25 · tìm từ khoá' [[bm25]]. Một trang tài liệu hiện ra [[string]], cụm 'TS-999' được bút dạ quét vàng, khớp đúng từng ký tự [[hit]]. Dấu ✓ xanh bật lên cạnh đoạn đúng.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "BM25 làm việc nhờ một [[index]]'chỉ mục ngược': mỗi từ ghi sẵn nó nằm trong những đoạn nào. [[idf]]Từ hiếm như 'TS-999' được tính quý hơn từ phổ thông như 'của' hay 'và'. [[sat]]Một từ lặp mười lần không hơn mấy so với lặp ba lần — tránh nhồi từ khoá. [[len]]Và đoạn dài không được cộng điểm oan.",
+      "visual": "Sơ đồ chỉ mục ngược: các từ ('reset', 'TS-999', 'router') nối mũi tên tới các thẻ Đoạn 1,2,3 [[index]]. Hai thanh điểm: 'TS-999' (hiếm) cột cao, 'của' (phổ thông) cột thấp tịt [[idf]]. Một đường cong bão hoà: lặp nhiều thì điểm thoải dần [[sat]]. Một đoạn dài bị mũi tên 'chuẩn hoá' kéo điểm về mức công bằng [[len]].",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Nhưng BM25 có điểm mù đối xứng: [[blind]]nó không hiểu nghĩa. [[ask]]Người dùng hỏi 'trả hàng bị hỏng', [[title]]còn bài viết lại tên 'Chính sách hoàn tiền cho sản phẩm lỗi'. [[x]]Không một từ nào trùng, nên BM25 bỏ sót — dù hai bên nói cùng một chuyện.",
+      "visual": "Đổi nhịp. Câu hỏi 'trả hàng bị hỏng' bên trái [[ask]], tiêu đề 'Chính sách hoàn tiền cho sản phẩm lỗi' bên phải [[title]]. Hai bên dò qua dò lại tìm từ chung [[blind]], không chữ nào sáng lên, một dấu X đỏ to nối giữa [[x]]. Linh vật Hộp lắc đầu.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "chapter": "Tìm kết hợp",
+      "narration": "Để ý thấy chưa: [[comp]]hai cách bù trừ cho nhau gần như hoàn hảo. [[v]]Vector bắt được ý, kể cả khi người ta dùng từ khác. [[k]]Từ khoá bắt được mã, số, tên riêng khớp chính xác. [[idea]]Vậy thì đừng chọn một — dùng cả hai. Đó là 'tìm kết hợp', hay hybrid search.",
+      "visual": "Bảng hai cột so sánh: cột 'Vector' ✓ nghĩa / ✗ mã; cột 'Từ khoá' ✓ mã / ✗ nghĩa [[comp]][[v]][[k]]. Hai cột ghép lại thành một tấm thẻ lớn 'Tìm kết hợp' [[idea]], hai dấu ✗ biến mất, chỉ còn toàn ✓. Linh vật Hộp bật nắp 'aha'.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Cách làm đơn giản hơn bạn nghĩ. [[par]]Cùng một câu hỏi, cho chạy song song hai đường cùng lúc. [[two]]Đường vector trả về danh sách của nó, đường từ khoá trả về danh sách của nó. [[topk]]Mỗi bên lấy vài chục ứng viên đầu. Giờ ta có hai danh sách, phải gộp làm một.",
+      "visual": "HÌNH CHÍNH của tập: câu hỏi ở giữa trái tách thành hai làn song song [[par]]. Làn trên 'Theo nghĩa (vector)', làn dưới 'Theo từ khoá (BM25)', hai mũi tên chạy song song sang phải [[two]]. Mỗi làn đổ ra một danh sách 5 thẻ xếp hạng riêng [[topk]]. Máy quay lùi ra toàn cảnh. Hai danh sách chờ ở bên phải với dấu '?' ở giữa.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Gộp kiểu nào? [[naive]]Cộng thẳng điểm hai bên nghe có lý, nhưng hỏng. [[scale]]Điểm vector và điểm BM25 đo bằng hai thang khác hẳn nhau. [[apple]]Cộng thẳng chẳng khác gì cộng cân nặng với chiều cao. Cần một cách gộp công bằng hơn.",
+      "visual": "Hai danh sách, mỗi thẻ có điểm: vector '0,82 · 0,79…' còn BM25 '14,2 · 9,8…' [[naive]]. Một phép '+' hiện giữa rồi nổ tung thành dấu '?' đỏ [[scale]]. Minh hoạ vui: một quả cân (kg) cộng với một cây thước (cm) ra dấu hỏi [[apple]]. Nhịp hơi khựng lại, chuẩn bị lời giải.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Mẹo hay dùng tên là RRF. Nó gộp theo [[rank]]thứ hạng, bỏ qua điểm thô. [[logic]]Đứng hạng một thì cộng nhiều điểm, hạng mười cộng ít. [[both]]Đoạn nào lọt top ở cả hai danh sách sẽ cộng dồn và nổi hẳn lên đầu. [[cut]]Chỉ riêng bước gộp này đã cắt gần một nửa số lần tìm trượt.",
+      "visual": "Hai danh sách bỏ hết điểm thô, chỉ còn số thứ hạng '#1, #2, #3…' [[rank]]. Một thang điểm theo hạng: #1 cột cao, #10 cột thấp [[logic]]. Đoạn đúng 'Reset TS-999' đứng #2 bên vector và #1 bên từ khoá, điểm cộng dồn, trồi lên đỉnh danh sách gộp [[both]]. Chip bật ra: 'Tìm trượt giảm ~49%' kèm nguồn nhỏ 'Anthropic'; tên nhỏ 'RRF' ghi dưới [[cut]].",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Lấy một ví dụ nhỏ cho dễ thấy. [[a]]Đoạn A đứng hạng hai bên vector và hạng một bên từ khoá. [[b]]Đoạn B đứng hạng một bên vector, nhưng tận hạng năm mươi bên kia. [[win]]Cộng theo thứ hạng, A vượt lên — vì được cả hai đường cùng tin tưởng. [[lesson]]Đồng thuận ở hai cách tìm đáng giá hơn đứng nhất ở một cách.",
+      "visual": "Hai dòng thẻ. Đoạn A: huy hiệu '#2' (vector) + '#1' (từ khoá) → cột tổng cao [[a]]. Đoạn B: '#1' (vector) + '#50' (từ khoá) → cột tổng thấp [[b]]. Một mũi tên đẩy thẻ A vượt lên trên thẻ B [[win]]. Dòng chữ đúc kết lớn: 'Đồng thuận > đỉnh đơn lẻ' quét bút dạ [[lesson]].",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "chapter": "Bước xếp lại",
+      "narration": "Gộp xong thường đã tốt hơn nhiều. [[but]]Nhưng đỉnh danh sách vẫn còn lẫn vài đoạn chưa thật đúng. [[why]]Vì cả hai đường tìm đều chấm nhanh và chấm thô, để còn quét nổi cả kho. [[last]]Cần một vòng chấm thật kỹ, nhưng chỉ trên số ít ứng viên. Đó là bước xếp lại.",
+      "visual": "Danh sách gộp 10 thẻ. Ba thẻ đầu phần lớn xanh, nhưng xen một thẻ cam 'chưa đúng' [[but]]. Nhãn trên hai đường tìm: 'nhanh · thô · quét cả kho' [[why]]. Một khung ngoặc ôm lấy 10 thẻ đầu, mũi tên chỉ sang một hộp mới ghi 'Xếp lại' [[last]].",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Khác biệt nằm ở cách đọc. [[bi]]Lúc tìm, câu hỏi và đoạn được mã hoá riêng rẽ rồi mới đem so — nhanh nhưng hời hợt. [[cross]]Model xếp lại thì đọc câu hỏi và đoạn cùng một lúc, [[deep]]nên bắt được mức liên quan tinh tế hơn hẳn. Đổi lại, nó nặng và chậm hơn.",
+      "visual": "So sánh hai sơ đồ. Bên trái 'lúc tìm': câu hỏi và đoạn đi vào hai hộp riêng, ra hai vector rồi mới đo khoảng cách [[bi]]. Bên phải 'xếp lại': câu hỏi và đoạn cùng chui vào MỘT hộp lớn [[cross]], ra thẳng một điểm liên quan, con số nhảy lên rõ nét [[deep]]. Hộp bên phải vẽ nặng nề hơn, có icon đồng hồ.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Nên ta chỉ dùng nó ở cuối. [[take]]Lấy chừng mười tới hai mươi đoạn đầu sau khi gộp, [[score]]đưa qua model xếp lại chấm điểm từng đoạn, [[push]]rồi đẩy ba đoạn đúng nhất vào prompt. [[total]]Ghép đủ cả ba cách, số lần tìm trượt giảm tới hai phần ba so với lúc đầu.",
+      "visual": "Danh sách gộp 10 thẻ chạy vào hộp 'Xếp lại' [[take]]. Hộp chấm điểm từng thẻ, các con số liên quan đếm lên [[score]]. Ba thẻ điểm cao nhất tách ra, trồi lên đầu rồi bay vào khối 'model trả lời' [[push]]. Chip lớn: 'Tổng cộng trượt giảm ~2/3' kèm nguồn 'Anthropic' [[total]]. Linh vật Hộp bật nắp 'aha'.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Quay lại ví dụ đầu video. [[now]]Giờ câu 'reset lỗi TS-999' chạy cả hai đường: từ khoá tóm ngay đoạn chứa 'TS-999', [[add]]vector góp thêm đoạn hướng dẫn reset nói chung. [[rerank]]Bước xếp lại đẩy đúng đoạn 'Reset TS-999' lên hạng một. [[fixed]]Câu trả lời giờ đúng, kèm đúng nguồn.",
+      "visual": "Lặp lại khung chat đầu video. Câu hỏi 'reset lỗi TS-999' chạy qua sơ đồ hai làn + xếp lại thu nhỏ ở trên [[now]][[add]]. Danh sách kết quả: đoạn 'Reset TS-999' từ hạng 8 nhảy lên hạng 1, sáng xanh [[rerank]]. Con dấu SAI đỏ ban đầu được thay bằng dấu ✓ xanh [[fixed]]. Linh vật Hộp giơ ngón cái.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "chapter": "Kinh nghiệm thực tế",
+      "author_insight": true,
+      "narration": "Góc nhìn thực tế. [[when]]Tìm kết hợp đáng thêm khi kho đầy mã, số hiệu, tên riêng — như tài liệu kỹ thuật hay tài chính; kho toàn văn xuôi thì lợi ít hơn. [[rerank]]Còn xếp lại không phải lúc nào cũng bõ: kho nhỏ, hoặc cần trả lời tức thì, thì vài trăm mili giây tăng thêm là đắt. [[lever]]Và nhớ, đòn bẩy lớn nhất thường vẫn là cắt đoạn cho khéo, chứ không phải chồng thêm công cụ.",
+      "visual": "Ba thẻ xếp dọc hiện lần lượt. Thẻ 1 (✓ ngọc): 'Hybrid — khi nhiều mã, tên riêng' kèm icon kho tài liệu kỹ thuật/tài chính [[when]]. Thẻ 2 (dấu cân nhắc, cam): 'Rerank — cân nhắc nếu kho nhỏ / cần nhanh', kèm đồng hồ '+vài trăm ms' [[rerank]]. Thẻ 3 nổi bật nhất (bút dạ quét): 'Đòn bẩy số một: cắt đoạn khéo' [[lever]]. Linh vật Hộp gật đầu bên cạnh.",
+      "min_duration": 0
+    },
+    {
+      "id": "20",
+      "chapter": "Tóm lại",
+      "narration": "Tóm lại cả đường đi. [[one]]Thêm tìm từ khoá để bắt mã và tên riêng. [[two]]Gộp nó với tìm theo nghĩa, xếp theo thứ hạng. [[three]]Rồi xếp lại top đầu bằng một model nặng hơn. Ba bước, không cần đổi model.",
+      "visual": "Ba icon nối bằng mũi tên hiện lần lượt theo lời: kính lúp 'từ khoá' [[one]] → hai làn gộp 'kết hợp' [[two]] → mũi tên lên 'xếp lại' [[three]]. Ba bước xếp thành một đường ống gọn gàng từ câu hỏi tới câu trả lời.",
+      "author_insight": false
+    },
+    {
+      "id": "21",
+      "narration": "Để ý thứ tự nhé: [[cheap]]tìm nhanh và rộng trước, [[exp]]chấm kỹ và đắt sau — chỉ trên số ít đoạn. [[ask]]Hệ RAG của bạn hay trượt ở loại câu hỏi nào? [[cta]]Kể mình nghe ở phần bình luận. Muốn xem mình dựng một hệ hybrid thật từ đầu thì nói nhé.",
+      "visual": "Đường ống từ cảnh trước hiện hai nhãn: đầu 'rộng · rẻ' [[cheap]], cuối 'hẹp · đắt' [[exp]]. Máy quay lùi ra, nút 'Để lại bình luận' bật lên [[ask]], linh vật Hộp chỉ tay vào nút [[cta]].",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Vì sao RAG lấy nhầm đoạn — và cách sửa đầu tiên",
+      "hook": "RAG lấy *nhầm* đoạn?",
+      "hook_kicker": "RAG nâng cao",
+      "hook_narration": "RAG đã chạy mà vẫn lấy nhầm đoạn — vì sao, và sửa thế nào?",
+      "scenes": [
+        "04",
+        "07"
+      ],
+      "description": "Chỉ tìm bằng vector hay trượt ở mã lỗi, tên riêng, số hiệu. Thêm tìm theo từ khoá (BM25) để khớp đúng chuỗi chữ."
+    },
+    {
+      "id": "b",
+      "title": "Tìm kết hợp + xếp lại: RAG tìm đúng hơn trong 45 giây",
+      "hook": "Tìm kết hợp + *xếp lại*",
+      "hook_kicker": "RAG nâng cao",
+      "hook_narration": "Hai mẹo giúp RAG tìm đúng hơn, trong bốn mươi lăm giây.",
+      "scenes": [
+        "13",
+        "17"
+      ],
+      "description": "Gộp hai danh sách tìm theo thứ hạng (RRF), rồi xếp lại top đầu bằng một model nặng hơn để đẩy đúng đoạn lên đầu."
+    }
+  ]
+}

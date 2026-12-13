@@ -1,0 +1,237 @@
+{
+  "slug": "2026-11-soi-hop-den-ai",
+  "status": "draft",
+  "title": "Mở hộp đen AI: người ta soi vào bên trong model bằng cách nào?",
+  "title_alternatives": [
+    "AI đang 'nghĩ' gì? Cách người ta nhìn vào bên trong model",
+    "Từ nơ-ron rối tới mạch suy nghĩ: soi vào hộp đen AI"
+  ],
+  "description": "Ai cũng nói AI là hộp đen — nhưng các nhà nghiên cứu đã bắt đầu soi được vào bên trong. Video đi qua ba chặng: vì sao một nơ-ron trộn nhiều ý, cách tách chúng thành 'đặc trưng' rõ nghĩa, và cách vẽ đồ thị xem đặc trưng nào dẫn tới câu trả lời. Kèm theo là giới hạn nói thẳng: đồ thị mô tả một model thay thế, chỉ là giả thuyết về model thật.",
+  "tags": [
+    "mechanistic interpretability",
+    "diễn giải AI",
+    "hộp đen AI",
+    "AI nghĩ gì",
+    "attribution graph",
+    "sparse autoencoder",
+    "superposition",
+    "nơ-ron",
+    "LLM",
+    "Anthropic",
+    "AI",
+    "học máy"
+  ],
+  "audience_question": "Ai cũng nói AI là hộp đen — vậy có cách nào xem model đang 'nghĩ' gì khi trả lời không?",
+  "thumbnail": {
+    "title": "Soi AI",
+    "highlight": "nó đang nghĩ gì?",
+    "kicker": "Mở hộp đen thật sự",
+    "icon": "search"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "36+59",
+      "highlight": "AI kể sai cách tính",
+      "kicker": "Soi vào bên trong",
+      "icon": "cpu"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Anthropic (2025) — Tracing the thoughts of a large language model",
+      "url": "https://www.anthropic.com/research/tracing-thoughts-language-model"
+    },
+    {
+      "title": "Ameisen et al. (2025) — Circuit Tracing: Revealing Computational Graphs in Language Models",
+      "url": "https://transformer-circuits.pub/2025/attribution-graphs/methods.html"
+    },
+    {
+      "title": "Lindsey et al. (2025) — On the Biology of a Large Language Model",
+      "url": "https://transformer-circuits.pub/2025/attribution-graphs/biology.html"
+    },
+    {
+      "title": "Bereska & Gavves (2024) — Mechanistic Interpretability for AI Safety: A Review",
+      "url": "https://arxiv.org/html/2404.14082"
+    },
+    {
+      "title": "Anthropic (2023) — Towards Monosemanticity: Decomposing Language Models With Dictionary Learning",
+      "url": "https://www.anthropic.com/research/towards-monosemanticity-decomposing-language-models-with-dictionary-learning"
+    },
+    {
+      "title": "Anthropic (2024) — Mapping the Mind of a Large Language Model",
+      "url": "https://www.anthropic.com/research/mapping-mind-language-model"
+    },
+    {
+      "title": "Anthropic (2024) — Golden Gate Claude",
+      "url": "https://www.anthropic.com/news/golden-gate-claude"
+    },
+    {
+      "title": "Anthropic (2025) — Open-sourcing circuit tracing tools",
+      "url": "https://www.anthropic.com/research/open-source-circuit-tracing"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Hỏi AI: [[hoi]]ba mươi sáu cộng năm mươi chín bằng mấy? Nó đáp chín mươi lăm. Hỏi tiếp: bạn tính kiểu gì? [[nho]]Nó kể: sáu cộng chín bằng mười lăm, viết năm, nhớ một. [[soi]]Nhưng khi người ta soi vào bên trong, [[khac]]model lại tính theo cách khác hẳn.",
+      "visual": "Linh vật Hộp (chiếc hộp đen) đứng giữa khung, to chiếm nửa màn hình, bên cạnh là khung chat. [[hoi]]bong bóng câu hỏi '36 + 59 = ?' bay vào miệng hộp; một thẻ '95' bật ra từ nắp, âm 'pop'. [[nho]]Hộp 'nói' (talk), một bong bóng thoại lớn hiện phép cộng cột dọc kiểu học sinh: 6+9=15, viết 5, nhớ 1 — chữ số '1' nhỏ trên đầu cột. [[soi]]một chùm đèn pin từ góc trái quét vào thân hộp, hộp trở nên trong suốt, lộ bên trong một cuộn len rối. [[khac]]con dấu 'KHÁC HẲN' đóng chéo lên bong bóng 'nhớ 1' (data-lint-ignore), máy quay đẩy cận vào cuộn len bên trong hộp, Hộp ngạc nhiên.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "chapter": "Vì sao gọi là hộp đen",
+      "narration": "Với ta, AI giống [[hop]]một chiếc hộp đen: câu hỏi đi vào, câu trả lời đi ra. Bên trong là [[so]]hàng tỉ con số, chẳng con số nào có nhãn. Vậy hỏi thẳng AI thì sao? [[tuke]]Lời nó tự kể cũng chỉ là chữ nó sinh ra, không phải bản ghi những gì đã chạy bên trong. Mà AI giờ [[viec]]viết code, đọc hồ sơ, trả lời khách hàng. Ta cần biết nó đúng vì lý do đúng.",
+      "visual": "Toàn cảnh: Hộp to ở giữa, mũi tên 'câu hỏi' đi vào từ trái, mũi tên 'câu trả lời' đi ra bên phải. [[hop]]hộp sập tối hẳn, nhãn 'hộp đen' viết tay phía trên. [[so]]máy quay đẩy cận vào khe hở của nắp hộp: một biển số thập phân dày đặc (0.12, -0.87, 1.04…) cuộn chậm, không nhãn nào, nhãn 'hàng tỉ con số'. [[tuke]]lùi ra: Hộp tự nói, bong bóng thoại 'mình đã làm thế này…' trượt ra; bên cạnh là một cuộn 'nhật ký bên trong' bị khoá; một dấu '≠' lớn giữa bong bóng và cuộn nhật ký, nhãn 'lời kể ≠ bản ghi'. [[viec]]ba icon nhỏ bay quanh Hộp (code, tài liệu, khung chat), mỗi cái treo dấu hỏi; nhãn 'đúng vì lý do đúng?'.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Muốn biết thật, phải [[den]]soi đèn vào trong hộp. Ngành này gọi là diễn giải cơ chế: [[nguoc]]tháo ngược từng bước model tính. Tập cơ chế chú ý trước đây nói về [[banve]]bản thiết kế của model. Tập này khác: [[chay]]soi vào một model đã học xong, xem nó đang tính gì. Đường đi có [[bachang]]ba chặng: gỡ cuộn len rối, tách thành sợi, rồi nối sợi thành mạch.",
+      "visual": "[[den]]một đèn pin lớn (vẽ nét tay) xuất hiện từ trái, rọi chùm sáng hình nón vào Hộp; vùng được rọi hiện lờ mờ các sợi len bên trong. [[nguoc]]nhãn 'diễn giải cơ chế' dán lên chùm sáng, một tua vít nhỏ xoay tháo nắp hộp (from: swing). [[banve]]bên trái trượt vào một tờ giấy bản vẽ xanh (bản thiết kế kiến trúc) có nhãn 'tập trước: cơ chế chú ý = bản thiết kế', hơi mờ. [[chay]]máy quay lia sang phải tới Hộp đang chạy thật — các sợi bên trong loé sáng nhấp nháy, nhãn 'tập này: model đã học xong'. [[bachang]]máy quay lùi ra, ba chặng lộ trình hiện lần lượt ở đáy khung (stagger): cuộn len rối → sợi có nhãn → mạch, nối bằng mũi tên nét tay.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "chapter": "Cuộn len rối",
+      "narration": "Ý tưởng đầu tiên là nhìn [[noron]]từng nơ-ron. Nơ-ron ở đây chỉ là [[conso]]một con số, sáng mạnh hay yếu khi model đọc chữ. Người ta mong [[moi]]mỗi nơ-ron giữ đúng một ý: cái này là con mèo, cái kia là tiếng Pháp. [[roi]]Nhưng mở ra thì gặp một cuộn len rối.",
+      "visual": "Bên trong Hộp: một hàng các vòng tròn nơ-ron xếp ngang. [[noron]]máy quay đẩy cận vào hàng nơ-ron, chúng lần lượt hiện ra (stagger). [[conso]]một nơ-ron phóng to, bên trong có thanh sáng dâng lên hạ xuống, bên cạnh số '0.73', nhãn 'nơ-ron = một con số'. [[moi]]viễn cảnh mong đợi: các nơ-ron gọn gàng mỗi cái một nhãn ('mèo', 'tiếng Pháp', 'số'), mỗi cái nối một sợi thẳng — vẽ trong khung bong bóng 'mong đợi'. [[roi]]khung mong đợi vỡ, thay bằng cuộn len rối khổng lồ (SVG nét run tay, nhiều màu đan nhau) rơi xuống (from: drop), V.shake nhẹ, Hộp nhăn mặt.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Một nơ-ron thường [[sang]]sáng lên với nhiều thứ chẳng liên quan gì nhau. Giả sử, [[vidu]]cùng một nơ-ron sáng khi đọc về con mèo, về giá vàng, và về mã trang web. Người ta gọi đó là [[danghia]]nơ-ron đa nghĩa. Nhìn riêng nó, [[botay]]bạn không thể nói nó nghĩa là gì.",
+      "visual": "Cận cảnh một nơ-ron to ở giữa khung. [[sang]]nơ-ron loé sáng (pulse). [[vidu]]ba thẻ ví dụ bay tới từ ba hướng và nối dây vào cùng nơ-ron đó, mỗi lần một thẻ thì nơ-ron sáng: icon con mèo + 'con mèo', icon thỏi vàng + 'giá vàng', khối '<div>' + 'mã trang web'. Chữ nhỏ 'ví dụ minh hoạ' ở góc. [[danghia]]nhãn 'nơ-ron đa nghĩa' (polysemantic) quét bút dạ V.mark. [[botay]]Hộp đứng cạnh, ôm đầu, dấu hỏi to trên đầu; nơ-ron có nhãn '???'.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Vì sao lại rối? Model phải nhớ [[nhieu]]nhiều ý hơn số nơ-ron nó có. Nên nó [[chong]]xếp chồng các ý lên nhau, gọi là chồng chập. Mỗi ý là [[tohop]]một tổ hợp nhiều nơ-ron cùng sáng, và mỗi nơ-ron góp mặt trong nhiều ý. Giống [[den]]ba bóng đèn, bật tắt theo các kiểu khác nhau là báo được bảy tín hiệu.",
+      "visual": "[[nhieu]]bên trái: một đám đông thẻ 'ý' (mèo, vàng, Pháp, số, thơ, code…) đông nghịt; bên phải: chỉ vài nơ-ron. Cán cân nghiêng hẳn về phía 'ý', nhãn 'nhiều ý > ít nơ-ron'. [[chong]]các thẻ ý xếp chồng lên nhau như bài lá rồi ép vào các nơ-ron, nhãn 'chồng chập' (superposition). [[tohop]]một ý 'mèo' được tô màu cam: ba nơ-ron sáng cam cùng lúc; một ý 'vàng' tô ngọc: hai nơ-ron trong đó trùng một nơ-ron với 'mèo'. [[den]]chuyển sang ẩn dụ: ba bóng đèn to treo hàng ngang; bảng 7 kiểu bật tắt (100, 010, 001, 110, 101, 011, 111) lần lượt sáng, mỗi kiểu có nhãn tín hiệu, nhãn '3 đèn → 7 tín hiệu'. Âm 'click' mỗi lần đổi kiểu (≤1 âm/giây).",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "chapter": "Tách thành sợi có nhãn",
+      "narration": "Cách gỡ là [[doicau]]đổi câu hỏi. Đừng hỏi một nơ-ron nghĩa là gì. Hãy hỏi [[cungsang]]những tổ hợp nào hay sáng cùng nhau. Người ta huấn luyện thêm [[tudien]]một mạng phụ giống cuốn từ điển. Nó tách trạng thái rối thành nhiều [[soi]]đặc trưng, tiếng Anh là feature, mỗi lúc chỉ vài cái bật lên.",
+      "visual": "Cuộn len rối ở giữa. [[doicau]]bong bóng 'nơ-ron này nghĩa là gì?' bị gạch ngang, thay bằng 'tổ hợp nào hay sáng cùng nhau?'. [[cungsang]]trong cuộn len, vài nhóm nơ-ron cùng sáng một màu, lặp lại 2 lần. [[tudien]]một cuốn từ điển dày (SVG) mở ra phía dưới, cuộn len bị kéo vào qua khe sách, nhãn 'mạng phụ: từ điển' (sparse autoencoder). [[soi]]phía bên kia cuốn sách, các sợi len thẳng tắp tách ra xếp hàng dọc như dây đàn, mỗi sợi một màu, hầu hết mờ, chỉ 3 sợi sáng; nhãn 'đặc trưng (feature) — mỗi lúc chỉ vài cái sáng'. Máy quay lia theo cuộn len từ trái sang phải qua cuốn sách.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Lần thử đầu, một nhóm nghiên cứu ở Anthropic lấy [[lop]]một lớp năm trăm mười hai nơ-ron của một model nhỏ. Họ tách ra [[bonnghin]]hơn bốn nghìn đặc trưng. [[nhan]]Nhiều sợi đọc được nghĩa ngay: chuỗi gen, văn bản pháp lý, chữ Do Thái, thông tin dinh dưỡng. Mỗi sợi một nghĩa, không còn rối như nơ-ron.",
+      "visual": "[[lop]]một dải ngang 512 chấm nhỏ (lưới chấm) nhãn '512 nơ-ron', V.count đếm lên 512. [[bonnghin]]dải chấm nở ra thành một bức tường sợi len dày gấp tám, V.count đếm tới '4.000+', nhãn 'đặc trưng'. [[nhan]]máy quay đẩy cận vào bốn sợi; mỗi sợi được gắn một thẻ nhãn treo (stagger, from: swing): chuỗi gen 'ATGC…', văn bản pháp lý '§', chữ Do Thái (hiển thị chữ 'א'), dinh dưỡng (icon quả táo + 'kcal'). Hộp gật gù 'aha' bật nắp, âm 'ding'.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Sau đó, Anthropic soi [[sonnet]]một model lớn của chính họ là Claude 3 Sonnet, và tìm ra [[trieu]]hàng triệu đặc trưng. Có một đặc trưng cho [[cau]]cầu Cổng Vàng ở Mỹ. Nó sáng khi đọc tên cầu bằng [[ngonngu]]tiếng Anh, tiếng Nhật, tiếng Nga, cả tiếng Việt — và [[anh]]cả khi nhìn ảnh cây cầu.",
+      "visual": "[[sonnet]]một Hộp khổng lồ (to gấp mấy lần) nhãn 'model lớn: Claude 3 Sonnet'. [[trieu]]bên trong Hộp, hàng nghìn sợi len mảnh toả ra như tia, nhãn 'hàng triệu đặc trưng'. [[cau]]máy quay đẩy cận vào một sợi màu cam; nó dẫn tới hình cây cầu treo vẽ tay (hai tháp, dây võng) to chiếm nửa khung, nhãn 'đặc trưng: cầu Cổng Vàng'. [[ngonngu]]bốn thẻ chữ lần lượt bay vào và làm sợi cam sáng: 'Golden Gate Bridge', 'ゴールデンゲートブリッジ', 'мост Золотые Ворота', 'cầu Cổng Vàng'. [[anh]]một khung ảnh polaroid (vẽ nét tay hình cây cầu) bay vào, sợi cam sáng rực nhất, nhãn 'một ý, không phải một chữ'. Dọc: cây cầu ở nửa trên, các thẻ chữ xếp dọc ở nửa dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Rồi họ thử [[van]]vặn to đặc trưng đó lên. Model lập tức [[amanh]]ám ảnh cây cầu: hỏi gì cũng lái về cầu Cổng Vàng. Hỏi nó trông thế nào, [[lacau]]nó bảo mình chính là cây cầu. Vậy đặc trưng [[that]]không chỉ là cái nhãn dán. Nó thật sự điều khiển model.",
+      "visual": "<body data-look=\"spot\"> nền cam đặc. [[van]]một núm vặn âm lượng khổng lồ ở giữa, kim xoay từ 1 lên MAX, âm 'rise', nhãn 'đặc trưng cầu Cổng Vàng'. [[amanh]]ba bong bóng câu hỏi khác nhau ('món ăn ngon?', 'viết thơ?', 'mẹo học?') bay vào, cả ba câu trả lời đều bật ra hình cây cầu; V.words chữ to 'hỏi gì cũng ra cầu'. [[lacau]]Hộp nhìn vào gương, trong gương phản chiếu thành hình cây cầu; chữ động 'Tôi là… cây cầu?' (sync). [[that]]chữ động thật to 'đặc trưng = cần gạt thật', V.shake nhẹ, âm 'thud'.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "chapter": "Nối sợi thành mạch",
+      "narration": "Biết có những sợi nào vẫn chưa đủ. Muốn biết [[radoi]]một câu trả lời ra đời thế nào, phải xem [[noi]]sợi nào kích hoạt sợi nào. Gần đây, nhóm này vẽ [[dothi]]đồ thị truy vết. Mỗi nút là một đặc trưng đang sáng. [[muiten]]Mỗi mũi tên cho biết nút trước đẩy nút sau mạnh bao nhiêu. Đọc từ dưới lên: chữ bạn hỏi ở đáy, chữ model đáp ở đỉnh.",
+      "visual": "Các sợi len thẳng có nhãn từ cảnh trước xếp dọc ở bên trái. [[radoi]]bên phải hiện một thẻ chữ trả lời to (ô trống chờ chữ), nhãn 'câu trả lời ra đời thế nào?'. [[noi]]vài sợi len uốn cong, nối đầu vào nhau như dây điện, một sợi 'kéo' sợi kia sáng lên. [[dothi]]khung chuyển thành sơ đồ mạch: các sợi co lại thành nút tròn có nhãn, xếp thành 3 tầng từ dưới (chữ đầu vào) lên trên (chữ trả lời), nhãn 'đồ thị truy vết' (attribution graph). [[muiten]]V.draw các mũi tên giữa các nút, độ dày khác nhau; một mũi tên dày được V.mark nhãn 'đẩy mạnh', một mũi tên mảnh nhãn 'đẩy yếu'.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Thử hỏi model: [[cauhoi]]thủ phủ của bang có thành phố Dallas là gì? Muốn đáp đúng phải nhảy hai bước. Đồ thị cho thấy [[dallas]]đặc trưng Dallas kích hoạt [[texas]]đặc trưng bang Texas. Texas gặp đặc trưng 'cần nói tên thủ phủ', thế là [[austin]]chữ Austin bật ra.",
+      "visual": "Sơ đồ mạch 3 tầng, nằm trong Hộp trong suốt. [[cauhoi]]ở đáy, câu hỏi gõ dần (V.type): 'Thủ phủ của bang có thành phố Dallas là…'. [[dallas]]nút 'Dallas' (sợi cam) sáng lên ngay phía trên chữ Dallas. [[texas]]mũi tên vẽ dần từ 'Dallas' lên nút 'Texas' ở tầng giữa, nút sáng màu ngọc; bên cạnh, từ chữ 'thủ phủ' một mũi tên lên nút 'nói tên thủ phủ' (tím). [[austin]]hai mũi tên từ 'Texas' và 'nói tên thủ phủ' hội tụ vào nút 'nói Austin' ở đỉnh, chữ 'Austin' to bật ra thẻ trả lời, âm 'ding'. Máy quay đi theo dòng từ đáy lên đỉnh.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Nhưng đồ thị chỉ là [[giathuyet]]giả thuyết, nên phải thử thật. Họ [[tat]]tắt đặc trưng Dallas đi: model đáp thủ phủ của một bang khác. Họ [[thay]]thay đặc trưng Texas bằng California: model đáp [[sacra]]Sacramento, đúng thủ phủ của California. Mạch dự đoán sao, model làm đúng vậy.",
+      "visual": "Cùng sơ đồ cảnh 12 (match cut, transition cut). [[giathuyet]]con dấu 'GIẢ THUYẾT' đóng lên góc sơ đồ (data-lint-ignore), Hộp đeo kính bảo hộ cầm kẹp. [[tat]]nút 'Dallas' bị kẹp lại, chuyển xám, mũi tên lên 'Texas' tắt; thẻ trả lời đổi thành '?? (thủ phủ bang khác)'. [[thay]]nút Dallas sáng lại; nút 'Texas' bị nhấc ra (from: drop lên trên) và một nút 'California' thả vào đúng chỗ, âm 'thud'. [[sacra]]dòng mũi tên chạy lại lên đỉnh, thẻ trả lời lật thành 'Sacramento', dấu tích xanh, nhãn 'dự đoán khớp thí nghiệm'.",
+      "author_insight": false,
+      "transition": "cut"
+    },
+    {
+      "id": "14",
+      "narration": "Giờ soi phép cộng [[phep]]ba mươi sáu cộng năm mươi chín. Bên trong có [[hai]]hai đường chạy song song. [[uoc]]Một đường ước chừng: kết quả cỡ chín mươi mấy. [[duoi]]Đường kia chỉ lo chữ số cuối: sáu với chín thì tận cùng là năm. [[gop]]Gộp lại ra chín mươi lăm. Khác hẳn cách nhớ một mà model tự kể.",
+      "visual": "Cận cảnh, nền giấy kẻ ô. [[phep]]phép tính '36 + 59' to ở đáy khung. [[hai]]từ phép tính tách ra hai dòng chảy song song đi lên, một dòng màu cam (trái), một dòng màu ngọc (phải). [[uoc]]dòng cam đi qua nút 'khoảng 90 mấy' với hình một vạch số mờ có vùng 88–97 được tô, nhãn 'ước chừng'. [[duoi]]dòng ngọc đi qua nút '…6 + …9 → tận cùng 5', chữ số '5' sáng, nhãn 'chữ số cuối'. [[gop]]hai dòng hội tụ lên đỉnh thành '95' to, âm 'ding'; ở góc, bong bóng 'viết 5, nhớ 1' mà Hộp tự kể bị gạch ngang (data-lint-ignore), nhãn 'cách model tự kể'. Dọc: hai dòng xếp chồng trên/dưới thay vì trái/phải.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Một bất ngờ khác đến từ [[tho]]một bài thơ tiếng Anh. Câu đầu kết bằng chữ 'grab it'. Trước khi viết câu thứ hai, [[rabbit]]model đã chọn sẵn chữ 'rabbit' để vần. Thay đặc trưng đó [[green]]bằng 'green', câu thơ đổi hướng và kết bằng chữ 'green'. Vậy là model [[truoc]]có lên kế hoạch trước, chứ không chỉ đoán từng chữ.",
+      "visual": "Một trang sổ tay với hai dòng thơ. [[tho]]dòng 1 viết tay xuất hiện, chữ cuối 'grab it' được V.mark. [[rabbit]]dòng 2 còn trống chỉ có con trỏ ở đầu dòng, nhưng ở cuối dòng đã hiện mờ một nút đặc trưng 'rabbit' (icon con thỏ đơn giản SVG) treo sẵn, mũi tên nối từ 'grab it' tới nó, nhãn 'đã nghĩ trước chữ vần'. [[green]]một bàn tay kẹp gắp nút 'rabbit' ra, thả nút 'green' (chấm màu xanh lá vẽ bằng --ok) vào chỗ; dòng 2 tự gõ (V.type) và kết bằng 'green'. [[truoc]]một mũi tên lớn cong từ cuối dòng ngược về đầu dòng, nhãn 'lên kế hoạch trước', Hộp bật nắp 'aha'.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Thêm một phát hiện: hỏi [[hoi]]'trái nghĩa của nhỏ là gì' bằng tiếng Anh, tiếng Pháp hay tiếng Trung. Bên trong, [[chung]]cùng những đặc trưng về 'nhỏ' và 'trái nghĩa' sáng lên. Chúng gọi ra [[lon]]khái niệm 'lớn', rồi mới [[dich]]dịch sang thứ tiếng của câu hỏi. Model càng lớn, phần dùng chung giữa các thứ tiếng càng nhiều.",
+      "visual": "Ba khung câu hỏi xếp chồng ở bên trái, mỗi khung một thứ tiếng. [[hoi]]lần lượt hiện 'opposite of small?', 'contraire de petit ?', '小的反义词?' (stagger). [[chung]]ba mũi tên từ ba câu hỏi hội tụ vào cùng một cặp nút ở giữa khung: 'nhỏ' (cam) và 'trái nghĩa' (tím), hai nút sáng lên, nhãn 'đặc trưng dùng chung'. [[lon]]từ cặp nút bật ra một nút to 'LỚN' (ngọc) với hình cái hộp phình to, máy quay đẩy cận vào nút này. [[dich]]từ nút 'LỚN' toả ra ba mũi tên sang phải tới ba thẻ trả lời 'large', 'grand', '大', nhãn 'khái niệm chung → rồi mới dịch'. Máy quay lùi ra. Dọc: câu hỏi ở trên, nút ở giữa, trả lời ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "chapter": "Giới hạn",
+      "narration": "Giờ nói thẳng giới hạn. Đồ thị [[khongthat]]không vẽ model thật. Nó vẽ [[thaythe]]một model thay thế: bản sao dựng từ các đặc trưng, bắt chước model gốc. Phần bản sao không giải thích được thì [[loi]]ghi thành nút lỗi. Với một model nhỏ để thử, [[nua]]bản sao chỉ đoán trùng chữ tiếp theo của bản gốc ở khoảng một nửa số câu.",
+      "visual": "<body data-look=\"spot\"> nền tím đặc. [[khongthat]]V.words chữ to 'Đồ thị ≠ model thật'. Bên dưới: Hộp thật (đen) bên trái, [[thaythe]]bên phải hiện một Hộp 'bản sao' ghép từ các sợi len có nhãn (đường viền đứt nét), nhãn 'model thay thế'. Hai Hộp đứng cạnh nhau như soi gương. [[loi]]trên bản sao có vài lỗ hổng, mỗi lỗ được vá bằng một miếng vá xám nhãn 'nút lỗi' (data-lint-ignore). [[nua]]một thanh so sánh lớn: 100 câu thử, 50 ô sáng 'trùng', 50 ô xám 'lệch', V.count lên 50%, nhãn 'model nhỏ thử nghiệm'.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Kể cả với câu ngắn vài chục chữ, cách này [[motphan]]chỉ bắt được một phần những gì model tính. [[gio]]Mỗi đồ thị cần vài giờ để người đọc hiểu. Chính nhóm tác giả nói [[motphantu]]chỉ khoảng một phần tư số câu họ thử cho kết quả rõ ràng. Nên mỗi đồ thị là [[gt]]một giả thuyết về model thật, cần thí nghiệm để xác nhận.",
+      "visual": "Ẩn dụ chính: kính hiển vi vẽ tay to ở giữa nhìn vào Hộp. [[motphan]]vùng nhìn tròn của kính hiển vi chỉ rõ một mảng nhỏ của cuộn len, phần còn lại mờ đục, nhãn 'chỉ thấy một phần'. [[gio]]một đồng hồ cát lật (icon clock) cạnh tấm sơ đồ chằng chịt, nhãn 'vài giờ / mỗi đồ thị'. [[motphantu]]bốn câu hỏi thử xếp hàng, chỉ một câu được đóng dấu tích sáng, ba câu còn lại mờ, biểu đồ tròn 1/4 tô màu ngọc, nhãn '≈ 1/4 cho kết quả rõ'. [[gt]]máy quay lùi ra toàn cảnh; nhãn lớn 'giả thuyết → cần thí nghiệm' gắn dưới kính hiển vi, Hộp gật đầu.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "chapter": "Góc nhìn thực tế",
+      "author_insight": true,
+      "narration": "Bài học dễ dùng nhất: [[dung]]đừng coi lời AI tự giải thích là sự thật về cách nó làm. Khi bạn hỏi 'vì sao', model [[sinhmoi]]sinh ra một câu trả lời mới. Nghe hợp lý, nhưng có thể chẳng khớp phép tính bên trong, như chuyện nhớ một. [[giathuyet]]Hãy coi lời giải thích đó là một giả thuyết, giống đồ thị truy vết.",
+      "visual": "Khung chat lớn bên trái, Hộp bên phải. [[dung]]người dùng hỏi 'Vì sao bạn chọn đáp án này?', Hộp trả lời bằng bong bóng dài trơn tru có dấu tích giả; một biển 'đừng tin ngay' (icon warning) hiện cạnh bong bóng. [[sinhmoi]]bong bóng trả lời tách ra khỏi Hộp như một tờ giấy mới in, mũi tên từ 'phép tính bên trong' (cuộn len) KHÔNG nối tới tờ giấy — đường nối đứt, nhãn 'câu trả lời mới, không phải bản ghi'. Một thẻ nhỏ 'nhớ 1?' gợi lại cảnh 14. [[giathuyet]]tờ giấy được đóng con dấu 'GIẢ THUYẾT' (cùng con dấu ở cảnh 13, data-lint-ignore).",
+      "min_duration": 0
+    },
+    {
+      "id": "20",
+      "narration": "Kiểm tra thì làm như nhà nghiên cứu: [[doi]]đổi đầu vào, xem đáp án có đổi đúng như lời giải thích không. AI bảo nó dựa vào điều khoản số ba? [[xoa]]Xoá điều khoản đó rồi hỏi lại. Muốn tự soi thì [[mo]]đã có công cụ mở cho vài model mở cỡ nhỏ. [[dong]]Còn model đóng, chỉ gọi qua mạng, thì bạn chưa soi được.",
+      "visual": "[[doi]]hai cột 'đầu vào' và 'đáp án' với một cần gạt ở giữa; gạt đầu vào → đáp án đổi theo, nhãn 'thử như nhà nghiên cứu'. [[xoa]]một tài liệu 3 điều khoản; Hộp nói 'mình dựa vào điều khoản 3'; một cục tẩy xoá điều khoản 3 (from: swing), đáp án mới hiện ra cạnh đáp án cũ để so, nhãn 'đáp án có đổi không?'. [[mo]]bên phải: một Hộp nhỏ nắp mở có đèn pin chiếu vào, nhãn 'model mở cỡ nhỏ: có công cụ soi'. [[dong]]cạnh đó một Hộp khoá móc, chỉ có ống mạng nối ra, đèn pin chiếu vào bị dội lại, nhãn 'model đóng: chưa soi được'.",
+      "author_insight": false
+    },
+    {
+      "id": "21",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba chặng. [[t1]]Nơ-ron rối vì model nhồi nhiều ý vào ít nơ-ron. [[t2]]Mạng từ điển tách chúng thành đặc trưng có nghĩa. [[t3]]Đồ thị truy vết nối đặc trưng thành mạch dẫn tới câu trả lời, nhưng vẫn chỉ là giả thuyết. [[cta]]Nếu soi được model bạn đang dùng, bạn muốn kiểm tra điều gì đầu tiên? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Toàn cảnh lùi xa: Hộp trong suốt dưới đèn pin, ba chặng xếp từ trái sang phải. [[t1]]cuộn len rối sáng lên, nhãn '1 · chồng chập'. [[t2]]mũi tên qua cuốn từ điển tới các sợi thẳng có nhãn, nhãn '2 · đặc trưng'. [[t3]]các sợi nối thành sơ đồ mạch dẫn tới thẻ chữ trả lời, góc có con dấu nhỏ 'giả thuyết', nhãn '3 · đồ thị truy vết'. [[cta]]máy quay đẩy vào Hộp, Hộp bật nắp 'aha', nút 'Để lại bình luận' trồi lên với câu hỏi 'Bạn muốn soi điều gì trước?'.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "AI tự giải thích cách nó tính — có đúng không?",
+      "hook": "AI kể *sai cách* nó làm toán",
+      "hook_kicker": "Soi vào bên trong AI",
+      "hook_narration": "Hỏi AI cách nó tính ba mươi sáu cộng năm mươi chín, nó kể là nhớ một. Soi vào bên trong thì khác.",
+      "scenes": [
+        "14",
+        "19"
+      ],
+      "description": "Hỏi AI cách nó cộng 36 + 59, nó kể 'viết 5, nhớ 1'. Nhưng khi các nhà nghiên cứu soi vào bên trong, model chạy hai đường song song: một đường ước chừng, một đường lo chữ số cuối. Bài học: lời AI tự giải thích chỉ là giả thuyết."
+    },
+    {
+      "id": "b",
+      "title": "Vặn to một 'ý' trong đầu AI thì chuyện gì xảy ra?",
+      "hook": "Vặn to *một ý* trong đầu AI",
+      "hook_kicker": "Mở hộp đen AI",
+      "hook_narration": "Bên trong AI có hàng triệu đặc trưng, mỗi cái giữ một ý. Vặn to một cái lên thì sao?",
+      "scenes": [
+        "09",
+        "10"
+      ],
+      "description": "Các nhà nghiên cứu tìm được một 'đặc trưng' cầu Cổng Vàng bên trong model Claude 3 Sonnet — sáng lên với cả chữ nhiều thứ tiếng lẫn hình ảnh. Vặn to nó lên, model hỏi gì cũng lái về cây cầu."
+    }
+  ]
+}

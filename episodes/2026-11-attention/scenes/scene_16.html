@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #hop { position: absolute; width: 20vmin; left: 50%; top: 50%; transform: translate(-50%,-50%); }
+  .chip2 { font-size: 3vmin; font-weight: 800; padding: .5vmin 1.3vmin; border-radius: .6vmin;
+           background: var(--surface); border: .3vmin solid var(--stroke); color: var(--ink); }
+  .chip2.far { border-color: var(--ok); }
+  .chip2.near { border-color: var(--warn); }
+  .chip2.pr { border-color: var(--acc); box-shadow: .3vmin .35vmin 0 var(--acc); }
+  .hl { background: var(--mark); border-color: #caa33a; }
+  #ptitle { font-size: 2.8vmin; font-weight: 800; color: var(--acc3); letter-spacing: .14em; text-transform: uppercase; }
+  #legt { font-size: 2.8vmin; font-weight: 800; color: var(--dim); }
+  #wlbl { font-size: 2.9vmin; font-weight: 800; color: var(--warn); }
+</style>
+</head>
+<body data-duration="14.23">
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="lbl" id="ptitle">prompt dài</div>
+  <div class="lbl chip2 far" id="fc">báo cáo</div>
+  <div class="lbl chip2 near" id="nc">kế hoạch</div>
+  <div class="lbl chip2 pr" id="pr">nó</div>
+  <div class="lbl" id="legt">chữ mơ hồ hay gặp:</div>
+  <div class="lbl chip2" id="g1">nó</div>
+  <div class="lbl chip2" id="g2">cái đó</div>
+  <div class="lbl chip2" id="g3">việc này</div>
+  <div class="lbl" id="wlbl">bám nhầm sang từ gần</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// khung prompt
+M.mk("rect", { x: 14, y: 16, width: 80, height: 58, rx: 2.5, fill: "var(--surface)", stroke: "var(--stroke)", "stroke-width": 0.8 }, svg);
+// các dòng chữ (thanh xám) làm nền
+[[22, 26, 60], [22, 35, 52], [22, 44, 64], [22, 53, 46], [22, 62, 58]].forEach(([x, y, w]) =>
+  M.mk("rect", { x, y, width: w, height: 2.4, rx: 1.2, fill: "color-mix(in srgb, var(--dim) 35%, transparent)" }, svg));
+
+// toạ độ các chip (SVG)
+const FC = [36, 27], NC = [46, 45], PR = [78, 62];
+// dây nối sai (nó→kế hoạch, đỏ) và đúng (nó→báo cáo, xanh đứt)
+const pathD = (a, b, bow) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; return `M${a[0]} ${a[1]} Q${mx} ${my + bow} ${b[0]} ${b[1]}`; };
+const wrong = M.mk("path", { d: pathD(PR, NC, -10), fill: "none", stroke: "var(--warn)", "stroke-width": 0, "stroke-linecap": "round" }, svg);
+const right = M.mk("path", { d: pathD(PR, FC, -26), fill: "none", stroke: "var(--ok)", "stroke-width": 0, "stroke-linecap": "round", "stroke-dasharray": "3 2" }, svg);
+
+M.place("#ptitle", 30, 13);
+M.place("#fc", FC[0], FC[1]); M.place("#nc", NC[0], NC[1]); M.place("#pr", PR[0], PR[1]);
+M.place("#legt", 120, 20);
+M.place("#g1", 112, 29); M.place("#g2", 124, 29); M.place("#g3", 118, 39);
+M.place("#wlbl", 60, 52);
+M.place("#hop", 122, 62);
+
+V.scene((t) => {
+  const nhplam = V.cue("nhplam", 3.51), daitumo = V.cue("daitumo", 5.27), xacau = V.cue("xacau", 8.78);
+
+  V.show("#ptitle", 0.3, { from: "down" });
+  ["#fc", "#nc", "#pr"].forEach((id, k) => V.show(id, 0.6 + k * 0.2, { from: "up" }));
+
+  // [[nhplam]] dây chú ý vẽ chồng lên, một sợi sai tô đỏ
+  const wp = V.ease.out(V.p(nhplam, nhplam + 0.6));
+  wrong.setAttribute("stroke-width", (2.2 * wp).toFixed(2));
+  if (t >= nhplam && t < nhplam + 0.2) V.sfx("thud", nhplam, 0.4);
+
+  // [[daitumo]] các chữ mơ hồ tô vàng
+  V.show("#legt", daitumo, { from: "up" });
+  ["#g1", "#g2", "#g3"].forEach((id, k) => {
+    V.show(id, daitumo + 0.2 + k * 0.18, { from: "pop" });
+    if (t >= daitumo + 0.2 + k * 0.18) document.querySelector(id).classList.add("hl");
+  });
+  if (t >= daitumo) document.getElementById("pr").classList.add("hl");
+
+  // [[xacau]] chỉ rõ bám sai (ở xa) + dây đúng mờ hiện để so sánh
+  V.show("#wlbl", xacau + 0.2, { from: "up" });
+  const rp = V.ease.out(V.p(xacau + 0.4, xacau + 1.1));
+  right.setAttribute("stroke-width", (1.4 * rp).toFixed(2));
+  // dây sai nhấp nháy cảnh báo
+  const warnPulse = 2.2 + 0.8 * V.pulse(xacau + 0.3, 0.6);
+  if (t >= xacau) wrong.setAttribute("stroke-width", warnPulse.toFixed(2));
+
+  V.show("#hop", 1.0, { from: "drop" });
+  V.mascot("#hop", {
+    mood: [[0, "neutral"], [nhplam, "confused"], [xacau, "sad"]],
+    arm: [[0, "down"], [nhplam, "pointLeft"], [xacau, "pointLeft"]],
+    look: [[0, "left"], [nhplam, "left"]],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.06 },
+    { at: nhplam, on: [-8, 6], zoom: 1.18, dur: 0.9 },
+    { at: daitumo, on: [20, -16], zoom: 1.1, dur: 0.9 },
+    { at: xacau, on: [-6, 4], zoom: 1.2, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

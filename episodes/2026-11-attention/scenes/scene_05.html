@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #board { font-family: var(--head); font-weight: 800; font-size: 3.4vmin; color: var(--acc3); }
+  .bub { z-index: 3; }
+  @media (orientation: portrait) { #board { font-size: 4vmin; } }
+</style>
+</head>
+<body data-duration="12.83">
+  <svg id="art"></svg>
+  <div class="lbl" id="board">cả câu = một lớp học</div>
+  <div class="lbl bub" id="ask">ai liên quan tới tôi?</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const P = V.portrait;
+const CY = P ? 74 : 52;
+
+// bảng lớp ở trên
+const bx = P ? 12 : 34, bw = M.W - 2 * bx, by = P ? 30 : 12;
+const board = M.mk("rect", { x: bx, y: by, width: bw, height: P ? 14 : 12, rx: 1.5,
+  fill: "color-mix(in srgb, var(--acc3) 12%, var(--surface))", stroke: "var(--stroke)", "stroke-width": 0.6 }, svg);
+
+const WORDS = ["mèo", "trèo", "cây", "nó", "mệt"];
+const NO = 3;
+const row = M.classRow(svg, WORDS, CY, { cls: (i) => (i === NO ? "noi" : i === 0 ? "meo" : i === 2 ? "cay" : "") });
+
+// bàn nhỏ trước mỗi học sinh
+row.forEach((r) => {
+  const w = row.w;
+  M.mk("rect", { x: r.x - w * 0.6, y: CY + w * 0.55, width: w * 1.2, height: w * 0.12, rx: 0.6,
+    fill: "var(--acc)", stroke: "var(--stroke)", "stroke-width": 0.5 }, svg);
+});
+
+// tia từ 'nó' toả tới các bạn
+const no = row[NO].stu;
+const rays = row.filter((r) => r.i !== NO).map((r) =>
+  M.wire(svg, no.top[0], no.top[1] + 1, r.stu.top[0], r.stu.top[1] + 1, { color: "var(--acc)", bow: -10 }));
+
+M.place("#board", M.W / 2, by + (P ? 7 : 6));
+M.place("#ask", no.cx, no.top[1] - (P ? 9 : 11));
+
+V.scene((t) => {
+  const lophoc = V.cue("lophoc", 1.42), hocsinh = V.cue("hocsinh", 2.31),
+        batco = V.cue("batco", 5.52), cacban = V.cue("cacban", 6.94);
+
+  board.style.opacity = V.ease.out(V.p(lophoc - 0.1, lophoc + 0.5)).toFixed(3);
+  V.show("#board", lophoc + 0.1, { from: "down" });
+
+  // [[hocsinh]] học sinh ngồi vào bàn lần lượt
+  row.forEach((r, i) => {
+    V.show(r.stu.g, hocsinh + i * 0.18, { from: "drop" });
+    V.show(r.name, hocsinh + i * 0.18 + 0.2, { from: "up", dist: 1.5 });
+  });
+
+  // [[batco]] 'nó' nổi bật (nảy nhẹ qua pulse trên nắp? dùng bong bóng hỏi)
+  // [[cacban]] tia toả tới tất cả + bong bóng "ai liên quan tới tôi?"
+  rays.forEach((w, k) => {
+    const p = V.ease.out(V.p(cacban + k * 0.08, cacban + k * 0.08 + 0.5));
+    w.style.opacity = (0.85 * p).toFixed(3);
+    w.setAttribute("stroke-width", (0.5 + 1.1 * p).toFixed(2));
+  });
+  V.show("#ask", batco + 0.2, { from: "pop" });
+  if (t >= cacban) V.sfx("rise", cacban, 0.4);
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: hocsinh, zoom: P ? 1.05 : 1.12, dur: 1.0 },
+    { at: batco, on: row[NO].stu.g, zoom: P ? 1.1 : 1.35, dur: 0.9 },
+    { at: cacban, zoom: 1.02, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

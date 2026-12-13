@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .stagewrap { position: relative; width: 118vmin; height: 70vmin; display: grid; place-items: center; }
+  /* phase A: cửa sổ to hơn */
+  #phaseA { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 5vmin; width: 100%; }
+  #bar { position: relative; width: 108vmin; height: 16vmin; border-radius: 1.6vmin; overflow: hidden;
+         background: linear-gradient(90deg, var(--acc2) 0%, var(--acc2) 8%, var(--mute) 32%, var(--mute) 68%, var(--acc2) 92%, var(--acc2) 100%); opacity: .9; }
+  #dimband { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); width: 20%;
+             background: color-mix(in srgb, var(--bg) 62%, transparent); }
+  #dimband span { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); font-size: 2.8vmin; font-weight: 700; color: var(--dim); white-space: nowrap; }
+  #claim { position: relative; font-size: 4.4vmin; font-weight: 800; padding: 0 1vmin; }
+  #claimX { position: absolute; left: -3%; top: 48%; height: .8vmin; width: 106%; background: var(--warn); border-radius: 1vmin; transform-origin: center; }
+  /* phase B: biểu đồ */
+  #phaseB { position: absolute; width: 112vmin; opacity: 0; }
+  #chart { width: 100%; height: 62vmin; overflow: visible; }
+  @media (orientation: portrait) {
+    .stagewrap { width: 86vw; height: 66vh; }
+    #bar { width: 84vw; height: 12vh; }
+    #claim { font-size: 5vmin; text-align: center; }
+    #phaseB { width: 86vw; }
+    #chart { height: 46vh; }
+    #ylab { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="stagewrap">
+      <div id="phaseA">
+        <div id="bar"><div id="dimband"><span>thêm phần giữa để quên</span></div></div>
+        <div id="claim">cửa sổ to hơn = tốt hơn<span id="claimX" style="transform:scaleX(0)"></span></div>
+      </div>
+      <div id="phaseB">
+        <svg id="chart" viewBox="0 0 100 62" preserveAspectRatio="xMidYMid meet">
+          <!-- trục -->
+          <line x1="8" y1="4" x2="8" y2="50" stroke="var(--line)" stroke-width=".4"/>
+          <line x1="8" y1="50" x2="98" y2="50" stroke="var(--line)" stroke-width=".4"/>
+          <text id="ylab" x="2" y="27" fill="var(--dim)" font-size="3.6" font-weight="700" transform="rotate(-90 2 27)" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif">độ chính xác</text>
+          <text x="92" y="56" fill="var(--dim)" font-size="3.4" font-weight="600" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif">token →</text>
+          <!-- đường chính xác: đi ngang rồi gãy -->
+          <path id="acc" d="M10 12 L40 12 C50 12 52 38 70 42 L96 45" fill="none" stroke="var(--acc2)" stroke-width="1.1" stroke-linecap="round"/>
+          <!-- mốc 32k -->
+          <line id="knee" x1="40" y1="8" x2="40" y2="50" stroke="var(--warn)" stroke-width=".5" stroke-dasharray="1.6 1.2"/>
+          <circle id="kdot" cx="40" cy="12" r="1.6" fill="var(--warn)"/>
+          <text id="klbl" x="40" y="6" fill="var(--warn)" font-size="3.6" font-weight="800" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif">~32.000 token</text>
+          <!-- giới hạn tối đa -->
+          <line id="maxline" x1="87" y1="8" x2="87" y2="50" stroke="var(--mute)" stroke-width=".5" stroke-dasharray="1 1.2"/>
+          <text id="maxlbl" x="87" y="6" fill="var(--mute)" font-size="3.1" font-weight="700" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif">giới hạn tối đa</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+['#acc','#knee','#maxline'].forEach(s => { const e = V.$(s); e.style.transformBox='fill-box'; e.style.transformOrigin='center'; });
+V.scene((t) => {
+  const nope = V.cue('nope', 2.82), drop = V.cue('drop', 6.24);
+  // phase A
+  V.show('#bar', 0.3, { from: 'up' });
+  // vùng giữa mờ phình ra
+  const grow = V.ease.out(V.p(nope, nope + 1.2));
+  V.$('#dimband').style.width = `${20 + 42 * grow}%`;
+  V.show('#claim', 1.2, { from: 'fade' });
+  V.$('#claimX').style.transform = `scaleX(${V.ease.out(V.p(nope + 0.2, nope + 0.9))})`;
+  // chuyển sang biểu đồ
+  const toB = V.p(drop - 0.3, drop + 0.4);
+  V.$('#phaseA').style.opacity = 1 - toB;
+  V.$('#phaseB').style.opacity = toB;
+  // vẽ đường chính xác rồi lộ điểm gãy
+  V.draw('#acc', drop, 1.6);
+  V.show('#knee', drop + 1.0, { from: 'fade' });
+  V.show('#kdot', drop + 1.3, { from: 'pop' });
+  V.show('#klbl', drop + 1.3, { from: 'down', dist: 2 });
+  V.show('#maxline', drop + 1.9, { from: 'fade' });
+  V.show('#maxlbl', drop + 2.0, { from: 'down', dist: 2 });
+});
+</script>
+</body>
+</html>

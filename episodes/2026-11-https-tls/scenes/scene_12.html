@@ -1,0 +1,140 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #tV { font-family: var(--mono); font-weight: 800; }
+  .lab { position: absolute; font-size: 3.1vmin; font-weight: 800; white-space: nowrap; color: #2a241d; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="tag sm" id="tB">Trình duyệt</div>
+  <div class="tag sm" id="tS">Máy chủ</div>
+  <div class="tag acc3" id="tV">TLS 1.3</div>
+  <div class="tag acc2" id="tRoad">bí mật không đi trên đường</div>
+  <div class="tag acc3 sm" id="tSign">chỉ dùng để ký</div>
+  <div class="lab" id="lb1">tuần trước</div>
+  <div class="lab" id="lb2">hôm qua</div>
+  <svg id="ov"></svg>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = S.art();
+const ov = S.layer('ov');
+const st = S.stage(svg, ov);
+const spy = st.spy;
+const AL = [28, 30], AR = [128, 22];
+// nửa ngôi sao ở mỗi đầu + ngôi sao trọn vẹn
+const hL = S.star(svg, AL[0], AL[1], 6.5, 'var(--acc2)', { half: 'l' }); S.wrap(hL, 'hL');
+const hR = S.star(svg, AR[0], AR[1], 6.5, 'var(--acc2)', { half: 'r' }); S.wrap(hR, 'hR');
+const hL2 = S.star(svg, AL[0], AL[1], 6.5, 'var(--acc2)', { half: 'r' }); S.wrap(hL2, 'hL2');
+const hR2 = S.star(svg, AR[0], AR[1], 6.5, 'var(--acc2)', { half: 'l' }); S.wrap(hR2, 'hR2');
+const fL = S.star(svg, AL[0], AL[1], 7); S.wrap(fL, 'fL');
+const fR = S.star(svg, AR[0], AR[1], 7); S.wrap(fR, 'fR');
+// mảnh gợi ý tím bay qua đường
+const hint = (id) => {
+  const g = S.free(S.mk('g', {}, ov));
+  S.mk('path', { d: 'M0 -3 L3 0 L0 3 L-3 0 Z', fill: 'var(--acc3)', stroke: S.INK, 'stroke-width': 0.5 }, g);
+  S.wrap(g, id); return g;
+};
+const g1 = hint('g1'), g2 = hint('g2');
+const q = S.qmark(ov, 80, 30, 13); S.wrap(q, 'q');
+// chứng chỉ + chìa tím hoá bút ký
+const certG = S.mk('g', { id: 'cert' }, svg);
+S.cert(certG, 112, 50, 20, 14);
+const sig = S.mk('path', { d: 'M104 53 q2 -4 3.5 0 t3.5 0 t3.5 -1 t4 1', fill: 'none', stroke: 'var(--acc3)', 'stroke-width': 0.8, 'stroke-linecap': 'round' }, certG);
+const keyM = S.free(S.mk('g', {}, ov)); S.key(keyM, -6, 0, 13, 'var(--acc3)'); S.wrap(keyM, 'pk');
+const penM = S.free(S.mk('g', {}, ov));
+S.mk('path', { d: 'M0 0 l2 -2 l9 -9 l2 2 l-9 9 Z', fill: 'var(--acc3)', stroke: S.INK, 'stroke-width': 0.5 }, penM);
+S.mk('path', { d: 'M0 0 l2 -2 l-0.6 2.6 Z', fill: S.INK }, penM);
+S.wrap(penM, 'pen');
+// chồng hộp cũ vẫn khoá
+const stack = S.mk('g', { id: 'stack' }, svg);
+const SX = 52;
+const c1 = S.crate(stack, SX, 67, 22), c2 = S.crate(stack, SX, 49, 22);
+const l1 = S.padlock(stack, SX + 7.6, 69.5, 4.2, 'var(--acc2)'), l2 = S.padlock(stack, SX + 7.6, 51.5, 4.2, 'var(--acc2)');
+const okG = S.check(ov, SX, 34, 4); S.wrap(okG, 'ok');
+
+S.place('#tV', 20, 10);
+S.place('#tRoad', 80, 13);
+S.place('#tSign', 112, 64);
+S.place('#lb1', SX - 3, 68.8);
+S.place('#lb2', SX - 3, 50.8);
+
+V.scene((t) => {
+  const half = V.cue('half', 3.16), mix = V.cue('mix', 5.22), sign = V.cue('sign', 9.72), past = V.cue('past', 12.72);
+
+  V.show('#hop', 0.1, { from: 'drop' });
+  V.show('#lap', 0.2, { from: 'up' });
+  V.show('#srv', 0.2, { from: 'up' });
+  V.show('#road', 0.1, { from: 'fade' });
+  V.show('#spy', 0.4, { from: 'up', dist: 6 });
+  V.show('#tB', 0.5, { from: 'swing' });
+  V.show('#tS', 0.6, { from: 'swing' });
+  V.show('#tV', 0.6, { from: 'pop' });
+  S.blink(st.srv, t);
+
+  // [[half]] mỗi bên một nửa, gửi mảnh gợi ý qua đường
+  V.show('#hL', half, mix + 0.5, { from: 'pop', outDur: 0.1 });
+  V.show('#hR', half + 0.15, mix + 0.5, { from: 'pop', sfx: false, outDur: 0.1 });
+  const gp = V.ease.inOut(V.p(half + 0.4, mix - 0.1));
+  g1.setAttribute('transform', `translate(${V.lerp(AL[0] + 6, AR[0] - 3, gp).toFixed(2)} ${(56 - Math.sin(gp * Math.PI) * 4).toFixed(2)})`);
+  g2.setAttribute('transform', `translate(${V.lerp(AR[0] - 6, AL[0] + 3, gp).toFixed(2)} ${(62 - Math.sin(gp * Math.PI) * 4).toFixed(2)})`);
+  V.show('#g1', half + 0.4, mix, { from: 'pop' });
+  V.show('#g2', half + 0.5, mix, { from: 'pop', sfx: false });
+  V.show('#q', half + 1.0, sign - 0.3, { from: 'pop' });
+  S.shift(spy.glass, 3 * Math.sin(Math.max(0, t - half) * 1.8) * V.p(half, half + 0.4) * (1 - V.p(past - 0.5, past)) + 5 * V.p(past - 0.5, past), -2);
+
+  // [[mix]] mảnh gợi ý thành nửa còn lại → ngôi sao trọn vẹn ở cả hai đầu
+  V.show('#hL2', mix - 0.1, mix + 0.5, { from: 'scale', outDur: 0.1 });
+  V.show('#hR2', mix - 0.1, mix + 0.5, { from: 'scale', outDur: 0.1 });
+  V.show('#fL', mix + 0.5, { from: 'pop', sfx: 'ding' });
+  V.show('#fR', mix + 0.5, { from: 'pop', sfx: false });
+  V.show('#tRoad', mix + 1.0, { from: 'swing' });
+
+  // [[sign]] chìa tím hoá bút, ký lên chứng chỉ
+  V.show('#cert', sign - 0.3, { from: 'pop' });
+  const kp = V.ease.inOut(V.p(sign - 0.2, sign + 0.5));
+  keyM.setAttribute('transform', `translate(${V.lerp(140, 112, kp).toFixed(2)} ${V.lerp(38, 42, kp).toFixed(2)}) rotate(${(kp * 360).toFixed(0)})`);
+  V.show('#pk', sign - 0.2, sign + 0.55, { from: 'pop', outDur: 0.15 });
+  const sp = V.p(sign + 0.7, sign + 1.9);
+  const pt = sig.getPointAtLength(sig.getTotalLength() * V.clamp(sp));
+  penM.setAttribute('transform', `translate(${pt.x.toFixed(2)} ${pt.y.toFixed(2)})`);
+  V.show('#pen', sign + 0.5, past - 0.2, { from: 'pop' });
+  V.draw(sig, sign + 0.7, 1.2, V.ease.linear);
+  if (V.p(sign + 0.7, sign + 0.75) > 0) V.sfx('pen', sign + 0.7, 0.5, 1.2);
+  V.show('#tSign', sign + 0.9, { from: 'swing' });
+
+  // [[past]] hộp cũ vẫn khoá dù chìa tím rơi vào tay Kẻ Rình
+  V.show('#stack', past - 0.1, { from: 'up' });
+  V.show('#lb1', past, { from: 'fade' });
+  V.show('#lb2', past + 0.1, { from: 'fade' });
+  const fall = V.ease.inOut(V.p(past + 0.8, past + 1.6));
+  // tái dùng chìa tím: rơi từ máy chủ vào tay Kẻ Rình
+  if (t > past + 0.6) {
+    keyM.setAttribute('transform', `translate(${V.lerp(124, 96, fall).toFixed(2)} ${(V.lerp(40, 52, fall) - Math.sin(fall * Math.PI) * 8).toFixed(2)}) rotate(${(fall * -200).toFixed(0)})`);
+    V.$('#pk').style.opacity = 1; V.$('#pk').style.visibility = 'visible';
+  }
+  V.show('#ok', past + 2.0, { from: 'pop', sfx: 'ding' });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [half, 'think'], [mix + 0.5, 'aha'], [mix + 2, 'happy'], [past + 0.8, 'surprised'], [past + 2.0, 'happy']],
+    look: [[0, 'right'], [half, [0.6, -0.8]], [past, 'right']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.03 },
+    { at: half + 0.5, on: S.vm(80, 48), zoom: 1.15, strength: 0.5 },
+    { at: mix + 0.3, zoom: 1, dur: 0.8 },
+    { at: sign, on: S.vm(114, 46), zoom: 1.4, dur: 0.9 },
+    { at: past, on: S.vm(70, 52), zoom: 1.2, dur: 0.9 },
+    { at: past + 2.4, zoom: 1, dur: 1 },
+  ]);
+});
+</script>
+</body>
+</html>

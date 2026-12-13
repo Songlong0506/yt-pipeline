@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cap { font-family: var(--head); font-size: 3.4vmin; text-align: center; white-space: nowrap; color: #2a241d; }
+  .cap b { color: var(--acc); }
+  .num { font-family: var(--head); font-weight: 700; font-size: 4vmin; color: #fff8ec; background: var(--acc);
+         width: 7vmin; height: 7vmin; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  #comment { display: flex; align-items: center; gap: 1.6vmin; padding: 1.6vmin 2.8vmin;
+             background: var(--surface); border: .4vmin solid var(--acc); border-radius: 1.6vmin; box-shadow: var(--shadow, none);
+             font-size: 3.8vmin; font-weight: 700; white-space: nowrap; }
+  #comment .icon { color: var(--acc); font-size: 4.6vmin; }
+  #hop { width: 22vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="num" id="num1">1</div><div class="num" id="num2">2</div><div class="num" id="num3">3</div>
+  <div class="cap" id="cap1">học: <b>thêm &amp; đoán nhiễu</b></div>
+  <div class="cap" id="cap2">vẽ: <b>20–30 bước</b> bóc nhiễu</div>
+  <div class="cap" id="cap3">seed: <b>mỗi lần một khác</b></div>
+  <div id="comment"><i data-icon="chat"></i>Công cụ vẽ ảnh nào tiếp theo?</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const cardCx = [40, 80, 120], cy = 34;
+// card 1: ảnh → nhiễu
+const g1 = M.mk('g', {}, svg);
+let a = M.frame(g1, cardCx[0] - 17, cy - 9, 15, 13, { r: 0.8 }); M.cat(a.inner, a.cx, a.cy + 0.5, 0.42, { fill: 'var(--acc2)' });
+let b = M.frame(g1, cardCx[0] + 3, cy - 9, 15, 13, { r: 0.8 }); M.noise(b.inner, b.x, b.y, 15, 13, { seed: 2, n: 45 });
+M.arrow(g1, cardCx[0] - 1.5, cy - 2.5, cardCx[0] + 2.5, cy - 2.5, { color: 'var(--acc)', sw: 0.7 });
+// card 2: nhiễu → mèo (20–30 bước)
+const g2 = M.mk('g', {}, svg);
+let c = M.frame(g2, cardCx[1] - 17, cy - 9, 15, 13, { r: 0.8 }); M.noise(c.inner, c.x, c.y, 15, 13, { seed: 7, n: 45 });
+let d = M.frame(g2, cardCx[1] + 3, cy - 9, 15, 13, { r: 0.8 }); M.cat(d.inner, d.cx, d.cy + 0.5, 0.42, { helmet: true });
+M.arrow(g2, cardCx[1] - 1.5, cy - 2.5, cardCx[1] + 2.5, cy - 2.5, { color: 'var(--acc)', sw: 0.7 });
+// card 3: hai seed → hai ảnh
+const g3 = M.mk('g', {}, svg);
+let e = M.frame(g3, cardCx[2] - 17, cy - 12, 15, 11, { r: 0.8 }); M.cat(e.inner, e.cx, e.cy + 0.3, 0.36, { fill: 'var(--acc2)', helmet: true });
+let f = M.frame(g3, cardCx[2] - 17, cy + 2, 15, 11, { r: 0.8 }); M.cat(f.inner, f.cx, f.cy + 0.3, 0.36, { fill: 'var(--acc3)' });
+let s1 = M.frame(g3, cardCx[2] + 3, cy - 5, 13, 11, { r: 0.8 }); M.noise(s1.inner, s1.x, s1.y, 13, 11, { seed: 42, n: 35 });
+M.arrow(g3, cardCx[2] + 2.5, cy - 6.5, cardCx[2] - 1.5, cy - 6.5, { color: 'var(--acc)', sw: 0.6 });
+M.arrow(g3, cardCx[2] + 2.5, cy + 0.5, cardCx[2] - 1.5, cy + 7.5, { color: 'var(--acc)', sw: 0.6 });
+const cards = [g1, g2, g3];
+cards.forEach(g => g.style.opacity = 0);
+
+M.place('#num1', cardCx[0] - 18, cy - 15);
+M.place('#num2', cardCx[1] - 18, cy - 15);
+M.place('#num3', cardCx[2] - 18, cy - 17);
+M.place('#cap1', cardCx[0], cy + 13);
+M.place('#cap2', cardCx[1], cy + 13);
+M.place('#cap3', cardCx[2], cy + 13);
+M.place('#comment', 70, 74);
+M.place('#hop', 125, 74);
+
+V.scene((t) => {
+  const r1 = V.cue('r1', 1.39), r2 = V.cue('r2', 4.35), r3 = V.cue('r3', 9.06), q = V.cue('q', 12.82);
+  const rc = [r1, r2, r3], ids = ['1', '2', '3'];
+
+  cards.forEach((g, i) => {
+    V.show(g, rc[i], { from: 'pop', dur: 0.6 });
+    V.show('#num' + ids[i], rc[i] - 0.1, { from: 'drop' });
+    V.show('#cap' + ids[i], rc[i] + 0.3, { from: 'up' });
+  });
+
+  // [[q]] mời bình luận
+  V.show('#comment', q, { from: 'drop' });
+  const blink = Math.floor(t * 2) % 2 === 0 && t > q;
+  V.$('#comment').querySelector('.icon').style.opacity = 1;
+
+  V.show('#hop', q + 0.2, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'happy'], [r3, 'happy'], [q, 'happy']],
+    arm: [[0, 'down'], [q + 0.3, 'wave']],
+    look: 'left',
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: r2, zoom: 1.02, dur: 0.8 },
+    { at: q, on: [0, 10], zoom: 1.03, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

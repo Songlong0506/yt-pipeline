@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #scene14 { position: relative; width: 120vmin; height: 56vmin; }
+  #flowsvg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+  .fnode { position: absolute; translate: -50% -50%; z-index: 2; width: 20vmin;
+           display: flex; flex-direction: column; align-items: center; gap: 1vmin; }
+  .fnode .box { width: 13vmin; height: 13vmin; border-radius: 2.6vmin; display: grid; place-items: center;
+                background: var(--surface); border: .35vmin solid color-mix(in srgb, var(--nc) 70%, transparent);
+                color: var(--nc); font-size: 6.4vmin; }
+  .fnode .nm { font-size: 3vmin; font-weight: 700; }
+  #n0 { left: 12%; top: 50%; --nc: var(--acc3); } #n1 { left: 37%; top: 50%; --nc: var(--acc3); }
+  #n2 { left: 63%; top: 50%; --nc: var(--acc2); } #n3 { left: 88%; top: 50%; --nc: var(--acc2); }
+  .flbl { position: absolute; translate: -50% -50%; white-space: nowrap; z-index: 3; font-size: 2.9vmin; font-weight: 800; }
+  #lReq { left: 40%; top: 30%; color: var(--acc); }
+  #lRes { left: 40%; top: 72%; color: var(--acc2); }
+  #lDo { left: 63%; top: 24%; color: var(--acc2); }
+  #bubble { left: 14%; top: 11%; z-index: 3; position: absolute; translate: -50% -50%;
+            display: flex; align-items: center; gap: 1vmin; }
+  #bubble .chip { background: color-mix(in srgb, var(--ok) 22%, var(--surface2)); color: var(--ok); font-weight: 800; font-size: 2.7vmin; }
+  @media (orientation: portrait) {
+    #scene14 { width: 84vw; height: 70vh; }
+    .fnode { width: 42vw; flex-direction: row; gap: 3vw; justify-content: flex-start; }
+    .fnode .box { width: 15vw; height: 15vw; font-size: 8vw; } .fnode .nm { font-size: 3.6vw; }
+    #n0 { left: 50%; top: 14%; } #n1 { left: 50%; top: 38%; } #n2 { left: 50%; top: 62%; } #n3 { left: 50%; top: 86%; }
+    .flbl { font-size: 3.4vw; } #lReq { left: 74%; top: 26%; } #lRes { left: 26%; top: 50%; } #lDo { left: 74%; top: 74%; }
+    #bubble { left: 50%; top: 4%; } #flowsvg { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div id="scene14">
+      <svg id="flowsvg" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none">
+        <line x1="12" y1="50" x2="88" y2="50" stroke="var(--line)" stroke-width="0.6"/>
+        <circle id="reqDot" cx="12" cy="50" r="1.8" fill="var(--acc)" opacity="0"/>
+        <circle id="resDot" cx="63" cy="50" r="1.8" fill="var(--acc2)" opacity="0"/>
+      </svg>
+      <div class="fnode" id="n0"><div class="box"><i data-icon="cpu"></i></div><div class="nm">Model</div></div>
+      <div class="fnode" id="n1"><div class="box"><i data-icon="sparkle"></i></div><div class="nm">Client</div></div>
+      <div class="fnode" id="n2"><div class="box"><i data-icon="layers"></i></div><div class="nm">Server</div></div>
+      <div class="fnode" id="n3"><div class="box"><i data-icon="db"></i></div><div class="nm">Công cụ</div></div>
+      <div class="flbl" id="lReq">yêu cầu →</div>
+      <div class="flbl" id="lRes">← kết quả</div>
+      <div class="flbl" id="lDo">truy vấn</div>
+      <div id="bubble"><span class="chip">dựa trên dữ liệu thật</span></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const ask = V.cue('ask', 1.49), doq = V.cue('do', 4.13), back = V.cue('back', 6.71), use = V.cue('use', 8.41);
+  ['#n0', '#n1', '#n2', '#n3'].forEach((s, i) => V.show(s, 0.2 + i * 0.12, { from: 'pop', dur: 0.4 }));
+
+  // yêu cầu: gói tin Model → Server
+  const rp = V.ease.inOut(V.p(ask, ask + 2.0));
+  const rd = V.$('#reqDot');
+  rd.setAttribute('cx', V.lerp(12, 63, rp).toFixed(1));
+  rd.setAttribute('opacity', (rp > 0 && rp < 1 ? 1 : 0));
+  V.show('#lReq', ask, { from: 'fade' });
+
+  // server truy vấn công cụ
+  const glow = V.pulse(doq, 1.6);
+  V.$('#n3 .box').style.boxShadow = `0 0 ${7 * glow}vmin color-mix(in srgb, var(--acc2) ${60 * glow}%, transparent)`;
+  V.show('#lDo', doq, { from: 'up', dist: 2 });
+
+  // kết quả: gói tin Server → Model
+  const kp = V.ease.inOut(V.p(back, back + 2.0));
+  const kd = V.$('#resDot');
+  kd.setAttribute('cx', V.lerp(63, 12, kp).toFixed(1));
+  kd.setAttribute('opacity', (kp > 0 && kp < 1 ? 1 : 0));
+  V.show('#lRes', back, { from: 'fade' });
+
+  // model trả lời dựa trên dữ liệu thật
+  const mglow = V.pulse(use, 1.4);
+  V.$('#n0 .box').style.boxShadow = `0 0 ${7 * mglow}vmin color-mix(in srgb, var(--acc3) ${60 * mglow}%, transparent)`;
+  V.show('#bubble', use, { from: 'pop' });
+});
+</script>
+</body>
+</html>

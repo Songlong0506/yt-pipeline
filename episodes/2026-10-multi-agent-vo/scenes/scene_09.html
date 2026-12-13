@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .frame { gap: 3vmin; justify-content: flex-start; padding-top: 2vmin; }
+  .head { display: flex; flex-direction: column; align-items: center; gap: 1.4vmin; }
+  .chip.kind { background: color-mix(in srgb, var(--acc) 20%, var(--surface2)); color: var(--acc); font-size: 3vmin; padding: .8vmin 2.4vmin; border-radius: 99vmin; }
+  .stagewrap { position: relative; width: 108vmin; height: 54vmin; display: flex; align-items: center; justify-content: center; gap: 8vmin; }
+  .left { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2.4vmin; }
+  #bulb { display: flex; flex-direction: column; align-items: center; gap: .8vmin; }
+  #bulb .icon { width: 11vmin; height: 11vmin; color: var(--acc2); }
+  #bulb .cap { font-size: 2.8vmin; font-weight: 700; color: var(--acc2); }
+  #agent { width: 26vmin; padding: 2.6vmin; border-radius: 2.4vmin; background: var(--surface);
+           border: .35vmin solid color-mix(in srgb, var(--acc) 55%, var(--line)); display: flex; flex-direction: column; align-items: center; gap: 1.2vmin; }
+  #agent .icon { width: 7vmin; height: 7vmin; color: var(--acc); }
+  #agent .nm { font-size: 2.9vmin; font-weight: 700; }
+  #gaze { position: absolute; right: -9vmin; top: 60%; width: 9vmin; }
+  #scroll { position: relative; width: 44vmin; height: 50vmin; border-radius: 2.2vmin; overflow: hidden;
+            background: var(--surface2); border: .3vmin solid var(--line); padding: 4.6vmin 3vmin 0; }
+  #scroll .tag { position: absolute; left: 50%; top: 1.2vmin; transform: translateX(-50%); font-size: 2.8vmin; font-weight: 800; color: var(--acc3); }
+  #scroll .ln { height: 1.5vmin; border-radius: 1vmin; background: #2c3346; margin-bottom: 1.9vmin; }
+  #scroll .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 16vmin; background: linear-gradient(transparent, var(--surface2)); }
+  #scroll .more { position: absolute; left: 50%; bottom: 2vmin; transform: translateX(-50%); font-size: 2.6vmin; font-weight: 700; color: var(--dim); }
+  #botlbl { font-size: 3.4vmin; font-weight: 800; }
+  #botlbl .acc { color: var(--acc); } #botlbl .dim { color: var(--dim); }
+  @media (orientation: portrait) {
+    .stagewrap { flex-direction: column; gap: 3vmin; width: 86vw; height: 58vh; }
+    #scroll { width: 70vw; height: 30vh; }
+    #gaze { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="head">
+      <div class="kicker">Bốn kiểu ngữ cảnh hỏng</div>
+      <div class="chip kind">Kiểu 2 · Phân tâm</div>
+    </div>
+    <div class="stagewrap">
+      <div class="left">
+        <div id="bulb"><i data-icon="sparkle"></i><div class="cap">điều đã học</div></div>
+        <div id="agent"><i data-icon="cpu"></i><div class="nm">Agent</div></div>
+        <svg id="gaze" viewBox="0 0 30 20" preserveAspectRatio="none">
+          <path id="gline" d="M2 10 H26" stroke="var(--acc)" stroke-width="1.2" stroke-dasharray="3 2.4" fill="none"/>
+          <path d="M26 10 l-4 -2.6 l0 5.2 z" fill="var(--acc)" id="ghead"/>
+        </svg>
+      </div>
+      <div id="scroll">
+        <div class="tag">Lịch sử</div>
+        <div id="lines"></div>
+        <div class="fade"></div>
+        <div class="more">… còn dài nữa</div>
+      </div>
+    </div>
+    <div id="botlbl"><span class="acc">chăm lịch sử</span> · <span class="dim">quên kỹ năng</span></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const W = [94, 82, 90, 70, 96, 86, 78, 92, 68, 88, 74, 95];
+V.$('#lines').innerHTML = W.map(w => `<div class="ln" style="width:${w}%"></div>`).join('');
+V.scene((t) => {
+  const distract = V.cue('distract', 0.94), forget = V.cue('forget', 5.11);
+  V.show('#bulb', 0.3, { from: 'fade' });
+  V.show('#agent', 0.4, { from: 'up' });
+  V.show('#scroll', 0.5, { from: 'left', dist: 6 });
+  V.$$('#scroll .ln').forEach((l, i) => V.show(l, 0.7 + i * 0.12, { from: 'fade', dur: 0.3 }));
+  // ánh nhìn dán vào lịch sử
+  V.draw('#gline', distract, 0.5);
+  V.$('#ghead').style.opacity = V.p(distract + 0.3, distract + 0.6);
+  // "điều đã học" mờ dần rồi gần tắt
+  const dim = V.ease.inOut(V.p(forget, forget + 2));
+  const bulb = V.$('#bulb');
+  bulb.querySelector('.icon').style.color = `color-mix(in srgb, var(--mute) ${dim*100}%, var(--acc2))`;
+  bulb.querySelector('.cap').style.color = `color-mix(in srgb, var(--mute) ${dim*100}%, var(--acc2))`;
+  bulb.style.opacity = 1 - 0.6 * dim;
+  V.show('#botlbl', forget + 0.6, { from: 'up' });
+});
+</script>
+</body>
+</html>

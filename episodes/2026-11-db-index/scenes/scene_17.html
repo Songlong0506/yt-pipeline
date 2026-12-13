@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; flex-direction: column; align-items: center; gap: 3vmin; width: 100%; }
+  .checklist { display: flex; flex-direction: column; gap: 2vmin; width: 96vmin; }
+  .row { display: flex; align-items: center; gap: 2.4vmin; padding: 2.2vmin 3vmin; font-size: 3.8vmin; font-weight: 600; }
+  .row .icon { width: 5.4vmin; height: 5.4vmin; flex: none; }
+  .row.ok { border-color: color-mix(in srgb, var(--ok) 55%, transparent); }
+  .row.ok .icon { color: var(--ok); }
+  .row.ok b { color: var(--ok); }
+  .row.bad { border-color: color-mix(in srgb, var(--warn) 50%, transparent); }
+  .row.bad .icon { color: var(--warn); }
+  #explain { width: 96vmin; padding: 2.6vmin 3.2vmin; display: flex; flex-direction: column; gap: 1.6vmin; }
+  #explain .q { font-family: var(--mono); font-size: 3vmin; color: #c9d1e3; }
+  #explain .q .k { color: var(--acc); }
+  .resline { display: flex; align-items: center; gap: 1.8vmin; font-size: 3.6vmin; font-weight: 800; font-family: var(--mono); height: 5vmin; }
+  .resline .icon { width: 4.6vmin; height: 4.6vmin; flex: none; }
+  #before { color: var(--warn); }
+  #after { color: var(--ok); }
+  #elabel { font-size: 3.2vmin; font-weight: 700; color: var(--acc); }
+  .resbox { position: relative; height: 5vmin; }
+  .resbox > div { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Dùng sao cho đúng</div>
+    <div class="layout">
+      <div class="checklist">
+        <div class="card row ok" id="r1"><i data-icon="check"></i><div>Index <b>cột hay tìm / lọc</b>: mã KH, email, ngày tháng</div></div>
+        <div class="card row bad" id="r2"><i data-icon="x"></i><div>Đừng rải index lên <b>mọi cột</b></div></div>
+        <div class="card row bad" id="r3"><i data-icon="x"></i><div>Đừng index bảng <b>ghi liên tục, ít khi đọc</b></div></div>
+      </div>
+      <div class="card" id="explain">
+        <div class="q" id="eq"></div>
+        <div class="resbox">
+          <div id="before" class="resline"><i data-icon="x"></i>Seq Scan — quét toàn bảng</div>
+          <div id="after" class="resline"><i data-icon="check"></i>Index Scan — đã dùng index</div>
+        </div>
+        <div id="elabel" style="opacity:0">EXPLAIN = “giải thích” — xem trước khi thêm index</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const EQ = '<span class="k">EXPLAIN</span> SELECT * FROM users WHERE email = …';
+V.scene((t) => {
+  const match = V.cue('match', 2.71), avoid = V.cue('avoid', 7.05), check = V.cue('check', 12.95);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#r1', match, { from: 'right', dist: 3 });
+  V.show('#r2', avoid, { from: 'right', dist: 3 });
+  V.show('#r3', avoid + 0.4, { from: 'right', dist: 3 });
+
+  V.show('#explain', check - 0.4, { from: 'up' });
+  V.typeHTML('#eq', EQ, check, 42, { cursor: false });
+  // Seq Scan (đỏ) đổi thành Index Scan (xanh)
+  const swap = check + 2.4;
+  V.show('#before', check + 0.8, swap, { from: 'fade' });
+  V.show('#after', swap, { from: 'up', dist: 2 });
+  V.show('#elabel', swap + 0.5, { from: 'fade' });
+});
+</script>
+</body>
+</html>

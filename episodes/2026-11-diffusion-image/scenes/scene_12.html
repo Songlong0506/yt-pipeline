@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .note { font-family: var(--head); font-size: 3.4vmin; padding: .6vmin 1.4vmin; white-space: nowrap;
+          background: #fff8ec; color: #2a241d; border: .3vmin solid var(--stroke); border-radius: .5vmin; box-shadow: var(--shadow, none); }
+  #prompt { background: var(--surface); border-color: var(--acc); }
+  #prompt .icon { color: var(--acc); }
+  .seed { background: #e7e3ff !important; border-color: var(--acc3) !important; font-weight: 700; }
+  #diffLbl { background: #ffe9c7 !important; }
+  #okLbl { background: #d7f0df !important; } #okLbl .icon { color: var(--ok); }
+  .tip { font-family: var(--head); font-size: 4vmin; padding: 1vmin 2.2vmin; white-space: nowrap; display: flex; align-items: center; gap: 1.4vmin;
+         background: #fff8ec; color: #2a241d; border: .35vmin solid var(--stroke); border-radius: .8vmin; box-shadow: var(--shadow, none); }
+  .tip .icon { color: var(--ok); flex: none; }
+  @media (orientation: portrait) {
+    .note { font-size: 4.4vmin; } .tip { font-size: 4.4vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="note" id="prompt"><i data-icon="chat"></i>cùng một câu lệnh</div>
+  <div class="note hide-portrait" id="diffLbl">cùng câu · khác ảnh</div>
+  <div class="note seed" id="seedL">seed 42</div>
+  <div class="note seed" id="seedR">seed 77</div>
+  <div class="note seed" id="seedR2">seed 42 🔒</div>
+  <div class="note" id="okLbl"><i data-icon="check"></i>lặp lại được</div>
+  <div class="tip" id="tip1"><i data-icon="check"></i>khoá seed để chỉnh dần</div>
+  <div class="tip" id="tip2"><i data-icon="check"></i>tả cụ thể: chủ thể · bối cảnh · ánh sáng</div>
+  <div class="tip" id="tip3"><i data-icon="check"></i>độ bám câu chữ vừa phải</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const L = P ? {
+  prompt: [45, 26], diff: [45, 25], lf: [8, 32, 36, 27], rf: [46, 32, 36, 27],
+  sw: 16, sh: 10, slY: 61, sl: [26, 76], sr: [64, 76], ok: [45, 94], tips: [[45, 66], [45, 86], [45, 106]], z: 1.02,
+} : {
+  prompt: [80, 9], diff: [80, 82], lf: [18, 22, 40, 30], rf: [102, 22, 40, 30],
+  sw: 24, sh: 13, slY: 62, sl: [38, 78], sr: [122, 78], ok: [122, 66], tips: [[80, 30], [80, 48], [80, 66]], z: 1.04,
+};
+const svg = M.art();
+// khung trái (seed 42 → mèo A) · khung phải (seed 77 → mèo B)
+const lf = M.frame(svg, ...L.lf); lf.group.id = 'lf';
+const catA = M.cat(lf.inner, lf.cx, lf.cy + 1, 1.15, { helmet: true });
+const rf = M.frame(svg, ...L.rf); rf.group.id = 'rf';
+const catB = M.cat(rf.inner, rf.cx, rf.cy + 1, 1.15, { fill: 'var(--acc3)' });     // mèo khác (màu khác, không mũ)
+const catBfix = M.cat(rf.inner, rf.cx, rf.cy + 1, 1.15, { helmet: true });         // sau khi khoá seed = giống A
+catBfix.style.opacity = 0;
+// swatch nhiễu khởi đầu dưới mỗi khung
+function swatch(x, seed) {
+  const g = M.mk('g', {}, svg);
+  const f = M.frame(g, x - L.sw / 2, L.slY, L.sw, L.sh, { r: 0.8 });
+  M.noise(f.inner, f.x, f.y, L.sw, L.sh, { seed, n: 55 });
+  M.arrow(g, x, L.slY - 1, x, L.lf[1] + L.lf[3] + 1.5, { color: 'var(--acc3)', sw: 0.6 });
+  return g;
+}
+const lfCx = L.lf[0] + L.lf[2] / 2, rfCx = L.rf[0] + L.rf[2] / 2;
+const swL = swatch(lfCx, 42);
+const swR = swatch(rfCx, 77);
+const lock = M.mk('g', {}, svg);  // ổ khoá nhấn mạnh seed 42
+lock.style.opacity = 0;
+
+M.place('#prompt', ...L.prompt);
+M.place('#diffLbl', ...L.diff);
+M.place('#seedL', ...L.sl);
+M.place('#seedR', ...L.sr);
+M.place('#seedR2', ...L.sr);
+M.place('#okLbl', ...L.ok);
+M.place('#tip1', ...L.tips[0]);
+M.place('#tip2', ...L.tips[1]);
+M.place('#tip3', ...L.tips[2]);
+
+V.scene((t) => {
+  const diff = V.cue('diff', 2.95), seed = V.cue('seed', 5.72), fix = V.cue('fix', 12.41), tip = V.cue('tip', 16.30);
+
+  V.show('#prompt', 0.3, tip - 0.3, { from: 'drop' });
+
+  // [[diff]] hai kết quả khác nhau
+  V.show(lf.group, diff, tip - 0.3, { from: 'pop' });
+  V.show(rf.group, diff + 0.3, tip - 0.3, { from: 'pop' });
+  V.show('#diffLbl', diff + 0.6, seed - 0.3, { from: 'up' });
+
+  // [[seed]] truy về đám nhiễu khởi đầu
+  V.show(swL, seed, tip - 0.3, { from: 'up' });
+  V.show(swR, seed + 0.3, tip - 0.3, { from: 'up' });
+  V.show('#seedL', seed + 0.5, tip - 0.3, { from: 'pop' });
+  V.show('#seedR', seed + 0.7, fix - 0.3, { from: 'pop' });
+
+  // [[fix]] khoá seed 42 → bấm lại ra đúng ảnh cũ
+  const flip = V.ease.inOut(V.p(fix, fix + 0.8));
+  catB.style.opacity = (1 - flip).toFixed(3);
+  catBfix.style.opacity = flip.toFixed(3);
+  V.show('#seedR2', fix + 0.2, tip - 0.3, { from: 'pop' });
+  V.show('#okLbl', fix + 1.0, tip - 0.3, { from: 'pop' });
+  if (V.p(fix, fix + 0.05) > 0 && V.p(fix, fix + 0.05) < 1) V.sfx('ding', fix + 1.0, 0.5);
+
+  // [[tip]] bảng mẹo
+  V.show('#tip1', tip + 0.1, { from: 'left', dist: 8 });
+  V.show('#tip2', tip + 0.5, { from: 'left', dist: 8 });
+  V.show('#tip3', tip + 0.9, { from: 'left', dist: 8 });
+
+  V.camera([
+    { at: 0, zoom: L.z },
+    { at: seed, zoom: L.z + 0.04, dur: 0.9 },
+    { at: fix, on: '#rf', zoom: L.z + 0.06, dur: 0.9 },
+    { at: tip, zoom: 1, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

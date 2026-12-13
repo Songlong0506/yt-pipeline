@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #hop { width: 16vmin; }
+  .two { line-height: 1.15; }
+  @media (orientation: portrait) {
+    #hop { width: 16vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl acc2" id="lweb">máy chủ web</div>
+  <div class="lbl acc3" id="lstock">kho vé</div>
+  <div class="chp acc3" id="lseat">1 ghế = 1 người</div>
+  <div class="lbl sm two" id="lpay">cổng thanh toán<br>sức chịu riêng</div>
+  <div class="lbl sm acc two" id="lnar">chỗ hẹp<br>nằm phía sau</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = Q.art();
+// ----- hình phễu: ngoài rộng (cửa web) → trong hẹp (kho vé + thanh toán)
+const F = P ? {
+  path: 'M8 20 V40 L14 58 V102 H44 V58 L82 40 V20 Z',
+  wall: [8, 21, 82], stock: [15.1, 60], pay: [29, 101.5, 0.6],
+  hop: [72, 51], lweb: [45, 31], lstock: [64, 64], lseat: [64, 74], lpay: [64, 91], lnar: [64, 75],
+  cam: { web: [0, -8], stock: [-6, 12], pay: [-6, 24] },
+} : {
+  path: 'M12 12 H56 L96 30 H150 V60 H96 L56 78 H12 Z',
+  wall: [13, 12, 78], stock: [100, 32.6], pay: [140, 58.5, 0.9],
+  hop: [84, 72], lweb: [36, 18], lstock: [112, 23], lseat: [112, 66], lpay: [137, 23], lnar: [124, 75],
+  cam: { web: [-30, 0], stock: [30, 0], pay: [48, 0] },
+};
+const funnel = Q.mk('path', { d: F.path, fill: 'color-mix(in srgb, var(--acc3) 7%, var(--surface))', stroke: Q.INK, 'stroke-width': 0.8, 'stroke-linejoin': 'round' }, svg);
+// dòng người (chấm cam) — vẽ sau nền phễu, trước tủ kho vé
+const dotsG = Q.mk('g', {}, svg);
+const N = 150, R = V.rand(21);
+const dots = [];
+for (let i = 0; i < N; i++) dots.push({ el: Q.mk('circle', { r: 1.05, fill: 'var(--acc)', stroke: Q.INK, 'stroke-width': 0.25 }, dotsG), lane: R() * 2 - 1, v: 26 + R() * 10 });
+// tường có cửa (máy chủ web)
+const wall = Q.mk('path', { d: P ? `M${F.wall[0]} ${F.wall[1]} H${F.wall[2]}` : `M${F.wall[0]} ${F.wall[1]} V${F.wall[2]}`, stroke: Q.INK, 'stroke-width': 1.1, 'stroke-dasharray': '2.4 1.6', fill: 'none' }, svg);
+const doorPos = [];
+for (let i = 0; i < 8; i++) doorPos.push(P ? 12.5 + i * 9.3 : 17 + i * 8);
+const doorOrder = [1, 4, 6, 3, 5, 0, 2, 7]; // 3 cửa đầu · Hộp lắp thêm 2 · thêm 3 cửa nữa
+const doors = doorPos.map((p) => Q.mk('rect', P
+  ? { x: p - 3, y: F.wall[1] - 1.8, width: 6, height: 3.6, rx: 0.8, fill: 'var(--acc2)', stroke: Q.INK, 'stroke-width': 0.45 }
+  : { x: F.wall[0] - 1.8, y: p - 3, width: 3.6, height: 6, rx: 0.8, fill: 'var(--acc2)', stroke: Q.INK, 'stroke-width': 0.45 }, svg));
+// kho vé + máy thanh toán
+const st = Q.stock(svg, F.stock[0], F.stock[1], { rows: 3, cols: 3, dw: 7, dh: 6, fs: 3.2 });
+const pay = Q.payTerm(svg, F.pay[0], F.pay[1], F.pay[2]);
+// ổ khoá trên ngăn B2
+const B2 = st.drawers[4];
+const lock = Q.mk('g', {}, svg);
+const LK = Q.local(lock, B2.cx + B2.w * 0.32, B2.y + B2.h + 0.1, 0.55);
+const shackle = Q.mk('path', { d: 'M-1.8 0 V-1.8 A1.8 1.8 0 0 1 1.8 -1.8 V0', fill: 'none', stroke: Q.INK, 'stroke-width': 0.7 }, LK);
+Q.mk('rect', { x: -2.6, y: -0.4, width: 5.2, height: 4.2, rx: 0.7, fill: 'var(--acc)', stroke: Q.INK, 'stroke-width': 0.4 }, LK);
+
+['lweb', 'lstock', 'lseat', 'lpay', 'lnar', 'hop'].forEach((k) => Q.place('#' + k, F[k][0], F[k][1]));
+
+// hình học phễu cho dòng chấm
+const half = P ? (y) => (y < 40 ? 35 : y < 58 ? 35 - (y - 40) * (20 / 18) : 13.5)
+               : (x) => (x < 56 ? 31 : x < 96 ? 31 - (x - 56) * (17 / 40) : 13.5);
+const center = P ? (y) => (y < 40 ? 45 : y < 58 ? 45 - (y - 40) * (16 / 18) : 29) : () => 45;
+
+V.scene((t) => {
+  const web = V.cue('web', 1.49), stock = V.cue('stock', 4.16), pay_ = V.cue('pay', 9.7), more = V.cue('more', 12.18);
+
+  V.show(funnel, 0.1, { from: 'scale', dur: 0.7 });
+  V.draw(wall, 0.3, 0.6);
+  // [[web]] dãy cửa web: 3 cửa → Hộp lắp thêm 2 → [[more]] thêm 3
+  doorOrder.forEach((di, k) => {
+    const at = k < 3 ? web + k * 0.15 : k < 5 ? web + 1.2 + (k - 3) * 0.35 : more + (k - 5) * 0.3;
+    V.show(doors[di], at, { from: 'pop', sfx: k >= 3 ? undefined : false });
+  });
+  V.show('#lweb', web + 0.2, { from: 'swing' });
+  // dòng người: ít cửa → chảy vừa; nhiều cửa → chảy rộng hơn, nhưng vẫn dồn ở khúc hẹp
+  // mỗi người đi qua một cửa đang mở rồi dồn về khúc hẹp
+  const A0 = P ? 15 : 5, Aw = P ? F.wall[1] : F.wall[0];
+  const c0 = center(Aw), h0 = half(Aw);
+  dots.forEach((d, i) => {
+    const start = i < 60 ? web + 0.4 + i * 0.13 : more - 0.1 + (i - 60) * 0.024;
+    const s = (t - start) * d.v;
+    if (s <= 0) { d.el.style.opacity = 0; return; }
+    const nOpen = start < web + 1.4 ? 3 : start < more ? 5 : 8;
+    const door = doorPos[doorOrder[(i * 7 + Math.floor((d.lane + 1) * 10)) % nOpen]];
+    const J = (P ? 66 : 102) - Math.floor(i / 3) * (P ? 0.5 : 0.72);
+    const a = A0 + (J - A0) * (1 - Math.exp(-s / 30));
+    // trước cửa: đi thẳng hàng cửa; qua cửa rồi toả ra theo lòng phễu và co lại ở khúc hẹp
+    const k = V.clamp((a - Aw) / 6);
+    const spread = center(a) + (door - c0) * half(a) / h0;
+    let cross = V.lerp(door, V.lerp(spread, center(a) + d.lane * (half(a) - 2.2), 0.45), V.ease.inOut(k));
+    if (k >= 1) cross = V.clamp(cross, center(a) - half(a) + 1.6, center(a) + half(a) - 1.6); // không lọt qua tường phễu
+    const wob = Math.sin(t * 3 + i) * 0.25 * k;
+    if (P) { d.el.setAttribute('cx', (cross + wob).toFixed(2)); d.el.setAttribute('cy', a.toFixed(2)); }
+    else { d.el.setAttribute('cx', a.toFixed(2)); d.el.setAttribute('cy', (cross + wob).toFixed(2)); }
+    d.el.style.opacity = V.clamp(s / 3);
+  });
+
+  // [[stock]] kho vé: mỗi ghế một người, giữ ghế phải khoá
+  V.show(st.g, stock - 0.1, { from: 'drop' });
+  V.show('#lstock', stock + 0.3, { from: 'swing' });
+  const hl = V.p(stock + 1.4, stock + 1.8);
+  B2.rect.style.fill = `color-mix(in srgb, var(--acc3) ${(10 + 45 * hl).toFixed(0)}%, var(--surface))`;
+  V.show(lock, stock + 1.8, { from: 'pop', sfx: 'click' });
+  shackle.setAttribute('transform', `translate(0 ${(-1.4 * (1 - V.ease.outBack(V.p(stock + 2.4, stock + 2.7)))).toFixed(2)})`);
+  if (t >= stock + 2.6) V.sfx('click', stock + 2.6, 0.8);
+  V.show('#lseat', stock + 2.8, more - 0.2, { from: 'up' });
+  // [[pay]] máy thanh toán — chỉ một khe
+  V.show(pay.g, pay_ - 0.1, { from: 'drop' });
+  V.show('#lpay', pay_ + 0.4, { from: 'swing' });
+  pay.led.setAttribute('fill', Math.floor(t * 2.5) % 2 && t > pay_ ? 'var(--acc)' : 'var(--ok)');
+  // [[more]] chỗ hẹp nằm phía sau
+  V.show('#lnar', more + 1.4, { from: 'pop' });
+  V.shake(more + 1.4, 0.5);
+
+  V.show('#hop', 0.3, { from: 'up', dist: 5 });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [web + 1.1, 'happy'], [stock, 'think'], [more + 1.3, 'sad']],
+    arm: [[0, 'down'], [web + 1.1, 'pointLeft'], [stock, 'point'], [more + 1.3, 'shrug']],
+    look: [[0, P ? 'up' : 'left'], [stock, P ? [-1, 0.6] : 'right']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.02 },
+    { at: web - 0.2, on: F.cam.web, zoom: 1.15, dur: 0.9 },
+    { at: stock - 0.2, on: F.cam.stock, zoom: P ? 1.14 : 1.22, dur: 0.9 },
+    { at: pay_ - 0.3, on: F.cam.pay, zoom: P ? 1.14 : 1.2, dur: 0.8 },
+    { at: more - 0.1, zoom: 1.0, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="chp warn" id="nm">không dời đi đâu</div>
+  <div class="chp acc2" id="nn">ảnh mới = tên mới</div>
+  <div class="lbl dim" id="gh">vẫn còn, chờ dọn rác</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const S = 0.8;
+const arrowsG = G.mk('g', {}, svg);
+const M = [18, 42, 66].map((x, i) => G.photo(svg, x, 64, S, { cap: 'M' + (i + 1), capFont: 'var(--head)' }));
+const F = [42, 66, 90].map((x, i) => G.photo(svg, x, 27, S, { cap: 'ABC'[i], capFont: 'var(--head)', tint: 'var(--acc2)' }));
+const N = [90, 114, 138].map((x, i) => G.photo(svg, x, 64, S, { cap: 'ABC'[i] + '\u2032', capFont: 'var(--head)', tint: 'var(--acc2)' }));
+M.slice(1).forEach((m, i) => G.parentArrow(arrowsG, m, M[i]));
+const ghostArrows = G.mk('g', {}, arrowsG);
+G.arrow(ghostArrows, [F[0].left - 0.8, F[0].y + 4, M[0].x + 3, M[0].top - 1.2], { bend: 3, width: 0.7, head: 2.4 });
+G.parentArrow(ghostArrows, F[1], F[0]); G.parentArrow(ghostArrows, F[2], F[1]);
+const nA = [G.parentArrow(arrowsG, N[0], M[2]), G.parentArrow(arrowsG, N[1], N[0]), G.parentArrow(arrowsG, N[2], N[1])];
+const main = G.tag(svg, 'main', G.C.main);
+const [mx, my, mr] = G.tagSpot(M[2], main, 0, 'top');
+main.at(mx, my, mr);
+const feat = G.tag(svg, 'feature', G.C.feature);
+const f0 = G.tagSpot(F[2], feat, 0, 'top'), f1 = G.tagSpot(N[2], feat, 0, 'top');
+// "dời?" — mũi tên nét đứt bị gạch
+const moveQ = G.mk('g', {}, svg);
+G.arrow(moveQ, [F[1].right + 2, F[1].bottom - 2, 104, 48], { bend: -4, width: 0.7, head: 2.2, dash: '1.4 1', color: 'var(--dim)' });
+const xMark = G.mk('path', { d: 'M88 37 l8 8 M96 37 l-8 8', stroke: 'var(--warn)', 'stroke-width': 1.4, 'stroke-linecap': 'round', fill: 'none' }, svg);
+// các mảnh Δ bay từ A, B, C xuống chỗ mới
+const slips = F.map((f) => {
+  const g = G.mk('g', {}, svg);
+  const L = G.local(g, 0, 0);
+  G.mk('rect', { x: -4.2, y: -2.6, width: 8.4, height: 5.2, rx: 0.6, fill: 'var(--surface)', stroke: 'var(--acc)', 'stroke-width': 0.5 }, L);
+  G.text(L, 0, 0.1, 'Δ', { font: 'var(--mono)', size: 3.8, weight: 800, fill: 'var(--acc)' });
+  return { g, L };
+});
+
+G.place('#nm', 118, 37);
+G.place('#nn', 114, 81);
+G.place('#gh', 66, 9.5);
+
+V.scene((t) => {
+  const nomove = V.cue('nomove', 2.94), replay = V.cue('replay', 4.74), np = V.cue('newphotos', 7.74), rel = V.cue('relabel', 10.53), gh = V.cue('ghost', 12.53);
+
+  V.stagger(M.map((m) => m.g), 0.1, 0.15, { from: 'pop', dur: 0.6, sfx: false });
+  V.stagger(F.map((f) => f.g), 0.6, 0.15, { from: 'pop', dur: 0.6, sfx: false });
+  if (t >= 0.1) V.sfx('thud', 0.2, 0.35);
+  V.show(main.g, 1.2, { from: 'pop' });
+  V.show(feat.g, 1.4, { from: 'pop' });
+
+  // [[nomove]] rebase không hề dời commit
+  V.show(moveQ, nomove - 0.2, replay + 0.2, { from: 'fade' });
+  V.draw(xMark, nomove + 0.4, 0.4);
+  xMark.style.opacity = t >= nomove + 0.4 && t < replay + 0.2 ? 1 : 0;
+  V.show('#nm', nomove + 0.6, replay + 0.2, { from: 'pop' });
+
+  // [[replay]] lấy phần khác biệt của từng commit, áp lên chỗ mới
+  slips.forEach((s, i) => {
+    const a = replay + 0.2 + i * 0.6;
+    const p = V.ease.inOut(V.p(a, a + 1.0));
+    const [x, y] = G.arc(p, F[i].x, F[i].y, N[i].x, N[i].y, 8);
+    G.setLocal(s.L, x, y, 1, Math.sin(Math.PI * p) * 20);
+    s.g.style.opacity = t >= a && t < np + i * 0.35 ? 1 : 0;
+    if (t >= a) V.sfx('swish', a, 0.3);
+  });
+  // [[newphotos]] chụp ra những bức ảnh mới, với tên mới
+  V.stagger(N.map((n) => n.g), np, 0.35, { from: 'pop' });
+  nA.forEach((a, i) => G.drawArrow(a, np + 0.2 + i * 0.35, 0.3));
+  V.show('#nn', np + 1.2, { from: 'pop', sfx: false });
+
+  // [[relabel]] nhãn feature chuyển sang chuỗi mới
+  const p = V.ease.inOut(V.p(rel, rel + 1.0));
+  const [fx, fy] = G.arc(p, f0[0], f0[1], f1[0], f1[1], 6);
+  feat.at(fx, fy, f0[2] + Math.sin(Math.PI * p) * 12);
+  if (t >= rel) V.sfx('swish', rel, 0.5);
+
+  // [[ghost]] chuỗi cũ vẫn nằm đó, mờ nét đứt
+  const g = V.ease.inOut(V.p(gh, gh + 0.6));
+  F.forEach((f) => {
+    f.g.style.filter = g > 0.01 ? `grayscale(${g.toFixed(2)})` : '';
+    f.frame.setAttribute('stroke-dasharray', g > 0.5 ? '1.6 1.2' : '');
+  });
+  [...F.map((f) => f.L), ghostArrows].forEach((el) => { el.style.opacity = (1 - 0.6 * g).toFixed(3); });
+  V.show('#gh', gh + 0.5, { from: 'swing' });
+
+  V.camera([
+    { at: 0, zoom: 1.04 },
+    { at: replay - 0.2, on: [20, 0], zoom: 1.12, strength: 1, dur: 0.9 },
+    { at: np - 0.2, on: [36, 14], zoom: 1.25, strength: 1, dur: 0.9 },
+    { at: gh - 0.3, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cost { position: absolute; background: var(--surface); border: .4vmin solid var(--stroke);
+          border-radius: 1.4vmin; box-shadow: var(--shadow, none); padding: 1.8vmin 1.8vmin; width: 42vmin;
+          box-sizing: border-box; text-align: center; }
+  .cost .ttl { font-family: var(--head); font-weight: 800; font-size: 3.6vmin; color: var(--warn); }
+  .cost .illo { font-size: 6vmin; line-height: 1.1; margin: .6vmin 0; display: flex; align-items: center; justify-content: center; gap: 1vmin; }
+  .cost .illo svg { width: 6vmin; height: 6vmin; color: var(--warn); }
+  .cost .note { font-size: 2.9vmin; color: var(--dim); }
+  #title { position: absolute; font-family: var(--head); font-weight: 900; font-size: 4.4vmin; white-space: nowrap; color: var(--ink); }
+  #title .hl { color: var(--acc); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="title">Vòng lặp mạnh — nhưng <span class="hl">có giá</span></div>
+  <div class="cost" id="c0">
+    <div class="ttl">CHẬM &amp; TỐN</div>
+    <div class="illo"><i data-icon="clock"></i>💰</div>
+    <div class="note">nhiều vòng, nhiều lần gọi model</div>
+  </div>
+  <div class="cost" id="c1">
+    <div class="ttl">LỖI DỒN TOA</div>
+    <div class="illo" id="dom"></div>
+    <div class="note">một bước sai, bước sau sai theo</div>
+  </div>
+  <div class="cost" id="c2">
+    <div class="ttl">TÁC DỤNG THẬT</div>
+    <div class="illo"><i data-icon="db"></i><b style="color:var(--warn)">!</b></div>
+    <div class="note">ghi vào hệ thống — khó hoàn tác</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// domino trong thẻ giữa: vẽ bằng svg riêng, đổ dần
+document.getElementById('dom').innerHTML =
+  '<svg viewBox="0 0 48 24" style="width:16vmin;height:8vmin">' +
+  [0, 1, 2, 3].map((i) => `<rect id="dm${i}" x="${8 + i * 10}" y="4" width="3" height="16" rx="1" fill="color-mix(in srgb, var(--warn) 30%, var(--surface))" stroke="var(--stroke)" stroke-width="0.6" style="transform-box:fill-box;transform-origin:bottom"/>`).join('') +
+  '</svg>';
+
+document.getElementById('title').style.cssText += 'left:50%;top:16%;transform:translate(-50%,-50%);';
+M.place('#c0', 34, 50); M.place('#c1', 80, 50); M.place('#c2', 126, 50);
+
+V.scene((t) => {
+  const cham = V.cue('cham', 2.87), loi = V.cue('loi', 7.55), tac = V.cue('tac', 11.45);
+
+  V.show('#title', 0.2, { from: 'up' });
+  V.show('#c0', cham, { from: 'up', dist: 4 });
+  V.show('#c1', loi, { from: 'up', dist: 4 });
+
+  // domino đổ dần sau khi thẻ hiện
+  for (let i = 0; i < 4; i++) {
+    const a = V.ease.out(V.p(loi + 0.4 + i * 0.22, loi + 0.9 + i * 0.22)) * 62;
+    const el = document.getElementById('dm' + i);
+    if (el) el.style.rotate = a.toFixed(1) + 'deg';
+  }
+  if (t >= loi + 0.4 && t < loi + 0.5) V.sfx('thud', loi + 0.4, 0.4);
+
+  V.show('#c2', tac, { from: 'up', dist: 4 });
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: cham, on: '#c0', zoom: 1.12, dur: 0.8 },
+    { at: loi, on: '#c1', zoom: 1.12, dur: 0.8 },
+    { at: tac, on: '#c2', zoom: 1.12, dur: 0.8 },
+    { at: tac + 2, zoom: 1.0, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

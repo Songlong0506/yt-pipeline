@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scard { width: 34vmin; padding: 1.8vmin 2.2vmin; }
+  .scard .ttl { font-family: var(--head); font-size: 3.8vmin; font-weight: 800; margin-bottom: 1vmin; }
+  .scard .s { font-size: 3.4vmin; font-weight: 700; color: var(--ink); line-height: 1.5; }
+  #cV .ttl { color: var(--acc3); }
+  #cK .ttl { color: var(--acc); }
+  #plus { font-family: var(--head); font-size: 7vmin; font-weight: 800; color: var(--dim); }
+  #boom { font-family: var(--head); font-size: 8vmin; font-weight: 800; color: var(--warn); }
+  .ulbl { font-size: 3vmin; font-weight: 700; white-space: nowrap; }
+  #note { font-size: 3.4vmin; font-weight: 700; color: var(--dim); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="card scard" id="cV">
+    <div class="ttl">Vector</div>
+    <div class="s">0,82 · 0,79 · 0,71</div>
+  </div>
+  <div class="card scard" id="cK">
+    <div class="ttl">BM25</div>
+    <div class="s">14,2 · 9,8 · 6,1</div>
+  </div>
+  <div id="plus">+</div>
+  <div id="boom">?</div>
+  <div class="ulbl acc3" id="lKg">cân nặng (kg)</div>
+  <div class="ulbl acc" id="lCm">chiều cao (cm)</div>
+  <div id="note">cộng thẳng = cộng kg với cm</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// minh hoạ: quả cân + cây thước
+const gWeight = M.mk('g', {}, svg); gWeight.id = 'gWeight';
+M.mk('path', { d: 'M46 72 L58 72 L60 84 L44 84 Z', fill: 'var(--acc3)', stroke: M.INK, 'stroke-width': 0.7 }, gWeight);
+M.mk('path', { d: 'M49 72 q3 -5 6 0', fill: 'none', stroke: M.INK, 'stroke-width': 0.8 }, gWeight);
+const gRuler = M.mk('g', {}, svg); gRuler.id = 'gRuler';
+M.mk('rect', { x: 100, y: 62, width: 7, height: 22, rx: 0.8, fill: 'var(--acc)', stroke: M.INK, 'stroke-width': 0.7 }, gRuler);
+[66, 70, 74, 78, 82].forEach(y => M.mk('line', { x1: 100, y1: y, x2: 103.5, y2: y, stroke: M.INK, 'stroke-width': 0.4 }, gRuler));
+const plusLow = M.mk('text', { x: 79, y: 76, 'text-anchor': 'middle', 'font-size': 7, 'font-weight': 800, fill: 'var(--dim)', 'font-family': 'Pangolin, sans-serif' }, svg);
+plusLow.textContent = '+'; plusLow.id = 'plusLow';
+
+M.place('#cV', 30, 30);
+M.place('#cK', 110, 30);
+M.place('#plus', 70, 30);
+M.place('#boom', 70, 30);
+M.place('#lKg', 51, 88);
+M.place('#lCm', 104, 88);
+M.place('#note', 80, 54);
+
+V.scene((t) => {
+  const naive = V.cue('naive', 1.34), scale = V.cue('scale', 3.92), apple = V.cue('apple', 6.69);
+
+  // [[naive]] hai cột điểm + dấu cộng
+  V.show('#cV', naive, { from: 'right' });
+  V.show('#cK', naive + 0.3, { from: 'left' });
+  V.show('#plus', naive + 0.6, scale, { from: 'pop' });
+
+  // [[scale]] dấu + nổ thành ? đỏ
+  V.show('#boom', scale, { from: 'pop', dur: 0.5 });
+  if (t >= scale) V.shake(scale + 0.05, 0.5);
+
+  // [[apple]] quả cân + cây thước → ?
+  V.show('#gWeight', apple, { from: 'drop', dur: 0.5 });
+  V.show('#lKg', apple + 0.3, { from: 'fade' });
+  V.show('#plusLow', apple + 0.5, { from: 'pop' });
+  V.show('#gRuler', apple + 0.7, { from: 'drop', dur: 0.5 });
+  V.show('#lCm', apple + 1.0, { from: 'fade' });
+  V.show('#note', apple + 1.3, { from: 'up' });
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: naive, on: [0, -16], zoom: 1.2, dur: 0.8 },
+    { at: scale, on: [-10, -16], zoom: 1.25, dur: 0.7 },
+    { at: apple, on: [0, 18], zoom: 1.12, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

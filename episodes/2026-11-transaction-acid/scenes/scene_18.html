@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .ttl { font-size: 5vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl acc3 ttl" id="tSql">SQL</div>
+  <div class="lbl ttl" id="tNo">NoSQL</div>
+  <div class="lbl" id="grow">mở rộng ⟶ thêm máy</div>
+  <div class="lbl acc3" id="ev">lệch một lúc, rồi khớp</div>
+  <div class="lbl" id="mg">MongoDB 4.0: có transaction</div>
+  <div class="chp warn" id="cost">tốn thêm</div>
+  <div class="lbl acc" id="base">nền móng</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const divider = G.mk('line', { x1: 81, x2: 81, y1: 12, y2: 78, stroke: 'color-mix(in srgb, var(--stroke) 40%, transparent)', 'stroke-width': 0.5, 'stroke-dasharray': '1.6 1.4' }, svg);
+
+// bên trái: tủ SQL đứng trên nền móng có thùng ACID
+const left = G.mk('g', {}, svg);
+const cab = G.mk('g', {}, left);
+G.mk('rect', { x: 27, y: 24, width: 26, height: 34, rx: 1.4, fill: 'color-mix(in srgb, var(--acc3) 16%, var(--surface))', stroke: G.INK, 'stroke-width': 0.7 }, cab);
+for (let i = 0; i < 3; i++) {
+  G.mk('rect', { x: 29.5, y: 26.5 + i * 10.4, width: 21, height: 9, rx: 0.8, fill: 'var(--surface)', stroke: G.INK, 'stroke-width': 0.5 }, cab);
+  G.mk('rect', { x: 36, y: 32.6 + i * 10.4, width: 8, height: 1.6, rx: 0.8, fill: G.INK }, cab);
+}
+const slab = G.mk('g', {}, left);
+G.mk('rect', { x: 16, y: 58, width: 48, height: 12, rx: 1, fill: 'color-mix(in srgb, var(--dim) 30%, var(--surface))', stroke: G.INK, 'stroke-width': 0.7 }, slab);
+const acidBox = G.box(slab, 34, 64.6, 0.3, { face: false });
+G.text(slab, 50, 64.8, 'ACID', { font: 'var(--mono)', size: 4, weight: 700, fill: 'var(--acc)' });
+
+// bên phải: nhiều máy chủ NoSQL
+const POS = [[100, 30], [120, 30], [140, 30], [100, 50], [120, 50], [140, 50]];
+const servers = POS.map(([x, y]) => {
+  const g = G.mk('g', {}, svg);
+  G.mk('rect', { x: x - 8, y: y - 7, width: 16, height: 14, rx: 1.2, fill: 'color-mix(in srgb, var(--dim) 18%, var(--surface))', stroke: G.INK, 'stroke-width': 0.6 }, g);
+  for (let i = 0; i < 3; i++) G.mk('line', { x1: x - 6, x2: x + 3, y1: y - 3.6 + i * 3.6, y2: y - 3.6 + i * 3.6, stroke: G.INK, 'stroke-width': 0.5, 'stroke-linecap': 'round' }, g);
+  const led = G.mk('circle', { cx: x + 5.4, cy: y - 3.6, r: 0.9, fill: 'var(--acc2)' }, g);
+  return { g, x, y, led };
+});
+// màn hình lượt xem trên hai máy
+const views = [0, 5].map((i) => {
+  const [x, y] = POS[i];
+  const g = G.mk('g', {}, svg);
+  const r = G.mk('rect', { x: x - 9, y: y - 4.4, width: 18, height: 8.8, rx: 0.8, fill: 'var(--surface)', stroke: G.INK, 'stroke-width': 0.6 }, g);
+  const tx = G.text(g, x, y + 0.2, '', { font: 'var(--mono)', size: 4.2, weight: 700 });
+  return { g, r, tx };
+});
+const okV = [0, 5].map((i) => G.badge(svg, POS[i][0] + 8.4, POS[i][1] - 6.4, 2.6, 'ok'));
+// thùng giao dịch nhỏ gắn thêm + thẻ giá
+const addBox = G.box(svg, 145, 70, 0.34);
+
+G.place('#tSql', 40, 13);
+G.place('#tNo', 120, 13);
+G.place('#grow', 120, 67);
+G.place('#ev', 120, 67);
+G.place('#mg', 108, 71);
+G.place('#cost', 145, 59);
+G.place('#base', 40, 77);
+
+V.scene((t) => {
+  const ns = V.cue('nosql', 0.54), sc = V.cue('scale', 2.08), lag = V.cue('lag', 5.35), mo = V.cue('mongo', 9.39), co = V.cue('cost', 12.93);
+  const nen = V.wordAt('nền', co + 2.0, { after: co });
+
+  V.show(divider, 0.1, { from: 'fade' });
+  V.show('#tSql', 0.2, { from: 'down' });
+  V.show(left, 0.3, { from: 'up' });
+  // [[nosql]] hai máy chủ rời nhau
+  V.show('#tNo', ns, { from: 'down' });
+  [0, 2].forEach((i, j) => V.show(servers[i].g, ns + 0.2 + j * 0.15, { from: 'pop', sfx: j ? false : 'pop' }));
+  // [[scale]] nhân lên thành nhiều máy
+  [1, 3, 4, 5].forEach((i, j) => V.show(servers[i].g, sc + j * 0.18, { from: 'zoom', sfx: j ? false : 'pop' }));
+  V.show('#grow', sc + 0.6, lag - 0.2, { from: 'up' });
+  servers.forEach((s, i) => s.led.style.opacity = Math.floor(t * 3 + i * 0.7) % 2 ? 1 : 0.35);
+
+  // [[lag]] hai máy hiện lượt xem lệch nhau, vài giây sau khớp
+  const sync = lag + 2.4;
+  views.forEach((v, i) => {
+    V.show(v.g, lag + i * 0.25, mo - 0.2, { from: 'pop', sfx: i ? false : 'pop' });
+    if (i === 0) { v.tx.textContent = '1.204'; }
+    else V.count(v.tx, 1198, 1204, sync, 0.5, G.fmt, { sfx: false });
+    v.tx.style.fill = i && t < sync + 0.5 ? 'var(--warn)' : 'var(--ink)';
+  });
+  okV.forEach((b, i) => V.show(b, sync + 0.6 + i * 0.1, mo - 0.2, { from: 'pop', sfx: i ? false : 'ding' }));
+  V.show('#ev', sync + 0.7, mo - 0.2, { from: 'up' });
+
+  // [[mongo]] có thêm transaction — nhưng là tuỳ chọn
+  V.show(addBox.g, mo, { from: 'drop' });
+  V.show('#mg', mo + 0.4, { from: 'left' });
+  addBox.look(t < co ? -1 : 0, 0.4);
+  // [[cost]] thẻ giá
+  V.show('#cost', co, { from: 'swing' });
+
+  // "Ở SQL, nó là nền móng"
+  V.show('#base', nen, { from: 'up' });
+  const hl = t >= nen;
+  acidBox.front.style.stroke = hl ? 'var(--acc)' : '';
+
+  V.camera([
+    { at: 0, zoom: 1.0 },
+    { at: ns, on: [14, 0], zoom: 1.1, strength: 1 },
+    { at: lag - 0.2, on: [16, -2], zoom: 1.14, strength: 1 },
+    { at: mo - 0.3, on: [12, 2], zoom: 1.06, strength: 1 },
+    { at: nen - 0.4, zoom: 1.0, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

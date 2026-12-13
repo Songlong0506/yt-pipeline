@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #whole { font-size: 7vmin; }
+  #hop { width: 22vmin; }
+  #strike { position: absolute; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="paper" id="whole">Hôm nay trời rất đẹp quá</div>
+  <div class="note a2" id="ntk">mỗi viên gạch = 1 token</div>
+  <div class="note a3" id="nsc">chấm điểm mọi token</div>
+  <div class="note a1" id="npk">bốc 1 token theo điểm</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+T.place('#whole', 92, 36);
+T.place('#hop', 22, 44);
+T.place('#ntk', 40, 54);
+T.place('#nsc', 36, 22);
+T.place('#npk', 36, 40);
+
+const strike = T.mk('line', { x1: 46, y1: 36, x2: 138, y2: 36, stroke: 'var(--warn)', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, svg);
+
+// băng chuyền
+const bl = T.belt(svg, 4, 156, 72, { h: 7.5 });
+bl.g.id = 'belt';
+
+// gạch token
+const WORDS = ['Hôm', 'nay', 'trời', 'rất', 'đẹp', 'quá'];
+const BY = 66.6, GAP = 1.4, TIP = 122;
+const bricks = WORDS.map((w, i) => T.brick(svg, 0, BY, w, { fill: i >= 4 ? T.TEAL : 'var(--surface)' }));
+
+// dàn ứng viên
+const CX = [62, 80, 98, 116], CY = 37;
+const R1 = [['đẹp', 0.92], ['nóng', 0.6], ['xanh', 0.36], ['mưa', 0.18]];
+const R2 = [['quá', 0.88], ['và', 0.62], ['lắm', 0.4], ['!', 0.2]];
+const rack = T.mk('g', { id: 'rack' }, svg);
+const cands = CX.map((x, i) => T.cand(rack, x, CY, R1[i][0], { w: 15, len: 15, h: 9.5 }));
+
+// tay máy
+const armG = T.mk('g', { id: 'arm' }, svg);
+T.mk('rect', { x: 44, y: 3, width: 96, height: 3.4, rx: 1.4, fill: 'var(--surface2)', stroke: T.INK, 'stroke-width': 0.8 }, armG);
+const rod = T.mk('line', { stroke: T.INK, 'stroke-width': 1.8, 'stroke-linecap': 'round' }, armG);
+const head = T.classic(T.mk('g', {}, armG));
+T.mk('rect', { x: -5, y: -2.4, width: 10, height: 4.8, rx: 1.2, fill: 'var(--acc)', stroke: T.INK, 'stroke-width': 0.9 }, head);
+const fing = [-1, 1].map((d) => T.classic(T.mk('path', { d: `M${d * 3} 1 L${d * 5.4} 5.4`, stroke: T.INK, 'stroke-width': 1.4, 'stroke-linecap': 'round', fill: 'none' }, head)));
+
+function track(keys, t) {
+  if (t <= keys[0][0]) return [keys[0][1], keys[0][2]];
+  for (let i = 0; i < keys.length - 1; i++) {
+    if (t < keys[i + 1][0]) {
+      const p = V.ease.inOut((t - keys[i][0]) / (keys[i + 1][0] - keys[i][0]));
+      return [V.lerp(keys[i][1], keys[i + 1][1], p), V.lerp(keys[i][2], keys[i + 1][2], p)];
+    }
+  }
+  const l = keys[keys.length - 1];
+  return [l[1], l[2]];
+}
+const roundKeys = (R, cx) => {
+  const grab = R + 0.65, up = grab + 0.28, over = up + 0.5, drop = over + 0.26, rel = drop + 0.02;
+  return { grab, rel, keys: [[R, 150, 17], [R + 0.4, cx, 17], [grab, cx, 27], [up, cx, 17], [over, TIP, 17], [drop, TIP, BY - 7], [drop + 0.3, TIP, 17], [drop + 0.7, 150, 17]] };
+};
+
+V.scene((t) => {
+  const belt = V.cue('belt', 4.64), score = V.cue('score', 6.88), pick = V.cue('pick', 9.49);
+  const R1t = roundKeys(pick + 0.15, CX[0]);
+  const R2t = roundKeys(pick + 2.7, CX[0]);
+  const scoreBack = pick + 2.45;
+
+  // mở: cả câu một lúc — gạch đi
+  const neg = V.wordAt('không', 3, { after: 1 });
+  V.show('#whole', 0.2, belt - 0.05, { from: 'pop' });
+  V.show('#hop', 0.15, belt - 0.05, { from: 'drop', dist: 2 });
+  V.draw(strike, neg + 0.2, 0.4);
+  strike.style.opacity = t < belt - 0.05 ? (t >= neg + 0.2 ? 1 : 0) : 0;
+  V.mascot('#hop', { mood: [[0, 'neutral'], [neg + 0.2, 'think']], arm: [[0, 'point']], look: 'right', talk: true });
+
+  // [[belt]] băng chạy vào, gạch nối đuôi
+  V.show('#belt', belt - 0.2, { from: 'up' });
+  const enter = V.ease.out((t - belt) / 0.9);
+  const wt = [1, 1, 1, 1, V.ease.inOut((t - R1t.grab) / 0.5), V.ease.inOut((t - R2t.grab) / 0.5)];
+  let total = 0;
+  for (let j = 0; j < WORDS.length; j++) total += (bricks[j].w + GAP) * wt[j];
+  bl.set(total * 1.0 - (1 - enter) * 120 + t * 2);
+  WORDS.forEach((w, i) => {
+    let x = TIP;
+    for (let j = i + 1; j < WORDS.length; j++) x -= (bricks[j].w + GAP) * wt[j];
+    if (i < 4) { x -= (1 - enter) * 130; bricks[i].style.opacity = t >= belt ? 1 : 0; }
+    else {
+      const R = i === 4 ? R1t : R2t;
+      bricks[i].style.opacity = t >= R.grab ? 1 : 0;
+      if (t < R.rel) { const [ax, ay] = track(R.keys, t); bricks[i].at(ax, ay + 7); return; }
+    }
+    bricks[i].at(x, BY);
+  });
+  if (t >= belt) V.sfx('tick', belt, 0.3, 0.8);
+  V.show('#ntk', belt + 0.9, score - 0.1, { from: 'swing' });
+
+  // [[score]] dàn ứng viên + thanh điểm (2 vòng chấm)
+  V.show('#rack', score - 0.1, { from: 'up' });
+  const isR2 = t >= scoreBack;
+  const set = isR2 ? R2 : R1;
+  cands.forEach((c, i) => {
+    c.brick.tx.textContent = set[i][0];
+    const base = isR2 ? scoreBack + 0.05 : score + 0.15;
+    c.set(set[i][1] * V.ease.outBack((t - base - i * 0.1) / 0.45));
+    c.brick.fill(i === 0 && t >= base + 0.5 ? T.TEAL : 'var(--surface)');
+  });
+  if (t >= score) V.sfx('rise', score + 0.1, 0.35);
+  V.show('#nsc', score + 0.15, { from: 'swing' });
+  V.show('#npk', pick + 0.1, { from: 'swing' });
+
+  // [[pick]] tay máy nhấc gạch
+  V.show('#arm', pick - 0.5, { from: 'fade' });
+  const cur = t < R2t.keys[0][0] ? R1t : R2t;
+  const [ax, ay] = track(cur.keys, t);
+  rod.setAttribute('x1', ax); rod.setAttribute('y1', 6.4); rod.setAttribute('x2', ax); rod.setAttribute('y2', ay - 2);
+  head.setAttribute('transform', `translate(${ax.toFixed(2)} ${ay.toFixed(2)})`);
+  const holding = t >= cur.grab && t < cur.rel;
+  fing.forEach((f, i) => f.setAttribute('transform', `rotate(${(i ? -1 : 1) * (holding ? 26 : 0)} ${i ? 3 : -3} 1)`));
+  V.sfx('pop', R1t.rel, 0.5); V.sfx('pop', R2t.rel, 0.5);
+
+  V.camera([
+    { at: 0, on: [2, -8], zoom: 1.06 },
+    { at: belt, on: [-4, 12], zoom: 1.15, dur: 0.8 },
+    { at: score, on: [6, -8], zoom: 1.1, dur: 0.8 },
+    { at: pick + 0.1, zoom: 1, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

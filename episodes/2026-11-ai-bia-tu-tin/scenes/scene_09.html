@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .bars { display: flex; gap: 7vmin; align-items: flex-end; justify-content: center; }
+  .barcol { display: flex; flex-direction: column; align-items: center; gap: 2vmin; }
+  .track { width: 20vmin; height: 56vmin; background: var(--surface2); border: .3vmin solid var(--line);
+           border-radius: 2vmin; position: relative; overflow: hidden; }
+  .fill { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 0 0 1.6vmin 1.6vmin; }
+  #cfill { background: linear-gradient(var(--acc), color-mix(in srgb, var(--acc) 60%, var(--bg))); }
+  #afill { background: linear-gradient(var(--acc2), color-mix(in srgb, var(--acc2) 60%, var(--bg))); }
+  .blabel { font-size: 4vmin; font-weight: 800; }
+  .csub { font-size: 3vmin; font-weight: 600; color: var(--dim); }
+  #neq { font-size: 16vmin; font-weight: 900; color: var(--ink); align-self: center; margin-bottom: 18vmin; }
+  @media (orientation: portrait) {
+    .bars { gap: 5vmin; }
+    .track { width: 24vw; height: 42vh; }
+    .blabel { font-size: 4.6vmin; }
+    #neq { font-size: 18vmin; margin-bottom: 20vh; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="bars">
+      <div class="barcol" id="ccol">
+        <div class="track"><div class="fill" id="cfill"></div></div>
+        <div class="blabel acc">Độ tự tin</div>
+        <div class="csub">luôn kịch trần</div>
+      </div>
+      <div id="neq">≠</div>
+      <div class="barcol" id="acol">
+        <div class="track"><div class="fill" id="afill"></div></div>
+        <div class="blabel acc2">Độ đúng</div>
+        <div class="csub">lúc cao lúc thấp</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const split = V.cue('split', 2.08), bars = V.cue('bars', 4.36), neq = V.cue('neq', 9.16);
+  V.show('#ccol', split, { from: 'up' });
+  V.show('#acol', bars, { from: 'up' });
+  // thanh tự tin dâng đầy rồi giữ nguyên
+  const cp = V.ease.out(V.p(split + 0.2, split + 1.0));
+  V.$('#cfill').style.height = (cp * 100) + '%';
+  // thanh độ đúng dao động lên xuống
+  const aIn = V.ease.out(V.p(bars + 0.1, bars + 0.8));
+  const wob = 0.52 + 0.33 * Math.sin((V.t - bars) * 2.1) + 0.12 * Math.sin((V.t - bars) * 4.7);
+  V.$('#afill').style.height = (aIn * V.clamp(wob, 0.12, 0.95) * 100) + '%';
+  // dấu ≠
+  V.show('#neq', neq, { from: 'pop', dur: 0.5 });
+});
+</script>
+</body>
+</html>

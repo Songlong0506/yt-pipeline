@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .pair { display: flex; gap: 5vmin; align-items: stretch; }
+  .ans { width: 54vmin; background: #1b2140; border: .3vmin solid var(--line); border-radius: 2.4vmin;
+         padding: 3vmin; display: flex; flex-direction: column; gap: 2vmin; position: relative; }
+  .ans .head { display: flex; align-items: center; gap: 1.6vmin; }
+  .ans .dot { width: 5.4vmin; height: 5.4vmin; border-radius: 50%; display: grid; place-items: center;
+              background: color-mix(in srgb, var(--acc3) 30%, var(--surface2)); color: var(--acc3);
+              font-size: 2.2vmin; font-weight: 800; }
+  .ans .who { font-size: 3vmin; font-weight: 700; color: var(--dim); }
+  .ans .txt { font-size: 4vmin; font-weight: 500; line-height: 1.4; }
+  .badge { position: absolute; top: -3vmin; right: -3vmin; width: 9vmin; height: 9vmin; border-radius: 50%;
+           display: grid; place-items: center; font-size: 6vmin; font-weight: 900; }
+  .badge.ok { background: var(--ok); color: #0d2b12; }
+  .badge.no { background: var(--warn); color: #2b0d14; }
+  #note { font-size: 3.4vmin; font-weight: 700; color: var(--dim); text-align: center; }
+  #haluwrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vmin; }
+  #halu { font-size: 9vmin; font-weight: 900; color: var(--acc); line-height: 1.05; text-align: center; }
+  #halusub { font-size: 4vmin; font-weight: 600; color: var(--dim); text-align: center; max-width: 90vmin; }
+  @media (orientation: portrait) {
+    .pair { flex-direction: column; gap: 4vmin; }
+    .ans { width: 80vw; }
+    #halu { font-size: 11vmin; }
+    #halusub { font-size: 4.6vmin; max-width: 82vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="col" style="gap:4vmin; align-items:center;">
+      <div class="pair">
+        <div class="ans" id="L">
+          <div class="head"><div class="dot">AI</div><div class="who">Trả lời</div></div>
+          <div class="txt">Hàm này có sẵn từ phiên bản 2.0.</div>
+          <div class="badge ok" id="bL" data-lint-ignore>✓</div>
+        </div>
+        <div class="ans" id="R">
+          <div class="head"><div class="dot">AI</div><div class="who">Trả lời</div></div>
+          <div class="txt">Hàm này có sẵn từ phiên bản 2.0.</div>
+          <div class="badge no" id="bR" data-lint-ignore>✕</div>
+        </div>
+      </div>
+      <div id="note">Nhìn bề ngoài — không phân biệt được</div>
+    </div>
+  </div>
+  <div id="haluwrap">
+    <div id="halu">Ảo giác<br>(hallucination)</div>
+    <div id="halusub">thông tin nghe hợp lý nhưng không có thật</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const same = V.cue('same', 1.88), trust = V.cue('trust', 6.10), hallu = V.cue('hallu', 10.92);
+  V.show('#L', same, { from: 'right' });
+  V.show('#R', same + 0.2, { from: 'left' });
+  V.show('#bL', trust, { from: 'pop', dur: 0.4 });
+  V.show('#bR', trust + 0.2, { from: 'pop', dur: 0.4 });
+  V.show('#note', trust + 0.6, { from: 'fade' });
+  // tất cả mờ đi, nhãn "ảo giác" hiện ra
+  V.hide('#L', hallu - 0.4, { to: 'left', dur: 0.45 });
+  V.hide('#R', hallu - 0.4, { to: 'right', dur: 0.45 });
+  V.hide('#note', hallu - 0.4, { dur: 0.4 });
+  V.show('#halu', hallu, { from: 'pop', dur: 0.55 });
+  V.show('#halusub', hallu + 0.4, { from: 'up' });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #keylbl { font-size: 3vmin; font-weight: 800; color: var(--acc3); }
+  #vallbl { font-size: 3vmin; font-weight: 800; color: var(--acc2); }
+  #flip { perspective: 600px; }
+  #flipinner { position: relative; transform-style: preserve-3d; width: 34vmin; height: 17vmin; }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 1.2vmin; display: flex;
+          flex-direction: column; align-items: center; justify-content: center; gap: .6vmin; box-shadow: var(--shadow,none); }
+  #kface { background: var(--surface); border: .4vmin solid var(--acc3); }
+  #kface .t { font-size: 3.4vmin; font-weight: 900; color: var(--ink); }
+  #kface .s { font-size: 2.8vmin; font-weight: 700; color: var(--dim); }
+  #vface { background: color-mix(in srgb, var(--acc2) 18%, var(--surface)); border: .4vmin solid var(--acc2); transform: rotateY(180deg); }
+  #vface .t { font-size: 3vmin; font-weight: 900; color: var(--ink); }
+  #vface .icon { width: 6vmin; height: 6vmin; color: var(--acc2); }
+</style>
+</head>
+<body data-duration="14.57">
+  <svg id="art"></svg>
+  <div class="lbl" id="keylbl">key = bảng tên</div>
+  <div class="lbl" id="vallbl">value = nội dung</div>
+  <div class="lbl" id="flip">
+    <div id="flipinner">
+      <div class="face" id="kface"><span class="t">danh từ</span><span class="s">· một con vật ·</span></div>
+      <div class="face" id="vface"><i data-icon="target"></i><span class="t">value: con mèo</span></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const CY = 48;
+const WORDS = ["mèo", "trèo", "cây", "nó", "mệt"];
+const MEO = 0, NO = 3;
+const row = M.classRow(svg, WORDS, CY, { cls: (i) => (i === NO ? "noi" : i === MEO ? "meo" : "") });
+
+// bảng tên (key) nhỏ trên ngực mỗi bạn — SVG rect
+const tags = row.map((r) => {
+  const w = row.w, c = r.stu.chest;
+  const g = M.mk("g", {}, svg);
+  M.mk("rect", { x: c[0] - w * 0.42, y: c[1] - w * 0.12, width: w * 0.84, height: w * 0.3, rx: 0.8,
+    fill: "var(--surface)", stroke: "var(--acc3)", "stroke-width": 0.55 }, g);
+  M.mk("line", { x1: c[0] - w * 0.3, y1: c[1], x2: c[0] + w * 0.3, y2: c[1], stroke: "var(--acc3)", "stroke-width": 0.5, "stroke-linecap": "round" }, g);
+  g.style.opacity = 0;
+  return g;
+});
+
+const meo = row[MEO].stu;
+M.place("#keylbl", 80, CY - 22);
+M.place("#vallbl", meo.cx, CY - 22);
+M.place("#flip", meo.cx + 22, CY - 4);
+
+V.scene((t) => {
+  const bangten = V.cue("bangten", 1.66), chaomoi = V.cue("chaomoi", 4.08),
+        danhtu = V.cue("danhtu", 7.08), noidung = V.cue("noidung", 10.26);
+
+  row.forEach((r, i) => {
+    V.show(r.stu.g, 0.15 + i * 0.08, { from: "up" });
+    V.show(r.name, 0.3 + i * 0.08, { from: "up", dist: 1.5 });
+  });
+
+  // [[bangten]] bảng tên hiện trên ngực từng bạn
+  tags.forEach((g, i) => {
+    const p = V.ease.out(V.p(bangten + i * 0.12, bangten + i * 0.12 + 0.4));
+    g.style.opacity = p.toFixed(3);
+    if (p > 0 && p < 0.6) V.sfx("pop", bangten + i * 0.12, 0.3);
+  });
+  V.show("#keylbl", bangten + 0.3, danhtu - 0.3, { from: "down" });
+
+  // [[chaomoi]] bảng tên khẽ sáng (nhấp nháy nhẹ lần lượt)
+  tags.forEach((g, i) => {
+    const gl = V.pulse(chaomoi + i * 0.25, 0.5);
+    g.querySelector("rect").setAttribute("stroke-width", (0.55 + gl * 0.9).toFixed(2));
+  });
+
+  // [[danhtu]] bảng tên 'mèo' phóng to (thẻ flip, mặt key)
+  V.show("#flip", danhtu, { from: "pop" });
+  // [[noidung]] lật lộ value
+  const fp = V.ease.inOut(V.p(noidung, noidung + 0.7));
+  document.getElementById("flipinner").style.transform = `rotateY(${(fp * 180).toFixed(1)}deg)`;
+  document.getElementById("kface").style.opacity = fp < 0.5 ? 1 : 0;
+  document.getElementById("vface").style.opacity = fp < 0.5 ? 0 : 1;
+  if (t >= noidung) V.sfx("swish", noidung, 0.4);
+  V.show("#vallbl", noidung + 0.4, { from: "down" });
+  document.getElementById("keylbl").style.opacity = (1 - V.ease.inOut(V.p(danhtu - 0.3, danhtu))).toFixed(3);
+
+  V.camera([
+    { at: 0, zoom: 1.06 },
+    { at: bangten, zoom: 1.12, dur: 1.0 },
+    { at: danhtu, on: "#flip", zoom: 1.3, dur: 0.9 },
+    { at: noidung, on: "#flip", zoom: 1.32, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

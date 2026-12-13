@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #num { font-family: var(--head); font-size: 9vmin; white-space: nowrap; line-height: 1; color: var(--acc2); }
+  #num small { font-size: 4.6vmin; color: var(--ink); }
+  #self { font-size: 3.5vmin; }
+  #wl { font-size: 4.2vmin; }
+  #used { font-size: 4.2vmin; }
+  #notel { font-size: 3.8vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="note a1" id="notel">một token, không phải một chữ cái</div>
+  <div class="note a3" id="wl">kho cỡ 128 nghìn token</div>
+  <div id="num"><small>trung bình</small> ≈ 50 μs</div>
+  <div class="note" id="self">thư viện tự công bố</div>
+  <div class="note a2" id="used">OpenAI dùng từ 2025</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+T.place('#notel', 80, 18);
+T.place('#wl', 104, 62);
+T.place('#num', 76, 73);
+T.place('#self', 68, 82);
+T.place('#used', 130, 76);
+
+// viên gạch dính liền: ngoặc nhọn + dấu nháy
+const big = T.brick(svg, 80, 44, '{"', { w: 44, h: 28, size: 18, fill: T.TEAL });
+big.id = 'big';
+const cut = T.mk('line', { x1: 80, y1: 24, x2: 80, y2: 66, stroke: 'var(--warn)', 'stroke-width': 1, 'stroke-dasharray': '2.4 2', 'stroke-linecap': 'round', opacity: 0 }, svg);
+
+// bức tường token
+const C = 38, R = 18, CW = 2.4;
+const WX = 58, WY = 9;
+const wall = T.mk('g', { id: 'wall' }, svg);
+const rnd = V.rand(11);
+const cells = [];
+for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+  const ok = rnd() < 0.11;
+  const el = T.mk('rect', { x: WX + c * CW, y: WY + r * CW, width: CW - 0.4, height: CW - 0.4, rx: 0.3, fill: 'var(--surface2)', stroke: T.INK, 'stroke-width': 0.18 }, wall);
+  cells.push({ el, ok, x: WX + c * CW, state: 0 });
+}
+const sweep = T.mk('rect', { x: 0, y: WY - 1.5, width: 2.2, height: R * CW + 3, rx: 0.7, fill: 'var(--acc)', opacity: 0 }, svg);
+
+// đồng hồ bấm giờ
+const SWX = 30, SWY = 68, SWR = 13;
+const sw = T.mk('g', { id: 'sw' }, svg);
+T.mk('rect', { x: SWX - 2.2, y: SWY - SWR - 4, width: 4.4, height: 4.4, rx: 1, fill: 'var(--surface2)', stroke: T.INK, 'stroke-width': 0.8 }, sw);
+T.mk('circle', { cx: SWX, cy: SWY, r: SWR, fill: 'var(--surface)', stroke: T.INK, 'stroke-width': 1.1 }, sw);
+const hand = T.classic(T.mk('line', { x1: SWX, y1: SWY, x2: SWX, y2: SWY - SWR + 3, stroke: 'var(--acc)', 'stroke-width': 1.4, 'stroke-linecap': 'round' }, sw));
+T.mk('circle', { cx: SWX, cy: SWY, r: 1.5, fill: 'var(--acc)', stroke: T.INK, 'stroke-width': 0.5 }, sw);
+
+function paintWall(px) {
+  for (const c of cells) {
+    const s = c.x <= px ? (c.ok ? 2 : 1) : 0;
+    if (s === c.state) continue;
+    c.state = s;
+    c.el.setAttribute('fill', s === 2 ? 'var(--acc2)' : s === 1 ? 'var(--mute)' : 'var(--surface2)');
+  }
+}
+
+V.scene((t) => {
+  const multi = V.cue('multi', 1.72), check = V.cue('check', 5.84), fast = V.cue('fast', 11.38), used = V.cue('used', 17.34);
+
+  // [[multi]] gạch to dính liền, thử cắt không rời
+  V.show('#big', 0.15, { from: 'drop', dist: 3 });
+  V.show('#notel', multi + 0.3, check - 0.1, { from: 'swing' });
+  const sc = 1 - 0.6 * V.ease.inOut((t - check + 0.25) / 0.7);
+  const bx = V.lerp(80, 28, V.ease.inOut((t - check + 0.25) / 0.7));
+  const by = V.lerp(44, 28, V.ease.inOut((t - check + 0.25) / 0.7));
+  const shake = t >= multi + 1.6 && t < multi + 2.1 ? Math.sin(t * 60) * 0.8 : 0;
+  big.at(bx + shake, by, 0, sc);
+  cut.setAttribute('opacity', t >= multi + 1.2 && t < multi + 2.5 ? 1 : 0);
+  V.sfx('thud', multi + 1.6, 0.4);
+
+  // [[check]] bức tường bật ra, vệt sáng quét
+  V.show('#wall', check, { from: 'scale', dur: 0.5 });
+  V.show('#wl', check + 0.4, { from: 'swing' });
+  const swp1 = V.clamp((t - check - 0.8) / 3.2);
+  const swp2 = V.clamp((t - fast - 0.15) / 0.28);
+  const fastOn = t >= fast + 0.15;
+  const px = fastOn ? WX + C * CW * swp2 : WX + C * CW * V.ease.linear(swp1);
+  paintWall(t < check + 0.8 ? -1 : fastOn && swp2 <= 0 ? -1 : px);
+  const sweeping = (t >= check + 0.8 && swp1 < 1) || (fastOn && swp2 < 1);
+  sweep.setAttribute('opacity', sweeping ? 0.9 : 0);
+  sweep.setAttribute('x', px - 1.1);
+  V.sfx('whoosh', check + 0.8, 0.3, 2.8);
+  V.sfx('swish', fast + 0.15, 0.7);
+
+  // [[fast]] đồng hồ + con số
+  V.show('#sw', fast - 0.1, { from: 'pop' });
+  const ang = t >= fast ? Math.min((t - fast - 0.15) * 900, 60) : 0;
+  hand.setAttribute('transform', `rotate(${Math.max(0, ang).toFixed(2)} ${SWX} ${SWY})`);
+  V.show('#num', fast + 0.55, { from: 'zoom', dur: 0.35 });
+  V.show('#self', fast + 1.6, { from: 'swing' });
+  V.show('#used', used, { from: 'drop', dist: 2 });
+
+  V.camera([
+    { at: 0, zoom: 1.06 },
+    { at: multi, on: [0, 2], zoom: 1.16, dur: 0.8 },
+    { at: check - 0.25, on: [10, -8], zoom: 1.06, dur: 0.9 },
+    { at: fast, on: [-8, 8], zoom: 1.05, dur: 0.8 },
+    { at: used - 0.2, zoom: 1, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

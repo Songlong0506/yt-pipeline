@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .cap { font-family: var(--head); font-size: 4.2vmin; line-height: 1.15; text-align: center; width: 42vmin; }
+  .cap b { font-weight: 400; color: var(--acc); }
+  .cap i { font-style: normal; color: var(--acc2); }
+  .num { font-family: var(--head); font-size: 5vmin; width: 7vmin; height: 7vmin; border-radius: 50%; display: grid; place-items: center;
+         background: var(--acc); color: var(--surface); border: .35vmin solid var(--stroke); }
+  #ask { font-family: var(--head); font-size: 5vmin; white-space: nowrap; }
+  #btn { font-size: 4.2vmin; font-weight: 700; white-space: nowrap; padding: 1.2vmin 3vmin; border-radius: 4vmin; display: flex; align-items: center; gap: 1.4vmin;
+         background: var(--acc); color: var(--surface); border: .35vmin solid var(--stroke); box-shadow: var(--shadow, none); }
+  #btn .icon { font-size: 4.8vmin; }
+  #hop { width: 16vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="num" id="n1">1</div>
+  <div class="num" id="n2">2</div>
+  <div class="num" id="n3">3</div>
+  <div class="cap" id="c1">bảng xác suất:<br><i>phần cố định</i></div>
+  <div class="cap" id="c2">temperature đổi hình,<br>top-p cắt đuôi</div>
+  <div class="cap" id="c3"><i>chính xác: thấp</i><br><b>sáng tạo: cao</b></div>
+  <div id="ask">Bạn hay để temperature bao nhiêu?</div>
+  <div id="btn"><i data-icon="chat"></i>Để lại bình luận</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+const XS = [32, 80, 128], Y0 = 11, CH = 48, CW = 42;
+const cards = XS.map((x, i) => {
+  const g = T.mk('g', { id: 'card' + i }, svg);
+  T.mk('rect', { x: x - CW / 2 + 0.9, y: Y0 + 1.1, width: CW, height: CH, rx: 3, fill: 'rgba(42,36,29,.85)' }, g);
+  T.mk('rect', { x: x - CW / 2, y: Y0, width: CW, height: CH, rx: 3, fill: 'var(--surface)', stroke: T.INK, 'stroke-width': 0.8 }, g);
+  return g;
+});
+
+// thẻ 1: bánh xe gốc + ổ khoá
+const w1 = T.wheel(cards[0], 30, 29, 11, { minShow: 1 });
+w1.set(T.BASE, 0);
+const lk = T.lock(cards[0], 43, 39, 0.42, { fill: 'var(--acc2)' });
+
+// thẻ 2: bánh xe nhọn · bánh xe phẳng · cái kéo
+const w2a = T.wheel(cards[1], 67, 27, 7.5, { minShow: 1 });
+const w2b = T.wheel(cards[1], 86.5, 27, 7.5, { minShow: 1 });
+w2a.set(T.temp(0.3), 0); w2b.set(T.temp(3), 0);
+const lA = T.text(cards[1], 67, 38.5, 'thấp', { size: 3.2, fill: 'var(--acc2)' });
+const lB = T.text(cards[1], 86.5, 38.5, 'cao', { size: 3.2, fill: 'var(--acc)' });
+const scW = T.mk('g', {}, cards[1]);
+T.scissors(scW, 97.5, 29, 0.36);
+
+// thẻ 3: đồng hồ nhỏ hai vùng
+const GX = 128, GY = 36, GR = 12, ang = (v) => -90 + 180 * v / 1.5;
+const arc = (v0, v1) => {
+  const [x0, y0] = T.pt(GX, GY, GR, ang(v0)), [x1, y1] = T.pt(GX, GY, GR, ang(v1));
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${GR} ${GR} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+};
+T.mk('path', { d: arc(0, 1.5), fill: 'none', stroke: T.INK, 'stroke-width': 4, 'stroke-linecap': 'round' }, cards[2]);
+T.mk('path', { d: arc(0, 1.5), fill: 'none', stroke: 'var(--surface)', 'stroke-width': 2.8, 'stroke-linecap': 'round' }, cards[2]);
+T.mk('path', { d: arc(0.01, 0.3), fill: 'none', stroke: 'var(--acc2)', 'stroke-width': 2.8 }, cards[2]);
+T.mk('path', { d: arc(0.8, 1.0), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 2.8 }, cards[2]);
+const needle = T.classic(T.mk('g', {}, cards[2]));
+T.mk('path', { d: `M${GX - 0.8} ${GY} L${GX} ${GY - GR + 3.5} L${GX + 0.8} ${GY} Z`, fill: 'var(--ink)', stroke: T.INK, 'stroke-width': 0.4 }, needle);
+T.mk('circle', { cx: GX, cy: GY, r: 1.5, fill: 'var(--surface)', stroke: T.INK, 'stroke-width': 0.6 }, needle);
+
+XS.forEach((x, i) => { T.place('#n' + (i + 1), x - CW / 2 + 2, Y0 + 2); T.place('#c' + (i + 1), x, 50); });
+T.place('#ask', 80, 66);
+T.place('#btn', 80, 76);
+T.place('#hop', 140, 70);
+
+V.scene((t) => {
+  const r1 = V.cue('r1', 1.5), r2 = V.cue('r2', 6.18), r3 = V.cue('r3', 13.42), cta = V.cue('cta', 16.7);
+  const fixed = V.wordAt('cố', 4.45, { after: r1 });
+  const lo2 = V.wordAt('thấp', 8.78, { after: r2 }), hi2 = V.wordAt('cao', 10.12, { after: r2 });
+  const tp = V.wordAt('top-p', 11.7, { after: r2 });
+  const lo3 = V.wordAt('thấp', 14.78, { after: r3 }), hi3 = V.wordAt('cao', 16.12, { after: r3 });
+  const cmt = V.wordAt('bình', 20.95, { after: cta });
+
+  // [[r1]] bảng xác suất — cố định
+  V.show(cards[0], r1 - 0.3, { from: 'drop' });
+  V.show('#n1', r1, { from: 'pop' });
+  V.show('#c1', r1 + 0.4, { from: 'up' });
+  V.show(lk, fixed - 0.2, { from: 'pop' });
+  const snap = V.ease.outBack(V.p(fixed + 0.3, fixed + 0.6));
+  lk.__shackle.setAttribute('transform', `translate(0 ${(-3.2 * (1 - snap)).toFixed(2)})`);
+  V.sfx('click', fixed + 0.35, 0.5);
+
+  // [[r2]] temperature đổi hình bánh xe, top-p cắt đuôi
+  V.show(cards[1], r2 - 0.3, { from: 'drop' });
+  V.show('#n2', r2, { from: 'pop' });
+  V.show('#c2', r2 + 0.5, { from: 'up' });
+  V.show(w2a.g, lo2 - 0.2, { from: 'pop' }); V.show(lA, lo2, { from: 'fade' });
+  V.show(w2b.g, hi2 - 0.2, { from: 'pop' }); V.show(lB, hi2, { from: 'fade' });
+  V.show(scW, tp - 0.1, { from: 'drop' });
+
+  // [[r3]] chính xác → thấp, sáng tạo → cao
+  V.show(cards[2], r3 - 0.3, { from: 'drop' });
+  V.show('#n3', r3, { from: 'pop' });
+  V.show('#c3', r3 + 0.4, { from: 'up' });
+  const v = 0.6 - 0.45 * V.ease.outBack(V.p(lo3, lo3 + 0.5)) + 0.75 * V.ease.outBack(V.p(hi3, hi3 + 0.5));
+  needle.setAttribute('transform', `rotate(${ang(v).toFixed(2)} ${GX} ${GY})`);
+
+  // [[cta]] câu hỏi + nút bình luận, Hộp vẫy tay
+  V.show('#ask', cta + 0.2, { from: 'up' });
+  V.show('#btn', cmt - 0.4, { from: 'drop', sfx: 'pop' });
+  V.show('#hop', cta - 0.2, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'happy'], [cta + 1.4, 'curious'], [cmt, 'happy']],
+    arm: [[0, 'down'], [cta + 0.4, 'wave'], [cmt - 0.6, 'pointLeft'], [cmt + 1.2, 'wave']],
+    look: [[0, 'left']],
+    talk: [cta + 0.3, cta + 2.6],
+  });
+
+  V.camera([
+    { at: 0, on: [-53, -6], zoom: 1.3 },
+    { at: r2 - 0.4, on: [0, -6], zoom: 1.3 },
+    { at: r3 - 0.4, on: [53, -6], zoom: 1.3 },
+    { at: cta - 0.3, zoom: 1, dur: 1 },
+  ]);
+});
+</script>
+</body>
+</html>

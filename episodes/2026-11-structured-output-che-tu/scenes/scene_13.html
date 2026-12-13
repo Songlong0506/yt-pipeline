@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #doc { font-size: 5vmin; text-align: center; }
+  #doc b { display: block; font-weight: 400; font-size: 3.8vmin; color: var(--dim); }
+  #ex { font-size: 3.5vmin; }
+  #task { font-size: 4vmin; }
+  #js { font-size: 3.9vmin; padding: 1.6vmin 2.2vmin; }
+  #okst { font-size: 6vmin; rotate: -7deg; }
+  #nost { font-size: 4.8vmin; rotate: -6deg; }
+  #hop { width: 20vmin; }
+  @media (orientation: portrait) {
+    #doc { font-size: 5.4vmin; } #js { font-size: 4vmin; } #okst { font-size: 6.4vmin; } #nost { font-size: 5vmin; }
+    #hop { width: 17vmin; } #ex { font-size: 3.6vmin; } #task { font-size: 4.2vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="paper" id="doc"><b>Hồ sơ</b>Minh · sinh năm 1990</div>
+  <div class="note" id="ex">ví dụ giả định</div>
+  <div class="paper" id="task" data-lint-ignore>lấy họ tên, ngày sinh</div>
+  <svg id="art"></svg>
+  <div class="json" id="js">{
+  <span class="k">"ho_ten"</span>: <span class="s">"Minh"</span>,
+  <span class="k">"ngay_sinh"</span>: <span class="mark" id="mk"><span class="s">"1990-01-01"</span></span>
+}</div>
+  <div class="stamp ok" id="okst" data-lint-ignore>ĐÚNG KHUÔN</div>
+  <div class="stamp" id="nost" data-lint-ignore>KHÔNG CÓ NGÀY NÀY</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = T.art();
+const L = P ? {
+  doc: [45, 32], ex: [45, 22.5], task: [32, 49], mold: [45, 60, 26, 16], belt: [8, 82, 66], js: [45, 88],
+  hop: [73, 49], mag: [45, 33], magFrom: [45, 88], nost: [45, 43], okst: [45, 88], taskTo: 45,
+} : {
+  doc: [30, 30], ex: [30, 16], task: [30, 53], mold: [72, 50, 28, 30], belt: [6, 154, 68], js: [122, 36],
+  hop: [122, 66], mag: [30, 31], magFrom: [122, 36], nost: [30, 43], okst: [122, 36], taskTo: 62,
+};
+
+T.place('#doc', ...L.doc);
+T.place('#ex', ...L.ex);
+T.place('#task', ...L.task);
+T.place('#js', ...L.js);
+T.place('#okst', ...L.okst);
+T.place('#nost', ...L.nost);
+T.place('#hop', ...L.hop);
+
+const bl = T.belt(svg, L.belt[0], L.belt[1], L.belt[2], { h: 6.5, legs: false });
+bl.g.id = 'belt';
+const m = T.mold(svg, L.mold[0], L.mold[1], L.mold[2], L.mold[3], { slot: '{ }', size: 5, slotH: Math.min(L.mold[3] * 0.5, 10) });
+m.id = 'mold';
+
+// gạch chạy qua khuôn tới JSON
+const flow = [0, 1, 2, 3, 4].map(() => T.brick(svg, 0, L.belt[2] - 3.4, '', { w: 7, h: 6, fill: T.TEAL }));
+
+const mag = T.magnifier(svg, 0, 0, 1.6);
+mag.id = 'mag';
+
+V.scene((t) => {
+  const doc = V.cue('doc', 1.82), task = V.cue('task', 5.46), out = V.cue('out', 7.66), date = V.cue('date', 10.8), stamp = V.cue('stamp', 13.69);
+  const but = V.wordAt('nhưng', stamp + 1.2, { after: stamp });
+
+  V.show('#belt', 0.05, { from: 'fade' });
+  V.show('#mold', 0.15, { from: 'pop' });
+  bl.set(t * (t >= out && t < out + 2.2 ? 26 : 5));
+
+  // [[doc]] tờ hồ sơ
+  V.show('#doc', doc, { from: 'drop', dist: 2.4 });
+  V.show('#ex', doc + 0.55, { from: 'swing' });
+
+  // [[task]] yêu cầu đi vào băng chuyền
+  const tk = document.getElementById('task');
+  V.show(tk, task, out + 0.5, { from: 'swing', outDur: 0.3 });
+  const mv = V.ease.inOut((t - out + 0.45) / 0.8);
+  tk.style.left = (V.lerp(L.task[0], L.taskTo, mv) / T.W * 100) + '%';
+  tk.style.top = (V.lerp(L.task[1], L.mold[1], mv) / T.H * 100) + '%';
+
+  // [[out]] băng chạy, JSON ra
+  flow.forEach((b, i) => {
+    const at = out + 0.1 + i * 0.28;
+    const p = V.clamp((t - at) / 0.8);
+    const x0 = L.mold[0] + (P ? -30 : -40), x1 = L.belt[1] - 4;
+    b.at(V.lerp(x0, x1, p), L.belt[2] - 3.4);
+    b.style.opacity = t >= at && p < 1 ? 1 : 0;
+  });
+  V.show('#js', out + 0.75, { from: 'pop' });
+
+  // [[date]] bút dạ quét ngày sinh
+  V.mark('#mk', date, 0.7);
+
+  // [[stamp]] đóng dấu đúng khuôn → kính lúp soi lại hồ sơ
+  V.show('#okst', stamp, { from: 'zoom', dur: 0.3 });
+  V.shake(stamp + 0.16, 0.8);
+  V.sfx('ding', stamp + 0.3, 0.45);
+  const mp = V.ease.inOut((t - but + 0.1) / 0.7);
+  mag.at(V.lerp(L.magFrom[0], L.mag[0], mp), V.lerp(L.magFrom[1], L.mag[1], mp), P ? 1.4 : 1.7);
+  V.show('#mag', but - 0.1, { from: 'fade', dur: 0.2 });
+  V.show('#nost', but + 0.75, { from: 'zoom', dur: 0.3 });
+  V.shake(but + 0.9, 1);
+
+  V.show('#hop', 0.3, { from: 'drop', dist: 2 });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [out, 'happy'], [stamp, 'aha'], [but + 0.75, 'surprised']],
+    arm: [[0, 'down'], [out, 'raise'], [but + 0.2, P ? 'pointLeft' : 'pointLeft']],
+    look: [[0, P ? 'down' : 'up'], [but, 'left']],
+  });
+
+  V.camera(P ? [
+    { at: 0, zoom: 1 },
+    { at: doc, on: [0, 2], zoom: 1.04, dur: 0.7 },
+    { at: out, on: [0, 8], zoom: 1.04, dur: 0.8 },
+    { at: but, on: [0, 2], zoom: 1.04, dur: 0.7 },
+  ] : [
+    { at: 0, zoom: 1.03 },
+    { at: doc, on: [-44, -8], zoom: 1.18, dur: 0.8 },
+    { at: out, on: [0, 0], zoom: 1, dur: 0.7 },
+    { at: date, on: [38, -6], zoom: 1.32, dur: 0.8 },
+    { at: but, on: [-38, -8], zoom: 1.2, dur: 0.7 },
+  ]);
+});
+</script>
+</body>
+</html>

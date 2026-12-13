@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 2vmin; width: 100%; }
+  svg#plot { width: 96vmin; height: 78vmin; overflow: visible; }
+  .axis { stroke: var(--line); stroke-width: 0.5; }
+  @media (orientation: portrait) {
+    svg#plot { width: 90vw; height: 50vh; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="kicker" id="k">Đo khoảng cách giữa hai điểm</div>
+      <svg id="plot" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+        <line class="axis" x1="14" y1="86" x2="96" y2="86"></line>
+        <line class="axis" x1="14" y1="86" x2="14" y2="8"></line>
+      </svg>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const svg = V.$('#plot');
+const mk = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); e.style.transformBox='fill-box'; e.style.transformOrigin='center'; return e; };
+const O = { x: 14, y: 86 };
+const dir = (deg) => ({ x: Math.cos(deg * Math.PI / 180), y: -Math.sin(deg * Math.PI / 180) });
+const AANG = 62, rA = 74, rB = 70;
+const A = { x: O.x + rA * dir(AANG).x, y: O.y + rA * dir(AANG).y };
+
+const meas = mk('line', { stroke: 'var(--acc2)', 'stroke-width': 0.7, 'stroke-dasharray': '2 1.4' });
+const measLbl = mk('text', { 'text-anchor': 'middle', fill: 'var(--acc2)', 'font-size': 3.8, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, sans-serif' });
+const armA = mk('line', { x1: O.x, y1: O.y, x2: A.x, y2: A.y, stroke: 'var(--dim)', 'stroke-width': 0.6 });
+const armB = mk('line', { x1: O.x, y1: O.y, stroke: 'var(--dim)', 'stroke-width': 0.6 });
+const arc = mk('polyline', { fill: 'none', stroke: 'var(--acc)', 'stroke-width': 0.9 });
+const arcLbl = mk('text', { 'text-anchor': 'middle', fill: 'var(--acc)', 'font-size': 3.8, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, sans-serif' });
+const dA = mk('circle', { cx: A.x, cy: A.y, r: 2.6, fill: 'var(--acc)', stroke: 'var(--bg)', 'stroke-width': 0.8 });
+const dB = mk('circle', { r: 2.6, fill: 'var(--acc3)', stroke: 'var(--bg)', 'stroke-width': 0.8 });
+const lA = mk('text', { x: A.x + 1, y: A.y - 3.5, 'text-anchor': 'middle', fill: 'var(--acc)', 'font-size': 3.8, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, sans-serif' }); lA.textContent = 'câu 1';
+const lB = mk('text', { 'text-anchor': 'middle', fill: 'var(--acc3)', 'font-size': 3.8, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, sans-serif' }); lB.textContent = 'câu 2';
+const Odot = mk('circle', { cx: O.x, cy: O.y, r: 1.6, fill: 'var(--dim)' });
+const Olbl = mk('text', { x: O.x - 1, y: O.y + 5, 'text-anchor': 'middle', fill: 'var(--dim)', 'font-size': 3, 'font-weight': 700, 'font-family': 'Be Vietnam Pro, sans-serif' }); Olbl.textContent = 'gốc';
+svg.append(armA, armB, arc, meas, measLbl, Odot, Olbl, dA, dB, lA, lB, arcLbl);
+
+V.scene((t) => {
+  const doo = V.cue('do', 1.71), cang = V.cue('cang', 3.26), goc = V.cue('goc', 6.37), hep = V.cue('hep', 10.05);
+  // góc của B: rộng (18°) rồi khép hẹp lại gần A khi "hẹp"
+  const angB = V.lerp(18, 48, V.ease.inOut(V.p(hep, hep + 1.3)));
+  const B = { x: O.x + rB * dir(angB).x, y: O.y + rB * dir(angB).y };
+  dB.setAttribute('cx', B.x); dB.setAttribute('cy', B.y);
+  lB.setAttribute('x', B.x + 4); lB.setAttribute('y', B.y + 5);
+  armB.setAttribute('x2', B.x); armB.setAttribute('y2', B.y);
+  meas.setAttribute('x1', A.x); meas.setAttribute('y1', A.y); meas.setAttribute('x2', B.x); meas.setAttribute('y2', B.y);
+  measLbl.setAttribute('x', (A.x + B.x) / 2 + 3); measLbl.setAttribute('y', (A.y + B.y) / 2);
+  const close = V.p(hep + 0.3, hep + 1.3);
+  measLbl.textContent = close > 0.5 ? 'gần → giống nhiều' : 'khoảng cách';
+  // cung góc giữa hai cánh tay
+  const pts = [];
+  for (let i = 0; i <= 14; i++) { const a = V.lerp(AANG, angB, i / 14); const p = dir(a); pts.push(`${O.x + 17 * p.x},${O.y + 17 * p.y}`); }
+  arc.setAttribute('points', pts.join(' '));
+  const midp = dir((AANG + angB) / 2);
+  arcLbl.setAttribute('x', O.x + 25 * midp.x); arcLbl.setAttribute('y', O.y + 25 * midp.y);
+  arcLbl.textContent = V.t >= hep + 0.4 ? 'góc hẹp → rất liên quan' : 'góc (cosine)';
+  arc.setAttribute('stroke', V.t >= hep + 0.4 ? 'var(--ok)' : 'var(--acc)');
+  arcLbl.setAttribute('fill', V.t >= hep + 0.4 ? 'var(--ok)' : 'var(--acc)');
+
+  V.show('#k', 0.1, { from: 'fade' });
+  const sA = V.show(dA, doo, { from: 'pop' }); lA.style.opacity = sA;
+  const sB = V.show(dB, doo + 0.25, { from: 'pop' }); lB.style.opacity = V.clamp((V.t - doo - 0.25) / 0.6);
+  V.draw(meas, cang, 0.5); measLbl.style.opacity = V.clamp((V.t - cang - 0.2) / 0.5);
+  [Odot, Olbl].forEach((e) => e.style.opacity = V.clamp((V.t - goc + 0.3) / 0.5));
+  V.draw(armA, goc, 0.5); V.draw(armB, goc + 0.2, 0.5);
+  arc.style.opacity = V.clamp((V.t - goc - 0.5) / 0.5);
+  arcLbl.style.opacity = V.clamp((V.t - goc - 0.6) / 0.5);
+});
+</script>
+</body>
+</html>

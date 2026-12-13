@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: grid; grid-template-columns: 44vmin 1fr; gap: 7vmin; align-items: center; width: 100%; }
+  .left { display: flex; flex-direction: column; align-items: center; gap: 2.4vmin; }
+  #cntbox { font-size: 5.2vmin; font-weight: 800; color: var(--acc2); }
+  #cntbox .u { font-size: 3vmin; color: var(--dim); font-weight: 600; }
+  #col { width: 26vmin; height: 52vmin; border-radius: 2vmin; overflow: hidden; position: relative;
+         border: .3vmin solid var(--line); background: var(--surface); }
+  #col .stripes { position: absolute; inset: 0; background-image: repeating-linear-gradient(
+         to bottom, var(--surface) 0 1.6vmin, var(--surface2) 1.6vmin 3.2vmin); }
+  #scan { position: absolute; left: 0; right: 0; height: 3.2vmin; background: color-mix(in srgb, var(--warn) 42%, transparent);
+          box-shadow: 0 0 2vmin var(--warn); }
+  #clock { display: flex; align-items: center; gap: 1.4vmin; color: var(--dim); font-size: 3.2vmin; font-weight: 700; }
+  #clock .icon { width: 4.6vmin; height: 4.6vmin; }
+  .right { display: flex; flex-direction: column; gap: 1.6vmin; }
+  svg#chart { width: 100%; height: 56vmin; overflow: visible; }
+  .caxis { stroke: var(--line); stroke-width: .5; }
+  .axlbl { fill: var(--dim); font-size: 3.6px; font-weight: 700; font-family: "Be Vietnam Pro", sans-serif; }
+  #onlabel { font-size: 3.4vmin; font-weight: 700; color: var(--dim); }
+  #onlabel b { color: var(--warn); font-family: var(--mono); }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Bảng càng lớn càng chậm</div>
+    <div class="layout">
+      <div class="left">
+        <div id="cntbox"><span id="cnt">8</span> <span class="u">dòng</span></div>
+        <div id="col"><div class="stripes"></div><div id="scan" style="top:0"></div></div>
+        <div id="clock"><i data-icon="clock"></i><span>đồng hồ cứ chạy…</span></div>
+      </div>
+      <div class="right">
+        <svg id="chart" viewBox="0 0 100 78" preserveAspectRatio="xMidYMid meet">
+          <line class="caxis" x1="12" y1="6" x2="12" y2="66"/>
+          <line class="caxis" x1="12" y1="66" x2="94" y2="66"/>
+          <line id="trend" x1="12" y1="66" x2="90" y2="12" stroke="var(--warn)" stroke-width="1.4" stroke-linecap="round"/>
+          <text class="axlbl" x="53" y="76" text-anchor="middle">số dòng →</text>
+          <text class="axlbl" x="4" y="36" text-anchor="middle" transform="rotate(-90 4 36)">thời gian →</text>
+          <text id="grlbl" class="axlbl" x="62" y="26" fill="var(--warn)" font-size="4.4">càng lớn càng chậm</text>
+        </svg>
+        <div id="onlabel"><b>O(n)</b> — quét tuyến tính: gấp đôi dữ liệu ≈ gấp đôi thời gian</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const million = V.cue('million', 1.81), allrows = V.cue('allrows', 4.19),
+        grow = V.cue('grow', 7.12), why = V.cue('why', 10.47);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('.left', 0.3, { from: 'up' });
+  V.count('#cnt', 8, 1000000, million, 1.6);
+
+  // thanh quét chạy dọc mãi không thấy đáy (lặp lại)
+  if (t >= allrows) {
+    const prog = ((t - allrows) * 0.42) % 1;
+    V.$('#scan').style.top = (prog * 48) + 'vmin';
+    V.$('#scan').style.opacity = 1;
+  } else { V.$('#scan').style.opacity = 0; }
+
+  // biểu đồ tuyến tính vẽ dần
+  V.draw('#trend', grow, 1.0);
+  V.show('#grlbl', grow + 0.8, { from: 'fade' });
+  V.show('#onlabel', why, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; gap: 3.4vmin; align-items: center; width: 100%; }
+  .tiphead { display: flex; align-items: center; gap: 2.2vmin; }
+  .tipno { font-size: 3.2vmin; font-weight: 900; letter-spacing: .08em; color: #2b1405; background: var(--acc);
+           padding: 1vmin 2.6vmin; border-radius: 99vmin; }
+  .tiptitle { font-size: 5vmin; font-weight: 800; }
+  .cols { display: flex; gap: 4vmin; align-items: stretch; }
+  .colc { width: 52vmin; border-radius: 2.2vmin; padding: 3vmin; display: flex; flex-direction: column; gap: 2vmin;
+          background: var(--surface); border: .3vmin solid var(--line); }
+  .colc .ch { font-size: 3.8vmin; font-weight: 800; }
+  .sure .ch { color: var(--ok); }
+  .guess .ch { color: var(--acc); }
+  .item { display: flex; align-items: center; justify-content: space-between; gap: 1.6vmin;
+          font-size: 3.6vmin; font-weight: 600; background: var(--surface2); border-radius: 1.4vmin; padding: 1.6vmin 2vmin; }
+  .tag { font-size: 2.8vmin; font-weight: 800; padding: .4vmin 1.6vmin; border-radius: 99vmin; white-space: nowrap; }
+  .tag.hi { color: #0d2b12; background: var(--ok); }
+  .tag.lo { color: #2b1405; background: var(--acc); }
+  @media (orientation: portrait) {
+    .cols { flex-direction: column; gap: 2.6vmin; }
+    .colc { width: 84vw; }
+    .tiptitle { font-size: 5.2vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="tiphead" id="th">
+        <span class="tipno">MẸO 3</span>
+        <span class="tiptitle">Tách phần chắc &amp; phần đoán</span>
+      </div>
+      <div class="cols">
+        <div class="colc sure" id="cs">
+          <div class="ch">✓ Chắc chắn</div>
+          <div class="item">Cú pháp lệnh<span class="tag hi" id="g1">cao</span></div>
+          <div class="item">Khái niệm chính<span class="tag hi" id="g2">cao</span></div>
+        </div>
+        <div class="colc guess" id="cg">
+          <div class="ch">~ Suy đoán</div>
+          <div class="item">Tên hàm cụ thể<span class="tag lo" id="g3">thấp</span></div>
+          <div class="item">Con số phiên bản<span class="tag lo" id="g4">thấp</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const tip3 = V.cue('tip3', 0.35), sure = V.cue('sure', 3.29), level = V.cue('level', 5.47);
+  V.show('#th', 0.2, { from: 'up' });
+  V.show('#cs', Math.max(sure, 0.4), { from: 'right' });
+  V.show('#cg', Math.max(sure, 0.4) + 0.25, { from: 'left' });
+  V.show('#g1', level, { from: 'pop', dur: 0.35 });
+  V.show('#g2', level + 0.15, { from: 'pop', dur: 0.35 });
+  V.show('#g3', level + 0.3, { from: 'pop', dur: 0.35 });
+  V.show('#g4', level + 0.45, { from: 'pop', dur: 0.35 });
+});
+</script>
+</body>
+</html>

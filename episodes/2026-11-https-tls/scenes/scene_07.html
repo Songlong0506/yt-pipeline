@@ -1,0 +1,146 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #tShared { font-size: 5vmin; }
+  @media (orientation: portrait) { #tShared { font-size: 5.6vmin; } }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="tag sm" id="tB">Trình duyệt</div>
+  <div class="tag sm" id="tS">Máy chủ</div>
+  <div class="tag acc2 sm" id="tRand">bí mật ngẫu nhiên</div>
+  <div class="tag warn" id="tNo">không có chìa</div>
+  <div class="tag acc2" id="tShared">bí mật chung</div>
+  <svg id="ov"></svg>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = S.P;
+const svg = S.art();
+const ov = S.layer('ov');
+const st = S.stage(svg, ov, { spyS: P ? 25 : 36 });
+const spy = st.spy;
+const srvTop = st.srvTop, [sx] = st.L.srv;
+
+const Lo = P
+  ? { bub: [36, 46, 11], head: [21, 70], crateW: 13, y: 85, x0: 34, xPeek: 41, xEnd: 60, lock0: [30, 72], keyFrom: [sx, srvTop + 10],
+      starL: [16, 58], starR: [76, 55], arcTop: 30, tRand: [36, 29], tNo: [46, 52], tShared: [46, 32], x: [46, 63] }
+  : { bub: [36, 23, 9], head: [24, 41], crateW: 14, y: 62, x0: 46, xPeek: 69, xEnd: 117, lock0: [36, 48], keyFrom: [sx, srvTop + 12],
+      starL: [17, 32], starR: [142, 22], arcTop: 4, tRand: [36, 9], tNo: [106, 32], tShared: [80, 16], x: [80, 38] };
+
+// bong bóng ý nghĩ + ngôi sao
+const bub = S.mk('g', { id: 'bub' }, svg);
+const [bx, by, br] = Lo.bub;
+[[0, 0, br], [-br * 0.8, br * 0.3, br * 0.7], [br * 0.8, br * 0.3, br * 0.72], [0, -br * 0.45, br * 0.75]].forEach(([dx, dy, r]) =>
+  S.mk('circle', { cx: bx + dx, cy: by + dy, r, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.6 }, bub));
+S.mk('ellipse', { cx: bx, cy: by, rx: br * 1.5, ry: br * 0.95, fill: S.PAPER }, bub);
+[[0.35, 1.6], [0.65, 1.1]].forEach(([f, r]) => S.mk('circle', { cx: V.lerp(Lo.head[0], bx, f), cy: V.lerp(Lo.head[1], by + br, f), r, fill: S.PAPER, stroke: S.INK, 'stroke-width': 0.5 }, bub));
+const star0 = S.free(S.mk('g', {}, svg)); S.star(star0, 0, 0, br * 0.55); S.wrap(star0, 'star0');
+// hộp gỗ di chuyển (lớp phủ, đứng trước Kẻ Rình)
+const cw = Lo.crateW;
+const mv = S.free(S.mk('g', {}, ov));
+const box = S.crate(mv, 0, 0, cw);
+S.wrap(mv, 'box');
+ov.appendChild(spy.glass);
+// ổ khoá cam: lúc đầu mở, bay vào mặt hộp rồi bấm khoá
+const lkM = S.free(S.mk('g', {}, ov));
+const lk = S.padlock(lkM, 0, 0, cw * 0.36, 'var(--acc)', { open: 1 });
+S.wrap(lkM, 'lk');
+// chìa tím của máy chủ
+const keyM = S.free(S.mk('g', {}, ov));
+S.key(keyM, -cw * 0.5, 0, cw * 0.9, 'var(--acc3)');
+S.wrap(keyM, 'pkey');
+// ngôi sao bay ra + hai ngôi sao ở hai đầu
+const starOut = S.free(S.mk('g', {}, ov)); S.star(starOut, 0, 0, br * 0.55); S.wrap(starOut, 'starOut');
+const sL = S.star(svg, ...Lo.starL, br * 0.6); S.wrap(sL, 'sL');
+const arc = S.mk('path', { d: `M${Lo.starL[0]} ${Lo.starL[1] - 6} Q${(Lo.starL[0] + Lo.starR[0]) / 2} ${Lo.arcTop} ${Lo.starR[0]} ${Lo.starR[1] - 6}`, fill: 'none', stroke: 'var(--acc2)', 'stroke-width': 0.7, 'stroke-dasharray': '1.6 1.4', 'stroke-linecap': 'round' }, svg);
+arc.id = 'arc';
+const xm = S.cross(ov, ...Lo.x, P ? 4 : 4.5); S.wrap(xm, 'xm');
+
+S.place('#tRand', ...Lo.tRand);
+S.place('#tNo', ...Lo.tNo);
+S.place('#tShared', ...Lo.tShared);
+
+V.scene((t) => {
+  const secret = V.cue('secret', 0.89), snap = V.cue('snap', 3.23), peek = V.cue('peek', 6.64), unlock = V.cue('unlock', 8.97);
+  const both = V.wordAt('chung', unlock + 3, { after: unlock });
+
+  V.show('#hop', 0.05, { from: 'fade' });
+  V.show('#lap', 0.05, { from: 'fade' });
+  V.show('#srv', 0.05, { from: 'fade' });
+  V.show('#road', 0.05, { from: 'fade' });
+  V.show('#spy', 0.05, { from: 'fade' });
+  V.show('#tB', 0.1, { from: 'fade' });
+  V.show('#tS', 0.1, { from: 'fade' });
+  S.blink(st.srv, t);
+
+  // [[secret]] bong bóng ý nghĩ chứa ngôi sao, ngôi sao rơi vào hộp
+  V.show('#bub', secret, snap + 0.4, { from: 'pop' });
+  V.show('#tRand', secret + 0.4, snap, { from: 'swing' });
+  V.show('#box', secret + 0.3, { from: 'pop', sfx: false });
+  const sd = V.ease.in(V.p(secret + 1.2, secret + 1.8));
+  const s0x = V.lerp(bx, Lo.x0, sd), s0y = V.lerp(by, Lo.y - 2, sd);
+  star0.setAttribute('transform', `translate(${s0x.toFixed(2)} ${s0y.toFixed(2)}) scale(${(1 - 0.4 * sd).toFixed(3)})`);
+  V.show('#star0', secret + 0.3, secret + 1.75, { from: 'pop', outDur: 0.1 });
+
+  // vị trí hộp: Hộp → Kẻ Rình → máy chủ
+  const x = S.track([[0, Lo.x0], [snap + 0.9, Lo.x0], [peek - 0.2, Lo.xPeek], [unlock - 0.9, Lo.xPeek], [unlock + 0.2, Lo.xEnd]], t);
+  const shake = t > peek + 0.4 && t < peek + 1.4 ? Math.sin((t - peek) * 30) * 7 * Math.sin(V.p(peek + 0.4, peek + 1.4) * Math.PI) : 0;
+  const lift = t > peek + 0.4 && t < peek + 1.4 ? -3 * Math.sin(V.p(peek + 0.4, peek + 1.4) * Math.PI) : 0;
+  mv.setAttribute('transform', `translate(${x.toFixed(2)} ${(Lo.y + lift).toFixed(2)}) rotate(${shake.toFixed(2)})`);
+  S.lidOpen(box, (1 - V.ease.inOut(V.p(secret + 1.9, secret + 2.3))) + V.ease.outBack(V.p(unlock + 1.0, unlock + 1.4)));
+
+  // [[snap]] ổ khoá cam bay vào mặt hộp — "cạch"
+  const lp = V.ease.inOut(V.p(snap - 0.3, snap + 0.3));
+  const lx = V.lerp(Lo.lock0[0], x, lp), ly = V.lerp(Lo.lock0[1], Lo.y + lift + cw * 0.22, lp);
+  lkM.setAttribute('transform', `translate(${lx.toFixed(2)} ${ly.toFixed(2)}) rotate(${(lp >= 1 ? shake : 0).toFixed(2)} ${(x - lx).toFixed(2)} ${(Lo.y - ly).toFixed(2)})`);
+  V.show('#lk', 0.2, { from: 'pop', sfx: false });
+  lk.setOpen(1 - V.ease.inOut(V.p(snap + 0.35, snap + 0.55)) + V.ease.outBack(V.p(unlock + 0.7, unlock + 0.95)));
+  if (V.p(snap + 0.5, snap + 0.55) > 0) V.sfx('click', snap + 0.55, 0.8);
+
+  // [[peek]] Kẻ Rình soi, lắc hộp — dấu x
+  const gl = V.ease.inOut(V.p(peek - 0.2, peek + 0.2)) * (1 - V.ease.inOut(V.p(unlock - 1.5, unlock - 1.1)));
+  S.shift(spy.glass, gl * (P ? 3 : 4), gl * (P ? 3 : 5));
+  V.show('#xm', peek + 1.3, unlock - 0.1, { from: 'pop' });
+  V.show('#tNo', peek + 1.4, unlock - 0.1, { from: 'swing' });
+
+  // [[unlock]] chìa tím mở ổ khoá, ngôi sao bay ra → bí mật chung ở hai đầu
+  const kp = V.ease.inOut(V.p(unlock, unlock + 0.7));
+  const kx = V.lerp(Lo.keyFrom[0], x + cw * 0.55, kp), ky = V.lerp(Lo.keyFrom[1], Lo.y + cw * 0.25, kp);
+  keyM.setAttribute('transform', `translate(${kx.toFixed(2)} ${ky.toFixed(2)})`);
+  V.show('#pkey', unlock - 0.1, unlock + 2.4, { from: 'pop' });
+  const so = V.ease.outBack(V.p(unlock + 1.2, unlock + 1.9));
+  const sox = V.lerp(x, Lo.starR[0], so), soy = V.lerp(Lo.y - 2, Lo.starR[1], so) - Math.sin(V.clamp(so) * Math.PI) * 6;
+  starOut.setAttribute('transform', `translate(${sox.toFixed(2)} ${soy.toFixed(2)}) scale(${(0.7 + 0.4 * V.clamp(so)).toFixed(3)})`);
+  V.show('#starOut', unlock + 1.15, { from: 'pop' });
+  V.show('#sL', both - 0.3, { from: 'pop', sfx: 'ding' });
+  V.draw(arc, both, 0.8);
+  V.show('#tShared', both + 0.3, { from: 'pop', sfx: false });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [secret, 'think'], [snap + 0.5, 'happy'], [peek + 0.4, 'surprised'], [peek + 1.4, 'happy'], [both, 'aha']],
+    look: [[0, 'right'], [secret, 'up'], [secret + 1.3, 'right']],
+    arm: [[0, 'down'], [snap - 0.4, 'point'], [snap + 1.2, 'down'], [both, 'raise']],
+  });
+
+  V.camera(P ? [
+    { at: 0, zoom: 1.0 },
+    { at: peek - 0.4, on: S.vm(Lo.xPeek + 2, 92), zoom: 1.3, dur: 1 },
+    { at: unlock - 0.8, on: S.vm(Lo.xEnd - 4, 92), zoom: 1.25, dur: 1 },
+    { at: both - 0.4, zoom: 1, dur: 0.9 },
+  ] : [
+    { at: 0, zoom: 1.1, on: S.vm(Lo.x0 - 6, (Lo.y + Lo.bub[1]) / 2), strength: 0.6 },
+    { at: peek - 0.4, on: S.vm(Lo.xPeek + 6, Lo.y - 6), zoom: 1.35, dur: 1 },
+    { at: unlock - 0.8, on: S.vm(Lo.xEnd + 8, Lo.y - 6), zoom: 1.3, dur: 1 },
+    { at: both - 0.4, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

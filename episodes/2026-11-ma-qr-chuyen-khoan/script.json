@@ -1,0 +1,253 @@
+{
+  "slug": "2026-11-ma-qr-chuyen-khoan",
+  "status": "draft",
+  "title": "Bên trong mã QR chuyển khoản có gì — và vì sao mã dán đè vẫn lừa được",
+  "title_alternatives": [
+    "Mã QR chuyển khoản không có bí mật nào — vậy thứ gì bảo vệ bạn?",
+    "Vì sao một tờ giấy dán đè lấy được tiền của quán? Mổ xẻ mã VietQR"
+  ],
+  "description": "Quét mã là app hiện sẵn tên, số tài khoản, số tiền — vì mọi thứ đã nằm sẵn trong mã, dưới dạng một dòng chữ ai cũng đọc được. Video mở mã VietQR ra từng hộp: mã ngân hàng, số tài khoản, số tiền và bốn ký tự kiểm tra; giải thích vì sao trong mã không có bí mật hay chữ ký nào, vì sao một tờ mã dán đè vẫn là mã hợp lệ — và vì sao lớp bảo vệ thật nằm ở cái tên người nhận app tra qua Napas, cùng thói quen đọc nó trước khi bấm.",
+  "tags": [
+    "mã QR",
+    "VietQR",
+    "QR chuyển khoản",
+    "dán đè mã QR",
+    "lừa đảo mã QR",
+    "Napas",
+    "Napas247",
+    "chuyển khoản ngân hàng",
+    "mã QR động",
+    "EMVCo",
+    "an toàn thông tin",
+    "ngân hàng số",
+    "công nghệ"
+  ],
+  "audience_question": "Quét mã là hiện sẵn tên, số tài khoản, số tiền — trong mã có bí mật gì không, và vì sao kẻ gian chỉ cần dán đè một tờ giấy?",
+  "thumbnail": {
+    "title": "MÃ QR",
+    "highlight": "dán đè vẫn hợp lệ?",
+    "kicker": "bên trong mã chuyển khoản có gì",
+    "icon": "search"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "ĐỌC TÊN",
+      "highlight": "trước khi bấm chuyển",
+      "kicker": "lớp bảo vệ thật của mã QR",
+      "icon": "user"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Gen9X — Giải mã VietQR: bên trong một mã QR chuyển khoản có gì? (9/2026)",
+      "url": "https://gen9x.com/blog/giai-ma-cau-truc-vietqr"
+    },
+    {
+      "title": "EMVCo — QR Code Specification for Payment Systems: Merchant-Presented Mode, v1.1 (11/2020)",
+      "url": "https://mvallim.github.io/emv-qrcode/docs/EMVCo-Merchant-Presented-QR-Specification-v1.1.pdf"
+    },
+    {
+      "title": "Ngân hàng Nhà nước — Ra mắt thương hiệu VietQR và dịch vụ Chuyển nhanh Napas247 bằng mã QR (6/2021)",
+      "url": "https://sbv.gov.vn/vi/w/sbv456212"
+    },
+    {
+      "title": "NAPAS — Dịch vụ chuyển tiền nhanh Napas 247 bằng mã VietQR",
+      "url": "https://napas.com.vn/dich-vu-chuyen-tien-nhanh-napas-247"
+    },
+    {
+      "title": "NAPAS — Dịch vụ Chuyển tiền nhanh (kiểm tra thông tin chủ tài khoản thụ hưởng trước giao dịch)",
+      "url": "https://www.napas.com.vn/dich-vu-chuyen-tien-nhanh"
+    },
+    {
+      "title": "Congcu.com — Tạo mã VietQR chuyển khoản (tham số chuẩn, cách ngân hàng đọc mã)",
+      "url": "https://congcu.com/ngan-hang/tao-vietqr"
+    },
+    {
+      "title": "Người Đưa Tin — Khởi tố 2 đối tượng dán đè mã QR lên mã tài khoản của hàng chục cửa hàng (15/4/2026)",
+      "url": "https://www.nguoiduatin.vn/khoi-to-2-doi-tuong-dan-de-ma-qr-len-ma-tai-khoan-cua-hang-chuc-cua-hang-204260415085909534.htm"
+    },
+    {
+      "title": "Báo Chính phủ — Thủ đoạn lừa đảo mới: Dán đè mã QR code khác lên để nhận tiền (9/4/2024)",
+      "url": "https://baochinhphu.vn/thu-doan-lua-dao-moi-dan-de-ma-qr-code-khac-len-de-nhan-tien-102240409165611837.htm"
+    },
+    {
+      "title": "div.gov.vn — Đảm bảo an toàn trong thanh toán qua mã QR (18/12/2025)",
+      "url": "https://div.gov.vn/dam-bao-an-toan-trong-thanh-toan-qua-ma-qr"
+    },
+    {
+      "title": "Công an tỉnh Lai Châu — Cảnh giác với chiêu trò lừa đảo quét mã QR trong thanh toán online",
+      "url": "https://congan.laichau.gov.vn/thu-doan-pham-toi/canh-giac-voi-chieu-tro-lua-dao-quet-ma-qr-trong-thanh-toan-online-3416.html"
+    },
+    {
+      "title": "Standard Chartered Việt Nam — Hướng dẫn chuyển tiền nhanh NAPAS 24/7 (kiểm tra tên người thụ hưởng, tra soát)",
+      "url": "https://www.sc.com/en/uploads/sites/66/content/docs/UserGuide-for-NAPAS-FastFund.pdf"
+    },
+    {
+      "title": "DENSO WAVE — QR Code: Error Correction Feature",
+      "url": "https://www.qrcode.com/en/about/error_correction.html"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn [[qr]]quét mã QR trên quầy quán bánh mì. [[fill]]App hiện sẵn tên, số tài khoản, cả số tiền. Trong ô chấm bi ấy [[secret]]có khoá bí mật nào không? Và vì sao [[sticker]]một tờ giấy dán đè là đủ để lấy tiền?",
+      "visual": "Ẩn dụ chủ đạo của cả tập (vẽ trong shared.js): một quầy quán bánh mì vẽ tay (mái hiên sọc, ổ bánh mì trên kệ), trên kính quầy dán một tờ mã QR to — ô vuông chấm bi trang trí, KHÔNG phải mã thật. Linh vật Hộp đứng trước quầy cầm điện thoại. [[qr]] Máy quay đẩy cận: Hộp giơ điện thoại, khung ngắm quét quét qua tờ mã (tiếng click). [[fill]] Màn hình điện thoại phóng to giữa khung: ba dòng tự điền lần lượt (V.stagger) 'Người nhận: …', 'Số TK: 0011 0012 34567', 'Số tiền: 50.000 đ' (chip 'minh hoạ'). [[secret]] Lùi về tờ mã: một ổ khoá có dấu hỏi lơ lửng trên ô chấm bi, Hộp nghiêng đầu. [[sticker]] Một tờ mã thứ hai rơi xuống dán đè lệch góc lên tờ mã cũ (from: 'drop', tiếng thud, V.shake nhẹ), mép giấy hơi quăn (data-lint-ignore); Hộp tròn mắt.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Chuyện này có thật. Đầu tháng Tư năm hai nghìn không trăm hai mươi sáu, ở Bắc Ninh, [[case]]hai người dán đè mã của mình lên mã QR của nhiều cửa hàng. Chỉ trong bốn ngày, [[count]]tám mươi sáu khách đã chuyển tiền cho họ. [[paid]]Ai cũng quét đúng chỗ, chuyển thành công. Chỉ có điều, [[nomoney]]tiền không về tay chủ quán.",
+      "visual": "Một dãy phố vẽ tay với năm, sáu mặt tiền cửa hàng nhỏ (bán đậu, sửa xe, tạp hoá — chỉ là hình chung, không biển hiệu thật), mỗi cửa có một tờ mã QR. Góc trên trái chip 'Bắc Ninh · đầu tháng 4/2026'. [[case]] Hai bàn tay đeo găng đen lần lượt dán tờ mã giả lên từng cửa (V.stagger, tiếng pop mỗi tờ). [[count]] Bộ đếm lớn giữa khung chạy từ 0 lên '86 khách' (V.count), bên dưới nhỏ hơn 'trong 4 ngày'. [[paid]] Các bong bóng 'Chuyển thành công ✓' nổi lên trên đầu những người khách nhỏ trước cửa hàng. [[nomoney]] Máy quay đẩy cận một chủ quán (dáng người đơn giản, không mặt thật) cầm điện thoại: màn hình 'Số dư: không đổi', dấu hỏi; các đồng xu từ khách bay theo đường cong nét đứt về phía góc khung nơi bàn tay găng đen đang hứng.",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Chỉ là một dòng chữ",
+      "narration": "Để hiểu vì sao, mình mở mã ra xem. Dùng [[reader]]một app đọc QR bình thường, không phải app ngân hàng. Kết quả không phải đường link, mà là [[string]]một dòng chữ và số dài chừng một trăm ký tự. Trông [[cipher]]như mật mã. Nhưng thật ra, [[plain]]không có gì bí mật cả.",
+      "visual": "Linh vật Hộp cầm một chiếc kính lúp to đứng cạnh tờ mã QR (ô chấm bi trang trí). [[reader]] Một điện thoại thứ hai có biểu tượng camera đơn giản (không logo app) quét tờ mã. [[string]] Từ ô chấm bi tuôn ra một dải chữ số rất dài chạy ngang khung như băng giấy (V.type nhanh): '00020101021138570010A000000727 01270006970436011300110012345670208QRIBFTTA 53037045802VN6304E8DB' — chữ code, xuống dòng cho vừa khung; chip 'mã nhận tiền mẫu, theo Gen9X'. [[cipher]] Dải chữ bị phủ một lớp kính mờ có hình ổ khoá, nhãn 'mật mã?'. [[plain]] Lớp kính mờ vỡ vụn rơi xuống (from: 'drop', tiếng thud), dải chữ hiện rõ; Hộp bật nắp 'aha'.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Nhiều nơi nói thông tin chuyển khoản [[encode]]được mã hoá vào mã QR. Chữ này dễ gây hiểu lầm. Ở đây nó nghĩa là [[barcode]]viết theo một quy ước cho máy đọc, giống mã vạch trên gói mì. [[nolock]]Không có ổ khoá, không cần mật khẩu. Quy ước đó là [[std]]một chuẩn quốc tế cho mã QR thanh toán, được Ngân hàng Nhà nước đưa vào tiêu chuẩn từ năm hai nghìn không trăm mười tám.",
+      "visual": "Bố cục hai bên. [[encode]] Chữ viết tay to 'mã hoá' giữa khung, bên dưới tách ra hai nhánh: trái 'viết theo quy ước' (icon cuốn sách), phải 'khoá lại bằng mật khẩu' (icon ổ khoá). [[barcode]] Nhánh trái sáng lên: một gói mì vẽ tay với mã vạch, mũi tên từ mã vạch tới dòng số '893…' (chip 'minh hoạ'); bên cạnh tờ mã QR với mũi tên tới dải chữ của cảnh 03 — hai cái cùng là 'quy ước cho máy đọc'. [[nolock]] Nhánh phải bị gạch chéo (data-lint-ignore), ổ khoá rơi ra mở toang. [[std]] Một cuốn sổ tiêu chuẩn dày mở ra ở chân khung, hai nhãn dán lên bìa: 'chuẩn quốc tế EMVCo' và 'tiêu chuẩn của NHNN · 2018'.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "chapter": "Hộp lồng hộp",
+      "narration": "Cả dòng chữ được ghép từ [[box]]những chiếc hộp nhỏ giống nhau. Mỗi hộp có ba phần. [[tag]]Hai chữ số đầu là mã trường, cho biết đây là thông tin gì. [[len]]Hai chữ số tiếp là độ dài. [[val]]Sau đó là giá trị thật. Hộp đầu tiên: mã trường không không, dài hai ký tự, giá trị không một — tức là phiên bản một.",
+      "visual": "Hình chính của cả tập (vẽ trong shared.js): chiếc hộp các-tông vẽ tay có ba phần — một nhãn treo bên trái (mã trường), một thước dây nhỏ dán trên nắp (độ dài), và ruột hộp đựng giá trị. [[box]] Dải chữ của cảnh 03 bị cắt thành từng đoạn, mỗi đoạn gập lại thành một chiếc hộp nhỏ xếp thành hàng ngang (V.stagger, tiếng pop). Máy quay đẩy cận hộp đầu tiên, phóng to chiếm nửa khung. [[tag]] Nhãn treo '00' sáng lên màu --acc, chú thích 'mã trường'. [[len]] Thước dây '02' sáng lên màu --acc3, chú thích 'độ dài'. [[val]] Nắp mở, '01' bật lên từ ruột hộp màu --acc2, chú thích 'giá trị'; bên dưới dải nhỏ '00 · 02 · 01 = phiên bản 1'. Hộp (linh vật) đứng cạnh, chỉ tay vào từng phần.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Không cần dấu phẩy hay dấu cách. [[jump]]Độ dài cho máy biết hộp kết thúc ở đâu, rồi nhảy sang hộp kế tiếp. Có [[fixed]]những hộp gần như mã nào cũng giống nhau. Hộp năm mươi ba ghi [[vnd]]bảy trăm linh tư, mã quốc tế của tiền đồng. Hộp năm mươi tám ghi tên nước: [[vn]]Việt Nam.",
+      "visual": "Hàng hộp nằm ngang trên một băng chuyền vẽ tay. [[jump]] Một con trỏ hình mũi tên nhảy theo đường cong từ hộp này sang hộp kia (V.along), mỗi lần đáp xuống thước dây của hộp lại sáng lên số độ dài (tiếng tick); chip 'đọc độ dài → nhảy'. [[fixed]] Bốn hộp '00', '53', '58', '63' đổi màu viền --dim với nhãn nhỏ 'mã nào cũng có'. [[vnd]] Máy quay đẩy cận hộp '53': ruột hộp bật ra '704', cạnh đó đồng xu vẽ tay 'đ', chip 'mã ISO của tiền đồng'. [[vn]] Lia sang hộp '58': ruột hộp bật ra 'VN' cùng một lá cờ hình chữ nhật đơn giản chỉ có hình sao vẽ nét (không cần đúng màu cờ), nhãn 'Việt Nam'.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Phần quan trọng nằm trong [[h38]]hộp ba mươi tám. Mở ra, [[nested]]bên trong lại là những hộp nhỏ hơn. Hộp lồng hộp. Một hộp [[guid]]chứa dãy định danh của Napas, để app biết đây là mã VietQR. Một hộp [[svc]]ghi loại dịch vụ: chuyển nhanh tới số tài khoản. Và [[inner]]một hộp nữa, lồng sâu nhất.",
+      "visual": "Cảnh khác bố cục: hộp '38' to hơn hẳn các hộp khác, đặt giữa khung. [[h38]] Hộp '38' trượt ra khỏi hàng và phóng to (V.settle), thước dây ghi '57'. [[nested]] Nắp bật mở (tiếng pop), ba hộp nhỏ hơn trồi lên từ ruột hộp, xếp hàng ngang bên trong (from: 'up'); linh vật Hộp ló đầu từ mép hộp lớn, mắt sáng 'aha'. [[guid]] Hộp nhỏ thứ nhất mở: 'A000000727' màu --acc2, nhãn dán 'định danh Napas → mã VietQR'. [[svc]] Hộp nhỏ thứ ba mở: 'QRIBFTTA', nhãn 'chuyển nhanh tới số tài khoản'. [[inner]] Hộp nhỏ ở giữa phát sáng viền --acc, rung nhẹ, máy quay đẩy cận nó như sắp mở (nối sang cảnh 08).",
+      "author_insight": false,
+      "transition": "cut"
+    },
+    {
+      "id": "08",
+      "narration": "Mở hộp trong cùng là thấy [[bin]]mã ngân hàng, sáu chữ số. Ví dụ, chín bảy không bốn ba sáu là mã của Vietcombank. Hộp bên cạnh là [[acct]]số tài khoản người nhận. [[two]]Hai con số này quyết định tiền đi đâu. Mã có thể [[name]]ghi kèm một cái tên, nhưng tên đó chỉ để hiển thị. Tiền không đi theo tên.",
+      "visual": "Khung đầu khớp khung cuối cảnh 07 (hộp nhỏ ở giữa đang phóng to). [[bin]] Nắp mở, hai hộp tí hon bên trong: hộp trái bật ra '970436' màu --acc, nhãn 'mã ngân hàng (BIN)', chip nhỏ '970436 = Vietcombank (ví dụ)' — chỉ chữ, không logo. [[acct]] Hộp phải bật ra '0011001234567' màu --acc2, nhãn 'số tài khoản', chip 'minh hoạ'. [[two]] Lùi ra: hai con số được nối bằng một mũi tên lớn hướng sang phải tới một két tiền vẽ tay, nhãn 'tiền đi theo hai số này'. [[name]] Một tấm thẻ tên 'Bánh mì Cô Ba' (minh hoạ) treo lủng lẳng bên ngoài hộp; một sợi dây nối thẻ tên tới két tiền bị cắt đứt (tiếng snip), nhãn 'chỉ để hiển thị'.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "chapter": "Số tiền và bốn ký tự cuối",
+      "narration": "Còn số tiền? Hộp không một cho biết [[type]]loại mã. Giá trị mười một là [[static]]mã tĩnh: không có số tiền, bạn tự gõ, một mã dùng mãi. Đó chính là [[counter]]tờ mã dán trên quầy. Giá trị mười hai là [[dynamic]]mã động: mỗi giao dịch một mã, có thêm hộp số tiền và hộp nội dung chuyển khoản.",
+      "visual": "Bố cục hai cột. [[type]] Hộp '01' ở giữa phía trên, ruột hộp lật qua lại giữa '11' và '12' như bảng tàu. [[static]] Cột trái: '11 = mã tĩnh', bên dưới một ô nhập số tiền trống với con trỏ nhấp nháy 'bạn tự gõ', icon vòng lặp 'dùng mãi'. [[counter]] Cột trái tiếp: tờ mã dán trên kính quầy bánh mì (ẩn dụ chủ đạo) trượt vào. [[dynamic]] Cột phải: '12 = mã động', một màn hình máy bán hàng nhỏ hiện mã mới, cạnh đó hai hộp mới bật ra: '54 · 50000' (số tiền) và '62 · DH123' (nội dung) (from: 'pop'); chip 'mỗi đơn một mã'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Cuối dòng là [[crc]]bốn ký tự gọi là mã kiểm tra, tính từ toàn bộ phần phía trước. Camera có thể đọc nhầm khi mã mờ, nghiêng hay bị bẩn. Nên khi quét, [[recalc]]app tự tính lại từ những gì nó đọc được. [[mismatch]]Lệch là từ chối ngay, không đoán mò.",
+      "visual": "Hàng hộp trên băng chuyền, hộp cuối '63' to hơn, ruột hộp 'E8DB'. [[crc]] Máy quay đẩy cận hộp '63': 'E8DB' sáng lên màu --acc, các đường mảnh từ mọi hộp phía trước chụm lại vào nó như phễu, nhãn 'mã kiểm tra — tính từ cả dòng'. [[recalc]] Bên trái hiện điện thoại của Hộp đang quét một tờ mã hơi nhoè, góc dính vết bẩn; trên màn hình một máy tính tay nhỏ tự tính, ra 'E8DB' → khớp, dấu check xanh (tiếng ding nhỏ). [[mismatch]] Lần quét thứ hai: một ô chấm bi bị đọc nhầm (một chữ số trong dải đổi màu --warn), máy tính tay ra 'B7C2' khác 'E8DB' (chip 'minh hoạ'), con dấu 'TỪ CHỐI' đập xuống (tiếng thud, data-lint-ignore). Ở 9:16: điện thoại nằm trên, hộp '63' nằm dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Nhưng mã kiểm tra [[notsig]]không phải chữ ký. Công thức tính nó [[public]]công khai, ai cũng tính được. Thử [[edit]]đổi một chữ số trong số tài khoản, rồi tính lại. Đuôi đổi thành bốn ký tự mới, và [[valid]]mã mới vẫn qua bước kiểm tra. Mã kiểm tra chống quét nhầm, [[notfake]]không chống làm giả.",
+      "visual": "Giữa khung: số tài khoản '0011001234567' trên một băng giấy lớn, cuối băng là hộp '63 · E8DB'. [[notsig]] Một ô chữ ký có nét bút ký tay bị gạch (data-lint-ignore), nhãn 'không phải chữ ký'. [[public]] Một cuốn sách mở trên bục, trang sách ghi công thức viết tay 'đa thức 1021 · bắt đầu FFFF' và chip 'công thức công khai'; nhiều điện thoại nhỏ xung quanh cùng giơ máy tính tay. [[edit]] Bàn tay găng đen dùng bút sửa chữ số cuối '7' thành '8' (V.type, tiếng bút). [[valid]] Máy tính tay tính lại, hộp '63' đổi 'E8DB' → '9F7E' (các ký tự lật như bảng tàu), điện thoại quét tờ mã đã sửa và hiện dấu check xanh 'hợp lệ' (màu --warn viền quanh, Hộp hốt hoảng). [[notfake]] Hai cột chip: 'chống quét nhầm ✓' và 'chống làm giả ✗'. Ở 9:16: băng giấy xuống dòng, hai cột chip xếp chồng.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Vậy trong mã QR chuyển khoản: [[w1]]không bí mật, [[w2]]không chữ ký, [[w3]]ai cũng tạo được. Chính Napas hướng dẫn tự tạo mã ngay trong app ngân hàng. Đó là thiết kế, không phải lỗi: [[why]]mã QR chỉ thay cho việc gõ tay số tài khoản.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc, chữ động to (V.words). [[w1]] Chữ to 'Không bí mật.' rơi xuống (from: 'drop'). [[w2]] 'Không chữ ký.' rơi tiếp (tiếng thud). [[w3]] 'Ai cũng tạo được.' bật lên (from: 'zoom'), linh vật Hộp nhỏ ở góc tự bấm nút 'Tạo mã' trên điện thoại và nhả ra một tờ mã. [[why]] Ba dòng chữ dồn lên, bên dưới hiện phương trình viết tay: 'mã QR = gõ hộ số tài khoản', mũi tên từ ô chấm bi sang bàn phím số.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "chapter": "Vì sao dán đè lừa được",
+      "narration": "Kẻ gian không cần bẻ khoá gì cả. Hắn [[make]]tạo mã QR cho tài khoản của chính mình, [[print]]in ra mấy tờ giấy nhỏ, rồi [[stick]]dán đè lên mã của quán. Với điện thoại, [[legit]]tờ giấy mới là một mã hoàn toàn hợp lệ: đúng cấu trúc, đúng mã kiểm tra. App không biết tờ giấy đang dán ở quán nào.",
+      "visual": "Quầy bánh mì của ẩn dụ chủ đạo ở bên phải; bên trái là chiếc bàn nhỏ của kẻ gian (bàn tay găng đen, chiếc máy in vẽ tay). [[make]] Trên điện thoại của găng đen: nút 'Tạo mã' được bấm, hiện một mã chấm bi mới với viền màu --warn. [[print]] Máy in nhả ra ba tờ mã nhỏ xếp chồng (V.stagger, tiếng in/whoosh). [[stick]] Máy quay lia sang quầy: một tờ được dán đè lên tờ mã của quán (from: 'drop', tiếng thud). [[legit]] Đẩy cận điện thoại của khách quét tờ mới: bên cạnh hiện hàng hộp của tờ giả, tất cả hộp đều có dấu check, hộp '63' xanh 'hợp lệ'; một bong bóng ý nghĩ trên điện thoại 'dán ở đâu? không biết'. Ở 9:16: bàn kẻ gian ở trên, quầy ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Còn chữ in quanh mã thì sao? Tên quán, [[frame]]khung trang trí, dòng chữ chuyển khoản cho chủ quán. Kẻ gian [[copyprint]]in giống y được. Camera [[dots]]chỉ đọc phần chấm bi. Các cảnh báo về thanh toán QR đã nói rõ: thông tin in trên tờ mã và [[mismatch]]tài khoản thật nhận tiền có thể không khớp nhau.",
+      "visual": "Hai tờ mã đặt cạnh nhau như trò 'tìm điểm khác': trái 'tờ thật', phải 'tờ giả', cả hai có cùng khung trang trí, dòng chữ 'Bánh mì Cô Ba — quét để thanh toán' (minh hoạ). [[frame]] Khung và dòng chữ trên tờ thật được V.mark quét bút dạ. [[copyprint]] Tờ giả hiện ra giống hệt (máy in nhả ra, tiếng whoosh), dấu bằng giữa hai tờ ở phần khung. [[dots]] Một khung ngắm camera đặt lên, chỉ bao lấy phần chấm bi; phần khung chữ bên ngoài mờ đi (opacity thấp), nhãn 'camera chỉ đọc chỗ này'. [[mismatch]] Từ phần chấm bi tờ giả, một mũi tên chỉ xuống tấm thẻ 'tài khoản nhận: NGUYEN VAN X' (minh hoạ, màu --warn) trong khi chữ in trên tờ vẫn ghi 'Cô Ba'; dấu ≠ to giữa hai thứ.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "chapter": "Lớp bảo vệ thật",
+      "narration": "Vậy lớp bảo vệ nằm ở đâu? Ở bước tiếp theo trong app. Sau khi đọc mã, app [[check]]kiểm tra bốn ký tự cuối, [[guid]]thấy định danh Napas, [[pick]]lấy mã ngân hàng và số tài khoản. Rồi app [[ask]]hỏi ngân hàng nhận, qua Napas nếu khác ngân hàng: tài khoản này tên gì? Ngân hàng nhận trả về tên chủ tài khoản.",
+      "visual": "Sơ đồ ngang toàn cảnh: trái là điện thoại của Hộp, giữa là một trạm trung chuyển vẽ tay như bưu cục có biển 'Napas' (chữ, không logo), phải là toà nhà 'ngân hàng nhận' chung chung (mái tam giác, bốn cột, không logo). [[check]] Trong điện thoại: hộp '63' có dấu check. [[guid]] Hộp 'A000000727' sáng lên, nhãn 'mã VietQR'. [[pick]] Hai hộp '970436' và '0011001234567' được nhấc ra khỏi hàng, gói vào một phong bì nhỏ. [[ask]] Phong bì bay theo đường cong từ điện thoại qua trạm Napas tới ngân hàng nhận (V.along, máy quay lia theo, tiếng whoosh), trên phong bì chữ 'tài khoản này tên gì?'; ngân hàng nhận gửi lại một tấm thẻ tên theo đường về, đáp xuống màn hình điện thoại.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Cái tên app hiện ra [[notpaper]]không lấy từ tờ giấy. Nó [[bank]]do ngân hàng nhận trả về, theo đúng số tài khoản trong mã. Kẻ gian in gì lên giấy cũng được, nhưng [[cant]]không đổi được tên này. Đây là [[only]]điểm đối chiếu mà kẻ gian không làm giả được. Nhưng nó chỉ bảo vệ bạn [[read]]nếu bạn chịu đọc.",
+      "visual": "Hình chính: màn hình xác nhận chuyển tiền của app phóng to chiếm hơn nửa khung (vẽ chung chung, không logo): 'Người nhận: NGUYEN VAN X', 'Số tiền: 50.000 đ', nút 'Xác nhận' to bên dưới. Bên cạnh nhỏ hơn: tờ mã giả trên quầy với chữ in 'Bánh mì Cô Ba'. [[notpaper]] Một mũi tên nét đứt từ chữ 'Cô Ba' trên tờ giấy tới dòng tên trên màn hình bị gạch (data-lint-ignore). [[bank]] Mũi tên liền từ toà nhà 'ngân hàng nhận' nhỏ ở góc tới dòng tên, nhãn 'ngân hàng trả về'. [[cant]] Bàn tay găng đen cầm bút cố viết lên dòng tên nhưng nét mực trượt đi, chip 'không sửa được'. [[only]] Dòng tên 'NGUYEN VAN X' được V.mark quét bút dạ đỏ (--warn). [[read]] Linh vật Hộp cầm kính lúp soi dòng tên, ngón tay dừng lơ lửng trên nút 'Xác nhận'. Ở 9:16: màn hình app ở trên chiếm phần lớn, tờ mã nhỏ ở dưới.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Giờ là phần thực tế. Với người trả tiền, thói quen đáng giá nhất chỉ mất vài giây: [[pause]]dừng ở màn hình xác nhận và đọc tên người nhận. Tên phải [[match]]khớp với chủ quán. Gặp [[stranger]]tên lạ thì hỏi lại trước khi bấm. Tên khác chưa chắc là lừa, có quán dùng tài khoản người nhà. Nhưng [[ask]]hỏi một câu vẫn rẻ hơn chuyển nhầm.",
+      "visual": "Màn hình xác nhận của app (như cảnh 16) ở bên trái, quầy bánh mì với chủ quán (dáng người đơn giản) ở bên phải. [[pause]] Ngón tay của Hộp dừng trước nút 'Xác nhận', một chiếc đồng hồ cát nhỏ chảy, chip 'vài giây'. [[match]] Trường hợp một: tên 'TRAN THI BA' hiện ra, mũi tên nối sang bảng tên nhỏ của chủ quán 'Cô Ba' → dấu check xanh. [[stranger]] Trường hợp hai: tên đổi thành 'NGUYEN VAN X' (V.mark đỏ), dấu ≠, Hộp ngẩng lên với bong bóng 'Tài khoản này của quán ạ?'. [[ask]] Bàn cân vẽ tay: đĩa trái 'hỏi một câu' (bong bóng lời nhỏ), đĩa phải 'chuyển nhầm' (chồng tiền) — cân nghiêng hẳn sang phải nặng hơn. Mọi tên đều là minh hoạ.",
+      "author_insight": true
+    },
+    {
+      "id": "18",
+      "narration": "Thêm một dấu hiệu: quét mã mà [[web]]mở ra trang web đòi mật khẩu hay mã OTP, thì đó không phải mã chuyển khoản. Mã chuyển khoản chỉ [[fillform]]điền sẵn màn hình chuyển tiền trong app. Còn nếu lỡ chuyển nhầm, [[call]]gọi ngay ngân hàng để yêu cầu tra soát, và báo công an. Ngân hàng sẽ liên hệ ngân hàng nhận, nhưng [[nosure]]không chắc lấy lại được.",
+      "visual": "[[web]] Điện thoại quét một tờ mã, màn hình bật ra một trang web giả chung chung với ô 'Mật khẩu' và 'Mã OTP' (tiếng boop), viền --warn, dấu x lớn; nhãn 'không phải mã chuyển khoản'. [[fillform]] Bên cạnh, điện thoại thứ hai quét tờ mã thật: màn hình chuyển tiền trong app tự điền ba dòng (V.stagger), nhãn 'chỉ điền sẵn, bạn vẫn bấm'. [[call]] Lùi ra: Hộp áp điện thoại lên tai (icon cuộc gọi), hai bong bóng lần lượt 'Ngân hàng: tra soát' và 'Công an'; một mũi tên nét đứt từ ngân hàng của bạn sang 'ngân hàng nhận'. [[nosure]] Trên mũi tên đó treo một dấu hỏi lớn, chip 'không chắc lấy lại được' màu --warn.",
+      "author_insight": true
+    },
+    {
+      "id": "19",
+      "narration": "Với chủ quán: [[touch]]sờ thử tờ mã mỗi sáng xem có lớp giấy dán chồng không, và đặt nó ở chỗ mình nhìn thấy. Nhiều vụ, [[late]]chủ quán chỉ biết khi khách báo đã trả mà mình chưa nhận. Khi khách nói đã chuyển, hãy [[notify]]chờ thông báo tiền về, đừng chỉ nhìn ảnh chụp màn hình — ảnh đó làm giả được.",
+      "visual": "Góc nhìn từ phía sau quầy bánh mì. [[touch]] Bàn tay chủ quán miết qua tờ mã trên kính, một góc giấy dán chồng bong lên lộ tờ mã thật bên dưới (data-lint-ignore), chip 'kiểm tra mỗi sáng'; mũi tên chỉ vị trí tờ mã được dời về ngay trước tầm mắt người đứng quầy. [[late]] Khách giơ điện thoại 'Em chuyển rồi ạ', chủ quán nhìn điện thoại của mình: 'Chưa có tiền về', dấu hỏi, dải thời gian ngắn cho thấy phát hiện muộn. [[notify]] Hai thứ đặt cạnh nhau: trái là ảnh chụp màn hình 'Chuyển thành công' với một nét sửa ảnh lộ ra (chip 'làm giả được', dấu x), phải là thông báo '+50.000 đ' từ ngân hàng của chính chủ quán (tiếng ding, dấu check).",
+      "author_insight": true
+    },
+    {
+      "id": "20",
+      "narration": "Nếu bạn làm phần mềm bán hàng, cân nhắc [[dyn]]mã động cho từng đơn, hiện trên màn hình quầy. Mã có sẵn số tiền, [[memo]]nội dung là mã đơn, nên đối soát tự động được. Tờ giấy dán sẵn [[noamount]]không biết trước số tiền của đơn. Đánh đổi là [[cost]]cần màn hình, và cần kết nối với ngân hàng để biết tiền về. Quán nhỏ dùng mã tĩnh vẫn ổn, miễn là kiểm tra đều.",
+      "visual": "Một máy bán hàng có màn hình nhỏ hướng về khách đặt trên quầy (ẩn dụ chủ đạo). [[dyn]] Màn hình hiện mã mới cho 'Đơn DH123' (from: 'pop'), các đơn kế tiếp đổi mã liên tục như lật trang (DH124, DH125). [[memo]] Hàng hộp của mã động: hộp '54 · 50000' và hộp '62 · DH123' sáng lên; một mũi tên nối tới bảng đối soát nhỏ 'DH123 — đã nhận ✓' tự đánh dấu. [[noamount]] Một tờ mã in sẵn bị dán lên cạnh màn hình: hộp số tiền của nó trống trơn với dấu hỏi, chip 'không khớp đơn'. [[cost]] Lùi ra: hai đĩa cân 'an toàn hơn, tự đối soát' và 'cần màn hình + kết nối ngân hàng'; góc dưới một tờ mã tĩnh với dấu check nhỏ 'quán nhỏ: kiểm tra đều'.",
+      "author_insight": true
+    },
+    {
+      "id": "21",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại. [[r1]]Mã QR chuyển khoản chỉ là hộp lồng hộp: mã ngân hàng, số tài khoản, số tiền, và bốn ký tự kiểm tra. [[r2]]Không bí mật, không chữ ký, ai cũng tạo được. [[r3]]Lớp bảo vệ thật là cái tên do ngân hàng nhận trả về, và thói quen đọc nó. [[q]]Bạn có đọc tên người nhận trước khi bấm không? Kể mình nghe dưới phần bình luận nhé.",
+      "visual": "Lùi ra toàn cảnh ẩn dụ: quầy bánh mì có tờ mã, hàng hộp lồng nhau bay lơ lửng phía trên (data-float), linh vật Hộp đứng giữa. [[r1]] Thẻ 1 dán lên: hàng hộp thu nhỏ '38 → 970436 · số TK · 54 · 63', nhãn 'hộp lồng hộp'. [[r2]] Thẻ 2: ổ khoá mở toang + ô chữ ký bị gạch, 'không bí mật — ai cũng tạo được'. [[r3]] Thẻ 3: màn hình xác nhận với dòng tên được V.mark, 'đọc tên trước khi bấm'. [[q]] Ba thẻ dồn lên trên, bên dưới hiện ô bình luận 'Bạn có đọc tên người nhận trước khi bấm không?' với con trỏ nhấp nháy; Hộp vẫy tay.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "4 ký tự cuối của mã QR chuyển khoản có phải ổ khoá?",
+      "hook": "4 ký tự cuối là *ổ khoá*?",
+      "hook_kicker": "Bên trong mã QR chuyển khoản",
+      "hook_narration": "Mã QR chuyển khoản kết thúc bằng bốn ký tự kiểm tra. Nó có khoá được gì không?",
+      "scenes": [
+        "10",
+        "11"
+      ],
+      "description": "Bốn ký tự cuối của mã VietQR là mã kiểm tra, giúp app bắt lỗi khi camera đọc nhầm. Nhưng công thức tính nó công khai: sửa số tài khoản rồi tính lại là ra mã hợp lệ mới. Nó chống quét nhầm, không chống làm giả."
+    },
+    {
+      "id": "b",
+      "title": "Vì sao tờ mã QR dán đè vẫn lừa được — và cách phát hiện trong vài giây",
+      "hook": "Mã dán đè vẫn *hợp lệ*?",
+      "hook_kicker": "Lớp bảo vệ thật khi quét QR",
+      "hook_narration": "Một tờ mã QR dán đè lên quầy vẫn là mã hợp lệ. Vậy thứ gì bảo vệ bạn?",
+      "scenes": [
+        "13",
+        "16"
+      ],
+      "description": "Kẻ gian chỉ cần tạo mã cho tài khoản của mình rồi dán đè — với điện thoại, đó là mã hoàn toàn hợp lệ. Thứ duy nhất không làm giả được là tên người nhận mà ngân hàng nhận trả về: hãy đọc nó trước khi bấm chuyển."
+    }
+  ]
+}

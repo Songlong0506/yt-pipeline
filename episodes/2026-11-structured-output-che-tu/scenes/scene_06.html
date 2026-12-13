@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .node { font-family: var(--head); font-size: 5vmin; white-space: nowrap; padding: .8vmin 2.2vmin; border: .35vmin solid var(--stroke);
+          background: var(--surface); border-radius: 1vmin; box-shadow: var(--shadow, none); }
+  #qm { font-family: var(--head); font-size: 20vmin; color: var(--acc); line-height: 1; }
+  #nolb { font-size: 4.2vmin; }
+  @media (orientation: portrait) { .node { font-size: 5.2vmin; } #qm { font-size: 19vmin; width: 26vmin; height: 26vmin; display: flex; align-items: center; justify-content: center;
+    background: var(--surface); border: .4vmin solid var(--stroke); border-radius: 50%; } #nolb { font-size: 4.2vmin; } }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="node" id="n1">chấm điểm</div>
+  <div class="node" id="n2">bốc</div>
+  <div id="qm">?</div>
+  <div class="note a1" id="nolb">điểm về mức không thể chọn</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = T.art();
+// bố cục hai khổ: băng + hai ô + tấm khuôn + 4 ứng viên trên mặt khuôn
+const L = P ? {
+  n1: [45, 25], n2: [45, 105], qm: [45, 58], lb: [45, 93],
+  mold: [45, 58, 76, 52], slotY: -20,
+  cx: [18, 36, 54, 72], cy: 71, w: 14.5, len: 20, sz: 4.2,
+  a1: [45, 30, 45, 43], a2: [45, 74, 45, 99],
+} : {
+  n1: [22, 45], n2: [139, 45], qm: [80, 44], lb: [80, 8.4],
+  mold: [80, 46, 76, 64], slotY: -25.5,
+  cx: [53, 71, 89, 107], cy: 62, w: 15, len: 22, sz: 4.6,
+  a1: [36, 45, 42, 45], a2: [118, 45, 126, 45],
+};
+
+const bl = P ? T.belt(svg, 16, 111, 41, { vert: true, h: 8 }) : T.belt(svg, 4, 156, 76, { h: 7, legs: false });
+bl.g.id = 'belt';
+
+T.place('#n1', ...L.n1);
+T.place('#n2', ...L.n2);
+T.place('#qm', ...L.qm);
+T.place('#nolb', ...L.lb);
+
+const a1 = T.arrow(svg, ...L.a1, { sw: 1.2 }), a2 = T.arrow(svg, ...L.a2, { sw: 1.2 });
+
+// tấm khuôn hạ xuống đúng chỗ dấu hỏi
+const m = T.mold(svg, L.mold[0], L.mold[1], L.mold[2], L.mold[3], { slotY: L.slotY, slotH: 9 });
+m.id = 'mold';
+const moldI = m.__inner;
+
+const LBL = ['abc', '{', 'xin', '#'];
+const SC = [0.82, 0.58, 0.72, 0.4];
+const cands = L.cx.map((x, i) => T.cand(moldI, x - L.mold[0], L.cy - L.mold[1], LBL[i], { w: L.w, len: L.len, size: L.sz, h: 10 }));
+cands[1].brick.fill(T.TEAL);
+
+// con trỏ quét từng token
+const scan = T.classic(T.mk('path', { d: 'M-2.6 -4.2 L2.6 -4.2 L0 0 Z', fill: 'var(--acc)', stroke: T.INK, 'stroke-width': 0.6 }, moldI));
+
+V.scene((t) => {
+  const between = V.cue('between', 1.9), mold = V.cue('mold', 4.17), lid = V.cue('lid', 10.44);
+
+  V.show('#belt', 0.1, { from: 'fade' });
+  bl.set(t * 8 * (1 - V.p(mold, mold + 0.4)));
+
+  // [[between]] ba ô: chấm điểm → ? → bốc
+  V.show('#n1', 0.3, { from: 'pop' });
+  V.show('#n2', 0.7, { from: 'pop' });
+  V.show('#qm', between, mold + 0.15, { from: 'zoom' });
+  T.drawArrow(a1, between + 0.1, 0.35);
+  T.drawArrow(a2, between + 0.35, 0.35);
+
+  // [[mold]] tấm khuôn đập xuống
+  V.show('#mold', mold, { from: 'drop', dist: 2.2, dur: 0.7 });
+  V.shake(mold + 0.25, 1);
+
+  // xét từng token: con trỏ lướt qua và điểm hiện lên
+  const scanAt = V.wordAt('xét', mold + 2.2, { after: mold });
+  const scanEnd = Math.max(scanAt + 1, lid - 0.3);
+  const k = V.clamp((t - scanAt) / (scanEnd - scanAt)) * 4;
+  cands.forEach((c, i) => {
+    const appear = V.ease.outBack((t - (mold + 0.6) - i * 0.12) / 0.4);
+    const valid = i === 1;
+    const lp = valid ? 0 : T.slam(lid + (i === 0 ? 0 : i === 2 ? 0.28 : 0.56));
+    const fall = valid ? 1 : 1 - V.ease.inOut((t - (lid + (i === 0 ? 0.2 : i === 2 ? 0.48 : 0.76))) / 0.35);
+    c.set(SC[i] * Math.max(0, appear) * fall, lp);
+  });
+  const cx = V.lerp(L.cx[0], L.cx[3], V.clamp((k - 0.5) / 3)) - L.mold[0];
+  const scanOn = t >= scanAt && t < lid - 0.05;
+  scan.setAttribute('transform', `translate(${cx.toFixed(2)} ${L.cy - L.mold[1] - 7.2})`);
+  scan.setAttribute('opacity', scanOn ? 1 : 0);
+  if (scanOn && Math.floor(k) !== Math.floor(k - 0.05)) V.sfx('tick', t, 0.3);
+
+  V.show('#nolb', lid + 1.1, { from: 'swing' });
+
+  V.camera(P ? [
+    { at: 0, zoom: 1 },
+    { at: lid - 0.3, on: [0, 2], zoom: 1.08, dur: 0.7 },
+  ] : [
+    { at: 0, zoom: 1.03 },
+    { at: between, on: [0, -2], zoom: 1.05, dur: 0.6 },
+    { at: mold + 0.7, on: [0, 4], zoom: 1.18, dur: 0.8 },
+    { at: lid, on: [-1, 6], zoom: 1.2, dur: 0.8 },
+    { at: lid + 2.4, zoom: 1, dur: 0.7 },
+  ]);
+});
+</script>
+</body>
+</html>

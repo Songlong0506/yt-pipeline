@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .sheet { width: 96vmin; background: var(--surface); border: .3vmin solid var(--line); border-radius: 2.6vmin;
+           padding: 3.4vmin 3.8vmin; display: flex; flex-direction: column; gap: 2.2vmin; }
+  .sheet .top { font-size: 3vmin; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); text-align: center; }
+  .qrow { display: flex; align-items: center; gap: 2.4vmin; }
+  .qrow .q { flex: 1; font-size: 4vmin; font-weight: 600; }
+  .cell { width: 18vmin; text-align: center; font-size: 3.6vmin; font-weight: 800; padding: 1.6vmin 0;
+          border-radius: 1.4vmin; background: var(--surface2); border: .3vmin solid var(--line); color: var(--dim); }
+  .cell.true.on { background: color-mix(in srgb, var(--ok) 26%, var(--surface)); border-color: var(--ok); color: var(--ok); }
+  .plus { font-size: 4vmin; font-weight: 900; color: var(--ok); width: 7vmin; }
+  .idkrow { display: flex; align-items: center; gap: 2.4vmin; padding-top: 1vmin; border-top: .3vmin dashed var(--line); }
+  .idkrow .q { flex: 1; font-size: 4vmin; font-weight: 700; color: var(--dim); }
+  .zero { width: 18vmin; text-align: center; font-size: 3.6vmin; font-weight: 800; padding: 1.6vmin 0;
+          border-radius: 1.4vmin; background: var(--surface2); border: .3vmin solid var(--line); color: var(--mute); }
+  .zlabel { font-size: 3vmin; font-weight: 700; color: var(--mute); width: 7vmin; }
+  @media (orientation: portrait) {
+    .sheet { width: 86vw; }
+    .cell, .zero { width: 24vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="sheet">
+      <div class="top">Benchmark · bài kiểm tra chuẩn</div>
+      <div class="qrow" id="r1">
+        <div class="q">Câu 1</div>
+        <div class="cell true" id="t1">Đúng</div>
+        <div class="cell">Sai</div>
+        <div class="plus" id="p1">+1</div>
+      </div>
+      <div class="qrow" id="r2">
+        <div class="q">Câu 2</div>
+        <div class="cell true">Đúng</div>
+        <div class="cell">Sai</div>
+        <div class="plus" style="visibility:hidden">+1</div>
+      </div>
+      <div class="idkrow" id="r3">
+        <div class="q">“không biết”</div>
+        <div class="zero">0</div>
+        <div class="zlabel">0 điểm</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const binary = V.cue('binary', 4.46), right = V.cue('right', 6.39), blank = V.cue('blank', 7.94);
+  V.show('.sheet', 0.2, { from: 'up' });
+  V.show('#r1', binary, { from: 'right' });
+  V.show('#r2', binary + 0.2, { from: 'right' });
+  // câu trả lời đúng sáng xanh + điểm
+  const on = V.p(right, right + 0.35) > 0.5;
+  V.$('#t1').classList.toggle('on', on);
+  V.show('#p1', right + 0.15, { from: 'pop', dur: 0.4 });
+  // dòng "không biết" nhận 0 điểm
+  V.show('#r3', blank, { from: 'up' });
+});
+</script>
+</body>
+</html>

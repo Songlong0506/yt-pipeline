@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .rows { display: flex; flex-direction: column; gap: 2.4vmin; width: 104vmin; }
+  .r { display: grid; grid-template-columns: 1fr 8vmin 1fr; align-items: center; gap: 2vmin; }
+  .cond { padding: 2.4vmin 3vmin; font-size: 4vmin; font-weight: 800; text-align: center; }
+  .cond .lead { font-size: 3vmin; font-weight: 700; color: var(--dim); display: block; letter-spacing: .06em; text-transform: uppercase; }
+  .arr { font-size: 4.6vmin; color: var(--dim); justify-self: center; }
+  .res { padding: 2.4vmin 3vmin; font-size: 4.6vmin; font-weight: 900; text-align: center; display: flex; align-items: center; justify-content: center; gap: 1.6vmin; }
+  .res .icon { font-size: 5vmin; flex: none; }
+  #rk .res { color: var(--acc2); border-color: color-mix(in srgb, var(--acc2) 65%, transparent); }
+  #rb .res { color: var(--acc3); border-color: color-mix(in srgb, var(--acc3) 65%, transparent); }
+  #rt .res { color: var(--acc); border-color: color-mix(in srgb, var(--acc) 65%, transparent); }
+  #cta { display: inline-flex; align-items: center; gap: 1.8vmin; padding: 2.4vmin 4vmin; font-size: 3.8vmin; font-weight: 800;
+         color: var(--bg); background: var(--acc); border-radius: 99vmin; }
+  #cta .icon { font-size: 4.6vmin; }
+  @media (orientation: portrait) {
+    .rows { width: 90vw; }
+    .cond { font-size: 3.6vmin; }
+    .res { font-size: 4.2vmin; }
+    #cta { font-size: 3.6vmin; text-align: center; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="h2 center" id="title">Cả cây quyết định, gói trong <span class="acc">một câu</span></div>
+    <div class="rows">
+      <div class="r" id="rk">
+        <div class="card cond"><span class="lead">Cần đổi</span>KIẾN THỨC</div>
+        <div class="arr">→</div>
+        <div class="card res"><i data-icon="book"></i>RAG</div>
+      </div>
+      <div class="r" id="rb">
+        <div class="card cond"><span class="lead">Cần đổi</span>HÀNH VI</div>
+        <div class="arr">→</div>
+        <div class="card res"><i data-icon="sparkle"></i>Fine-tune</div>
+      </div>
+      <div class="r" id="rt">
+        <div class="card cond"><span class="lead">Cần</span>CẢ HAI</div>
+        <div class="arr">→</div>
+        <div class="card res"><i data-icon="layers"></i>Hệ lai</div>
+      </div>
+    </div>
+    <div id="cta"><i data-icon="chat"></i>Bạn định cho AI đọc dữ liệu riêng để làm gì?</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const k = V.cue('k', 2.33), b = V.cue('b', 4.91), two = V.cue('two', 7.19), cta = V.cue('cta', 11.90);
+  V.show('#title', 0.3, { from: 'up' });
+  V.show('#rk', k, { from: 'right', dist: 4 });
+  V.show('#rb', b, { from: 'right', dist: 4 });
+  V.show('#rt', two, { from: 'right', dist: 4 });
+  V.show('#cta', cta, { from: 'up', dist: 4 });
+});
+</script>
+</body>
+</html>

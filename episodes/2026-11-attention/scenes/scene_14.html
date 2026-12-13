@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #old { background: var(--surface); border: .3vmin solid var(--stroke); border-radius: 1vmin; padding: 1vmin 1.6vmin;
+         font-size: 2.8vmin; font-weight: 800; color: var(--dim); text-align: center; }
+  #old .x { color: var(--warn); font-size: 3.2vmin; }
+  #far { font-size: 2.9vmin; font-weight: 800; color: var(--acc); }
+  #flat { font-family: var(--head); font-size: 3.6vmin; font-weight: 900; color: var(--ink); }
+</style>
+</head>
+<body data-duration="13.1">
+  <svg id="art"></svg>
+  <div class="lbl" id="old">kiểu cũ: đọc lần lượt<br><span class="x">✗ chậm &amp; hay quên</span></div>
+  <div class="lbl" id="far">xa mấy cũng nối thẳng</div>
+  <div class="lbl" id="flat">cả câu soi cùng một lúc</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const CY = 46;
+const WORDS = ["mèo", "trèo", "cây", "nó", "cao"];
+const row = M.classRow(svg, WORDS, CY, { cls: (i) => (i === 3 ? "noi" : i === 0 ? "meo" : i === 2 ? "cay" : "") });
+const y = CY - row.w * 0.5;
+
+// lưới đầy đủ: mọi cặp
+const mesh = [];
+for (let i = 0; i < row.length; i++)
+  for (let j = i + 1; j < row.length; j++) {
+    const far = j - i >= 3;
+    mesh.push({ i, j, far, w: M.wire(svg, row[i].x, y, row[j].x, y,
+      { color: far ? "var(--acc)" : "var(--stroke)", bow: -(7 + (j - i) * 6) }) });
+  }
+
+// con trỏ chậm trong ô "kiểu cũ"
+const ocx = 120, ocy = 24;
+const otrack = M.mk("line", { x1: ocx - 12, y1: ocy, x2: ocx + 12, y2: ocy, stroke: "var(--dim)", "stroke-width": 1, "stroke-linecap": "round", opacity: 0 }, svg);
+const odot = M.mk("circle", { cx: ocx - 12, cy: ocy, r: 1.6, fill: "var(--dim)", opacity: 0 }, svg);
+
+M.place("#old", ocx, ocy - 10);
+M.place("#far", (row[0].x + row[4].x) / 2, y - 22);
+M.place("#flat", 80, CY + row.w * 0.95 + 8);
+
+V.scene((t) => {
+  const tatca = V.cue("tatca", 1.46), khongtuan = V.cue("khongtuan", 3.83),
+        xanhau = V.cue("xanhau", 6.74), dongthoi = V.cue("dongthoi", 9.47);
+
+  row.forEach((r, i) => {
+    V.show(r.stu.g, 0.1 + i * 0.05, { from: "up" });
+    V.show(r.name, 0.2 + i * 0.05, { from: "up", dist: 1.5 });
+  });
+
+  // [[tatca]] toàn bộ lưới bật sáng cùng lúc
+  mesh.forEach((m, k) => {
+    const p = V.ease.out(V.p(tatca + k * 0.03, tatca + k * 0.03 + 0.4));
+    const emph = m.far ? V.ease.out(V.p(xanhau, xanhau + 0.5)) : 0;
+    m.w.style.opacity = (p * (m.far ? 1 : 0.4)).toFixed(3);
+    m.w.setAttribute("stroke-width", ((m.far ? 0.8 : 0.5) + emph * 2.2).toFixed(2));
+  });
+  if (t >= tatca && t < tatca + 0.2) V.sfx("rise", tatca, 0.5);
+
+  // [[khongtuan]] ô "kiểu cũ" hiện rồi mờ đi
+  const oin = V.ease.out(V.p(khongtuan - 0.3, khongtuan + 0.3));
+  const oout = V.ease.inOut(V.p(xanhau - 0.2, xanhau + 0.6));
+  const oop = (oin * (1 - oout));
+  document.getElementById("old").style.opacity = oop.toFixed(3);
+  otrack.style.opacity = (0.6 * oop).toFixed(3);
+  odot.style.opacity = oop.toFixed(3);
+  const slow = V.ease.inOut(V.p(khongtuan, xanhau - 0.3));
+  odot.setAttribute("cx", V.lerp(ocx - 12, ocx + 12, slow));
+
+  // [[xanhau]] nhãn nối xa
+  V.show("#far", xanhau + 0.2, { from: "up" });
+
+  // [[dongthoi]] nhãn trải phẳng
+  V.show("#flat", dongthoi + 0.2, { from: "up" });
+
+  V.camera([
+    { at: 0, zoom: 1.1 },
+    { at: tatca, zoom: 1.16, dur: 0.8 },
+    { at: khongtuan, on: [26, -8], zoom: 1.18, dur: 0.8 },
+    { at: xanhau, on: [0, -6], zoom: 1.12, dur: 0.9 },
+    { at: dongthoi, zoom: 1.0, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

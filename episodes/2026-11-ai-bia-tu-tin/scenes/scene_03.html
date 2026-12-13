@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; gap: 3vmin; align-items: center; width: 100%; }
+  #editor { width: 108vmin; background: var(--surface); border: .3vmin solid var(--line); border-radius: 2.4vmin;
+            padding: 3.4vmin 4vmin; position: relative; }
+  .bar { display: flex; gap: 1.4vmin; margin-bottom: 2.6vmin; }
+  .bar i { width: 2.4vmin; height: 2.4vmin; border-radius: 50%; background: var(--surface2); display: inline-block; }
+  #code { font-family: var(--mono); font-size: 4vmin; line-height: 1.7; color: #c9d1e3; white-space: pre; }
+  #code .k { color: var(--acc3); }
+  #code .s { color: var(--acc2); }
+  #code .f { color: var(--acc); font-weight: 700; }
+  #hl { position: absolute; left: 2vmin; right: 2vmin; height: 7vmin; border-radius: 1.2vmin;
+        background: color-mix(in srgb, var(--acc) 16%, transparent); border: .3vmin solid color-mix(in srgb, var(--acc) 55%, transparent); }
+  #err { display: flex; align-items: center; gap: 2vmin; background: color-mix(in srgb, var(--warn) 16%, var(--surface));
+         border: .3vmin solid var(--warn); border-radius: 1.8vmin; padding: 2.2vmin 3vmin; width: 108vmin; }
+  #err .ic { color: var(--warn); font-size: 5vmin; flex: none; }
+  #err .msg { font-size: 3.7vmin; font-weight: 700; }
+  #err .msg b { color: var(--warn); }
+  #tag { font-size: 3.2vmin; font-weight: 600; color: var(--dim); }
+  @media (orientation: portrait) {
+    #editor, #err { width: 86vw; }
+    #code { font-size: 4.2vmin; }
+    #err .msg { font-size: 4vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div id="editor">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div id="code"></div>
+        <div id="hl" data-lint-ignore></div>
+      </div>
+      <div id="err">
+        <span class="ic">⚠</span>
+        <span class="msg">AttributeError: hàm <b>quick_merge</b> không tồn tại</span>
+      </div>
+      <div id="tag">Ghép từ các mảnh từng thấy → trông y như thật</div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const CODE =
+  '<span class="k">import</span> pandas <span class="k">as</span> pd\n' +
+  'a, b = load(<span class="s">"don"</span>), load(<span class="s">"hang"</span>)\n' +
+  'df = data.<span class="f">quick_merge</span>(a, b)';
+V.scene((t) => {
+  const call = V.cue('call', 3.60), notexist = V.cue('notexist', 7.79);
+  V.show('#editor', 0.2, { from: 'up' });
+  V.typeHTML('#code', CODE, 0.6, 30);
+  // khung sáng ôm dòng gọi hàm (dòng thứ 3)
+  const hl = V.$('#hl');
+  const code = V.$('#code');
+  // đặt khung sáng theo dòng cuối
+  const lineH = code.getBoundingClientRect().height / 3;
+  hl.style.top = (code.offsetTop + lineH * 2 - lineH * 0.15) + 'px';
+  hl.style.height = (lineH * 1.05) + 'px';
+  const hp = V.show('#hl', call, { from: 'fade', dur: 0.4 });
+  hl.style.opacity = hp * (0.7 + 0.3 * (0.5 + 0.5 * Math.sin((V.t - call) * 3)));
+  V.show('#err', notexist, { from: 'up' });
+  V.show('#tag', notexist + 0.7, { from: 'fade' });
+});
+</script>
+</body>
+</html>

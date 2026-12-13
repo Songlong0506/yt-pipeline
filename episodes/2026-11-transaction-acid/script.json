@@ -1,0 +1,236 @@
+{
+  "slug": "2026-11-transaction-acid",
+  "status": "published",
+  "title": "Vì sao chuyển tiền không bao giờ mất một nửa? Transaction và ACID",
+  "title_alternatives": [
+    "Đang chuyển tiền thì mất điện: tiền bay đi đâu? Transaction giải thích",
+    "ACID là gì? Bốn lời hứa giúp cơ sở dữ liệu không làm mất tiền"
+  ],
+  "description": "Chuyển tiền là hai bước: trừ bên này, cộng bên kia. Nếu mất điện đúng lúc vừa trừ xong thì sao? Video giải thích transaction — gói nhiều bước thành một khối không chia cắt: hoặc xong hết, hoặc quay lui hết — rồi mở ra bốn chữ ACID bằng ví dụ chuyển tiền và đặt vé, cuốn sổ nhật ký ghi trước giúp dữ liệu sống sót qua sự cố, và vì sao đây là lý do lớn để người ta vẫn chọn SQL cho tiền và tồn kho.",
+  "tags": [
+    "transaction",
+    "ACID",
+    "giao dịch cơ sở dữ liệu",
+    "atomicity",
+    "isolation",
+    "write-ahead log",
+    "SQL",
+    "NoSQL",
+    "PostgreSQL",
+    "cơ sở dữ liệu",
+    "backend",
+    "lập trình"
+  ],
+  "audience_question": "Chuyển tiền trừ bên này cộng bên kia — nếu điện mất giữa chừng thì tiền bay đâu? Vì sao không bao giờ 'trừ mà không cộng'?",
+  "thumbnail": {
+    "title": "500K",
+    "highlight": "bay đi đâu?",
+    "kicker": "mất điện giữa lúc chuyển tiền",
+    "icon": "bolt"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "ACID",
+      "highlight": "trừ mà không cộng?",
+      "kicker": "Transaction giải thích bằng hình",
+      "icon": "layers"
+    }
+  ],
+  "sources": [
+    {
+      "title": "PostgreSQL Documentation — 3.4. Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    },
+    {
+      "title": "PostgreSQL Documentation — 28.3. Write-Ahead Logging (WAL)",
+      "url": "https://www.postgresql.org/docs/current/wal-intro.html"
+    },
+    {
+      "title": "PostgreSQL Documentation — 13.2. Transaction Isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+    },
+    {
+      "title": "Wikipedia — ACID",
+      "url": "https://en.wikipedia.org/wiki/ACID"
+    },
+    {
+      "title": "AlgoMaster — What are ACID Transactions in Databases?",
+      "url": "https://blog.algomaster.io/p/what-are-acid-transactions-in-databases"
+    },
+    {
+      "title": "Estuary — ACID Transactions Explained",
+      "url": "https://estuary.dev/blog/acid-transactions/"
+    },
+    {
+      "title": "MongoDB Manual — Transactions",
+      "url": "https://www.mongodb.com/docs/manual/core/transactions/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Bạn bấm [[send]]chuyển năm trăm nghìn cho bạn mình. Bên dưới, máy làm hai việc: [[minus]]trừ tiền tài khoản của bạn, rồi [[plus]]cộng vào tài khoản kia. Giả sử [[power]]mất điện đúng lúc vừa trừ xong. Năm trăm nghìn đó bay đi đâu?",
+      "visual": "Ẩn dụ chủ đạo của cả tập (vẽ trong shared.js): hai chiếc két sắt nét run tay, két trái 'An' hiện số dư 1.000.000, két phải 'Bình' hiện 200.000, mỗi két có cột đồng xu bên trong. Linh vật Hộp đứng giữa cầm điện thoại. [[send]] Hộp bấm nút 'Chuyển 500.000' (tiếng click), máy quay đẩy cận vào két An. [[minus]] Một chồng xu bay ra khỏi két An, số đếm 1.000.000 xuống 500.000. [[plus]] Máy quay lia sang phải theo chồng xu đang bay về phía két Bình. [[power]] Cả khung tối sầm (lớp phủ tối, V.shake), chồng xu đứng khựng giữa không trung, két Bình vẫn 200.000; Hộp tròn mắt ngạc nhiên, một dấu hỏi to hiện trên chồng xu.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "chapter": "Trừ mà không cộng",
+      "narration": "Nếu hai việc chạy rời nhau, kết cục rất tệ. Tiền [[gone]]đã trừ bên bạn, nhưng [[nogain]]chưa kịp cộng bên kia. Năm trăm nghìn [[vanish]]biến mất, không ai giữ. Đổi thứ tự cũng chẳng hơn: [[reverse]]cộng trước rồi sập, thì tiền tự nhiên mọc ra từ hư không.",
+      "visual": "Hai két An và Bình, phía trên có một bảng nhỏ 'Tổng tiền: 1.200.000'. [[gone]] Két An đổi số 500.000 (chữ màu --warn). [[nogain]] Két Bình vẫn 200.000, mờ xám. [[vanish]] Chồng xu đang bay giữa hai két tan thành bụi; bảng tổng đếm tụt 1.200.000 xuống 700.000, đóng dấu 'MẤT'. [[reverse]] Tua lại cảnh: lần này két Bình lên 700.000 trước, két An vẫn 1.000.000; xu mọc ra lấp lánh từ khoảng trống; bảng tổng nhảy lên 1.700.000, đóng dấu 'THỪA'. Hai con dấu đỏ nằm cạnh nhau (data-lint-ignore).",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "narration": "Mất điện chỉ là một kiểu sự cố. [[bug]]Chương trình gặp lỗi, [[net]]mạng rớt, [[disk]]ổ đĩa đầy — kiểu nào cũng có thể cắt ngang giữa hai bước. Hệ thống chạy đủ lâu, đủ nhiều lượt, thì sớm muộn cũng có lần bị cắt đúng chỗ hiểm. [[ask]]Vậy làm sao để không bao giờ trừ mà không cộng?",
+      "visual": "Một dải thời gian lớn nằm ngang chiếm giữa khung: đầu trái ô 'Trừ An', đầu phải ô 'Cộng Bình', ở giữa là một khe hở được tô sáng. [[bug]] Một con bọ vẽ tay bò vào khe, chiếc kéo cắt dải ở đó (tiếng snip). [[net]] Icon wifi gãy rơi xuống khe, thêm một vết cắt. [[disk]] Thanh dung lượng ổ đĩa đầy đỏ trượt vào, thêm vết cắt thứ ba. [[ask]] Máy quay đẩy cận vào khe hở; linh vật Hộp ló ra bên dưới với dấu hỏi lớn.",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "chapter": "Transaction: một khối không chia",
+      "narration": "Lời giải có tên là [[tx]]transaction, tiếng Việt gọi là giao dịch. Ý tưởng rất gọn: [[pack]]gói nhiều bước lại thành một khối. Khối này [[whole]]không chẻ nhỏ được. Hoặc [[all]]mọi bước cùng thành công, hoặc [[none]]không bước nào được tính.",
+      "visual": "Một chiếc thùng các-tông lớn mở nắp ở giữa khung (biến thể to của linh vật Hộp, mắt nhìn lên). [[tx]] Nhãn dán lên thùng: 'Transaction = giao dịch'. [[pack]] Hai thẻ '− 500.000 An' và '+ 500.000 Bình' rơi vào thùng (from: 'drop', tiếng thud), nắp đóng lại. [[whole]] Băng keo quấn quanh thùng (V.draw), nhãn 'một khối'. [[all]] Máy quay lùi ra: nhánh trái — thùng có dấu check xanh, cả hai két cùng đổi số. [[none]] Nhánh phải — thùng có mũi tên quay vòng, hai két giữ nguyên số cũ. Dưới cùng: 'Tất cả — hoặc không gì cả'.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Trong cơ sở dữ liệu, gói này mở bằng lệnh [[begin]]begin, nghĩa là bắt đầu. Bên trong là [[steps]]hai bước trừ và cộng. Cuối gói là lệnh [[commit]]commit, nghĩa là chốt. Chỉ khi chốt xong, [[visible]]hai thay đổi mới cùng lúc có hiệu lực, cùng lúc hiện ra cho người khác thấy.",
+      "visual": "Bên trái: tờ giấy sổ tay lớn có code gõ dần. Bên phải: thùng giao dịch và hai két. [[begin]] Dòng 'BEGIN;' gõ ra, nắp thùng bật mở. [[steps]] Hai dòng gõ tiếp: 'UPDATE tai_khoan … − 500000 WHERE An;' và '… + 500000 WHERE Bình;', mỗi dòng gõ xong thì một thẻ tương ứng rơi vào thùng. [[commit]] Dòng 'COMMIT;' gõ ra, con dấu 'CHỐT' đập lên nắp thùng (tiếng thud, V.pulse). [[visible]] Một tấm rèm trước hai két kéo lên: cả hai két đổi số cùng một lúc (500.000 và 700.000); vài icon người dùng nhỏ bên dưới cùng 'thấy' (mắt mở).",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "narration": "Còn nếu [[error]]có lỗi trước khi chốt? Cả gói bị [[rollback]]quay lui, tiếng Anh là rollback. Bước trừ đã làm cũng [[undo]]bị huỷ theo. Tiền về đúng chỗ cũ, như thể chưa có gì xảy ra. Tính chất này gọi là [[atom]]atomicity, tính nguyên tử — nghĩa là không thể chia cắt.",
+      "visual": "Thùng giao dịch ở giữa, két An đã xuống 500.000 (bước trừ đã chạy), thẻ thứ hai đang lơ lửng. [[error]] Tia sét đỏ đánh vào thùng, icon warning, V.shake. [[rollback]] Một mũi tên vòng rất to vẽ dần quanh thùng (V.draw), nhãn 'ROLLBACK = quay lui'. [[undo]] Thẻ '− 500.000' bay ngược ra khỏi thùng, chồng xu bay về két An, số đếm 500.000 lên lại 1.000.000. [[atom]] Máy quay lùi ra; nhãn lớn dán trên thùng: 'A — Atomicity: không thể chia cắt'.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Giờ trả lời câu hỏi đầu video. Điện mất [[before]]khi gói chưa chốt: lúc khởi động lại, gói dở dang [[drop]]bị bỏ đi trọn vẹn. Năm trăm nghìn [[safe]]vẫn nằm yên trong tài khoản của bạn. Không có chuyện trừ một nửa. [[after]]Còn điện mất ngay sau khi đã chốt thì sao? Câu đó dành cho chữ cuối của ACID.",
+      "visual": "Một dải thời gian: cờ 'BEGIN' bên trái, cờ 'COMMIT' bên phải, thùng giao dịch trượt dọc dải. [[before]] Tia sét rơi xuống trước cờ COMMIT, khung tối sầm rồi sáng lại với icon 'khởi động lại'. [[drop]] Thùng đang dở tan biến hẳn (fade + scale nhỏ). [[safe]] Máy quay đẩy cận két An: vẫn 1.000.000, dấu check xanh; két Bình 200.000. Linh vật Hộp bật nắp 'aha' (V.sfx ding). [[after]] Tia sét dời sang sau cờ COMMIT, dấu hỏi lớn, chip nhỏ 'xem chữ D →'.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "chapter": "Bốn chữ ACID",
+      "narration": "Thứ mình vừa xem là chữ đầu tiên trong một bộ bốn chữ: [[acid]]ACID. Tên gọi này có từ [[year]]năm một nghìn chín trăm tám mươi ba. Mỗi chữ là một lời hứa của giao dịch. [[a]]A, nguyên tử, ta đã xong. Còn [[rest]]ba chữ nữa: nhất quán, cô lập, và bền vững.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc. [[acid]] Bốn chữ cái khổng lồ A · C · I · D rơi xuống lần lượt (from: 'drop', mỗi chữ một tiếng thud). [[year]] Chip nhỏ góc dưới: '1983 — Härder & Reuter đặt tên'. [[a]] Chữ A nhận dấu check, dưới ghi 'Nguyên tử'. [[rest]] C, I, D lần lượt sáng lên kèm nhãn 'Nhất quán', 'Cô lập', 'Bền vững' (V.words sync).",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Chữ [[c]]C là consistency, nhất quán. Cơ sở dữ liệu giữ một bộ [[rules]]luật, ví dụ: số dư không được âm. Bạn có một triệu mà [[try]]chuyển hai triệu? Bước trừ sẽ phạm luật, và [[reject]]cả gói bị từ chối. Nhưng nhớ: [[yours]]luật là do bạn khai báo. Không khai báo thì cơ sở dữ liệu không tự đoán ra.",
+      "visual": "Bên trái: cuốn sổ luật mở, dòng đầu 'Số dư không được âm'. Giữa: thùng giao dịch. Phải: két An 1.000.000. Linh vật Hộp đứng gác trước két, đội mũ bảo vệ. [[c]] Chữ 'C — Nhất quán' góc trên. [[rules]] Máy quay đẩy cận cuốn sổ luật. [[try]] Thẻ '− 2.000.000' rơi vào thùng; trên két An hiện số dự kiến '−1.000.000' màu --warn nhấp nháy. [[reject]] Hộp giơ tay chặn (arm), thùng bị bật ngược lại, con dấu 'TỪ CHỐI'; két An vẫn 1.000.000. [[yours]] Một cây bút viết thêm vào sổ luật dòng 'CHECK (so_du >= 0)', nhãn 'bạn tự khai báo'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Có những luật bao trùm cả giao dịch. Ví dụ: [[before]]trước khi chuyển, An và Bình có tổng cộng một triệu hai. [[after]]Chuyển xong, tổng vẫn phải là một triệu hai. Giao dịch chỉ được đưa dữ liệu [[valid]]từ một trạng thái hợp lệ sang một trạng thái hợp lệ khác. [[middle]]Ở giữa có thể lệch, nhưng trạng thái dở dang đó không bao giờ được giữ lại.",
+      "visual": "Một chiếc cân đĩa lớn ở giữa: đĩa trái là két An, đĩa phải là két Bình, trên đòn cân có bảng 'Tổng: 1.200.000'. [[before]] Két An 1.000.000, két Bình 200.000, bảng tổng 1.200.000 màu --acc2. [[after]] Xu chuyển sang, An 500.000, Bình 700.000; bảng tổng vẫn 1.200.000, dấu check. [[valid]] Máy quay lùi ra: hai ô 'trạng thái hợp lệ' (trước, sau) nối bằng mũi tên đi qua thùng giao dịch. [[middle]] Ở giữa mũi tên, một ô mờ nét đứt 'dở dang: 700.000' có dấu x, bị gạch đi (data-lint-ignore).",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "narration": "Chữ [[i]]I là isolation, cô lập. Đổi sang ví dụ đặt vé. Chuyến tàu chỉ còn [[last]]đúng một ghế. Hai người [[two]]bấm đặt cùng một giây. Cả hai cùng đọc thấy: còn một ghế. Nếu không có gì ngăn, [[double]]cả hai cùng đặt thành công — một ghế bán cho hai người.",
+      "visual": "Sơ đồ toa tàu lớn nhìn từ trên, các ghế đã kín (xám), chỉ một ghế '12A' còn trống. [[i]] Chữ 'I — Cô lập' góc trên. [[last]] Máy quay đẩy cận ghế 12A, ghế nhấp nháy màu --acc2. [[two]] Hai điện thoại hai bên trái và phải cùng bấm 'Đặt' (hai tiếng click gần nhau), mỗi máy hiện bong bóng 'còn 1 ghế'. [[double]] Hai tấm vé cùng ghi '12A' bay vào ghế và va nhau (V.shake), con dấu 'BÁN TRÙNG' (data-lint-ignore).",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Isolation chặn chuyện đó. Các giao dịch chạy cùng lúc, nhưng [[queue]]kết quả như thể chúng xếp hàng lần lượt. [[first]]Người thứ nhất đặt được ghế. [[second]]Người thứ hai đến sau thấy ngay: hết chỗ. Và [[hidden]]việc đang làm dở của giao dịch này, giao dịch khác không nhìn thấy.",
+      "visual": "Vẫn toa tàu, phía trước có một cửa xoay chỉ cho một người qua mỗi lần. [[queue]] Hai icon người dùng đứng thành hàng trước cửa xoay. [[first]] Người thứ nhất qua cửa, ghế 12A đổi màu --ok, tấm vé có dấu check. [[second]] Người thứ hai qua cửa, ghế đã khoá, biển 'Hết chỗ'. [[hidden]] Cảnh phụ: thùng giao dịch đang dở được bọc một lớp kính mờ; một icon người dùng khác ghé nhìn chỉ thấy mờ nhoè, nhãn 'chưa chốt = chưa thấy'.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Chữ cuối, [[d]]D là durability, bền vững. Một khi hệ thống đã [[confirm]]báo chuyển thành công, kết quả phải còn đó. Kể cả khi [[outage]]mất điện ngay giây sau. Đây là nửa còn lại của câu hỏi đầu video: [[kept]]đã chốt thì tiền chắc chắn tới tay người nhận.",
+      "visual": "Hai két An và Bình, linh vật Hộp cầm điện thoại ở giữa. [[d]] Chữ 'D — Bền vững' góc trên. [[confirm]] Điện thoại hiện thông báo 'Chuyển thành công ✓' (tiếng ding nhẹ), két Bình 700.000. [[outage]] Khung tối sầm, V.shake, chỉ còn viền két mờ. [[kept]] Đèn sáng lại: két Bình vẫn 700.000, két An 500.000, dấu check lớn; Hộp thở phào (mood vui).",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Điện tắt rồi, làm sao nó nhớ? Nhờ một [[log]]cuốn sổ gọi là write-ahead log, nhật ký ghi trước. Trước khi báo chốt, cơ sở dữ liệu [[write]]ghi việc cần làm vào sổ, và [[disk]]đưa sổ xuống ổ đĩa. Sập máy thì lúc khởi động, nó [[replay]]đọc lại sổ: gói nào đã chốt mà chưa ghi xong thì làm nốt.",
+      "visual": "Một cuốn sổ nhật ký lớn mở ra chiếm nửa khung, hai két nhỏ bên phải. [[log]] Nhãn trên sổ 'Write-ahead log = nhật ký ghi trước'. [[write]] Bút viết dòng 'Giao dịch 12345: An − 500.000, Bình + 500.000 — CHỐT' (tiếng bút). [[disk]] Cuốn sổ trượt vào một ngăn kéo có icon ổ đĩa (db), ổ khoá bật đóng; chỉ sau đó điện thoại mới hiện 'Chuyển thành công'. [[replay]] Khung chớp tối rồi sáng; một ngón tay dò theo dòng trong sổ, két Bình được cộng nốt lên 700.000, nhãn 'làm nốt'.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Sao không ghi thẳng vào dữ liệu cho xong? Vì một giao dịch có thể chạm [[scatter]]nhiều chỗ nằm rải rác trên ổ đĩa. Còn cuốn sổ chỉ việc [[append]]ghi nối đuôi, một mạch. Ghi một mạch [[fast]]rẻ hơn nhiều so với nhảy khắp nơi. Nhiều giao dịch nhỏ còn [[batch]]chốt chung được một lần ghi sổ. [[later]]Dữ liệu thật được cập nhật dần về sau.",
+      "visual": "Bên trái: một ổ đĩa vẽ to như tấm bản đồ chia ô, bên phải: cuốn sổ nhật ký. [[scatter]] Ba thẻ thay đổi nhảy tới ba ô cách xa nhau trên ổ đĩa, đường nhảy ngoằn ngoèo, đồng hồ nhỏ quay nhanh. [[append]] Cùng ba thay đổi được viết nối đuôi thành ba dòng liên tiếp trong sổ (tiếng bút). [[fast]] Hai đồng hồ so sánh: 'nhảy khắp nơi' quay lâu, 'ghi một mạch' dừng nhanh — chip 'minh hoạ'. [[batch]] Nhiều thùng giao dịch nhỏ xếp hàng, cùng được đóng một con dấu 'ghi sổ' một lần. [[later]] Mũi tên mờ từ sổ chảy dần vào các ô trên ổ đĩa, nhãn 'cập nhật dần'.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "narration": "Gộp lại, hãy hình dung chiếc hộp giao dịch có [[four]]bốn mặt. [[fa]]Nguyên tử: không chia cắt. [[fc]]Nhất quán: không phạm luật. [[fi]]Cô lập: không giẫm chân nhau. [[fd]]Bền vững: đã chốt là không mất. Thiếu một mặt, chiếc hộp [[leak]]hở một chỗ, và tiền có thể lọt ra từ đó.",
+      "visual": "Thùng giao dịch vẽ phối cảnh lớn giữa khung, máy quay xoay quanh nhẹ (lia từ trái sang phải). [[four]] Bốn mặt thùng lần lượt sáng lên. [[fa]] Mặt 1 dán 'A — không chia cắt'. [[fc]] Mặt 2 'C — không phạm luật'. [[fi]] Mặt 3 'I — không giẫm chân nhau'. [[fd]] Mặt 4 'D — đã chốt là không mất'. [[leak]] Mặt C bị nhấc ra, vài đồng xu lọt ra ngoài rơi xuống (from: 'drop'), nhãn 'thiếu một mặt = hở'.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "chapter": "Vì sao vẫn dùng SQL",
+      "narration": "Vậy chuyện này liên quan gì tới SQL? Các cơ sở dữ liệu quan hệ — loại dùng ngôn ngữ SQL, như [[pg]]PostgreSQL hay MySQL — được thiết kế để tuân thủ ACID từ lõi. Còn [[money]]tiền, tồn kho, đặt chỗ là thứ sai một đồng là có chuyện. [[pick]]Với những dữ liệu đó, có sẵn ACID là một lý do lớn để người ta vẫn chọn SQL.",
+      "visual": "Một tủ hồ sơ lớn vẽ tay nhãn 'Cơ sở dữ liệu quan hệ (SQL)', bên trong các ngăn là bảng có hàng/cột. [[pg]] Hai thẻ tên chữ thường 'PostgreSQL', 'MySQL' gắn lên tủ (chữ, không logo); thùng giao dịch bốn mặt nằm sẵn ở nóc tủ, nhãn 'ACID có sẵn'. [[money]] Ba vật thể bay vào tủ: đồng xu (tiền), thùng hàng (tồn kho), tấm vé (đặt chỗ). [[pick]] Linh vật Hộp đứng cạnh, chỉ tay vào tủ; nhãn 'sai một đồng là có chuyện → chọn nền có ACID'.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Còn [[nosql]]NoSQL? Nhiều hệ NoSQL ưu tiên [[scale]]mở rộng thật lớn và luôn sẵn sàng. Đổi lại, dữ liệu có thể [[lag]]lệch nhau một lúc rồi mới khớp, hợp với bảng tin hay lượt xem. Giờ nhiều hệ đã [[mongo]]thêm transaction, như MongoDB từ bản bốn. Nhưng ở đó, nó là [[cost]]tuỳ chọn tốn thêm chi phí. Ở SQL, nó là nền móng.",
+      "visual": "Cái cân hai đĩa lớn ở giữa. [[nosql]] Đĩa phải: một dãy hộp lưu trữ rời nhau nhãn 'NoSQL'. [[scale]] Dãy hộp nhân lên thành nhiều máy chủ, mũi tên 'mở rộng'. [[lag]] Hai máy chủ hiện số lượt xem lệch nhau '1.204' và '1.198', vài giây sau khớp '1.204', nhãn 'nhất quán sau cùng'. [[mongo]] Một thùng giao dịch nhỏ được gắn thêm vào đĩa phải, chip chữ 'MongoDB 4.0: có transaction nhiều tài liệu'. [[cost]] Thùng nhỏ có thẻ giá 'tốn thêm'; đĩa trái — tủ SQL với thùng ACID nằm ở móng — nhãn 'nền móng'.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "chapter": "Góc nhìn thực tế",
+      "narration": "Giờ là phần thực tế. Lỗi hay gặp nhất là [[forgot]]quên mở giao dịch. Nhiều cơ sở dữ liệu, như PostgreSQL, coi [[auto]]mỗi câu lệnh lẻ là một giao dịch riêng. Hai lệnh trừ và cộng không bọc chung sẽ thành [[two]]hai gói tách rời — đúng kịch bản trừ mà không cộng. Có thư viện tự mở giao dịch giúp bạn, có thư viện không. [[docs]]Đừng đoán, hãy đọc tài liệu.",
+      "visual": "Tờ code sổ tay quen thuộc, nhưng thiếu dòng BEGIN và COMMIT. [[forgot]] Khoảng trống chỗ 'BEGIN;' được khoanh bút đỏ, dấu hỏi. [[auto]] Mỗi dòng UPDATE tự bị bọc trong một thùng nhỏ riêng (hai thùng nhỏ). [[two]] Tia sét đánh vào giữa hai thùng nhỏ: thùng một đã chốt (két An 500.000), thùng hai biến mất (két Bình 200.000) — lặp lại hình 'MẤT' của cảnh 02. [[docs]] Linh vật Hộp cầm cuốn sách (icon book) mở ra, nhãn 'đọc tài liệu thư viện của bạn'.",
+      "author_insight": true
+    },
+    {
+      "id": "20",
+      "narration": "Thứ hai: rollback [[only]]chỉ quay lui những gì nằm trong cơ sở dữ liệu. [[email]]Email đã gửi đi, lệnh đã gọi sang cổng thanh toán, thì không rút lại được. Nên để những việc đó [[afterc]]sau khi chốt. Và giữ giao dịch [[short]]thật ngắn: giao dịch càng dài, càng giữ khoá lâu, người khác càng phải chờ.",
+      "visual": "Thùng giao dịch đặt trong một vòng tròn nét đứt nhãn 'cơ sở dữ liệu'. [[only]] Mũi tên quay lui vẽ vòng quanh thùng, mọi thứ trong vòng tròn trở về như cũ. [[email]] Bên ngoài vòng tròn: một phong bì (email) đã bay đi và một thẻ 'cổng thanh toán' đã nhận lệnh — mũi tên quay lui với tới nhưng không chạm, dấu x 'không rút lại được'. [[afterc]] Dời phong bì ra sau con dấu 'CHỐT' trên dải thời gian, dấu check. [[short]] Hai dải thời gian: dải dài giữ ổ khoá lâu, hàng người chờ phía sau dài ra; dải ngắn mở khoá nhanh, hàng chờ ngắn.",
+      "author_insight": true
+    },
+    {
+      "id": "21",
+      "narration": "Thứ ba: bọc giao dịch rồi vẫn chưa hết tranh chấp. Mức cô lập mặc định, như [[rc]]Read Committed của PostgreSQL, đủ cho nhiều việc nhưng không chặn hết. Kiểu [[race]]đọc thấy còn ghế, rồi mới ghi, vẫn có thể bán trùng. Cách chữa: [[cond]]ghi kèm điều kiện — chỉ đặt nếu ghế còn trống — hoặc [[lock]]khoá dòng đó ngay lúc đọc.",
+      "visual": "Lại sơ đồ toa tàu với ghế 12A. [[rc]] Một thanh trượt 'mức cô lập' bốn nấc, con trỏ dừng ở nấc 'Read Committed (mặc định)', nhãn 'đủ cho nhiều việc'. [[race]] Hai dòng thời gian song song: cả hai cùng 'đọc: trống' rồi cùng 'ghi: đặt 12A', vé thứ hai đè lên vé thứ nhất (dấu 'BÁN TRÙNG'). [[cond]] Dòng lệnh hiện ra: 'UPDATE ghe SET khach = … WHERE so = 12A AND khach IS NULL', người thứ hai nhận '0 dòng → hết chỗ'. [[lock]] Phương án hai: icon ổ khoá đặt lên ghế 12A ngay khi người thứ nhất đọc, người thứ hai phải chờ; chip nhỏ 'SELECT … FOR UPDATE'.",
+      "author_insight": true
+    },
+    {
+      "id": "22",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại ba ý. [[r1]]Transaction gói nhiều bước thành một khối: hoặc xong hết, hoặc quay lui hết. [[r2]]Bốn chữ ACID là bốn lời hứa: nguyên tử, nhất quán, cô lập, bền vững. [[r3]]Khi dùng, nhớ bọc đủ các bước, và đừng tin mức cô lập mặc định là đủ cho mọi việc. [[q]]Còn bạn, đã bao giờ gặp dữ liệu lệch vì quên bọc giao dịch chưa? Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Máy quay lùi ra toàn cảnh: hai két, thùng giao dịch ở giữa, linh vật Hộp. [[r1]] Thẻ 1 dán lên thùng: 'Một khối — xong hết hoặc quay lui hết'. [[r2]] Thẻ 2: bốn chữ A · C · I · D nhỏ xếp hàng. [[r3]] Thẻ 3: icon check + ổ khoá, 'Bọc đủ bước · coi chừng mức cô lập'. [[q]] Ba thẻ dồn lên, bên dưới hiện ô bình luận 'Bạn từng gặp dữ liệu lệch chưa?' với con trỏ nhấp nháy; Hộp vẫy tay.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Đang chuyển tiền thì mất điện — tiền có bay mất không?",
+      "hook": "Chuyển tiền mà *mất điện* giữa chừng?",
+      "hook_kicker": "Transaction giải thích nhanh",
+      "hook_narration": "Đang chuyển tiền thì mất điện, tiền có bay mất không? Không — nhờ một thứ gọi là transaction.",
+      "scenes": [
+        "04",
+        "06"
+      ],
+      "description": "Transaction gói các bước trừ và cộng thành một khối không chia cắt: hoặc xong hết, hoặc quay lui hết. Có lỗi trước khi chốt thì tiền về đúng chỗ cũ."
+    },
+    {
+      "id": "b",
+      "title": "Một ghế cuối, hai người bấm cùng lúc — ai được vé?",
+      "hook": "1 ghế cuối, *2 người* cùng bấm",
+      "hook_kicker": "Isolation trong 40 giây",
+      "hook_narration": "Chỉ còn một ghế, hai người bấm đặt cùng một giây. Ai được vé?",
+      "scenes": [
+        "11",
+        "12"
+      ],
+      "description": "Không có cô lập, cả hai cùng thấy còn ghế và cùng đặt được — bán trùng. Isolation khiến các giao dịch chạy cùng lúc mà kết quả như xếp hàng lần lượt."
+    }
+  ]
+}

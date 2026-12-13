@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #react { position: absolute; font-family: var(--head); font-weight: 900; font-size: 7vmin; white-space: nowrap; }
+  #react .r { color: var(--acc3); } #react .a { color: var(--acc); }
+  #rsub { position: absolute; font-family: var(--head); font-weight: 700; font-size: 3.2vmin; white-space: nowrap; color: var(--dim); }
+  #rsub .r { color: var(--acc3); } #rsub .a { color: var(--acc); }
+  .step { position: absolute; font-family: var(--head); font-weight: 700; font-size: 3vmin; white-space: nowrap;
+          background: var(--surface); border: .35vmin solid var(--stroke); border-radius: 5vmin;
+          padding: .6vmin 1.6vmin; box-shadow: var(--shadow, none); }
+  .bx { position: absolute; font-family: var(--head); font-weight: 700; font-size: 3.2vmin; white-space: nowrap;
+        border-radius: 1vmin; padding: .9vmin 1.8vmin; box-shadow: var(--shadow, none); display: flex; align-items: center; gap: .9vmin; }
+  .bx.act { background: color-mix(in srgb, var(--acc) 14%, var(--surface)); border: .35vmin solid var(--acc); color: var(--ink); }
+  .bx.bad { background: color-mix(in srgb, var(--warn) 14%, var(--surface)); border: .35vmin solid var(--warn); color: var(--warn); }
+  .bx.alt { background: color-mix(in srgb, var(--acc3) 14%, var(--surface)); border: .35vmin solid var(--acc3); color: var(--acc3); }
+  .bx.ghost { border: .35vmin dashed var(--dim); color: var(--dim); background: transparent; }
+  #redir { position: absolute; font-family: var(--head); font-weight: 700; font-size: 2.9vmin; color: var(--acc3); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="react"><span class="r">Re</span><span class="a">Act</span></div>
+  <div id="rsub"><span class="r">Reasoning (suy luận)</span> ⚙ <span class="a">Acting (hành động)</span></div>
+  <div class="step" id="s0">💭 nghĩ</div>
+  <div class="step" id="s1">🔧 làm</div>
+  <div class="step" id="s2">👁 quan sát</div>
+  <div class="step" id="s3">💭 nghĩ</div>
+  <div class="bx act" id="bact">🔧 tạo nhãn</div>
+  <div class="bx bad" id="bbad">👁 quá hạn ✗</div>
+  <div class="bx ghost" id="bgho">gửi email</div>
+  <div class="bx alt" id="balt">📣 báo người dùng</div>
+  <div id="redir">đổi hướng theo kết quả</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+// mũi tên chuỗi đan xen
+const ca = [];
+[[33, 40, 44, 40], [57, 40, 68, 40], [81, 40, 92, 40]].forEach((p, i) => {
+  const a = M.arrow(svg, ...p, { color: M.INK, sw: 0.9 }); a.g.id = 'ca' + i; ca.push(a);
+});
+// nhánh: tạo nhãn → quá hạn → (gạch) gửi email ; bẻ xuống → báo người dùng
+const abad = M.arrow(svg, 46, 62, 66, 62, { color: 'var(--warn)', sw: 1 }); abad.g.id = 'abad';
+const aghost = M.arrow(svg, 92, 62, 112, 62, { color: 'var(--dim)', sw: 0.9 }); aghost.g.id = 'aghost';
+const axx = M.mk('g', {}, svg); axx.id = 'axx';
+M.mk('line', { x1: 99, y1: 57, x2: 105, y2: 67, stroke: 'var(--warn)', 'stroke-width': 1.2, 'stroke-linecap': 'round' }, axx);
+M.mk('line', { x1: 105, y1: 57, x2: 99, y2: 67, stroke: 'var(--warn)', 'stroke-width': 1.2, 'stroke-linecap': 'round' }, axx);
+const abend = M.arrow(svg, 84, 68, 84, 74, { color: 'var(--acc3)', sw: 1.1 }); abend.g.id = 'abend';
+
+document.getElementById('react').style.cssText += 'left:50%;top:13%;transform:translate(-50%,-50%);';
+document.getElementById('rsub').style.cssText += 'left:50%;top:24%;transform:translate(-50%,-50%);';
+M.place('#s0', 24, 40); M.place('#s1', 50, 40); M.place('#s2', 74, 40); M.place('#s3', 100, 40);
+M.place('#bact', 32, 62); M.place('#bbad', 80, 62); M.place('#bgho', 120, 62); M.place('#balt', 84, 78);
+M.place('#redir', 112, 72);
+
+V.scene((t) => {
+  const react = V.cue('react', 2.29), dan = V.cue('dan', 6.04),
+        nhin = V.cue('nhin', 9.11), loi = V.cue('loi', 14.12);
+
+  V.show('#react', react, { from: 'pop' });
+  V.show('#rsub', react + 0.8, { from: 'up', dist: 2 });
+
+  // chuỗi đan xen suy luận ↔ hành động
+  V.show('#s0', dan, { from: 'pop' }); V.draw('#ca0', dan + 0.35, 0.3);
+  V.show('#s1', dan + 0.6, { from: 'pop' }); V.draw('#ca1', dan + 0.95, 0.3);
+  V.show('#s2', dan + 1.2, { from: 'pop' }); V.draw('#ca2', dan + 1.55, 0.3);
+  V.show('#s3', dan + 1.8, { from: 'pop' });
+
+  // quan sát → đổi hướng
+  V.show('#redir', nhin, { from: 'up', dist: 2 });
+  if (t >= nhin) { const k = V.pulse(nhin, 0.6); document.getElementById('s2').style.scale = (1 + 0.12 * k).toFixed(3); }
+
+  // ví dụ lỗi: tạo nhãn → quá hạn ✗ → không gửi email, bẻ sang báo người dùng
+  V.show('#bact', loi, { from: 'up', dist: 3 });
+  V.draw('#abad', loi + 0.5, 0.4);
+  V.show('#bbad', loi + 0.9, { from: 'pop', sfx: 'boop' });
+  V.draw('#aghost', loi + 1.4, 0.4);
+  V.show('#bgho', loi + 1.5, { from: 'fade' });
+  V.draw('#axx', loi + 2.0, 0.3);
+  V.draw('#abend', loi + 2.4, 0.4);
+  V.show('#balt', loi + 2.8, { from: 'drop', sfx: 'thud' });
+
+  V.camera([
+    { at: 0, zoom: 1.05 },
+    { at: react, on: '#react', zoom: 1.12, dur: 0.8 },
+    { at: dan, on: '#s1', zoom: 1.08, dur: 0.9 },
+    { at: nhin, on: '#s2', zoom: 1.12, dur: 0.8 },
+    { at: loi, on: '#bbad', zoom: 1.12, dur: 0.9 },
+    { at: loi + 2.6, on: '#balt', zoom: 1.12, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

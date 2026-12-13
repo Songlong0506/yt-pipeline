@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .kicker.top { color: var(--acc3); }
+  #ctxbar { width: 84vmin; height: 6vmin; border-radius: 1.4vmin; position: relative; overflow: hidden;
+            background: linear-gradient(90deg,
+              color-mix(in srgb,var(--acc2) 70%,var(--surface)) 0%,
+              var(--surface2) 32%, #241a22 50%, var(--surface2) 68%,
+              color-mix(in srgb,var(--acc2) 70%,var(--surface)) 100%); border: .3vmin solid var(--line); }
+  #ctxbar .bl { position: absolute; top: 50%; transform: translateY(-50%); font-size: 2.6vmin; font-weight: 800; }
+  #ctxbar .l { left: 2vmin; color: #06302c; }
+  #ctxbar .m { left: 50%; transform: translate(-50%,-50%); color: var(--warn); }
+  #ctxbar .r { right: 2vmin; color: #06302c; }
+  #chartwrap { position: relative; }
+  #chart { width: 92vmin; height: 46vmin; display: block; overflow: visible; }
+  .axlbl { font-size: 3.4px; font-weight: 700; fill: var(--dim); font-family: var(--font); }
+  .ptlbl { font-size: 4.4px; font-weight: 800; font-family: var(--font); }
+  #ngaylbl { font-size: 3.4vmin; font-weight: 800; color: var(--warn); }
+  @media (orientation: portrait) {
+    #ctxbar { width: 86vw; }
+    #chart { width: 86vw; height: 51vw; }
+    #ctxbar .bl { font-size: 3vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker top">Độ chính xác theo vị trí câu trả lời</div>
+    <div id="ctxbar"><span class="bl l">ĐẦU</span><span class="bl m">GIỮA</span><span class="bl r">CUỐI</span></div>
+    <div id="chartwrap">
+      <svg id="chart" viewBox="0 0 100 60">
+        <line x1="8" y1="2" x2="8" y2="50" class="arrow-line"/>
+        <line x1="8" y1="50" x2="96" y2="50" class="arrow-line"/>
+        <text x="2" y="26" class="axlbl hide-portrait" transform="rotate(-90 2 26)" text-anchor="middle">chính xác</text>
+        <text x="8" y="57" class="axlbl">đầu</text>
+        <text x="50" y="57" class="axlbl" text-anchor="middle">giữa</text>
+        <text x="92" y="57" class="axlbl" text-anchor="end">cuối</text>
+      </svg>
+    </div>
+    <div id="ngaylbl">Đúng mẩu thông tin cần tìm — vẫn bị bỏ sót</div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = V.$('#chart');
+const { path, pts } = buildUCurve(svg);
+const NS = 'http://www.w3.org/2000/svg';
+function dot(i, color, r) {
+  const c = document.createElementNS(NS, 'circle');
+  c.setAttribute('cx', pts[i].x); c.setAttribute('cy', pts[i].y); c.setAttribute('r', r);
+  c.setAttribute('fill', color); c.style.transformBox = 'fill-box'; c.style.transformOrigin = 'center';
+  svg.appendChild(c); return c;
+}
+function lbl(i, text, color, dy) {
+  const tx = document.createElementNS(NS, 'text');
+  tx.setAttribute('x', pts[i].x); tx.setAttribute('y', pts[i].y + dy); tx.setAttribute('text-anchor', 'middle');
+  tx.setAttribute('fill', color); tx.setAttribute('class', 'ptlbl'); tx.textContent = text;
+  tx.style.transformBox = 'fill-box'; tx.style.transformOrigin = 'center';
+  svg.appendChild(tx); return tx;
+}
+const dDau = dot(0, 'var(--acc2)', 2.6), dCuoi = dot(6, 'var(--acc2)', 2.6), dGiua = dot(3, 'var(--warn)', 3.2);
+const lDau = lbl(0, '✓', 'var(--acc2)', -3.6), lCuoi = lbl(6, '✓', 'var(--acc2)', -3.6), lGiua = lbl(3, 'tụt ▼', 'var(--warn)', -5.5);
+
+V.scene((t) => {
+  const chu_u = V.cue('chu_u', 1.25), dau = V.cue('dau', 3.59), cuoi = V.cue('cuoi', 4.31),
+        giua = V.cue('giua', 6.30), ngay = V.cue('ngay', 8.51);
+  V.show('.kicker.top', 0.2, { from: 'fade' });
+  V.show('#ctxbar', 0.4, { from: 'up' });
+  // [[chu_u]] vẽ dần đường cong chữ U
+  V.draw(path, chu_u, 1.6);
+  // [[dau]] [[cuoi]] hai đầu cao, sáng
+  V.show(dDau, dau, { from: 'pop', dur: 0.4 }); V.show(lDau, dau + 0.1, { from: 'pop', dur: 0.4 });
+  V.show(dCuoi, cuoi, { from: 'pop', dur: 0.4 }); V.show(lCuoi, cuoi + 0.1, { from: 'pop', dur: 0.4 });
+  // [[giua]] điểm giữa võng, đỏ
+  V.show(dGiua, giua, { from: 'pop', dur: 0.4 }); V.show(lGiua, giua + 0.1, { from: 'fade', dur: 0.4 });
+  if (V.pulse(giua + 0.4, 0.8) > 0) dGiua.style.transform = `scale(${1 + 0.25 * V.pulse(giua + 0.4, 0.8)})`;
+  // [[ngay]] nhãn
+  V.show('#ngaylbl', ngay, { from: 'up' });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #mon { width: 72vmin; height: 37vmin; background: var(--surface); border: .55vmin solid var(--stroke); border-radius: 2vmin;
+         box-shadow: var(--shadow, none); overflow: hidden; display: flex; flex-direction: column; }
+  #mon .bar { font-family: var(--head); font-size: 3.8vmin; padding: 1vmin 2.4vmin; background: var(--surface2); border-bottom: .35vmin solid var(--stroke); }
+  #prompt { font-family: var(--head); font-size: 6.2vmin; line-height: 1.22; padding: 2.4vmin 3vmin; white-space: pre-wrap; }
+  #bad { font-size: 4.6vmin; border-color: var(--warn); color: var(--warn); }
+  #lever-lb { font-family: var(--head); font-size: 5vmin; white-space: nowrap; }
+  #qm { font-family: var(--head); font-size: 26vmin; color: var(--acc); line-height: 1; }
+  #hop { width: 25vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="mon"><div class="bar">Lời dặn cho AI</div><div id="prompt"></div></div>
+  <div class="paper" id="bad">Dạ đây là kết quả: {…</div>
+  <div class="note" id="plb">chương trình</div>
+  <div id="lever-lb">structured output</div>
+  <div id="qm">?</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+T.place('#mon', 76, 28);
+T.place('#bad', 76, 53);
+T.place('#plb', 76, 84);
+T.place('#lever-lb', 133, 13);
+T.place('#qm', 123, 36);
+T.place('#hop', 15, 60);
+
+// máy "chương trình" + khói
+const mc = T.machine(svg, 76, 69, 34, 19);
+mc.id = 'mc';
+T.mk('rect', { x: -11, y: -5, width: 22, height: 9, rx: 1.2, fill: 'var(--surface2)', stroke: T.INK, 'stroke-width': 0.7 }, mc.inner);
+const faceL = T.mk('path', { d: 'M-5 -1 l2.4 2.4 m0 -2.4 l-2.4 2.4 M3 -1 l2.4 2.4 m0 -2.4 l-2.4 2.4', stroke: 'var(--warn)', 'stroke-width': 0.8, 'stroke-linecap': 'round', fill: 'none', opacity: 0 }, mc.inner);
+const smokes = [0, 1, 2, 3, 4].map(() => T.mk('circle', { r: 2.6, fill: 'var(--dim)', opacity: 0 }, svg));
+
+// tờ giấy dặn trên tay Hộp
+const sh = T.mk('g', { id: 'sh' }, svg);
+T.mk('rect', { x: 26, y: 38, width: 13, height: 17, rx: 0.8, fill: 'var(--surface)', stroke: T.INK, 'stroke-width': 0.7 }, sh);
+[42, 45.5, 49].forEach((yy) => T.line(sh, 28.5, yy, 36.5, yy, { sw: 0.6 }));
+
+// công tắc to
+const swg = T.mk('g', { id: 'sw' }, svg);
+T.mk('rect', { x: 113.8, y: 21.2, width: 40, height: 56, rx: 4, fill: T.INK }, swg);
+T.mk('rect', { x: 113, y: 20, width: 40, height: 56, rx: 4, fill: 'var(--surface)', stroke: T.INK, 'stroke-width': 1.1 }, swg);
+const onBg = T.mk('rect', { x: 113, y: 20, width: 40, height: 56, rx: 4, fill: T.TEAL, stroke: T.INK, 'stroke-width': 1.1, opacity: 0 }, swg);
+T.text(swg, 122, 66, 'TẮT', { size: 4.2 });
+T.text(swg, 144, 66, 'BẬT', { size: 4.2 });
+T.mk('rect', { x: 124, y: 46, width: 18, height: 8, rx: 4, fill: 'var(--surface2)', stroke: T.INK, 'stroke-width': 0.8 }, swg);
+const lever = T.classic(T.mk('g', {}, swg));
+T.line(lever, 133, 50, 133, 30, { sw: 3 });
+T.mk('circle', { cx: 133, cy: 28, r: 5.5, fill: 'var(--acc)', stroke: T.INK, 'stroke-width': 1 }, lever);
+T.mk('circle', { cx: 133, cy: 50, r: 3, fill: 'var(--surface)', stroke: T.INK, 'stroke-width': 0.8 }, swg);
+
+const PROMPT = 'Chỉ trả về JSON,\nkhông thêm gì khác.';
+V.scene((t) => {
+  const ask = V.cue('ask', 1.24), crash = V.cue('crash', 5.09), flip = V.cue('flip', 8.94), q = V.cue('q', 12.47);
+  const hit = crash + 0.65;
+
+  V.show('#mon', 0.1, { from: 'pop' });
+  V.show('#hop', 0.25, { from: 'drop' });
+  V.show('#sh', 0.5, { from: 'pop' });
+  V.type('#prompt', PROMPT, ask, 20);
+  V.show('#mc', 0.5, { from: 'up' });
+  V.show('#plb', 0.7, { from: 'fade' });
+
+  // [[crash]] khối chữ rơi xuống máy, máy sập, khói bốc
+  V.show('#bad', crash, flip + 0.3, { from: 'drop', dist: 3 });
+  V.shake(hit, 1.5);
+  const broke = t >= hit && t < flip + 0.7;
+  faceL.setAttribute('opacity', broke ? 1 : 0);
+  mc.lamp.setAttribute('fill', broke ? 'var(--warn)' : 'var(--acc2)');
+  mc.body.setAttribute('fill', broke ? T.RED : 'var(--surface)');
+  const sm = V.p(hit, hit + 0.5) * (1 - V.p(flip + 0.2, flip + 0.9));
+  smokes.forEach((c, i) => {
+    const age = ((t * 0.85 + i / 5) % 1);
+    c.setAttribute('cx', 76 + Math.sin(t * 2 + i * 2) * (1.5 + age * 3));
+    c.setAttribute('cy', 58 - age * 20);
+    c.setAttribute('r', 1.8 + age * 3);
+    c.setAttribute('opacity', (sm * 0.65 * (1 - age)).toFixed(3));
+  });
+
+  // [[flip]] gạt công tắc sang BẬT
+  V.show('#sw', flip - 0.7, { from: 'pop' });
+  V.show('#lever-lb', flip - 0.45, { from: 'swing' });
+  const on = V.ease.outBack((t - flip) / 0.4);
+  lever.setAttribute('transform', `rotate(${(-32 + 64 * on).toFixed(2)} 133 50)`);
+  onBg.setAttribute('opacity', V.clamp(on).toFixed(3));
+  V.sfx('click', flip, 0.8);
+  V.sfx('ding', flip + 0.35, 0.45);
+
+  // [[q]] dấu hỏi lớn trên công tắc
+  V.show('#qm', q, { from: 'zoom' });
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [ask, 'happy'], [hit, 'surprised'], [flip + 0.4, 'happy'], [q, 'think']],
+    arm: [[0, 'point'], [hit, 'raise'], [flip, 'point']],
+    look: [[0, 'right'], [hit, 'down'], [flip, 'right']],
+  });
+
+  V.camera([
+    { at: 0, on: [-6, -6], zoom: 1.08 },
+    { at: crash, on: [-2, 5], zoom: 1.07, dur: 0.6 },
+    { at: flip - 0.8, on: [10, 0], zoom: 1.02, dur: 0.8 },
+    { at: q, on: '#sw', zoom: 1.28, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

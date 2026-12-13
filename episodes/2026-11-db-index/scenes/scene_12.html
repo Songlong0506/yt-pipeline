@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 3.4vmin; width: 100%; }
+  #note { font-size: 3vmin; font-weight: 700; color: var(--dim); letter-spacing: .04em; }
+  #chain { position: relative; padding-top: 7vmin; padding-bottom: 4vmin; }
+  .leafrow { display: flex; gap: 2.4vmin; position: relative; z-index: 2; }
+  .leaf { width: 11vmin; height: 11vmin; border-radius: 1.8vmin; display: grid; place-items: center;
+          font-size: 4vmin; font-weight: 800; font-family: var(--mono);
+          background: var(--surface2); border: .35vmin solid var(--line); color: var(--dim); }
+  /* sợi dây nối các lá (chuỗi hạt) — nằm ngay dưới hàng lá */
+  #link { position: absolute; left: 3vmin; right: 3vmin; top: calc(7vmin + 11vmin + 1vmin); height: .9vmin;
+          background: var(--acc2); border-radius: 99vmin; box-shadow: 0 0 1.4vmin color-mix(in srgb, var(--acc2) 60%, transparent);
+          z-index: 1; opacity: 0; }
+  .stub { position: absolute; width: .5vmin; background: var(--acc2); top: calc(7vmin + 11vmin); height: 1.4vmin; translate: -50% 0; z-index: 1; }
+  #bracket { position: absolute; top: 1.2vmin; height: 4vmin; border: .5vmin solid var(--acc);
+             border-bottom: none; border-radius: 1vmin 1vmin 0 0; opacity: 0; }
+  #blabel { position: absolute; top: -1vmin; font-size: 3.2vmin; font-weight: 800; color: var(--acc); white-space: nowrap; translate: -50% 0; }
+  #dot { position: absolute; top: calc(7vmin + 11vmin + 1.45vmin); width: 3.2vmin; height: 3.2vmin; border-radius: 50%;
+         background: var(--acc); box-shadow: 0 0 2vmin var(--acc); translate: -50% -50%; opacity: 0; z-index: 3; }
+  #result { display: flex; align-items: center; gap: 2vmin; }
+  #result .rlbl { font-size: 3.4vmin; font-weight: 800; color: var(--acc2); }
+  #result .rvals { display: flex; gap: 1.4vmin; }
+  #result .rv { padding: .8vmin 1.8vmin; border-radius: 1vmin; background: color-mix(in srgb, var(--acc2) 20%, var(--surface2));
+                border: .3vmin solid color-mix(in srgb, var(--acc2) 55%, transparent); font-family: var(--mono); font-weight: 800; font-size: 3.2vmin; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Không chỉ tìm một dòng</div>
+    <div class="wrap">
+      <div id="note">tầng lá của cây — nối nhau theo thứ tự (ngày)</div>
+      <div id="chain">
+        <div class="leafrow" id="leafrow"></div>
+        <div id="link"></div>
+        <div id="bracket"><div id="blabel">ngày 1 → ngày 10</div></div>
+        <div id="dot"></div>
+      </div>
+      <div id="result" style="opacity:0">
+        <span class="rlbl">Kết quả (đã sắp sẵn):</span>
+        <span class="rvals" id="rvals"></span>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const DAYS = ['1', '4', '7', '9', '10', '14', '18', '22', '28'];
+const INRANGE = 5; // ngày 1..10 = 5 lá đầu
+const leaves = DAYS.map((d) => {
+  const el = document.createElement('div');
+  el.className = 'leaf'; el.textContent = d;
+  V.$('#leafrow').appendChild(el);
+  return el;
+});
+DAYS.slice(0, INRANGE).forEach((d) => {
+  const el = document.createElement('span'); el.className = 'rv'; el.textContent = d;
+  V.$('#rvals').appendChild(el);
+});
+const cx = (el) => el.offsetLeft + el.offsetWidth / 2;
+// cuống nhỏ nối mỗi lá xuống sợi dây
+const stubs = leaves.map((el) => {
+  const s = document.createElement('div'); s.className = 'stub'; s.style.opacity = '0';
+  V.$('#chain').appendChild(s); return s;
+});
+V.scene((t) => {
+  const linked = V.cue('linked', 2.94), range = V.cue('range', 6.63),
+        walk = V.cue('walk', 9.59), sortfree = V.cue('sortfree', 11.62);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#note', 0.3, { from: 'fade' });
+  V.stagger(leaves, 0.5, 0.07, { from: 'pop', dur: 0.35 });
+
+  // nối các lá (chuỗi hạt): sợi dây + cuống từng lá
+  const lk = V.clamp((t - linked) / 0.5);
+  V.$('#link').style.opacity = lk;
+  stubs.forEach((s, i) => { s.style.left = cx(leaves[i]) + 'px'; s.style.opacity = lk; });
+
+  // khoảng ngày 1→10: bracket trên 5 lá đầu
+  if (t >= range) {
+    const l0 = leaves[0], l4 = leaves[INRANGE - 1];
+    const left = l0.offsetLeft, right = l4.offsetLeft + l4.offsetWidth;
+    const br = V.$('#bracket');
+    br.style.left = left + 'px'; br.style.width = (right - left) + 'px';
+    br.style.opacity = V.clamp((t - range) / 0.4);
+    V.$('#blabel').style.left = ((left + right) / 2) + 'px';
+  } else V.$('#bracket').style.opacity = 0;
+
+  // chạy dọc nhặt lá trong khoảng
+  const wp = V.clamp((t - walk) / Math.max(0.1, sortfree - walk));
+  if (t >= walk) {
+    const fidx = wp * (INRANGE - 1);
+    const i = Math.min(INRANGE - 1, Math.floor(fidx));
+    const frac = fidx - i;
+    const a = cx(leaves[i]), b = cx(leaves[Math.min(INRANGE - 1, i + 1)]);
+    const dot = V.$('#dot');
+    dot.style.left = V.lerp(a, b, frac) + 'px';
+    dot.style.opacity = wp < 1 ? 1 : 0;
+    leaves.forEach((el, k) => {
+      const picked = k < INRANGE && k <= Math.ceil(fidx);
+      el.style.borderColor = picked ? 'var(--acc2)' : 'var(--line)';
+      el.style.color = picked ? 'var(--acc2)' : 'var(--dim)';
+      el.style.background = picked ? 'color-mix(in srgb, var(--acc2) 16%, var(--surface2))' : 'var(--surface2)';
+    });
+  }
+
+  // kết quả gom lại, đã sắp sẵn
+  V.show('#result', sortfree + 0.2, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

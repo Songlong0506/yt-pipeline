@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #k { margin-bottom: 1vmin; }
+  svg#hero { width: 142vmin; height: 78vmin; overflow: visible; }
+  svg#hero text { font-family: "Be Vietnam Pro", sans-serif; }
+  @media (orientation: portrait) { svg#hero { width: 92vw; height: 60vh; } }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Bộ nhớ dài hạn · agent 'học' được bạn</div>
+    <svg id="hero" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = V.$('#hero');
+const mk = MEM.mk;
+const cab = MEM.cabinet(svg, 12, 14, 46, 92, 3);
+const drawerLabels = ["sở thích", "thói quen", "việc đã làm"];
+const dlabels = cab.drawers.map((d, i) => {
+  // ẩn tay nắm, thay bằng nhãn
+  d.handle.setAttribute("opacity", "0");
+  const tx = mk("text", { x: d.cx, y: d.cy + 2, "text-anchor": "middle", fill: "var(--acc2)",
+    "font-size": 5, "font-weight": 700 }, svg);
+  tx.textContent = drawerLabels[i];
+  return tx;
+});
+
+// --- phần A: cá nhân hoá (khung chat) ---
+const chatG = mk("g", {}, svg);
+mk("rect", { x: 92, y: 24, width: 98, height: 40, rx: 5, fill: "#1b2140",
+  stroke: "var(--acc3)", "stroke-width": 1, "stroke-opacity": 0.6 }, chatG);
+const ca1 = mk("text", { x: 100, y: 40, fill: "var(--ink)", "font-size": 5.4, "font-weight": 600 }, chatG);
+ca1.textContent = "Trả lời của agent…";
+const ca2 = mk("text", { x: 100, y: 54, fill: "var(--acc2)", "font-size": 5.8, "font-weight": 800 }, chatG);
+ca2.textContent = "đúng ý bạn ✓";
+// hồ sơ bay từ tủ sang chat
+const fly = MEM.sheet(svg, 60, 50, 15, 20, "var(--acc2)");
+
+// --- phần B: câu hỏi "nối bằng cách nào?" ---
+const dk = MEM.desk(svg, 150, 86, { papers: 2, w: 54 });
+const qmark = mk("text", { x: 96, y: 66, "text-anchor": "middle", fill: "var(--acc)",
+  "font-size": 22, "font-weight": 900 }, svg);
+qmark.textContent = "?";
+const qlbl = mk("text", { x: 100, y: 112, "text-anchor": "middle", fill: "var(--ink)",
+  "font-size": 5.4, "font-weight": 800 }, svg);
+qlbl.textContent = "nối tủ to với bàn nhỏ bằng cách nào?";
+
+V.scene((t) => {
+  const luu = V.cue('luu', 3.15), canhan = V.cue('canhan', 6.14), noi = V.cue('noi', 12.18);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show(cab.body, 0.3, { from: 'fade' });
+  V.stagger(cab.drawers.map(d => d.g), 0.5, 0.12, { from: 'scale' });
+  V.stagger(dlabels, luu, 0.3, { from: 'fade' });
+
+  // [[canhan]] hồ sơ bay sang chat, câu trả lời "đúng ý bạn"
+  const flyP = V.ease.inOut(V.p(canhan, canhan + 0.9));
+  fly.style.opacity = (V.p(canhan, canhan + 0.2)) * V.clamp(1 - V.p(noi - 0.4, noi));
+  fly.setAttribute("transform", `translate(${70 * flyP} ${-8 * flyP})`);
+  const chatIn = V.show(chatG, canhan + 0.3, { from: 'up', dist: 3 });
+  chatG.style.opacity = Math.min(chatIn, V.clamp(1 - V.p(noi - 0.4, noi)));
+  V.show(ca2, canhan + 1.2, { from: 'fade' });
+
+  // [[noi]] phần B: tủ to · bàn nhỏ · dấu hỏi
+  const bp = V.p(noi, noi + 0.1);
+  dk.group.style.opacity = V.show(dk.group, noi, { from: 'up', dist: 3 });
+  qmark.style.opacity = V.p(noi + 0.2, noi + 0.6) * (0.7 + 0.3 * V.pulse(noi + 0.6, 1.6));
+  V.show(qlbl, noi + 0.4, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

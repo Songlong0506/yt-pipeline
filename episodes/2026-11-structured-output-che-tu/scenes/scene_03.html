@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #nope { font-size: 4.6vmin; }
+  #clb { font-size: 3.8vmin; }
+  #paper { font-size: 3.8vmin; }
+  #ml { font-size: 3.8vmin; border-color: var(--warn); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="paper" id="paper">chỉ trả JSON</div>
+  <div class="note a1" id="nope">nghiêng cân, không phải khoá cửa</div>
+  <div class="note" id="ml">"Dạ đây là…"</div>
+  <div class="note" id="clb">số lần gọi</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = T.art();
+const CX = 80, CY = 19, L = 52;
+const cen = [CX, CY];
+
+// trụ cân
+const post = T.mk('g', { id: 'post' }, svg);
+T.mk('path', { d: `M${CX - 16} 80 H${CX + 16} L${CX + 10} 74 H${CX - 10} Z`, fill: 'var(--surface2)', stroke: T.INK, 'stroke-width': 1, 'stroke-linejoin': 'round' }, post);
+T.mk('rect', { x: CX - 2.2, y: CY, width: 4.4, height: 56, fill: 'var(--surface)', stroke: T.INK, 'stroke-width': 1 }, post);
+
+// đòn cân
+const beam = T.classic(T.mk('g', {}, svg));
+T.mk('rect', { x: CX - L - 2, y: CY - 1.6, width: 2 * L + 4, height: 3.2, rx: 1.6, fill: 'var(--surface)', stroke: T.INK, 'stroke-width': 1 }, beam);
+T.mk('circle', { cx: CX, cy: CY, r: 4, fill: 'var(--acc)', stroke: T.INK, 'stroke-width': 1 }, svg);
+
+function pan(side) {
+  const g = T.classic(T.mk('g', {}, svg));
+  T.line(g, 0, 0, -20, 30, { sw: 0.7 });
+  T.line(g, 0, 0, 20, 30, { sw: 0.7 });
+  T.mk('path', { d: 'M-24 30 H24 Q22 40 0 40 Q-22 40 -24 30 Z', fill: 'var(--surface)', stroke: T.INK, 'stroke-width': 1, 'stroke-linejoin': 'round' }, g);
+  return g;
+}
+const pL = pan(-1), pR = pan(1);
+
+// đĩa trái: gạch JSON + giấy dặn
+const jb = T.brick(pL, 0, 25.2, 'JSON', { size: 5.2, h: 11, fill: T.TEAL, w: 22 });
+jb.id = 'jb';
+T.place('#paper', 28, 34);
+
+// đĩa phải: viên bi nhỏ
+const marble = T.classic(T.mk('g', { id: 'mbl' }, pR));
+T.mk('circle', { cx: 0, cy: 27.8, r: 2.4, fill: 'var(--warn)', stroke: T.INK, 'stroke-width': 0.7 }, marble);
+
+// bộ đếm số lần gọi (vạch đếm, không có con số)
+const tallies = [];
+const tg = T.mk('g', { id: 'tg' }, svg);
+for (let i = 0; i < 18; i++) {
+  tallies.push(T.mk('line', { x1: 110 + i * 2.1, y1: 74, x2: 110 + i * 2.1, y2: 81, stroke: T.INK, 'stroke-width': 0.9, 'stroke-linecap': 'round' }, tg));
+}
+T.place('#clb', 128, 69);
+T.place('#nope', 80, 8.6);
+T.place('#ml', 132, 30);
+
+V.scene((t) => {
+  const words = V.cue('words', 1.98), nope = V.cue('nope', 7.06), slim = V.cue('slim', 8.51);
+  const roll = V.wordAt('xuất', slim + 4.1, { after: slim });
+
+  V.show('#post', 0.05, { from: 'up' });
+  // nghiêng dần khi tờ giấy đặt lên đĩa trái
+  const a = 7 * V.ease.outBack((t - words - 0.3) / 0.9) + Math.sin(t * 1.4) * 0.35;
+  const r = a * Math.PI / 180;
+  beam.setAttribute('transform', `rotate(${(-a).toFixed(3)} ${CX} ${CY})`);
+  const lx = CX - L * Math.cos(r), ly = CY + L * Math.sin(r), rx = CX + L * Math.cos(r), ry = CY - L * Math.sin(r);
+  pL.setAttribute('transform', `translate(${lx.toFixed(2)} ${ly.toFixed(2)})`);
+  pR.setAttribute('transform', `translate(${rx.toFixed(2)} ${ry.toFixed(2)})`);
+
+  // tờ giấy "chỉ trả JSON"
+  const pap = document.getElementById('paper');
+  V.show(pap, words, { from: 'drop', dist: 2 });
+  pap.style.left = ((lx + 0) / T.W * 100) + '%';
+  pap.style.top = ((ly + 13) / T.H * 100) + '%';
+  V.show('#jb', 0.3, { from: 'pop' });
+  V.show('#nope', nope, { from: 'zoom', dur: 0.35 });
+
+  // [[slim]] viên bi vẫn còn đó, bộ đếm chạy, rồi bi lăn ra
+  const rp = V.ease.in((t - roll) / 0.8);
+  // lăn khỏi đĩa rồi rơi xuống cuối dãy vạch đếm (toạ độ đích tính theo vị trí đĩa phải)
+  const tx = 149 - rx, ty = 71 - (ry + 27.8);
+  marble.setAttribute('transform', `translate(${(rp * tx).toFixed(2)} ${(rp * rp * ty - Math.sin(Math.PI * V.clamp(rp * 1.4)) * 3).toFixed(2)})`);
+  const lb = document.getElementById('ml');
+  V.show(lb, slim + 0.2, { from: 'pop' });
+  lb.style.left = ((rx + 4) / T.W * 100) + '%';
+  lb.style.top = ((ry + 17) / T.H * 100) + '%';
+  V.show('#clb', slim + 0.6, { from: 'fade' });
+  const n = Math.floor(V.clamp((t - slim - 0.6) / (roll - slim - 0.6)) * tallies.length);
+  tallies.forEach((l, i) => l.setAttribute('opacity', i < n ? 1 : 0));
+  V.sfx('tick', slim + 0.6, 0.3, roll - slim - 0.6);
+  V.sfx('boop', roll, 0.6);
+  if (t >= roll + 0.5) { tallies[tallies.length - 1].setAttribute('stroke', 'var(--warn)'); }
+
+  V.camera([
+    { at: 0, on: [0, 2], zoom: 1.04 },
+    { at: words, on: [-30, 8], zoom: 1.18, dur: 0.8 },
+    { at: nope, on: [0, 0], zoom: 1, dur: 0.7 },
+    { at: slim, on: [38, 10], zoom: 1.45, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

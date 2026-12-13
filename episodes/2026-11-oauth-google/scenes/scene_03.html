@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #hop { width: 24vmin; }
+  .tag { position: absolute; font-family: var(--head); font-size: 4vmin; white-space: nowrap;
+         padding: 1vmin 2.2vmin; transform: translate(-50%, -50%); }
+  #appTag { background: #ffe58a; color: #2a241d; border: .35vmin solid var(--stroke); border-radius: .6vmin; box-shadow: var(--shadow, none); }
+  #keyTag { background: var(--surface); border: .3vmin solid var(--acc); border-radius: 99vmin; font-size: 3.2vmin; font-weight: 700; box-shadow: var(--shadow, none); }
+  .door { position: absolute; transform: translate(-50%, -50%);
+          display: flex; flex-direction: column; align-items: center; gap: 1vmin; width: 30vmin;
+          padding: 2vmin 1.4vmin; border-radius: 1.6vmin; background: var(--surface);
+          border: .4vmin solid var(--line); }
+  .door .icon { font-size: 5.4vmin; color: var(--dim); }
+  .door .nm { font-size: 3.2vmin; font-weight: 700; }
+  .door .st { font-size: 2.9vmin; font-weight: 700; }
+  #wallTag { position: absolute; transform: translate(-50%, -50%); font-size: 3.2vmin; font-weight: 800; letter-spacing: .04em; color: var(--dim); }
+  @media (orientation: portrait) {
+    #hop { width: 30vmin; }
+    .door { width: 34vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="mascot" id="hop"></div>
+  <div class="tag" id="appTag">Ứng dụng</div>
+  <div class="tag" id="keyTag">mật khẩu</div>
+  <div class="door" id="d1"><i data-icon="chat"></i><div class="nm">Gmail</div><div class="st">khoá</div></div>
+  <div class="door" id="d2"><i data-icon="db"></i><div class="nm">Drive</div><div class="st">khoá</div></div>
+  <div class="door" id="d3"><i data-icon="user"></i><div class="nm">Danh bạ</div><div class="st">khoá</div></div>
+  <div class="door" id="d4"><i data-icon="warning"></i><div class="nm">Đổi mật khẩu</div><div class="st">khoá</div></div>
+  <div id="wallTag">TÀI KHOẢN GOOGLE</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const P = V.portrait;
+const svg = M.art();
+// khung "tài khoản" bao quanh 4 cánh cửa
+const wall = P ? { x: 10, y: 70, w: 72, h: 78 } : { x: 84, y: 16, w: 70, h: 62 };
+M.mk('rect', { x: wall.x, y: wall.y, width: wall.w, height: wall.h, rx: 3, fill: 'color-mix(in srgb, var(--acc3) 10%, var(--surface))', stroke: 'var(--stroke)', 'stroke-width': 0.9 }, svg).id = 'wallBox';
+
+const boothBase = P ? [46, 60] : [38, 62];
+const booth = M.booth(svg, boothBase[0], boothBase[1], P ? 30 : 26, P ? 24 : 30, { color: 'var(--acc)' });
+booth.group.id = 'booth';
+
+// chìa khoá (mật khẩu) — bắt đầu ở tay Hộp
+const keyG = M.key(svg, P ? 26 : 16, P ? 118 : 56, P ? 16 : 14, 'var(--acc)');
+keyG.id = 'keyG';
+const keyStart = P ? [26, 118] : [16, 56];
+const keyAtBooth = [boothBase[0], boothBase[1] - (P ? 12 : 15)];
+
+const L = P
+  ? { hop: [22, 118], appTag: [46, 40], doors: [[28, 88], [64, 88], [28, 122], [64, 122]], wallTag: [46, 70] }
+  : { hop: [14, 56], appTag: [38, 40], doors: [[101, 32], [137, 32], [101, 62], [137, 62]], wallTag: [119, 14] };
+M.place('#hop', ...L.hop);
+M.place('#appTag', ...L.appTag);
+['#d1', '#d2', '#d3', '#d4'].forEach((s, i) => M.place(s, ...L.doors[i]));
+M.place('#wallTag', ...L.wallTag);
+M.place('#keyTag', ...keyStart);
+
+const openDoor = (sel, p, danger) => {
+  const el = V.$(sel);
+  const c = danger ? 'var(--warn)' : 'var(--acc)';
+  el.style.borderColor = p > 0.5 ? c : 'var(--line)';
+  el.querySelector('.icon').style.color = p > 0.5 ? c : 'var(--dim)';
+  const st = el.querySelector('.st');
+  st.textContent = p > 0.5 ? (danger ? 'MỞ TOANG!' : 'mở toang') : 'khoá';
+  st.style.color = p > 0.5 ? c : 'var(--dim)';
+};
+
+V.scene((t) => {
+  const give = V.cue('give', 2.32), all = V.cue('all', 6.66), change = V.cue('change', 11.21);
+
+  V.show('#hop', 0.3, { from: 'drop' });
+  V.show('#booth', 0.5, { from: 'up' });
+  V.show('#appTag', 0.8, { from: 'swing' });
+  V.show('#wallBox', all - 0.4, { from: 'fade' });
+  V.show('#wallTag', all - 0.2, { from: 'fade' });
+
+  // [[give]] chìa "mật khẩu" trượt từ Hộp sang Ứng dụng
+  const gp = V.ease.inOut(V.p(give, give + 0.9));
+  const kx = V.lerp(keyStart[0], keyAtBooth[0], gp), ky = V.lerp(keyStart[1], keyAtBooth[1], gp) - Math.sin(gp * Math.PI) * 10;
+  M.shift(keyG, kx - keyStart[0], ky - keyStart[1], gp * 18);
+  M.place('#keyTag', kx, ky - 8);
+  V.show('#keyTag', 0.6, give + 1.0, { from: 'fade' });
+  if (gp > 0.02 && gp < 0.98) V.sfx('swish', give, 0.4);
+
+  // [[all]] chìa vạn năng mở toang mọi ngăn
+  V.stagger(['#d1', '#d2', '#d3'], all, 0.0, { from: 'pop' });
+  V.show('#d4', all, { from: 'pop' });
+  openDoor('#d1', V.p(all + 0.3, all + 0.7));
+  openDoor('#d2', V.p(all + 0.5, all + 0.9));
+  openDoor('#d3', V.p(all + 0.7, all + 1.1));
+  if (V.p(all + 0.3, all + 0.4) > 0) V.sfx('thud', all + 0.35, 0.5);
+
+  // [[change]] ngăn "Đổi mật khẩu" bật mở, cảnh báo đỏ nhấp nháy
+  const dp = V.p(change, change + 0.4);
+  openDoor('#d4', dp, true);
+  const blink = dp > 0.9 ? 0.6 + 0.4 * Math.sin(t * 9) : 0;
+  V.$('#d4').style.boxShadow = blink ? `0 0 ${(2 + 4 * blink).toFixed(2)}vmin var(--warn)` : '';
+  if (V.p(change, change + 0.1) > 0) V.sfx('boop', change, 0.5);
+
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [give, 'think'], [all, 'surprised'], [change, 'sad']],
+    arm: [[0, 'down'], [give, 'point'], [all, 'raise']],
+    look: [[0, 'right'], [all, 'right']],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.08 },
+    { at: give, on: '#booth', zoom: 1.2, dur: 0.8 },
+    { at: all, on: '#wallBox', zoom: 1.12, dur: 0.9 },
+    { at: change, on: '#d4', zoom: 1.3, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

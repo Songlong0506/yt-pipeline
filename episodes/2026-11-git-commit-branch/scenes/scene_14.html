@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="lbl acc2" id="past">quá khứ chung</div>
+  <div class="lbl big acc" id="base">điểm chung</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = G.art();
+const S = 0.95;
+const arrowsG = G.mk('g', {}, svg);
+const pastBg = G.mk('rect', { x: 10, y: 28, width: 62, height: 36, rx: 4, style: 'fill: color-mix(in srgb, var(--acc2) 14%, transparent)', stroke: 'var(--acc2)', 'stroke-width': 0.5, 'stroke-dasharray': '1.4 1' }, svg);
+svg.insertBefore(pastBg, arrowsG);
+const C1 = G.photo(svg, 24, 46, S, { cap: 'a1f3' });
+const C2 = G.photo(svg, 56, 46, S, { cap: '7b2e' });
+const T1 = G.photo(svg, 96, 25, S, { cap: '58d1', tint: 'var(--acc3)' });
+const M1 = G.photo(svg, 96, 67, S, { cap: 'e05a', tint: 'var(--acc)' });
+const a21 = G.parentArrow(arrowsG, C2, C1);
+const aT = G.arrow(arrowsG, [T1.left - 0.8, T1.y, C2.right + 1.2, C2.y - 5], { bend: 4, width: 0.7, head: 2.4 });
+const aM = G.arrow(arrowsG, [M1.left - 0.8, M1.y, C2.right + 1.2, C2.y + 5], { bend: -4, width: 0.7, head: 2.4 });
+const test = G.tag(svg, 'testing', G.C.testing);
+const main = G.tag(svg, 'main', G.C.main);
+const pin = G.headPin(svg, { pole: 5 });
+const sT0 = G.tagSpot(C2, test, 0, 'right'), sM0 = G.tagSpot(C2, main, 1, 'right');
+const sT1 = G.tagSpot(T1, test, 0, 'right'), sM1 = G.tagSpot(M1, main, 0, 'right');
+const sMup = G.tagSpot(C2, main, 0, 'right');
+const dots = [aT, aM].map(() => G.mk('circle', { r: 1.8, fill: 'var(--acc)', stroke: G.INK, 'stroke-width': 0.4 }, svg));
+
+G.place('#past', 40, 71);
+G.place('#base', 56, 21);
+
+V.scene((t) => {
+  const c1 = V.cue('c1', 1.7), back = V.cue('back', 4.46), fork = V.cue('fork', 6.39), base = V.cue('base', 9.85);
+
+  V.stagger([C1.g, C2.g], 0.1, 0.25, { from: 'pop', dur: 0.6 });
+  G.drawArrow(a21, 0.6, 0.35);
+  V.show(test.g, 0.8, { from: 'pop' }); V.show(main.g, 1.0, { from: 'pop' });
+  V.show(pin.g, 1.1, { from: 'pop', sfx: false });
+
+  // [[c1]] commit trên testing: ảnh mới mọc nhánh trên, nhãn testing tiến lên
+  V.show(T1.g, c1, { from: 'pop' });
+  G.drawArrow(aT, c1 + 0.6, 0.4);
+  const pT = V.ease.inOut(V.p(c1 + 1.0, c1 + 1.8));
+  const [ttx, tty] = G.arc(pT, sT0[0], sT0[1], sT1[0], sT1[1], 4);
+  test.at(ttx, tty);
+  // main nhích lên chỗ trống trên ảnh chung
+  const up = V.ease.inOut(V.p(c1 + 1.8, c1 + 2.2));
+  // [[back]] HEAD nhảy về main · ảnh mới mọc nhánh dưới, main tiến theo
+  V.show(M1.g, back + 0.7, { from: 'pop' });
+  G.drawArrow(aM, back + 1.2, 0.4);
+  const pM = V.ease.inOut(V.p(back + 1.5, back + 2.3));
+  const mStart = [V.lerp(sM0[0], sMup[0], up), V.lerp(sM0[1], sMup[1], up)];
+  const [mmx, mmy] = pM > 0 ? G.arc(pM, sMup[0], sMup[1], sM1[0], sM1[1], -4) : mStart;
+  main.at(mmx, mmy);
+  if (t >= c1 + 1.0) V.sfx('swish', c1 + 1.0, 0.4);
+  if (t >= back + 1.5) V.sfx('swish', back + 1.5, 0.4);
+  // HEAD bám theo nhãn đang được chọn
+  const jump = V.ease.inOut(V.p(back, back + 0.6));
+  const onT = [ttx + 1.5, tty - test.h / 2], onM = [mmx + 1.5, mmy - main.h / 2];
+  const [hx, hy] = jump <= 0 ? onT : jump >= 1 ? onM : G.arc(jump, onT[0], onT[1], onM[0], onM[1], 8);
+  pin.at(hx, hy);
+  if (t >= back + 0.6) V.sfx('click', back + 0.6, 0.45);
+
+  // [[fork]] hình chữ Y: hai nhánh chung một quá khứ
+  V.show(pastBg, fork + 0.2, { from: 'fade' });
+  V.show('#past', fork + 0.5, { from: 'pop' });
+
+  // [[base]] hai đốm sáng lần ngược mũi tên cha, gặp nhau ở ảnh chung
+  [aT, aM].forEach((a, i) => V.along(dots[i], a.line, V.ease.inOut(V.p(base + 0.2, base + 1.4))));
+  const met = t >= base + 1.4;
+  C2.frame.style.stroke = met ? 'var(--acc)' : 'var(--photo-line, var(--stroke))';
+  C2.frame.style.strokeWidth = met ? '1.2' : '';
+  if (met) V.sfx('ding', base + 1.4, 0.55);
+  V.show('#base', base + 1.4, { from: 'pop', sfx: false });
+
+  V.camera([
+    { at: 0, on: [-30, 0], zoom: 1.25, strength: 1 },
+    { at: c1 - 0.1, on: [18, -14], zoom: 1.25, strength: 1, dur: 0.9 },
+    { at: back + 0.4, on: [18, 14], zoom: 1.25, strength: 1, dur: 0.9 },
+    { at: fork, zoom: 1, dur: 1.0 },
+    { at: base, on: [-6, -6], zoom: 1.15, strength: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

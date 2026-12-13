@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .wd.grey { border-color: var(--dim); color: var(--dim); box-shadow: none; filter: grayscale(1); opacity: .75; }
+  #flip { perspective: 400px; }
+  #flipinner { transform-style: preserve-3d; }
+  .wd { font-size: 4vmin; padding: 1.1vmin 2vmin; }
+</style>
+</head>
+<body data-duration="10.47">
+  <svg id="art"></svg>
+  <div class="lbl caption" id="lRong">tự nó: không rõ nghĩa</div>
+  <div class="lbl caption" id="lCau">phải xét <b>cả câu</b></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const S = ["Con", "mèo", "không", "trèo", "lên", "cái", "cây", "vì", "nó", "quá", "mệt"];
+const cls = { 1: "meo", 6: "cay" };
+const y0 = 46, x0 = 16, dx = (160 - 2 * x0) / (S.length - 1);
+const slot = (i) => x0 + i * dx;
+
+// khung bao cả câu (vẽ dần ở [[cacau]])
+const frame = M.mk("rect", { x: x0 - 7, y: y0 - 13, width: 160 - 2 * (x0 - 7), height: 26, rx: 2,
+  fill: "none", stroke: "var(--acc3)", "stroke-width": 0.6, "stroke-dasharray": "3 2" }, svg);
+
+// dây chú ý nó→(mèo/cây)
+const wire = M.wire(svg, slot(8), y0 - 3.5, slot(1), y0 - 3.5, { color: "var(--acc)", bow: -20 });
+
+// các thẻ, trừ 'nó' (idx8) và 'mệt' (idx10) dựng riêng
+const cards = S.map((w, i) => {
+  if (i === 8 || i === 10) return null;
+  const el = M.label(w, slot(i), y0, "wd" + (cls[i] ? " " + cls[i] : ""));
+  if (i === 1) el.id = "cMeo";
+  if (i === 6) el.id = "cCay";
+  return el;
+});
+
+// 'nó' = wrapper trượt từ giữa về chỗ + lõi để đổi xám
+const noWrap = M.label("", slot(8), y0, "");
+noWrap.id = "sNo";
+const noEl = document.createElement("div");
+noEl.className = "wd noi";
+noEl.textContent = "nó";
+noEl.style.fontSize = "3.9vmin";
+noWrap.appendChild(noEl);
+
+// 'mệt'/'cao' lật thẻ
+const flip = M.label("", slot(10), y0, "");
+flip.id = "flip";
+const fin = document.createElement("div");
+fin.id = "flipinner";
+fin.className = "wd";
+fin.textContent = "mệt";
+flip.appendChild(fin);
+
+M.place("#lRong", slot(8), y0 + 15);
+M.place("#lCau", 80, y0 - 19);
+
+const pathD = (x1, y1, x2, y2, bow) => {
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  return `M${x1} ${y1} Q${mx} ${my + bow} ${x2} ${y2}`;
+};
+
+V.scene((t) => {
+  const phuthuoc = V.cue("phuthuoc", 1.04), rong = V.cue("rong", 3.30),
+        cacau = V.cue("cacau", 5.22), doi = V.cue("doi", 8.34);
+
+  // 'nó' hiện giữa khung rồi trượt về chỗ khi câu hình thành
+  noWrap.style.opacity = V.ease.out(V.p(0.2, 0.7)).toFixed(3);
+  const home = V.ease.inOut(V.p(phuthuoc, phuthuoc + 0.8));
+  noWrap.style.translate = `${((80 - slot(8)) * (1 - home) / M.W * 100).toFixed(3)}vw 0`;
+
+  // [[phuthuoc]] các thẻ bay vào hai bên
+  cards.forEach((c, i) => {
+    if (!c) return;
+    const dir = slot(i) < 80 ? "right" : "left";
+    V.show(c, phuthuoc + Math.abs(i - 8) * 0.06, { from: dir, dist: 6 });
+  });
+  V.show(flip, phuthuoc + 0.12, { from: "left", dist: 6 });
+
+  // [[rong]] 'nó' xám đi
+  noEl.classList.toggle("grey", t >= rong);
+  V.show("#lRong", rong + 0.1, cacau - 0.2, { from: "up" });
+
+  // [[cacau]] khung bao cả câu + 'nó' sáng lại
+  if (t >= cacau - 0.3) noEl.classList.remove("grey");
+  const df = V.draw(frame, cacau, 0.7);
+  frame.style.opacity = df > 0 ? (0.9 * (1 - V.ease.inOut(V.p(doi - 0.2, doi + 0.3)))).toFixed(3) : 0;
+  V.show("#lCau", cacau + 0.3, doi - 0.2, { from: "down" });
+
+  // [[doi]] 'mệt'→'cao' lật, dây chú ý nhảy mèo→cây
+  const fp = V.ease.inOut(V.p(doi, doi + 0.6));
+  fin.style.transform = `rotateX(${(fp * 180).toFixed(1)}deg)`;
+  if (fp >= 0.5) { fin.textContent = "cao"; fin.style.transform = `rotateX(${(fp * 180 - 180).toFixed(1)}deg)`; }
+  if (t >= doi) V.sfx("click", doi, 0.5);
+  const jump = V.ease.inOut(V.p(doi + 0.3, doi + 0.9));
+  const tx = V.lerp(slot(1), slot(6), jump);
+  wire.setAttribute("d", pathD(slot(8), y0 - 3.5, tx, y0 - 3.5, -20));
+  const wapp = V.ease.out(V.p(rong + 0.3, rong + 0.9)) * (1 - V.ease.inOut(V.p(V.D - 1.1, V.D - 0.5)));
+  wire.setAttribute("stroke-width", (0.6 + 1.4 * wapp).toFixed(2));
+  wire.style.opacity = wapp.toFixed(3);
+
+  V.camera([
+    { at: 0, on: "#sNo", zoom: 1.6, dur: 0.6 },
+    { at: phuthuoc, zoom: 1.24, dur: 0.9 },
+    { at: cacau, zoom: 1.24, dur: 0.8 },
+    { at: doi, on: "#cCay", zoom: 1.4, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

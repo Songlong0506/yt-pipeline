@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .wd { font-size: 4vmin; padding: 1.1vmin 2vmin; }
+  .wd.faded { border-color: var(--dim); color: var(--dim); filter: grayscale(1); opacity: .45; }
+  .lbl.warn { color: var(--warn); font-size: 3vmin; font-weight: 800; }
+  .lbl.warn .icon { color: var(--warn); vertical-align: -0.4vmin; }
+  #quenlbl { color: var(--dim); font-size: 3.2vmin; font-weight: 800; }
+</style>
+</head>
+<body data-duration="12.33">
+  <svg id="art"></svg>
+  <div class="lbl warn" id="wlbl"><i data-icon="warning"></i> quan hệ xa bị tuột</div>
+  <div class="lbl" id="quenlbl">đã quên</div>
+  <div class="lbl caption" id="good" style="color:var(--acc)">mọi từ nhìn thấy nhau</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const S = ["Con", "mèo", "không", "trèo", "lên", "cái", "cây", "vì", "nó", "quá", "mệt"];
+const y0 = 44, x0 = 16, dx = (160 - 2 * x0) / (S.length - 1);
+const slot = (i) => x0 + i * dx;
+
+// con trỏ đọc: một chấm sáng chạy dưới hàng thẻ
+const curTrail = M.mk("line", { x1: slot(0), y1: y0 + 9, x2: slot(0), y2: y0 + 9,
+  stroke: "var(--acc3)", "stroke-width": 2.4, "stroke-linecap": "round", opacity: 0.5 }, svg);
+const cursor = M.mk("circle", { cx: slot(0), cy: y0 + 9, r: 2.2, fill: "var(--acc3)" }, svg);
+
+// dây đứt nó→mèo (hai đoạn, chừa khoảng giữa)
+const brkA = M.wire(svg, slot(8), y0 - 3.5, (slot(8) + slot(1)) / 2 + 9, y0 - 15, { color: "var(--warn)", bow: -6 });
+const brkB = M.wire(svg, (slot(8) + slot(1)) / 2 - 9, y0 - 15, slot(1), y0 - 3.5, { color: "var(--warn)", bow: -6 });
+
+// lưới nối "cùng lúc": vài cặp loé lên
+const pairs = [[0, 8], [1, 8], [6, 8], [1, 3], [6, 10], [2, 5]];
+const net = pairs.map(([a, b]) => M.wire(svg, slot(a), y0 - 3.5, slot(b), y0 - 3.5,
+  { color: "var(--acc)", bow: -(8 + Math.abs(a - b)) }));
+
+const cards = S.map((w, i) => M.label(w, slot(i), y0, "wd"));
+
+M.place("#wlbl", (slot(8) + slot(1)) / 2, y0 - 20);
+M.place("#quenlbl", slot(0), y0 - 11);
+M.place("#good", 80, y0 + 17);
+
+V.scene((t) => {
+  const trai = V.cue("trai", 1.22), quen = V.cue("quen", 4.85),
+        tuot = V.cue("tuot", 7.97), cungluc = V.cue("cungluc", 9.87);
+
+  cards.forEach((c, i) => V.show(c, 0.2 + i * 0.05, { from: "up", dist: 2 }));
+
+  // [[trai]] con trỏ chạy trái→phải, để lại vệt
+  const run = V.ease.inOut(V.p(trai, quen + 0.4));
+  const cx = V.lerp(slot(0), slot(10), run);
+  cursor.setAttribute("cx", cx);
+  cursor.style.opacity = (t >= trai && t < cungluc - 0.3) ? 1 : 0;
+  curTrail.setAttribute("x2", cx);
+  curTrail.style.opacity = (t >= trai && t < cungluc - 0.3) ? 0.45 : 0;
+
+  // thẻ phía sau con trỏ mờ dần (đọc tới đâu quên tới đó) — bật lại ở [[cungluc]]
+  cards.forEach((c, i) => {
+    const forget = t < cungluc - 0.2 && t >= trai && cx > slot(i) + dx * 1.6;
+    c.classList.toggle("faded", forget);
+  });
+
+  // [[quen]] nhãn "đã quên" trên thẻ đầu
+  V.show("#quenlbl", quen + 0.1, cungluc - 0.3, { from: "down" });
+
+  // [[tuot]] dây nối xa bị đứt + cảnh báo
+  const bd = V.ease.out(V.p(tuot, tuot + 0.6));
+  [brkA, brkB].forEach((w) => { w.style.opacity = (bd * (1 - V.ease.inOut(V.p(cungluc - 0.3, cungluc + 0.2)))).toFixed(3); w.setAttribute("stroke-width", 1.4); });
+  V.show("#wlbl", tuot + 0.3, cungluc - 0.3, { from: "up" });
+  if (t >= tuot) V.sfx("thud", tuot + 0.2, 0.4);
+
+  // [[cungluc]] tất cả sáng lại + lưới nối loé lên
+  net.forEach((w, i) => {
+    const p = V.ease.out(V.p(cungluc + i * 0.06, cungluc + i * 0.06 + 0.5));
+    w.style.opacity = (0.85 * p).toFixed(3);
+    w.setAttribute("stroke-width", (0.5 + 1.3 * p).toFixed(2));
+  });
+  V.show("#good", cungluc + 0.4, { from: "up" });
+  if (t >= cungluc) V.sfx("rise", cungluc, 0.5);
+
+  V.camera([
+    { at: 0, zoom: 1.12 },
+    { at: trai, on: [-32, 4], zoom: 1.28, dur: 0.8 },
+    { at: quen, zoom: 1.16, dur: 1.0 },
+    { at: tuot, on: [0, -8], zoom: 1.2, dur: 0.8 },
+    { at: cungluc, zoom: 1.04, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

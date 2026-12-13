@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .wrap { display: flex; align-items: center; gap: 8vmin; }
+  .side { display: flex; flex-direction: column; align-items: center; gap: 2.6vmin; }
+  .kick { font-size: 2.9vmin; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--acc3); }
+  #bits { display: flex; gap: 1vmin; height: 6vmin; align-items: center; }
+  .bit { width: 5vmin; height: 5vmin; border-radius: .8vmin; background: var(--acc); flex: none; }
+  #bitnum { font-size: 7vmin; font-weight: 800; }
+  #bitnum b { color: var(--acc); }
+
+  .divider { width: .3vmin; height: 34vmin; background: var(--line); }
+
+  .round { display: flex; flex-direction: column; align-items: center; gap: 2vmin; }
+  .round .num { font-family: var(--mono); font-size: 7vmin; font-weight: 700; }
+  .round .num .drop { color: var(--dim); position: relative; }
+  .round .num .drop::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: .5vmin; background: var(--warn); transform-origin: left; }
+  .round .arrow { font-size: 5vmin; color: var(--acc3); }
+  .round .res { color: var(--acc2); }
+  .round .cap { font-size: 3.2vmin; font-weight: 600; color: var(--dim); }
+
+  @media (orientation: portrait) {
+    .wrap { flex-direction: column; gap: 5vmin; }
+    .divider { width: 60vw; height: .3vmin; }
+    #bits { flex-wrap: wrap; justify-content: center; max-width: 80vw; height: auto; row-gap: 1.4vmin; }
+    .bit { width: 6.4vmin; height: 6.4vmin; }
+    #bitnum { font-size: 8vmin; }
+    .round .num { font-size: 8vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="wrap">
+      <div class="side" id="left">
+        <div class="kick">một con số</div>
+        <div id="bits"></div>
+        <div id="bitnum"><b id="bn">16</b> bit</div>
+      </div>
+      <div class="divider" id="div"></div>
+      <div class="side round" id="right">
+        <div class="kick">giống như làm tròn</div>
+        <div class="num"><span>3,14</span><span class="drop" id="drop">159</span></div>
+        <div class="arrow"><i data-icon="arrow"></i></div>
+        <div class="num res">3,14</div>
+        <div class="cap">ngắn hơn — vẫn đủ dùng</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const bits = buildBits('#bits', 16);
+V.scene((t) => {
+  const shrink = V.cue('shrink', 1.25), from = V.cue('from', 3.04), to = V.cue('to', 5.30), round = V.cue('round', 6.37);
+
+  V.show('#left', shrink - 0.2, { from: 'up' });
+  // số bit hiện tại: 16 → 8 → 4
+  let count = 16;
+  if (V.t >= to) count = 4; else if (V.t >= from) count = 8;
+  V.$('#bn').textContent = count;
+
+  // các ô vượt quá count rụng xuống + mờ
+  bits.forEach((b, i) => {
+    if (V.t < shrink) { b.style.opacity = 0; return; }
+    // thời điểm ô này "rụng"
+    let drop = Infinity;
+    if (i >= 8) drop = from; else if (i >= 4) drop = to;
+    if (V.t < drop) {
+      const p = V.ease.outBack(V.p(shrink + i * 0.02, shrink + 0.3 + i * 0.02));
+      b.style.opacity = V.p(shrink + i * 0.02, shrink + 0.12 + i * 0.02);
+      b.style.transform = `scale(${0.6 + 0.4 * p}) translateY(0)`;
+    } else {
+      const dp = V.ease.in(V.p(drop, drop + 0.5));
+      b.style.opacity = 1 - dp;
+      b.style.transform = `translateY(${8 * dp}vmin)`;
+    }
+  });
+
+  // ví dụ làm tròn
+  V.show('#right', round, { from: 'up' });
+  V.show('#div', round - 0.1, { from: 'fade' });
+  // đuôi "159" mờ đi (đã bị gạch bỏ)
+  const d = V.$('#drop');
+  const sp = V.ease.inOut(V.p(round + 0.5, round + 1.1));
+  d.style.opacity = 1 - 0.5 * sp;
+});
+</script>
+</body>
+</html>

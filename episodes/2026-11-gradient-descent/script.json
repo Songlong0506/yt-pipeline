@@ -1,0 +1,239 @@
+{
+  "slug": "2026-11-gradient-descent",
+  "status": "draft",
+  "title": "AI 'học' bằng cách nào? Đi xuống dốc trong sương mù",
+  "title_alternatives": [
+    "Máy sửa sai thế nào mà từ đoán bừa thành đoán đúng?",
+    "Huấn luyện model là gì? Gradient descent và lan truyền ngược dễ hiểu"
+  ],
+  "description": "Người ta nói 'huấn luyện model' — cụ thể máy sửa sai kiểu gì mà từ đoán bừa thành đoán đúng? Video dựng cả quá trình như một chuyến xuống núi trong sương: độ sai là độ cao, mỗi núm vặn là một hướng đi, gradient là độ dốc dưới chân, còn lan truyền ngược là cách biết núm nào phải vặn bao nhiêu. Thêm chuyện bước quá dài thì nhảy qua thung lũng, và cách đọc đường cong độ sai khi model học mãi không xuống.",
+  "tags": [
+    "gradient descent",
+    "lan truyền ngược",
+    "backpropagation",
+    "huấn luyện model",
+    "learning rate",
+    "tốc độ học",
+    "loss",
+    "AI học như thế nào",
+    "học máy",
+    "deep learning",
+    "AI",
+    "LLM"
+  ],
+  "audience_question": "Người ta nói 'huấn luyện model' — cụ thể máy sửa sai kiểu gì mà từ đoán bừa thành đoán đúng?",
+  "thumbnail": {
+    "title": "Xuống dốc",
+    "highlight": "là cách AI học",
+    "kicker": "Gradient descent",
+    "icon": "target"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "Bước dài",
+      "highlight": "nhảy qua đáy",
+      "kicker": "Tốc độ học",
+      "icon": "warning"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Nghĩa Phạm — Calculus cho LLM: gradient, chain rule, backprop intuition (2026)",
+      "url": "https://blog.nghia-pham.com/blog/calculus-cho-llm-gradient-chain-rule-backprop/"
+    },
+    {
+      "title": "Afshine & Shervine Amidi — CS 229 Học sâu cheatsheet (Stanford, bản tiếng Việt)",
+      "url": "https://stanford.edu/~shervine/l/vi/teaching/cs-229/cheatsheet-deep-learning"
+    },
+    {
+      "title": "ThienLv — Backpropagation là gì? Giải thích dễ hiểu cho người mới (2026)",
+      "url": "https://thienlv.com/backpropagation-la-gi/"
+    },
+    {
+      "title": "Google ML Crash Course — Linear regression: Gradient descent",
+      "url": "https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent"
+    },
+    {
+      "title": "Google ML Crash Course — Linear regression: Hyperparameters",
+      "url": "https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters"
+    },
+    {
+      "title": "Google ML Crash Course — Neural networks: Training using backpropagation",
+      "url": "https://developers.google.com/machine-learning/crash-course/neural-networks/backpropagation"
+    },
+    {
+      "title": "Rumelhart, Hinton & Williams (1986) — Learning representations by back-propagating errors, Nature",
+      "url": "https://www.nature.com/articles/323533a0"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Một model mới tinh [[bua]]chỉ biết đoán bừa. Huấn luyện một thời gian, [[trung]]nó đoán trúng gần hết. Ở giữa, không ai ngồi sửa tay từng con số. [[suong]]Máy tự sửa sai, theo cách rất giống một người đi xuống núi trong sương mù.",
+      "visual": "Bối cảnh chủ đạo của tập: một ngọn núi vẽ nét tay chiếm gần hết khung, phủ các dải sương mờ trôi ngang (data-float). Góc trái dưới là bảng núm vặn nhỏ, góc phải trên là đồng hồ 'độ sai' hình kim. [[bua]]linh vật Hộp đứng trên đỉnh, phía trên đầu bật ra các bong bóng đoán sai (dấu x đỏ), kim đồng hồ 'độ sai' vọt lên vùng đỏ. [[trung]]tua nhanh: các dấu x đổi dần thành dấu tích, kim tụt về vùng xanh. [[suong]]máy quay lùi ra toàn cảnh núi: Hộp đeo đèn pin trên trán, ánh đèn rọi xuống sườn núi mù sương, một dấu chân đầu tiên in xuống. Âm 'whoosh' khi sương trôi qua.",
+      "author_insight": false
+    },
+    {
+      "id": "02",
+      "narration": "Ta hay nghe [[nghe]]'huấn luyện model', như thể máy ngồi học bài. Nhưng huấn luyện [[khongchep]]không phải là chép dữ liệu vào bộ nhớ. Nó là [[lap]]một vòng lặp sửa sai, chạy đi chạy lại rất nhiều lần. Hiểu vòng lặp này, bạn sẽ hiểu [[vi]]vì sao có model học nhanh, có model học mãi không khá.",
+      "visual": "[[nghe]]linh vật Hộp ngồi trước bàn học, đội mũ tốt nghiệp, chữ 'huấn luyện model' hiện như tiêu đề vở. [[khongchep]]một xấp tài liệu bay vào cái ổ đĩa có nhãn 'bộ nhớ', rồi bị gạch chéo bằng nét bút dạ, nhãn 'không phải chép'. [[lap]]giữa khung hiện một vòng tròn mũi tên lớn ba chặng: 'đoán' → 'đo sai' → 'sửa', một chấm sáng chạy vòng quanh nhiều lần, bộ đếm vòng lặp nhảy số. [[vi]]hai đường cong nhỏ đặt cạnh nhau: một đường tụt nhanh (dấu tích), một đường nằm ngang (Hộp gãi đầu).",
+      "author_insight": false
+    },
+    {
+      "id": "03",
+      "chapter": "Cái máy đầy núm vặn",
+      "narration": "Hình dung model là [[may]]một cái máy có rất nhiều núm vặn. Mỗi núm là một con số, gọi là tham số, hay trọng số. Giả sử máy này đoán [[tro]]giá thuê phòng trọ từ diện tích. Nó chỉ có [[hainum]]hai núm: giá mỗi mét vuông, và một khoản cộng thêm.",
+      "visual": "Cận cảnh bảng núm vặn (bản to của bảng ở cảnh 01). [[may]]một cái máy hình hộp lớn chiếm giữa khung, mặt trước lắp kín các núm vặn nhỏ xếp hàng, nhãn 'model'. Mỗi núm có vạch số. [[tro]]bên trái máy, một căn phòng trọ vẽ nét tay có thước đo 'diện tích' trượt vào ống nạp của máy; bên phải là ô kết quả 'giá thuê?' đang trống. [[hainum]]máy quay đẩy cận: các núm khác mờ đi, chỉ còn hai núm to phát sáng, nhãn 'giá mỗi m²' (cam) và 'cộng thêm' (ngọc).",
+      "author_insight": false
+    },
+    {
+      "id": "04",
+      "narration": "Lúc mới tạo, các núm được [[ngaunhien]]vặn ngẫu nhiên, gần số không. Nên máy đoán bừa: [[doan]]phòng hai mươi mét vuông mà đoán chỉ vài chục nghìn đồng. Ta so với [[that]]giá thật, ra một con số đo máy sai bao nhiêu. Con số đó gọi là [[dosai]]độ sai, hay loss. Càng nhỏ càng tốt.",
+      "visual": "Vẫn cái máy hai núm. [[ngaunhien]]hai núm tự quay lung tung rồi dừng gần vạch 0, nhãn 'ngẫu nhiên, gần 0'. [[doan]]ô kết quả bật ra con số rất nhỏ (ví dụ minh hoạ), Hộp đứng cạnh tròn mắt. [[that]]bên cạnh hiện thẻ 'giá thật' to hơn hẳn; một khoảng hở giữa hai cột 'đoán' và 'thật' được tô đỏ, có mũi tên hai đầu. [[dosai]]khoảng hở đó co lại thành một con số đặt vào đồng hồ 'độ sai' (loss) — kim vọt lên vùng đỏ, nhãn 'càng nhỏ càng tốt'. Âm 'thud' khi kim chạm đỉnh.",
+      "author_insight": false
+    },
+    {
+      "id": "05",
+      "narration": "Hai núm thì còn [[mo]]thử mò được. Nhưng model ngôn ngữ ngày nay có [[ty]]tới hàng tỷ núm. Thử lần lượt từng cách vặn thì [[khongxong]]không bao giờ xong. Máy cần biết ngay: [[huong]]núm nào nên vặn, và vặn về phía nào.",
+      "visual": "Cảnh đổi nhịp: <body data-look=\"spot\"> nền màu đặc, chữ động to bằng V.words. [[mo]]hai núm to ở giữa, một bàn tay vặn thử qua lại vài lần. [[ty]]máy quay lùi phắt ra: hai núm thu nhỏ lại thành hai chấm giữa một bức tường núm vặn kín khung, chữ to 'hàng tỷ núm' bật từng từ, V.shake nhẹ. [[khongxong]]một đồng hồ cát lật mãi không dừng, chữ 'thử mò = không bao giờ xong'. [[huong]]một mũi tên lớn hiện trên một núm, kèm dấu hỏi 'vặn núm nào? về phía nào?'. Linh vật Hộp không xuất hiện ở cảnh này.",
+      "author_insight": false
+    },
+    {
+      "id": "06",
+      "chapter": "Xuống núi trong sương",
+      "narration": "Hãy hình dung mỗi cách vặn các núm là [[cho]]một chỗ đứng trên một ngọn núi. [[cao]]Độ cao chỗ đó chính là độ sai. Huấn luyện nghĩa là [[thung]]tìm đường xuống thung lũng thấp nhất. Có điều, [[suong]]núi phủ sương dày, không nhìn thấy thung lũng ở đâu.",
+      "visual": "Quay lại ngọn núi chủ đạo. [[cho]]hai núm vặn ở góc trái nối bằng nét đứt tới một chấm trên sườn núi; vặn núm thì chấm trượt sang chỗ khác — nhãn 'mỗi cách vặn = một chỗ đứng'. [[cao]]một thước đo độ cao dựng đứng bên mép phải, nhãn 'độ cao = độ sai', khớp với đồng hồ độ sai. [[thung]]vẽ dần đường viền thung lũng dưới chân núi (V.draw), ngôi sao nhỏ ở đáy, nhãn 'độ sai thấp nhất'. [[suong]]các dải sương dày trôi vào che kín thung lũng và gần hết sườn núi, chỉ còn Hộp với đèn pin rọi một vòng sáng nhỏ dưới chân.",
+      "author_insight": false
+    },
+    {
+      "id": "07",
+      "narration": "Đứng trong sương, ta vẫn còn [[chan]]cảm giác dưới bàn chân. Mặt đất nghiêng về phía nào, nghiêng gắt hay thoải. Độ nghiêng đó, toán học gọi là [[grad]]gradient. Nó chỉ về hướng [[len]]dốc lên gắt nhất. Muốn xuống, ta chỉ việc [[nguoc]]bước theo hướng ngược lại.",
+      "visual": "Máy quay đẩy cận vào vòng sáng đèn pin dưới chân Hộp. [[chan]]một mảng đất nghiêng hiện rõ trong vòng sáng, bàn chân Hộp nhích thử sang hai bên, các vạch nghiêng nhỏ hiện lên. [[grad]]một mũi tên màu tím mọc ra từ chân Hộp, nhãn 'gradient = độ dốc'. [[len]]mũi tên chĩa lên phía dốc nhất, độ dài mũi tên tỉ lệ độ gắt. [[nguoc]]mũi tên lật 180 độ thành màu cam chĩa xuống dốc, Hộp quay người theo hướng đó, một dấu chân in xuống. Âm 'pop' ở lúc mũi tên lật.",
+      "author_insight": false
+    },
+    {
+      "id": "08",
+      "narration": "Mỗi bước xuống dốc gồm [[b1]]ba nhịp. Đo độ sai ở chỗ đang đứng. [[b2]]Cảm độ dốc theo từng núm. [[b3]]Vặn mỗi núm một chút về phía dốc xuống. [[lap]]Rồi lặp lại. Cách làm này tên là gradient descent, nghĩa là đi xuống theo độ dốc.",
+      "visual": "Bố cục chia đôi: bên trái là sườn núi với Hộp, bên phải là bảng hai núm. [[b1]]đồng hồ độ sai nhấp nháy, số đọc hiện ra, nhãn '1. đo độ sai'. [[b2]]hai mũi tên dốc nhỏ mọc trên đầu hai núm, nhãn '2. cảm độ dốc'. [[b3]]hai núm xoay một nấc, đồng thời Hộp bước một bước xuống sườn, nhãn '3. vặn một chút'. Dưới cùng hiện một dòng duy nhất: 'núm mới = núm cũ − bước × độ dốc'. [[lap]]ba nhịp lặp nhanh vài lần: Hộp bước liên tiếp, kim đồng hồ tụt từng nấc, chữ to 'gradient descent' trồi lên.",
+      "author_insight": false
+    },
+    {
+      "id": "09",
+      "narration": "Trong một ví dụ của khoá học máy học của Google, [[buoc5]]chỉ sau năm bước như vậy, độ sai tụt [[tu300]]từ khoảng ba trăm xuống còn khoảng bốn mươi hai. Đường cong độ sai thường có dáng ấy: tụt mạnh lúc đầu, rồi thoải dần. Dốc gắt thì bước dài, gần đáy thoải thì bước ngắn lại. [[phang]]Tới lúc độ sai gần như không giảm nữa, ta nói model đã hội tụ.",
+      "visual": "Một biểu đồ đường cong độ sai lớn chiếm giữa khung (trục ngang: số bước, trục dọc: độ sai), Hộp ngồi trên đường cong như đang trượt. [[buoc5]]năm chấm hiện lần lượt trên biểu đồ, mỗi chấm một tiếng 'tick'. [[tu300]]V.count đếm từ 304 xuống 42 ở nhãn bên cạnh, chấm đầu và chấm cuối được khoanh, ghi nguồn nhỏ 'ví dụ Google MLCC'. Song song, phía dưới là dải sườn núi mini: các dấu chân dài ở chỗ dốc, ngắn dần ở chỗ thoải. [[phang]]đường cong kéo dài ra thành đoạn gần nằm ngang, V.mark quét bút dạ qua đoạn phẳng, nhãn 'hội tụ'. Âm 'ding'.",
+      "author_insight": false
+    },
+    {
+      "id": "10",
+      "narration": "Model ngôn ngữ cũng học đúng như vậy, chỉ là to hơn rất nhiều. [[doan]]Việc đoán ở đây là đoán chữ tiếp theo trong câu. [[sai]]Đoán càng lệch khỏi chữ đúng, độ sai càng cao. [[buoc]]Mỗi bước, hàng tỷ núm cùng nhích một chút. Lặp lại hàng triệu lần như thế, [[trung]]đoán bừa dần thành đoán trúng.",
+      "visual": "Ngọn núi lùi ra xa, phóng to thành một dãy núi khổng lồ (bản đồ nhiều đỉnh), Hộp chỉ còn là một chấm nhỏ. [[doan]]giữa khung hiện câu 'Hôm nay trời ___' với ba thẻ ứng viên bên dưới: 'mưa', 'nắng', 'cái ghế', mỗi thẻ có thanh xác suất. [[sai]]ban đầu thanh 'cái ghế' cao nhất (đoán bừa), đồng hồ độ sai vọt lên đỏ. [[buoc]]bức tường hàng tỷ núm (từ cảnh 05) thu nhỏ ở góc, tất cả cùng xoay một nấc; Hộp bước một bước. [[trung]]tua nhanh nhiều bước: thanh 'mưa' và 'nắng' cao lên, 'cái ghế' tụt về gần 0, kim độ sai tụt về xanh, dấu tích.",
+      "author_insight": false
+    },
+    {
+      "id": "11",
+      "chapter": "Núm nào vặn bao nhiêu",
+      "narration": "Với máy hai núm, cảm độ dốc khá dễ. Nhưng model thật xếp [[tang]]rất nhiều tầng nối tiếp nhau. Một núm ở tầng đầu ảnh hưởng tới độ sai qua [[khau]]rất nhiều khâu trung gian. [[hoi]]Làm sao biết nó góp bao nhiêu phần vào cái sai cuối cùng?",
+      "visual": "Cái máy núm vặn mở nắp nhìn vào trong. [[tang]]bên trong là một dãy tầng xếp từ trái sang phải như dây chuyền, mỗi tầng có vài núm, dữ liệu chảy từ trái qua phải và đổ ra đồng hồ độ sai ở cuối. [[khau]]một núm ở tầng đầu sáng lên cam; từ nó, một sợi dây đi vòng vèo qua từng tầng mới tới đồng hồ, các khâu dọc đường lần lượt nhấp nháy. [[hoi]]dấu hỏi to treo trên núm đó, nhãn 'góp bao nhiêu vào cái sai?'. Linh vật Hộp đứng ngoài máy, ngó vào, nghiêng đầu.",
+      "author_insight": false
+    },
+    {
+      "id": "12",
+      "narration": "Giống như [[canh]]nồi canh bị mặn. Ta lần ngược: canh mặn vì nước dùng, nước dùng mặn vì [[mam]]nêm nhiều nước mắm. Mỗi khâu chỉ cần biết [[ti]]đầu vào nhích một chút thì đầu ra nhích bao nhiêu. [[nhan]]Nhân các tỉ lệ đó dọc đường, ta biết nguyên nhân ở đầu góp bao nhiêu vào kết quả cuối. Toán gọi đó là quy tắc chuỗi.",
+      "visual": "Ví dụ đời thường, vẽ nét tay. [[canh]]một nồi canh bốc hơi bên phải, Hộp nếm thìa rồi nhăn mặt, nhãn 'mặn!'. [[mam]]từ nồi canh, mũi tên ngược sang trái chỉ vào bát 'nước dùng', rồi tiếp tục chỉ vào chai 'nước mắm' ở đầu chuỗi. [[ti]]trên mỗi mũi tên hiện một thẻ tỉ lệ nhỏ (ví dụ '×2', '×3' — chỉ minh hoạ). [[nhan]]các thẻ tỉ lệ trượt lại với nhau gộp thành một thẻ lớn đặt cạnh chai nước mắm, nhãn 'quy tắc chuỗi = nhân các tỉ lệ'. Âm 'click' mỗi lần thẻ gộp.",
+      "author_insight": false
+    },
+    {
+      "id": "13",
+      "narration": "Lan truyền ngược, hay backpropagation, làm đúng như vậy. [[cuoi]]Bắt đầu từ độ sai ở cuối, [[nguoc]]đi ngược từng tầng về đầu. Mỗi tầng nhân thêm tỉ lệ của riêng mình, rồi [[chia]]chia phần trách nhiệm cho từng núm. [[mot]]Chỉ một lượt đi ngược, mọi núm đều có độ dốc của mình.",
+      "visual": "Quay lại dãy tầng bên trong máy (cảnh 11). [[cuoi]]đồng hồ độ sai ở cuối phát ra một làn sóng sáng màu tím. [[nguoc]]làn sóng chạy ngược từ phải sang trái qua từng tầng (V.along theo đường), mỗi tầng nó đi qua thì loé lên, nhãn 'lan truyền ngược'. [[chia]]tại mỗi tầng, sóng tách thành các tia nhỏ đổ vào từng núm; núm nào góp nhiều thì tia to, góp ít thì tia mảnh. [[mot]]sóng tới tầng đầu, toàn bộ núm trong máy cùng mọc một mũi tên dốc nhỏ, nhãn 'một lượt — đủ độ dốc cho mọi núm'. Máy quay lùi ra toàn cảnh.",
+      "author_insight": false
+    },
+    {
+      "id": "14",
+      "narration": "Hai thứ này đi cặp với nhau. [[do]]Lan truyền ngược là cách đo độ dốc. [[di]]Gradient descent là bước chân đi theo độ dốc đó. Cách làm này [[1986]]phổ biến rộng rãi nhờ bài báo năm 1986 của Rumelhart, Hinton và Williams. [[nay]]Ngày nay thư viện như PyTorch tự chạy nó cho bạn, chỉ bằng một dòng lệnh.",
+      "visual": "Trở về ngọn núi. [[do]]đèn pin của Hộp đổi nhãn thành 'lan truyền ngược', vòng sáng rọi ra mũi tên độ dốc. [[di]]đôi chân của Hộp sáng lên, nhãn 'gradient descent', Hộp bước tiếp một bước — hai nhãn nối với nhau bằng chữ 'đo → đi'. [[1986]]một tờ báo khoa học cũ vẽ nét tay (không logo, không ảnh người) trượt vào góc, dòng chữ 'Nature · 1986 · back-propagating errors'. [[nay]]tờ báo mờ đi, thay bằng một khung code nhỏ gõ dần dòng 'loss.backward()' (V.type), Hộp gật gù.",
+      "author_insight": false
+    },
+    {
+      "id": "15",
+      "narration": "Lan truyền ngược cũng có điểm yếu. Tín hiệu sửa sai bị [[nhan]]nhân qua từng tầng. Nếu tầng nào cũng nhân với một số nhỏ, [[tat]]tín hiệu tắt dần trên đường đi. Tới các tầng đầu, nó [[gan0]]gần như bằng không, núm ở đó gần như đứng yên. Người ta gọi là gradient biến mất. [[meo]]Model hiện đại có nhiều mẹo thiết kế để tín hiệu đi được xa hơn.",
+      "visual": "Lại dãy tầng bên trong máy, làn sóng tím của lan truyền ngược xuất phát từ đồng hồ độ sai bên phải. [[nhan]]qua mỗi tầng, một thẻ nhỏ '× số nhỏ' bật lên trên đầu tầng đó (chỉ minh hoạ). [[tat]]làn sóng nhạt dần và mảnh dần sau mỗi tầng, như đèn pin hết pin. [[gan0]]tới các tầng đầu bên trái, sóng chỉ còn một vệt mờ; các núm ở đó xám đi, có nhãn 'gần như đứng yên', V.mark quét qua chữ 'gradient biến mất'. [[meo]]một đường ống tắt màu ngọc nối thẳng từ cuối về đầu, sóng chảy qua mạnh trở lại, nhãn 'mẹo thiết kế'. Linh vật Hộp lắc đèn pin, đèn sáng lại.",
+      "author_insight": false
+    },
+    {
+      "id": "16",
+      "chapter": "Bước dài, bước ngắn",
+      "narration": "Xuống dốc thì [[dai]]mỗi bước nên dài bao nhiêu? Độ dài đó là một con số ta tự chọn, gọi là [[lr]]tốc độ học, hay learning rate. [[ngan]]Chọn quá nhỏ, mỗi bước chỉ nhích một chút xíu, đi mãi chưa tới đáy. [[ton]]Tốn rất nhiều bước, tức là tốn thời gian và tiền chạy máy.",
+      "visual": "Một mặt cắt thung lũng hình chữ U lớn chiếm giữa khung, Hộp đứng trên sườn trái. [[dai]]một thước kẻ hiện giữa hai bàn chân Hộp, dấu hỏi trên thước. [[lr]]một núm vặn riêng màu tím ở góc trên, nhãn 'tốc độ học (learning rate)' — khác với các núm của model, có chữ nhỏ 'ta tự đặt'. [[ngan]]núm tím vặn về mức nhỏ; Hộp bước những bước li ti, dấu chân dày đặc mà mới đi được một đoạn ngắn trên sườn. [[ton]]bộ đếm bước chạy vùn vụt, đồng hồ thời gian và icon tiền điện nhấp nháy, Hộp lau mồ hôi.",
+      "author_insight": false
+    },
+    {
+      "id": "17",
+      "narration": "Chọn quá lớn thì còn tệ hơn. [[nhay]]Một bước dài nhảy vọt qua thung lũng, [[ben]]đáp sang sườn bên kia. Bước tiếp lại nhảy ngược về. [[doi]]Model cứ dội qua dội lại quanh đáy, [[vot]]có khi càng nhảy càng lên cao. Độ sai lúc tăng lúc giảm, không bao giờ hội tụ.",
+      "visual": "Cùng mặt cắt thung lũng hình chữ U. Núm tím vặn lên mức lớn. [[nhay]]Hộp bật nhảy theo một đường vòng cung lớn vọt qua đáy (from: 'drop' khi đáp), âm 'swish'. [[ben]]Hộp đáp xuống sườn phải, V.shake nhẹ. [[doi]]các vòng cung nối tiếp qua lại thành hình zíc zắc quanh đáy. [[vot]]mỗi cú nhảy đáp cao hơn cú trước, tới cú cuối Hộp văng lên gần mép trên; góc phải hiện đường cong độ sai nhỏ răng cưa rồi vọt lên, nhãn 'không hội tụ'.",
+      "author_insight": false
+    },
+    {
+      "id": "18",
+      "narration": "Núi thật cũng không phải [[bat]]một cái bát trơn nhẵn. Model nhiều tầng có mặt đất [[go]]gồ ghề, nhiều hõm nhỏ. Thêm nữa, mỗi bước máy chỉ xem [[me]]một mẻ nhỏ dữ liệu chọn ngẫu nhiên, nên bước chân hơi loạng choạng. Điều thú vị là chút loạng choạng đó [[thoat]]đôi khi giúp nó thoát khỏi một hõm nông.",
+      "visual": "[[bat]]mặt cắt hình cái bát trơn ở giữa, nhãn 'model đơn giản: một cái bát', rồi bát bị nắn lại. [[go]]đường mặt đất biến thành gồ ghề với nhiều hõm nhỏ nối nhau, sương phủ một phần, Hộp đứng trong một hõm nông. [[me]]từ một chồng dữ liệu lớn, vài tấm thẻ nhỏ được bốc ngẫu nhiên ra đưa cho Hộp, nhãn 'một mẻ nhỏ (mini-batch)'; dấu chân Hộp hơi lệch trái lệch phải. [[thoat]]một bước loạng choạng đẩy Hộp vượt qua mép hõm nông, trượt xuống hõm sâu hơn, Hộp bật nắp 'aha'. Âm 'ding'.",
+      "author_insight": false
+    },
+    {
+      "id": "19",
+      "narration": "Vài con số cho dễ hình dung, theo khoá học của Google. [[nghin]]Có một nghìn mẫu dữ liệu, mỗi mẻ một trăm mẫu, thì [[muoi]]mười bước là đi hết một lượt dữ liệu, gọi là một epoch. Huấn luyện thường cần [[nhieu]]nhiều epoch như vậy. Nhiều bộ tối ưu còn cho bước chân [[da]]giữ đà, như quả cầu lăn, để không khựng lại ở chỗ hơi phẳng.",
+      "visual": "[[nghin]]một kho thẻ dữ liệu xếp thành lưới lớn, nhãn '1.000 mẫu', được chia thành 10 khay, mỗi khay nhãn '100 mẫu'. [[muoi]]Hộp lần lượt bốc từng khay, mỗi khay là một dấu chân trên sườn núi mini; bộ đếm 1→10, khay cuối xong thì lưới sáng lên cả, nhãn '1 epoch'. [[nhieu]]lưới quay vòng lại từ đầu, bộ đếm epoch nhảy 2, 3, 4… [[da]]Hộp thu mình thành một quả cầu lăn xuống dốc, lăn qua đoạn hơi phẳng mà không dừng, nhãn 'giữ đà (momentum)'. Âm 'rise' khi quả cầu lăn.",
+      "author_insight": false
+    },
+    {
+      "id": "20",
+      "chapter": "Kinh nghiệm thực tế",
+      "author_insight": true,
+      "narration": "Khi model học mãi không xuống, hãy [[duong]]nhìn đường cong độ sai trước, đừng chỉ nhìn con số cuối. [[phang]]Nằm gần như ngang từ đầu: có thể bước quá ngắn, hoặc tín hiệu sửa sai không truyền ngược tới được các tầng đầu. [[rang]]Răng cưa nhảy lên xuống, hay vọt lên: thường là bước quá dài. [[giam]]Thử giảm tốc độ học trước tiên.",
+      "visual": "Một bảng 'khám bệnh' kiểu sổ tay, Hộp đeo ống nghe đứng cạnh. [[duong]]một màn hình đường cong độ sai lớn trượt vào, kính lúp soi lên hình dạng đường cong. [[phang]]ô thứ nhất: đường gần nằm ngang, kèm hai chẩn đoán 'bước quá ngắn' và 'tín hiệu tắt dần ở tầng đầu' (hình dãy tầng với sóng tím mờ dần về bên trái). [[rang]]ô thứ hai: đường răng cưa rồi vọt lên, chẩn đoán 'bước quá dài'. [[giam]]núm tím 'tốc độ học' vặn nhỏ lại, đường răng cưa dịu thành đường tụt đều, dấu tích xanh.",
+      "min_duration": 0
+    },
+    {
+      "id": "21",
+      "author_insight": true,
+      "narration": "Vài mẹo nữa. [[mot]]Mỗi lần chỉ đổi một thứ, để biết thứ gì có tác dụng. [[adam]]Bộ tối ưu phổ biến như Adam tự chỉnh độ dài bước cho từng núm, là điểm khởi đầu an toàn. [[khong]]Và độ sai trên dữ liệu học tụt tận số không chưa chắc là tin vui. Thường đó là dấu hiệu model [[thuoc]]học thuộc lòng, gặp dữ liệu mới là lúng túng.",
+      "visual": "Danh sách mẹo trên trang sổ tay, mỗi dòng kèm hình nhỏ. [[mot]]dòng '✓ mỗi lần đổi một thứ': bảng nhiều núm, chỉ một núm sáng. [[adam]]dòng '✓ bắt đầu với Adam': các núm tự co giãn thước bước riêng, mỗi núm một độ dài. [[khong]]dòng '⚠ độ sai = 0?': đồng hồ độ sai chạm đúng vạch 0, V.mark quét vàng kèm dấu hỏi. [[thuoc]]Hộp đọc làu làu một tờ đề cũ (dấu tích), rồi nhận tờ đề mới thì toát mồ hôi (dấu hỏi), nhãn 'học thuộc lòng (overfitting)'."
+    },
+    {
+      "id": "22",
+      "chapter": "Tóm tắt",
+      "narration": "Tóm lại trong một hình. [[t1]]Độ sai là độ cao, mỗi cách vặn núm là một chỗ đứng. [[t2]]Lan truyền ngược đo độ dốc cho từng núm, gradient descent bước xuống từng chút. [[t3]]Bước vừa phải thì tới đáy, bước quá dài thì nhảy qua thung lũng. [[cta]]Còn bạn, lần đầu hiểu gradient descent là nhờ ví dụ nào? Kể cho mình ở phần bình luận nhé.",
+      "visual": "Máy quay lùi ra toàn cảnh ngọn núi, sương tan dần để lộ thung lũng. [[t1]]thước độ cao 'độ sai' và bảng núm vặn hiện hai bên, nối nét đứt tới chỗ Hộp đứng. [[t2]]vệt dấu chân của Hộp từ đỉnh xuống sườn sáng lên lần lượt, đèn pin 'lan truyền ngược' và đôi chân 'gradient descent' có nhãn. [[t3]]hai hình nhỏ đặt cạnh: bước vừa phải tới ngôi sao ở đáy (dấu tích), bước quá dài nhảy vòng cung qua đáy (dấu x). [[cta]]Hộp tới đáy thung lũng, bật nắp 'aha', nút 'Để lại bình luận' trồi lên giữa khung.",
+      "author_insight": false
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "AI học bằng cách đi xuống dốc trong sương mù",
+      "hook": "AI học bằng cách *đi xuống dốc*",
+      "hook_kicker": "Gradient descent",
+      "hook_narration": "Model là một cái máy đầy núm vặn. Huấn luyện là vặn các núm cho máy bớt sai.",
+      "scenes": [
+        "06",
+        "07",
+        "08"
+      ],
+      "description": "Model sửa sai như người xuống núi trong sương: chỉ cảm được độ dốc dưới chân (gradient), rồi bước ngược hướng dốc lên. Đo độ sai, cảm độ dốc, vặn núm một chút, lặp lại — đó là gradient descent."
+    },
+    {
+      "id": "b",
+      "title": "Bước quá dài thì AI nhảy qua thung lũng",
+      "hook": "Bước quá dài thì *nhảy qua đáy*",
+      "hook_kicker": "Tốc độ học",
+      "hook_narration": "Huấn luyện AI giống đi xuống thung lũng, nơi độ sai thấp nhất.",
+      "scenes": [
+        "16",
+        "17",
+        "18"
+      ],
+      "description": "Tốc độ học (learning rate) là độ dài mỗi bước khi model sửa sai. Quá nhỏ thì đi mãi không tới đáy, quá lớn thì nhảy qua thung lũng, dội qua dội lại và không bao giờ hội tụ. Còn mặt đất thật thì gồ ghề, và chút loạng choạng đôi khi lại có ích."
+    }
+  ]
+}

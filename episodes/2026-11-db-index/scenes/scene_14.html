@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: flex; flex-direction: column; align-items: center; gap: 2.6vmin; width: 100%; }
+  #search { display: flex; align-items: center; gap: 1.8vmin; padding: 1.8vmin 3vmin; width: 62vmin; }
+  #search .icon { width: 5vmin; height: 5vmin; color: var(--dim); flex: none; }
+  #query { font-size: 4.2vmin; font-weight: 800; font-family: var(--mono); }
+  #phone { width: 62vmin; padding: 1.6vmin 2vmin; display: flex; flex-direction: column; gap: 0.5vmin; position: relative; }
+  .prow { display: grid; grid-template-columns: 4.6vmin 1fr; align-items: center; gap: 1.6vmin;
+          padding: 0.9vmin 2vmin; border-radius: 1.2vmin; font-size: 3.6vmin; }
+  .prow .ltr { font-weight: 800; color: var(--mute); font-size: 2.8vmin; }
+  .prow .nm { font-weight: 700; }
+  #verdict { display: flex; align-items: center; gap: 1.4vmin; font-size: 3.8vmin; font-weight: 800; height: 5vmin; }
+  #verdict .icon { width: 5vmin; height: 5vmin; }
+  #scan { position: absolute; left: 0; right: 0; height: 5vmin; background: color-mix(in srgb, var(--warn) 22%, transparent); border-radius: 1vmin; opacity: 0; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Khi index chịu thua</div>
+    <div class="layout">
+      <div class="card" id="search"><i data-icon="search"></i><span id="query"></span></div>
+      <div class="card" id="phone"><div id="scan"></div></div>
+      <div id="verdict"></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+const NAMES = ['An', 'Giang', 'Lam', 'Lan', 'Nam', 'Phan', 'Trang', 'Yến'];
+const PREFIX = [2, 3];                 // "La…": Lam, Lan (liền nhau)
+const SUB = [0, 1, 3, 5, 6];           // "an" ở giữa: rải khắp
+const rows = NAMES.map((n) => {
+  const el = document.createElement('div');
+  el.className = 'prow';
+  el.innerHTML = `<span class="ltr">${n[0]}</span><span class="nm">${n}</span>`;
+  V.$('#phone').appendChild(el);
+  return el;
+});
+function reset() { rows.forEach((el) => { el.style.background = 'transparent'; el.querySelector('.nm').style.color = ''; }); }
+V.scene((t) => {
+  const match = V.cue('match', 3.61), prefix = V.cue('prefix', 5.52),
+        middle = V.cue('middle', 8.84), back = V.cue('back', 12.49);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#search', 0.3, { from: 'up' });
+  V.show('#phone', 0.5, { from: 'up' });
+  V.stagger(rows, 0.7, 0.06, { from: 'right', dist: 3 });
+
+  reset();
+  V.$('#scan').style.opacity = 0;
+  V.$('#verdict').innerHTML = '';
+
+  if (t >= back) {
+    // rơi về quét toàn bảng
+    V.type('#query', "tên chứa 'an'", match);
+    const p = V.clamp((t - back) / 2.2);
+    const active = Math.floor(p * rows.length);
+    rows.forEach((el, i) => { if (i <= active) el.style.background = 'color-mix(in srgb, var(--warn) 14%, var(--surface))'; });
+    const sc = V.$('#scan');
+    sc.style.opacity = 1;
+    sc.style.top = (rows[Math.min(active, rows.length - 1)].offsetTop) + 'px';
+    V.$('#verdict').innerHTML = V.icon('warning') + ' rơi về quét toàn bảng';
+    V.$('#verdict').style.color = 'var(--warn)';
+  } else if (t >= middle) {
+    // "…an…" ở giữa: rải khắp, lúng túng
+    V.type('#query', "tên chứa 'an'", middle);
+    SUB.forEach((i) => {
+      const w = V.pulse(middle + 0.3 + (i % 3) * 0.2, 0.8);
+      rows[i].style.background = `color-mix(in srgb, var(--acc3) ${20 + 20 * w}%, var(--surface))`;
+      rows[i].querySelector('.nm').style.color = 'var(--acc3)';
+    });
+    V.$('#verdict').innerHTML = V.icon('x') + " 'an' nằm giữa — không tra theo thứ tự được";
+    V.$('#verdict').style.color = 'var(--acc3)';
+  } else if (t >= prefix) {
+    // "La…": nhảy thẳng, nhanh
+    V.type('#query', "tên bắt đầu 'La'", prefix);
+    PREFIX.forEach((i) => { rows[i].style.background = 'color-mix(in srgb, var(--ok) 20%, var(--surface))'; rows[i].querySelector('.nm').style.color = 'var(--ok)'; });
+    V.$('#verdict').innerHTML = V.icon('check') + ' nhảy thẳng tới — nhanh';
+    V.$('#verdict').style.color = 'var(--ok)';
+  } else if (t >= match) {
+    V.type('#query', 'xếp theo chữ cái đầu', match);
+  }
+});
+</script>
+</body>
+</html>

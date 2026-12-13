@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #scene16 { display: flex; align-items: stretch; justify-content: center; gap: 4vmin; }
+  .panel { width: 50vmin; padding: 3vmin; display: flex; flex-direction: column; gap: 2vmin; }
+  .panel .pt { font-size: 3.4vmin; font-weight: 800; color: var(--acc); }
+  .prow { display: flex; align-items: center; justify-content: space-between; gap: 2vmin; }
+  .prow .nm { font-size: 3.2vmin; font-weight: 600; }
+  .tog { width: 9vmin; height: 4.6vmin; border-radius: 99vmin; background: var(--surface2); position: relative; flex: none; border: .25vmin solid var(--line); }
+  .tog .knob { position: absolute; top: 50%; width: 3.6vmin; height: 3.6vmin; border-radius: 50%; background: var(--dim); translate: 0 -50%; left: .5vmin; }
+  .tog.on { background: color-mix(in srgb, var(--ok) 45%, var(--surface2)); }
+  .tog.on .knob { background: var(--ok); left: auto; right: .5vmin; }
+  .rcol { width: 50vmin; display: flex; flex-direction: column; gap: 2.4vmin; justify-content: center; }
+  .srv { display: flex; align-items: center; gap: 1.6vmin; padding: 1.8vmin 2.4vmin; font-size: 3.2vmin; font-weight: 700; }
+  .srv .icon { font-size: 4.6vmin; flex: none; }
+  #strust { border-color: color-mix(in srgb, var(--ok) 70%, transparent); } #strust .icon { color: var(--ok); }
+  #sbad { color: var(--dim); } #sbad .icon { color: var(--warn); }
+  .slider { padding: 2.4vmin; }
+  .slider .st { font-size: 3vmin; font-weight: 800; color: var(--acc3); margin-bottom: 1.4vmin; }
+  .track { position: relative; height: 1.4vmin; border-radius: 1vmin; background: var(--surface2); }
+  .track .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 1vmin; background: var(--acc3); }
+  .track .knob { position: absolute; top: 50%; width: 4.4vmin; height: 4.4vmin; border-radius: 50%; background: var(--acc3); translate: -50% -50%; }
+  .slider .lab { display: flex; justify-content: space-between; font-size: 2.6vmin; font-weight: 700; color: var(--dim); margin-top: 1.2vmin; }
+  @media (orientation: portrait) {
+    #scene16 { flex-direction: column; gap: 2vh; }
+    .panel, .rcol { width: 78vw; } .panel { padding: 2.4vh 4vw; }
+    .panel .pt { font-size: 4.4vw; } .prow .nm { font-size: 3.8vw; }
+    .tog { width: 13vw; height: 7vw; } .tog .knob { width: 5.4vw; height: 5.4vw; }
+    .srv { font-size: 3.8vw; } .srv .icon { font-size: 6vw; } .slider .st { font-size: 3.8vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker">Lưu ý khi dùng</div>
+    <div id="scene16">
+      <div class="card panel" id="panel">
+        <div class="pt">Bạn quyết định quyền của mỗi server</div>
+        <div class="prow" id="p1"><span class="nm">Đọc tệp dự án</span><span class="tog on"><span class="knob"></span></span></div>
+        <div class="prow" id="p2"><span class="nm">Gửi email</span><span class="tog"><span class="knob"></span></span></div>
+        <div class="prow" id="p3"><span class="nm">Xoá dữ liệu</span><span class="tog"><span class="knob"></span></span></div>
+      </div>
+      <div class="rcol">
+        <div class="card srv" id="strust"><i data-icon="check"></i>Server tin tưởng → cắm vào</div>
+        <div class="card srv" id="sbad"><i data-icon="warning"></i>Server lạ → khoan đã</div>
+        <div class="card slider" id="slider">
+          <div class="st">Cho đúng mức quyền tối thiểu</div>
+          <div class="track"><div class="fill" id="fill"></div><div class="knob" id="sknob"></div></div>
+          <div class="lab"><span>tối thiểu</span><span>toàn quyền</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const grant = V.cue('grant', 3.90), trust = V.cue('trust', 7.83), least = V.cue('least', 9.40);
+  V.show('#panel', 0.3, { from: 'up' });
+  V.show('#p1', grant, { from: 'right', dist: 3 });
+  V.show('#p2', grant + 0.5, { from: 'right', dist: 3 });
+  V.show('#p3', grant + 1.0, { from: 'right', dist: 3 });
+  V.show('#strust', trust, { from: 'left', dist: 3 });
+  V.show('#sbad', trust + 0.6, { from: 'left', dist: 3 });
+  V.show('#slider', least, { from: 'up' });
+  // kéo thanh trượt về mức tối thiểu
+  const sp = V.ease.inOut(V.p(least + 0.4, least + 1.4));
+  const pos = V.lerp(78, 22, sp); // từ cao → thấp
+  V.$('#sknob').style.left = pos + '%';
+  V.$('#fill').style.width = pos + '%';
+});
+</script>
+</body>
+</html>

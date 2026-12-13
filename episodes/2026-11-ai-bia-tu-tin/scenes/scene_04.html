@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .pair { display: flex; gap: 4vmin; align-items: stretch; }
+  .tc { width: 58vmin; border-radius: 2.6vmin; padding: 3.4vmin; display: flex; flex-direction: column; gap: 2.2vmin;
+        background: var(--surface); border: .3vmin solid var(--line); }
+  .tc .ic { font-size: 7vmin; }
+  .tc .t { font-size: 4.6vmin; font-weight: 800; line-height: 1.2; }
+  .tc .because { font-size: 3.6vmin; font-weight: 600; color: var(--dim); line-height: 1.35; }
+  .tc .flag { font-size: 2.9vmin; font-weight: 700; letter-spacing: .06em; align-self: flex-start;
+              padding: .8vmin 2vmin; border-radius: 99vmin; }
+  .left { opacity: .72; }
+  .left .ic { color: var(--acc3); }
+  .left .flag { background: var(--surface2); color: var(--dim); }
+  .right { border-color: color-mix(in srgb, var(--acc) 70%, transparent);
+           box-shadow: 0 0 6vmin color-mix(in srgb, var(--acc) 16%, transparent); }
+  .right .ic { color: var(--acc); }
+  .right .flag { background: color-mix(in srgb, var(--acc) 85%, transparent); color: #2b1405; }
+  .right .because b { color: var(--acc); }
+  @media (orientation: portrait) {
+    .pair { flex-direction: column; gap: 3vmin; }
+    .tc { width: 82vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="pair">
+      <div class="tc left" id="L">
+        <i class="ic" data-icon="doc"></i>
+        <div class="t">Bịa về tài liệu <br>riêng của bạn</div>
+        <div class="because">vì nó chưa từng đọc tài liệu đó</div>
+        <div class="flag">xem tập RAG</div>
+      </div>
+      <div class="tc right" id="R">
+        <i class="ic" data-icon="cpu"></i>
+        <div class="t">Bịa cả kiến thức <br>phổ thông</div>
+        <div class="because">vì <b>cách nó được huấn luyện</b></div>
+        <div class="flag">tập này</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script>
+V.scene((t) => {
+  const rag = V.cue('rag', 4.42), here = V.cue('here', 7.32);
+  V.show('#L', rag, { from: 'right' });
+  V.show('#R', here, { from: 'left' });
+});
+</script>
+</body>
+</html>

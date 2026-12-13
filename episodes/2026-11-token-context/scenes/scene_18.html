@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .kicker.top { color: var(--acc3); }
+  .wins { display: flex; align-items: center; gap: 6vmin; }
+  .wcol { display: flex; flex-direction: column; align-items: center; gap: 1.8vmin; }
+  .wbox { height: 30vmin; border-radius: 1.8vmin; position: relative; overflow: hidden;
+          border: .4vmin solid color-mix(in srgb, var(--acc3) 70%, transparent);
+          background: linear-gradient(90deg,
+            color-mix(in srgb,var(--acc2) 45%,var(--surface)) 0%,
+            var(--surface2) 24%, #241a22 42%, #241a22 58%, var(--surface2) 76%,
+            color-mix(in srgb,var(--acc2) 45%,var(--surface)) 100%); }
+  .wbox.small { width: 38vmin; }
+  .wbox.big { width: 72vmin; }
+  .dark { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%);
+          display: grid; place-items: center; color: var(--warn); font-size: 2.9vmin; font-weight: 800;
+          background: repeating-linear-gradient(45deg, rgba(255,92,122,.12) 0 2vmin, transparent 2vmin 4vmin); }
+  .wbox.small .dark { width: 34%; }
+  .wlbl { font-size: 3.2vmin; font-weight: 700; color: var(--dim); }
+  .wsize { font-size: 2.8vmin; font-weight: 800; color: var(--acc3); }
+  #banner { display: flex; align-items: center; gap: 2vmin; font-size: 4.4vmin; font-weight: 800; position: relative; }
+  #banner .txt { color: var(--dim); }
+  #banner .strike { position: absolute; left: -2vmin; right: -2vmin; top: 52%; height: .6vmin; background: var(--warn); transform: scaleX(0); transform-origin: left; }
+  #banner .xmark { color: var(--warn); font-size: 5.6vmin; font-weight: 900; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker top">To hơn ≠ nhớ tốt hơn</div>
+    <div class="wins">
+      <div class="wcol">
+        <div class="wbox small" id="wSmall"><div class="dark">tối</div></div>
+        <div class="wsize">cửa sổ nhỏ</div>
+      </div>
+      <div class="wcol">
+        <div class="wbox big" id="wBig"><div class="dark" id="darkBig">vùng giữa vẫn tối</div></div>
+        <div class="wsize">cửa sổ khổng lồ</div>
+      </div>
+    </div>
+    <div id="banner"><span class="xmark">✕</span><span class="txt">"to hơn = nhớ tốt hơn"</span><span class="strike" data-lint-ignore></span></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+V.scene((t) => {
+  const khongcuu = V.cue('khongcuu', 1.51), them = V.cue('them', 6.82);
+  V.show('.kicker.top', 0.2, { from: 'fade' });
+  // [[khongcuu]] hai cửa sổ, vùng giữa đều tối; gạch bỏ "to hơn = nhớ tốt hơn"
+  V.show('#wSmall', khongcuu, { from: 'up' });
+  V.show('#wBig', khongcuu + 0.3, { from: 'up' });
+  V.show('#banner', khongcuu + 0.8, { from: 'up' });
+  V.$('#banner .strike').style.transform = `scaleX(${V.ease.out(V.p(khongcuu + 1.2, khongcuu + 1.9))})`;
+  // [[them]] đổ thêm chữ vào cửa sổ lớn, vùng tối loang rộng
+  const pw = V.ease.inOut(V.p(them, them + 1.6));
+  V.$('#darkBig').style.width = V.lerp(16, 46, pw) + '%';
+  if (V.pulse(them + 0.8, 1.2) > 0) V.$('#wBig').style.transform = `scale(${1 + 0.02 * V.pulse(them + 0.8, 1.2)})`;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #k { margin-bottom: 1.6vmin; }
+  .costs { display: flex; gap: 3vmin; align-items: stretch; }
+  .cost { width: 42vmin; padding: 3vmin 2.8vmin; display: flex; flex-direction: column; align-items: center;
+          gap: 1.8vmin; text-align: center; border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+  .cost .num { font-size: 2.7vmin; font-weight: 800; color: var(--warn); letter-spacing: .1em; }
+  .cost .tt { font-size: 4.2vmin; font-weight: 800; }
+  .cost svg { width: 100%; height: 22vmin; overflow: visible; }
+  .cost svg text { font-family: "Be Vietnam Pro", sans-serif; }
+  .cost .sub { font-size: 3vmin; font-weight: 600; color: var(--dim); line-height: 1.35; }
+  @media (orientation: portrait) {
+    #k { display: none; }
+    .costs { flex-direction: column; gap: 1.8vmin; }
+    .cost { width: 84vw; flex-direction: row; justify-content: flex-start; align-items: center;
+            gap: 3vmin; padding: 1.8vmin 3.4vmin; }
+    .cost .num { display: none; }
+    .cost .tt { font-size: 4.8vmin; }
+    .cost svg { width: 24vw; height: 9vh; flex: none; }
+    .cost .sub { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Nhét hết vào context · trả giá ba chỗ</div>
+    <div class="costs">
+      <div class="card cost" id="c1">
+        <div class="num">GIÁ 1</div><div class="tt warn">TỐN &amp; CHẬM</div>
+        <svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid meet">
+          <rect x="6" y="26" width="9" height="12" rx="1" fill="var(--warn)" fill-opacity=".5"/>
+          <rect x="21" y="18" width="9" height="20" rx="1" fill="var(--warn)" fill-opacity=".7"/>
+          <rect x="36" y="8" width="9" height="30" rx="1" fill="var(--warn)"/>
+          <path id="up1" d="M8 20 L50 6" fill="none" stroke="var(--warn)" stroke-width="2" stroke-linecap="round"/>
+          <path id="uph1" d="M44 5 L51 5 L50 12" fill="none" stroke="var(--warn)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="sub">mỗi lượt gọi lại gánh cả đống token</div>
+      </div>
+      <div class="card cost" id="c2">
+        <div class="num">GIÁ 2</div><div class="tt warn">LẠC Ở GIỮA</div>
+        <svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid meet">
+          <path id="ucurve" d="M6 10 Q 30 40 54 10" fill="none" stroke="var(--dim)" stroke-width="2" stroke-linecap="round"/>
+          <circle id="uc1" cx="6" cy="10" r="3" fill="var(--ok)"/>
+          <circle id="uc3" cx="54" cy="10" r="3" fill="var(--ok)"/>
+          <circle id="uc2" cx="30" cy="31" r="3" fill="var(--warn)"/>
+          <text id="umid" x="30" y="24" text-anchor="middle" fill="var(--warn)" font-size="4.6" font-weight="700">rơi rụng</text>
+        </svg>
+        <div class="sub">đầu cuối nhớ rõ, khúc giữa tụt</div>
+      </div>
+      <div class="card cost" id="c3">
+        <div class="num">GIÁ 3</div><div class="tt warn">NHIỄU</div>
+        <svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid meet">
+          <g id="pile"></g>
+          <rect id="need" x="22" y="18" width="16" height="20" rx="1.4" fill="var(--acc2)"/>
+          <text id="needq" x="30" y="32" text-anchor="middle" fill="#0d0f14" font-size="9" font-weight="900">?</text>
+        </svg>
+        <div class="sub">khó lọc đúng thứ cần giữa mớ thừa</div>
+      </div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+// đống giấy xám che hồ sơ cần thiết
+const pile = V.$('#pile');
+const rnd = V.rand(5);
+const piled = [];
+for (let i = 0; i < 7; i++) {
+  const px = 10 + rnd() * 36, py = 8 + rnd() * 24;
+  const g = MEM.mk("g", { }, pile);
+  g.setAttribute("transform", `rotate(${(rnd() * 44 - 22).toFixed(1)} ${px + 7} ${py + 8})`);
+  MEM.mk("rect", { x: px, y: py, width: 14, height: 17, rx: 1.2, fill: "#5b6274", "fill-opacity": 0.92 }, g);
+  piled.push(g);
+}
+
+V.scene((t) => {
+  const tien = V.cue('tien', 0.35), lac = V.cue('lac', 4.98), nhieu = V.cue('nhieu', 10.59);
+  V.show('#k', 0.1, { from: 'fade' });
+  // [[tien]]
+  V.show('#c1', tien + 0.3, { from: 'up' });
+  V.draw('#up1', tien + 1.0, 0.5);
+  V.draw('#uph1', tien + 1.4, 0.2);
+  // [[lac]]
+  V.show('#c2', lac, { from: 'up' });
+  V.draw('#ucurve', lac + 0.4, 0.7);
+  V.show('#uc1', lac + 0.9, { from: 'pop' });
+  V.show('#uc3', lac + 1.0, { from: 'pop' });
+  V.show('#uc2', lac + 1.3, { from: 'pop' });
+  V.show('#umid', lac + 1.5, { from: 'fade' });
+  // [[nhieu]] hồ sơ cần thiết bị chôn trong đống xám
+  V.show('#c3', nhieu, { from: 'up' });
+  V.show('#need', nhieu + 0.3, { from: 'pop' });
+  V.show('#needq', nhieu + 0.3, { from: 'pop' });
+  V.stagger(piled, nhieu + 0.7, 0.08, { from: 'pop', dur: 0.3 });
+});
+</script>
+</body>
+</html>

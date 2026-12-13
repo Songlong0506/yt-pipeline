@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .stack { display: flex; flex-direction: column; align-items: center; gap: 2.2vmin; width: 100%; }
+  #tag { background: color-mix(in srgb, var(--warn) 18%, var(--surface2)); border-color: color-mix(in srgb, var(--warn) 55%, transparent); color: var(--warn); font-weight: 800; }
+  #ask { font-size: 4.2vmin; font-weight: 700; }
+  #ask b { color: var(--acc); }
+  #table { width: 74vmin; padding: 1.2vmin; display: flex; flex-direction: column; gap: 0.7vmin; position: relative; }
+  .trow { display: grid; grid-template-columns: 1fr 1.3fr 6vmin; align-items: center; gap: 2vmin;
+          padding: 0.9vmin 2.4vmin; border-radius: 1.2vmin; font-size: 3vmin; }
+  .trow .nm { font-weight: 700; }
+  .trow .ml { color: var(--dim); font-weight: 500; font-size: 2.7vmin; }
+  .trow .st { justify-self: end; width: 4vmin; height: 4vmin; }
+  .trow .st .icon { width: 100%; height: 100%; }
+  #qmark { position: absolute; font-size: 7vmin; font-weight: 900; color: var(--acc); pointer-events: none;
+           filter: drop-shadow(0 0 1vmin rgba(0,0,0,.6)); }
+  #scanlabel { font-size: 4.2vmin; font-weight: 800; }
+  #scanlabel .en { color: var(--dim); font-weight: 600; font-size: 3.2vmin; }
+  @media (orientation: portrait) {
+    .stack { gap: 1.6vmin; }
+    #table { width: 86vw; gap: 0.5vmin; padding: 1vmin; }
+    .trow { grid-template-columns: 1fr 5vmin; font-size: 3.6vmin; padding: 0.7vmin 2.4vmin; }
+    .trow .ml { display: none; }
+    .trow .st { width: 4.4vmin; height: 4.4vmin; }
+    #ask { font-size: 4.4vmin; }
+    #scanlabel { font-size: 4.2vmin; }
+    #scanlabel .en { font-size: 3.4vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k">Vấn đề: quét toàn bảng</div>
+    <div class="stack">
+      <div class="pill" id="tag">chưa có index</div>
+      <div id="ask">Ai tên <b>'Lan'</b>?</div>
+      <div class="card" id="table">
+        <span id="qmark" data-lint-ignore>?</span>
+      </div>
+      <div id="scanlabel" class="center">Quét toàn bảng <span class="en">(full table scan)</span></div>
+    </div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const MATCH = 4; // 'Lan' nằm ở dòng thứ 5 (chỉ số 4)
+const rows = ROWS_RAW.map((r, i) => {
+  const el = document.createElement('div');
+  el.className = 'trow';
+  el.innerHTML = `<span class="nm">${r.name}</span><span class="ml">${r.mail}</span><span class="st"></span>`;
+  V.$('#table').appendChild(el);
+  return el;
+});
+V.scene((t) => {
+  const noindex = V.cue('noindex', 1.95), nowhere = V.cue('nowhere', 4.45),
+        scan = V.cue('scan', 7.49), name = V.cue('name', 11.24);
+  V.show('#k', 0.1, { from: 'fade' });
+  V.show('#tag', noindex, { from: 'pop' });
+  V.show('#ask', 0.4, { from: 'up' });
+  V.stagger(rows, 0.6, 0.08, { from: 'right', dist: 3 });
+
+  // dấu hỏi lướt mơ hồ trên bảng
+  const qp = V.show('#qmark', nowhere, scan, { from: 'fade' });
+  const tbl = V.$('#table').getBoundingClientRect();
+  const wob = V.clamp((t - nowhere) / (scan - nowhere));
+  V.$('#qmark').style.left = (12 + 60 * (0.5 + 0.4 * Math.sin(wob * 7))) + '%';
+  V.$('#qmark').style.top = (6 + 70 * wob) + '%';
+
+  // thanh quét: lần lượt sáng từng dòng, đánh dấu khớp/không khớp
+  const p = V.clamp((t - scan) / Math.max(0.1, name - scan));
+  const active = Math.floor(p * (rows.length + 0.5));
+  rows.forEach((el, i) => {
+    const on = t >= scan && i <= active && i < rows.length;
+    const isMatch = i === MATCH;
+    el.style.background = on
+      ? (isMatch ? 'color-mix(in srgb, var(--ok) 22%, var(--surface))'
+                 : 'color-mix(in srgb, var(--warn) 14%, var(--surface))')
+      : 'transparent';
+    const st = el.querySelector('.st');
+    if (on && !st.dataset.set) { st.innerHTML = V.icon(isMatch ? 'check' : 'x'); st.dataset.set = '1'; }
+    if (!on && st.dataset.set) { st.innerHTML = ''; delete st.dataset.set; }
+    st.style.color = isMatch ? 'var(--ok)' : 'var(--warn)';
+    // dòng đang quét nhấn mạnh
+    if (i === active && t < name) el.style.outline = '.4vmin solid var(--acc2)';
+    else el.style.outline = 'none';
+  });
+
+  V.show('#scanlabel', name, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

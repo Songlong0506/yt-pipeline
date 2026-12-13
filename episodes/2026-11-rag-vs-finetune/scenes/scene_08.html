@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  .layout { display: grid; grid-template-columns: 50vmin 1fr; gap: 5vmin; align-items: center; width: 100%; }
+  .side { display: flex; flex-direction: column; gap: 2vmin; }
+  .side .cap { font-size: 2.9vmin; font-weight: 700; color: var(--dim); }
+  .mess { display: flex; align-items: center; gap: 1.6vmin; padding: 1.8vmin 2.2vmin; font-size: 3.1vmin; font-weight: 600;
+          border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+  .mess .icon { color: var(--warn); font-size: 3.8vmin; flex: none; }
+  #tpl { position: relative; padding: 3.2vmin; display: flex; flex-direction: column; gap: 2vmin;
+         border-color: color-mix(in srgb, var(--acc3) 60%, transparent); }
+  #tpl .row { display: flex; align-items: center; gap: 1.6vmin; font-size: 3.3vmin; font-weight: 700; }
+  #tpl .num { flex: none; width: 4.4vmin; height: 4.4vmin; border-radius: 50%; display: grid; place-items: center;
+              background: color-mix(in srgb, var(--acc3) 30%, var(--surface2)); color: var(--acc3); font-weight: 800; font-size: 2.8vmin; }
+  #tpl .bl { display: flex; flex-direction: column; gap: .8vmin; font-size: 3vmin; font-weight: 600; color: var(--dim); }
+  #tpl .code { font-size: 2.9vmin; background: var(--bg2); border-radius: 1.2vmin; padding: 1.6vmin 2vmin; }
+  #lock { position: absolute; right: 2.6vmin; top: 2.6vmin; color: var(--acc3); }
+  #lock svg { width: 8vmin; height: 8vmin; }
+  #tag { display: inline-flex; align-items: center; gap: 1vmin; align-self: center; color: var(--acc3); font-weight: 800; font-size: 3vmin; }
+  #note { font-size: 3vmin; font-weight: 700; color: var(--ink); text-align: center; }
+  #note b { color: var(--acc3); }
+  @media (orientation: portrait) {
+    .side .cap, #tag, #note, #tpl .code { font-size: 3.4vmin; }
+    #tpl .bl { font-size: 3.4vmin; }
+    #tpl .num { font-size: 3.2vmin; width: 4.8vmin; height: 4.8vmin; }
+    .layout { grid-template-columns: 1fr; gap: 2.6vmin; }
+    .side { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+    .mess { font-size: 3.4vmin; }
+    #lock svg { width: 9vmin; height: 9vmin; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="kicker" id="k" style="color:var(--acc3)">Ví dụ · khóa một khuôn trả lời</div>
+    <div class="layout">
+      <div class="side">
+        <div class="cap">Prompt nhắc mãi → lúc được lúc không</div>
+        <div class="card mess" id="m1"><i data-icon="x"></i>Lần 1: dài dòng, lạc đề</div>
+        <div class="card mess" id="m2"><i data-icon="x"></i>Lần 2: thiếu khối JSON</div>
+        <div class="card mess" id="m3"><i data-icon="x"></i>Lần 3: sai thứ tự</div>
+      </div>
+      <div class="card" id="tpl">
+        <div id="lock"></div>
+        <div class="row" id="rsum"><span class="num">1</span>Một dòng tóm tắt</div>
+        <div class="row" id="rsteps"><span class="num">2</span><div class="bl"><span>• bước một</span><span>• bước hai</span><span>• bước ba</span></div></div>
+        <div class="row" id="rjson"><span class="num">3</span><div class="code"><span class="n">{ </span>"ket_qua": "…"<span class="n"> }</span></div></div>
+        <div id="tag"><span id="lockchk"></span>giữ đúng khuôn mọi lần</div>
+      </div>
+    </div>
+    <div id="note">Cùng <b>dữ kiện</b> — chỉ khác <b>cách trình bày</b></div>
+  </div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path id="shk" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+V.$('#lock').innerHTML = LOCK;
+V.$('#lockchk').innerHTML = V.icon('check');
+V.scene((t) => {
+  const sum = V.cue('sum', 3.67), steps = V.cue('steps', 4.77), json = V.cue('json', 6.05), lock = V.cue('lock', 10.27);
+  V.show('#k', 0.2, { from: 'fade' });
+  V.stagger([V.$('.side .cap'), V.$('#m1'), V.$('#m2'), V.$('#m3')], 0.4, 0.5, { from: 'right', dist: 3 });
+  V.show('#tpl', sum - 0.3, { from: 'up' });
+  V.show('#rsum', sum, { from: 'up', dist: 2 });
+  V.show('#rsteps', steps, { from: 'up', dist: 2 });
+  V.show('#rjson', json, { from: 'up', dist: 2 });
+  // ổ khóa đóng lại
+  V.show('#lock', lock, { from: 'pop', dur: 0.5 });
+  V.show('#tag', lock + 0.5, { from: 'fade' });
+  V.show('#note', lock + 1.2, { from: 'up', dist: 2 });
+});
+</script>
+</body>
+</html>

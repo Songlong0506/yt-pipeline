@@ -1,0 +1,212 @@
+{
+  "slug": "2026-11-agent-vs-chatbot",
+  "status": "published",
+  "title": "AI agent khác chatbot ở điểm nào? Cái vòng lặp quyết định",
+  "title_alternatives": [
+    "Chatbot vs AI agent: khác nhau đúng một vòng lặp",
+    "Agent không phải chatbot biết nói hay — khác ở chỗ này"
+  ],
+  "description": "Ai cũng nói 'agent', nhưng nó khác con chatbot trả lời câu hỏi ở chỗ nào? Video chốt bằng một công thức hình ảnh: chatbot = LLM + lịch sử chat, còn agent = LLM + công cụ + bộ nhớ + VÒNG LẶP (làm → quan sát → quyết định tiếp, lặp tới khi xong việc). Bạn sẽ thấy rõ vì sao chatbot chỉ đọc chính sách đổi trả cho bạn, còn agent thì tự tra đơn và tạo luôn cái nhãn đổi trả — và khi nào thì bạn KHÔNG cần tới agent.",
+  "tags": [
+    "AI agent",
+    "chatbot",
+    "agentic AI",
+    "agent loop",
+    "vòng lặp agent",
+    "ReAct",
+    "tool use",
+    "LLM",
+    "AI agent là gì",
+    "agent vs chatbot"
+  ],
+  "audience_question": "Ai cũng nói 'agent', nhưng nó khác con chatbot trả lời câu hỏi ở chỗ nào?",
+  "thumbnail": {
+    "title": "VÒNG LẶP",
+    "highlight": "Agent ≠ chatbot ở chỗ này",
+    "kicker": "AI agent là gì",
+    "icon": "bolt"
+  },
+  "thumbnail_variants": [
+    {
+      "title": "TỰ LÀM",
+      "highlight": "Chatbot chỉ nói, agent tự làm",
+      "kicker": "Agent vs chatbot",
+      "icon": "rocket"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Redis — AI agent vs chatbot: Key differences explained",
+      "url": "https://redis.io/blog/ai-agent-vs-chatbot/"
+    },
+    {
+      "title": "Anthropic — Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    },
+    {
+      "title": "UrbanTechDaily — AI agents vs chatbots 2026",
+      "url": "https://urbantechdaily.com/ai-agents-vs-chatbots-2026"
+    },
+    {
+      "title": "Yao et al. (2022) — ReAct: Synergizing Reasoning and Acting in Language Models",
+      "url": "https://arxiv.org/abs/2210.03629"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "chapter": "Mở đầu",
+      "narration": "Mở app nào giờ cũng thấy chữ [[agent]]'agent'. Nhưng khoan đã: nó khác con chatbot trả lời câu hỏi ở [[cho]]chỗ nào? Cả hai đều là AI biết nói chuyện. Thật ra, chúng khác nhau đúng [[vong]]một thứ — một cái vòng lặp. Hiểu cái vòng này, bạn phân biệt được ngay.",
+      "visual": "Màn hình đầy nhãn 'agent' dán khắp các app. [[agent]] các nhãn 'agent' nảy lên nhấp nháy, hơi lố. [[cho]] một dấu hỏi lớn chen vào giữa, hai khối mờ 'CHATBOT' và 'AGENT' hiện hai bên. [[vong]] mọi thứ khác mờ đi, chỉ còn một biểu tượng vòng tròn mũi tên quay, nhãn 'VÒNG LẶP' sáng cam.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "02",
+      "narration": "Lấy một việc đời thường: bạn muốn [[doi]]đổi trả một món hàng mua online. Hỏi chatbot, nó [[doc]]đọc lại chính sách đổi trả cho bạn nghe, rồi dừng. Hỏi một agent, nó [[tu]]tự tra đơn hàng, tạo luôn cái nhãn đổi trả, gửi vào email bạn. Cùng một câu hỏi, hai kiểu trả lời khác hẳn.",
+      "visual": "Một khung chat với câu 'Mình muốn đổi cái áo này'. [[doi]] icon gói hàng với mũi tên quay đầu. [[doc]] bên trái, bong bóng chatbot nhả ra một trang 'Chính sách đổi trả', rồi một dấu chấm hết. [[tu]] bên phải, agent bật ra chuỗi: tra đơn → tạo nhãn → email, mỗi cái một icon, nhãn 'tự làm'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "03",
+      "chapter": "Chatbot: một nhịp rồi dừng",
+      "narration": "Nhìn con chatbot trước. Nó chạy đúng [[mot]]một nhịp: bạn vào một câu, nó ra một câu trả lời, rồi [[dung]]dừng. Dù câu chữ mượt tới đâu, ranh giới vẫn vậy — nó [[chu]]trả về chữ. Nói cách khác: chatbot nói cho bạn cách làm, chứ không tự đi làm.",
+      "visual": "Sơ đồ ngang ba ô. [[mot]] ô 'Bạn hỏi' → mũi tên → ô 'Model' → mũi tên → ô 'Trả lời'. [[dung]] một bức tường chặn 'DỪNG' dựng ngay sau ô trả lời, luồng không đi tiếp. [[chu]] nhãn to dưới cùng: 'vào chữ → ra chữ', bên cạnh câu nhỏ 'nói cách làm, không tự làm'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "04",
+      "narration": "Viết thành công thức cho dễ nhớ: [[ct]]chatbot bằng LLM cộng với lịch sử chat. [[llm]]LLM là mô hình ngôn ngữ — bộ não sinh câu chữ. [[lich]]Lịch sử chat là các câu đã trao đổi trong phiên, để nó trả lời cho ăn khớp. Hết. Không có tay chân để động vào gì bên ngoài.",
+      "visual": "Một thẻ công thức lớn ở giữa. [[ct]] hiện dần: 'CHATBOT = LLM + lịch sử chat'. [[llm]] khối 'LLM' sáng lên với icon cpu, chú thích 'bộ não sinh câu chữ'. [[lich]] khối 'lịch sử chat' sáng lên với icon chat, mấy bong bóng hội thoại xếp chồng. Góc dưới: một bàn tay bị gạch chéo, nhãn 'không có tay chân'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "05",
+      "chapter": "Vòng lặp của agent",
+      "narration": "Giờ tới agent. Khác biệt cốt lõi nằm ở đây: thay vì dừng, nó bước vào [[vong]]một vòng lặp. [[lam]]Làm một hành động. [[quan]]Quan sát kết quả vừa xảy ra. [[quyet]]Rồi quyết định làm gì tiếp — dựa trên đúng cái kết quả đó. Và lặp lại vòng này cho tới khi xong việc.",
+      "visual": "Trung tâm của tập: một vòng tròn lớn gồm ba chặng nối bằng mũi tên cong. [[vong]] vòng tròn hiện ra, quay nhẹ một nhịp. [[lam]] chặng 'LÀM (hành động)' sáng, icon bolt. [[quan]] chặng 'QUAN SÁT (kết quả)' sáng, icon search. [[quyet]] chặng 'QUYẾT ĐỊNH bước tiếp' sáng, icon target; mũi tên vòng về lại 'LÀM', nhãn giữa vòng 'tới khi xong việc'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "06",
+      "narration": "Quay lại chuyện đổi trả, chạy thử cái vòng. [[tra]]Agent tra đơn hàng — quan sát: còn trong hạn đổi trả. [[tao]]Nó tạo nhãn đổi trả — quan sát: tạo thành công. [[gui]]Nó gửi nhãn vào email — quan sát: đã gửi. [[xong]]Mỗi bước nó nhìn kết quả rồi mới quyết bước sau, lặp tới khi việc khép lại. Con chatbot không có cái vòng này, nên nó dừng ngay sau khi đọc xong chính sách.",
+      "visual": "Cái vòng lặp ở scene trước giờ chạy với nội dung thật. [[tra]] vòng quay lần 1: ô 'tra đơn' → ô kết quả 'còn hạn ✓'. [[tao]] vòng quay lần 2: 'tạo nhãn' → 'tạo xong ✓'. [[gui]] vòng quay lần 3: 'gửi email' → 'đã gửi ✓'. [[xong]] vòng dừng ở giữa với dấu check lớn, nhãn 'xong việc', ba dấu ✓ xếp lại thành một danh sách.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "07",
+      "narration": "Cái vòng này có tên trong giới nghiên cứu: [[react]]mẫu ReAct, ghép từ Reasoning và Acting — suy luận và hành động đan xen. [[dan]]Mỗi vòng, model suy nghĩ nên làm gì, chọn một công cụ, rồi [[nhin]]nhìn kết quả trả về để nghĩ tiếp. Điểm mấu chốt: cái nó vừa thấy có thể làm nó đổi hướng. [[loi]]Chẳng hạn tạo nhãn báo lỗi vì đơn đã quá hạn — agent quan sát thấy, nên nó không gửi email nữa mà chuyển sang báo bạn. Khả năng xoay sở khi gặp trục trặc chính là sức mạnh của vòng lặp.",
+      "visual": "[[react]] chữ 'ReAct' hiện giữa, tách ra 'Reasoning (suy luận)' + 'Acting (hành động)', hai mảnh khớp vào nhau như hai bánh răng. [[dan]] một chuỗi xen kẽ: 💭 nghĩ → 🔧 làm → 👁 quan sát → 💭 nghĩ → … cuộn ngang. [[nhin]] tại một mắt xích, kết quả quan sát làm mũi tên bẻ sang một nhánh khác, nhãn 'đổi hướng theo kết quả'. [[loi]] một bước 'tạo nhãn' trả về kết quả đỏ 'quá hạn ✗', vòng lặp rẽ sang nhánh mới 'báo người dùng' thay vì đi tiếp.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "08",
+      "chapter": "Không phải cứ gọi công cụ là agent",
+      "narration": "Cẩn thận một hiểu lầm: không phải cứ [[goi]]gọi được công cụ là thành agent. Một chatbot biết tra một tài liệu, hay một quy trình [[co]]gọi công cụ theo thứ tự cố định — vẫn chưa phải agent. [[vi]]Vì không có gì quan sát được dọc đường có thể đổi các bước tiếp theo. Cái quyết định là vòng lặp, không phải cái công cụ.",
+      "visual": "[[goi]] một chatbot gắn thêm một cái cờ-lê (công cụ), nhưng vẫn đi một đường thẳng tắp rồi dừng. [[co]] một dây chuyền 'bước 1 → 2 → 3' cứng nhắc, nhãn 'thứ tự cố định'. [[vi]] một kết quả bất ngờ rơi vào giữa dây chuyền nhưng không làm nó đổi hướng, dấu x đỏ. [[vi]] nhãn chốt: 'quyết định = vòng lặp, không phải công cụ'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "09",
+      "narration": "Để chạy được cái vòng, agent cần thêm hai thứ. [[cong]]Công cụ: là tay chân để động vào thế giới thật — tra cơ sở dữ liệu, gọi API, tạo cái nhãn kia. [[bo]]Bộ nhớ: để nhớ đang làm tới bước nào, đã thấy gì, tránh quay vòng vô ích. Bộ nhớ sâu hơn mình để dành một tập riêng.",
+      "visual": "Hai thẻ bổ trợ hiện quanh cái vòng lặp. [[cong]] thẻ 'CÔNG CỤ' với chùm icon: db, search, chat, nhãn 'tay chân — chạm vào thế giới thật'. [[bo]] thẻ 'BỘ NHỚ' với icon layers, một dòng ghi chú 'đang ở bước 2/3', nhãn nhỏ 'có tập riêng'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "10",
+      "chapter": "Công thức chốt",
+      "narration": "Giờ đặt hai công thức cạnh nhau. [[cb]]Chatbot bằng LLM cộng lịch sử chat. [[ag]]Agent bằng LLM, cộng công cụ, cộng bộ nhớ, cộng — quan trọng nhất — một vòng lặp. [[diff]]Ba thành phần đầu có thể trùng nhau: một chatbot cũng có thể gắn công cụ, cũng có thể có chút bộ nhớ. Thứ làm nên agent, thứ khiến nó tự làm được việc chứ không chỉ nói, chính là cái vòng lặp cuối cùng — làm, quan sát, rồi quyết định bước tiếp.",
+      "visual": "Màn hình chia đôi, công thức lớn hai bên. [[cb]] trái: 'CHATBOT = LLM + lịch sử chat'. [[ag]] phải: 'AGENT = LLM + công cụ + bộ nhớ + VÒNG LẶP', chữ 'VÒNG LẶP' to, cam, có icon vòng tròn mũi tên. [[diff]] ba phần đầu của vế phải mờ bớt, chỉ 'VÒNG LẶP' bừng sáng, một khung nhấn bao quanh nó.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "11",
+      "narration": "Đừng nhầm với hai thứ nghe na ná. [[mcp]]MCP là chuẩn để cắm công cụ vào agent — giống ổ cắm, không phải cái vòng lặp. [[multi]]Còn 'multi-agent' là ghép nhiều agent lại thành đội, một chủ đề khác. Tập này chỉ nói: một agent đơn khác chatbot ở [[chinh]]chính cái vòng hành động này.",
+      "visual": "Ba khối tách bạch để phân biệt. [[mcp]] khối 'MCP' vẽ như một ổ cắm điện với công cụ cắm vào, nhãn 'chuẩn CẮM công cụ'. [[multi]] khối 'multi-agent' vẽ nhiều robot nhỏ xếp đội hình, nhãn 'nhiều agent — tập khác'. [[chinh]] khối giữa sáng nhất: một agent đơn ôm cái vòng lặp, nhãn 'tập này: agent đơn vs chatbot'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "12",
+      "chapter": "Cái giá của vòng lặp",
+      "narration": "Vòng lặp mạnh, nhưng có giá của nó. Vì agent [[cham]]chạy nhiều vòng, nhiều lần gọi model, nên thường chậm hơn và tốn hơn một con chatbot một nhịp. [[loi]]Lỗi cũng dễ dồn toa: một bước sai, các bước sau bám theo mà sai tiếp. [[tac]]Và nó có tác dụng thật — ghi vào hệ thống, nên một bước hỏng có thể khó hoàn tác.",
+      "visual": "Ba thẻ 'cái giá' xếp dọc. [[cham]] thẻ 'CHẬM & TỐN': một con chatbot một nhịp chạy vèo, cạnh một agent quay nhiều vòng, đồng hồ và icon tiền nhích lên. [[loi]] thẻ 'LỖI DỒN TOA': một quân domino đổ kéo theo cả hàng. [[tac]] thẻ 'TÁC DỤNG THẬT': một icon ghi vào database với dấu chấm than 'khó hoàn tác'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "13",
+      "narration": "Chính vì có giá, với việc rủi ro cao — [[huy]]huỷ đơn, hoàn tiền, thanh toán — người ta thường chèn một [[chot]]chốt duyệt của con người trước khi agent ra tay. Agent cứ chạy vòng của nó, nhưng tới bước hệ trọng thì [[dung]]dừng lại hỏi bạn một tiếng. Tự động không có nghĩa là thả nổi.",
+      "visual": "Cái vòng lặp đang chạy. [[huy]] tới một bước gắn nhãn đỏ 'huỷ đơn · hoàn tiền · thanh toán'. [[chot]] một thanh chắn 'CHỜ NGƯỜI DUYỆT' hạ xuống chặn vòng lại, icon user với nút ✓/✗. [[dung]] vòng tạm dừng, bong bóng 'Bạn xác nhận chứ?' hiện ra, nhãn dưới 'tự động ≠ thả nổi'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "14",
+      "chapter": "Vùng ở giữa",
+      "narration": "Thật ra không chỉ có trắng với đen. Giữa chatbot và agent tự chạy có một [[vung]]vùng ở giữa, hay gọi là 'trợ lý'. [[vi]]Ví dụ trợ lý lập trình trong trình soạn code, hay copilot soạn email: nó chạy từng bước của cái vòng, nhưng [[nguoi]]người duyệt mỗi bước trước khi đi tiếp. Mức tự chủ là một dải trượt, không phải cái công tắc.",
+      "visual": "Một thanh trượt ngang từ trái sang phải. [[vung]] đầu trái 'CHATBOT (chỉ nói)', đầu phải 'AGENT (tự chạy)', con trượt dừng ở khúc giữa nhãn 'TRỢ LÝ'. [[vi]] hai ví dụ nhỏ hiện lên: icon code 'gợi ý code', icon chat 'soạn email'. [[nguoi]] tại mỗi bước một nút ✓/✗ của người dùng bật lên, nhãn 'người duyệt từng bước'.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "15",
+      "chapter": "Chọn đúng công cụ",
+      "narration": "Vậy khi nào chatbot, khi nào agent? [[dung]]Dùng chatbot khi đường đi đoán trước được: tra cứu, trả lời câu hỏi lặp lại, chỉ cần đọc chứ không cần động vào gì. [[agent]]Dùng agent khi bài toán mở: phải đụng nhiều hệ thống, và số bước không biết trước — không thể vẽ sẵn một đường cố định.",
+      "visual": "Bảng hai cột gọn. [[dung]] cột trái 'CHATBOT' với ba dòng: 'đường đi đoán trước', 'tra cứu, hỏi đáp', 'chỉ đọc', icon chat. [[agent]] cột phải 'AGENT' với ba dòng: 'bài toán mở', 'nhiều hệ thống', 'số bước không biết trước', icon bolt. Ở giữa một cái cân đang nghiêng tuỳ theo cột được chiếu sáng.",
+      "author_insight": false,
+      "min_duration": 0
+    },
+    {
+      "id": "16",
+      "chapter": "Kinh nghiệm thực tế",
+      "author_insight": true,
+      "narration": "Một lời khuyên thực dụng, đi ngược trào lưu một chút. Rất nhiều việc trông [[tuong]]tưởng như cần agent, nhưng thật ra một chatbot kèm vài luật nếu-thì đơn giản là đã đủ — mà lại nhanh, rẻ và dễ kiểm soát hơn hẳn. [[bat]]Cứ bắt đầu từ phương án đơn giản nhất; chỉ thêm vòng lặp agent khi cái đơn giản đó thực sự không kham nổi. [[nguoc]]Ngược lại cũng đúng: khi việc phải qua nhiều bước mà bạn không đoán trước được thứ tự, thì cố nhét vào một con chatbot sẽ chỉ càng chắp vá. [[dau]]Sai lầm hay gặp nhất là chọn theo cái tên đang hot, chứ không theo hình dạng của bài toán.",
+      "visual": "Dựng dần một 'kim chỉ nam chọn kiến trúc'. [[tuong]] một việc dán nhãn 'cần AGENT?!' bị bóc ra, lộ bên dưới chỉ là 'chatbot + vài luật nếu-thì', nhẹ tênh. [[bat]] một bậc thang đi lên: 'prompt đơn giản → có tra cứu → mới tới agent', mũi tên chỉ 'chỉ leo khi cần'. [[nguoc]] chiều ngược: một việc nhiều bước rối nùi nhồi vào chatbot thì bung ra lộn xộn, dấu cảnh báo. [[dau]] một cái bẫy 'chọn theo tên hot' bị gạch đỏ, thay bằng 'chọn theo bài toán'.",
+      "min_duration": 0
+    },
+    {
+      "id": "17",
+      "chapter": "Tóm tắt",
+      "narration": "Gom lại cho gọn. [[t1]]Chatbot bằng LLM cộng lịch sử chat — vào chữ, ra chữ, một nhịp rồi dừng. [[t2]]Agent thêm công cụ, bộ nhớ, và cái vòng lặp làm–quan sát–quyết định. [[t3]]Thứ làm nên agent là cái vòng đó, không phải việc nó có công cụ. [[t4]]Và nhớ chọn theo bài toán, đừng chọn theo cái tên đang hot. Việc gần nhất bạn định giao cho AI — nó cần một chatbot hay một agent? [[cta]]Kể mình nghe ở phần bình luận nhé.",
+      "visual": "Bốn chip hiện lần lượt. [[t1]] 'Chatbot = LLM + lịch sử chat', icon chat. [[t2]] 'Agent = + công cụ + bộ nhớ + VÒNG LẶP', icon bolt với vòng tròn mũi tên. [[t3]] 'Cái vòng lặp mới làm nên agent', vòng tròn sáng cam. [[t4]] 'Chọn theo bài toán, không theo tên hot'. [[cta]] nút 'Để lại bình luận' sáng lên ở cuối.",
+      "author_insight": false,
+      "min_duration": 0
+    }
+  ],
+  "shorts": [
+    {
+      "id": "a",
+      "title": "Chatbot vs AI agent: khác nhau đúng một vòng lặp",
+      "hook": "Agent khác chatbot đúng *một vòng lặp*",
+      "hook_kicker": "AI agent là gì",
+      "hook_narration": "Agent khác con chatbot ở điểm nào? Đúng một cái vòng lặp.",
+      "scenes": [
+        "05",
+        "10"
+      ],
+      "description": "Chatbot = LLM + lịch sử chat: vào chữ, ra chữ, một nhịp rồi dừng. Agent thêm công cụ, bộ nhớ và một vòng lặp làm → quan sát → quyết định tiếp — lặp tới khi xong việc."
+    },
+    {
+      "id": "b",
+      "title": "Chatbot chỉ đọc chính sách, agent tự tạo nhãn đổi trả",
+      "hook": "Chatbot *nói*, agent *tự làm*",
+      "hook_kicker": "Agent vs chatbot",
+      "hook_narration": "Cùng một yêu cầu đổi trả, chatbot và agent làm khác nhau thế nào?",
+      "scenes": [
+        "02",
+        "06"
+      ],
+      "description": "Hỏi đổi trả hàng: chatbot đọc lại chính sách rồi dừng; agent tra đơn, tạo nhãn, gửi email — mỗi bước nhìn kết quả rồi quyết bước sau. Đó là mẫu ReAct: suy luận và hành động đan xen."
+    }
+  ]
+}
