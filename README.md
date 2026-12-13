@@ -107,7 +107,7 @@ những gì đã làm. Nếu hết hạn mức và biết giờ reset, giao di�
 
 **Dựng video chạy thành ba giai đoạn** — giọng đọc + viết cảnh → rà soát độc lập → render + thumbnail — mỗi giai đoạn
 một phiên Claude mới, nối nhau trong cùng một việc trên Bảng việc (log có dòng `▸ Giai đoạn 2/3 …`). Nhờ vậy phiên sau
-không phải đọc lại code và ảnh chụp của phiên trước ở mỗi lượt, tốn ít hạn mức hơn hẳn. Cảnh được viết theo lô 4–5 cảnh,
+không phải đọc lại code và ảnh chụp của phiên trước ở mỗi lượt, tốn ít hạn mức hơn hẳn. Cảnh được viết theo lô 3 cảnh,
 mỗi lô một subagent; kế hoạch hình ảnh và tiến độ ghi ở `episodes/<tập>/build/PROGRESS.md`. Khi dựng video bị ngắt quá
 khoảng 50 phút (thường là chờ hạn mức reset), **Tiếp tục phiên** mở một phiên mới làm tiếp đúng giai đoạn đang dở theo
 sổ tay đó thay vì `claude --resume` — nối lại một phiên đã nguội phải nạp lại toàn bộ, rất tốn. Sổ chi phí ghi riêng

@@ -3,8 +3,11 @@ môi trường của tiến trình con.
 """
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
+import re
+import subprocess
 import sys
 
 from common import AGENT_ENV, CHANNEL_ENV, DEFAULT_CHANNEL, load_channel, proxy_env, ROOT, STATE, voice_profiles
@@ -72,6 +75,10 @@ def tool_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str]]:
         return "Tạo giọng đọc", t("voice.py", need(), *(["--force"] if opts.get("force") else []))
     if action == "record_sheet":
         return "Tạo kịch bản thu âm", t("voice.py", need(), "--record-sheet")
+    if action == "pronounce_try":
+        word = clean_word(opts.get("word"))
+        variants = [clean_word(v, 80) for v in (opts.get("variants") or []) if str(v or "").strip()][:4]
+        return f"Nghe thử cách đọc: {word}", t("pronounce.py", "try", word, *variants)
     if action == "voice_sample":
         name = str(opts.get("voice") or "")
         if name not in voice_profiles(load_channel()):
@@ -135,3 +142,40 @@ def tool_cmd(action: str, ep: str | None, opts: dict) -> tuple[str, list[str]]:
     if action == "tiktok_due":
         return "TikTok: đăng Short tới giờ", t("tiktok.py", "due")
     raise ValueError(f"Lệnh không hỗ trợ: {action}")
+
+
+# ------------------------------------------------------------------ phát âm lúc duyệt (không tốn AI)
+def clean_word(v, limit: int = 60) -> str:
+    """Từ / cách đọc chủ kênh gõ trong hộp thoại phát âm: một dòng, không rỗng, không ký tự lạ."""
+    w = " ".join(str(v or "").split())
+    if not w or len(w) > limit or re.search(r'["\\<>]', w):
+        raise ValueError(f"Từ/cách đọc không hợp lệ: {w[:limit] or '(trống)'}")
+    return w
+
+
+def _pronounce(args: list[str], cid: str, timeout: int = 600) -> subprocess.CompletedProcess:
+    try:
+        return subprocess.run([PY, str(ROOT / "tools" / "pronounce.py"), *args], cwd=str(ROOT), env=child_env(cid=cid),
+                              capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise ValueError(f"pronounce.py {args[0]} chạy quá {timeout}s") from None
+
+
+def pronounce_scan(d: Path) -> dict:
+    """pronounce.py scan --json của một tập: từ tiếng Anh nào VieNeu đang đọc như tiếng Việt mà chủ kênh chưa chọn.
+    Chạy lúc bấm Duyệt để hỏi luôn — /make-video khỏi phải dừng giữa chừng chờ chủ kênh."""
+    r = _pronounce(["scan", d.name, "--json"], episodes.ep_channel(d))
+    line = next((ln for ln in reversed(r.stdout.splitlines()) if ln.startswith("{")), "")
+    if not line:
+        raise ValueError("Không kiểm tra được phát âm: " + ((r.stderr or r.stdout).strip().splitlines() or ["?"])[-1])
+    return json.loads(line)
+
+
+def pronounce_decide(d: Path, word, spoken) -> None:
+    """Chủ kênh chọn cách đọc một từ: spoken rỗng hoặc bằng chính từ đó = giữ nguyên chữ (pronounce.py keep)."""
+    word = clean_word(word)
+    spoken = " ".join(str(spoken or "").split())
+    args = ["keep", word] if not spoken or spoken == word else ["set", word, clean_word(spoken, 80)]
+    r = _pronounce(args, episodes.ep_channel(d), timeout=60)
+    if r.returncode:
+        raise ValueError(((r.stderr or r.stdout).strip().splitlines() or ["Không lưu được cách đọc"])[-1])

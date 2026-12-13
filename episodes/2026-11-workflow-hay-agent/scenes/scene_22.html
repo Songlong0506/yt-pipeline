@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- Cảnh 22 — GÓC NHÌN THỰC TẾ (author_insight), đổi nhịp: TỜ GIẤY KẺ Ô to trên bàn, cận cảnh.
+     [[everything]] mọi khối trên giấy bị dán nhãn "AGENT" (cam) nhấp nháy → gạch chéo.
+     [[paper]] Hộp cầm bút chì vẽ mũi tên nối các khối, đủ hai nhánh → mũi tên hoá ngọc + "vẽ hết được → workflow".
+     [[human]] máy quay lia phải: xe agent chở hộp đồ nghề 4 → còn 2 công cụ; barie hạ xuống trước 2 việc không quay lại
+     được (chuyển tiền, xoá dữ liệu), biển "người duyệt". -->
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tag { position: absolute; font-family: var(--head); font-size: 4vmin; padding: .8vmin 1.8vmin; white-space: nowrap;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: .8vmin; box-shadow: var(--shadow, none);
+         transform: translate(-50%, -50%); }
+  .tag .icon { width: 4vmin; height: 4vmin; vertical-align: -0.7vmin; margin-right: .5vmin; }
+  #tWf { color: var(--acc2); border-color: var(--acc2); }
+  #tNo { color: var(--warn); border-color: var(--warn); font-size: 3.6vmin; }
+  .lab { font-size: 3.4vmin; padding: .4vmin 1.2vmin; }
+  #hopw { position: absolute; width: 21vmin; }
+  #hop { width: 21vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="tag" id="tWf"><i data-icon="check"></i>vẽ hết được → workflow</div>
+  <div class="tag" id="tRev"><i data-icon="user"></i>người duyệt</div>
+  <div class="tag" id="tNo">không quay lại được</div>
+  <div class="tag lab" id="l1">chuyển tiền</div>
+  <div class="tag lab" id="l2">xoá dữ liệu</div>
+  <div id="hopw"><div class="mascot" id="hop"></div></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const INK = M.INK, PAPER = M.PAPER, VM = 144 / 160;              // VM: vmin → đơn vị SVG
+
+// ===== bàn + tờ giấy kẻ ô (gần kín khung) =====
+M.mk('rect', { x: -10, y: -10, width: 180, height: 110, fill: 'color-mix(in srgb, var(--acc) 22%, var(--bg))' }, svg);
+M.mk('rect', { x: 6.2, y: 5.3, width: 148, height: 82, rx: 1, fill: INK, opacity: 0.45 }, svg);
+M.mk('rect', { x: 5, y: 4, width: 148, height: 82, rx: 1, fill: PAPER, stroke: INK, 'stroke-width': 0.5 }, svg);
+const gridG = M.mk('g', {}, svg);
+for (let x = 10; x < 153; x += 5) M.mk('line', { x1: x, y1: 4.3, x2: x, y2: 85.7, stroke: 'color-mix(in srgb, var(--stroke) 13%, transparent)', 'stroke-width': 0.25 }, gridG);
+for (let y = 9; y < 86; y += 5) M.mk('line', { x1: 5.3, y1: y, x2: 152.7, y2: y, stroke: 'color-mix(in srgb, var(--stroke) 13%, transparent)', 'stroke-width': 0.25 }, gridG);
+// băng dính hai góc trên
+[[10, 5, -32], [148, 5, 32]].forEach(([x, y, r]) =>
+  M.mk('rect', { x: x - 6, y: y - 1.6, width: 12, height: 3.2, fill: 'color-mix(in srgb, var(--mark) 45%, transparent)',
+    transform: `rotate(${r} ${x} ${y})` }, svg));
+
+// ===== sơ đồ quy trình (nửa trái): A → B (rẽ nhánh) → C · B ↓ → D =====
+const PEN = 'color-mix(in srgb, var(--stroke) 80%, transparent)';
+function box(cx, cy, w, h, icon) {
+  const g = M.mk('g', {}, svg);
+  M.mk('rect', { x: cx - w / 2 + 0.7, y: cy - h / 2 + 0.8, width: w, height: h, rx: 1.4, fill: INK, opacity: 0.18 }, g);
+  M.mk('rect', { x: cx - w / 2, y: cy - h / 2, width: w, height: h, rx: 1.4, fill: PAPER, stroke: PEN, 'stroke-width': 0.6 }, g);
+  M.icon(g, icon, cx, cy, h * 0.55, INK);
+  return g;
+}
+const A = { x: 30, y: 34 }, B = { x: 56, y: 34, r: 8.5 }, Cc = { x: 83, y: 34 }, D = { x: 83, y: 60 };
+const BW = 15, BH = 12;
+const gA = box(A.x, A.y, BW, BH, 'doc');
+const gB = M.mk('g', {}, svg);
+M.mk('path', { d: `M${B.x + 0.7} ${B.y - B.r + 0.8} l${B.r} ${B.r} l${-B.r} ${B.r} l${-B.r} ${-B.r} z`, fill: INK, opacity: 0.18 }, gB);
+M.mk('path', { d: `M${B.x} ${B.y - B.r} l${B.r} ${B.r} l${-B.r} ${B.r} l${-B.r} ${-B.r} z`, fill: PAPER, stroke: PEN, 'stroke-width': 0.6, 'stroke-linejoin': 'round' }, gB);
+const qm = M.mk('text', { x: B.x, y: B.y + 2.2, 'text-anchor': 'middle', 'font-size': 6.4, fill: INK, style: 'font-family: var(--head)' }, gB);
+qm.textContent = '?';
+const gC = box(Cc.x, Cc.y, BW, BH, 'chat');
+const gD = box(D.x, D.y, BW, BH, 'db');
+const blocks = [gA, gB, gC, gD];
+
+// nhãn "AGENT" dán đè lên mọi khối (chồng lấn có chủ ý) + 2 nét gạch chéo
+const stickers = [[A.x, A.y - 1, -7], [B.x, B.y - 1, 5], [Cc.x, Cc.y - 1, -4], [D.x, D.y - 1, 6]].map(([x, y, r]) => {
+  const show = M.mk('g', { 'data-lint-ignore': '' }, svg);       // V.show
+  const inner = M.mk('g', { transform: `rotate(${r} ${x} ${y})` }, show);
+  inner.style.transformBox = 'view-box'; inner.style.transformOrigin = '0 0';
+  const blink = M.mk('g', {}, inner);                                // nhấp nháy
+  M.mk('rect', { x: x - 8.2 + 0.5, y: y - 3 + 0.6, width: 16.4, height: 6, rx: 1, fill: INK, opacity: 0.7 }, blink);
+  M.mk('rect', { x: x - 8.2, y: y - 3, width: 16.4, height: 6, rx: 1, fill: 'var(--acc)', stroke: INK, 'stroke-width': 0.45 }, blink);
+  const tx = M.mk('text', { x, y: y + 1.45, 'text-anchor': 'middle', 'font-size': 4, fill: PAPER, 'font-weight': 700, style: 'font-family: var(--head); letter-spacing: .3px' }, blink);
+  tx.textContent = 'AGENT';
+  const x1 = M.mk('path', { d: `M${x - 9.5} ${y - 4.5} L${x + 9.5} ${y + 4.5}`, fill: 'none', stroke: 'var(--warn)', 'stroke-width': 1.1, 'stroke-linecap': 'round' }, inner);
+  const x2 = M.mk('path', { d: `M${x - 9.5} ${y + 4.5} L${x + 9.5} ${y - 4.5}`, fill: 'none', stroke: 'var(--warn)', 'stroke-width': 1.1, 'stroke-linecap': 'round' }, inner);
+  return { show, blink, x1, x2 };
+});
+
+// mũi tên bút chì (vẽ tay, tự vẽ dần) — nhánh "có" sang phải, nhánh "không" gấp khúc xuống
+const ARROWS = [
+  { d: `M${A.x + BW / 2 + 1} ${A.y} L${B.x - B.r - 1} ${B.y}` },
+  { d: `M${B.x + B.r + 1} ${B.y} L${Cc.x - BW / 2 - 1} ${Cc.y}` },
+  { d: `M${B.x} ${B.y + B.r + 1} L${B.x} ${D.y} L${D.x - BW / 2 - 1} ${D.y}` },
+].map((a) => {
+  const line = M.mk('path', { d: a.d, fill: 'none', stroke: INK, 'stroke-width': 0.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+  const s = M.sampler(a.d, 0.3), end = s.at(1), back = s.at(0.97), ang = Math.atan2(end.y - back.y, end.x - back.x), h = 2.2;
+  const head = M.mk('path', { d: `M${end.x} ${end.y} L${end.x - h * Math.cos(ang - 0.5)} ${end.y - h * Math.sin(ang - 0.5)} M${end.x} ${end.y} L${end.x - h * Math.cos(ang + 0.5)} ${end.y - h * Math.sin(ang + 0.5)}`,
+    fill: 'none', stroke: INK, 'stroke-width': 0.8, 'stroke-linecap': 'round' }, svg);
+  const len = line.getTotalLength();
+  return { line, head, s, len };
+});
+// chữ nhánh nhỏ
+const yes = M.mk('text', { x: (B.x + B.r + Cc.x - BW / 2) / 2, y: B.y - 2, 'text-anchor': 'middle', 'font-size': 3.4, fill: INK, style: 'font-family: var(--head)' }, svg);
+yes.textContent = 'có';
+const no = M.mk('text', { x: B.x - 2.2, y: (B.y + B.r + D.y) / 2 + 1.5, 'text-anchor': 'end', 'font-size': 3.4, fill: INK, style: 'font-family: var(--head)' }, svg);
+no.textContent = 'không';
+
+// bút chì Hộp cầm (tay phải, tư thế 'wave')
+const pen = M.pencil(svg);
+const HW = 21 * VM;                                               // bề rộng Hộp (đơn vị SVG)
+// tay phải 'wave' trong khung .mascot: (0.875·w, 0.469·w) — mascot cao 1.25·w, nội dung 160×150 căn giữa
+const HAND = [0.875 * HW, 0.469 * HW];
+const GRIP = [-3.1, 10.3];                                        // tay so với mũi bút khi bút xoay 16.6°
+const hopw = document.getElementById('hopw');
+function placeHop(x, y, bob) {                                    // (x, y) = mũi bút
+  const left = x + GRIP[0] - HAND[0], top = y + GRIP[1] - HAND[1] + bob;
+  hopw.style.left = (left / M.W * 100) + '%';
+  hopw.style.top = (top / M.H * 100) + '%';
+}
+
+M.place('#tWf', 56, 17);
+
+// ===== nửa phải: xe agent + hộp đồ nghề, barie, 2 việc không quay lại được =====
+const GROUND = 83;
+const ground = M.mk('path', { d: `M80 ${GROUND} L151 ${GROUND}`, fill: 'none', stroke: PEN, 'stroke-width': 0.7, 'stroke-linecap': 'round' }, svg);
+const CS = 1.8;
+const carWrap = M.wrap(svg);
+const carShow = M.mk('g', {}, carWrap);                           // V.show
+const car = M.car(svg, { sc: CS, parent: carShow });
+car.firstChild.style.transformBox = 'view-box'; car.firstChild.style.transformOrigin = '0 0';
+const tbShow = M.mk('g', {}, carWrap);                            // V.show
+const TBW = 22;
+const tb = M.toolbox(svg, 2.5, -6.5 * CS, ['search', 'db', 'bolt', 'chat'], { w: TBW, parent: tbShow });
+const CAR_Y = GROUND - 2.3 * CS;
+
+// barie: cột + cần chắn sọc (xoay quanh chốt), biển "người duyệt" trên đỉnh cột
+const POST = { x: 124, top: 52, pivot: 71 };
+const barShow = M.mk('g', {}, svg);                               // V.show
+M.mk('rect', { x: POST.x - 1.2 + 0.6, y: POST.top + 0.7, width: 2.4, height: GROUND - POST.top, rx: 0.6, fill: INK, opacity: 0.6 }, barShow);
+M.mk('rect', { x: POST.x - 1.2, y: POST.top, width: 2.4, height: GROUND - POST.top, rx: 0.6, fill: PAPER, stroke: INK, 'stroke-width': 0.5 }, barShow);
+M.mk('rect', { x: POST.x - 3.2, y: GROUND - 1.6, width: 6.4, height: 1.8, rx: 0.5, fill: INK }, barShow);
+const armRot = M.wrap(barShow);
+const ARM = 12;
+M.mk('rect', { x: POST.x - ARM, y: POST.pivot - 1.1, width: ARM, height: 2.2, rx: 1, fill: PAPER, stroke: INK, 'stroke-width': 0.45 }, armRot);
+for (let i = 0; i < 4; i++) M.mk('rect', { x: POST.x - ARM + 1 + i * 3.2, y: POST.pivot - 1.1, width: 1.6, height: 2.2, fill: 'var(--warn)' }, armRot);
+M.mk('circle', { cx: POST.x, cy: POST.pivot, r: 1.3, fill: INK }, barShow);
+M.place('#tRev', POST.x, POST.top - 3);
+
+// 2 việc không quay lại được: đồng xu (chuyển tiền) + kho dữ liệu có dấu x (xoá dữ liệu)
+function badge(x, y) {
+  const g = M.mk('g', {}, svg);
+  M.mk('circle', { cx: x + 0.7, cy: y + 0.9, r: 6.2, fill: INK, opacity: 0.8 }, g);
+  M.mk('circle', { cx: x, cy: y, r: 6.2, fill: PAPER, stroke: 'var(--warn)', 'stroke-width': 0.9 }, g);
+  return g;
+}
+const bMoney = badge(146, 48);
+M.coin(svg, 146, 48, 3.6, { parent: bMoney });
+const bData = badge(146, 70);
+M.icon(bData, 'db', 145, 70.5, 7, INK);
+M.mk('circle', { cx: 149.5, cy: 66, r: 2.2, fill: 'var(--warn)', stroke: INK, 'stroke-width': 0.35 }, bData);
+M.icon(bData, 'x', 149.5, 66, 3, PAPER);
+M.place('#l1', 146, 57.6);
+M.place('#l2', 146, 79.4);
+M.place('#tNo', 134, 34);
+
+V.scene((t) => {
+  const ev = V.cue('everything', 1.509), paper = V.cue('paper', 4.758), human = V.cue('human', 8.597);
+  const hd = V.wordAt('hiện', 3.219, { after: ev }), meo = V.wordAt('Mẹo', 3.979, { after: ev });
+  const nh = V.wordAt('nhánh,', 7.038, { after: paper }), wf = V.wordAt('workflow.', 7.798, { after: paper });
+  const ag = V.wordAt('agent', 9.167, { after: human }), trao = V.wordAt('trao', 10.307, { after: human });
+  const can = V.wordAt('cần', 11.257, { after: trao }), dat = V.wordAt('đặt', 12.017, { after: trao });
+  const nguoi = V.wordAt('người', 12.587, { after: dat }), khong = V.wordAt('không', 13.537, { after: nguoi });
+  const ct = V.wordAt('chuyển', 14.734, { after: khong }), xoa = V.wordAt('xoá', 15.304, { after: khong });
+
+  // ---- khối sơ đồ hiện ngay đầu cảnh
+  V.stagger(blocks, 0.15, 0.15, { from: 'pop' });
+
+  // ---- [[everything]] dán "AGENT" lên mọi khối, nhấp nháy → [hiện đại] gạch chéo → bóc đi ở "Mẹo"
+  stickers.forEach((s, i) => {
+    V.show(s.show, ev + i * 0.2, meo + 0.35 + i * 0.06, { from: 'drop', sfx: i === 0 ? 'thud' : false });
+    const on = t > ev + 0.5 && t < hd;
+    s.blink.style.opacity = on ? (Math.sin((t - ev) * 15 + i) > -0.2 ? 1 : 0.4) : 1;
+    V.draw(s.x1, hd + 0.05 + i * 0.12, 0.2);
+    V.draw(s.x2, hd + 0.15 + i * 0.12, 0.2);
+  });
+  if (t > hd) V.sfx('pen', hd + 0.05, 0.35);
+
+  // ---- [[paper]] Hộp cầm bút chì vẽ 3 mũi tên (nhấc bút giữa các nét)
+  const plan = [[paper + 0.2, paper + 0.95], [paper + 1.25, nh - 0.15], [nh + 0.1, wf - 0.15]];
+  let tip = ARROWS[0].s.at(0), drawing = false;
+  ARROWS.forEach((a, i) => {
+    const [s0, s1] = plan[i];
+    const p = V.ease.inOut(V.p(s0, s1));
+    a.line.style.strokeDasharray = a.len;
+    a.line.style.strokeDashoffset = a.len * (1 - p);
+    a.line.style.visibility = p > 0 ? 'visible' : 'hidden';
+    if (t >= s0) tip = a.s.at(p);
+    if (t >= s0 && t < s1) drawing = true;
+    // nhấc bút sang nét kế tiếp
+    if (i < ARROWS.length - 1) {
+      const n0 = s1, n1 = plan[i + 1][0];
+      if (t > n0 && t < n1) {
+        const k = V.ease.inOut(V.p(n0, n1)), a0 = a.s.at(1), b0 = ARROWS[i + 1].s.at(0);
+        tip = { x: a0.x + (b0.x - a0.x) * k, y: a0.y + (b0.y - a0.y) * k - Math.sin(Math.PI * k) * 2.5 };
+      }
+    }
+    V.show(a.head, s1 - 0.05, { from: 'pop', sfx: false });
+    const col = t > wf ? 'var(--acc2)' : INK, w = t > wf ? 1.05 : 0.8;
+    [a.line, a.head].forEach((el) => { el.setAttribute('stroke', col); el.setAttribute('stroke-width', w); });
+  });
+  V.show(yes, plan[1][1] - 0.1, { from: 'fade' });
+  V.show(no, plan[2][1] - 0.4, { from: 'fade' });
+  if (drawing) V.sfx('pen', paper + 0.2, 0.4, wf - paper - 0.4);
+  const bob = drawing ? -Math.abs(Math.sin(t * 9)) * 0.8 : 0;
+  placeHop(tip.x, tip.y, bob);
+  const wob = drawing ? Math.sin(t * 22) * 4 : 0;
+  M.put(pen.group, tip.x, tip.y + bob, { rot: 16.6 + wob });
+  V.show(pen.inner, meo + 0.2, { from: 'pop' });
+  V.show('#tWf', wf - 0.05, human + 0.2, { from: 'swing', sfx: false });
+  if (t > wf) V.sfx('ding', wf, 0.45);
+
+  V.show('#hop', 0.35, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [ev + 0.3, 'surprised'], [hd, 'confused'], [meo, 'think'], [paper + 0.2, 'happy'], [wf, 'aha'],
+           [human + 0.4, 'neutral'], [dat + 0.3, 'happy']],
+    arm: [[0, 'down'], [meo + 0.1, 'wave']],
+    look: [[0, 'up'], [ev, [0.6, -0.8]], [meo, 'up'], [paper + 0.2, [0.7, -0.6]], [wf, 'up'], [human + 0.3, 'right']],
+  });
+
+  // ---- [[human]] nửa phải: mặt đất, xe agent chạy tới, hộp đồ nghề 4 → còn 2 công cụ
+  V.draw(ground, human + 0.15, 0.6);
+  V.show(carShow, human + 0.35, { from: 'drop' });
+  const cx = 84 + 17 * V.ease.inOut(V.p(ag, ag + 0.8));
+  M.put(carWrap, cx, CAR_Y);
+  if (t > ag) V.sfx('whoosh', ag, 0.3);
+  V.show(tbShow, trao - 0.1, { from: 'drop' });
+  [1, 2].forEach((i, k) => V.hide(tb.tools[i], can - 0.05 + k * 0.15, { to: 'up' }));
+  const sq = V.ease.inOut(V.p(can + 0.35, can + 0.8)) * TBW / 8;
+  M.shift(tb.tools[0], sq, 0);
+  M.shift(tb.tools[3], -sq, 0);
+
+  // ---- "đặt một bước người duyệt": barie mọc lên, cần chắn hạ xuống
+  V.show(barShow, dat - 0.15, { from: 'drop', sfx: false });
+  const close = V.ease.outBack ? V.ease.outBack(V.p(dat + 0.25, dat + 0.7)) : V.ease.inOut(V.p(dat + 0.25, dat + 0.7));
+  armRot.setAttribute('transform', `rotate(${(90 * (1 - close)).toFixed(2)} ${POST.x} ${POST.pivot})`);
+  if (t > dat + 0.65) V.sfx('thud', dat + 0.65, 0.5);
+  V.show('#tRev', nguoi - 0.05, { from: 'swing' });
+  V.show('#tNo', khong - 0.05, { from: 'pop' });
+  V.show(bMoney, ct - 0.1, { from: 'pop' });
+  V.show('#l1', ct + 0.1, { from: 'swing', sfx: false });
+  V.show(bData, xoa - 0.1, { from: 'pop' });
+  V.show('#l2', xoa + 0.1, { from: 'swing', sfx: false });
+
+  V.camera([
+    { at: 0, on: M.camIn(56, 44, 1.4), strength: 1, zoom: 1.4 },
+    { at: paper - 0.2, on: M.camIn(58, 48, 1.16), strength: 1, zoom: 1.16, dur: 0.8 },
+    { at: human, on: M.camIn(118, 62, 1.3), strength: 1, zoom: 1.3, dur: 1.0 },
+    { at: khong - 0.2, on: M.camIn(130, 62, 1.36), strength: 1, zoom: 1.36, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

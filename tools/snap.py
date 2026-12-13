@@ -3,11 +3,12 @@ kèm kiểm tra tự động lỗi bố cục (chữ tràn khung, chồng chữ,
 
     python tools/snap.py <tập> --scene 05                 # 16:9, tự chọn mốc (đầu, các cue, giữa, cuối)
     python tools/snap.py <tập> --scene 05 --portrait      # 9:16
-    python tools/snap.py <tập> --scene 05 --at 0.5,2,3.2
+    python tools/snap.py <tập> --scene 05 --at 0.5,2,3.2      # khung chọn tay → 05_16x9_at.png (không đè ảnh lưới)
     python tools/snap.py <tập> --all [--portrait]         # mọi cảnh, mỗi cảnh một tấm
     python tools/snap.py <tập> --hook a                   # thẻ hook của Short 'a'
     python tools/snap.py <tập> --video output/<slug>.mp4 --n 12
     python tools/snap.py <tập> --review                   # hồ sơ rà soát cả tập → build/snaps/review.md
+    python tools/snap.py <tập> --review --scenes 07,08    # chỉ vài cảnh → build/snaps/review-part.md
 
 Ảnh lưu ở build/snaps/. Mở ảnh đó ra xem (Claude dùng Read để xem ảnh).
 Thoát với mã 2 nếu phát hiện lỗi bố cục.
@@ -129,7 +130,8 @@ def snap_html(ep, channel, timing, item: str, html: Path, portrait: bool, times:
               short=None, theme: str | None = None) -> tuple[Path, list[str]]:
     shots, issues, data = capture(ep, channel, timing, item, html, portrait, times, n, short, theme)
     orient = "9x16" if portrait else "16x9"
-    out = ep.build / "snaps" / f"{item}_{orient}{'_' + theme if theme else ''}.png"
+    # khung chọn tay (--at) ghi file riêng: ảnh lưới theo cue là thứ review.md và người soát sau trỏ tới, không được bị đè
+    out = ep.build / "snaps" / f"{item}_{orient}{'_' + theme if theme else ''}{'_at' if times else ''}.png"
     if shots:
         sheet(shots, out, 3 if not portrait else 4, f"{ep.slug} · {item} · {orient} · {data['theme']} · dài {data['duration']:.2f}s · cue: " +
               ", ".join(f"{k}@{v:.2f}" for k, v in data["cues"].items()))
@@ -147,15 +149,18 @@ def dedupe(issues: list[str]) -> list[str]:
     return out
 
 
-def review_pack(ep, channel, timing) -> tuple[Path, int]:
+def review_pack(ep, channel, timing, only: set[str] | None = None) -> tuple[Path, int]:
     """Chụp mọi cảnh (16:9, thêm 9:16 nếu cảnh nằm trong Short) + thẻ hook, ghi build/snaps/review.md:
-    lời đọc, mô tả hình, đường dẫn ảnh và cảnh báo tự động của từng cảnh — đầu vào cho skill /review-video."""
+    lời đọc, mô tả hình, đường dẫn ảnh và cảnh báo tự động của từng cảnh — đầu vào cho skill /review-video.
+    only = chỉ các cảnh này (id cảnh, hoặc 'hook_a' cho thẻ hook) — rà lại cảnh đã sửa / làm tiếp vòng rà soát dở."""
     in_shorts = {str(x) for sh in ep.shorts() for x in sh.get("scenes", [])}
     lines = [f"# Hồ sơ rà soát · {ep.slug}", "",
              "Mỗi ảnh lưới là các khung ngay sau từng cue + đầu/giữa/cuối cảnh. Đối chiếu ảnh với lời đọc.", ""]
     total = 0
     for sc in ep.scenes():
         sid = str(sc["id"])
+        if only is not None and sid not in only:
+            continue
         html = ep.scene_file(sc)
         lines += [f"## Cảnh {sid}" + (f" · chương “{sc['chapter']}”" if sc.get("chapter") else "")
                   + (" · nằm trong Short" if sid in in_shorts else ""), "",
@@ -173,6 +178,8 @@ def review_pack(ep, channel, timing) -> tuple[Path, int]:
             step(f"{sid} {'9:16' if portrait else '16:9'} → {out}" + (f"  ({len(issues)} cảnh báo)" if issues else ""))
         lines.append("")
     for sh in ep.shorts():
+        if only is not None and f"hook_{sh['id']}" not in only:
+            continue
         html = ep.hook_file(sh)
         lines += [f"## Thẻ hook Short {sh['id']}", "", f"- Hook: {sh.get('hook', '')}"]
         if html.exists():
@@ -181,7 +188,8 @@ def review_pack(ep, channel, timing) -> tuple[Path, int]:
             lines.append(f"- Ảnh 9:16: `{out}`")
             lines += [f"  - ⚠ {i}" for i in issues] or ["  - tự động: không phát hiện lỗi"]
         lines.append("")
-    out = ep.build / "snaps" / "review.md"
+    # hồ sơ một phần ghi file riêng: review.md (cả tập) là thứ lượt đánh giá và các vòng sau trỏ tới
+    out = ep.build / "snaps" / ("review.md" if only is None else "review-part.md")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines), encoding="utf-8")
     return out, total
@@ -223,7 +231,8 @@ def main() -> None:
     g.add_argument("--overview", action="store_true", help="mỗi cảnh 1 khung (trạng thái cuối) trong 1 tấm ảnh")
     g.add_argument("--review", action="store_true", help="hồ sơ rà soát cả tập (ảnh + lời đọc + cảnh báo) → build/snaps/review.md")
     ap.add_argument("--portrait", action="store_true")
-    ap.add_argument("--at", help="các mốc thời gian, vd 0.5,2,3.2")
+    ap.add_argument("--at", help="các mốc thời gian, vd 0.5,2,3.2 (ảnh ghi ra <cảnh>_<khung>_at.png)")
+    ap.add_argument("--scenes", help="dùng với --review: chỉ các cảnh này, vd 07,08,hook_a")
     ap.add_argument("--n", type=int, default=6)
     ap.add_argument("--theme", choices=THEMES, help="xem thử với giao diện khác (không sửa script.json)")
     ap.add_argument("--style", help="xem thử với giao diện của một style khác trong styles/ (không sửa script.json)")
@@ -254,7 +263,12 @@ def main() -> None:
     times = [float(x) for x in args.at.split(",")] if args.at else None
 
     if args.review:
-        out, n_issues = review_pack(ep, channel, timing)
+        only = {x.strip() for x in args.scenes.split(",") if x.strip()} if args.scenes else None
+        if only:
+            known = {str(s["id"]) for s in ep.scenes()} | {f"hook_{sh['id']}" for sh in ep.shorts()}
+            if only - known:
+                die("Không có cảnh: " + ", ".join(sorted(only - known)))
+        out, n_issues = review_pack(ep, channel, timing, only)
         ok(f"Hồ sơ rà soát: {out}")
         if n_issues:
             warn(f"{n_issues} cảnh báo tự động — xem trong hồ sơ")

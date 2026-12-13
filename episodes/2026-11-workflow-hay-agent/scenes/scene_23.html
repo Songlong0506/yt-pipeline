@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- Cảnh 23 — mẹo công cụ kéo thả: một NÚT kéo thả to (con trỏ kéo vào chỗ trống giữa ray) hoá ra là hộp NHIỀU LỚP VỎ.
+     [[layer]] mặt nút trong suốt dần, các lớp vỏ chồng lên, bên trong mờ mờ tờ "câu lệnh thật".
+     [[open]] Hộp bóc từng lớp (bay lên trái), tờ giấy lộ ra, kính lúp soi một dòng → bút dạ quét → "lỗi nằm ở đây". -->
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tag { position: absolute; font-family: var(--head); font-size: 4.4vmin; padding: .8vmin 1.8vmin; white-space: nowrap;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: .8vmin; box-shadow: var(--shadow, none);
+         transform: translate(-50%, -50%); }
+  #tLayer { color: var(--acc2); }
+  #tReal { color: var(--acc3); }
+  #tBug { color: var(--warn); border-color: var(--warn); }
+  #src { position: absolute; font-size: 3.2vmin; line-height: 1.2; padding: 1vmin 1.8vmin; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+  #src b { color: var(--dim); font-weight: 700; }
+  #hopw { position: absolute; width: 20vmin; transform: translate(-50%, -50%); }
+  #hop { width: 20vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="card" id="src"><b>Anthropic —</b><br>Building effective agents</div>
+  <div class="tag" id="tLayer">lớp tiện lợi</div>
+  <div class="tag" id="tReal">câu lệnh thật</div>
+  <div class="tag" id="tBug">lỗi nằm ở đây</div>
+  <div id="hopw"><div class="mascot" id="hop"></div></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const INK = M.INK, PAPER = M.PAPER;
+
+// ===== ray hai bên (nút được kéo thả vào chỗ trống giữa ray) =====
+const CX = 80, CY = 50;
+const railL = M.rail(svg, `M-2 ${CY} L38 ${CY}`, { gauge: 2.4, tie: 4.4, gap: 2.4 });
+const railR = M.rail(svg, `M122 ${CY} L162 ${CY}`, { gauge: 2.4, tie: 4.4, gap: 2.4 });
+
+// ===== NÚT nhiều lớp: tờ câu lệnh (trong cùng) ← lớp 2 ← lớp 1 ← vỏ ngoài (mặt nút) =====
+const node = M.wrap(svg);                                          // kéo thả: dịch cả nút
+// lớp vỏ: { peel (wrap, bóc), show (V.show), face }
+function shell(w, h, tint, opts = {}) {
+  const peel = M.wrap(node), show = M.mk('g', {}, peel);
+  const x = CX - w / 2, y = CY - h / 2, r = Math.min(w, h) * 0.12;
+  const face = M.mk('rect', { x, y, width: w, height: h, rx: r, fill: tint, 'fill-opacity': opts.fo ?? 0.42, stroke: INK, 'stroke-width': 0.7 }, show);
+  const band = h * 0.16;
+  M.mk('path', { d: `M${x} ${y + band} v${-band + r} a${r} ${r} 0 0 1 ${r} ${-r} h${w - 2 * r} a${r} ${r} 0 0 1 ${r} ${r} v${band - r} z`,
+    fill: 'var(--acc2)', 'fill-opacity': opts.bo ?? 0.75, stroke: INK, 'stroke-width': 0.6 }, show);
+  return { peel, show, face, x, y, w, h };
+}
+// tờ "câu lệnh thật" (trong cùng)
+const sheetG = M.mk('g', {}, node);
+sheetG.style.transformBox = 'view-box'; sheetG.style.transformOrigin = '0 0';   // phóng to tờ giấy sau khi bóc (attribute transform)
+const SH = { x: 56, y: 36, w: 48, h: 28 };
+M.mk('rect', { x: SH.x + 0.7, y: SH.y + 0.8, width: SH.w, height: SH.h, rx: 0.8, fill: INK, opacity: 0.8 }, sheetG);
+M.mk('rect', { x: SH.x, y: SH.y, width: SH.w, height: SH.h, rx: 0.8, fill: PAPER, stroke: INK, 'stroke-width': 0.55 }, sheetG);
+M.icon(sheetG, 'sparkle', SH.x + 4.4, SH.y + 4.6, 4, 'var(--acc3)');
+const hdr = M.mk('text', { x: SH.x + 7.6, y: SH.y + 5.8, 'font-size': 3.1, fill: 'var(--acc3)', 'font-weight': 700, style: 'font-family: var(--head)' }, sheetG);
+hdr.textContent = 'model nhận được:';
+const mark = M.mk('rect', { x: SH.x + 2.6, y: SH.y + 19.2, width: 0, height: 5, rx: 0.8, fill: 'var(--mark)', opacity: 0.85 }, sheetG);
+const LINES = ['Bạn là trợ lý bán hàng.', 'Công cụ: tra đơn hàng', 'Đơn hàng: (trống)'];
+const lineEls = LINES.map((s, i) => {
+  const el = M.mk('text', { x: SH.x + 3.4, y: SH.y + 11.8 + i * 6.4, 'font-size': 3.3, fill: INK, style: 'font-family: var(--font)' }, sheetG);
+  el.textContent = s;
+  return el;
+});
+const bugG = M.mk('g', {}, sheetG);                                 // V.show
+M.mk('circle', { cx: SH.x + 43, cy: SH.y + 21.6, r: 3, fill: 'var(--warn)', stroke: INK, 'stroke-width': 0.4 }, bugG);
+const bang = M.mk('text', { x: SH.x + 43, y: SH.y + 23.1, 'text-anchor': 'middle', 'font-size': 4.2, fill: PAPER, 'font-weight': 700, style: 'font-family: var(--head)' }, bugG);
+bang.textContent = '!';
+
+// bóng đổ của vỏ ngoài (nằm dưới mọi lớp, bóc cùng vỏ ngoài)
+const OUT = { w: 84, h: 64 };
+const outShadowPeel = M.wrap(node);
+node.insertBefore(outShadowPeel, sheetG);
+const outShadowShow = M.mk('g', {}, outShadowPeel);
+M.mk('rect', { x: CX - OUT.w / 2 + 1, y: CY - OUT.h / 2 + 1.2, width: OUT.w, height: OUT.h, rx: OUT.h * 0.12, fill: INK, opacity: 0.85 }, outShadowShow);
+// lòng nút (giấy đặc) — để các lớp trong suốt nhìn ra màu giấy chứ không ra màu bóng đổ
+M.mk('rect', { x: CX - OUT.w / 2, y: CY - OUT.h / 2, width: OUT.w, height: OUT.h, rx: OUT.h * 0.12, fill: PAPER }, outShadowShow);
+const L2 = shell(60, 40, 'color-mix(in srgb, var(--acc2) 34%, #fffaf0)');
+const L1 = shell(72, 52, 'color-mix(in srgb, var(--acc2) 20%, #fffaf0)');
+const L0 = shell(OUT.w, OUT.h, PAPER, { fo: 1, bo: 1 });
+// mặt nút: icon AI to + 2 dòng "cài đặt", hai chấm nối với ray
+const faceUI = M.mk('g', {}, L0.show);
+M.icon(faceUI, 'sparkle', CX, CY + 1, 20, 'var(--acc3)');
+M.mk('rect', { x: CX - 16, y: CY + 15, width: 32, height: 2.4, rx: 1.2, fill: 'color-mix(in srgb, var(--stroke) 25%, transparent)' }, faceUI);
+M.mk('rect', { x: CX - 11, y: CY + 20, width: 22, height: 2.4, rx: 1.2, fill: 'color-mix(in srgb, var(--stroke) 18%, transparent)' }, faceUI);
+[-1, 1].forEach((k) => M.mk('circle', { cx: CX + k * OUT.w / 2, cy: CY, r: 2.2, fill: PAPER, stroke: INK, 'stroke-width': 0.6 }, L0.show));
+const SHELLS = [L0, L1, L2];
+
+// con trỏ chuột kéo nút
+const cur = M.wrap(svg);
+const curIn = M.mk('g', {}, cur);
+M.mk('path', { d: 'M0 0 L0 9.5 L2.6 7.2 L4.6 11.4 L6.2 10.6 L4.3 6.6 L7.8 6.6 Z', fill: PAPER, stroke: INK, 'stroke-width': 0.6, 'stroke-linejoin': 'round' }, curIn);
+
+// kính lúp
+const lens = M.lens(svg, { r: 4.6, parent: sheetG });
+
+// nhãn
+M.place('#src', 22, 13);
+M.place('#tLayer', 140, 26);
+const layerArrow = M.arrow(svg, 132, 30.5, 114, 36.5, { color: 'var(--acc2)', bend: 3, width: 0.75 });
+M.place('#tReal', 141, 72);
+const realArrow = M.arrow(svg, 128, 68.5, 103, 61, { color: 'var(--acc3)', bend: -4, width: 0.75 });
+M.place('#tBug', CX + 10, 74);
+M.place('#hopw', 27, 68);
+
+V.scene((t) => {
+  const layer = V.cue('layer', 3.754), open = V.cue('open', 7.751);
+  const keo = V.wordAt('kéo', 1.933), anth = V.wordAt('Anthropic', 2.725);
+  const lop = V.wordAt('lớp,', 5.376, { after: layer }), cau = V.wordAt('câu', 6.168, { after: layer });
+  const mo = V.wordAt('mở', 8.938, { after: open }), xem = V.wordAt('xem', 9.334, { after: open });
+  const nhan = V.wordAt('nhận', 10.324, { after: open }), loi = V.wordAt('lỗi', 11.709, { after: open });
+
+  // ---- ray + nút được kéo thả vào chỗ trống
+  railL.reveal(V.ease.inOut(V.p(0.1, 0.7)));
+  railR.reveal(V.ease.inOut(V.p(0.2, 0.8)));
+  const drag = V.ease.inOut(V.p(keo - 0.45, keo + 0.4));
+  const dx = 26 * (1 - drag), dy = -8 * (1 - drag) - Math.sin(Math.PI * drag) * 3;
+  M.shift(node, dx, dy);
+  V.show(L0.show, 0.35, { from: 'pop' });
+  V.show(outShadowShow, 0.35, { from: 'pop', sfx: false });
+  // con trỏ nắm dải trên của nút
+  M.put(cur, CX + 14 + dx, CY - OUT.h / 2 + 4 + dy);
+  V.show(curIn, 0.9, keo + 0.9, { from: 'fade' });
+  if (t > keo + 0.4) V.sfx('click', keo + 0.4, 0.5);
+
+  V.show('#src', anth - 0.1, open - 0.2, { from: 'pop' });
+
+  // ---- [[layer]] mặt nút trong suốt dần → lộ lớp 2, lớp 1 và tờ câu lệnh mờ bên trong
+  const see = V.ease.inOut(V.p(layer + 0.05, layer + 0.6));
+  L0.face.setAttribute('fill-opacity', (1 - 0.58 * see).toFixed(3));
+  faceUI.style.opacity = (1 - see).toFixed(3);
+  sheetG.style.opacity = t < layer ? 0 : 1;
+  V.show(L2.show, layer + 0.35, { from: 'scale' });
+  V.show(L1.show, layer + 0.75, { from: 'scale' });
+  V.show('#tLayer', lop - 0.3, open + 0.3, { from: 'swing' });
+  V.show(layerArrow.group, lop - 0.1, open + 0.3, { from: 'fade', sfx: false });
+  V.show('#tReal', cau - 0.05, open + 0.3, { from: 'pop' });
+  V.show(realArrow.group, cau + 0.1, open + 0.3, { from: 'fade', sfx: false });
+
+  // ---- [[open]] Hộp bóc từng lớp (vỏ ngoài → lớp 1 → lớp 2), bay lên trái
+  SHELLS.forEach((s, i) => {
+    const a = mo - 0.1 + i * 0.38;
+    const k = V.ease.in(V.p(a, a + 0.55));
+    const tr = `translate(${(-46 * k).toFixed(2)} ${(-40 * k).toFixed(2)}) rotate(${(-28 * k).toFixed(2)} ${CX} ${CY})`;
+    s.peel.setAttribute('transform', tr);
+    s.peel.style.opacity = (1 - k).toFixed(3);
+    if (i === 0) { outShadowPeel.setAttribute('transform', tr); outShadowPeel.style.opacity = (1 - k).toFixed(3); }
+    if (t > a) V.sfx('swish', a, 0.35);
+  });
+  // tờ giấy lộ ra → phóng to 1.2 quanh tâm nút
+  const grow = 1 + 0.2 * V.ease.inOut(V.p(mo + 0.6, xem + 0.3));
+  sheetG.setAttribute('transform', `translate(${CX} ${CY}) scale(${grow.toFixed(4)}) translate(${-CX} ${-CY})`);
+  // kính lúp soi dòng 3 → quét theo bút dạ → dấu lỗi
+  V.show(lens.inner, xem + 0.1, { from: 'pop' });
+  const lk = V.ease.inOut(V.p(xem + 0.2, nhan));
+  const mk = V.ease.inOut(V.p(nhan + 0.05, nhan + 0.7));
+  const ly = SH.y + 21.6, lx0 = SH.x + 36, lx1 = SH.x + 7, lx2 = SH.x + 29;
+  const lxx = t < nhan ? lx0 + (lx1 - lx0) * lk : lx1 + (lx2 - lx1) * mk;
+  M.put(lens.group, lxx, (SH.y + 9) + (ly - SH.y - 9) * lk);
+  mark.setAttribute('width', (38.5 * mk).toFixed(2));
+  if (t > nhan + 0.05) V.sfx('pen', nhan + 0.05, 0.4, 0.5);
+  lineEls[2].setAttribute('fill', t > loi - 0.1 ? 'var(--warn)' : INK);
+  V.show(bugG, loi - 0.1, { from: 'pop' });
+  V.show('#tBug', loi + 0.15, { from: 'swing' });
+
+  // ---- Hộp
+  V.show('#hop', 0.5, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [keo + 0.4, 'happy'], [layer + 0.6, 'confused'], [open, 'think'], [mo - 0.1, 'happy'], [xem + 0.3, 'think'], [loi - 0.1, 'aha']],
+    arm: [[0, 'down'], [keo - 0.4, 'point'], [keo + 0.6, 'down'], [layer + 0.6, 'shrug'], [open, 'down'], [mo - 0.25, 'raise'], [mo + 1.0, 'point'], [loi + 0.6, 'down']],
+    look: [[0, 'right'], [anth, [-0.3, -1]], [layer, 'right'], [mo - 0.2, [0.7, -0.6]], [xem, 'right']],
+  });
+
+  V.camera([
+    { at: 0, on: M.camIn(100, 42, 1.12), strength: 1, zoom: 1.12 },
+    { at: keo + 0.2, zoom: 1, dur: 0.9 },
+    { at: open - 0.1, on: M.camIn(80, 50, 1.25), strength: 1, zoom: 1.25, dur: 0.9 },
+    { at: xem, on: M.camIn(71, 52, 1.42), strength: 1, zoom: 1.42, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

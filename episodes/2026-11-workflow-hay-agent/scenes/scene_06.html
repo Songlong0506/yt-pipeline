@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- Cảnh 06 — ĐỔI NHỊP (nền spot): "đường đi viết sẵn" → "Ai vẽ đường?" → Hộp cầm bút to tự vẽ đường ray ngang khung. -->
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* nhãn trên nền spot: nền màu chữ spot, chữ tối (đảo màu) cho dễ đọc */
+  .tag { position: absolute; font-family: var(--head); font-size: 4.4vmin; padding: 1vmin 2.2vmin; white-space: nowrap;
+         background: var(--spot-ink); color: color-mix(in srgb, var(--spot-bg) 30%, #1a0f08);
+         border: .35vmin solid color-mix(in srgb, var(--spot-bg) 30%, #1a0f08); border-radius: .8vmin;
+         box-shadow: .7vmin .8vmin 0 color-mix(in srgb, var(--spot-bg) 40%, #1a0f08); transform: translate(-50%, -50%); }
+  .tag .icon { width: 4.4vmin; height: 4.4vmin; vertical-align: -0.8vmin; margin-right: .6vmin; }
+  #kickw { position: absolute; }
+  #kick { font-family: var(--head); font-size: 7vmin; color: var(--spot-ink); opacity: .9; white-space: nowrap; }
+  #kick b { font-weight: 400; color: var(--spot-acc); }
+  .big { position: absolute; font-family: var(--head); font-size: 10.5vmin; line-height: 1.1; white-space: nowrap; color: var(--spot-ink); }
+  .big .acc { color: var(--spot-acc); }
+  #tYou { font-size: 5vmin; }
+  #xModel { position: absolute; width: 16vmin; height: 7vmin; }
+  #hopw { position: absolute; width: 24vmin; }
+  #hop { width: 24vmin; }
+</style>
+</head>
+<body data-look="spot">
+  <svg id="art"></svg>
+  <div id="kickw"><div id="kick">Anthropic gọi kiểu này là <b>workflow</b></div></div>
+  <div id="w1"><div class="big" id="big1">đường đi <span class="acc">viết sẵn</span></div></div>
+  <div class="big" id="big2">Ai <span class="acc">vẽ đường</span>?</div>
+  <div class="tag" id="tModel"><i data-icon="sparkle"></i>model</div>
+  <div class="tag" id="tTool"><i data-icon="bolt"></i>công cụ</div>
+  <svg id="xModel" viewBox="0 0 16 7" data-lint-ignore><path id="xLine" d="M1 5.8 L15 1.2" fill="none" stroke="color-mix(in srgb, var(--spot-bg) 30%, #1a0f08)" stroke-width="0.9" stroke-linecap="round"/></svg>
+  <div class="tag" id="tYou">bạn vẽ</div>
+  <div id="hopw"><div class="mascot" id="hop"></div></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const DARK = 'var(--mascot-line)';
+const VM = 144 / 160;                                     // vmin → đơn vị SVG
+
+// đường đi (lượn nhẹ) — nét đứt "viết sẵn" trước, rồi Hộp tô thành đường ray thật
+const D = 'M34 52 C 52 44, 66 60, 86 52 S 124 44, 152 52';
+const guide = M.trail(svg, D, { color: 'color-mix(in srgb, var(--spot-ink) 70%, transparent)', width: 0.7, dash: '2 1.6' });
+const rail = M.rail(svg, D, { color: 'var(--spot-ink)', gauge: 2.6, tie: 4.6 });
+rail.rails.forEach((r) => r.setAttribute('stroke-width', 1.05));
+
+// cây bút chì to (dựng quanh mũi bút tại gốc, thân chĩa xuống — xoay về phía tay Hộp)
+const pen = M.mk('g', {}, svg);
+pen.style.transformBox = 'view-box'; pen.style.transformOrigin = '0 0';
+const penIn = M.mk('g', {}, pen);
+M.mk('polygon', { points: '0,0 -1.5,3.6 1.5,3.6', fill: '#f2d2a0', stroke: DARK, 'stroke-width': 0.35, 'stroke-linejoin': 'round' }, penIn);
+M.mk('polygon', { points: '0,0 -0.55,1.3 0.55,1.3', fill: DARK }, penIn);
+M.mk('rect', { x: -1.5, y: 3.6, width: 3, height: 10, fill: 'var(--spot-acc)', stroke: DARK, 'stroke-width': 0.35 }, penIn);
+M.mk('line', { x1: 0, y1: 3.8, x2: 0, y2: 13.4, stroke: DARK, 'stroke-width': 0.2, opacity: 0.5 }, penIn);
+M.mk('rect', { x: -1.5, y: 13.6, width: 3, height: 1.3, fill: '#b9ad9a', stroke: DARK, 'stroke-width': 0.35 }, penIn);
+M.mk('rect', { x: -1.5, y: 14.9, width: 3, height: 2, rx: 0.6, fill: '#f29b9b', stroke: DARK, 'stroke-width': 0.35 }, penIn);
+
+// Hộp ở dưới đường, tay phải (tư thế 'wave') cầm bút: tay ≈ (0.875·w, 0.3125·w) trong khung mascot
+const HW = 24;                                             // vmin
+const HAND = [0.875 * HW, 0.3125 * HW];                    // vmin, so với góc trên-trái của #hopw
+const TIP = [HAND[0] + 3.4, HAND[1] - 11.4];               // mũi bút so với góc #hopw (vmin)
+const hopw = document.getElementById('hopw');
+function placeHop(x, y, bob) {                             // (x, y) = mũi bút, đơn vị SVG
+  const left = x - TIP[0] * VM, top = y - TIP[1] * VM + bob;
+  hopw.style.left = (left / M.W * 100) + '%';
+  hopw.style.top = (top / M.H * 100) + '%';
+}
+
+M.place('#kickw', 80, 10);
+M.place('#big1', 80, 21);
+M.place('#big2', 80, 20);
+M.place('#tModel', 62, 37);
+M.place('#tTool', 112, 37);
+M.place('#xModel', 62, 37);
+M.place('#tYou', 66, 64);
+
+V.scene((t) => {
+  const code = V.cue('code', 2.15), who = V.cue('who', 6.89), you = V.cue('you', 7.83);
+  const mdl = V.wordAt('model', 2.2, { after: code - 0.1 }), tool = V.wordAt('công', 2.75, { after: code });
+  const road = V.wordAt('đường', 4.6, { after: code }), notModel = V.wordAt('model', 10.1, { after: you });
+
+  // trước [[code]]: Anthropic gọi kiểu này là workflow
+  V.show('#kick', 0.25, who - 0.25, { from: 'zoom' });
+  M.place('#kickw', 80, 40 - 30 * V.ease.inOut(V.p(code - 0.3, code + 0.4)));                // bắt đầu giữa khung rồi lên đầu khung
+  // [[code]] model + công cụ, đi theo đường nét đứt "viết sẵn"
+  V.show('#tModel', mdl, { from: 'pop' });
+  V.show('#tTool', tool, { from: 'pop' });
+  guide.reveal(V.ease.inOut(V.p(0.5, code + 1.6)));
+  guide.el.style.opacity = 1 - 0.6 * V.p(you, you + 1.2);
+  V.show('#w1', road - 0.05, who - 0.2, { from: 'fade', dur: 0.2 });
+  V.words('#big1', road, { sync: true, from: 'pop', dur: 0.35 });
+
+  // [[who]] Ai vẽ đường?
+  V.show('#big2', who, { from: 'drop' });
+
+  // [[you]] Hộp cầm bút vẽ đường ray dọc theo nét đứt
+  const draw = V.ease.inOut(V.p(you + 0.25, Math.min(V.voiceEnd() - 0.3, you + 2.5)));
+  rail.reveal(draw);
+  const q = rail.path.at(Math.max(0.0001, draw));
+  const walking = draw > 0 && draw < 1;
+  const bob = walking ? -Math.abs(Math.sin(t * 9)) * 1.2 : 0;
+  placeHop(q.x, q.y, bob);
+  V.show('#hop', who + 0.25, { from: 'drop' });
+  const wob = walking ? Math.sin(t * 22) * 4 : 0;
+  pen.setAttribute('transform', `translate(${q.x.toFixed(2)} ${(q.y + bob).toFixed(2)}) rotate(${(16.6 + wob).toFixed(2)})`);
+  V.show(penIn, who + 0.55, { from: 'pop' });
+  if (walking) V.sfx('pen', you + 0.25, 0.4, 2.2);
+  M.place('#tYou', Math.max(42, q.x - 36), 68);           // nhãn đi theo Hộp
+  V.show('#tYou', you + 0.6, { from: 'swing' });
+  // "chứ không phải model" — gạch chéo nhãn model
+  V.draw('#xLine', notModel, 0.35);
+  document.getElementById('tModel').style.filter = t > notModel ? 'saturate(.4) opacity(.7)' : '';
+
+  V.mascot('#hop', {
+    mood: [[0, 'think'], [you, 'happy']],
+    arm: 'wave',
+    look: [[0, 'up'], [you, 'right']],
+  });
+
+  V.camera([
+    { at: 0, on: M.camAt(80, 42), strength: 1, zoom: 1.12 },
+    { at: code + 0.4, zoom: 1, dur: 1.0 },
+    { at: who - 0.1, on: M.camAt(80, 40), strength: 1, zoom: 1.06, dur: 0.6 },
+    { at: you + 0.3, zoom: 1, dur: 1.2 },
+  ]);
+});
+</script>
+</body>
+</html>

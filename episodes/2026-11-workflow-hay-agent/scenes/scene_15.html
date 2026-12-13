@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- Cảnh 15 — việc MỞ: không đoán trước được số bước. Bản đồ NHÌN XA (nhiều toà nhỏ, "?" trên mái);
+     hai xe xuất phát cùng chỗ: xe 1 đi một bước là xong, xe 2 đi qua sáu toà (đánh số) rồi tự dừng, cắm cờ. -->
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tag { position: absolute; font-family: var(--head); font-size: 4.4vmin; padding: 1vmin 2.2vmin; white-space: nowrap;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: .8vmin; box-shadow: var(--shadow, none);
+         transform: translate(-50%, -50%); }
+  #tOne, #tMany { color: var(--acc); }
+  #tStop { color: var(--ok); }
+  #quote { position: absolute; font-size: 3.6vmin; padding: 1vmin 2.4vmin; white-space: nowrap; border-radius: 1.2vmin;
+           border: .3vmin solid var(--stroke); box-shadow: var(--shadow, none); }
+  #quote b { font-weight: 700; }
+  #quote .q { color: var(--acc); font-family: var(--head); font-size: 4.2vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="card" id="quote"><b>Anthropic</b> — agent hợp việc <span class="q">khó đoán trước số bước</span></div>
+  <div class="tag" id="tOne">1 bước</div>
+  <div class="tag" id="tMany"><span id="nStep">1</span> bước</div>
+  <div class="tag" id="tStop">tự biết khi nào dừng</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const INK = M.INK, PAPER = M.PAPER;
+
+// ===== bản đồ nhìn xa: 6×3 ô phố =====
+const mapWrap = M.mk('g', {}, svg);
+const map = M.cityMap(svg, 4, 18, 152, 68, { cols: 6, rows: 3, parent: mapWrap });
+const r = map.roadX, s = map.streetY;
+const BLD = [[0, 1, 'chat'], [0, 0, 'doc'], [1, 0, 'db'], [2, 0, 'search'], [3, 0, 'book'], [5, 0, 'cpu'],
+             [1, 1, 'doc'], [3, 1, 'db'], [4, 1, 'chat'], [5, 1, 'target'], [0, 2, 'layers'], [2, 2, 'cpu'], [3, 2, 'doc']];
+const bld = {};
+BLD.forEach(([i, j, ic]) => { const b = M.block(map, i, j); bld[i + ',' + j] = { b, g: M.building(svg, b.cx, b.base, { icon: ic, h: 10, w: 9, parent: mapWrap }) }; });
+// dấu "?" trên mái các toà (không biết trước phải ghé bao nhiêu nơi)
+const qs = BLD.slice(1).map(([i, j]) => {
+  const b = bld[i + ',' + j].b, g = M.mk('g', {}, svg);
+  const x = b.cx + 5.5, y = b.base - 12.5;
+  M.mk('circle', { cx: x, cy: y, r: 2.6, fill: PAPER, stroke: INK, 'stroke-width': 0.4 }, g);
+  const tx = M.mk('text', { x, y: y + 1.25, 'text-anchor': 'middle', 'font-size': 3.6, fill: 'var(--acc3)', 'font-weight': 700, style: 'font-family: var(--head)' }, g);
+  tx.textContent = '?';
+  return g;
+});
+
+// ===== hai xe cùng xuất phát trước toà "chat" =====
+const SC = 1.3;
+function mkCar() {
+  const w = M.mk('g', {}, svg), c = M.car(svg, { sc: SC, parent: w });
+  c.firstChild.style.transformBox = 'view-box'; c.firstChild.style.transformOrigin = '0 0';   // xem ghi chú cảnh 14
+  return { w, c };
+}
+const Y2 = s(2), Y1 = s(1);
+// xe 1: một bước — sang toà bên cạnh
+const P1 = [[26, Y2], [bld['1,1'].b.cx, Y2]];
+// xe 2: vòng qua sáu toà (1,0) (2,0) (3,1) (4,1) (5,0) (5,1)
+const P2 = [[10, Y2], [r(0), Y2], [r(0), Y1], [r(3), Y1], [r(3), Y2], [r(5), Y2], [r(5), Y1], [r(6), Y1], [r(6), Y2], [bld['5,1'].b.cx, Y2]];
+const STOPS2 = [[bld['1,0'].b.cx, Y1], [bld['2,0'].b.cx, Y1], [bld['3,1'].b.cx, Y2], [bld['4,1'].b.cx, Y2], [bld['5,0'].b.cx, Y1], [bld['5,1'].b.cx, Y2]];
+const toD = (P) => 'M' + P.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(' L');
+// tiến độ (0..1) của một điểm nằm trên đường gấp khúc P
+function progOf(P, pt) {
+  let acc = 0, total = 0, hit = null;
+  for (let i = 1; i < P.length; i++) total += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+  for (let i = 1; i < P.length; i++) {
+    const [ax, ay] = P[i - 1], [bx, by] = P[i], L = Math.hypot(bx - ax, by - ay);
+    const onSeg = Math.abs((bx - ax) * (pt[1] - ay) - (by - ay) * (pt[0] - ax)) < 0.01 &&
+      pt[0] >= Math.min(ax, bx) - 0.01 && pt[0] <= Math.max(ax, bx) + 0.01 && pt[1] >= Math.min(ay, by) - 0.01 && pt[1] <= Math.max(ay, by) + 0.01;
+    if (onSeg && hit == null) hit = acc + Math.hypot(pt[0] - ax, pt[1] - ay);
+    acc += L;
+  }
+  return hit / total;
+}
+const tr1 = M.trail(svg, toD(P1), { parent: mapWrap, width: 1 });
+const tr2 = M.trail(svg, toD(P2), { parent: mapWrap, width: 1 });
+const U2 = STOPS2.map((pt) => progOf(P2, pt));
+const car1 = mkCar(), car2 = mkCar();
+
+// huy hiệu số bước trên mái toà đã ghé
+function badge(n, b) {
+  const g = M.mk('g', {}, svg), x = b.cx - 5.2, y = b.base - 12.2;
+  M.mk('circle', { cx: x, cy: y, r: 2.7, fill: 'var(--acc)', stroke: INK, 'stroke-width': 0.45 }, g);
+  const tx = M.mk('text', { x, y: y + 1.2, 'text-anchor': 'middle', 'font-size': 3.4, fill: PAPER, 'font-weight': 700, style: 'font-family: var(--head)' }, g);
+  tx.textContent = n;
+  return g;
+}
+const badge1 = badge(1, bld['1,1'].b);
+const badges2 = ['1,0', '2,0', '3,1', '4,1', '5,0', '5,1'].map((k, i) => badge(i + 1, bld[k].b));
+const flag1 = M.flag(svg, bld['1,1'].b.cx + 9.5, Y2 + 1, { h: 11 });
+const flag2 = M.flag(svg, bld['5,1'].b.cx - 9.5, Y2 + 1, { h: 13 });
+
+M.place('#quote', 80, 8.5);
+M.place('#tOne', bld['1,1'].b.cx, 74);
+M.place('#tMany', 117, 74);
+M.place('#tStop', 128, 13);
+
+V.scene((t) => {
+  const open = V.cue('open', 1.28), many = V.cue('many', 6.89);
+  const hard = V.wordAt('khó,', 2.26, { after: open }), steps = V.wordAt('bước.', 4.11, { after: open });
+  const one = V.wordAt('xong', 5.97), stop = V.wordAt('dừng.', 9.86, { after: many });
+
+  V.show(mapWrap, 0.1, { from: 'fade' });
+  V.show(car1.w, 0.4, { from: 'pop' });
+  V.show(car2.w, 0.6, { from: 'pop' });
+  V.show('#quote', open - 0.1, many - 0.3, { from: 'swing' });
+  V.stagger(qs, hard, (steps - hard) / qs.length, { from: 'pop', until: one - 0.6 });
+
+  // xe 1: một bước là tới
+  const p1 = V.ease.inOut(V.p(one - 0.7, one + 0.2));
+  M.drive(car1.c, tr1.path, p1 * 0.999);
+  tr1.reveal(p1);
+  V.show(badge1, one + 0.2, { from: 'pop' });
+  V.show(flag1, one + 0.35, { from: 'drop' });
+  V.show('#tOne', one + 0.45, { from: 'swing' });
+
+  // xe 2: sáu chặng, khựng lại ở mỗi toà
+  const T0 = many + 0.2, GAP = 0.45;
+  const KT = [[T0 - 0.05, 0]].concat(U2.map((u, i) => [T0 + 0.3 + i * GAP, u]));
+  let p2 = 0;
+  for (let i = 0; i < KT.length - 1; i++) {
+    const [ta, ua] = KT[i], [tb, ub] = KT[i + 1];
+    if (t >= ta) p2 = ua + (ub - ua) * V.ease.inOut(V.p(ta, tb));
+  }
+  M.drive(car2.c, tr2.path, p2 * 0.999);
+  tr2.reveal(p2);
+  const reached = KT.slice(1).filter(([tb]) => t >= tb - 0.05).length;
+  badges2.forEach((g, i) => V.show(g, KT[i + 1][0] - 0.05, { from: 'pop', sfx: false }));
+  KT.slice(1).forEach(([tb]) => { if (t > tb - 0.05) V.sfx('tick', tb - 0.05, 0.35); });
+  document.getElementById('nStep').textContent = Math.max(1, reached);
+  V.show('#tMany', KT[1][0] - 0.05, { from: 'pop' });
+  const end = KT[KT.length - 1][0];
+  V.show(flag2, end + 0.1, { from: 'drop' });
+  V.show('#tStop', Math.max(end + 0.25, stop - 0.6), { from: 'swing' });
+  if (t > stop) V.sfx('ding', stop, 0.4);
+
+  const cam = (at, x, y, z, dur) => ({ at, on: M.camIn(x, y, z), strength: 1, zoom: z, dur });
+  V.camera([
+    cam(0, 24, 58, 1.35),
+    { at: open, zoom: 1, dur: 1.2 },
+    cam(one - 0.9, 30, 58, 1.2, 0.8),
+    { at: many - 0.1, zoom: 1, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

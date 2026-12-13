@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- Cảnh 18 (Short a) — trộn: nút AI Agent là MỘT GA trên ray. Tàu tới ga giữa (tím, phình to) và dừng; từ ga đó xe tài xế
+     lăn ra một vùng bản đồ tròn (viền nét đứt = vùng được phép), tự chạy một vòng rồi về ga; tàu chạy tiếp.
+     Dọc: ray ngang ở trên, vùng tròn dưới-giữa, hộp đồ nghề góc dưới phải (trên vùng phụ đề). -->
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tag { position: absolute; font-family: var(--head); font-size: 4.4vmin; padding: .9vmin 2.2vmin; white-space: nowrap;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: .8vmin; box-shadow: var(--shadow, none);
+         transform: translate(-50%, -50%); }
+  #tNode { color: var(--acc3); font-size: 5.4vmin; }
+  #tSelf { color: var(--acc); }
+  #tTools { font-size: 4vmin; }
+  @media (orientation: portrait) {
+    #tNode { font-size: 5vmin; }
+    .tag { font-size: 4.2vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"><defs><clipPath id="zoneClip"><circle id="zoneClipC"/></clipPath></defs></svg>
+  <div class="tag" id="tNode">nút AI Agent</div>
+  <div class="tag" id="tSelf">tự chọn đường</div>
+  <div class="tag" id="tTools">công cụ bạn trao</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const P = V.portrait, INK = M.INK;
+
+// ===== bố cục =====
+const RY = P ? 41 : 34;                                   // tâm các ga
+const GX = P ? [14, 45, 76] : [30, 80, 130];
+const SS = P ? 11 : 16, SM = P ? 17 : 24;                 // cạnh ga thường / ga AI Agent (sau khi phình)
+const Z = P ? { x: 45, y: 78, r: 19.5 } : { x: 80, y: 68, r: 19.5 };   // vùng được phép (tròn)
+
+// ===== vùng bản đồ tròn (vẽ trước, nằm dưới ray) =====
+const zoneShow = M.mk('g', {}, svg);                      // V.show
+const zone = M.mk('g', {}, zoneShow);                     // mờ đi khi xe đã vào ga
+const zc = document.getElementById('zoneClipC');
+zc.setAttribute('cx', Z.x); zc.setAttribute('cy', Z.y); zc.setAttribute('r', Z.r);
+M.mk('circle', { cx: Z.x + 0.9, cy: Z.y + 1.1, r: Z.r, fill: INK, opacity: 0.85 }, zone);
+const mapClip = M.mk('g', { 'clip-path': 'url(#zoneClip)' }, zone);
+const map = M.cityMap(svg, Z.x - 20, Z.y - 20, 40, 40, { cols: 4, rows: 4, parent: mapClip });
+[[0, 1, 'db'], [3, 2, 'search'], [1, 3, 'chat']].forEach(([i, j, ic]) => {
+  const b = M.block(map, i, j);
+  M.building(svg, b.cx, b.base, { icon: ic, h: 6, w: 5.6, parent: mapClip });
+});
+const fence = M.mk('circle', { cx: Z.x, cy: Z.y, r: Z.r, fill: 'none', stroke: 'var(--acc)', 'stroke-width': 0.9,
+  'stroke-dasharray': '2.2 1.5', 'stroke-linecap': 'round' }, zone);
+
+// ===== ray + tàu + xe (xe/tàu nằm SAU các ga) =====
+const rail = M.rail(svg, `M2 ${RY + SS * 0.1} L${M.W - 2} ${RY + SS * 0.1}`, { gauge: 1.8, tie: 3.4, gap: 1.8 });
+const pAt = (x) => (x - 2) / (M.W - 4);
+const trainWrap = M.wrap(svg);
+const TS = P ? 0.8 : 1.2, TL = 16 * TS;
+const train = M.train(svg, { cars: 1, sc: TS, parent: trainWrap });
+
+const xm = map.roadX(2), xR = map.roadX(3), xL = map.roadX(1), yT = map.streetY(1), yB = map.streetY(3);
+const loopD = `M${xm} ${RY} L${xm} ${yT} L${xR} ${yT} L${xR} ${yB} L${xL} ${yB} L${xL} ${yT} L${xm} ${yT} L${xm} ${RY}`;
+const trail = M.trail(svg, loopD, { width: P ? 0.8 : 0.9 });
+const intro = M.sampler(`M${xm} ${yB} L${xm} ${RY}`);      // "trộn": xe từ bản đồ chạy lên chui vào ga giữa
+const carMove = M.wrap(svg);
+const car = M.car(svg, { sc: P ? 0.95 : 1.1, parent: carMove });
+car.firstChild.style.transformBox = 'view-box'; car.firstChild.style.transformOrigin = '0 0';
+
+const st = GX.map((x, i) => {
+  const outer = M.mk('g', {}, svg);                       // V.show
+  const grow = M.wrap(outer);                             // phình to (chỉ ga giữa)
+  const s = M.station(svg, x, RY, { s: i === 1 ? SM : SS, parent: grow, ai: i === 1, icon: ['doc', null, 'chat'][i] });
+  return { outer, grow, s };
+});
+
+// ===== hộp đồ nghề =====
+const TB = P ? { x: 74, y: 104, w: 13 } : { x: 120, y: 76, w: 22 };
+const tbWrap = M.mk('g', {}, svg);                        // V.show
+const tb = M.toolbox(svg, TB.x, TB.y, ['search', 'db', 'chat'], { w: TB.w, parent: tbWrap });
+const give = P ? M.arrow(svg, TB.x - TB.w / 2 - 1, TB.y - 9, Z.x + Z.r * 0.75, Z.y + Z.r * 0.75, { color: INK, bend: -3, width: 0.6 })
+               : M.arrow(svg, TB.x - TB.w / 2 - 1, TB.y - 8, Z.x + Z.r + 1, Z.y + 2, { color: INK, bend: 3, width: 0.6 });
+
+// ===== nhãn =====
+M.place('#tNode', GX[1], RY - SM / 2 - (P ? 6 : 7));
+if (P) { M.place('#tSelf', 24, 102); M.place('#tTools', 74, 87); document.getElementById('tTools').style.display = 'none'; }
+else { M.place('#tSelf', 38, 68); M.place('#tTools', TB.x + 4, 84); }
+
+V.scene((t) => {
+  const node = V.cue('node', 2.96), stn = V.cue('station', 5.42), drv = V.cue('driver', 7.02);
+  const tron = V.wordAt('trộn', 1.6), ga2 = V.wordAt('ga', 6.3, { after: stn });
+  const self = V.wordAt('tự', 8.6, { after: drv }), tools = V.wordAt('công', 10.6, { after: drv });
+  const trao = V.wordAt('trao', 11.2, { after: drv });
+
+  // mở: ray + ga hiện; "trộn" — xe nhỏ thả vào ga giữa (gợi ý trước)
+  rail.reveal(V.ease.inOut(V.p(0.1, 0.9)));
+  st.forEach((g, i) => V.show(g.outer, 0.3 + i * 0.12, { from: 'pop' }));
+  // [[node]] ga giữa phình to
+  const k = 0.66 + 0.34 * V.ease.outBack(V.p(node, node + 0.5));
+  st[1].grow.setAttribute('transform', `translate(${GX[1]} ${RY}) scale(${k.toFixed(3)}) translate(${-GX[1]} ${-RY})`);
+  if (t > node) V.sfx('pop', node, 0.4);
+  V.show('#tNode', node + 0.2, { from: 'drop' });
+
+  // [[station]] tàu chạy tới ga giữa và dừng trước cửa ga; cuối cảnh chạy tiếp
+  const xStart = TL / 2 + 2, xStop = GX[1] - SM / 2 - TL / 2 + 1.5;
+  const xEnd = P ? (GX[1] + SM / 2 + GX[2] - SS / 2) / 2 : GX[2] + SS / 2 + TL / 2 + 1;
+  const k1 = V.ease.inOut(V.p(stn, ga2 + 0.3));
+  const backT = Math.min(V.voiceEnd() - 0.6, trao - 0.2);
+  const k2 = V.ease.inOut(V.p(backT + 0.7, Math.min(V.D - 0.15, backT + 1.7)));
+  const tx = k2 > 0 ? xStop + (xEnd - xStop) * k2 : xStart + (xStop - xStart) * k1;
+  M.ride(train, rail.path, pAt(tx));
+  trainWrap.style.opacity = t < stn - 0.3 ? 0 : 1;
+  if (t > stn) V.sfx('whoosh', stn, 0.3);
+
+  // mở: bản đồ tròn + xe tài xế đỗ sẵn; "trộn" — xe chạy lên chui vào ga giữa, bản đồ mờ đi
+  V.show(zoneShow, 0.4, { from: 'pop' });
+  zone.style.opacity = 1 - 0.7 * V.p(tron + 0.8, tron + 1.4) * (1 - V.p(drv - 0.2, drv + 0.2));
+  const kIn = V.ease.inOut(V.p(tron, tron + 1.0));
+  // [[driver]] xe lăn ra từ ga, chạy một vòng trong vùng rồi về ga
+  const go = V.ease.inOut(V.p(drv + 0.3, backT));
+  if (go > 0) M.drive(carMove, trail.path, go * 0.999);
+  else M.drive(carMove, intro, kIn * 0.999);
+  trail.reveal(go);
+  trail.el.style.opacity = 1 - V.p(backT + 0.2, backT + 0.7);
+  carMove.style.opacity = t < 0.6 ? 0 : (kIn < 0.99 || (go > 0 && go < 0.995)) ? 1 : 0;
+  if (t > tron) V.sfx('boop', tron, 0.2);
+  if (go > 0) V.sfx('boop', drv + 0.3, 0.25);
+  V.show('#tSelf', self, { from: 'swing' });
+  // "với những công cụ bạn trao cho nó"
+  V.show(tbWrap, tools - 0.1, { from: 'pop' });
+  V.draw(give.line, trao - 0.2, 0.4);
+  give.head.style.opacity = t >= trao + 0.15 ? 1 : 0;
+  V.show('#tTools', tools + 0.2, { from: 'swing' });
+
+  V.camera(P ? [
+    { at: 0, zoom: 1 },
+  ] : [
+    { at: 0, zoom: 1 },
+    { at: node - 0.1, on: M.camIn(80, 30, 1.25), strength: 1, zoom: 1.25, dur: 0.7 },
+    { at: stn - 0.1, on: M.camIn(62, 36, 1.12), strength: 1, zoom: 1.12, dur: 0.8 },
+    { at: drv, on: M.camIn(84, 50, 1.15), strength: 1, zoom: 1.15, dur: 0.9 },
+    { at: backT, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

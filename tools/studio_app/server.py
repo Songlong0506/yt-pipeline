@@ -229,6 +229,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 ep = upload.resolve_episode(str(d))
                 plan = tiktok.make_plan(ep, load_channel(ep.channel), q.get("at") or None)
                 return self.send_json(tiktok.plan_json(plan))
+            if path.startswith("/api/episode/") and path.endswith("/pronounce"):
+                return self.send_json(commands.pronounce_scan(episodes.open_ep(path.split("/")[3])))
             if path.startswith("/api/episode/") and path.endswith("/export"):
                 fmt = parse_qs(u.query).get("fmt", ["md"])[0]
                 text, name, ctype = export_script.export(episodes.open_ep(path.split("/")[3]), fmt, rate)
@@ -270,6 +272,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     return self.send_json({"ok": True})
                 if parts[3] == "status":
                     episodes.set_status(d, str(data.get("status")))
+                    return self.send_json({"ok": True})
+                if parts[3] == "pronounce":
+                    commands.pronounce_decide(d, data.get("word"), data.get("spoken"))
                     return self.send_json({"ok": True})
                 if parts[3] == "published":
                     episodes.mark_published(d, data)

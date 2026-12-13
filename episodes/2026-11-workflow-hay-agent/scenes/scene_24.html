@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- Cảnh 24 — TÓM TẮT. Ba khung thẻ đánh số hiện ở "ba ý".
+     [[s1]] thẻ 1 (trái): đường ray ngọc vẽ dần, 3 ga (ga giữa tím = AI), tàu chạy — "workflow = bạn vẽ".
+     [[s2]] thẻ 2 (phải): bản đồ, xe tài xế cam chạy vòng lặp nhìn → làm → xem kết quả — "agent = model chọn".
+     [[s3]] thẻ 3 (dưới): "Ai quyết bước tiếp?" + bút dạ.
+     [[q]] ba thẻ dồn lên trên, ô bình luận trồi lên, gõ "workflow hay agent?", Hộp chỉ vào ô. -->
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #cmtw { position: absolute; }
+  #cmt { display: flex; align-items: center; gap: 2vmin; font-family: var(--head); font-size: 5.6vmin; white-space: nowrap;
+         background: var(--surface); border: .45vmin solid var(--stroke); border-radius: 2vmin; padding: 1.6vmin 3vmin 1.6vmin 2vmin;
+         box-shadow: var(--shadow, none); min-width: 70vmin; }
+  #cmt .av { width: 7vmin; height: 7vmin; border-radius: 50%; background: var(--acc3); color: var(--surface);
+             display: flex; align-items: center; justify-content: center; flex: none; }
+  #cmt .av .icon { width: 4.6vmin; height: 4.6vmin; }
+  #cmt b { color: var(--dim); font-weight: 400; }
+  #typed { color: var(--stroke); }
+  #hopw { position: absolute; width: 21vmin; transform: translate(-50%, -50%); }
+  #hop { width: 21vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="cmtw"><div id="cmt"><span class="av"><i data-icon="user"></i></span><span><b>Bình luận:</b> <span id="typed"></span></span></div></div>
+  <div id="hopw"><div class="mascot" id="hop"></div></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const INK = M.INK, PAPER = M.PAPER;
+
+// ===== khung thẻ: { wrap (dồn lên — attribute transform), frame (V.show), content (V.show) } =====
+function card(x, y, w, h, num, color) {
+  const wrap = M.wrap(svg);
+  const frame = M.mk('g', {}, wrap);
+  M.mk('rect', { x: x + 0.9, y: y + 1.1, width: w, height: h, rx: 2.4, fill: INK, opacity: 0.85 }, frame);
+  M.mk('rect', { x, y, width: w, height: h, rx: 2.4, fill: 'var(--surface)', stroke: INK, 'stroke-width': 0.7 }, frame);
+  M.mk('circle', { cx: x + 1.5, cy: y + 1.5, r: 3.6, fill: color, stroke: INK, 'stroke-width': 0.5 }, frame);
+  const n = M.mk('text', { x: x + 1.5, y: y + 2.9, 'text-anchor': 'middle', 'font-size': 4, fill: PAPER, 'font-weight': 700, style: 'font-family: var(--head)' }, frame);
+  n.textContent = num;
+  const content = M.mk('g', {}, wrap);
+  return { wrap, frame, content, x, y, w, h };
+}
+function caption(parent, x, y, word, rest, color) {
+  const tx = M.mk('text', { x, y, 'text-anchor': 'middle', 'font-size': 5, fill: INK, style: 'font-family: var(--head)' }, parent);
+  const a = M.mk('tspan', { fill: color }, tx); a.textContent = word;
+  const b = M.mk('tspan', {}, tx); b.textContent = rest;
+  return tx;
+}
+const C1 = card(5, 6, 72, 55, '1', 'var(--acc2)');
+const C2 = card(83, 6, 72, 55, '2', 'var(--acc)');
+const C3 = card(28, 67, 104, 16, '3', 'var(--acc3)');
+
+// ---- thẻ 1: đường ray bạn vẽ sẵn, ga giữa là AI
+const glow = M.mk('circle', { cx: 41, cy: 30, r: 12, fill: 'var(--acc3)', opacity: 0 }, C1.content);
+const line = M.bakeryLine(svg, { x: 41, y: 30, len: 46, s: 15, ext: 10, signal: false, parent: C1.content });
+const trainWrap = M.wrap(line.group);
+line.group.insertBefore(trainWrap, line.stations[0].group);
+const train = M.train(svg, { cars: 1, sc: 0.95, parent: trainWrap });
+const aiNote = M.mk('text', { x: 41, y: 46, 'text-anchor': 'middle', 'font-size': 4.4, fill: 'var(--acc3)', style: 'font-family: var(--head)' }, C1.content);
+aiNote.textContent = 'AI = một ga';
+const cap1 = caption(C1.content, 41, 55.5, 'workflow', ' = bạn vẽ', 'var(--acc2)');
+
+// ---- thẻ 2: bản đồ + vòng lặp của xe tài xế
+const map = M.cityMap(svg, 89, 10, 60, 36, { cols: 3, rows: 2, parent: C2.content });
+const LC = [119, 28], LR = 12.5;
+const loopD = M.circleD(LC[0], LC[1], LR, -90);
+const loop = M.sampler(loopD);
+const trail = M.trail(svg, loopD, { parent: C2.content, width: 0.9 });
+const carWrap = M.wrap(C2.content);
+const car = M.car(svg, { sc: 1.15, parent: carWrap });
+car.firstChild.style.transformBox = 'view-box'; car.firstChild.style.transformOrigin = '0 0';
+// 3 chặng trên vòng: nhìn (search) · làm (bolt) · xem kết quả (doc) — huy hiệu nằm ngoài vòng
+// xe dừng ở 3 điểm 0° / 90° / 180° (tiến độ 0.25 / 0.5 / 0.75 trên vòng bắt đầu từ đỉnh) đúng lúc đọc "nhìn, làm, xem"
+const STOPS = [[0, 'search', 10.5], [90, 'bolt', 6.6], [180, 'doc', 10.5]].map(([deg, ic, off]) => {
+  const a = deg * Math.PI / 180, R = LR + off;
+  const g = M.mk('g', {}, C2.content);
+  const x = LC[0] + R * Math.cos(a), y = LC[1] + R * Math.sin(a);
+  M.mk('circle', { cx: x, cy: y, r: 3.6, fill: PAPER, stroke: 'var(--acc)', 'stroke-width': 0.6 }, g);
+  M.icon(g, ic, x, y, 4.4, INK);
+  return g;
+});
+const cap2 = caption(C2.content, 119, 55.5, 'agent', ' = model chọn', 'var(--acc)');
+
+// ---- thẻ 3: phép thử
+const mark3 = M.mk('rect', { x: 37, y: 71.4, width: 0, height: 7.6, rx: 1, fill: 'var(--mark)', opacity: 0.85 }, C3.content);
+const q3 = M.mk('text', { x: 80, y: 77.4, 'text-anchor': 'middle', 'font-size': 6.6, fill: INK, style: 'font-family: var(--head)' }, C3.content);
+const q3a = M.mk('tspan', { fill: 'var(--acc3)' }, q3); q3a.textContent = 'Ai';
+const q3b = M.mk('tspan', {}, q3); q3b.textContent = ' quyết bước tiếp?';
+
+M.place('#cmtw', 88, 75);
+M.place('#hopw', 35, 73);
+
+V.scene((t) => {
+  const s1 = V.cue('s1', 1.444), s2 = V.cue('s2', 5.183), s3 = V.cue('s3', 9.014), q = V.cue('q', 11.038);
+  const ba = V.wordAt('ba', 0.715);
+  const ray = V.wordAt('ray', 2.21, { after: s1 }), ve = V.wordAt('vẽ', 2.575, { after: s1 }), ai = V.wordAt('AI', 3.177, { after: s1 });
+  const ga = V.wordAt('ga', 4.271, { after: s1 });
+  const chon = V.wordAt('chọn', 6.095, { after: s2 }), nhin = V.wordAt('nhìn,', 7.372, { after: s2 });
+  const lam = V.wordAt('làm,', 7.737, { after: s2 }), xem = V.wordAt('xem', 8.102, { after: s2 });
+  const aiq = V.wordAt('ai', 9.762, { after: s3 }), wf = V.wordAt('workflow', 12.497, { after: q });
+  const binh = V.wordAt('bình', 14.54, { after: q });
+
+  // ---- "ba ý": ba khung thẻ đánh số
+  [C1, C2, C3].forEach((c, i) => V.show(c.frame, ba - 0.25 + i * 0.22, { from: 'pop' }));
+
+  // ---- [[s1]] ray vẽ dần, ga hiện, ga AI sáng, tàu chạy đều
+  line.rail.reveal(V.ease.inOut(V.p(s1 + 0.1, ve + 0.2)));
+  V.stagger(line.stations.map((s) => s.group), ray, 0.18, { from: 'drop' });
+  glow.setAttribute('opacity', (0.28 * V.ease.out(V.p(ai - 0.1, ai + 0.3)) + 0.12 * V.pulse(ai, 0.8)).toFixed(3));
+  V.show(aiNote, ga - 0.2, { from: 'pop' });
+  V.show(cap1, ve + 0.2, { from: 'pop', sfx: false });
+  const tp = t < ve + 0.5 ? 0 : ((t - ve - 0.5) / 2.6) % 1;
+  M.ride(train, line.path, tp);
+  trainWrap.style.opacity = (t < ve + 0.5 || tp > 0.96 || tp < 0.03) ? 0 : 1;
+
+  // ---- [[s2]] bản đồ, xe tự chạy vòng lặp, 3 chặng sáng theo lời
+  V.show(map.group, s2 - 0.1, { from: 'zoom' });
+  V.show(carWrap.firstChild, s2 + 0.2, { from: 'drop' });
+  const legs = [[chon - 0.2, nhin - 0.05, 0, 0.25], [nhin, lam - 0.05, 0.25, 0.5], [lam, xem - 0.05, 0.5, 0.75]];
+  let lap = 0;
+  legs.forEach(([a, b, u0, u1]) => { if (t >= a) lap = u0 + (u1 - u0) * V.ease.inOut(V.p(a, b)); });
+  if (t > xem + 0.3) lap = 0.75 + (t - xem - 0.3) / 2.6;
+  M.drive(carWrap, loop, lap % 1);
+  trail.reveal(Math.min(1, lap));
+  if (t > chon - 0.2) V.sfx('whoosh', chon - 0.2, 0.3);
+  [nhin, lam, xem].forEach((w, i) => V.show(STOPS[i], w - 0.1, { from: 'pop' }));
+  V.show(cap2, chon, { from: 'pop', sfx: false });
+
+  // ---- [[s3]] phép thử + bút dạ
+  V.show(q3, aiq - 0.2, { from: 'pop' });
+  mark3.setAttribute('width', (86 * V.ease.inOut(V.p(aiq + 0.2, aiq + 0.75))).toFixed(2));
+  if (t > aiq + 0.2) V.sfx('pen', aiq + 0.2, 0.4, 0.55);
+
+  // ---- [[q]] ba thẻ dồn lên trên (co lại), ô bình luận trồi lên, gõ chữ, Hộp chỉ vào ô
+  const k = V.ease.inOut(V.p(q, q + 0.75));
+  const pack = (c, ax, ay, bx, by, s1x) => {
+    const tx = ax + (bx - ax) * k, ty = ay + (by - ay) * k, s = 1 + (s1x - 1) * k;
+    c.wrap.setAttribute('transform', `translate(${tx.toFixed(3)} ${ty.toFixed(3)}) scale(${s.toFixed(4)}) translate(${-ax} ${-ay})`);
+  };
+  pack(C1, 41, 6, 43, 3, 0.74);
+  pack(C2, 119, 6, 117, 3, 0.74);
+  pack(C3, 80, 75, 80, 52.5, 0.8);
+  if (t > q) V.sfx('swish', q, 0.35);
+  V.show('#cmtw', q + 0.5, { from: 'up' });
+  V.type('#typed', 'workflow hay agent?', wf - 0.05, 26);
+  document.getElementById('cmt').style.scale = (1 + 0.05 * V.pulse(binh - 0.1, 0.7)).toFixed(4);
+
+  V.show('#hop', q + 0.4, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'happy'], [wf, 'think'], [binh - 0.3, 'aha']],
+    arm: [[0, 'down'], [q + 0.9, 'point']],
+    look: [[0, 'right'], [q + 0.5, [0.8, -0.2]]],
+    talk: [q + 0.5, V.voiceEnd()],
+  });
+
+  V.camera([
+    { at: 0, zoom: 1.02 },
+    { at: s1 - 0.1, on: M.camIn(41, 33, 1.5), strength: 1, zoom: 1.5, dur: 0.9 },
+    { at: s2 - 0.15, on: M.camIn(119, 33, 1.5), strength: 1, zoom: 1.5, dur: 0.9 },
+    { at: s3 - 0.25, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

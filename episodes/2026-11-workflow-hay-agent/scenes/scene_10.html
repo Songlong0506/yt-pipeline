@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- Cảnh 10 — "vài kiểu nữa": BA BẢNG SƠ ĐỒ NHỎ cạnh nhau (kiểu 3 song song→gộp, kiểu 4 chia việc, kiểu 5 viết⇄chấm),
+     máy quay lia từng bảng rồi lùi ra: khung nét đứt bao cả ba — "vẫn là workflow, khung định trước". -->
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tag { position: absolute; font-family: var(--head); font-size: 4.4vmin; padding: 1vmin 2.2vmin; white-space: nowrap;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: .8vmin; box-shadow: var(--shadow, none);
+         transform: translate(-50%, -50%); }
+  .kind { font-size: 3.8vmin; padding: .7vmin 1.8vmin; }
+  .kind b { color: var(--acc2); font-weight: 400; }
+  #src { position: absolute; font-size: 3.6vmin; padding: 1.1vmin 2.6vmin; white-space: nowrap; border-radius: 1.2vmin;
+         border: .3vmin solid var(--stroke); box-shadow: var(--shadow, none); }
+  #src b { font-weight: 700; }
+  #tStill { font-size: 5vmin; padding: 1.1vmin 2.8vmin; }
+  #tStill .wf { color: var(--acc2); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="card" id="src"><b>Anthropic</b> — Building effective agents</div>
+  <div class="tag kind" id="k0">Kiểu 3 · <b>song song → gộp</b></div>
+  <div class="tag kind" id="k1">Kiểu 4 · <b>chia việc</b></div>
+  <div class="tag kind" id="k2">Kiểu 5 · <b>viết ⇄ chấm</b></div>
+  <div class="tag kind" id="lW">viết</div>
+  <div class="tag kind" id="lC">chấm</div>
+  <div class="tag" id="tStill"><span class="mark">vẫn là <span class="wf">workflow</span></span> — khung định trước</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const INK = M.INK, PAPER = M.PAPER;
+const R = { gauge: 1.6, tie: 2.9, gap: 1.6 };
+const PX = [6, 56, 106], PW = 48, PY = 18, PH = 60;       // 3 bảng
+const lit = (st, p) => st.body.setAttribute('fill', st.ai
+  ? `color-mix(in srgb, var(--acc3) ${(22 + p * 18).toFixed(0)}%, #fffaf0)`
+  : `color-mix(in srgb, var(--acc2) ${(p * 30).toFixed(0)}%, #fffaf0)`);
+function wagonOn(parent) {
+  const wrap = M.mk('g', {}, parent);
+  const w = M.wagon(svg, { w: 6, parent: wrap });
+  return { wrap, w };
+}
+
+// khung nét đứt bao cả ba (vẽ dần ở [[still]])
+const frame = M.trail(svg, 'M80 12 H154 Q157 12 157 15 V80 Q157 83 154 83 H6 Q3 83 3 80 V15 Q3 12 6 12 Z',
+  { color: 'var(--acc2)', width: 0.8, dash: '2.4 1.6' });
+
+// 3 tấm bảng giấy
+const panels = PX.map((x) => {
+  const g = M.mk('g', {}, svg);
+  M.mk('rect', { x: x + 0.9, y: PY + 1.1, width: PW, height: PH, rx: 2, fill: INK, opacity: 0.85 }, g);
+  M.mk('rect', { x, y: PY, width: PW, height: PH, rx: 2, fill: 'var(--surface)', stroke: INK, 'stroke-width': 0.6 }, g);
+  return g;
+});
+
+// --- Bảng 1: song song rồi gộp ---
+const d1 = M.mk('g', {}, svg);
+const W1 = [36, 50, 64];
+const p1d = W1.map((y) => `M14 51 C 22 51, 21 ${y + 0.8}, 30 ${y + 0.8} C 39 ${y + 0.8}, 38 51, 46 51`);
+const r1 = p1d.map((d) => M.rail(svg, d, Object.assign({ parent: d1 }, R)));
+const w1 = p1d.map(() => wagonOn(d1));
+const p1s = p1d.map((d) => M.sampler(d));
+const a1 = M.station(svg, 14, 50, { s: 10, icon: 'docs', parent: d1 });
+const s1 = W1.map((y) => Object.assign(M.station(svg, 30, y, { s: 8, ai: true, parent: d1 }), { ai: true }));
+const m1 = M.station(svg, 46, 50, { s: 10, icon: 'layers', parent: d1 });
+
+// --- Bảng 2: một model chia việc cho các model khác ---
+const d2 = M.mk('g', {}, svg);
+const W2 = [34, 50, 66];
+const p2d = W2.map((y) => `M66 51.2 C 78 51.2, 80 ${y + 0.8}, 94 ${y + 0.8}`);
+const r2 = p2d.map((d) => M.rail(svg, d, Object.assign({ parent: d2 }, R)));
+const w2 = p2d.map(() => wagonOn(d2));
+const p2s = p2d.map((d) => M.sampler(d));
+const c2 = Object.assign(M.station(svg, 66, 50, { s: 13, ai: true, icon: 'sparkle', parent: d2 }), { ai: true });
+const s2 = W2.map((y) => Object.assign(M.station(svg, 94, y, { s: 8, ai: true, parent: d2 }), { ai: true }));
+
+// --- Bảng 3: model viết ⇄ model chấm (vòng lặp) ---
+const d3 = M.mk('g', {}, svg);
+const loopD = 'M116 51 A14 12 0 1 1 144 51 A14 12 0 1 1 116 51';
+const r3 = M.rail(svg, loopD, Object.assign({ parent: d3 }, R));
+const w3 = wagonOn(d3);
+const sheet3 = M.mk('g', {}, w3.w.firstChild);          // tờ bài viết trên toa
+M.mk('rect', { x: -2.2, y: -8.6, width: 4.4, height: 5, rx: 0.4, fill: PAPER, stroke: INK, 'stroke-width': 0.35 }, sheet3);
+const tick = M.mk('path', { d: 'M-1.4 -6.2 l1 1 l2 -2.4', fill: 'none', stroke: 'var(--ok)', 'stroke-width': 0.6, 'stroke-linecap': 'round' }, sheet3);
+const p3s = M.sampler(loopD);
+const sW = Object.assign(M.station(svg, 116, 50, { s: 11, ai: true, icon: 'doc', parent: d3 }), { ai: true });
+const sC = Object.assign(M.station(svg, 144, 50, { s: 11, ai: true, icon: 'check', parent: d3 }), { ai: true });
+
+M.place('#src', 80, 8);
+['#k0', '#k1', '#k2'].forEach((id, i) => M.place(id, PX[i] + PW / 2, PY + 7.5));
+M.place('#tStill', 80, 12);
+M.place('#lW', 116, 70);
+M.place('#lC', 144, 70);
+
+V.scene((t) => {
+  const para = V.cue('para', 2.46), orch = V.cue('orch', 4.3), ev = V.cue('eval', 6.14), still = V.cue('still', 9.62);
+  const fix = V.wordAt('sửa', 7.6, { after: ev }), complex = V.wordAt('phức', 8.6, { after: ev });
+
+  // mở đầu: thẻ nguồn + 3 bảng trống rơi xuống
+  V.show('#src', 0.3, para - 0.3, { from: 'swing' });
+  V.stagger(panels, 0.6, 0.2, { from: 'drop' });
+
+  // [[para]] bảng 1: tách 3 ray song song → 3 toa chạy cùng lúc → nhập vào ga "gộp"
+  V.show('#k0', para, { from: 'pop' });
+  V.show(a1.group, para + 0.1, { from: 'pop' });
+  r1.forEach((r) => r.reveal(V.ease.inOut(V.p(para + 0.2, para + 0.9))));
+  V.stagger(s1.map((s) => s.group), para + 0.45, 0.08, { from: 'pop' });
+  V.show(m1.group, para + 0.8, { from: 'pop' });
+  const k1 = V.ease.inOut(V.p(para + 0.9, para + 1.8));
+  w1.forEach((w, i) => { M.ride(w.w, p1s[i], k1); w.wrap.style.opacity = k1 > 0 && k1 < 1 ? 1 : 0; });
+  s1.forEach((s) => lit(s, V.p(para + 1.25, para + 1.45)));
+  lit(m1, V.p(para + 1.7, para + 1.9));
+  if (t > para + 0.9) V.sfx('whoosh', para + 0.9, 0.25);
+
+  // [[orch]] bảng 2: ga "chia việc" (model) toả 3 ray tới 3 model khác
+  V.show('#k1', orch, { from: 'pop' });
+  V.show(c2.group, orch + 0.1, { from: 'drop' });
+  r2.forEach((r, i) => r.reveal(V.ease.inOut(V.p(orch + 0.4 + i * 0.1, orch + 1.0 + i * 0.1))));
+  V.stagger(s2.map((s) => s.group), orch + 0.8, 0.1, { from: 'pop' });
+  w2.forEach((w, i) => {
+    const k = V.ease.inOut(V.p(orch + 1.0 + i * 0.2, orch + 1.7 + i * 0.2));
+    M.ride(w.w, p2s[i], k); w.wrap.style.opacity = k > 0 && k < 1 ? 1 : 0;
+    lit(s2[i], V.p(orch + 1.6 + i * 0.2, orch + 1.8 + i * 0.2));
+  });
+  if (t > orch + 1.0) V.sfx('swish', orch + 1.0, 0.3);
+
+  // [[eval]] bảng 3: "viết" ⇄ "chấm" nối vòng, toa chạy vòng 2 lần ("chấm rồi sửa")
+  V.show('#k2', ev, { from: 'pop' });
+  r3.reveal(V.ease.inOut(V.p(ev + 0.15, ev + 0.9)));
+  V.show(sW.group, ev + 0.1, { from: 'pop' });
+  V.show(sC.group, ev + 0.35, { from: 'pop' });
+  V.show('#lW', V.wordAt('viết', ev + 0.5, { after: ev }), { from: 'swing' });
+  V.show('#lC', V.wordAt('chấm', ev + 1.3, { after: ev }), { from: 'swing' });
+  const lap = V.ease.inOut(V.p(ev + 0.9, Math.max(ev + 2.8, fix + 0.6))) * 2;   // 0 → 2 vòng
+  M.ride(w3.w, p3s, lap % 1 === 0 && lap > 0 ? 0.9999 : lap % 1, { flip: true });
+  w3.wrap.style.opacity = lap > 0 && lap < 2 ? 1 : 0;
+  tick.style.opacity = lap > 1.5 ? 1 : 0;                  // vòng 2 qua ga "chấm" → đạt
+  lit(sC, V.pulse(ev + 0.9 + (Math.max(ev + 2.8, fix + 0.6) - ev - 0.9) * 0.25, 0.5));
+  if (t > ev + 0.9) V.sfx('whoosh', ev + 0.9, 0.2);
+
+  // "Nghe phức tạp" → [[still]] lùi ra: khung nét đứt bao cả ba + nhãn
+  frame.reveal(V.ease.inOut(V.p(still, still + 1.1)));
+  if (t > still) V.sfx('pen', still, 0.35, 1.1);
+  V.show('#tStill', still + 0.5, { from: 'drop' });
+  V.mark('#tStill .mark', still + 1.2, 0.5);
+
+  V.camera([
+    { at: 0, on: M.camAt(80, 46), strength: 1, zoom: 1.05 },
+    { at: para - 0.3, on: M.camAt(32, 48), strength: 1, zoom: 1.45, dur: 0.8 },
+    { at: orch - 0.3, on: M.camAt(80, 48), strength: 1, zoom: 1.45, dur: 0.8 },
+    { at: ev - 0.3, on: M.camAt(128, 48), strength: 1, zoom: 1.45, dur: 0.8 },
+    { at: complex - 0.2, zoom: 1, dur: 1.4 },
+  ]);
+});
+</script>
+</body>
+</html>

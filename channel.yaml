@@ -66,6 +66,7 @@ voice:
     MCP: "em see pee"
     JPG: "jay peg"
     MP3: "em pee 3"
+    n8n: "en eight en"
 
   # Hồ sơ giọng: mỗi mục = một engine + tham số. Thêm giọng mới = thêm một mục ở đây, không phải sửa code.
   #   engine    : vieneu | elevenlabs | edge | command   (engine khác: thêm lớp Backend trong tools/voice.py)

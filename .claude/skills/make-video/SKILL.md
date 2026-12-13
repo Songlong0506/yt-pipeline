@@ -57,7 +57,8 @@ theo code và ảnh chụp của phiên trước (một phiên ôm cả tập ph
    sổ tay (mục `## Tồn đọng`) để giai đoạn 3 đưa vào `output/REVIEW.md` cho chủ kênh quyết định.
 
 ## Bước 1 — Giọng đọc
-Trước tiên `python tools/pronounce.py scan <tập>`. Từ bị đánh dấu "đang đọc như tiếng Việt" → tạo file nghe thử
+Trước tiên `python tools/pronounce.py scan <tập>`. (Xưởng video đã hỏi chủ kênh cách đọc lúc bấm Duyệt và lưu vào
+`channel.yaml` — kể cả lựa chọn "giữ nguyên chữ" (`pronounce.py keep`) — nên thường không còn từ nào bị đánh dấu.) Từ bị đánh dấu "đang đọc như tiếng Việt" → tạo file nghe thử
 (`pronounce.py try "<từ>" "phương án 1" "phương án 2" …`; luôn có sẵn phương án để nguyên chữ), báo chủ kênh đường dẫn
 `state/pronounce/<từ>/index.html` và **dừng chờ chủ kênh chọn** (`pronounce.py set …`) — đừng tự chọn.
 Không có từ bị đánh dấu → làm tiếp. Chạy không có người → làm tiếp, ghi các từ bị đánh dấu vào sổ tay (`## Tồn đọng`).
@@ -76,12 +77,17 @@ tool sẽ tạo `voice/KICH_BAN_THU_AM.md` → báo chủ kênh danh sách cần
    các hình/nhân vật lặp lại. Với style `so-tay`: một hình chính to, máy quay, linh vật, đổi nhịp, không slide chữ.
 2. Viết `scenes/shared.js` — dữ liệu và hàm vẽ dùng ở nhiều cảnh (mẫu tham khảo:
    `episodes/2026-11-agent-memory/scenes_v2/`; đọc vừa đủ để học cách làm, không cần đọc hết).
+   Muốn chạy thử `shared.js` thì viết luôn bản nháp **cảnh đầu của lô 1** (`scenes/scene_<id>.html`), chụp một lần,
+   **giữ lại file** và ghi sổ tay `- [ ] <id> — bản nháp chạy thử shared.js, chưa soát` — lô 1 viết tiếp từ file đó.
+   Không tạo cảnh tạm rồi xoá (lô 1 sẽ phải viết lại từ đầu).
 3. Ghi `## Kế hoạch hình ảnh` vào sổ tay: các quyết định trên, tên hàm trong `shared.js` và cách gọi, rồi **mỗi cảnh một
    dòng** bố cục dự kiến (hình chính là gì, chuyển động chính, có nằm trong Short không). Đây là thứ giữ cho các lô
    nhất quán — viết đủ cụ thể để người chưa đọc kịch bản vẫn dựng đúng ý.
 
 ### 2.2 Chia lô và giao việc
-Chia các cảnh cần viết (chưa có file, hoặc cần làm lại, hoặc sổ tay ghi chưa soát) thành các **lô 4–5 cảnh liền nhau**.
+Chia các cảnh cần viết (chưa có file, hoặc cần làm lại, hoặc sổ tay ghi chưa soát) thành các **lô 3 cảnh liền nhau**
+(chia sao cho lô cuối có 2–4 cảnh). Lô nhỏ giữ ngữ cảnh của subagent gọn: mỗi lượt gọi đọc lại cả ngữ cảnh, mà ảnh chụp
+và code tích lại theo từng cảnh — lô 5 cảnh phình tới 250 nghìn token vào cuối lô.
 Mỗi lô giao cho một **subagent mới** (Agent tool, kiểu `general-purpose`), **lần lượt từng lô** — không chạy song song
 (các lô cùng sửa `shared.js` và sổ tay), không chạy nền. Lời giao việc:
 
@@ -90,13 +96,15 @@ Mỗi lô giao cho một **subagent mới** (Agent tool, kiểu `general-purpose
 > 2. `CLAUDE.md` mục 3–4 và `<đường dẫn guide.md của style>`.
 > 3. `episodes/<tập>/build/PROGRESS.md` — kế hoạch hình ảnh của cả tập, **bắt buộc theo**.
 > 4. `episodes/<tập>/scenes/shared.js`, mẫu cảnh `<đường dẫn mẫu cảnh>`, và cảnh đã xong `<một cảnh làm mẫu, nếu có>`.
+> Lời đọc, giây của từng cue/từ và dòng kế hoạch của mỗi cảnh: `python tools/brief.py <tập> <danh sách id>` — đừng đọc
+> hay grep `build/timing.json`.
 > Trả về ngắn gọn: mỗi cảnh một dòng (xong / còn tồn đọng gì), và những gì bạn thêm vào `shared.js`.
 
 Sau mỗi lô: đọc câu trả lời, xem sổ tay đã được cập nhật chưa, rồi giao lô kế. **Phiên chính không mở ảnh và không đọc
 lại HTML của từng cảnh** — đó là việc của lô; phiên chính chỉ giữ kế hoạch và điều phối.
 
-Ngoại lệ — tự làm theo mục "Viết và soát một lô cảnh", không cần subagent: khi chỉ còn **3 cảnh trở xuống**, hoặc
-không có Agent tool. Khi đó cũng làm theo lô và ghi sổ tay sau từng cảnh.
+Ngoại lệ — tự làm theo mục "Viết và soát một lô cảnh", không cần subagent: khi cả giai đoạn chỉ còn **1–2 cảnh** cần
+viết/soát (thường là phiên làm tiếp), hoặc không có Agent tool. Khi đó cũng làm theo lô và ghi sổ tay sau từng cảnh.
 
 ### Viết và soát một lô cảnh
 (Phần này dành cho người viết lô — subagent, hoặc phiên chính ở trường hợp ngoại lệ.)
@@ -104,7 +112,9 @@ không có Agent tool. Khi đó cũng làm theo lô và ghi sổ tay sau từng 
 Làm tuần tự từng cảnh: viết xong cảnh nào soát ngay cảnh đó, không viết hết rồi mới soát.
 
 **Viết.** Với mỗi cảnh:
-1. Đọc `narration` + `visual` của cảnh, thời lượng/cue trong `build/timing.json`, và dòng kế hoạch của cảnh trong sổ tay.
+1. `python tools/brief.py <tập> <id>` (nhiều cảnh một lần: `brief.py <tập> 07-09`) — lời đọc có giây của từng cue,
+   thời điểm từng từ, thời lượng, mô tả hình, cảnh có trong Short không, dòng kế hoạch + trạng thái trong sổ tay.
+   **Không** đọc/grep `build/timing.json` (file rất to) hay tự viết script để móc dữ liệu từ nó.
 2. Viết `scenes/scene_<id>.html` từ mẫu cảnh của style tập (mặc định `templates/scene.html`), theo quy tắc
    `CLAUDE.md` mục 3 và `guide.md` của style. Giữ đúng ngôn ngữ hình ảnh trong sổ tay (cùng ẩn dụ, cùng màu cho cùng
    khái niệm). Dùng lại hàm trong `scenes/shared.js`; cần thêm thì **thêm hàm mới**, không đổi cách chạy của hàm đã có
@@ -118,18 +128,20 @@ Làm tuần tự từng cảnh: viết xong cảnh nào soát ngay cảnh đó, 
    bố cục có cân không, chữ có đọc được khi xem trên điện thoại không, dấu tiếng Việt có bị cắt không.
 3. Xử lý mọi cảnh báo của snap (TRÀN KHUNG, CHỒNG CHỮ, NGOÀI VÙNG AN TOÀN, CHỮ NHỎ, HÌNH NHỎ, LỖI JAVASCRIPT,
    cue/từ thiếu).
-4. Lặp tối đa 3 vòng; nếu vẫn chưa ổn, ghi lại vấn đề.
-5. **Ghi ngay vào sổ tay** (`## Cảnh`): `- [x] <id> — đã soát 16:9 (+ 9:16)` kèm tồn đọng nếu có. Bị ngắt giữa lô thì
+4. **Gom sửa**: sau mỗi lần chụp, liệt kê mọi chỗ cần sửa của cảnh rồi sửa trong **một lượt** (một Edit lớn, hoặc
+   Write lại cả file khi sửa nhiều chỗ), xong mới chụp lại. Mỗi lượt gọi đọc lại toàn bộ ngữ cảnh — mười Edit nhỏ đắt
+   gần gấp mười một Edit gom. Cần soi một khung cụ thể: `snap.py <tập> --scene <id> --at <giây>` (ảnh ra
+   `<id>_16x9_at.png`, không đè ảnh lưới).
+5. Lặp tối đa 3 vòng; nếu vẫn chưa ổn, ghi lại vấn đề.
+6. **Ghi ngay vào sổ tay** (`## Cảnh`): `- [x] <id> — đã soát 16:9 (+ 9:16)` kèm tồn đọng nếu có. Bị ngắt giữa lô thì
    phiên sau biết cảnh nào đã xong.
 
-## Bước 3 — Xem tổng thể (phiên chính)
+## Bước 3 — Khép giai đoạn (phiên chính)
 Khi mọi cảnh đã có dấu `[x]` trong sổ tay:
 1. `python tools/check.py <tập>` → hết lỗi.
-2. `python tools/snap.py <tập> --overview` và `--overview --portrait` → mở ảnh, xem cả tập có nhất quán không (cùng
-   khái niệm cùng màu, tiêu đề cùng vị trí, không 3 cảnh liền nhau cùng bố cục). Cảnh nào lệch khỏi kế hoạch → sửa
-   (tự sửa nếu nhỏ, hoặc giao lại như một lô) rồi chụp lại cảnh đó.
-3. `python tools/snap.py <tập> --hook <id>` cho từng Short → mở ảnh kiểm tra.
-4. `python tools/make_progress.py <tập> done scenes`. Có `phase=scenes` → báo ngắn (số cảnh đã viết, tồn đọng) và dừng.
+2. `python tools/make_progress.py <tập> done scenes`. Có `phase=scenes` → báo ngắn (số cảnh đã viết, tồn đọng) và dừng.
+
+Không chụp `--overview` / `--hook` ở đây: rà soát độc lập (bước 4) xem cả hai bằng con mắt mới — làm ở đây là xem hai lần.
 
 ---
 
@@ -137,19 +149,21 @@ Khi mọi cảnh đã có dấu `[x]` trong sổ tay:
 
 ## Bước 4 — Rà soát độc lập (bắt buộc, trước khi render)
 Người viết cảnh dễ "thấy cái mình định vẽ". Đọc sổ tay trước; mục `## Rà soát` đã ghi vòng nào xong thì không chạy lại
-vòng đó (kết quả vòng gần nhất ở `build/snaps/review-findings.md`).
+vòng đó (kết quả vòng gần nhất ở `build/snaps/review-findings.md`). Subagent ghi file đó **sau từng cảnh** và kết thúc
+bằng dòng `## XONG`: file của vòng đang làm chưa có `## XONG` (phiên trước bị ngắt) → giao lại đúng vòng đó cho một
+subagent mới — nó tự làm tiếp từ cảnh chưa có trong file, không soát lại cảnh đã soát.
 
 Giao việc soát cho một **subagent mới** (Agent tool, kiểu `general-purpose`; có `review-model=<x>` trong `$ARGUMENTS`
 thì truyền thêm `model: "<x>"` cho Agent tool, cả ở các vòng rà lại) để có con mắt không bị ảnh hưởng bởi quá trình viết:
 
-> Đọc `.claude/skills/review-video/SKILL.md` và làm theo cho tập `<tập>` ở chế độ **chỉ-xem**.
+> Đọc `.claude/skills/review-video/SKILL.md` và làm theo cho tập `<tập>` ở chế độ **chỉ-xem**, **vòng 1**.
 > Xem kỹ từng ảnh, giả định có lỗi cho tới khi tự mắt thấy không có. Trả về nội dung `review-findings.md`.
 
 1. Ghi vào sổ tay: vòng 1 đã chạy, số lỗi theo cảnh.
 2. Sửa mọi lỗi **[chặn]**, và các lỗi **[nên sửa]** hợp lý — theo kế hoạch hình ảnh trong sổ tay, chỉ đọc HTML của các
    cảnh có lỗi. Lỗi lặp lại ở nhiều cảnh → tìm nguyên nhân chung (`shared.js`) trước. Chụp lại từng cảnh đã sửa và tự
    xem. Ghi cảnh đã sửa vào sổ tay ngay sau mỗi cảnh.
-3. Nếu có cảnh đã sửa: gọi subagent rà lại **chỉ các cảnh đó** (`chỉ-xem cảnh 02,11`). Tối đa 2 vòng.
+3. Nếu có cảnh đã sửa: gọi subagent rà lại **chỉ các cảnh đó** (`chỉ-xem vòng 2 cảnh 02,11`). Tối đa 2 vòng.
 4. Lỗi còn lại sau 2 vòng → ghi vào sổ tay (`## Tồn đọng`) để giai đoạn 3 đưa vào `output/REVIEW.md`.
 5. `python tools/check.py <tập>` → hết lỗi, rồi `python tools/make_progress.py <tập> done review`.
    Có `phase=review` → báo ngắn (đã sửa gì, còn tồn đọng gì) và dừng.

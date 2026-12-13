@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- Cảnh 03 — CÁI CÂN: đĩa trái độ trễ + chi phí (đồng hồ, đồng xu), đĩa phải kết quả tốt hơn; Hộp giơ tờ "việc của bạn". -->
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tag { position: absolute; font-family: var(--head); font-size: 4.4vmin; padding: 1vmin 2.2vmin; white-space: nowrap;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: .8vmin; box-shadow: var(--shadow, none);
+         transform: translate(-50%, -50%); }
+  #tL { color: var(--acc); }
+  #tR { color: var(--acc2); }
+  #quote { position: absolute; font-size: 3.7vmin; padding: 1.2vmin 2.6vmin; white-space: nowrap; border-radius: 1.2vmin;
+           border: .3vmin solid var(--stroke); box-shadow: var(--shadow, none); }
+  #quote b { font-weight: 700; }
+  .note { position: relative; font-family: var(--head); font-size: 5vmin; line-height: 1.1; padding: 1.2vmin 2.6vmin; white-space: nowrap;
+          background: #ffe58a; color: #2a241d; border: .35vmin solid var(--stroke); border-radius: .6vmin; box-shadow: var(--shadow, none); }
+  #hop { width: 26vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="card" id="quote"><b>Anthropic</b> — “Building effective agents”</div>
+  <div class="tag" id="tL">độ trễ + chi phí</div>
+  <div class="tag" id="tR">kết quả tốt hơn</div>
+  <div class="mascot" id="hop"></div>
+  <div id="noteWrap" style="position:absolute"><div class="note" id="note">việc của bạn</div></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const INK = M.INK, PAPER = M.PAPER;
+const PX = 80, PY = 22, ARM = 46, DROP = 22;      // trục cân, nửa đòn cân, độ dài dây treo đĩa
+
+// --- chân + cột ---
+const stand = M.mk('g', {}, svg);
+M.mk('path', { d: `M${PX - 17} 84 L${PX - 11} 78 L${PX + 11} 78 L${PX + 17} 84 Z`, fill: 'color-mix(in srgb, var(--stroke) 70%, var(--acc3))', stroke: INK, 'stroke-width': 0.6, 'stroke-linejoin': 'round' }, stand);
+M.mk('rect', { x: PX - 1.6, y: PY, width: 3.2, height: 56, rx: 1, fill: 'color-mix(in srgb, var(--stroke) 70%, var(--acc3))', stroke: INK, 'stroke-width': 0.5 }, stand);
+
+// --- đòn cân (xoay quanh trục) ---
+const beamOut = M.mk('g', {}, svg);
+beamOut.style.transformBox = 'view-box'; beamOut.style.transformOrigin = '0 0';
+const beam = M.mk('g', {}, beamOut);
+M.mk('rect', { x: PX - ARM - 1.5, y: PY - 1.4, width: ARM * 2 + 3, height: 2.8, rx: 1.4, fill: 'var(--mark)', stroke: INK, 'stroke-width': 0.55 }, beam);
+[-1, 1].forEach((k) => M.mk('circle', { cx: PX + k * ARM, cy: PY, r: 1.3, fill: PAPER, stroke: INK, 'stroke-width': 0.45 }, beam));
+const knob = M.mk('circle', { cx: PX, cy: PY, r: 2.6, fill: 'var(--acc3)', stroke: INK, 'stroke-width': 0.55 }, svg);
+
+// --- đĩa cân: dựng quanh (0,0) = tâm miệng đĩa; vỏ ngoài theo đầu đòn ---
+function pan() {
+  const out = M.mk('g', {}, svg);
+  out.style.transformBox = 'view-box'; out.style.transformOrigin = '0 0';
+  const g = M.mk('g', {}, out);
+  M.mk('path', { d: `M0 ${-DROP} L-13 0 M0 ${-DROP} L13 0`, fill: 'none', stroke: INK, 'stroke-width': 0.45 }, g);
+  M.mk('path', { d: 'M-15 0 Q0 9 15 0 Z', fill: 'color-mix(in srgb, var(--mark) 55%, #fffaf0)', stroke: INK, 'stroke-width': 0.6, 'stroke-linejoin': 'round' }, g);
+  const load = M.mk('g', {}, out);                 // đồ đặt lên đĩa (nằm trên miệng đĩa)
+  return { out, g, load };
+}
+const L = pan(), R = pan();
+function item(parent, build) {                      // vỏ cho V.show (rơi xuống đĩa)
+  const g = M.mk('g', {}, parent);
+  build(g);
+  return g;
+}
+const iClock = item(L.load, (g) => { M.mk('circle', { cx: -6, cy: -6, r: 6, fill: PAPER, stroke: INK, 'stroke-width': 0.6 }, g); M.icon(g, 'clock', -6, -6, 10, 'var(--acc)'); });
+const iCoin = item(L.load, (g) => { M.coin(svg, 6.5, -4.4, 4.2, { parent: g }); });
+const iTarget = item(R.load, (g) => { M.mk('circle', { cx: 0, cy: -7.5, r: 7.5, fill: PAPER, stroke: INK, 'stroke-width': 0.6 }, g); M.icon(g, 'target', 0, -7.5, 12.5, 'var(--acc2)'); });
+
+M.place('#quote', 80, 8);
+M.place('#hop', PX, 70);
+
+// góc nghiêng theo thời gian (độ; âm = đĩa trái chìm xuống), mỗi bước đổi kiểu lò xo
+function tilt(t, keys) {
+  let a = 0;
+  for (let i = 0; i < keys.length; i++) {
+    const [at, v] = keys[i];
+    if (t < at) break;
+    const prev = i ? keys[i - 1][1] : 0;
+    a = prev + (v - prev) * V.ease.spring(V.p(at, at + 1.1));
+  }
+  return a;
+}
+
+V.scene((t) => {
+  const trade = V.cue('trade', 4.57), worth = V.cue('worth', 8.33);
+  const anth = V.wordAt('Anthropic,', 0.75), lag = V.wordAt('trễ', 5.96), cost = V.wordAt('phí', 6.55, { after: trade });
+  const better = V.wordAt('kết', 7.15, { after: trade }), yours = V.wordAt('việc', 10.91, { after: worth }), price = V.wordAt('giá', 12.49, { after: worth });
+
+  V.show(stand, 0.15, { from: 'up' });
+  V.show(beam, 0.45, { from: 'scale' });
+  V.show(knob, 0.45, { from: 'pop' });
+  V.show(L.g, 0.75, { from: 'drop' });
+  V.show(R.g, 0.9, { from: 'drop' });
+  V.show('#quote', anth, yours - 0.1, { from: 'swing' });   // nhường chỗ khi máy quay đẩy cận Hộp
+
+  // [[trade]] đồ rơi vào đĩa: đồng hồ (độ trễ), đồng xu (chi phí) → cân chìm trái; mục tiêu (kết quả) → cân lấy lại thăng bằng
+  V.show(iClock, lag - 0.25, { from: 'drop' });
+  V.show(iCoin, cost - 0.25, { from: 'drop' });
+  V.show('#tL', cost + 0.3, { from: 'pop' });
+  V.show(iTarget, better - 0.15, { from: 'drop' });
+  V.show('#tR', better + 0.5, { from: 'pop' });
+  let ang = tilt(t, [[lag, -7], [cost, -13], [better + 0.1, -1]]);
+  // [[worth]] cân dao động nhẹ khi Hộp cân nhắc
+  ang += 3.2 * Math.sin((t - worth) * 2.4) * V.p(worth, worth + 0.8);
+  ang += Math.sin(t * 1.7) * 0.8 * (1 - V.p(lag - 0.3, lag));   // lắc rất nhẹ lúc chờ
+  beamOut.setAttribute('transform', `rotate(${ang.toFixed(2)} ${PX} ${PY})`);
+  const r = ang * Math.PI / 180;
+  const ends = [-1, 1].map((k) => [PX + k * ARM * Math.cos(r), PY + k * ARM * Math.sin(r)]);
+  [L, R].forEach((p, i) => p.out.setAttribute('transform', `translate(${ends[i][0].toFixed(2)} ${(ends[i][1] + DROP).toFixed(2)})`));
+  M.place('#tL', ends[0][0], ends[0][1] + DROP + 13);
+  M.place('#tR', ends[1][0], ends[1][1] + DROP + 13);
+
+  // Hộp giơ tờ "việc của bạn", nhìn qua lại hai đĩa
+  V.show('#hop', worth, { from: 'drop' });
+  M.place('#noteWrap', PX, 55);
+  V.show('#note', worth + 0.45, { from: 'up' });
+  V.mascot('#hop', {
+    mood: [[0, 'think'], [price - 0.2, 'confused'], [price + 1.0, 'think']],
+    arm: [[0, 'raise']],
+    look: [[0, 'up'], [worth + 0.9, 'left'], [worth + 1.8, 'right'], [yours, 'left'], [yours + 0.9, 'right'], [price, 'center']],
+  });
+
+  V.camera([
+    { at: 0, on: M.camAt(80, 40), strength: 1, zoom: 1.04 },
+    { at: lag - 0.4, on: M.camAt(46, 50), strength: 1, zoom: 1.2, dur: 0.8 },
+    { at: better - 0.3, on: M.camAt(114, 50), strength: 1, zoom: 1.2, dur: 0.8 },
+    { at: worth, zoom: 1, dur: 1.0 },
+    { at: yours, on: M.camAt(80, 52), strength: 1, zoom: 1.1, dur: 1.2 },
+  ]);
+});
+</script>
+</body>
+</html>

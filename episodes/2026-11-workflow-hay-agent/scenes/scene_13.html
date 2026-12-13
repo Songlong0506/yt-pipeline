@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- Cảnh 13 — ví dụ giả sử "đơn hàng của tôi đâu?": xe agent tự chạy tới kho đơn hàng → vận chuyển → quay về trả lời.
+     Toàn cảnh bản đồ (khác cảnh 11 cận), cột trái là hai bong bóng chat. Nằm trong Short b (bố cục dọc riêng). -->
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tag { position: absolute; font-family: var(--head); font-size: 4.2vmin; padding: .8vmin 2vmin; white-space: nowrap;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: .8vmin; box-shadow: var(--shadow, none);
+         transform: translate(-50%, -50%); }
+  .tag.place { font-size: 3.6vmin; padding: .6vmin 1.6vmin; }
+  .tag.bad { color: var(--warn); border-color: var(--warn); }
+  #tRoute { color: var(--acc); font-size: 4.8vmin; }
+  #ex { position: absolute; left: 3.5%; top: 4.5%; font-size: 3.4vmin; padding: .7vmin 1.8vmin; border: .3vmin solid var(--stroke); }
+  .bub { position: absolute; font-family: var(--head); font-size: 4.4vmin; line-height: 1.15; padding: 1.2vmin 2.4vmin 1.4vmin;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: 2.4vmin; box-shadow: var(--shadow, none);
+         white-space: nowrap; transform: translate(-50%, -50%); }
+  .bub .who { font-family: var(--font); font-size: 3vmin; font-weight: 700; color: var(--dim); }
+  #bReply { border-color: var(--acc); }
+  #bReply .who { color: var(--acc); }
+  @media (orientation: portrait) {
+    #ex { left: 8%; top: 12.6%; font-size: 3.6vmin; }
+    .tag { font-size: 4.4vmin; }
+    .tag.place { font-size: 3.6vmin; }
+    .bub { font-size: 4.6vmin; }
+    .bub .who { font-size: 3.4vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="chip" id="ex">ví dụ giả sử</div>
+  <div class="bub" id="bAsk"><span class="who">Khách</span><br>Đơn của tôi<br>đâu rồi?</div>
+  <div class="bub" id="bReply"><span class="who">Agent</span><br>Đơn trễ vì<br>kẹt ở kho</div>
+  <div class="tag place" id="pDb">kho đơn hàng</div>
+  <div class="tag place" id="pShip">vận chuyển</div>
+  <div class="tag bad" id="sLate">trễ</div>
+  <div class="tag bad" id="sStuck">kẹt ở kho</div>
+  <div class="tag" id="tRoute">tự chọn đường</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const P = V.portrait, INK = M.INK;
+
+// ===== bản đồ =====
+const mapWrap = M.mk('g', {}, svg);
+const map = P ? M.cityMap(svg, 4, 44, 82, 62, { cols: 3, rows: 3, parent: mapWrap })   // dọc: vùng an toàn y ≈ 19–112
+              : M.cityMap(svg, 44, 8, 112, 74, { cols: 4, rows: 3, parent: mapWrap });
+const bAt = (i, j, icon, h) => { const b = M.block(map, i, j); return { b, g: M.building(svg, b.cx, b.base, { icon, h: h || 12, parent: mapWrap }) }; };
+const home = bAt(0, 1, 'chat');                    // quầy hỗ trợ — nơi agent nhận tin nhắn
+const db = bAt(P ? 1 : 2, 0, 'db');               // kho đơn hàng
+const ship = bAt(P ? 2 : 3, 1, 'rocket');         // vận chuyển
+const extra = (P ? [[0, 0, 'doc'], [0, 2, 'book']] : [[0, 0, 'doc'], [1, 2, 'book'], [0, 2, 'cpu']]).map(([i, j, ic]) => bAt(i, j, ic, 10).g);
+
+// ===== đường xe: nhà → kho đơn hàng → vận chuyển → về nhà (vòng xuống phố dưới) =====
+const r = map.roadX, s = map.streetY;
+const xHome = home.b.cx, xDb = db.b.cx - 2, xShip = ship.b.cx - 2;
+const rA = P ? 1 : 2, rB = P ? 2 : 3;               // đường dọc đi lên kho / xuống vận chuyển
+const R1 = `M${xHome} ${s(2)} L${r(rA)} ${s(2)} L${r(rA)} ${s(1)} L${xDb} ${s(1)}`;
+const R2 = `M${xDb} ${s(1)} L${r(rB)} ${s(1)} L${r(rB)} ${s(2)} L${xShip} ${s(2)}`;
+const R3 = `M${xShip} ${s(2)} L${r(rB)} ${s(2)} L${r(rB)} ${s(3)} L${r(1)} ${s(3)} L${r(1)} ${s(2)} L${xHome} ${s(2)}`;
+const legs = [R1, R2, R3].map((d) => M.trail(svg, d, { parent: mapWrap, width: P ? 0.9 : 1 }));
+const carWrap = M.mk('g', {}, svg);
+const carBump = M.wrap(carWrap);                    // nảy nhẹ (tách khỏi V.show của carWrap)
+const car = M.car(svg, { sc: P ? 1.25 : 1.6, parent: carBump });
+
+// ===== nhãn =====
+if (P) {
+  M.place('#bAsk', 25, 35); M.place('#bReply', 66, 35);
+  M.place('#pDb', db.b.cx, db.b.y - 0.5); M.place('#pShip', ship.b.cx, ship.b.y - 0.5);
+  M.place('#sLate', db.b.cx + 17, db.b.cy - 4); M.place('#sStuck', ship.b.cx - 6, ship.b.y + ship.b.h + 9);
+  M.place('#tRoute', 45, 78);
+} else {
+  M.place('#bAsk', 22, 30); M.place('#bReply', 22, 64);
+  M.place('#pDb', db.b.cx, 10.5); M.place('#pShip', ship.b.cx, ship.b.y - 2);
+  M.place('#sLate', db.b.cx + 17, 22); M.place('#sStuck', ship.b.cx, ship.b.y + ship.b.h + 9);
+  M.place('#tRoute', 112, 70);
+}
+
+V.scene((t) => {
+  const ask = V.cue('ask', 1.75), order = V.cue('order', 3.31), shp = V.cue('ship', 5.22), reply = V.cue('reply', 7.64);
+  const late = V.wordAt('trễ.', 4.52, { after: order }), stuck = V.wordAt('kẹt', 6.78, { after: shp });
+  const answer = V.wordAt('trả', 8.33, { after: reply }), nobody = V.wordAt('Không', 9.03, { after: reply });
+  const self = V.wordAt('model', 10.46, { after: nobody });
+
+  V.show('#ex', 0.3, { from: 'pop' });
+  V.show(mapWrap, 0.2, { from: 'fade' });
+  V.show(carWrap, 0.6, { from: 'drop' });
+  V.show('#bAsk', ask - 0.1, { from: 'pop' });
+
+  // ba chặng đường, mỗi chặng xe tự quyết rồi mới chạy
+  const T = [[order - 0.1, order + 1.0], [shp - 0.1, shp + 1.1], [reply - 0.15, answer + 0.2]];
+  const ps = T.map(([a, b]) => V.ease.inOut(V.p(a, b)));
+  const k = t < T[1][0] ? 0 : t < T[2][0] ? 1 : 2;
+  M.drive(car, legs[k].path, ps[k] * 0.999);
+  legs.forEach((l, i) => l.reveal(ps[i]));
+  T.forEach(([a]) => { if (t > a) V.sfx('boop', a, 0.2); });
+
+  V.show('#pDb', order - 0.3, { from: 'pop' });
+  V.show('#sLate', late - 0.1, { from: 'drop' });
+  V.show('#pShip', shp - 0.3, { from: 'pop' });
+  V.show('#sStuck', stuck - 0.1, { from: 'drop' });
+  V.show('#bReply', answer + 0.15, { from: 'pop' });
+  if (t > answer + 0.15) V.sfx('ding', answer + 0.15, 0.4);
+  V.show('#tRoute', nobody, { from: 'swing' });
+  // "model tự quyết": xe nảy nhẹ
+  const bump = V.pulse(self, 0.5);
+  carBump.setAttribute('transform', `translate(0 ${(-bump * 2.2).toFixed(2)})`);
+
+  V.camera(P ? [
+    { at: 0, zoom: 1 },
+  ] : [
+    // toàn cảnh (khác cảnh 11 cận): chỉ đẩy nhẹ theo xe, không để lộ mép ngoài bản đồ
+    { at: 0, zoom: 1 },
+    { at: order - 0.2, on: M.camAt(86, 42), strength: 1, zoom: 1.08, dur: 0.9 },
+    { at: reply - 0.1, on: M.camAt(64, 50), strength: 1, zoom: 1.1, dur: 1.0 },
+    { at: nobody - 0.2, zoom: 1, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

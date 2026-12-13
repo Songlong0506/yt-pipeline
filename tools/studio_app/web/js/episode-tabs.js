@@ -138,8 +138,76 @@ async function setStatus(to) {
   const msg = { approved: "Duyệt kịch bản này?\n\nBạn xác nhận đã đọc lại nội dung, kiểm tra nguồn và phần ★ Kinh nghiệm là trải nghiệm thật của bạn.",
     draft: "Trả kịch bản về Nháp để sửa tiếp?", rendered: "" }[to] || "Đổi trạng thái về '" + (ST_VI[to] || to) + "'?";
   if (!confirm(msg + (to === "approved" ? styleNote() : ""))) return;
+  if (to === "approved" && D.summary.status === "draft" && !(await pronounceGate())) return;
   try { await api("/api/episode/" + encodeURIComponent(CUR) + "/status", { status: to }); toast("Đã chuyển sang: " + ST_VI[to]); await loadEpisodes(); await loadDetail(); }
   catch (e) { toast(e.message, true); }
+}
+
+// Lúc duyệt: hỏi luôn cách đọc những từ tiếng Anh VieNeu đang đọc như tiếng Việt (pronounce.py scan, không tốn AI) —
+// để /make-video không phải dừng giữa chừng chờ chủ kênh chọn. true = đi tiếp duyệt, false = huỷ.
+async function pronounceGate() {
+  const ep = CUR;
+  let r;
+  toast("Đang kiểm tra cách đọc từ tiếng Anh…");
+  try { r = await api("/api/episode/" + encodeURIComponent(ep) + "/pronounce"); }
+  catch (e) { toast("Chưa kiểm tra được phát âm (" + e.message + ") — Claude sẽ kiểm tra lại khi dựng video", true); return true; }
+  const todo = (r.words || []).filter((w) => w.flagged);
+  if (!todo.length || !r.checked) return true;
+  return new Promise((resolve) => {
+    let busy = false;
+    const rows = todo.map((w) => {
+      const sel = h("select", {}, h("option", { value: "keep" }, "Giữ nguyên chữ “" + w.word + "”"), h("option", { value: "other" }, "Đọc theo cách khác…"));
+      const inp = h("input", { type: "text", placeholder: "cách đọc, vd: en eight en (nhiều cách để nghe thử: ngăn bằng ;)", style: "display:none;width:100%" });
+      sel.onchange = () => { inp.style.display = sel.value === "other" ? "" : "none"; if (sel.value === "other") inp.focus(); };
+      const tryBtn = h("button", { class: "btn sm", title: "Tạo file đọc thử: chữ gốc + các cách bạn gõ" }, "🔊 Nghe thử");
+      tryBtn.onclick = async () => {
+        const variants = inp.value.split(";").map((x) => x.trim()).filter(Boolean);
+        tryBtn.disabled = true; tryBtn.textContent = "⏳ Đang đọc thử…";
+        try {
+          const q = await api("/api/queue/run", { action: "pronounce_try", episode: ep, opts: { word: w.word, variants } });
+          QUEUE = q.queue;
+          if (!q.job) { renderJobBar(); return toast("⏳ Máy đang bận — việc nghe thử đã vào hàng chờ (📊 Bảng việc)"); }
+          startedJob(q.job, false);
+          let j;
+          do { await new Promise((res) => setTimeout(res, 1000)); j = await api("/api/job/" + q.job.id + "?since=999999"); } while (j.running);
+          if (j.code !== 0) return toast("✗ Nghe thử “" + w.word + "” lỗi — xem nhật ký ở 📊 Bảng việc", true);
+          const slug = w.word.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "tu";
+          window.open("/state/pronounce/" + slug + "/index.html?t=" + Date.now(), "_blank");
+        } catch (e) { toast(e.message, true); }
+        finally { tryBtn.disabled = false; tryBtn.textContent = "🔊 Nghe thử"; }
+      };
+      const row = h("div", { class: "card", style: "margin:0 0 8px;padding:10px" },
+        h("div", {}, h("b", {}, w.word), " ", h("span", { class: "sub" }, "· cảnh " + w.scenes.join(", ")),
+          w.phon ? h("div", { class: "sub" }, "VieNeu đang đọc: /" + w.phon + "/ — như tiếng Việt") : null),
+        h("div", { style: "display:flex;gap:6px;align-items:center;margin-top:6px" }, sel, tryBtn), inp);
+      return { w, sel, inp, row };
+    });
+    const done = (ok) => { m.remove(); resolve(ok); };
+    const save = h("button", { class: "btn primary" }, "Lưu cách đọc & duyệt");
+    save.onclick = async () => {
+      if (busy) return;
+      const bad = rows.find((x) => x.sel.value === "other" && !x.inp.value.split(";")[0].trim());
+      if (bad) return toast("Gõ cách đọc cho “" + bad.w.word + "” (hoặc chọn Giữ nguyên chữ)", true);
+      busy = true; save.disabled = true;
+      try {
+        for (const x of rows)
+          await api("/api/episode/" + encodeURIComponent(ep) + "/pronounce",
+            { word: x.w.word, spoken: x.sel.value === "other" ? x.inp.value.split(";")[0].trim() : "" });
+        toast("Đã lưu cách đọc vào channel.yaml (dùng cho mọi tập)");
+        done(true);
+      } catch (e) { toast(e.message, true); busy = false; save.disabled = false; }
+    };
+    const m = h("div", { class: "modal wide" },
+      h("div", { class: "card" }, h("h3", {}, "Chọn cách đọc trước khi duyệt"),
+        h("p", { class: "sub" }, "Giọng VieNeu đang đọc những từ này như tiếng Việt. Bấm 🔊 Nghe thử để nghe, rồi chọn. "
+          + "Chọn xong ở đây thì lúc dựng video Claude không phải dừng lại hỏi."),
+        rows.map((x) => x.row),
+        h("div", { class: "acts" },
+          h("button", { class: "btn", onclick: () => done(false) }, "Huỷ"),
+          h("button", { class: "btn ghost", title: "Duyệt luôn — Claude sẽ dừng hỏi lại khi dựng video", onclick: () => done(true) }, "Bỏ qua"),
+          save)));
+    document.body.append(m);
+  });
 }
 
 // style sẽ được ghim khi duyệt (style chọn trong tab Kịch bản, không thì style đang bật trong ⚙ Cài đặt)
@@ -172,6 +240,7 @@ async function unqueue(id) {
 async function approveAndMake() {
   if (!confirm("Duyệt kịch bản này và dựng video luôn?\n\nBạn xác nhận đã đọc lại nội dung, kiểm tra nguồn và phần ★ Góc nhìn thực tế."
     + styleNote() + "\n\n" + makeNote())) return;
+  if (!(await pronounceGate())) return;
   try { await api("/api/episode/" + encodeURIComponent(CUR) + "/status", { status: "approved" }); }
   catch (e) { return toast(e.message, true); }
   try { await enqueueMake("Đã duyệt · "); }

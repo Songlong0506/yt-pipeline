@@ -601,8 +601,9 @@ def measure(ev: dict) -> dict:
             m["made"] = bool(txt.strip())
             m["blocking"] = txt.count("[chặn]")
             m["should"] = txt.count("[nên sửa]")
-            m["scenes_bad"] = len(re.findall(r"^##\s.*LỖI", txt, re.M))
-            m["scenes_ok"] = len(re.findall(r"^##\s.*\bOK\b", txt, re.M))
+            # chỉ mục "## Cảnh …" — file còn có "## Hook a — …", "## Cả tập", "## XONG"
+            m["scenes_bad"] = len(re.findall(r"^##\s*Cảnh\b.*LỖI", txt, re.M))
+            m["scenes_ok"] = len(re.findall(r"^##\s*Cảnh\b.*\bOK\b", txt, re.M))
         raw[s] = m
         print("  " + json.dumps(m, ensure_ascii=False), flush=True)
     return {"table": metric_table(task, raw), **raw}

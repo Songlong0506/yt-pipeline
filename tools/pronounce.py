@@ -2,7 +2,8 @@
 
     python tools/pronounce.py try "AI agent" "ây ai ây giần" "ây-ai ây-giừn"   # tạo file nghe thử từng cách
     python tools/pronounce.py set "AI agent" "ây-ai ây-giừn"                   # lưu vào channel.yaml (mọi tập)
-    python tools/pronounce.py scan <tập>                                       # từ tiếng Anh trong lời đọc + cách đọc hiện tại
+    python tools/pronounce.py keep n8n                                         # chủ kênh nghe rồi: để nguyên chữ là đúng
+    python tools/pronounce.py scan <tập> [--json]                              # từ tiếng Anh trong lời đọc + cách đọc hiện tại
     python tools/pronounce.py show "Mình dùng AI agent và multi-agent"         # câu này sẽ được gửi sang TTS thế nào
 
 `try` luôn thêm 2 phương án để so: để nguyên chữ gốc, và cách đọc hiện có trong từ điển (nếu có).
@@ -48,6 +49,13 @@ def foreign_words(text: str) -> list[str]:
     return out
 
 
+def decided(word: str, lex: dict[str, str]) -> bool:
+    """Từ đã có mục trong từ điển — kể cả mục "giữ nguyên chữ" (`keep`: từ → chính nó), tức chủ kênh đã nghe và chọn.
+    Khớp theo đúng luật của apply_pronounce (hoa/thường, số nhiều, cụm từ)."""
+    from voice import apply_pronounce
+    return apply_pronounce(word, {k: "\x00" for k in lex}) != word
+
+
 def unspoken(ep, channel: dict) -> dict[str, list[str]]:
     """Từ tiếng Anh trong lời đọc + hook có nguy cơ đọc sai → {từ: [cảnh…]}.
     Giọng VieNeu (tự đọc tiếng Anh): chỉ những từ chưa có trong từ điển mà VieNeu phiên âm như tiếng Việt.
@@ -57,7 +65,7 @@ def unspoken(ep, channel: dict) -> dict[str, list[str]]:
     out: dict[str, list[str]] = {}
     for item_id, text in ep.narration_items():
         for w in foreign_words(re.sub(r"\[\[[^\]]+\]\]", "", text)):
-            if apply_pronounce(w, lex) == w:
+            if apply_pronounce(w, lex) == w and not decided(w, lex):
                 out.setdefault(w, []).append(item_id)
     if out and voice_engine(channel) == "vieneu":
         words = list(out)
@@ -198,52 +206,82 @@ def cmd_set(args, channel) -> None:
     got = (yaml.safe_load(path.read_text(encoding="utf-8"))["voice"]["pronounce"] or {}).get(args.term)
     if got != args.spoken:
         die("Ghi channel.yaml không như mong đợi — kiểm tra lại mục voice.pronounce")
-    ok(f"channel.yaml: “{args.term}” → “{args.spoken}” (mọi tập; tập nào cần khác thì ghi \"pronounce\" trong script.json)")
+    ok(f"channel.yaml: “{args.term}” → " + ("giữ nguyên chữ" if args.spoken == args.term else f"“{args.spoken}”") + " (mọi tập; tập nào cần khác thì ghi \"pronounce\" trong script.json)")
     info("Áp dụng cho video: chạy lại python tools/voice.py <tập> — chỉ cảnh có từ này được tạo giọng lại.")
 
 
-def cmd_scan(args, channel) -> None:
+def scan_words(ep, channel: dict) -> dict:
+    """Từ tiếng Anh trong lời đọc + hook của tập và cách giọng hiện tại sẽ đọc chúng.
+    {"engine", "checked": đã xem được phiên âm VieNeu thật chưa, "words": [{word, scenes, spoken, phon, flagged}]}.
+    flagged = cần chủ kênh nghe và chọn: chưa có mục trong từ điển và (VieNeu) đang bị phiên âm như tiếng Việt,
+    hoặc (giọng khác) chưa có cách đọc. Từ chủ kênh đã `set`/`keep` không bao giờ bị đánh dấu."""
     from voice import apply_pronounce, pronounce_map
-    ep = resolve_episode(args.episode)
-    channel = load_channel()        # cấu hình kênh của tập (giọng có thể khác kênh gốc)
     lex = pronounce_map(channel, ep)
     seen: dict[str, list[str]] = {}
     for item_id, text in ep.narration_items():
         clean = re.sub(r"\[\[[^\]]+\]\]", "", text)
         for w in foreign_words(clean):
             seen.setdefault(w, []).append(item_id)
-    step(f"Từ tiếng Anh trong lời đọc · {ep.slug}")
     words = sorted(seen, key=str.lower)
     spoken = {w: apply_pronounce(w, lex) for w in words}
+    engine = voice_engine(channel)
     phon = None
-    if voice_engine(channel) == "vieneu":
+    if engine == "vieneu" and words:
         # VieNeu tự đọc tiếng Anh: xem phiên âm thật của từng từ trong một câu mẫu
         ph = vieneu_phonemes(channel, [f"mình dùng {spoken[w]} mỗi ngày." for w in words])
         if ph:
             phon = {w: " ".join(p.split()[2:-2]) for w, p in zip(words, ph)}
-    flagged = 0
+    out = []
     for w in words:
-        where = ", ".join(sorted(set(seen[w])))
-        mapped = f" → {spoken[w]}" if spoken[w] != w else ""
+        known = spoken[w] != w or decided(w, lex)
         if phon is not None:
-            vi_style = bool(re.search(r"\d", phon[w]))  # có số thanh điệu = đọc như tiếng Việt
-            line = f"{w:<16}{mapped:<22} /{phon[w]}/"
-            if vi_style and not mapped:
-                flagged += 1
+            flagged = not known and bool(re.search(r"\d", phon[w]))  # có số thanh điệu = đọc như tiếng Việt
+        else:
+            flagged = not known
+        out.append({"word": w, "scenes": sorted(set(seen[w])), "spoken": spoken[w], "kept": spoken[w] == w and known,
+                    "phon": phon[w] if phon is not None else None, "flagged": flagged})
+    return {"engine": engine, "checked": phon is not None or engine != "vieneu", "words": out}
+
+
+def cmd_scan(args, channel) -> None:
+    import json
+    ep = resolve_episode(args.episode)
+    channel = load_channel()        # cấu hình kênh của tập (giọng có thể khác kênh gốc)
+    res = scan_words(ep, channel)
+    flagged = sum(1 for x in res["words"] if x["flagged"])
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False))
+        sys.exit(2 if flagged else 0)
+    step(f"Từ tiếng Anh trong lời đọc · {ep.slug}")
+    vieneu = res["engine"] == "vieneu" and res["checked"]
+    for x in res["words"]:
+        w, where = x["word"], ", ".join(x["scenes"])
+        mapped = f" → {x['spoken']}" if x["spoken"] != w else " (giữ nguyên chữ)" if x["kept"] else ""
+        if vieneu:
+            line = f"{w:<16}{mapped:<22} /{x['phon']}/"
+            if x["flagged"]:
                 warn(line + f"  ← đang đọc như tiếng Việt (cảnh {where})")
             else:
                 info(line)
-        elif not mapped:
-            flagged += 1
+        elif x["flagged"]:
             warn(f"{w:<18} chưa có cách đọc  (cảnh {where})")
         else:
             info(f"{w:<18}{mapped}")
     print()
-    if phon is not None:
+    if vieneu:
         info("VieNeu đọc tiếng Anh sẵn — chỉ thêm cách đọc khi nghe thấy sai. Phiên âm có số 1–6 = đọc như tiếng Việt.")
+    elif res["engine"] == "vieneu":
+        warn("Không chạy được VieNeu để xem phiên âm — danh sách trên là mọi từ chưa có trong từ điển.")
     if flagged:
-        info("Nghe thử: python tools/pronounce.py try <từ> \"cách đọc 1\" \"cách đọc 2\"  rồi  set <từ> \"…\"")
+        info("Nghe thử: python tools/pronounce.py try <từ> \"cách đọc 1\" \"cách đọc 2\"  rồi  set <từ> \"…\"  "
+             "(hoặc  keep <từ>  nếu để nguyên chữ là đúng)")
     sys.exit(2 if flagged else 0)
+
+
+def cmd_keep(args, channel) -> None:
+    """Chủ kênh đã nghe: để nguyên chữ là đúng → ghi mục từ → chính nó, để scan/check/make-video không hỏi lại."""
+    args.spoken = args.term
+    cmd_set(args, channel)
 
 
 def cmd_show(args, channel) -> None:
@@ -266,14 +304,17 @@ def main() -> None:
     p = sub.add_parser("set", help="lưu cách đọc vào channel.yaml")
     p.add_argument("term")
     p.add_argument("spoken")
+    p = sub.add_parser("keep", help="ghi nhận: để nguyên chữ là đúng (không hỏi lại)")
+    p.add_argument("term")
     p = sub.add_parser("scan", help="liệt kê từ tiếng Anh trong lời đọc của một tập")
     p.add_argument("episode")
+    p.add_argument("--json", action="store_true", help="in kết quả dạng JSON (cho Xưởng video)")
     p = sub.add_parser("show", help="xem một câu sẽ được gửi sang TTS thế nào")
     p.add_argument("text")
     p.add_argument("--episode")
     args = ap.parse_args()
     channel = load_channel()
-    {"try": cmd_try, "set": cmd_set, "scan": cmd_scan, "show": cmd_show}[args.cmd](args, channel)
+    {"try": cmd_try, "set": cmd_set, "keep": cmd_keep, "scan": cmd_scan, "show": cmd_show}[args.cmd](args, channel)
 
 
 if __name__ == "__main__":

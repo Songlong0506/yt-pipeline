@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- Cảnh 07 — Kiểu 1 "nối chuỗi": ray CHÉO đi lên (khác ray ngang cảnh 04–05), 2 ga lớn.
+     Toa hàng chở kết quả ga 1 → ga 2; ga 1 viết quảng cáo (tờ giấy nét nguệch ngoạc), ga 2 dịch (tờ giấy ký hiệu khác). -->
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tag { position: absolute; font-family: var(--head); font-size: 4.4vmin; padding: 1vmin 2.2vmin; white-space: nowrap;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: .8vmin; box-shadow: var(--shadow, none);
+         transform: translate(-50%, -50%); }
+  #kick { font-size: 4.6vmin; }
+  #kick b { color: var(--acc2); font-weight: 400; }
+  #l1, #l2 { color: var(--acc2); }
+  #tArrow { font-size: 4vmin; }
+  #tFixed { font-size: 5.6vmin; padding: 1.1vmin 2.8vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="tag" id="kick">Kiểu 1 · <b>nối chuỗi</b></div>
+  <div class="tag" id="l1">viết quảng cáo</div>
+  <div class="tag" id="l2">dịch</div>
+  <div class="tag" id="tArrow">kết quả bước trước → bước sau</div>
+  <div class="tag" id="tFixed"><span class="mark">thứ tự cố định</span></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const INK = M.INK, PAPER = M.PAPER;
+// ray chéo đi lên từ dưới-trái tới trên-phải
+const A = [6, 82], B = [154, 24];
+const RY = (x) => A[1] + (B[1] - A[1]) * (x - A[0]) / (B[0] - A[0]);
+const P = (x) => (x - A[0]) / (B[0] - A[0]);              // toạ độ x → tiến độ trên ray
+const SS = 24, X1 = 44, X2 = 116;
+const rail = M.rail(svg, `M${A[0]} ${A[1]} L${B[0]} ${B[1]}`, { gauge: 2.6, tie: 4.6 });
+
+// toa hàng chạy SAU ga (khuất vào ga)
+const wagonWrap = M.mk('g', {}, svg);
+const wagon = M.wagon(svg, { w: 10, parent: wagonWrap });
+const wIn = wagon.firstChild;
+const crate = M.mk('g', {}, wIn);                          // kết quả chung chung (hộp)
+M.mk('rect', { x: -3, y: -9.4, width: 6, height: 5, rx: 0.6, fill: 'color-mix(in srgb, var(--acc2) 30%, #fffaf0)', stroke: INK, 'stroke-width': 0.45 }, crate);
+M.mk('path', { d: 'M-3 -7.6 h6 M0 -9.4 v5', stroke: INK, 'stroke-width': 0.35, fill: 'none' }, crate);
+const mini = M.mk('g', {}, wIn);                           // tờ quảng cáo thu nhỏ
+M.mk('rect', { x: -3, y: -11, width: 6, height: 7, rx: 0.5, fill: PAPER, stroke: INK, 'stroke-width': 0.4 }, mini);
+[-9.4, -7.9, -6.4].forEach((y) => M.mk('path', { d: `M-2 ${y} q1 -0.8 2 0 t2 0`, fill: 'none', stroke: 'var(--acc2)', 'stroke-width': 0.4 }, mini));
+
+const g1 = M.station(svg, X1, RY(X1) - SS * 0.1, { s: SS, num: 1, icon: 'doc' });
+const g2 = M.station(svg, X2, RY(X2) - SS * 0.1, { s: SS, num: 2, icon: 'chat' });
+
+// mũi tên "bước trước → bước sau" (dưới ray)
+const arr = M.arrow(svg, X1 + 14, RY(X1) + 6, X2 - 12, RY(X2) + 14, { color: 'var(--acc2)', bend: 7, width: 0.9, head: 2.6 });
+
+// tờ quảng cáo (ga 1 viết ra): dòng nguệch ngoạc vẽ dần
+const S1 = { x: 28, y: 20, w: 28, h: 26 };
+const sheet1 = M.mk('g', {}, svg);
+M.mk('rect', { x: S1.x + 0.8, y: S1.y + 1, width: S1.w, height: S1.h, rx: 1, fill: INK, opacity: 0.85 }, sheet1);
+M.mk('rect', { x: S1.x, y: S1.y, width: S1.w, height: S1.h, rx: 1, fill: PAPER, stroke: INK, 'stroke-width': 0.6 }, sheet1);
+const scrib1 = [0, 1, 2, 3, 4].map((i) => {
+  const y = S1.y + 5 + i * 4.6, x0 = S1.x + 4, w = S1.w - 8 - (i === 4 ? 8 : (i % 2) * 3);
+  let d = `M${x0} ${y}`;
+  for (let k = 0; k < w; k += 3) d += ` q0.75 ${i === 0 ? -1.6 : -1.1} 1.5 0 t1.5 0`;
+  return M.mk('path', { d, fill: 'none', stroke: i === 0 ? 'var(--acc2)' : INK, 'stroke-width': i === 0 ? 0.9 : 0.6, 'stroke-linecap': 'round' }, sheet1);
+});
+
+// tờ bản dịch (ga 2): cùng bố cục, nhưng "chữ" là ký hiệu khác (vòng, móc, chấm)
+const S2 = { x: 128, y: 50, w: 24, h: 24 };
+const sheet2 = M.mk('g', {}, svg);
+M.mk('rect', { x: S2.x + 0.8, y: S2.y + 1, width: S2.w, height: S2.h, rx: 1, fill: INK, opacity: 0.85 }, sheet2);
+M.mk('rect', { x: S2.x, y: S2.y, width: S2.w, height: S2.h, rx: 1, fill: PAPER, stroke: INK, 'stroke-width': 0.6 }, sheet2);
+const scrib2 = [0, 1, 2, 3].map((i) => {
+  const y = S2.y + 5.5 + i * 5, x0 = S2.x + 3.5, n = i === 3 ? 3 : 5;
+  let d = '';
+  for (let k = 0; k < n; k++) {
+    const x = x0 + k * 3.4;
+    d += (k + i) % 3 === 0 ? ` M${x} ${y} a1 1 0 1 1 2 0 a1 1 0 1 1 -2 0`       // vòng
+      : (k + i) % 3 === 1 ? ` M${x} ${y - 1.2} l1 2 l1 -2`                       // móc
+      : ` M${x} ${y + 0.8} h2 M${x + 1} ${y - 1.3} v1.2`;                        // gạch + chấm
+  }
+  return M.mk('path', { d: d.trim(), fill: 'none', stroke: i === 0 ? 'var(--acc2)' : INK, 'stroke-width': i === 0 ? 0.8 : 0.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, sheet2);
+});
+
+M.place('#kick', 30, 9);
+M.place('#l1', 42, 13);
+M.place('#l2', 87, 20);
+M.place('#tArrow', 96, 80);
+M.place('#tFixed', 112, 10);
+
+V.scene((t) => {
+  const chain = V.cue('chain', 2.65), write = V.cue('write', 6.69), tr = V.cue('translate', 7.82);
+  const kind = V.wordAt('Kiểu', 1.4), take = V.wordAt('nhận', 3.6, { after: chain });
+  const two = V.wordAt('Hai', 10.1, { after: tr }), fixed = V.wordAt('cố', 10.9, { after: tr });
+
+  // mở đầu: ray vẽ dần, hai ga rơi xuống
+  rail.reveal(V.ease.inOut(V.p(0.2, 1.3)));
+  V.stagger([g1.group, g2.group], 0.7, 0.3, { from: 'drop' });
+  V.show('#kick', kind, write - 0.3, { from: 'swing' });   // nhường chỗ cho nhãn "viết quảng cáo"
+
+  // [[chain]] toa chở kết quả ga 1 → ga 2, mũi tên + nhãn
+  // chuyến 1 (hộp kết quả) lúc "nhận"; chuyến 2 (tờ quảng cáo) lúc [[translate]]
+  const k1 = V.ease.inOut(V.p(take - 0.2, take + 0.9));
+  const k2 = V.ease.inOut(V.p(tr + 0.05, tr + 0.95));
+  const p1 = P(X1), p2 = P(X2);
+  let wp = p1 + (p2 - p1) * k1;
+  if (t >= write) wp = p1 + (p2 - p1) * k2;
+  M.ride(wagon, rail.path, wp);
+  const trip1 = t >= chain + 0.2 && t < take + 1.0;
+  const trip2 = t >= write + 0.5 && t < tr + 1.05;
+  wagonWrap.style.opacity = trip1 || trip2 ? 1 : 0;
+  crate.style.display = t < write ? '' : 'none';
+  mini.style.display = t < write ? 'none' : '';
+  if (t > take - 0.2) V.sfx('whoosh', take - 0.2, 0.25);
+  if (t > tr + 0.05) V.sfx('whoosh', tr + 0.05, 0.25);
+  V.draw(arr.line, chain + 0.3, 0.7);
+  V.show(arr.head, chain + 0.95, { from: 'pop' });
+  V.show('#tArrow', take + 0.4, write - 0.3, { from: 'swing' });   // ẩn trước khi máy quay đẩy cận (khỏi bị cắt mép)
+
+  // [[write]] ga 1 viết quảng cáo: tờ giấy hiện, dòng nguệch ngoạc vẽ dần
+  V.show(sheet1, write - 0.1, { from: 'drop' });
+  scrib1.forEach((el, i) => V.draw(el, write + 0.35 + i * 0.18, 0.35));
+  V.show('#l1', write + 0.15, { from: 'swing' });
+  // ga đang làm việc: thân ga sáng ngọc nhạt
+  const lit = (a, b) => (V.p(a, a + 0.2) * (1 - V.p(b, b + 0.3)) * 30).toFixed(0);
+  g1.body.setAttribute('fill', `color-mix(in srgb, var(--acc2) ${lit(write, tr)}%, #fffaf0)`);
+  g2.body.setAttribute('fill', `color-mix(in srgb, var(--acc2) ${lit(tr + 0.9, 99)}%, #fffaf0)`);
+
+  // [[translate]] tờ giấy tới ga 2 → bản dịch ký hiệu khác
+  V.show('#l2', tr + 0.1, { from: 'swing' });
+  V.show(sheet2, tr + 0.95, { from: 'pop' });
+  scrib2.forEach((el, i) => V.draw(el, tr + 1.2 + i * 0.18, 0.35));
+  if (t > tr + 0.95) V.sfx('click', tr + 0.95, 0.35);
+
+  // "Hai bước, thứ tự cố định."
+  V.show('#tFixed', two, { from: 'drop' });
+  V.mark('#tFixed .mark', fixed, 0.55);
+
+  V.camera([
+    { at: 0, on: M.camAt(80, 52), strength: 1, zoom: 1.1 },
+    { at: chain - 0.2, zoom: 1, dur: 0.9 },
+    { at: write - 0.3, on: M.camAt(46, 42), strength: 1, zoom: 1.18, dur: 0.8 },
+    { at: tr + 0.2, on: M.camAt(116, 46), strength: 1, zoom: 1.24, dur: 1.0 },
+    { at: two - 0.2, zoom: 1, dur: 1.0 },
+  ]);
+});
+</script>
+</body>
+</html>

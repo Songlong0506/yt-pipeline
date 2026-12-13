@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- Cảnh 04 — Chương Workflow: ray ngang hết khung, 4 ga (nút) hiện lần lượt, đèn tín hiệu bật xanh, tàu dừng từng ga. -->
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tag { position: absolute; font-family: var(--head); font-size: 4.4vmin; padding: 1vmin 2.2vmin; white-space: nowrap;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: .8vmin; box-shadow: var(--shadow, none);
+         transform: translate(-50%, -50%); }
+  #tNodes { color: var(--acc2); font-size: 5vmin; }
+  #tTrig { font-size: 4.8vmin; }
+  #tTrig b { color: var(--ok); font-weight: 400; }
+  #src { position: absolute; font-size: 3.6vmin; padding: 1.1vmin 2.6vmin; white-space: nowrap; border-radius: 1.2vmin;
+         border: .3vmin solid var(--stroke); box-shadow: var(--shadow, none); }
+  #src b { font-weight: 700; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="card" id="src"><b>n8n Docs</b> — Workflows</div>
+  <div class="tag" id="tNodes">tập hợp các nút, nối với nhau</div>
+  <div class="tag" id="tTrig"><b>●</b> điều kiện kích hoạt</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const SS = 22, SY = 55, RY = SY + SS * 0.1;
+const SX = [47, 79, 111, 143];
+const SIGX = 24;
+
+const stub = M.rail(svg, `M2 ${RY} L32 ${RY}`);                 // đoạn ray đầu tuyến (có sẵn từ đầu cảnh)
+const main = M.rail(svg, `M32 ${RY} L158 ${RY}`);               // phần nối các nút — vẽ dần ở "nối với nhau"
+const line = M.sampler(`M2 ${RY} L158 ${RY}`);                  // đường chạy của tàu (cả tuyến)
+const sig = M.signal(svg, SIGX, RY - 3, { h: 19 });
+const st = SX.map((x, i) => M.station(svg, x, SY, { s: SS, num: i + 1, icon: ['bolt', 'doc', 'cpu', 'chat'][i] }));
+const trainWrap = M.mk('g', {}, svg);
+const train = M.train(svg, { cars: 2, parent: trainWrap });
+const P = (x) => (x - 2) / 156;                                 // toạ độ x → tiến độ trên tuyến
+
+M.place('#src', 80, 14);
+M.place('#tNodes', 95, 31);
+M.place('#tTrig', 50, 24);
+
+V.scene((t) => {
+  const def = V.cue('def', 3.01), trig = V.cue('trigger', 6.78), seq = V.cue('seq', 8.83);
+  const docs = V.wordAt('Tài', 1.69), node = V.wordAt('nút', 4.36, { after: def }), join = V.wordAt('nối', 4.54, { after: def });
+
+  // trước [[def]]: đầu tuyến có sẵn — tàu đỗ chờ sau đèn đỏ
+  stub.reveal(V.ease.out(V.p(0.3, 1.0)));
+  V.show(sig.group, 0.5, { from: 'drop' });
+  V.show(trainWrap, 0.8, { from: 'pop' });
+  V.show('#src', docs, trig - 0.15, { from: 'swing' });   // nhường chỗ khi máy quay cận đèn
+
+  // [[def]] 4 nút hiện lần lượt, rồi ray nối chúng lại
+  V.stagger(st.map((s) => s.group), def, 0.28, { from: 'drop' });
+  V.show('#tNodes', node, trig - 0.2, { from: 'swing' });
+  main.reveal(V.ease.inOut(V.p(join, join + 1.1)));
+  if (t > join) V.sfx('swish', join, 0.35);
+
+  // [[trigger]] đèn bật xanh
+  sig.set(t >= trig + 0.15);
+  if (t > trig + 0.15) V.sfx('ding', trig + 0.15, 0.4);
+  V.show('#tTrig', trig + 0.35, { from: 'pop' });
+
+  // tàu: rời bến khi đèn xanh → ga 1; [[seq]] lần lượt ga 2, 3, 4 (khựng lại ở mỗi ga)
+  const legs = [
+    [trig + 0.45, seq - 0.05, 10, SX[0]],
+    [seq, seq + 0.45, SX[0], SX[1]],
+    [seq + 0.6, seq + 1.05, SX[1], SX[2]],
+    [seq + 1.2, seq + 1.65, SX[2], SX[3]],
+  ];
+  let x = 10;
+  legs.forEach(([a, b, x0, x1]) => { if (t >= a) x = x0 + (x1 - x0) * V.ease.inOut(V.p(a, b)); });
+  M.ride(train, line, P(x));
+  if (t > trig + 0.45) V.sfx('whoosh', trig + 0.45, 0.25);
+  // ga đã có tàu ghé thì sáng lên (ngọc nhạt)
+  legs.forEach(([, b], i) => {
+    const lit = V.p(b - 0.1, b + 0.2);
+    st[i].body.setAttribute('fill', lit > 0 ? `color-mix(in srgb, var(--acc2) ${(lit * 30).toFixed(0)}%, #fffaf0)` : '#fffaf0');
+    if (t > b) V.sfx('click', b, 0.35);
+  });
+
+  V.camera([
+    { at: 0, on: M.camAt(46, 50), strength: 1, zoom: 1.12 },
+    { at: def - 0.2, zoom: 1, dur: 1.0 },
+    { at: trig - 0.1, on: M.camAt(52, 46), strength: 1, zoom: 1.28, dur: 0.8 },
+    { at: seq - 0.4, on: M.camAt(92, 50), strength: 1, zoom: 1.12, dur: 1.4 },
+  ]);
+});
+</script>
+</body>
+</html>

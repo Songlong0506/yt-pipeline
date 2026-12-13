@@ -1,21 +1,30 @@
 ---
 name: review-video
 description: Rà soát độc lập hình ảnh của một tập — xem lại từng cảnh bằng "con mắt mới" để bắt lỗi lệch bố cục, sai hướng mũi tên, chấm/nhãn không nằm đúng chỗ, chữ tràn, hình không khớp lời — rồi sửa. Dùng khi chủ kênh nói "rà soát", "soát lại video", "cảnh bị lệch", "/review-video <tập>", và được /make-video gọi trước khi render.
-argument-hint: "<tập> [chỉ-xem] [cảnh 02,11,16]"
+argument-hint: "<tập> [chỉ-xem] [vòng 2] [cảnh 02,11,16]"
 ---
 
 # Rà soát hình ảnh một tập
 
-Tập: `$0`. Có chữ `chỉ-xem` trong `$ARGUMENTS` → **chỉ báo lỗi, không sửa file** (chế độ /make-video dùng khi
-giao bước này cho subagent). Có danh sách cảnh (vd `cảnh 02,11,16`) → chỉ rà các cảnh đó.
+Tập: `$0`. Có chữ `chỉ-xem` trong `$ARGUMENTS` → **chỉ báo lỗi, không sửa file cảnh** (chế độ /make-video dùng khi
+giao bước này cho subagent). Có danh sách cảnh (vd `cảnh 02,11,16`) → chỉ rà các cảnh đó. `vòng N` = số vòng rà soát
+(không ghi = vòng 1).
 
 Mục đích: người viết cảnh thường "thấy cái mình định vẽ" thay vì cái thật sự hiện ra. Bước này nhìn ảnh như
 người xem lần đầu, **giả định có lỗi cho tới khi tự mắt thấy là không có**. `snap.py` chỉ bắt được chữ tràn/chồng —
 lệch căn giữa, mũi tên sai hướng, chấm nằm ngoài vòng tròn… phải nhìn mới thấy.
 
 ## Bước 1 — Hồ sơ
-`python tools/snap.py <tập> --review` → đọc `build/snaps/review.md` (lời đọc, hình dự kiến, đường dẫn ảnh,
-cảnh báo tự động của từng cảnh). Nếu `timing.json` chưa có → chạy `python tools/voice.py <tập>` trước.
+**Làm tiếp hay làm mới?** Mở `build/snaps/review-findings.md` nếu có. Dòng đầu là `# Rà soát · vòng N · …` đúng vòng
+này mà chưa có dòng `## XONG` → vòng này đã bị ngắt giữa chừng: **giữ nguyên file**, chỉ rà các cảnh (và thẻ hook) chưa có
+mục `## Cảnh …` trong đó. Còn lại (không có file, khác vòng, hoặc đã `## XONG`) → làm mới: ghi đè file bằng dòng đầu
+`# Rà soát · vòng N · cảnh: <tất cả | danh sách>`.
+
+Hồ sơ: `python tools/snap.py <tập> --review` → đọc `build/snaps/review.md` (lời đọc, hình dự kiến, đường dẫn ảnh,
+cảnh báo tự động của từng cảnh). Chỉ rà một phần (có danh sách cảnh, hoặc làm tiếp) →
+`python tools/snap.py <tập> --review --scenes 02,11,hook_a` → đọc `build/snaps/review-part.md` (không đè `review.md`).
+Cần giây của một cue/từ: `python tools/brief.py <tập> <id>` — đừng mò `build/timing.json` hay tự viết script.
+Nếu `timing.json` chưa có → chạy `python tools/voice.py <tập>` trước.
 
 Đọc `guide.md` của style tập — đường dẫn nằm ở dòng `Style:` của `python tools/check.py <tập>`. Rà soát theo quy tắc
 của **đúng style đó** (mục "Khi rà soát" trong guide), không áp quy tắc của style khác.
@@ -51,13 +60,16 @@ nhãn, linh vật Hộp phản ứng đúng lời, ẩn dụ nhất quán, khôn
 **9:16 (Shorts)**: bố cục dọc có được sắp lại (không chỉ co nhỏ bản ngang)? Có phần nào nằm sát mép/ngoài vùng an toàn?
 Hình chính có bị đẩy xuống vùng phụ đề (~1/4 dưới khung) không?
 
-**Cả tập**: `python tools/snap.py <tập> --overview` — cùng khái niệm có cùng màu, kicker/tiêu đề cùng vị trí giữa các cảnh?
+**Cả tập** (vòng rà cả tập — /make-video không xem tổng thể ở giai đoạn viết cảnh nữa, việc này chỉ làm ở đây):
+`python tools/snap.py <tập> --overview` và `--overview --portrait` — cùng khái niệm có cùng màu, kicker/tiêu đề cùng vị
+trí giữa các cảnh, không 3 cảnh liền nhau cùng bố cục? Vòng chỉ rà vài cảnh thì bỏ qua mục này.
 
 Khi nghi ngờ mà ảnh lưới quá nhỏ: chụp riêng khung đó `python tools/snap.py <tập> --scene XX --at <giây>` rồi
-xem lại. Muốn đo cho chắc (ví dụ chấm có nằm trên vòng không) → đọc HTML của cảnh và tính toạ độ.
+xem ảnh `XX_16x9_at.png` (ảnh lưới `XX_16x9.png` mà hồ sơ trỏ tới vẫn giữ nguyên). Muốn đo cho chắc (ví dụ chấm có nằm trên vòng không) → đọc HTML của cảnh và tính toạ độ.
 
-## Bước 3 — Ghi kết quả
-Ghi `build/snaps/review-findings.md`, mỗi cảnh một dòng trạng thái:
+## Bước 3 — Ghi kết quả (ngay sau từng cảnh)
+Xem xong cảnh nào **ghi ngay** mục của cảnh đó vào cuối `build/snaps/review-findings.md` rồi mới mở cảnh kế — đừng
+dồn tới cuối: phiên bị ngắt (hết hạn mức, mất kết nối) thì phần đã soát vẫn còn, lần sau làm tiếp. Mỗi cảnh một mục:
 
 ```
 ## Cảnh 11 — LỖI
@@ -65,6 +77,9 @@ Ghi `build/snaps/review-findings.md`, mỗi cảnh một dòng trạng thái:
 - [nên sửa] 9:16: nhãn "quyết định" đè lên đường vòng.
 ## Cảnh 12 — OK
 ```
+
+Thẻ hook ghi `## Hook a — OK/LỖI`; nhận xét cả tập (overview) ghi `## Cả tập`. Rà xong mọi thứ → thêm dòng cuối
+`## XONG`.
 
 Mức: **[chặn]** = người xem nhận ra ngay (lệch, sai hướng, chữ tràn/chồng, hình sai lời) ·
 **[nên sửa]** = kém đẹp nhưng không sai. Mỗi lỗi ghi thời điểm, khung 16:9 hay 9:16, mô tả cụ thể và phỏng đoán

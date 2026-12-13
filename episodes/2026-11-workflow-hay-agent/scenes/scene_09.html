@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- Cảnh 09 — Toàn cảnh "bản đồ tuyến" (kiểu sơ đồ metro, nhìn từ xa — khác cận cảnh 07/08):
+     mọi ga sáng lần lượt (biết trước mọi ga) → 3 chip ưu điểm → toa "?" chạy tới cuối ray gặp barie (chưa có nhánh). -->
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tag { position: absolute; font-family: var(--head); font-size: 4.4vmin; padding: 1vmin 2.2vmin; white-space: nowrap;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: .8vmin; box-shadow: var(--shadow, none);
+         transform: translate(-50%, -50%); }
+  #tKnown { font-size: 5vmin; }
+  #tKnown b { color: var(--acc2); font-weight: 400; }
+  .pro, #tCon { font-size: 5vmin; }
+  .pro { color: var(--ok); border-color: var(--ok); }
+  .pro .icon, #tCon .icon { width: 4.4vmin; height: 4.4vmin; vertical-align: -0.8vmin; margin-right: .6vmin; }
+  #tCon { color: var(--warn); border-color: var(--warn); }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="tag" id="tKnown">biết trước <b>mọi ga</b></div>
+  <div class="tag pro" id="p0"><i data-icon="check"></i>dễ đoán</div>
+  <div class="tag pro" id="p1"><i data-icon="check"></i>dễ kiểm tra</div>
+  <div class="tag pro" id="p2"><i data-icon="check"></i>chi phí đều</div>
+  <div class="tag" id="tCon"><i data-icon="x"></i>chưa có nhánh</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const INK = M.INK, PAPER = M.PAPER;
+// bản đồ tuyến (nhìn xa): thân chính → bẻ ghi tại x=44 → 3 tuyến (trên / giữa / dưới — tuyến dưới cụt, có barie)
+const TRUNK = 'M8 52 L44 52';
+const UP = 'M44 52 C 54 52, 54 26, 66 26 L104 26';
+const MID = 'M44 52 L104 52';
+const LOW = 'M44 52 C 54 52, 54 76, 66 76 L100 76';
+const R = { gauge: 1.9, tie: 3.4, gap: 1.8 };
+const rails = [TRUNK, MID, UP, LOW].map((d) => M.rail(svg, d, R));
+
+// toa "?" (tình huống lạ) chạy SAU các ga
+const qWrap = M.mk('g', {}, svg);
+const qWagon = M.wagon(svg, { w: 8, color: 'var(--warn)', parent: qWrap });
+const qIn = qWagon.firstChild;
+M.mk('circle', { cx: 0, cy: -7.2, r: 3, fill: PAPER, stroke: 'var(--warn)', 'stroke-width': 0.6 }, qIn);
+const qt = M.mk('text', { x: 0, y: -5.8, 'text-anchor': 'middle', 'font-size': 4.2, fill: 'var(--warn)', 'font-weight': 700, style: 'font-family: var(--head)' }, qIn);
+qt.textContent = '?';
+qt.style.transformBox = 'view-box'; qt.style.transformOrigin = '0 0';
+const qPath = M.sampler('M8 52 L44 52 C 54 52, 54 76, 66 76 L96.5 76');
+
+// các ga (nhỏ, nhìn từ xa) — thứ tự sáng lên: theo khoảng cách từ đầu tuyến
+const S = 10;
+const ST = [[16, 'bolt', 52], [32, 'search', 52], [74, 'doc', 26], [68, 'db', 52], [78, 'chat', 76], [96, 'check', 26], [93, 'cpu', 52]];
+const order = [0, 1, 0, 3, 2, 2, 3];                       // nhóm thời gian sáng (cùng nhóm = cùng lúc)
+const stations = ST.map(([x, icon, ry]) => M.station(svg, x, ry - S * 0.1, { s: S, icon }));
+const rings = ST.map(([x, , ry]) => M.mk('circle', { cx: x, cy: ry - 1, r: S * 0.85, fill: 'none', stroke: 'var(--acc2)', 'stroke-width': 0.6 }, svg));
+
+// barie cuối tuyến dưới
+const bar = M.mk('g', {}, svg);
+M.mk('rect', { x: 100.6, y: 69.5, width: 2.8, height: 13, rx: 0.6, fill: 'var(--warn)', stroke: INK, 'stroke-width': 0.5 }, bar);
+[72.2, 75.4, 78.6].forEach((y) => M.mk('line', { x1: 100.8, y1: y, x2: 103.2, y2: y + 1.4, stroke: PAPER, 'stroke-width': 0.8 }, bar));
+M.mk('circle', { cx: 102, cy: 67.6, r: 1.6, fill: 'var(--warn)', stroke: INK, 'stroke-width': 0.4 }, bar);
+
+// phóng cả bản đồ lên 1.12 lần (toạ độ ở trên là toạ độ trong bản đồ): x' = 1.12x − 2, y' = 1.12y − 8
+const mapG = M.mk('g', { transform: 'translate(-2 -8) scale(1.12)' }, svg);
+mapG.style.transformBox = 'view-box'; mapG.style.transformOrigin = '0 0';
+[...svg.children].forEach((c) => { if (c !== mapG) mapG.appendChild(c); });
+
+M.place('#tKnown', 56, 9);
+['#p0', '#p1', '#p2'].forEach((id, i) => M.place(id, 136, 24 + i * 13));
+M.place('#tCon', 133, 77);
+
+V.scene((t) => {
+  const known = V.cue('known', 3.03), pro = V.cue('pro', 5.28), con = V.cue('con', 9.4);
+  const chain = V.wordAt('nối', 0.6), branch = V.wordAt('rẽ', 1.3);
+  const prosAt = [V.wordAt('đoán', 6.1, { after: pro }), V.wordAt('kiểm', 6.6, { after: pro }), V.wordAt('chi', 7.6, { after: pro })];
+  const noBranch = V.wordAt('nhánh', 10.6, { after: con }), cant = V.wordAt('không', 11.3, { after: con });
+
+  // "Dù nối chuỗi hay rẽ nhánh": thân + tuyến giữa vẽ trước (chuỗi), rồi 2 tuyến rẽ
+  rails[0].reveal(V.ease.inOut(V.p(0.2, 0.9)));
+  rails[1].reveal(V.ease.inOut(V.p(chain, chain + 0.9)));
+  rails[2].reveal(V.ease.inOut(V.p(branch, branch + 0.8)));
+  rails[3].reveal(V.ease.inOut(V.p(branch + 0.15, branch + 0.95)));
+  stations.forEach((s, i) => {
+    const at = i < 2 ? 0.5 + i * 0.2 : (i === 3 || i === 6 ? chain + 0.4 + (i === 6 ? 0.25 : 0) : branch + 0.5 + (i === 5 ? 0.25 : 0));
+    V.show(s.group, at, { from: 'pop' });
+  });
+  V.show(bar, branch + 0.9, { from: 'pop' });
+
+  // [[known]] mọi ga sáng lần lượt
+  stations.forEach((s, i) => {
+    const at = known + 0.1 + order[i] * 0.3;
+    const lit = V.p(at, at + 0.25);
+    s.body.setAttribute('fill', `color-mix(in srgb, var(--acc2) ${(lit * 32).toFixed(0)}%, #fffaf0)`);
+    const pu = V.pulse(at, 0.6);
+    rings[i].style.opacity = pu;
+    rings[i].setAttribute('r', (S * 0.7 + pu * 2.4).toFixed(2));
+    if (t > at && order.indexOf(order[i]) === i) V.sfx('tick', at, 0.3);
+  });
+  V.show('#tKnown', known + 0.3, { from: 'drop' });
+
+  // [[pro]] 3 chip ưu điểm
+  ['#p0', '#p1', '#p2'].forEach((id, i) => V.show(id, prosAt[i] - 0.1, { from: 'pop' }));
+
+  // [[con]] toa "?" chạy tới cuối tuyến dưới → đâm barie, dừng
+  const go = V.ease.in(V.p(con - 0.1, con + 1.3));
+  const back = V.pulse(con + 1.3, 0.45) * 0.025;
+  M.ride(qWagon, qPath, Math.max(0, go - back));
+  qWrap.style.opacity = t >= con - 0.1 ? 1 : 0;
+  if (t > con - 0.1) V.sfx('whoosh', con - 0.1, 0.3);
+  if (t > con + 1.3) V.sfx('thud', con + 1.3, 0.5);
+  V.shake(con + 1.3, 0.8);
+  V.show('#tCon', noBranch + 0.1, { from: 'drop' });
+  // "không tự xoay xở được": dấu hỏi lắc qua lại
+  const wob = t > cant ? Math.sin((t - cant) * 9) * 14 * Math.max(0, 1 - (t - cant) / 1.6) : 0;
+  qt.setAttribute('transform', `rotate(${wob.toFixed(2)} 0 -7.2)`);
+
+  V.camera([
+    { at: 0, on: M.camAt(56, 50), strength: 1, zoom: 1.15 },
+    { at: known - 0.2, on: M.camAt(60, 46), strength: 1, zoom: 1.06, dur: 0.9 },
+    { at: pro - 0.1, zoom: 1, dur: 0.9 },
+    { at: con + 0.2, on: M.camAt(106, 60), strength: 1, zoom: 1.12, dur: 1.2 },
+  ]);
+});
+</script>
+</body>
+</html>

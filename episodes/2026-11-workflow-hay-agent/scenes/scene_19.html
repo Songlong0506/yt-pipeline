@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- Cảnh 19 — chương "Khi nào dùng cái nào": CÁI THANG ba bậc (M.ladder, cảnh 20 dùng lại).
+     Bậc thấp "một lần gọi model" (sparkle tím → sáng xanh ok), bậc giữa "workflow" (ray ngọc), bậc trên "agent" (xe cam, mờ).
+     Hộp đứng ở bậc thấp nhất, gật đầu ở [[one]]. -->
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tag { position: absolute; font-family: var(--head); font-size: 4.6vmin; padding: .9vmin 2.2vmin; white-space: nowrap;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: .8vmin; box-shadow: var(--shadow, none);
+         transform: translate(0, -50%); }
+  #r0 { color: var(--acc3); }
+  #r1 { color: var(--acc2); }
+  #r2 { color: var(--acc); }
+  #tSimple { font-size: 4.4vmin; line-height: 1.15; text-align: center; transform: translate(-50%, -50%); }
+  #tSimple b { font-weight: 400; color: var(--ok); }
+  #tEnough { font-size: 4vmin; padding: .5vmin 1.8vmin .5vmin 1.2vmin; color: var(--ok); border-color: var(--ok); display: flex; align-items: center; gap: .8vmin; }
+  #tEnough svg { width: 3.8vmin; height: 3.8vmin; }
+  #src { position: absolute; font-size: 3.2vmin; line-height: 1.2; padding: 1vmin 1.8vmin; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+  #src b { color: var(--dim); font-weight: 700; }
+  #hopw { position: absolute; width: 17vmin; transform: translate(-50%, -50%); }
+  #hop { width: 17vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="card" id="src"><b>Anthropic —</b><br>Building effective agents</div>
+  <div class="tag" id="tSimple">bắt đầu từ<br><b>đơn giản nhất</b></div>
+  <div class="tag" id="r0">một lần gọi model</div>
+  <div class="tag" id="r1">workflow</div>
+  <div class="tag" id="r2">agent</div>
+  <div class="tag" id="tEnough"><i data-icon="check"></i>là đủ</div>
+  <div id="hopw"><div class="mascot" id="hop"></div></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const INK = M.INK;
+
+const lad = M.ladder(svg, { x: 62, y: 87, h: 76, w: 30 });
+const R = lad.rungs;
+// mũi tên từ nhãn "đơn giản nhất" xuống bậc thấp nhất
+const arr = M.arrow(svg, 29, 52, R[0].xl - 2, R[0].y - 1, { color: 'var(--ok)', bend: 6, width: 0.9, head: 2.4 });
+
+// nhãn bậc: mép trái thẻ ngay sau biển tròn (thẻ neo trái, không căn giữa)
+const leftTag = (id, x, y) => { M.place(id, x, y).style.transform = 'translate(0, -50%)'; };
+['#r0', '#r1', '#r2'].forEach((id, i) => leftTag(id, R[i].sign.x + R[i].sign.r + 2.5, R[i].sign.y));
+leftTag('#tEnough', R[1].sign.x + R[1].sign.r + 4, R[1].y + 9.5);
+M.place('#tSimple', 28, 44);
+M.place('#src', 27, 22);
+// Hộp đứng trên bậc thấp nhất (chân chạm mặt bậc)
+const HW = 17 * 144 / 160;                                    // bề rộng Hộp, đơn vị SVG
+M.place('#hopw', lad.x, R[0].y - 1.7 - HW * 150 / 160 * (0.5 - 12 / 150));
+
+V.scene((t) => {
+  const simple = V.cue('simple', 3.02), clear = V.cue('clear', 6.75), one = V.cue('one', 10.33);
+  const anth = V.wordAt('Anthropic', 2.0), wf = V.wordAt('workflow', 8.4, { after: clear });
+  const du = V.wordAt('đủ.', 8.9, { after: clear }), xong = V.wordAt('xong.', 12.4, { after: one });
+
+  // thang hiện dần từ dưới lên, bậc trên cùng mờ (để dành cho cảnh 20)
+  V.show(lad.group, 0.15, { from: 'fade', dur: 0.4 });
+  R.forEach((r, i) => V.show(r.group, 0.35 + i * 0.18, { from: 'pop' }));
+  ['#r0', '#r1', '#r2'].forEach((id, i) => V.show(id, 0.6 + i * 0.18, { from: 'swing' }));
+  lad.dim(2, V.p(1.2, 1.8));
+  document.getElementById('r2').style.filter = `opacity(${(1 - 0.55 * V.p(1.2, 1.8)).toFixed(3)})`;
+
+  V.show('#src', anth - 0.1, { from: 'pop' });
+
+  // [[simple]] "đơn giản nhất" + mũi tên chỉ xuống bậc thấp
+  V.show('#tSimple', simple, { from: 'drop' });
+  V.draw(arr.line, simple + 0.5, 0.5);
+  arr.head.style.opacity = t >= simple + 0.95 ? 1 : 0;
+
+  // [[clear]] bậc giữa "workflow" sáng ngọc + "là đủ"
+  lad.light(1, 'var(--acc2)', V.p(clear, clear + 0.4));
+  V.show('#tEnough', du - 0.15, { from: 'pop' });
+  if (t > clear) V.sfx('ding', clear, 0.3);
+
+  // [[one]] bậc thấp sáng xanh ok, Hộp gật gù
+  lad.light(0, 'var(--ok)', V.p(one, one + 0.4));
+  document.getElementById('r0').style.color = t >= one ? 'var(--ok)' : '';
+  if (t > one) V.sfx('ding', one, 0.4);
+
+  V.show('#hop', 0.9, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'think'], [simple, 'neutral'], [one, 'happy']],
+    arm: [[0, 'think'], [simple, 'down'], [clear, 'point'], [one, 'down']],
+    look: [[0, 'up'], [simple, 'left'], [clear, [1, -1]], [one, 'down'], [one + 0.35, 'center'], [one + 0.7, 'down'], [one + 1.05, 'center']],
+  });
+
+  V.camera([
+    { at: 0, on: M.camIn(64, 50, 1.12), strength: 1, zoom: 1.12 },
+    { at: simple, on: M.camIn(40, 56, 1.15), strength: 1, zoom: 1.15, dur: 0.9 },
+    { at: clear, on: M.camIn(70, 46, 1.2), strength: 1, zoom: 1.2, dur: 0.9 },
+    { at: one, on: M.camIn(70, 64, 1.2), strength: 1, zoom: 1.2, dur: 0.9 },
+    { at: xong - 0.3, zoom: 1, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

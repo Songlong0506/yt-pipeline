@@ -93,7 +93,9 @@ Trong HTML dùng `V.cue('split', 1.1)` (số thứ hai là giá trị dự phòn
 bằng phiên âm tiếng Anh chuẩn. **Đừng phiên âm kiểu Việt** ("ây giần") vào từ điển: nghe gượng hơn để nguyên chữ.
 Từ điển `channel.yaml → voice.pronounce` / `"pronounce"` trong script.json chỉ dành cho từ VieNeu đọc sai —
 `check.py` tự báo những từ bị phiên âm như tiếng Việt (vd "MCP" → "mờ xê phê"); xem chi tiết bằng `pronounce.py scan`.
-Từ bị báo → tạo file nghe thử (`pronounce.py try`) để chủ kênh chọn bằng tai, không tự đoán.
+Từ bị báo → tạo file nghe thử (`pronounce.py try`) để chủ kênh chọn bằng tai, không tự đoán. Xưởng video hỏi việc này
+ngay lúc chủ kênh bấm Duyệt (hộp thoại "Chọn cách đọc"); "giữ nguyên chữ" được ghi thành mục từ → chính nó
+(`pronounce.py keep`) để không bị hỏi lại.
 VieNeu đọc mỗi lần một khác: chữ đúng mà một cảnh vẫn đọc dở (dính chữ, sai nhịp) → `"voice_takes": {"<id cảnh>": 2}`
 trong script.json rồi chạy lại `voice.py` — chỉ cảnh đó được thu lại, các cảnh khác giữ nguyên.
 
@@ -223,10 +225,11 @@ Mã thoát 2 của `snap.py` nghĩa là có cảnh báo bố cục — đọc t�
 | `python tools/trends.py status` · `suggest ["từ khoá"]` · `youtube "<câu>"` · `hn` · `channel` · `comments [--save]` | số đo nhu cầu cho việc đề xuất chủ đề (chỉ đọc): gợi ý tìm kiếm · video đã có + lượt xem so với cỡ kênh · Hacker News · số liệu kênh · câu hỏi trong bình luận. `trends.py login` chỉ chủ kênh chạy |
 | `python tools/check.py <tập>` | kiểm tra kịch bản + cảnh |
 | `python tools/voice.py <tập> [--backend estimate]` | giọng đọc + `build/timing.json` |
-| `python tools/pronounce.py scan <tập>` · `show "<câu>"` · `try "<từ>" "cách 1" "cách 2"` · `set "<từ>" "<cách đọc>"` | phát âm: phiên âm VieNeu của từng từ tiếng Anh · của một câu · tạo file nghe thử (`state/pronounce/`) · lưu vào channel.yaml |
+| `python tools/pronounce.py scan <tập>` · `show "<câu>"` · `try "<từ>" "cách 1" "cách 2"` · `set "<từ>" "<cách đọc>"` · `keep "<từ>"` | phát âm: phiên âm VieNeu của từng từ tiếng Anh · của một câu · tạo file nghe thử (`state/pronounce/`) · lưu vào channel.yaml · ghi nhận "để nguyên chữ là đúng" (chỉ khi chủ kênh đã chọn) |
 | `python tools/sfx.py thu.wav` | nghe thử bộ hiệu ứng âm thanh |
-| `python tools/snap.py <tập> --scene XX [--portrait] [--style …\|--theme …]` · `--overview` · `--hook a` · `--video …` | ảnh kiểm tra |
-| `python tools/snap.py <tập> --review` | hồ sơ rà soát cả tập (ảnh + lời đọc + cảnh báo) cho `/review-video` |
+| `python tools/brief.py <tập> 05 [07-09]` | hồ sơ ngắn của cảnh: lời đọc có giây của từng cue, thời điểm từng từ, mô tả hình, Short, dòng sổ tay — dùng thay cho việc đọc `build/timing.json` (rất to) |
+| `python tools/snap.py <tập> --scene XX [--portrait] [--at 1.5,3] [--style …\|--theme …]` · `--overview` · `--hook a` · `--video …` | ảnh kiểm tra (`--at` ghi ra `XX_16x9_at.png`, không đè ảnh lưới) |
+| `python tools/snap.py <tập> --review [--scenes 02,11]` | hồ sơ rà soát cả tập (ảnh + lời đọc + cảnh báo) cho `/review-video` → `review.md`; chỉ vài cảnh → `review-part.md` |
 | `python tools/render.py <tập> [--preview] [--scenes 03,05]` | render video dài + Shorts (toàn máy mỗi lúc một tập — lệnh tự chờ tới lượt) |
 | `python tools/serve.py` | (cho chủ kênh) xem thử cảnh trong trình duyệt với giọng + phụ đề thật |
 | `python tools/thumb.py <tập>` | thumbnail |

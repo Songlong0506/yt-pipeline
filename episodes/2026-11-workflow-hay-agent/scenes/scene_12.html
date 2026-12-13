@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- Cảnh 12 — bên trong agent: VÒNG TRÒN lớn 4 chặng (nhìn → chọn công cụ → xem kết quả → quyết bước tiếp),
+     xe tài xế chạy quanh vòng. Nằm trong Short b (bố cục dọc riêng). -->
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tag { position: absolute; font-family: var(--head); font-size: 4.4vmin; padding: 1vmin 2.2vmin; white-space: nowrap;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: .8vmin; box-shadow: var(--shadow, none);
+         transform: translate(-50%, -50%); }
+  .tag.step { color: var(--acc); }
+  #tLoop { font-size: 6vmin; padding: 1.2vmin 3vmin; }
+  #tSimple { font-size: 4.6vmin; }
+  #quote { position: absolute; font-size: 3.4vmin; padding: 1vmin 2.4vmin; white-space: nowrap; border-radius: 1.2vmin;
+           border: .3vmin solid var(--stroke); box-shadow: var(--shadow, none); }
+  #quote b { font-weight: 700; }
+  @media (orientation: portrait) {
+    .tag { font-size: 4.6vmin; }
+    #tLoop { font-size: 6.4vmin; }
+    #quote { font-size: 3.8vmin; text-align: center; }
+    #quote .br { display: block; height: 0; overflow: hidden; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="card" id="quote"><b>Anthropic</b> — “Building<span class="br"> </span>effective agents”</div>
+  <div class="tag" id="tSimple">đơn giản bất ngờ</div>
+  <div class="tag" id="tLoop">vòng lặp</div>
+  <div class="tag step" id="s0">nhìn</div>
+  <div class="tag step" id="s1">chọn công cụ</div>
+  <div class="tag step" id="s2">xem kết quả</div>
+  <div class="tag step" id="s3">quyết bước tiếp</div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const P = V.portrait, INK = M.INK, PAPER = M.PAPER;
+const CX = P ? 45 : 80, CY = P ? 68 : 46, R = P ? 24 : 30;   // dọc: vùng an toàn Shorts y ≈ 19–112
+
+// vòng mờ dẫn đường (luôn có) + vệt nét đứt cam vẽ dần khi xe chạy vòng đầu
+const guide = M.mk('circle', { cx: CX, cy: CY, r: R, fill: 'none', stroke: 'color-mix(in srgb, var(--stroke) 18%, transparent)', 'stroke-width': 2.6 }, svg);
+const loopD = M.circleD(CX, CY, R, -90);
+const trail = M.trail(svg, loopD, { width: 1.1, dash: '2.2 1.4' });
+const path = trail.path;
+// mũi tên chiều chạy ở 4 điểm giữa chặng
+const heads = M.mk('g', {}, svg);
+[0, 90, 180, 270].forEach((deg) => {
+  const a = (deg - 90) * Math.PI / 180, x = CX + R * Math.cos(a), y = CY + R * Math.sin(a);
+  const tx = -Math.sin(a), ty = Math.cos(a);           // tiếp tuyến theo chiều kim đồng hồ
+  const nx = Math.cos(a), ny = Math.sin(a);
+  M.mk('path', { d: `M${x - tx * 2 + nx * 1.8} ${y - ty * 2 + ny * 1.8} L${x + tx * 1.4} ${y + ty * 1.4} L${x - tx * 2 - nx * 1.8} ${y - ty * 2 - ny * 1.8}`,
+    fill: 'none', stroke: 'var(--acc)', 'stroke-width': 0.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, heads);
+});
+
+// 4 chặng ở 4 góc chéo: TR nhìn, BR chọn công cụ, BL xem kết quả, TL quyết bước tiếp
+const ANG = [-45, 45, 135, 225], ICONS = ['search', 'bolt', 'doc', 'target'];
+const nodes = ANG.map((deg, i) => {
+  const a = deg * Math.PI / 180, x = CX + R * Math.cos(a), y = CY + R * Math.sin(a);
+  const g = M.mk('g', {}, svg);
+  M.mk('circle', { cx: x + 0.7, cy: y + 0.9, r: 6.2, fill: INK, opacity: 0.85 }, g);
+  const body = M.mk('circle', { cx: x, cy: y, r: 6.2, fill: PAPER, stroke: INK, 'stroke-width': 0.7 }, g);
+  M.icon(g, ICONS[i], x, y, 6.6, INK);
+  return { g, body, x, y };
+});
+const toolbox = P ? M.toolbox(svg, CX, CY + 12, ['search', 'db', 'chat'], { w: 12 })   // dọc: trong lòng vòng, dưới nhãn "vòng lặp"
+                  : M.toolbox(svg, 118, 84, ['search', 'db', 'chat'], { w: 12 });
+
+// xe
+const carWrap = M.mk('g', {}, svg);
+const car = M.car(svg, { sc: P ? 1.25 : 1.5, parent: carWrap });
+
+// nhãn
+const LBL = P ? [[68, 38], [63, 101], [26, 101], [26, 38]] : [[116, 23], [128, 62], [34, 70], [33, 23]];
+['#s0', '#s1', '#s2', '#s3'].forEach((id, i) => M.place(id, LBL[i][0], LBL[i][1]));
+M.place('#tLoop', CX, P ? CY - 4 : CY); M.place('#tSimple', CX, CY);
+if (P) M.place('#quote', 45, 26); else M.place('#quote', 80, 85);
+
+V.scene((t) => {
+  const loop = V.cue('loop', 3.64), look = V.cue('look', 7.65), pick = V.cue('pick', 8.42), result = V.cue('result', 9.37);
+  const simple = V.wordAt('đơn', 1.31), anth = V.wordAt('Anthropic,', 2.84), word = V.wordAt('vòng', 6.89, { after: loop });
+  const decide = V.wordAt('quyết', 10.33, { after: result });
+  const STEP = [look, pick, result, decide];
+
+  // vị trí xe trên vòng (u: số vòng tính từ đỉnh; chặng i ở u = 1.125 + 0.25·i)
+  const K = [[loop, 0], [look, 1.125], [pick, 1.375], [result, 1.625], [decide, 1.875], [V.D, 1.875 + (V.D - decide) * 0.3]];
+  let u = 0;
+  for (let i = 0; i < K.length - 1; i++) {
+    const [t0, u0] = K[i], [t1, u1] = K[i + 1];
+    if (t >= t0) u = u0 + (u1 - u0) * (i === K.length - 2 ? V.p(t0, t1) : V.ease.inOut(V.p(t0, t1)));
+  }
+  M.drive(car, path, (u % 1) * 0.9995);
+  trail.reveal(Math.min(1, u));
+  if (t > loop) V.sfx('boop', loop, 0.2);
+
+  V.show(guide, 0.2, { from: 'fade' });
+  V.show(carWrap, 0.35, { from: 'drop' });
+  V.show('#tSimple', simple, loop - 0.15, { from: 'pop' });
+  V.show('#quote', anth - 0.2, P ? null : look - 0.3, { from: 'swing' });
+  V.show(heads, loop + 0.4, { from: 'fade' });
+  V.show('#tLoop', word - 0.1, { from: 'pop' });
+  if (t > word) V.sfx('ding', word, 0.35);
+
+  nodes.forEach((n, i) => {
+    const at = STEP[i] - 0.15;
+    V.show(n.g, at, { from: 'pop' });
+    const lit = t > STEP[i] ? 1 : 0;
+    n.body.setAttribute('fill', lit ? 'color-mix(in srgb, var(--acc) 30%, #fffaf0)' : PAPER);
+    n.body.setAttribute('stroke-width', lit ? 1 : 0.7);
+    V.show(['#s0', '#s1', '#s2', '#s3'][i], STEP[i] + 0.05, { from: 'swing' });
+  });
+  V.show(toolbox.group, pick + 0.2, { from: 'pop' });
+
+  // máy quay: cận xe lúc mở đầu → lùi toàn vòng khi vẽ vòng → đẩy rất nhẹ khi xe sang vòng mới
+  V.camera(P ? [
+    { at: 0, zoom: 1 },
+  ] : [
+    { at: 0, on: M.camAt(CX, CY - 22), strength: 1, zoom: 1.35 },
+    { at: loop - 0.2, zoom: 1, dur: 1.0 },
+    { at: decide + 0.6, zoom: 1.06, dur: 1.2 },
+  ]);
+});
+</script>
+</body>
+</html>

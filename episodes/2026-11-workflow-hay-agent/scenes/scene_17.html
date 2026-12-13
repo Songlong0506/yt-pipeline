@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- Cảnh 17 (Short a) — quay lại ray tiệm bánh (cảnh 05): có ga AI ở giữa vẫn là workflow. Tấm biển "AGENT" dán lên tàu;
+     Hộp mơ (bong bóng suy nghĩ) tàu bay khỏi ray tự đi; bong bóng vỡ — tàu thật vẫn chạy đúng đường ray đã vẽ.
+     Dọc: ray tiệm bánh xếp DỌC (M.bakeryLine vertical) bên trái, nhãn bên phải ga, bong bóng góc trên phải. -->
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tag { position: absolute; font-family: var(--head); font-size: 4.2vmin; padding: .8vmin 2vmin; white-space: nowrap;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: .8vmin; box-shadow: var(--shadow, none);
+         transform: translate(-50%, -50%); }
+  #l1, #l3 { color: var(--acc2); }
+  #l2 { color: var(--acc3); }
+  #tStill { font-size: 5.4vmin; padding: 1vmin 2.6vmin; }
+  #tStill .wf { color: var(--acc2); }
+  #hopw { position: absolute; width: 20vmin; }
+  #hop { width: 20vmin; }
+  @media (orientation: portrait) {
+    .tag { font-size: 3.8vmin; padding: .7vmin 1.6vmin; transform: translate(0, -50%); }
+    #tStill { font-size: 4.6vmin; transform: translate(-50%, -50%); }
+    #hopw, #hop { width: 17vmin; }
+  }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="tag" id="l1"></div>
+  <div class="tag" id="l2"></div>
+  <div class="tag" id="l3"></div>
+  <div class="tag" id="tStill"><span class="mark">vẫn là <span class="wf">workflow</span></span></div>
+  <div id="hopw"><div class="mascot" id="hop"></div></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const P = V.portrait, INK = M.INK, PAPER = M.PAPER;
+
+// ===== ray tiệm bánh (hình cảnh 05, thu nhỏ để có chỗ cho bong bóng) =====
+const line = P ? M.bakeryLine(svg, { vertical: true, x: 24, y: 64, len: 62, s: 17, ext: 9 })
+               : M.bakeryLine(svg, { x: 68, y: 52, len: 92, s: 22, ext: 14 });
+const [g1, g2, g3] = line.stations, S = g2.s, LP = line.p;
+
+// vệt bút dạ dưới ray — "con đường bạn đã vẽ"
+const hl = M.trail(svg, line.path.d, { color: 'var(--mark)', width: S * 0.55, dash: 'none' });
+hl.el.setAttribute('opacity', 0.75);
+line.group.insertBefore(hl.el, line.rail.group);
+
+// tàu thật chạy SAU các ga (khuất vào ga như vào bến)
+const trainWrap = M.wrap(line.group);
+line.group.insertBefore(trainWrap, g1.group);
+const TS = P ? 0.75 : 1.2;
+const train = M.train(svg, { cars: 1, sc: TS, parent: trainWrap });
+// tấm biển "AGENT" — không xoay theo tàu, đặt cạnh tàu mỗi khung
+function agentSign(parent, sc) {
+  const pos = M.wrap(parent);
+  const show = M.mk('g', { 'data-lint-ignore': '' }, pos);
+  M.mk('line', { x1: 0, y1: 2.6 * sc, x2: 0, y2: 5.6 * sc, stroke: INK, 'stroke-width': 0.5 * sc }, show);
+  M.mk('rect', { x: -10 * sc + 0.6, y: -3.2 * sc + 0.7, width: 20 * sc, height: 6.4 * sc, rx: 0.8 * sc, fill: INK, opacity: 0.85 }, show);
+  M.mk('rect', { x: -10 * sc, y: -3.2 * sc, width: 20 * sc, height: 6.4 * sc, rx: 0.8 * sc, fill: 'var(--acc)', stroke: INK, 'stroke-width': 0.5 * sc }, show);
+  const tx = M.mk('text', { x: 0, y: 1.55 * sc, 'text-anchor': 'middle', 'font-size': 4.4 * sc, fill: PAPER, 'font-weight': 700,
+    'letter-spacing': 0.3 * sc, style: 'font-family: var(--font)' }, show);
+  tx.textContent = 'AGENT';
+  return { pos, show };
+}
+const sign = agentSign(svg, P ? 0.72 : 1);
+
+// vòng nét đứt khoanh ga AI ở [[aimid]]
+const ring = M.mk('rect', { x: g2.x - S / 2 - 2.6, y: g2.y - S / 2 - 2.6, width: S + 5.2, height: S + 5.2, rx: 4, fill: 'none',
+  stroke: 'var(--acc3)', 'stroke-width': 0.8, 'stroke-dasharray': '2.2 1.6', 'stroke-linecap': 'round' }, svg);
+
+// ===== bong bóng suy nghĩ của Hộp: tàu bay khỏi ray, tự đi tới thành phố =====
+const BB = P ? { x: 42, y: 20, w: 44, h: 32 } : { x: 92, y: 5, w: 60, h: 31 };
+const HOP = P ? { x: 77, y: 92 } : { x: 146, y: 71 };
+const bubble = M.mk('g', {}, svg);                  // V.show
+M.mk('rect', { x: BB.x + 0.9, y: BB.y + 1.1, width: BB.w, height: BB.h, rx: BB.h * 0.42, fill: INK, opacity: 0.85 }, bubble);
+M.mk('rect', { x: BB.x, y: BB.y, width: BB.w, height: BB.h, rx: BB.h * 0.42, fill: PAPER, stroke: INK, 'stroke-width': 0.6 }, bubble);
+const dots = (P ? [[77, 81.5, 1.1], [75.5, 75.5, 1.5], [73.5, 68.5, 2], [71, 59.5, 2.4]]
+                : [[143, 59, 1.2], [140, 52.5, 1.7], [136.5, 45.5, 2.2], [132, 38.5, 2.6]])
+  .map(([x, y, r]) => M.mk('circle', { cx: x, cy: y, r, fill: PAPER, stroke: INK, 'stroke-width': 0.5 }, svg));
+const dream = M.mk('g', {}, bubble);
+const ry = BB.y + BB.h * 0.74, rx0 = BB.x + BB.w * 0.12, rx1 = BB.x + BB.w * 0.62;
+const dRail = M.rail(svg, `M${rx0} ${ry} L${rx1} ${ry}`, { parent: dream, gauge: 1.3, tie: 2.4, gap: 1.4 });
+// "thành phố" nhỏ ở góc trên phải bong bóng — nơi tàu tưởng tượng bay tới
+const city = M.mk('g', {}, dream);
+const cx0 = BB.x + BB.w * 0.8, cy0 = BB.y + BB.h * (P ? 0.5 : 0.48);
+M.building(svg, cx0 - BB.w * 0.07, cy0, { icon: 'db', h: P ? 7 : 8, w: P ? 6 : 7, parent: city });
+M.building(svg, cx0 + BB.w * 0.07, cy0 + 1, { icon: 'chat', h: P ? 5.5 : 6.5, w: P ? 5.5 : 6, parent: city });
+const flyD = `M${rx0 + 6} ${ry} L${BB.x + BB.w * 0.42} ${ry} C ${BB.x + BB.w * 0.58} ${ry}, ${BB.x + BB.w * 0.5} ${BB.y + BB.h * 0.3}, ${cx0 - BB.w * 0.15} ${BB.y + BB.h * 0.36}`;
+const fly = M.trail(svg, flyD, { parent: dream, color: 'var(--acc)', width: 0.6, dash: '1.2 1' });
+const dTrainWrap = M.wrap(dream);
+const dTrain = M.train(svg, { cars: 1, sc: P ? 0.5 : 0.62, parent: dTrainWrap });
+const dSign = agentSign(dream, P ? 0.4 : 0.5);
+const swirls = M.mk('g', {}, dream);                // vệt gió khi tàu bay lên
+[[0, -2.4], [-1, 0], [0, 2.4]].forEach(([dx, dy]) => M.mk('line', { x1: dx - 3, y1: dy, x2: dx - 0.6, y2: dy, stroke: INK, 'stroke-width': 0.35, 'stroke-linecap': 'round' }, swirls));
+swirls.style.transformBox = 'view-box'; swirls.style.transformOrigin = '0 0';
+
+// ===== nhãn =====
+['#l1', '#l2', '#l3'].forEach((id, i) => {
+  document.querySelector(id).textContent = line.labels[i];
+  if (P) M.place(id, line.pts[i][0] + S / 2 + 4, line.pts[i][1]);
+  else M.place(id, line.pts[i][0], line.pts[i][1] + S / 2 + 7);
+});
+if (P) { ['#l1', '#l2', '#l3'].forEach((id) => (document.querySelector(id).style.transform = 'translate(0, -50%)')); M.place('#tStill', 52.5, line.pts[1][1] + 9.5); }
+else M.place('#tStill', 60, 25);
+M.place('#hopw', HOP.x, HOP.y);
+
+V.scene((t) => {
+  const aim = V.cue('aimid', 1.28), exp = V.cue('expect', 6.19);
+  const wf2 = V.wordAt('workflow', 3.0, { after: aim + 0.5 }), agentW = V.wordAt('agent', 3.6, { after: aim });
+  const phat = V.wordAt('phạt', 4.9, { after: aim }), tuong = V.wordAt('tưởng', 7.4, { after: exp });
+  const xoay = V.wordAt('xoay', 8.0, { after: exp }), trong = V.wordAt('trong', 9.0, { after: exp });
+  const duong = V.wordAt('đường', 10.6, { after: trong });
+
+  // ray + ga hiện nhanh (người xem đã biết hình này từ cảnh 05)
+  line.rail.reveal(V.ease.inOut(V.p(0.1, 0.8)));
+  V.stagger(line.stations.map((s) => s.group), 0.2, 0.12, { from: 'pop' });
+  V.show(line.signal.group, 0.4, { from: 'pop' });
+  line.signal.set(t > 0.6);
+  ['#l1', '#l2', '#l3'].forEach((id, i) => V.show(id, 0.5 + i * 0.12, P && i === 0 ? exp - 0.3 : undefined, { from: 'swing' }));
+
+  // tàu vào giữa ga 1 và ga AI, đứng chờ
+  const mid1 = (LP[0] + LP[1]) / 2, mid2 = (LP[1] + LP[2]) / 2;
+  const kIn = V.ease.out(V.p(0.3, 1.2));
+  const kGo = V.ease.inOut(V.p(trong + 0.2, Math.min(V.voiceEnd(), duong + 0.4)));
+  const tp = kGo > 0 ? mid1 + (mid2 - mid1) * kGo : LP[0] * 0.4 + (mid1 - LP[0] * 0.4) * kIn;
+  const q = M.ride(train, line.path, tp);
+  trainWrap.style.opacity = t < 0.3 ? 0 : 1;
+  if (kGo > 0) V.sfx('whoosh', trong + 0.2, 0.3);
+
+  // [[aimid]] khoanh ga AI + "vẫn là workflow"
+  V.draw(ring, aim, 0.6);
+  V.show('#tStill', aim + 0.3, { from: 'drop' });
+  V.mark('#tStill .mark', wf2 - 0.1, 0.55);
+
+  // "gọi nó là agent" → biển AGENT đập lên tàu (đi theo tàu, không xoay)
+  if (P) M.put(sign.pos, q.x + 9.5, q.y);
+  else M.put(sign.pos, q.x, q.y - 12.5, { rot: -6 });
+  V.show(sign.show, agentW - 0.05, { from: 'pop' });
+  V.shake(agentW + 0.15, 0.5);
+
+  // [[expect]] bong bóng suy nghĩ: tàu "AGENT" rời ray bay tới thành phố
+  dots.forEach((d, i) => V.show(d, exp + i * 0.1, trong - 0.05, { from: 'pop', sfx: false }));
+  V.show(bubble, exp + 0.4, trong, { from: 'pop' });
+  dRail.reveal(1);
+  const fk = V.ease.inOut(V.p(tuong, xoay + 0.7));
+  const dq = M.ride(dTrain, fly.path, fk);
+  fly.reveal(fk);
+  M.put(dSign.pos, dq.x, dq.y - 6.5 * (P ? 0.8 : 1), { rot: -6 });
+  M.put(swirls, dq.x - 4, dq.y - 1.5);
+  swirls.style.opacity = fk > 0.35 && fk < 0.98 ? 1 : 0;
+  if (fk > 0) V.sfx('rise', tuong, 0.3);
+  // vỡ bong bóng: "trong khi" → tàu thật chạy đúng đường ray, bút dạ tô con đường đã vẽ
+  if (t > trong) V.sfx('pop', trong, 0.5);
+  hl.reveal(V.ease.inOut(V.p(trong + 0.1, Math.min(V.voiceEnd(), duong + 0.6))));
+
+  // Hộp: nghe → nhún vai ("chẳng ai phạt") → mơ màng → ngạc nhiên khi bong bóng vỡ
+  V.show('#hop', 0.5, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [phat - 0.3, 'happy'], [exp, 'think'], [tuong, 'happy'], [trong, 'surprised'], [duong, 'neutral']],
+    arm: [[0, 'down'], [phat - 0.3, 'shrug'], [exp, 'think'], [trong, 'down']],
+    look: [[0, 'left'], [exp, 'up'], [trong, P ? [-1, -0.4] : 'left']],
+  });
+
+  V.camera(P ? [
+    { at: 0, zoom: 1 },
+  ] : [
+    { at: 0, on: M.camIn(68, 48, 1.08), strength: 1, zoom: 1.08 },
+    { at: aim - 0.1, on: M.camIn(62, 44, 1.2), strength: 1, zoom: 1.2, dur: 0.8 },
+    { at: agentW - 0.3, on: M.camIn(46, 44, 1.2), strength: 1, zoom: 1.2, dur: 0.6 },
+    { at: exp, on: M.camIn(112, 45, 1.12), strength: 1, zoom: 1.12, dur: 1.0 },
+    { at: trong, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>

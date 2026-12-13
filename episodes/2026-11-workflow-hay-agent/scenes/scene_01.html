@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- Cảnh 01 — Mở đầu: ô tìm kiếm "AI agent" → thẻ video kéo thả → chuỗi nút → hoá đường ray có ga AI ở giữa. -->
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tag { position: absolute; font-family: var(--head); font-size: 4.4vmin; padding: 1vmin 2.2vmin; white-space: nowrap;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: .8vmin; box-shadow: var(--shadow, none);
+         transform: translate(-50%, -50%); }
+  #search { position: absolute; display: flex; align-items: center; gap: 2.6vmin; width: 100vmin; height: 14vmin;
+            padding: 0 4vmin; background: var(--surface); border: .5vmin solid var(--stroke); border-radius: 6vmin;
+            box-shadow: var(--shadow, none); }
+  #search .icon { width: 7vmin; height: 7vmin; color: var(--dim); flex: none; }
+  #q { font-family: var(--head); font-size: 8vmin; white-space: nowrap; }
+  #ask { font-family: var(--head); font-size: 12vmin; color: var(--acc); line-height: 1; white-space: nowrap; }
+  #tAI { color: var(--acc3); font-size: 6vmin; padding: .6vmin 2.6vmin; }
+  #hop { width: 23vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div id="search"><i data-icon="search"></i><span id="q"></span></div>
+  <div id="ask">agent?</div>
+  <div class="tag" id="tAI">AI</div>
+  <div class="mascot" id="hop"></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const INK = M.INK, PAPER = M.PAPER;
+const SX = [32, 80, 128], SY = 48, SS = 22;
+const RY = SY + SS * 0.1;                // độ cao đường ray (đi qua chấm nối của các ga)
+
+// --- thẻ video "kéo thả n8n" (hình tự vẽ, không logo) ---
+function thumb(x, y) {
+  const g = M.mk('g', { class: 'thumb' }, svg);
+  M.mk('rect', { x: x - 14 + 0.8, y: y - 12 + 1, width: 28, height: 24, rx: 1.6, fill: INK, opacity: 0.85 }, g);
+  M.mk('rect', { x: x - 14, y: y - 12, width: 28, height: 24, rx: 1.6, fill: PAPER, stroke: INK, 'stroke-width': 0.6 }, g);
+  M.mk('rect', { x: x - 12, y: y - 10, width: 24, height: 13.5, rx: 0.8, fill: 'color-mix(in srgb, var(--acc2) 20%, #fffaf0)', stroke: INK, 'stroke-width': 0.4 }, g);
+  M.mk('line', { x1: x - 7.5, y1: y - 3, x2: x + 7.5, y2: y - 3, stroke: INK, 'stroke-width': 0.45 }, g);
+  [-7.5, 0, 7.5].forEach((dx, i) => M.mk('rect', { x: x + dx - 2.3, y: y - 5.3, width: 4.6, height: 4.6, rx: 0.8,
+    fill: i === 1 ? 'color-mix(in srgb, var(--acc3) 35%, #fffaf0)' : PAPER, stroke: INK, 'stroke-width': 0.45 }, g));
+  M.mk('path', { d: `M${x + 7.6} ${y - 8.8} l2.6 1.5 l-2.6 1.5 z`, fill: 'var(--acc)', stroke: INK, 'stroke-width': 0.3 }, g);
+  const tx = M.mk('text', { x, y: y + 8.6, 'text-anchor': 'middle', 'font-size': 3.4, fill: INK, style: 'font-family: var(--head)' }, g);
+  tx.textContent = 'kéo thả n8n';
+  return g;
+}
+const thumbs = [17, 48.5, 80, 111.5, 143].map((x) => thumb(x, 48));
+
+// --- ray (vẽ dần ở [[rail]]), dây nối tay giữa các nút, các ga ---
+const rail = M.rail(svg, `M4 ${RY} L156 ${RY}`);
+rail.group.id = 'rail';
+const link1 = M.mk('line', { x1: SX[0] + SS / 2, y1: RY, x2: SX[1] - SS / 2, y2: RY, stroke: INK, 'stroke-width': 0.8, 'stroke-linecap': 'round' }, svg);
+const link2 = M.mk('line', { x1: SX[1] + SS / 2, y1: RY, x2: SX[2] - SS / 2, y2: RY, stroke: INK, 'stroke-width': 0.8, 'stroke-linecap': 'round' }, svg);
+const st1 = M.station(svg, SX[0], SY, { s: SS, icon: 'doc' });
+const st2 = M.station(svg, SX[1], SY, { s: SS, icon: 'cpu' });
+const st3wrap = M.mk('g', {}, svg);                    // vỏ ngoài giữ transform kéo thả; V.show điều khiển ga bên trong
+st3wrap.style.transformBox = 'view-box'; st3wrap.style.transformOrigin = '0 0';
+const st3 = M.station(svg, SX[2], SY, { s: SS, icon: 'chat', parent: st3wrap });
+const stAI = M.station(svg, SX[1], SY, { s: SS, ai: true });
+// tàu (chạy ở cuối cảnh)
+const trainWrap = M.mk('g', {}, svg);
+const train = M.train(svg, { cars: 2, parent: trainWrap });
+// con trỏ chuột
+const cur = M.mk('g', {}, svg);
+cur.style.transformBox = 'view-box'; cur.style.transformOrigin = '0 0';
+const curIn = M.mk('g', {}, cur);
+M.mk('path', { d: 'M0 0 L0 8 L2 6.2 L3.5 9.4 L4.9 8.8 L3.4 5.6 L6.1 5.5 Z', fill: PAPER, stroke: INK, 'stroke-width': 0.55, 'stroke-linejoin': 'round' }, curIn);
+
+M.place('#search', 80, 17);
+M.place('#ask', 80, 23);
+M.place('#tAI', SX[1], 69);
+M.place('#hop', 145, 75);
+
+V.scene((t) => {
+  const search = V.cue('search', 0.55), drag = V.cue('drag', 4.78), railT = V.cue('rail', 7.23);
+  const video = V.wordAt('thấy', 2.38), real = V.wordAt('agent', 6.43, { after: drag });
+  const ai = V.wordAt('AI', 8.43, { after: railT }), diff = V.wordAt('Phân', 9.82);
+
+  // [[search]] ô tìm kiếm + gõ chữ, rồi các thẻ video bật ra
+  V.show('#search', 0.1, drag - 0.15, { from: 'drop' });
+  V.type('#q', 'AI agent', search, 11);
+  V.stagger(thumbs, video - 0.2, 0.14, { from: 'pop', until: drag - 0.2 });
+
+  // [[drag]] hai nút hiện, con trỏ kéo nút thứ ba vào chỗ, dây nối vẽ dần
+  V.show(st1.group, drag, { from: 'pop' });
+  V.show(st2.group, drag + 0.15, null, { from: 'pop' });
+  V.draw(link1, drag + 0.35, 0.4);
+  const k = V.ease.inOut(V.p(drag + 0.45, drag + 1.35));
+  const ox = -14 * (1 - k), oy = 26 * (1 - k);          // kéo lên từ phía dưới (tránh chỗ Hộp đứng)
+  st3wrap.setAttribute('transform', `translate(${ox.toFixed(2)} ${oy.toFixed(2)})`);
+  V.show(st3.group, drag + 0.3, { from: 'scale' });
+  const leave = V.ease.inOut(V.p(drag + 1.5, drag + 2.1));
+  M.put(cur, SX[2] + 2 + ox - leave * 12, SY + 2 + oy + leave * 20, {});
+  V.show(curIn, drag + 0.25, drag + 2.0, { from: 'pop' });
+  if (t > drag + 0.45) V.sfx('swish', drag + 0.45, 0.35);
+  V.draw(link2, drag + 1.35, 0.4);
+  if (t > drag + 1.35) V.sfx('click', drag + 1.35, 0.5);
+
+  // câu hỏi "agent?"
+  V.show('#ask', real - 0.1, { from: 'drop' });
+
+  // [[rail]] dây nối nhường chỗ cho đường ray chạy hết khung; nút giữa hoá ga AI tím
+  rail.reveal(V.p(railT, railT + 1.3));
+  const fade = 1 - V.p(railT + 0.3, railT + 1.0);
+  [link1, link2].forEach((l) => { l.style.opacity = +l.style.opacity * fade; }); // V.draw vừa đặt 0/1
+  V.show(stAI.group, ai - 0.1, { from: 'pop' });
+  V.show('#tAI', ai + 0.25, { from: 'swing' });
+
+  // tàu chạy dọc tuyến ở đoạn cuối
+  V.show(trainWrap, diff - 0.1, { from: 'fade', dur: 0.3 });
+  M.ride(train, rail.path, 0.02 + 0.93 * V.ease.inOut(V.p(diff - 0.1, 13.6)));
+
+  // Hộp
+  V.show('#hop', 0.3, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [video, 'surprised'], [drag, 'think'], [real, 'confused'], [diff, 'aha'], [11.6, 'happy']],
+    arm: [[0, 'down'], [drag, 'think'], [real, 'shrug'], [diff, 'pointLeft']],
+    look: [[0, 'up'], [video, 'left'], [drag, 'left'], [real, 'up'], [railT, 'left']],
+  });
+
+  V.camera([
+    { at: 0, on: M.camAt(80, 32), strength: 1, zoom: 1.08 },
+    { at: video, zoom: 1, dur: 0.8 },
+    { at: drag, on: M.camAt(85, 52), strength: 1, zoom: 1.15, dur: 0.8 },
+    { at: railT, zoom: 1, dur: 1.2 },
+    { at: 11.2, on: M.camAt(80, 46), strength: 1, zoom: 1.07, dur: 2.2 },
+  ]);
+});
+</script>
+</body>
+</html>

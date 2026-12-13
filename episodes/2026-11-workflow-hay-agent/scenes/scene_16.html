@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- Cảnh 16 — ĐỔI NHỊP (nền spot, mở đầu Short a): phép thử "Ai quyết bước tiếp?".
+     Trái: tấm giấy có ray + mũi tên nối sẵn (workflow). Phải: tấm giấy có xe tài xế cầm bánh lái tự chọn đường (agent).
+     Hộp ở giữa chỉ trái rồi phải. Dọc: hai tấm xếp chồng (workflow trên, agent dưới), Hộp nhỏ ở mép phải. -->
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* nhãn trên nền spot: nền màu chữ spot, chữ tối (đảo màu) — như cảnh 06 */
+  .tag { position: absolute; font-family: var(--head); font-size: 4.3vmin; padding: .9vmin 2.2vmin; white-space: nowrap;
+         background: var(--spot-ink); color: color-mix(in srgb, var(--spot-bg) 30%, #1a0f08);
+         border: .35vmin solid color-mix(in srgb, var(--spot-bg) 30%, #1a0f08); border-radius: .8vmin;
+         box-shadow: .7vmin .8vmin 0 color-mix(in srgb, var(--spot-bg) 40%, #1a0f08); transform: translate(-50%, -50%); }
+  .tag .wf { color: var(--acc2); }
+  .tag .ag { color: var(--spot-bg); }
+  #kick { position: absolute; font-family: var(--head); font-size: 5.4vmin; color: var(--spot-ink); opacity: .9; white-space: nowrap; }
+  #kick b { font-weight: 400; color: var(--spot-acc); }
+  .big { position: absolute; font-family: var(--head); font-size: 10.5vmin; line-height: 1.1; white-space: nowrap;
+         text-align: center; color: var(--spot-ink); }
+  .big .acc { color: var(--spot-acc); }
+  .pbr { display: none; }
+  #hopw { position: absolute; width: 20vmin; }
+  #hop { width: 20vmin; }
+  @media (orientation: portrait) {
+    .big { font-size: 9.4vmin; }
+    .pbr { display: inline; }
+    #kick { font-size: 5vmin; }
+    .tag { font-size: 4.2vmin; }
+    #hopw, #hop { width: 13vmin; }
+  }
+</style>
+</head>
+<body data-look="spot">
+  <svg id="art"></svg>
+  <div id="w1"><div class="big" id="big1">Cái mình dựng <span class="acc">là gì?</span></div></div>
+  <div id="kick">chỉ cần <b>một phép thử</b></div>
+  <div class="big" id="big2">Ai quyết <br class="pbr"><span class="acc">bước tiếp?</span></div>
+  <div class="tag" id="tA">mũi tên của bạn → <span class="wf">workflow</span></div>
+  <div class="tag" id="tB">model tự chọn → <span class="ag">agent</span></div>
+  <div id="hopw"><div class="mascot" id="hop"></div></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const P = V.portrait;
+const DARK = 'color-mix(in srgb, var(--spot-bg) 30%, #1a0f08)';
+
+// Tấm giấy kem dán trên nền spot. Bên trong đặt lại biến màu để hình vẽ chung (shared.js) có nét mực tối như cảnh thường.
+function panel(r) {
+  const outer = M.mk('g', {}, svg);                 // V.show
+  const g = M.mk('g', {}, outer);
+  g.style.setProperty('--stroke', DARK);
+  g.style.setProperty('--bg', 'var(--spot-ink)');
+  g.style.setProperty('--acc', 'var(--spot-bg)');
+  g.style.setProperty('--surface2', 'color-mix(in srgb, var(--spot-ink) 88%, var(--spot-bg))');
+  M.mk('rect', { x: r.x + 1.2, y: r.y + 1.4, width: r.w, height: r.h, rx: 2.4, fill: DARK, opacity: 0.9 }, g);
+  M.mk('rect', { x: r.x, y: r.y, width: r.w, height: r.h, rx: 2.4, fill: 'var(--spot-ink)', stroke: DARK, 'stroke-width': 0.7 }, g);
+  return { outer, g };
+}
+
+const RA = P ? { x: 6, y: 47, w: 78, h: 25 } : { x: 6, y: 30, w: 60, h: 40 };
+const RB = P ? { x: 6, y: 79, w: 78, h: 29 } : { x: 94, y: 30, w: 60, h: 40 };
+const A = panel(RA), B = panel(RB);
+
+// ===== TRÁI: workflow — ray 3 ga, mũi tên bạn nối sẵn giữa các ga, tàu chỉ chạy theo đó =====
+const S = P ? 9.5 : 12.5;
+const sy = RA.y + RA.h * (P ? 0.62 : 0.6);
+const sx = [0.2, 0.5, 0.8].map((k) => RA.x + RA.w * k);
+const railA = M.rail(svg, `M${RA.x + 3} ${sy + S * 0.1} L${RA.x + RA.w - 3} ${sy + S * 0.1}`,
+  { parent: A.g, gauge: 1.6, tie: 3, gap: 1.6 });
+const trainWrap = M.wrap(A.g);                      // tàu chạy SAU các ga (khuất vào ga như vào bến)
+const train = M.train(svg, { cars: 1, sc: P ? 0.85 : 1, parent: trainWrap });
+const stA = sx.map((x, i) => M.station(svg, x, sy, { s: S, parent: A.g, icon: ['doc', null, 'chat'][i], ai: i === 1 }));
+const arrows = [0, 1].map((i) => M.arrow(svg, sx[i] + S * 0.2, sy - S / 2 - 1.2, sx[i + 1] - S * 0.2, sy - S / 2 - 1.2,
+  { parent: A.g, color: 'var(--acc2)', width: 0.9, bend: P ? -3.5 : -4.5, head: 2 }));
+const pSt = sx.map((x) => (x - (RA.x + 3)) / (RA.w - 6));
+
+// ===== PHẢI: agent — bản đồ nhỏ, xe tài xế cầm bánh lái, tự chọn một trong hai ngả =====
+const map = P ? M.cityMap(svg, RB.x + 3, RB.y + 3, RB.w - 6, RB.h - 5, { cols: 4, rows: 2, parent: B.g })
+              : M.cityMap(svg, RB.x + 3, RB.y + 3, RB.w - 6, RB.h - 6, { cols: 3, rows: 2, parent: B.g });
+[[P ? 2 : 1, 0, 'db'], [P ? 3 : 2, 1, 'search']].forEach(([i, j, ic]) => {
+  const b = M.block(map, i, j);
+  M.building(svg, b.cx, b.base, { icon: ic, h: P ? 6 : 9, w: P ? 7 : 8, parent: B.g });
+});
+const CS = P ? 1.15 : 1.5;
+const x0 = map.roadX(0) + 6 * CS * 0.75, yMid = map.streetY(1), r1 = map.roadX(1), yLow = map.streetY(2);
+const xEnd = P ? map.roadX(3) : map.roadX(2) + 8;
+const route = `M${x0} ${yMid} L${r1} ${yMid} L${r1} ${yLow} L${xEnd} ${yLow}`;
+const optStraight = M.arrow(svg, r1 + 2, yMid, map.roadX(2) - (P ? 1 : 2), yMid, { parent: B.g, color: DARK, width: 0.6, head: 1.6 });
+const optDown = M.arrow(svg, r1, yMid + 2.4, r1, yLow - 1.6, { parent: B.g, color: DARK, width: 0.6, head: 1.6 });
+[optStraight, optDown].forEach((a) => a.line.setAttribute('stroke-dasharray', '1.2 1'));
+const trail = M.trail(svg, route, { parent: B.g, width: P ? 0.8 : 1 });
+const carShow = M.mk('g', {}, B.g);                 // V.show
+const carMove = M.wrap(carShow);                    // M.drive
+const car = M.car(svg, { sc: CS, parent: carMove });
+car.firstChild.style.transformBox = 'view-box'; car.firstChild.style.transformOrigin = '0 0';   // xe sc lớn không tụt khỏi mặt đường
+// bánh lái nổi trên nóc xe (tài xế = model cầm lái)
+const WR = P ? 2.6 : 3.6;
+const wheelPos = M.wrap(carMove);
+wheelPos.setAttribute('transform', `translate(0 ${-(6.5 * CS + WR + 1.2)})`);
+const wheelShow = M.mk('g', {}, wheelPos);          // V.show
+const wheel = M.wrap(wheelShow);                    // xoay
+M.mk('circle', { cx: 0, cy: 0, r: WR, fill: 'var(--spot-ink)', stroke: DARK, 'stroke-width': WR * 0.24 }, wheel);
+[90, 210, 330].forEach((a) => {
+  const r = a * Math.PI / 180;
+  M.mk('line', { x1: 0, y1: 0, x2: Math.cos(r) * WR, y2: Math.sin(r) * WR, stroke: DARK, 'stroke-width': WR * 0.2, 'stroke-linecap': 'round' }, wheel);
+});
+M.mk('circle', { cx: 0, cy: 0, r: WR * 0.3, fill: 'var(--acc3)', stroke: DARK, 'stroke-width': WR * 0.08 }, wheel);
+const spark = M.mk('g', {}, wheelPos);              // sparkle tím = model
+M.icon(spark, 'sparkle', WR + 2.4, -WR * 0.6, WR * 1.1, 'var(--acc3)');
+
+// ===== chữ + Hộp =====
+const hopw = document.getElementById('hopw');
+if (P) {
+  M.place('#big1', 45, 62); M.place('#kick', 45, 22.5); M.place('#big2', 45, 34.3);
+  M.place('#tA', 45, RA.y); M.place('#tB', 47, RB.y);
+  M.place(hopw, 80, 75.5);
+} else {
+  M.place('#big1', 80, 45); M.place('#kick', 80, 7.5); M.place('#big2', 80, 19);
+  M.place('#tA', RA.x + RA.w / 2, RA.y + RA.h + 8); M.place('#tB', RB.x + RB.w / 2, RB.y + RB.h + 8);
+  M.place(hopw, 80, 73);
+}
+
+V.scene((t) => {
+  const test = V.cue('test', 3.35), arr = V.cue('arrow', 4.76), mdl = V.cue('model', 7.43);
+  const cai = V.wordAt('cái', 1.05), phep = V.wordAt('phép', 2.6);
+  const wf = V.wordAt('workflow', 6.9, { after: arr }), chon = V.wordAt('chọn', 8.1, { after: mdl });
+  const ag = V.wordAt('agent', 9.36, { after: mdl });
+
+  // mở: "Cái mình dựng là gì?" → "chỉ cần một phép thử" → [[test]] câu hỏi to
+  V.show('#w1', Math.min(0.2, cai - 0.1), test - 0.15, { from: 'fade', dur: 0.2 });
+  V.words('#big1', Math.min(0.3, cai), { gap: 0.16, from: 'pop', dur: 0.3 });
+  V.show('#kick', phep - 0.15, { from: 'drop' });
+  V.words('#big2', test, { gap: 0.2, from: 'drop', dur: 0.35 });
+
+  // [[arrow]] tấm workflow: ray, ga, rồi hai mũi tên nối sẵn; tàu đi đúng theo mũi tên
+  V.show(A.outer, arr - 0.15, { from: 'pop' });
+  railA.reveal(V.ease.inOut(V.p(arr, arr + 0.6)));
+  V.stagger(stA.map((s) => s.group), arr + 0.1, 0.12, { from: 'pop' });
+  arrows.forEach((a, i) => {
+    const at = arr + 0.65 + i * 0.4;
+    V.draw(a.line, at, 0.35);
+    a.head.style.opacity = t >= at + 0.33 ? 1 : 0;
+  });
+  const k1 = V.ease.inOut(V.p(arr + 1.5, arr + 2.2)), k2 = V.ease.inOut(V.p(wf - 0.35, wf + 0.4));
+  M.ride(train, railA.path, k2 > 0 ? pSt[1] + (pSt[2] - pSt[1]) * k2 : pSt[0] + (pSt[1] - pSt[0]) * k1);
+  trainWrap.style.opacity = t < arr + 0.4 ? 0 : 1;
+  V.show('#tA', arr + 0.5, { from: 'swing' });
+
+  // [[model]] tấm agent: xe + bánh lái, hai ngả nét đứt; "tự chọn" → bỏ ngả thẳng, rẽ xuống
+  V.show(B.outer, mdl - 0.15, { from: 'pop' });
+  V.show(carShow, mdl + 0.05, { from: 'pop' });
+  V.show(wheelShow, mdl + 0.35, { from: 'pop' });
+  V.show(spark, mdl + 0.5, { from: 'pop' });
+  V.show(optStraight.group, mdl + 0.6, chon + 0.1, { from: 'fade' });
+  V.show(optDown.group, mdl + 0.75, chon + 0.25, { from: 'fade' });
+  const go = V.ease.inOut(V.p(chon + 0.1, Math.min(V.D - 0.3, ag + 0.5)));
+  const q = M.drive(carMove, trail.path, go * 0.999);
+  trail.reveal(go);
+  // bánh lái: lắc lư khi đang "nghĩ", quay theo hướng xe khi rẽ
+  const think = V.p(mdl + 0.4, mdl + 0.6) * (1 - V.p(chon, chon + 0.2));
+  const turn = go > 0 && go < 1 ? (q.a > 45 ? 70 : q.a < 10 && go > 0.45 ? -20 : 0) : 0;
+  wheel.setAttribute('transform', `rotate(${(Math.sin(t * 7) * 25 * think + turn).toFixed(2)})`);
+  if (t > chon + 0.1) V.sfx('boop', chon + 0.1, 0.25);
+  V.show('#tB', mdl + 0.5, { from: 'swing' });
+
+  // Hộp: nghĩ → chỉ sang workflow → chỉ sang agent → vui
+  V.show('#hop', test + 0.15, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'think'], [arr, 'neutral'], [ag, 'happy']],
+    arm: P ? [[0, 'think'], [arr, 'wave'], [mdl, 'point'], [ag + 0.3, 'down']]
+           : [[0, 'think'], [arr, 'pointLeft'], [mdl, 'point'], [ag + 0.3, 'down']],
+    look: P ? [[0, 'up'], [arr, 'up'], [mdl, 'down'], [ag + 0.3, 'center']]
+            : [[0, 'up'], [arr, 'left'], [mdl, 'right'], [ag + 0.3, 'center']],
+  });
+
+  V.camera(P ? [
+    { at: 0, zoom: 1 },
+  ] : [
+    { at: 0, zoom: 1.04 },
+    { at: arr + 0.2, on: M.camIn(58, 45, 1.08), strength: 1, zoom: 1.08, dur: 0.8 },
+    { at: mdl, on: M.camIn(102, 45, 1.08), strength: 1, zoom: 1.08, dur: 0.9 },
+    { at: ag + 0.1, zoom: 1, dur: 0.8 },
+  ]);
+});
+</script>
+</body>
+</html>

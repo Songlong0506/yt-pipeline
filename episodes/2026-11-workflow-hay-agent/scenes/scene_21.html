@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- Cảnh 21 — quay lại tiệm bánh (ví dụ giả sử). Trái: ray tiệm bánh cảnh 05 (bản nhỏ, M.bakeryLine) chạy đều,
+     3 chip xanh "đủ dùng · rẻ · ổn định". [[grow]] phải: bong bóng câu hỏi của khách bay vào. [[agent]] bản đồ nhỏ hiện
+     dưới bong bóng, xe tài xế lăn vào, ghé toà "kho bánh" → "giao hàng" → "đơn hàng". Hộp gật gù. -->
+<link rel="stylesheet" href="../../../templates/base.css">
+<style>
+  #art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tag { position: absolute; font-family: var(--head); font-size: 3.4vmin; padding: .6vmin 1.4vmin; white-space: nowrap;
+         background: var(--surface); border: .3vmin solid var(--stroke); border-radius: .8vmin; box-shadow: var(--shadow, none);
+         transform: translate(-50%, -50%); }
+  #l1, #l3 { color: var(--acc2); }
+  #l2 { color: var(--acc3); }
+  .ok { font-size: 4.4vmin; padding: .7vmin 2vmin; color: var(--ok); border-color: var(--ok); }
+  .bk { font-size: 3.2vmin; padding: .4vmin 1.2vmin; color: var(--acc); }
+  .bub { position: absolute; font-family: var(--head); font-size: 4vmin; padding: 1vmin 2.2vmin; white-space: nowrap;
+         background: var(--surface); border: .35vmin solid var(--stroke); border-radius: 2.6vmin; box-shadow: var(--shadow, none);
+         transform: translate(-50%, -50%); }
+  .bub::after { content: ""; position: absolute; left: 2.4vmin; bottom: -1.3vmin; width: 2vmin; height: 2vmin; background: var(--surface);
+         border-right: .35vmin solid var(--stroke); border-bottom: .35vmin solid var(--stroke); transform: skewY(40deg); }
+  .bub.mini { font-size: 4vmin; padding: .5vmin 1.8vmin; color: var(--dim); }
+  #ex { position: absolute; font-size: 3.4vmin; padding: .7vmin 1.8vmin; border: .3vmin solid var(--stroke); }
+  #hopw { position: absolute; width: 19vmin; transform: translate(-50%, -50%); }
+  #hop { width: 19vmin; }
+</style>
+</head>
+<body>
+  <svg id="art"></svg>
+  <div class="chip" id="ex">ví dụ giả sử</div>
+  <div class="tag" id="l1"></div>
+  <div class="tag" id="l2"></div>
+  <div class="tag" id="l3"></div>
+  <div class="tag ok" id="ok1">đủ dùng</div>
+  <div class="tag ok" id="ok2">rẻ</div>
+  <div class="tag ok" id="ok3">ổn định</div>
+  <div class="bub mini" id="s1">…?</div>
+  <div class="bub mini" id="s2">…?</div>
+  <div class="bub mini" id="s3">…?</div>
+  <div class="bub" id="b1">còn bánh không?</div>
+  <div class="bub" id="b2">giao quận nào?</div>
+  <div class="bub" id="b3">đơn hôm qua?</div>
+  <div class="tag bk" id="k1">kho bánh</div>
+  <div class="tag bk" id="k2">giao hàng</div>
+  <div class="tag bk" id="k3">đơn hàng</div>
+  <div id="hopw"><div class="mascot" id="hop"></div></div>
+
+<script src="../../../templates/lib.js"></script>
+<script src="shared.js"></script>
+<script>
+const svg = M.art();
+const INK = M.INK, PAPER = M.PAPER;
+
+// ===== trái: ray tiệm bánh (hình cảnh 05, bản nhỏ) =====
+// (không có đèn tín hiệu: ga 1 sát mép trái khung)
+const line = M.bakeryLine(svg, { x: 44, y: 30, len: 60, s: 20, ext: 8, signal: false });
+const [g1, g2, g3] = line.stations, S = g2.s;
+const trainWrap = M.wrap(line.group);
+line.group.insertBefore(trainWrap, g1.group);                    // tàu khuất vào ga như vào bến
+const train = M.train(svg, { cars: 1, sc: 1.05, parent: trainWrap });
+['#l1', '#l2', '#l3'].forEach((id, i) => {
+  document.querySelector(id).textContent = line.labels[i];
+  M.place(id, line.pts[i][0], line.pts[i][1] + S / 2 + 5.5);
+});
+M.place('#ok1', 21, 57); M.place('#ok2', 41, 57); M.place('#ok3', 60, 57);
+M.place('#hopw', 44, 76);
+const ex = document.getElementById('ex'); ex.style.left = '3.5%'; ex.style.top = '4.5%';
+
+// ===== phải: bong bóng câu hỏi + bản đồ nhỏ =====
+M.place('#b1', 112, 9); M.place('#b2', 136, 20); M.place('#b3', 110, 31);
+M.place('#s1', 150, 7); M.place('#s2', 92, 19); M.place('#s3', 148, 32);
+const mapG = M.mk('g', {}, svg);                                   // V.show
+const map = M.cityMap(svg, 86, 40, 70, 46, { cols: 3, rows: 2, parent: mapG });
+const SPOTS = [[0, 0, 'db', '#k1'], [2, 0, 'rocket', '#k2'], [2, 1, 'doc', '#k3']];
+const blds = SPOTS.map(([i, j, ic, id]) => {
+  const b = M.block(map, i, j);
+  const g = M.building(svg, b.cx, b.base, { icon: ic, h: 11, w: 9, parent: mapG });
+  M.place(id, b.cx, b.y - 0.4);
+  return { b, g };
+});
+// đường xe: từ khe giữa ray và bản đồ vào phố giữa → cạnh kho bánh → cạnh giao hàng → rẽ xuống phố dưới, cạnh đơn hàng
+// (xe đỗ BÊN CẠNH toà, không che toà)
+const Y1 = map.streetY(1), Y2 = map.streetY(2), RX = map.roadX(2);
+const stops = [[78, Y1], [blds[0].b.cx + 10, Y1], [RX, Y1], [RX, Y2]];
+const routeD = 'M' + stops.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(' L');
+const route = M.sampler(routeD);
+const trail = M.trail(svg, routeD, { parent: mapG });
+const carWrap = M.wrap(svg);
+const car = M.car(svg, { sc: 1.25, parent: carWrap });
+car.firstChild.style.transformBox = 'view-box'; car.firstChild.style.transformOrigin = '0 0';
+// tiến độ (0..1) của từng điểm dừng trên route
+const cum = [0]; for (let i = 1; i < stops.length; i++) cum.push(cum[i - 1] + Math.hypot(stops[i][0] - stops[i - 1][0], stops[i][1] - stops[i - 1][1]));
+const U = cum.map((c) => c / cum[cum.length - 1]);
+
+V.scene((t) => {
+  const ok = V.cue('ok', 1.451), grow = V.cue('grow', 5.763), ag = V.cue('agent', 11.286);
+  const tiem = V.wordAt('tiệm', 0.72), tom = V.wordAt('tóm', 2.0, { after: ok }), nhan = V.wordAt('nhắn', 2.55, { after: ok });
+  const tot = V.wordAt('tốt,', 4.3, { after: ok }), re = V.wordAt('rẻ', 4.66, { after: ok }), od = V.wordAt('ổn', 5.03, { after: ok });
+  const gs = V.wordAt('giả', 5.95, { after: grow }), moi = V.wordAt('mọi', 7.23, { after: grow });
+  const conb = V.wordAt('còn', 8.17, { after: grow }), giao = V.wordAt('giao', 8.9, { after: grow }), don = V.wordAt('đơn', 9.82, { after: giao });
+  const so = V.wordAt('số', 12.2, { after: ag }), cn = V.wordAt('cân', 13.9, { after: ag });
+
+  // ---- trái: ray tiệm bánh hiện nhanh (đã quen từ cảnh 05)
+  line.rail.reveal(V.ease.inOut(V.p(0.15, 0.8)));
+  V.stagger(line.stations.map((s) => s.group), tiem - 0.2, 0.15, { from: 'drop' });
+  ['#l1', '#l2', '#l3'].forEach((id, i) => V.show(id, [ok, tom, nhan][i] - 0.1, { from: 'swing' }));
+
+  // [[ok]] tàu chạy đều: tới ga 1 lúc "Nhận đơn", ga AI lúc "tóm tắt", ga 3 lúc "nhắn", rồi chạy vòng lặp đều đặn
+  const LP = line.p;
+  let tp;
+  if (t < nhan + 0.6) {
+    const keys = [[ok - 0.5, 0.02], [ok, LP[0]], [tom, LP[1]], [nhan, LP[2]], [nhan + 0.6, 0.99]];
+    tp = 0;
+    for (let i = 1; i < keys.length; i++) if (t >= keys[i - 1][0]) tp = keys[i - 1][1] + (keys[i][1] - keys[i - 1][1]) * V.ease.inOut(V.p(keys[i - 1][0], keys[i][0]));
+  } else {
+    tp = ((t - nhan - 0.6) / 2.4) % 1;                                // vòng sau: 2.4s mỗi chuyến
+  }
+  M.ride(train, line.path, tp);
+  trainWrap.style.opacity = (t < ok - 0.5 || tp > 0.97 || tp < 0.02) ? 0 : 1;
+
+  V.show('#ok1', tot - 0.1, { from: 'pop' });
+  V.show('#ok2', re - 0.05, { from: 'pop' });
+  V.show('#ok3', od - 0.05, { from: 'pop' });
+  if (t > tot) V.sfx('ding', tot - 0.1, 0.3);
+
+  // ---- [[grow]] "giả sử": chip + bong bóng câu hỏi bay vào từ phải
+  V.show('#ex', gs - 0.1, { from: 'pop' });
+  V.stagger(['#s1', '#s2', '#s3'], moi - 0.3, 0.3, { from: 'left' });
+  V.show('#b1', conb - 0.1, { from: 'left' });
+  V.show('#b2', giao - 0.1, { from: 'left' });
+  V.show('#b3', don - 0.1, { from: 'left' });
+
+  // ---- [[agent]] bản đồ nhỏ + xe tài xế lăn vào, ghé 3 toà
+  V.show(mapG, ag - 0.15, { from: 'zoom' });
+  blds.forEach((b, i) => V.show(b.g, ag + 0.1 + i * 0.12, { from: 'drop', sfx: i === 0 ? 'pop' : false }));
+  // lịch xe: vào → kho bánh (lúc "số") → giao hàng → đơn hàng (lúc "cân")
+  const legs = [[ag + 0.4, so - 0.1, U[0], U[1]], [so + 0.4, so + 1.1, U[1], U[2]], [so + 1.5, cn - 0.1, U[2], U[3]]];
+  let cp = 0;
+  legs.forEach(([a, b, u0, u1]) => { if (t >= a) cp = u0 + (u1 - u0) * V.ease.inOut(V.p(a, b)); });
+  M.drive(carWrap, route, cp);
+  carWrap.style.opacity = t >= ag + 0.4 ? 1 : 0;
+  trail.reveal(cp);
+  if (t > ag + 0.4) V.sfx('whoosh', ag + 0.4, 0.3);
+  ['#k1', '#k2', '#k3'].forEach((id, i) => V.show(id, legs[i][1] - 0.05, { from: 'pop' }));
+
+  // ---- Hộp: vui với workflow → ngạc nhiên trước bong bóng → gật gù ở "cân nhắc agent"
+  V.show('#hop', 0.6, { from: 'drop' });
+  V.mascot('#hop', {
+    mood: [[0, 'neutral'], [tot - 0.2, 'happy'], [moi, 'surprised'], [don + 0.4, 'think'], [ag + 0.5, 'neutral'], [cn - 0.2, 'happy']],
+    arm: [[0, 'down'], [tot - 0.2, 'wave'], [od + 0.6, 'down'], [moi, 'shrug'], [don + 0.4, 'think'], [ag + 0.5, 'point'], [cn - 0.2, 'down']],
+    look: [[0, 'left'], [ok, [-1, -1]], [moi, [1, -1]], [ag + 0.3, 'right'],
+           [cn, 'down'], [cn + 0.3, 'center'], [cn + 0.6, 'down'], [cn + 0.9, 'center']],
+  });
+
+  V.camera([
+    // cận nửa trái (ray tiệm bánh) → lùi toàn cảnh khi "giả sử" và giữ nguyên: nửa phải lần lượt đầy bong bóng rồi bản đồ,
+    // máy quay mà đẩy vào nửa phải sẽ cắt chip "ví dụ giả sử" và Hộp
+    { at: 0, on: M.camIn(46, 50, 1.3), strength: 1, zoom: 1.3 },
+    { at: ok, on: M.camIn(44, 50, 1.22), strength: 1, zoom: 1.22, dur: 1.0 },
+    { at: grow - 0.1, zoom: 1, dur: 0.9 },
+  ]);
+});
+</script>
+</body>
+</html>
